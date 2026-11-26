@@ -12,6 +12,16 @@ struct NotesView: View {
     @Binding var path: [Route]
     @Environment(AppModel.self) private var app
     var scrolls = true
+    @State private var filtersOpen = false
+    @State private var picker: Picker?
+    @State private var editing: FilterEdit?
+
+    enum Picker { case activities, goals }
+
+    enum FilterEdit {
+        case create(searchText: String)
+        case edit(JSONValue)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -31,8 +41,36 @@ struct NotesView: View {
         }
         .background(Palette.appBackground)
         .overlay(alignment: .bottom) {
-            // The filter sheet is the web's until native (apple/PARITY.md).
-            MobilePageFooter(label: "Show Filters", expanded: false) { path.append(.web("/\(model.rootId)/notes")) }
+            MobilePageFooter(label: filtersOpen ? "Hide Filters" : "Show Filters", expanded: filtersOpen) { filtersOpen.toggle() }
+        }
+        .overlay {
+            BottomSheet(isPresented: $filtersOpen) {
+                NotesFilterPane(model: model, hide: { filtersOpen = false }, picker: $picker, editing: $editing)
+            }
+        }
+        .overlay {
+            switch picker {
+            case .activities:
+                ActivityPicker(activities: Array(model.activities.values), groups: model.groups, initial: model.query.activityIds,
+                               apply: { model.query.activityIds = $0.sorted() }, close: { picker = nil })
+            case .goals:
+                GoalPicker(options: model.goalOptions, levels: app.goalLevels(rootId: model.rootId), initial: model.query.goalIds,
+                           apply: { model.query.goalIds = $0.sorted() }, close: { picker = nil })
+            case nil:
+                EmptyView()
+            }
+        }
+        .overlay {
+            switch editing {
+            case .create(let searchText):
+                SavedFilterDialog(filter: nil, searchText: searchText, current: model.query, levels: app.goalLevels(rootId: model.rootId),
+                                  submit: { try await model.createFilter(name: $0, spec: $1) }, close: { editing = nil })
+            case .edit(let filter):
+                SavedFilterDialog(filter: filter, searchText: "", current: model.query, levels: app.goalLevels(rootId: model.rootId),
+                                  submit: { try await model.updateFilter(filter, name: $0, spec: $1) }, close: { editing = nil })
+            case nil:
+                EmptyView()
+            }
         }
         .task { await model.observe() }
         #if os(iOS)
@@ -46,7 +84,8 @@ struct NotesView: View {
                 Text("Loading notes…").font(Metric.font(size: 14)).foregroundStyle(Palette.textMuted)
                     .frame(maxWidth: .infinity).padding(.vertical, 24)
             } else if model.days.isEmpty {
-                Text("No notes yet. Write them on sessions, goals and program days.")
+                Text(model.query.hasActiveFilters ? "No notes match the current filters."
+                     : "No notes yet. Write them on sessions, goals and program days.")
                     .font(Metric.font(size: 14)).foregroundStyle(Palette.textMuted).multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity).padding(.vertical, 24)
             }

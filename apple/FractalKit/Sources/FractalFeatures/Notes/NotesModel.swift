@@ -23,6 +23,18 @@ public final class NotesModel {
     /// useNotesPageQuery's PAGE_SIZE: Load more adds a page.
     public private(set) var shown = NotesModel.pageSize
     public static let pageSize = 25
+    /// The filter sheet's query; changing it starts again from the first page.
+    public var query = NoteQuery() {
+        didSet {
+            guard query != oldValue else { return }
+            shown = Self.pageSize
+            rebuild()
+        }
+    }
+    /// The fractal's saved filters (GET /:rootId/note-filters), kept for offline.
+    public private(set) var savedFilters: [JSONValue] = []
+    public private(set) var heatmap: SessionQuery.Heatmap?
+    public private(set) var groups: [JSONValue] = []
     let app: AppModel
     private var notes: [JSONValue] = []
     private var sources = NoteDisplaySources()
@@ -51,15 +63,85 @@ public final class NotesModel {
         async let activities: Void = observeSource("activity") { $0.activities = $1 }
         async let programs: Void = observeSource("program") { $0.programs = $1 }
         async let templates: Void = observeSource("template") { $0.templates = $1 }
-        _ = await (notes, sessions, goals, activities, programs, templates)
+        async let groups: Void = observeGroups()
+        async let saved: Void = loadSavedFilters()
+        _ = await (notes, sessions, goals, activities, programs, templates, groups, saved)
     }
+
+    private func observeGroups() async {
+        guard let mirror = app.account?.mirror else { return }
+        do {
+            for try await entities in mirror.observe("activity_group", rootId: rootId) { groups = entities.map(\.data) }
+        } catch {}
+    }
+
+    public var activities: [String: JSONValue] { sources.activities }
+    public var goals: [String: JSONValue] { sources.goals }
+
+    /// The goals the goal filter offers, in tree order with their depth.
+    public var goalOptions: [(goal: JSONValue, depth: Int)] {
+        guard !sources.goals.isEmpty else { return [] }
+        return GoalTree(rootId: rootId, goals: Array(sources.goals.values), levels: app.goalLevels(rootId: rootId))
+            .nodes.map { ($0.goal, $0.depth) }
+    }
+
+    private var savedKey: String { "note_filters:\(rootId)" }
+
+    /// The saved filters from the server, else the last list this phone kept.
+    public func loadSavedFilters() async {
+        if savedFilters.isEmpty, let cached = try? app.account?.mirror.cached(savedKey)?.array { savedFilters = cached }
+        guard let api = app.account?.api,
+              let list = try? await api.get("\(rootId)/note-filters", as: JSONValue.self).array else { return }
+        savedFilters = list
+        try? app.account?.mirror.cache(savedKey, .array(list))
+        // A chosen filter deleted elsewhere no longer applies.
+        let ids = Set(list.compactMap { $0["id"]?.string })
+        query.savedFilterIds = query.savedFilterIds.filter(ids.contains)
+        rebuild()
+    }
+
+    private func send(_ method: String, _ path: String, _ body: JSONValue?) async throws -> JSONValue? {
+        guard let api = app.account?.api else { return nil }
+        let data = try body.map { try JSONEncoder().encode($0) }
+        let response = try await api.request(method, path, body: data, headers: data == nil ? [:] : ["Content-Type": "application/json"])
+        return try? JSONDecoder().decode(JSONValue.self, from: response.data)
+    }
+
+    /// A new saved filter takes over the conditions it was made from, and is chosen.
+    public func createFilter(name: String, spec: NoteFilterSpec) async throws {
+        let created = try await send("POST", "\(rootId)/note-filters", ["name": .string(name), "spec": spec.json])
+        await loadSavedFilters()
+        if let id = created?["id"]?.string {
+            var next = query
+            next.text = ""
+            next.categories = []
+            next.goalIds = []
+            next.activityIds = []
+            next.savedFilterIds.append(id)
+            query = next
+        }
+    }
+
+    public func updateFilter(_ filter: JSONValue, name: String, spec: NoteFilterSpec) async throws {
+        guard let id = filter["id"]?.string else { return }
+        _ = try await send("PUT", "\(rootId)/note-filters/\(id)", ["name": .string(name), "spec": spec.json])
+        await loadSavedFilters()
+    }
+
+    public func deleteFilter(_ filter: JSONValue) async throws {
+        guard let id = filter["id"]?.string else { return }
+        _ = try await send("DELETE", "\(rootId)/note-filters/\(id)", nil)
+        query.savedFilterIds.removeAll { $0 == id }
+        await loadSavedFilters()
+    }
+
+    public var today: String { SessionQuery.today(in: timeZone) }
 
     private func observeNotes() async {
         guard let mirror = app.account?.mirror else { return }
         do {
             for try await entities in mirror.observe("note", rootId: rootId) {
                 notes = entities.map(\.data).sorted { ($0["created_at"]?.string ?? "") > ($1["created_at"]?.string ?? "") }
-                total = notes.count
                 loaded = true
                 rebuild()
             }
@@ -77,8 +159,11 @@ public final class NotesModel {
     }
 
     private func rebuild() {
-        let page = notes.prefix(shown).map(sources.enrich)
+        let matching = query.apply(notes, saved: savedFilters, activities: sources.activities, timeZone: timeZone)
+        total = matching.count
+        let page = matching.prefix(shown).map(sources.enrich)
         days = NoteTimelineDay.days(Array(page), timeZone: timeZone)
+        heatmap = query.heatmap(notes, saved: savedFilters, activities: sources.activities, timeZone: timeZone)
     }
 
     nonisolated static func group(_ notes: [JSONValue], timeZone: TimeZone, now: Date = Date()) -> [Group] {

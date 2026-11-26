@@ -1,0 +1,69 @@
+import FractalAPI
+import Foundation
+import Testing
+@testable import FractalFeatures
+
+@Suite("The Notes query, as note_filter_spec.py and note_feed.py answer it")
+struct NoteQueryTests {
+    static let notes: [JSONValue] = [
+        ["id": "1", "context_type": "session", "content": "Locked in the lockout drill", "created_at": "2026-11-25T10:00:00Z",
+         "activity_definition_id": "scales"],
+        ["id": "2", "context_type": "goal", "goal_id": "g", "content": "Guide tones finally clicked", "created_at": "2026-11-22T10:00:00Z"],
+        ["id": "3", "context_type": "program", "content": "Winter block plan", "created_at": "2026-11-22T12:00:00Z",
+         "attachments": [["name": "lock chart.pdf"]]],
+    ]
+    static let activities: [String: JSONValue] = ["scales": ["id": "scales", "group_id": "technique"]]
+    static let utc = TimeZone(identifier: "UTC")!
+
+    func ids(_ query: NoteQuery, saved: [JSONValue] = []) -> [String] {
+        query.apply(Self.notes, saved: saved, activities: Self.activities, timeZone: Self.utc).compactMap { $0["id"]?.string }
+    }
+
+    @Test func searchNeedsEveryWordOrPhraseInTheTextOrAnAttachmentsName() {
+        var query = NoteQuery()
+        query.text = "lock"
+        #expect(ids(query) == ["1", "3"])
+        query.text = "\"guide tones\" clicked"
+        #expect(ids(query) == ["2"])
+        #expect(NoteFilterSpec.terms("a \"b c\"  d") == ["a", "b c", "d"])
+    }
+
+    @Test func categoriesGoalsAndActivitiesNarrowTheFeed() {
+        var query = NoteQuery()
+        query.categories = ["goals", "programs"]
+        #expect(ids(query) == ["2", "3"])
+        query = NoteQuery()
+        query.goalIds = ["g"]
+        #expect(ids(query) == ["2"])
+        query = NoteQuery()
+        query.activityIds = ["scales"]
+        #expect(ids(query) == ["1"])
+    }
+
+    @Test func savedFiltersMatchTogetherAndEqualsIsAWholeWord() {
+        let saved: [JSONValue] = [
+            ["id": "f1", "spec": ["conditions": [["op": "equals", "value": "lock"]]]],
+            ["id": "f2", "spec": ["conditions": [["op": "equals", "value": "lockout"], ["op": "contains", "value": "winter"]],
+                                  "match": "any"]],
+            ["id": "f3", "spec": ["activity_group_ids": ["technique"]]],
+        ]
+        var query = NoteQuery()
+        query.savedFilterIds = ["f1"]
+        #expect(ids(query, saved: saved) == ["3"])
+        query.savedFilterIds = ["f2"]
+        #expect(ids(query, saved: saved) == ["1", "3"])
+        query.savedFilterIds = ["f2", "f3"]
+        #expect(ids(query, saved: saved) == ["1"])
+    }
+
+    @Test func aDayNarrowsTheFeedButNotItsHeatmap() {
+        var query = NoteQuery()
+        query.day = "2026-11-22"
+        #expect(ids(query) == ["2", "3"])
+        let now = ISO8601DateFormatter().date(from: "2026-11-26T12:00:00Z")!
+        let map = query.heatmap(Self.notes, saved: [], activities: Self.activities, timeZone: Self.utc, now: now)
+        #expect(map.rangeStart == "2026-11-22")
+        #expect(map.rangeEnd == "2026-11-26")
+        #expect(map.totalSessions == 3)
+    }
+}

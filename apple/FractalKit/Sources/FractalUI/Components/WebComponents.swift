@@ -192,3 +192,18 @@ struct TagBadges: View {
         }
     }
 }
+
+/// index.css at 768 and below: text fields at 16 pt or more, the web's one global override of type sizes.
+struct InputFont: ViewModifier {
+    let size: CGFloat
+    var weight: Font.Weight = .regular
+    @Environment(\.viewport) private var viewport
+
+    func body(content: Content) -> some View {
+        content.font(Metric.font(size: viewport.isMobile ? max(16, size) : size, weight: weight))
+    }
+}
+
+extension View {
+    func inputFont(_ size: CGFloat) -> some View { modifier(InputFont(size: size)) }
+}

@@ -126,7 +126,7 @@ struct SessionsFilterPane: View {
                 Text("than").font(Metric.font(size: 12, weight: .medium)).foregroundStyle(Palette.textMuted)
                 ZStack(alignment: .trailing) {
                     TextField("Any", text: $minutes)
-                        .font(Metric.font(size: 12))
+                        .inputFont(12)
                         .numberKeyboard()
                         .focused($typing)
                         .padding(.leading, 11).padding(.trailing, 72)

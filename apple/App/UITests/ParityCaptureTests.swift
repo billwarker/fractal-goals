@@ -39,7 +39,7 @@ final class ParityCaptureTests: XCTestCase {
             sleep(1)
             save("\(name)-2", to: directory)
             // The filter pane, and its first picker.
-            if name == "sessions" {
+            do {
                 app.buttons["Show Filters"].firstMatch.tap()
                 sleep(1)
                 save("\(name)-pane", to: directory)

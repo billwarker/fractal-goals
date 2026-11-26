@@ -128,7 +128,7 @@ struct NoteCardView: View {
     private var editor: some View {
         VStack(alignment: .trailing, spacing: 6) {
             TextField("", text: $draft, axis: .vertical)
-                .font(Metric.font(size: 14))
+                .inputFont(14)
                 .foregroundStyle(Palette.textPrimary)
                 .focused($focused)
                 .padding(.vertical, 6)

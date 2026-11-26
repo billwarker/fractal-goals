@@ -343,5 +343,6 @@ a web screen gains a feature row its native screen lacks, so the two can't drift
   The shared look (DM Sans, grid paper, mobile header) now matches the web.
 - **Next:** the revised Step 2 loop, one screen per iteration, each reviewed in the simulator before the
   next. Done so far: Goals hierarchy, Sessions and Notes (pass 1 each). The Sessions filter pane is done (pass 1: heatmap, ranges, duration, sort, activity and goal pickers, the
-  server's query rules ported and tested). Then the Notes filter sheet,
+  server's query rules ported and tested), and so is the Notes filter sheet (search, saved filters, categories,
+  pickers, heatmap). Text fields follow the web's 16 pt phone rule. Then
   Goals tree mode (a port of dagre's layout, pinned by a fixture), Goal Detail.

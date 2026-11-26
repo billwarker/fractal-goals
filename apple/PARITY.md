@@ -148,7 +148,13 @@ From `pages/Notes.jsx` and `components/notes/` at phone width.
 - [x] The display context the server adds (`serialize_note_display`, `note_display_context.py`) worked out from the phone's copy, so it reads the same offline
 - [x] "···": edit inline and delete (queued, offline too), pin to or unpin from next time (online, as on the web)
 - [x] The count stays for VoiceOver in the page header, hidden visually as on the web
-- [ ] The filter sheet behind Show Filters: search, saved filters, category, goal, activity and pinned filters, and the heatmap (opens the web's Notes page for now)
+- [x] Show Filters opens the filter sheet ("N notes shown", Reset Filters, Hide), as on Sessions
+- [x] The heatmap (notes per day from the first match to today), choosing a day, "Show all days"
+- [x] Search (every word or "quoted phrase", in the text or an attachment's name), committed once typing pauses
+- [x] Saved filters: choose several (a note must match all), create one from the search, edit and delete it (online, kept for offline); its keyword conditions (contains, or equals a whole word), match all or any, categories and links
+- [x] Categories (Goals, Sessions, Programs), and the activity and goal pickers
+- [x] The query applied to the phone's copy as `note_filter_spec.py` and `note_feed.py` apply it, offline too
+- [ ] The query kept in the page's address (the web keeps it in the URL)
 - [ ] Opening a goal note's goal and a review's form natively (they open the web)
 - [ ] Media attachments and video embeds; attaching pictures, video or audio
 - [ ] Wide layouts (768 pt and up: the filters pane beside the feed)

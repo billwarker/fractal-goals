@@ -227,6 +227,8 @@ struct CalendarHeatmapView: View {
     let label: (String) -> String
     let selected: String?
     let select: (String) -> Void
+    /// The line under the calendar naming the day in focus (off on Notes).
+    var showsPreview = true
     @Environment(\.colorScheme) private var scheme
     @State private var preview: String?
 
@@ -271,9 +273,11 @@ struct CalendarHeatmapView: View {
                     .onAppear { reader.scrollTo(columns.count - 1, anchor: .trailing) }
                 }
             }
-            Text(preview.map(label) ?? selected.map(label) ?? "Focus or hover a day for details.")
-                .font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
-                .frame(minHeight: 30, alignment: .topLeading)
+            if showsPreview {
+                Text(preview.map(label) ?? selected.map(label) ?? "Focus or hover a day for details.")
+                    .font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                    .frame(minHeight: 30, alignment: .topLeading)
+            }
         }
     }
 
@@ -387,7 +391,7 @@ struct PickerDialog<Rows: View>: View {
                 .padding(.horizontal, 16).padding(.vertical, 12)
                 .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
                 TextField(placeholder, text: $search)
-                    .font(Metric.font(size: 15))
+                    .inputFont(15)
                     .padding(.horizontal, 13).frame(height: 44)
                     .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
                     .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
