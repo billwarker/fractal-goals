@@ -1,0 +1,37 @@
+import FractalAPI
+import FractalFeatures
+import FractalSync
+import FractalUI
+import SwiftUI
+import UIKit
+
+@main
+struct FractalGoalsApp: App {
+    @State private var model: AppModel
+
+    init() {
+        // UI tests point the app at their own server; builds at theirs (Info.plist FractalAPIURL).
+        let address = ProcessInfo.processInfo.environment["FRACTAL_API_URL"]
+            ?? Bundle.main.object(forInfoDictionaryKey: "FractalAPIURL") as? String ?? "https://my.fractalgoals.com"
+        let build = Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1") ?? 1
+        let configuration = APIConfiguration(baseURL: URL(string: address)!, build: build,
+                                             deviceName: UIDevice.current.name)
+        let directory = URL.applicationSupportDirectory.appending(path: "mirrors")
+        let credentials: any CredentialStore = ProcessInfo.processInfo.arguments.contains("--ui-testing")
+            ? MemoryCredentialStore() : KeychainCredentialStore()
+        _model = State(initialValue: AppModel(configuration: configuration, credentials: credentials, directory: directory))
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            RootView(legal: Self.legal)
+                .environment(model)
+        }
+    }
+
+    /// The versions of the Terms and Privacy Policy bundled with this build.
+    static let legal = LegalVersions(
+        termsDocument: Bundle.main.url(forResource: "terms", withExtension: "md", subdirectory: "legal"),
+        privacyDocument: Bundle.main.url(forResource: "privacy", withExtension: "md", subdirectory: "legal"))
+        ?? LegalVersions(terms: "", privacy: "")
+}

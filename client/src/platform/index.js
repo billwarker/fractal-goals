@@ -4,7 +4,11 @@
 
 /**
  * @typedef {object} NativeShell What a shell must provide.
- * @property {'macos'} platform
+ * @property {'macos' | 'ios'} platform
+ * @property {string[]} [capabilities] What only this app does: `menus`, `menuBarTimer`, `reminders`.
+ * @property {boolean} [ownsSession] The app keeps the sign-in (the iPhone app): the page never holds a
+ *     refresh token, and asks with `session_token` ({ after }) resolving to { access_token, user },
+ *     `session_end` when the server refuses it, and `sign_out`.
  * @property {number} build Compared with the server's minimum supported build.
  * @property {string} apiUrl The server's API, on another origin than the app's own.
  * @property {string} appUrl The web app, for pages the shell hands to the browser.
@@ -25,6 +29,8 @@
 const shell = globalThis.__FRACTAL_SHELL__ ?? null;
 
 export const isNative = shell !== null;
+/** 'web', or the app's platform ('macos', 'ios'). */
+export const platformName = shell?.platform ?? 'web';
 export const apiBase = shell?.apiUrl ?? (import.meta.env.VITE_API_URL || 'http://localhost:8001/api');
 /** Sent with every request, so the server can tell an outdated build to update. */
 export const clientHeaders = shell ? { 'X-Client-Platform': shell.platform, 'X-Client-Build': String(shell.build) } : {};
@@ -39,10 +45,11 @@ export const getShell = () => shell;
  * What only an app can do. A browser goes without: its page has its own shortcuts and session timer,
  * and it shows no reminders.
  */
+const offered = new Set(shell?.capabilities ?? []);
 export const capabilities = Object.freeze({
-    menus: Boolean(shell?.onMenu),
-    menuBarTimer: isNative,
-    reminders: isNative,
+    menus: Boolean(shell?.onMenu) && offered.has('menus'),
+    menuBarTimer: offered.has('menuBarTimer'),
+    reminders: offered.has('reminders'),
 });
 
 /** Choices from the app's menus. Returns a stop function. */

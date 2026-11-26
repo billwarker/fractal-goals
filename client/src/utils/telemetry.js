@@ -13,6 +13,8 @@ import { telemetryApi } from './api';
 import { logDebug } from './logger';
 import { browserPrivacySignal, telemetryDebugEnabled } from './privacySignals';
 import { isOnline } from '../offline/connectivity';
+import { platformName } from '../platform';
+import { MOBILE_MEDIA_QUERY } from '../hooks/useIsMobile';
 
 const FLUSH_INTERVAL_MS = 10000;
 const MAX_QUEUE_LENGTH = 40;
@@ -39,8 +41,18 @@ function currentVisitId(now = Date.now()) {
     return visit.id;
 }
 
+const TABLET_MEDIA_QUERY = '(max-width: 1024px)';
+
+function viewport() {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return null;
+    if (window.matchMedia(MOBILE_MEDIA_QUERY).matches) return 'phone';
+    return window.matchMedia(TABLET_MEDIA_QUERY).matches ? 'tablet' : 'desktop';
+}
+
 function batchContext() {
-    const context = { app_version: APP_VERSION };
+    const context = { app_version: APP_VERSION, platform: platformName };
+    const size = viewport();
+    if (size) context.viewport = size;
     if (visit.id) context.visit_id = visit.id;
     return context;
 }

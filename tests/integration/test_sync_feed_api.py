@@ -4,7 +4,7 @@ import time
 import uuid
 
 import pytest
-from sqlalchemy import inspect, text
+from sqlalchemy import event, inspect, text
 
 import models
 from config import config
@@ -13,6 +13,7 @@ from models import (
 )
 from models.sync import SYNC_CHILDREN, SYNC_ENTITIES, SYNC_EXCLUDED, sync_trigger_statements, synced_tables
 from services.demo_snapshot_service import reachable_fractal_tables
+from services import sync_feed_service
 from services.sync_feed_service import prune_sync_changes, reset_sync_epoch
 from tests.conftest import session_headers_for
 
@@ -130,6 +131,60 @@ def test_snapshot_pages_equal_one_read_and_are_private(client, db_session, root,
     db_session.get(Goal, root.id).name = 'Private'
     db_session.commit()
     assert _changes(client, session_headers_for(other), cursor)[0] == {}
+
+
+def test_a_snapshot_reads_each_goal_about_once(client, db_session, root, headers):
+    parent, parents = root, {root.id}
+    for index in range(30):
+        goal = Goal(id=_id(), root_id=root.id, parent_id=parent.id, owner_id=root.owner_id, name=f'Goal {index}')
+        db_session.add(goal)
+        if index % 5 == 0:
+            parent = goal
+            parents.add(goal.id)
+    db_session.commit()
+    loaded = []
+    listener = lambda target, _context: loaded.append(target.id)  # noqa: E731
+    event.listen(Goal, 'load', listener)
+    try:
+        goals = {key for key in _snapshot(client, headers, limit=5)[0] if key[0] == 'goal'}
+    finally:
+        event.remove(Goal, 'load', listener)
+    assert len(goals) == 31
+    # A page reads its own goals and their ancestors, never the rest of the fractal.
+    leaves = {goal_id for _type, goal_id in goals} - parents
+    assert all(loaded.count(goal_id) == 1 for goal_id in leaves)
+
+
+def test_pages_stop_at_their_size_budget_and_lose_nothing(client, db_session, root, headers, monkeypatch):
+    mirror, cursor = _snapshot(client, headers)
+    for index in range(6):
+        db_session.add(Goal(id=_id(), root_id=root.id, parent_id=root.id, owner_id=root.owner_id,
+                            name=f'Long {index}', description='x' * 400))
+    db_session.commit()
+    whole_changes, _ = _changes(client, headers, cursor)
+    whole_snapshot, _ = _snapshot(client, headers)
+    monkeypatch.setattr(sync_feed_service, 'PAGE_BYTES', 1500)
+    pages = []
+    _settle(client)
+    page_cursor = cursor
+    while True:
+        body = client.get('/api/sync/changes', query_string={'cursor': page_cursor}, headers=headers).get_json()
+        pages.append(len(body['changes']))
+        page_cursor = body['cursor']
+        if not body['has_more']:
+            break
+    assert max(pages) < len(whole_changes) and sum(pages) >= len(whole_changes)
+    assert _changes(client, headers, cursor)[0].keys() == whole_changes.keys()
+    assert _snapshot(client, headers)[0] == whole_snapshot
+
+
+def test_a_small_account_downloads_in_one_page(client, db_session, root, headers):
+    _session_with_set(db_session, root)
+    _settle(client)
+    body = client.get('/api/sync/snapshot', headers=headers).get_json()
+    # Types run on into one another: no round trip per empty type.
+    assert body['next_page'] is None and body['cursor']
+    assert {change['type'] for change in body['changes']} >= {'goal', 'session', 'activity'}
 
 
 def test_feed_replayed_over_a_snapshot_equals_a_fresh_read(client, db_session, root, headers):

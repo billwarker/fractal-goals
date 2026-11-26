@@ -217,6 +217,7 @@ class GoalAttributes(Payload):
     owner_id: Optional[str]
     created_at: Optional[str]
     updated_at: Optional[str]
+    sort_order: int
     inherit_parent_activities: Optional[bool]
     track_activities: Optional[bool]
     associated_activity_ids: list[str]

@@ -2,6 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const shell = (invoke = vi.fn(async () => undefined)) => ({
     platform: 'macos', build: 12, apiUrl: 'https://api.test/api', appUrl: 'https://my.test', deviceName: 'My Mac', invoke,
+    capabilities: ['menus', 'menuBarTimer', 'reminders'],
+});
+const phone = (invoke) => ({
+    platform: 'ios', build: 3, apiUrl: 'https://api.test/api', appUrl: 'https://my.test', deviceName: 'My iPhone', invoke,
+    ownsSession: true,
 });
 async function load(injected) {
     vi.resetModules();
@@ -175,5 +180,38 @@ describe('native session', () => {
         post.mockRejectedValue(new Error('offline'));
         await session.signOut();
         expect(secrets.size).toBe(0);
+    });
+});
+
+describe('in the iPhone app', () => {
+    it('offers only what the iPhone shell declares', async () => {
+        const { capabilities, clientHeaders } = await load(phone(vi.fn()));
+        expect(capabilities).toEqual({ menus: false, menuBarTimer: false, reminders: false });
+        expect(clientHeaders).toEqual({ 'X-Client-Platform': 'ios', 'X-Client-Build': '3' });
+    });
+
+    it('asks the app for access tokens, never holding a refresh token', async () => {
+        const invoke = vi.fn(async (command, args) => (command === 'session_token'
+            ? { access_token: `access-after-${args.after}`, user: { id: 'u' } }
+            : undefined));
+        await load(phone(invoke));
+        const post = vi.fn();
+        const { createNativeSession } = await import('../nativeSession');
+        const session = createNativeSession({ post, apiBase: '/api' });
+        const [first, second] = await Promise.all([session.refresh(), session.refresh()]);
+        expect(first).toEqual({ data: { token: 'access-after-null', user: { id: 'u' } } });
+        expect(second).toBe(first);
+        await expect(session.refresh()).resolves.toMatchObject({ data: { token: 'access-after-access-after-null' } });
+        await session.signOut();
+        expect(invoke.mock.calls.map(([command]) => command)).toEqual(['session_token', 'session_token', 'sign_out']);
+        expect(post).not.toHaveBeenCalled();
+        expect(invoke.mock.calls.some(([command]) => command.startsWith('secret_'))).toBe(false);
+    });
+
+    it('is signed out when the app has no session', async () => {
+        await load(phone(vi.fn(async () => null)));
+        const { createNativeSession } = await import('../nativeSession');
+        await expect(createNativeSession({ post: vi.fn(), apiBase: '/api' }).refresh())
+            .rejects.toMatchObject({ response: { status: 401 } });
     });
 });

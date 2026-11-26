@@ -34,6 +34,9 @@ class ProductEvent(Base):
     visit_id = Column(String(36), nullable=True)
     surface = Column(String(16), nullable=True)
     app_version = Column(String(40), nullable=True)
+    # 'web', 'macos' or 'ios', and 'phone', 'tablet' or 'desktop': which screens to build natively first.
+    platform = Column(String(16), nullable=True)
+    viewport = Column(String(8), nullable=True)
 
 
 class WebEvent(Base):

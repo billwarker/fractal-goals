@@ -19,7 +19,8 @@ from models import (
 )
 from models.sync import SYNC_ENTITIES
 from services.app_settings import get_app_setting, set_app_setting
-from services.goal_loading import goal_serializer_relationship_loaders, load_fractal_goals_for_serialization
+from services.goal_loading import goal_serializer_load_options, goal_serializer_relationship_loaders
+from services.goal_review_rules import attach_last_review_dates
 from services.programs import ProgramService
 from services.serializers import (
     serialize_activity_definition, serialize_activity_group, serialize_goal, serialize_note, serialize_program,
@@ -32,6 +33,10 @@ SYNC_PROTOCOL = 1
 SYNC_STATE_KEY = 'sync_state'
 DEFAULT_PAGE = 100
 MAX_PAGE = 200
+# A page stops growing past this many bytes of JSON, so a phone never waits on one huge reply.
+PAGE_BYTES = 2 * 1024 * 1024
+# Entities are read this many at a time, so a page of large ones doesn't read what it can't hold.
+HYDRATE_CHUNK = 25
 _SNAPSHOT_TYPES = tuple(sorted(SYNC_ENTITIES))
 
 
@@ -88,6 +93,13 @@ def reset_sync_epoch(db_session) -> str:
     return epoch
 
 
+class _Page:
+    """What a page holds so far."""
+
+    def __init__(self):
+        self.changes, self.seen, self.size, self.stopped = [], set(), 0, False
+
+
 class SyncFeedService:
     def __init__(self, db_session):
         self.db_session = db_session
@@ -113,15 +125,20 @@ class SyncFeedService:
         ).all()
         has_more = len(rows) > limit
         rows = rows[:limit]
+        if with_data:
+            page = _Page()
+            kept = self._fill(user_id, page, rows, lambda row: (row.entity_type, row.entity_id, row.root_id))
+            has_more = has_more or len(kept) < len(rows)
+            rows, changes = kept, page.changes
+        else:
+            changes = [
+                {'type': row.entity_type, 'id': row.entity_id, 'root_id': row.root_id, 'origin': row.origin}
+                for row in rows
+            ]
         position = [rows[-1].xid, rows[-1].entity_type, rows[-1].entity_id] if has_more else [bound, '', '']
         return {
             'protocol': SYNC_PROTOCOL,
-            'changes': self._hydrate(
-                user_id, [(row.entity_type, row.entity_id, row.root_id) for row in rows],
-            ) if with_data else [
-                {'type': row.entity_type, 'id': row.entity_id, 'root_id': row.root_id, 'origin': row.origin}
-                for row in rows
-            ],
+            'changes': changes,
             'cursor': _encode([epoch, *position]),
             'has_more': has_more,
         }
@@ -139,18 +156,27 @@ class SyncFeedService:
             # Taken before the first page: anything that changes while paging is also in the feed.
             epoch, start = _state(self.db_session)['epoch'], self._bound()
             entity_type, after_id = _SNAPSHOT_TYPES[0], ''
-        rows = self._snapshot_rows(user_id, entity_type, after_id, limit)
-        next_page = None
-        if len(rows) > limit:
-            rows = rows[:limit]
-            next_page = [epoch, start, entity_type, rows[-1][1]]
-        else:
-            following = _SNAPSHOT_TYPES.index(entity_type) + 1
-            if following < len(_SNAPSHOT_TYPES):
-                next_page = [epoch, start, _SNAPSHOT_TYPES[following], '']
+        # One page runs on into the next types, so empty and small types cost no round trip.
+        page, next_page = _Page(), None
+        index = _SNAPSHOT_TYPES.index(entity_type)
+        while True:
+            room = limit - len(page.changes)
+            rows = self._snapshot_rows(user_id, entity_type, after_id, room)
+            full = len(rows) > room
+            kept = self._fill(user_id, page, rows[:room], lambda row: row)
+            if full or len(kept) < len(rows[:room]):
+                next_page = [epoch, start, entity_type, kept[-1][1] if kept else after_id]
+                break
+            index += 1
+            if index == len(_SNAPSHOT_TYPES):
+                break
+            entity_type, after_id = _SNAPSHOT_TYPES[index], ''
+            if len(page.changes) >= limit or page.stopped:
+                next_page = [epoch, start, entity_type, '']
+                break
         return {
             'protocol': SYNC_PROTOCOL,
-            'changes': [change for change in self._hydrate(user_id, rows) if not change['deleted']],
+            'changes': [change for change in page.changes if not change['deleted']],
             'next_page': _encode(next_page) if next_page else None,
             'cursor': None if next_page else _encode([epoch, start, '', '']),
         }
@@ -161,6 +187,8 @@ class SyncFeedService:
         ).scalar_one())
 
     def _snapshot_rows(self, user_id, entity_type, after_id, limit):
+        if limit <= 0:
+            return []
         table = Base.metadata.tables[SYNC_ENTITIES[entity_type]]
         statement = select(table.c.id, table.c.root_id).where(
             table.c.id > after_id, self._visible(table, user_id),
@@ -180,11 +208,35 @@ class SyncFeedService:
             own_root = and_(own_root, table.c.user_id == user_id)
         return and_(own_root, table.c.deleted_at.is_(None)) if 'deleted_at' in table.c else own_root
 
+    def _fill(self, user_id, page, rows, triple_of):
+        """Adds the changes of the leading rows that fit to ``page``, reading them a chunk at a time.
+
+        Returns the rows taken. A page always takes at least one; an entity named twice goes out once.
+        """
+        kept = []
+        for start in range(0, len(rows), HYDRATE_CHUNK):
+            chunk = rows[start:start + HYDRATE_CHUNK]
+            found = self._hydrate(user_id, [triple_of(row) for row in chunk])
+            for row in chunk:
+                entity_type, entity_id, _root = triple_of(row)
+                if (entity_type, entity_id) not in page.seen:
+                    change = found[(entity_type, entity_id)]
+                    size = len(json.dumps(change, separators=(',', ':'), default=str))
+                    if page.changes and page.size + size > PAGE_BYTES:
+                        page.stopped = True
+                        return kept
+                    page.seen.add((entity_type, entity_id))
+                    page.changes.append(change)
+                    page.size += size
+                kept.append(row)
+        return kept
+
     def _hydrate(self, user_id, rows):
+        """Each named entity's change, by (type, id)."""
         wanted: dict[str, dict] = {}
         for entity_type, entity_id, root_id in rows:
             wanted.setdefault(entity_type, {})[entity_id] = root_id
-        result = []
+        result = {}
         for entity_type, ids in wanted.items():
             table = Base.metadata.tables[SYNC_ENTITIES[entity_type]]
             visible = set(self.db_session.execute(
@@ -194,13 +246,13 @@ class SyncFeedService:
             payloads = load(visible, ids) if load and visible else (
                 self._load_columns(table, visible) if visible else {}
             )
-            result.extend({
+            result.update({(entity_type, entity_id): {
                 'type': entity_type,
                 'id': entity_id,
                 'root_id': root_id,
                 'deleted': entity_id not in payloads,
                 'data': payloads.get(entity_id),
-            } for entity_id, root_id in ids.items())
+            } for entity_id, root_id in ids.items()})
         return result
 
     def _load_columns(self, table, ids):
@@ -219,15 +271,11 @@ class SyncFeedService:
     def _by_id(self, model, ids, *options):
         return self.db_session.query(model).options(*options).filter(model.id.in_(list(ids))).all()
 
-    def _load_goal(self, visible, ids):
-        payloads = {}
-        for root_id in {ids[goal_id] for goal_id in visible}:
-            goals = load_fractal_goals_for_serialization(self.db_session, root_id)
-            payloads.update({
-                goal_id: serialize_goal(goals[goal_id], include_children=False)
-                for goal_id in visible if goal_id in goals
-            })
-        return payloads
+    def _load_goal(self, visible, _ids):
+        # Only the page's goals: a goal goes out without its children, so its fractal isn't needed.
+        goals = self._by_id(Goal, visible, *goal_serializer_load_options())
+        attach_last_review_dates(self.db_session, goals)
+        return {goal.id: serialize_goal(goal, include_children=False) for goal in goals}
 
     def _load_session(self, visible, _ids):
         service = SessionService(self.db_session)

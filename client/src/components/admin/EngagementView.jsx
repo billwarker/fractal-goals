@@ -5,10 +5,13 @@ import LiveSinceNote from './LiveSinceNote';
 import { wapSeries } from './usageParts';
 import styles from './UsageViews.module.css';
 
+const PLATFORM_NAMES = { web: 'Web', macos: 'Mac app', ios: 'iPhone app' };
+
 /** Overview → Engagement: the weekly KPI, daily activity, and which parts of the app get used. */
 export default function EngagementView({ data }) {
     const { wap, feature_adoption: adoption } = data.growth;
     const topPages = data.top_pages || [];
+    const platforms = data.platforms || [];
     return (
         <div className={styles.view}>
             <div className={styles.viewGrid}>
@@ -71,6 +74,7 @@ export default function EngagementView({ data }) {
                                 <tr>
                                     <th>Path</th>
                                     <th className={styles.num}>Views</th>
+                                    <th className={styles.num}>On phones</th>
                                     <th className={styles.num}>Users</th>
                                 </tr>
                             </thead>
@@ -79,13 +83,34 @@ export default function EngagementView({ data }) {
                                     <tr key={page.path}>
                                         <td>{page.path}</td>
                                         <td className={styles.num}>{page.count}</td>
+                                        <td className={styles.num}>{page.phone ?? 0}</td>
                                         <td className={styles.num}>{page.users}</td>
                                     </tr>
                                 ))}
-                                {topPages.length === 0 && <tr><td colSpan={3}>No page views recorded yet.</td></tr>}
+                                {topPages.length === 0 && <tr><td colSpan={4}>No page views recorded yet.</td></tr>}
                             </tbody>
                         </table>
                     </div>
+                    <h4 className={styles.subheading}>Apps</h4>
+                    <table className={styles.compactTable}>
+                        <thead>
+                            <tr>
+                                <th>App</th>
+                                <th className={styles.num}>Page views</th>
+                                <th className={styles.num}>Users</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {platforms.map((row) => (
+                                <tr key={row.platform}>
+                                    <td>{PLATFORM_NAMES[row.platform] || row.platform}</td>
+                                    <td className={styles.num}>{row.count}</td>
+                                    <td className={styles.num}>{row.users}</td>
+                                </tr>
+                            ))}
+                            {platforms.length === 0 && <tr><td colSpan={3}>No page views recorded yet.</td></tr>}
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>

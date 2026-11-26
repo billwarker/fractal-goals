@@ -4507,6 +4507,10 @@
       ],
       "title": "Root Id"
      },
+     "sort_order": {
+      "title": "Sort Order",
+      "type": "integer"
+     },
      "track_activities": {
       "anyOf": [
        {
@@ -4536,6 +4540,7 @@
      "owner_id",
      "created_at",
      "updated_at",
+     "sort_order",
      "inherit_parent_activities",
      "track_activities",
      "associated_activity_ids",
@@ -12554,6 +12559,40 @@
       ],
       "default": null,
       "title": "App Version"
+     },
+     "platform": {
+      "anyOf": [
+       {
+        "enum": [
+         "web",
+         "macos",
+         "ios"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Platform"
+     },
+     "viewport": {
+      "anyOf": [
+       {
+        "enum": [
+         "phone",
+         "tablet",
+         "desktop"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Viewport"
      },
      "visit_id": {
       "anyOf": [

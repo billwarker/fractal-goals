@@ -4,6 +4,7 @@
 
 #[cfg(target_os = "macos")]
 mod authorize;
+mod held;
 mod links;
 mod menu;
 #[cfg(target_os = "macos")]

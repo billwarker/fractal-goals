@@ -2,6 +2,8 @@
 
 use std::sync::Mutex;
 
+use crate::held::Held;
+
 use tauri::{AppHandle, Emitter, State, Url};
 use tauri_plugin_opener::OpenerExt;
 
@@ -13,7 +15,7 @@ pub struct Links(Mutex<Vec<String>>);
 
 pub fn open(app: &AppHandle, link: &str) {
     use tauri::Manager;
-    app.state::<Links>().0.lock().unwrap().push(link.to_string());
+    app.state::<Links>().0.held().push(link.to_string());
     window::show(app);
     let _ = app.emit("links-waiting", ());
 }
@@ -25,7 +27,7 @@ pub fn open_path(app: &AppHandle, path: &str) {
 
 #[tauri::command]
 pub fn take_links(links: State<Links>) -> Vec<String> {
-    std::mem::take(&mut *links.0.lock().unwrap())
+    std::mem::take(&mut *links.0.held())
 }
 
 /// Only what a browser or mail app should open: never a file or another app's scheme.

@@ -77,6 +77,8 @@ class TelemetryService:
                 visit_id=context.get("visit_id"),
                 surface=APP_SURFACE,
                 app_version=context.get("app_version"),
+                platform=context.get("platform"),
+                viewport=context.get("viewport"),
                 created_at=utc_now(),
             ))
             accepted += 1

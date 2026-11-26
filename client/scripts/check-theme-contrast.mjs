@@ -3,58 +3,8 @@
 // (light inherits whatever its block doesn't override), var() chains are resolved, and
 // translucent colours are composited over the surface they sit on. Fails on any pair below
 // its minimum. Run by `npm run check:contrast` and `./run-tests.sh lint`.
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { DARK_THEME_CARD, LIGHT_THEME_CANVAS, LIGHT_THEME_CARD, contrastRatio } from '../src/utils/themeColors.js';
-
-const clientRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const source = fs.readFileSync(path.join(clientRoot, 'src/design-tokens.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-
-function block(selector) {
-    const start = source.indexOf(`${selector} {`);
-    if (start === -1) throw new Error(`design-tokens.css has no ${selector} block`);
-    const body = source.slice(source.indexOf('{', start) + 1, source.indexOf('\n}', start));
-    const tokens = {};
-    for (const match of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) tokens[match[1]] = match[2].trim();
-    return tokens;
-}
-
-const darkTokens = block(':root');
-const themes = { dark: darkTokens, light: { ...darkTokens, ...block('[data-theme="light"]') } };
-
-function resolve(tokens, value, depth = 0) {
-    if (depth > 12) throw new Error(`var() cycle while resolving ${value}`);
-    return value.replace(/var\((--[\w-]+)(?:\s*,\s*([^)]+))?\)/g, (_, name, fallback) => {
-        const next = tokens[name] ?? fallback;
-        if (next === undefined) throw new Error(`undefined token ${name}`);
-        return resolve(tokens, next, depth + 1);
-    });
-}
-
-const toHex = (channels) => `#${channels.map((channel) => Math.round(channel).toString(16).padStart(2, '0')).join('')}`;
-
-/** A resolved colour as [r, g, b, alpha] (0–255, alpha 0–1), or null for anything else. */
-function parseColor(value) {
-    const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value);
-    if (hex) {
-        const digits = hex[1].length === 3 ? hex[1].replace(/./g, '$&$&') : hex[1];
-        return [0, 2, 4].map((offset) => parseInt(digits.slice(offset, offset + 2), 16)).concat(1);
-    }
-    const rgb = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(value);
-    if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), rgb[4] === undefined ? 1 : Number(rgb[4])];
-    const mix = /^color-mix\(in srgb,\s*(.+?)\s+([\d.]+)%\s*,\s*(.+?)\s*\)$/i.exec(value);
-    if (mix) {
-        const [first, second] = [parseColor(mix[1]), parseColor(mix[3])];
-        const weight = Number(mix[2]) / 100;
-        if (!first || !second || first[3] < 1 || second[3] < 1) return null;
-        return first.slice(0, 3).map((channel, index) => channel * weight + second[index] * (1 - weight)).concat(1);
-    }
-    if (value === 'white') return [255, 255, 255, 1];
-    if (value === 'black') return [0, 0, 0, 1];
-    return null;
-}
+import { parseColor, resolve, themes, toHex } from './lib/designTokens.mjs';
 
 function colorOf(theme, token, over = null) {
     const value = resolve(themes[theme], themes[theme][token] ?? token);

@@ -1,5 +1,6 @@
 > **Status: in progress (started 2026-11-25, branch `feat/device-sync-native-apps`).** All stages are being
-> built in order; the owner waived the checkpoints between them.
+> built in order; the owner waived the checkpoints between them. Stage 1 (sync) and stage 3 (Mac, unsigned)
+> are built and green in CI; stage 2 (iPhone) is next. The audit of stages 1 and 3 is below the table.
 >
 > | Part | State |
 > |---|---|
@@ -22,7 +23,7 @@
 > | Phase W WebKit test project | Built (`webkit` in `playwright.config.js`); offline reloads are skipped there, which Playwright's WebKit can't do |
 > | Phase W browsers in the device list | Deferred: browser sessions are stateless tokens, and making each a revocable record changes sign-in for everyone and adds a lookup to every request. "Sign out everywhere" covers them |
 > | Phase M Mac app | Built, unsigned (`desktop/`): Keychain sign-in, unsent changes in app-owned files, menus and shortcuts, menu-bar session timer, window kept on close, reminders as macOS notifications (Settings → General), `fractalgoals://` links, storage consent in the system sign-in window, save dialogs. `npm run smoke` drives the real app. Not done: Developer ID signing, notarization and the updater (need an Apple Developer account), universal links. Production `CORS_ORIGINS` allows `tauri://localhost` from the next deploy |
-> | Phase I iPhone | Not started: needs full Xcode and an Apple Developer account |
+> | Phase I iPhone | In progress (`planning/iphone-app-2026-11.md`). Built: `apple/FractalKit` (sync engine, domain ports, generated API types, design tokens), green on the shared merge cases, two offline devices and seeded faults against the real API; the app target (XcodeGen) with native sign-in, Selection, Goals (hierarchy mode), Sessions (list) and Notes (timeline, with offline edits), each in progress against its feature list in `apple/PARITY.md`; goal icons, levels and theme colours ported over shared cases; the embedded mobile web for everything else; `apple/PARITY.md` and Apple CI. Next: native screens in the plan's order. TestFlight needs the Apple Developer account |
 >
 > **Design changes while building:**
 > - The log is positioned by transaction id, not a per-user `change_seq`. A sequence value is assigned before
@@ -63,6 +64,37 @@
 > - No SSE stream: it would hold a Gunicorn worker per open tab. Visible clients poll every 15 s; one indexed read.
 > - Transactions anywhere on the Postgres server hold the feed back until they finish (late, never lost).
 > - After any database restore, `reset_sync_epoch` must run, because transaction ids restart.
+> - The iPhone keeps a record mirror (the web keeps read results): its queued changes carry idempotent effects
+>   laid over the records when read, and stay laid over until a pull begun after the server saved them ends.
+> - Snapshot pages run on through entity types and read entities 25 at a time, so a first download is about half
+>   the requests and time it was.
+> - In the iPhone's embedded web view the app owns the sign-in: the page asks it for access tokens.
+
+## Audit of stages 1 and 3 (2026-11-25)
+
+Scope: the 13 commits on the branch (281 files, +43.7k/−1.1k lines), read where a mistake loses or leaks
+data (change log and feed, merging, device sign-in, the outbox, the Mac app's queue), and every CI
+workflow (backend, frontend, browser on Chromium and WebKit, desktop, visual sweep), all green on `1e52d521`.
+
+| Area | Grade | Evidence | What holds it back |
+|---|---|---|---|
+| Change log and feed | **A** | Positioned by transaction id below `pg_snapshot_xmin`, so a late commit can't fall behind a cursor (tested). Every fractal table is classified synced or excluded (gate). A feed replayed over a snapshot equals a fresh read. Pruning and restores send devices to a snapshot | A goal page of the snapshot, or a feed page with one goal in it, loads that goal's whole fractal (`_load_goal`), so a first download grows with the square of the goal count. Pages are bounded by count, not bytes |
+| Device sign-in | **A** | Rotating refresh tokens, locked per device; a lost reply is forgiven once, any other reuse signs the device out; "sign out everywhere" and suspension reach devices through `session_version` | None found |
+| Offline writes (outbox) | **A** | Saved before shown, replayed with the same key, ordered per session, a lease and liveness ping let one tab take over from a frozen one, a seeded chaos test | Dense: 18 modules, and the rules live in comments rather than an ADR |
+| Merging and conflicts | **A-** | Field-by-field against what the device saw, clocks clamped to the server's, losing values recorded; sets on two devices are all kept; shared merge fixtures run against the real server | A lost value is shown only in Settings → Sync, not beside the goal or note it belongs to |
+| Offline reading | **B+** | Every screen opened is kept, sessions first, bounded in size and age | A screen never opened on that device isn't readable offline (a documented trade-off; the iPhone must not inherit it) |
+| API contract | **B+** | All 260 paths listed; what the apps read is typed and checked against every response in the suite; CI refuses a breaking change | Other responses are untyped; nothing generates code from the spec yet |
+| Mac app | **B+** | 7.8 MB; unsent changes written beside and renamed over with the folder synced; navigation allow-list; Keychain; `npm run smoke` drives the real app through sign-in, restart, offline and drain | Unsigned, no updater. The system sign-in window, `fractalgoals://` links, notifications and menu shortcuts were never exercised on the built app. 13 `lock().unwrap()` calls: one panic would fail every later command |
+| Web ↔ Mac parity | **A-** | One bundle; the audit bans shell globals, `window.open`, Blob URLs and `Notification` outside `platform/`; `native-shell.spec.js` runs the real build as a pretend shell; WebKit project in CI | Five modules outside `platform/` branch on `isNative` rather than asking for a capability |
+| Evidence for the checkpoints | **C-** | Outbox health events (drained, rejected, expired) reach product telemetry | No platform or build on events, no conflict or feed-lag counts, no integrity check, no Platforms view. Stage 4's ranking signal (`web_fallback_opened`) doesn't exist yet |
+| Docs | **C+** | `index.md` and this record kept current, design changes logged as they were made | ADR 0005 (device sync) and ADR 0006 (native clients) unwritten; the sync design section below describes `change_seq`, `/api/sync/ops` and SSE, none of which were built |
+| Release | **D** | Desktop CI (fmt, clippy, tests); `MIN_SUPPORTED_BUILDS` can force an update | No signing, notarization, updater or release pipeline; all of it waits on the Apple Developer account |
+| Tests | **A** | 6 Rust, 3,019 client, 110 browser (90 Chromium, 20 WebKit), 25 deploy-gate tests, plus the sync suites | Two-device convergence is tested server-side and web-to-web; nothing yet runs a native engine against it |
+
+**Overall: A- for what was built, B against the whole plan.** Correctness and safety, the expensive part, is
+done well. The gaps are evidence (telemetry), records (ADRs) and release, plus one performance fault that the
+iPhone's first sync would hit. The iPhone plan fixes the feed fault, the ADRs and the telemetry before its
+own screens.
 
 # Native Apple apps with cross-device sync: native iPhone, wrapped-web Mac
 
@@ -168,6 +200,10 @@ makes it achievable without redesigning the domain.
 ---
 
 ## Sync design (the core of this plan)
+
+> As first designed. What was built differs in the ways listed under "Design changes while building" at
+> the top: a transaction-id log in place of `change_seq`, ordinary REST writes with `Idempotency-Key` in
+> place of `/api/sync/ops`, and polling in place of SSE.
 
 ### Model
 

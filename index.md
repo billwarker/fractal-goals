@@ -736,7 +736,14 @@ runs simulated devices with seeded faults against the real API. After a restore,
 The Mac app (`desktop/`, Tauri 2) wraps the same `client/dist`: it injects `__FRACTAL_SHELL__` (`desktop/src/shell.js`)
 and answers its commands in Rust (Keychain, a file per unsent change, menus, menu-bar timer, notifications,
 `fractalgoals://` links). The client's side is `platform/NativeShellBridge.jsx` and `platform/reminders.js`;
-`platform.capabilities` says what only the app can do. The server must allow `tauri://localhost` in `CORS_ORIGINS`.
+`platform.capabilities` lists what the shell declares only it can do. The server must allow `tauri://localhost` in `CORS_ORIGINS`.
+The iPhone app (`apple/`, SwiftUI) matches mobile web screen by screen (`apple/PARITY.md`, ADR 0006). Its code is the
+`apple/FractalKit` Swift package (`swift test` on any Mac): `FractalSync` keeps a GRDB mirror of the feed with a queue of
+unsent changes laid over it, the same requests and op kinds as `client/src/offline/`; `FractalDomain` ports the rules in
+`tests/fixtures/`; `FractalAPI` holds types generated from `docs/api/openapi.json` (`apple/scripts/generate-api.sh`);
+`FractalDesign` reads `npm run export:tokens`. Screens not yet native are the bundled `client/dist` in a web view at
+`app://localhost` (also in `CORS_ORIGINS`), where the app owns the sign-in (`ownsSession`, `session_token`).
+`apple/App/project.yml` is generated with XcodeGen from `apple/Tools`. Plan: `planning/iphone-app-2026-11.md`.
 
 Rate limits key on the real client: `request_identity.py` trusts `X-Forwarded-For` only for
 requests attested by the nginx frontend's `TRUSTED_PROXY_SECRET`, at `TRUSTED_PROXY_HOPS`.
@@ -768,6 +775,7 @@ feature flags; provider, browser, operations and deployment evidence remain rele
 - `migrations/` — Alembic revisions
 - `client/` — React application
 - `desktop/` — the Mac app's shell around the client build ([README](desktop/README.md))
+- `apple/` — the iPhone app: `FractalKit` (its code and tests), `App` (the XcodeGen target), `PARITY.md`
 - `tests/unit`, `tests/integration`, `tests/performance` — backend verification layers
 - `docs/architecture/` — standing decisions and runbooks
 - `planning/` — detailed feature specs, audits, and delivery records
@@ -823,6 +831,8 @@ Gunicorn (`BROWSER_SERVER_WORKERS`, default 3), forking only after releasing its
 and tearing down only in the owning process. `npm run test:browser:smoke` runs one journey per area on
 desktop for quick local checks; CI runs the full suite. `npm run smoke` in `desktop/` drives the built Mac app
 itself (sign-in, restart, menu-bar timer, offline edit kept across a quit) against the same test server.
+`FRACTAL_TEST_SERVER=http://127.0.0.1:8012 swift test` in `apple/FractalKit` runs the iPhone engine's live suite
+(shared merge cases, two devices offline, seeded lost answers) against it too.
 
 Shared frontend test doubles live in `client/src/test/` (excluded from coverage), e.g.
 `test/programs/` for the FullCalendar mock and Days fixtures; test files register them with

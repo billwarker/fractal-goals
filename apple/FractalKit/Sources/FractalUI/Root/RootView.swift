@@ -1,0 +1,93 @@
+import FractalDesign
+import FractalFeatures
+import SwiftUI
+
+/// The app: signed out, downloading, out of date, or in. Screens not yet native are the embedded
+/// mobile web, so everything mobile web does works from the first build.
+public struct RootView: View {
+    @Environment(AppModel.self) private var model
+    let legal: LegalVersions
+
+    public init(legal: LegalVersions) { self.legal = legal }
+
+    public var body: some View {
+        Group {
+            switch model.phase {
+            case .starting:
+                Color.clear
+            case .signedOut:
+                SignInView(form: SignInModel(app: model, legal: legal), appURL: model.configuration.baseURL)
+            case .downloading(let count):
+                DownloadingView(count: count)
+            case .updateRequired:
+                UpdateRequiredView(appURL: model.configuration.baseURL)
+            case .ready:
+                MainView()
+            }
+        }
+        .background(Palette.appBackground)
+        .task { model.start() }
+    }
+}
+
+/// The first download, with what has arrived so far.
+struct DownloadingView: View {
+    let count: Int
+
+    var body: some View {
+        VStack(spacing: Metric.spacing("md")) {
+            ProgressView()
+            Text("Getting your goals onto this iPhone…").font(Metric.font("md", weight: .medium))
+                .foregroundStyle(Palette.textPrimary)
+            Text(count == 1 ? "1 record so far" : "\(count) records so far").font(Metric.font("sm"))
+                .foregroundStyle(Palette.textMuted).monospacedDigit()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// platform/UpdateRequiredScreen.jsx, natively.
+struct UpdateRequiredView: View {
+    let appURL: URL
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
+            Text("Update Fractal Goals").font(Metric.font("2xl", weight: .bold)).foregroundStyle(Palette.textPrimary)
+            Text("This version is too old to connect. Changes you haven't synced are safe on this device and sync once you update. Until then you can use Fractal Goals in your browser.")
+                .font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
+            Button("Open in browser") { openURL(appURL) }.buttonStyle(AppButtonStyle(variant: .secondary))
+        }
+        .padding(Metric.spacing("xl"))
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("lg")))
+        .padding(Metric.spacing("lg"))
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// Signed in. Each route is native once its screen is (apple/PARITY.md); until then it is the
+/// embedded mobile web, which handles its own navigation between web screens.
+struct MainView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var path: [Route] = []
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            SelectionView(model: SelectionModel(app: model), path: $path)
+                .navigationDestination(for: Route.self) { route in
+                    switch route {
+                    case .web(let path): WebScreen(path: path)
+                    case .goals(let rootId): GoalsView(model: GoalsModel(app: model, rootId: rootId), path: $path)
+                    case .sessions(let rootId): SessionsView(model: SessionsModel(app: model, rootId: rootId), path: $path)
+                    case .notes(let rootId): NotesView(model: NotesModel(app: model, rootId: rootId), path: $path)
+                    }
+                }
+        }
+        .tint(Palette.textPrimary)
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active { model.startPolling() } else { model.stopPolling() }
+        }
+    }
+}

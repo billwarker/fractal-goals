@@ -1,0 +1,114 @@
+name: Apple CI
+
+# The iPhone app (apple/): its Swift packages, then the app itself on a simulator. The packages run
+# their live suite against the real API (scripts/browser_test_server.py), as the browser tests do.
+on:
+  push:
+    branches: [main]
+    paths: ['apple/**', 'client/**', 'docs/api/**', 'tests/fixtures/**', 'services/sync_*', '.github/workflows/apple-ci.yml']
+  pull_request:
+    paths: ['apple/**', 'client/**', 'docs/api/**', 'tests/fixtures/**', 'services/sync_*', '.github/workflows/apple-ci.yml']
+
+env:
+  ENV: testing
+  DATABASE_URL: postgresql://fractal:fractal_dev_password@localhost:5432/postgres
+  JWT_SECRET_KEY: apple-ci-secret
+
+jobs:
+  fractalkit:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/cache@v4
+        with:
+          path: |
+            apple/Tools/.build
+            apple/FractalKit/.build
+          key: swiftpm-${{ runner.os }}-${{ hashFiles('apple/Tools/Package.resolved', 'apple/FractalKit/Package.resolved') }}
+      - name: Parity with mobile web, design tokens and the API contract are current
+        run: |
+          node apple/scripts/check-parity.mjs
+          node client/scripts/export-design-tokens.mjs --check
+          node client/scripts/export-goal-icons.mjs --check
+          apple/scripts/generate-api.sh --check
+      - name: Start PostgreSQL
+        run: |
+          brew install postgresql@16
+          brew services start postgresql@16
+          export PATH="$(brew --prefix postgresql@16)/bin:$PATH"
+          for _ in $(seq 30); do pg_isready -h localhost && break; sleep 1; done
+          psql -h localhost -d postgres -c "CREATE ROLE fractal LOGIN SUPERUSER PASSWORD 'fractal_dev_password'"
+      - name: Start the API
+        run: |
+          python -m pip install -r requirements.txt
+          (cd client && python ../scripts/browser_test_server.py > ../browser-server.log 2>&1 &)
+          curl -s --retry 60 --retry-connrefused --retry-delay 1 http://127.0.0.1:8012/api/readyz
+      - name: Swift tests (rules, sync engine, and the live suite)
+        working-directory: apple/FractalKit
+        env:
+          FRACTAL_TEST_SERVER: http://127.0.0.1:8012
+        run: swift test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: fractalkit-server-log
+          path: browser-server.log
+
+  iphone-app:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/cache@v4
+        with:
+          path: apple/Tools/.build
+          key: swift-tools-${{ runner.os }}-${{ hashFiles('apple/Tools/Package.resolved') }}
+      - name: Build the web client the app embeds
+        working-directory: client
+        run: |
+          npm ci
+          npm run build
+      - name: Generate the Xcode project
+        run: |
+          swift build --package-path apple/Tools -c release --product xcodegen
+          (cd apple/App && ../Tools/.build/release/xcodegen generate)
+      - name: Start PostgreSQL and the API
+        run: |
+          brew install postgresql@16
+          brew services start postgresql@16
+          export PATH="$(brew --prefix postgresql@16)/bin:$PATH"
+          for _ in $(seq 30); do pg_isready -h localhost && break; sleep 1; done
+          psql -h localhost -d postgres -c "CREATE ROLE fractal LOGIN SUPERUSER PASSWORD 'fractal_dev_password'"
+          python -m pip install -r requirements.txt
+          (cd client && python ../scripts/browser_test_server.py > ../browser-server.log 2>&1 &)
+          curl -s --retry 60 --retry-connrefused --retry-delay 1 http://127.0.0.1:8012/api/readyz
+      - name: Build and test on the simulator
+        working-directory: apple/App
+        run: |
+          set -o pipefail
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['name'] for r, ds in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in ds if d['name'].startswith('iPhone')))")
+          xcodebuild test -project FractalGoals.xcodeproj -scheme FractalGoals \
+            -destination "platform=iOS Simulator,name=$DEVICE" \
+            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} | tail -200
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: iphone-app-server-log
+          path: browser-server.log

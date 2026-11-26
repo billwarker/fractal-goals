@@ -190,14 +190,17 @@ class TestTelemetryTrackingPlan:
             '/api/telemetry/events',
             data=json.dumps({
                 'events': [{'name': 'page_view', 'path': '/:rootId/goals'}],
-                'context': {'visit_id': '0f8fad5b-d9cb-469f-a165-70867728950e', 'app_version': 'b-1234'},
+                'context': {
+                    'visit_id': '0f8fad5b-d9cb-469f-a165-70867728950e', 'app_version': 'b-1234',
+                    'platform': 'ios', 'viewport': 'phone',
+                },
             }),
             content_type='application/json',
         )
 
         stored = db_session.query(ProductEvent).one()
-        assert (stored.visit_id, stored.app_version, stored.surface) == (
-            '0f8fad5b-d9cb-469f-a165-70867728950e', 'b-1234', 'app',
+        assert (stored.visit_id, stored.app_version, stored.surface, stored.platform, stored.viewport) == (
+            '0f8fad5b-d9cb-469f-a165-70867728950e', 'b-1234', 'app', 'ios', 'phone',
         )
 
     def test_rejects_a_malformed_visit_id(self, authed_client):

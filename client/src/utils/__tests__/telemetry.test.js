@@ -153,8 +153,21 @@ describe('telemetry context and privacy signals', () => {
         const [payload, options] = recordEvents.mock.calls[0];
         expect(payload.context.visit_id).toMatch(/^[0-9a-f-]{36}$/);
         expect(payload.context.app_version).toBeTruthy();
+        expect(payload.context.platform).toBe('web');
+        // No viewport where the screen size can't be read.
+        expect(payload.context).not.toHaveProperty('viewport');
         expect(payload.events.every((event) => !('visit_id' in event))).toBe(true);
         expect(options).toEqual({ keepalive: false });
+    });
+
+    it('names a phone-sized screen a phone', async () => {
+        vi.stubGlobal('matchMedia', (query) => ({ matches: query === '(max-width: 768px)' }));
+        setTelemetryEnabled(true);
+        trackEvent('settings_opened');
+
+        await __telemetryTestHooks.flush();
+
+        expect(recordEvents.mock.calls[0][0].context.viewport).toBe('phone');
     });
 
     it('keeps one visit while events keep coming and starts a new one after 30 idle minutes', () => {
