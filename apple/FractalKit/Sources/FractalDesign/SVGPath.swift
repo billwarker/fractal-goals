@@ -120,11 +120,12 @@ public enum SVGPath {
         let step = delta / Double(segments)
         let handle = 4.0 / 3.0 * tan(step / 4)
         let pointAt = { (t: Double) -> CGPoint in
-            CGPoint(x: center.x + rx * cos(t) * cosPhi - ry * sin(t) * sinPhi,
-                    y: center.y + rx * cos(t) * sinPhi + ry * sin(t) * cosPhi)
+            let (u, v): (Double, Double) = (rx * cos(t), ry * sin(t))
+            return CGPoint(x: center.x + u * cosPhi - v * sinPhi, y: center.y + u * sinPhi + v * cosPhi)
         }
         let tangentAt = { (t: Double) -> CGPoint in
-            CGPoint(x: -rx * sin(t) * cosPhi - ry * cos(t) * sinPhi, y: -rx * sin(t) * sinPhi + ry * cos(t) * cosPhi)
+            let (u, v): (Double, Double) = (-rx * sin(t), ry * cos(t))
+            return CGPoint(x: u * cosPhi - v * sinPhi, y: u * sinPhi + v * cosPhi)
         }
         for index in 0..<segments {
             let a = theta + Double(index) * step, b = a + step

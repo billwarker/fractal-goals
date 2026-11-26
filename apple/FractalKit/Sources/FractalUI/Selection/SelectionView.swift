@@ -31,7 +31,7 @@ struct SelectionView: View {
         Group {
             if scrolls { ScrollView { content } } else { content.frame(maxHeight: .infinity, alignment: .top) }
         }
-        .background(Palette.appBackground)
+        .gridPaper()
         .overlay(alignment: .topTrailing) {
             if model.isAdmin {
                 Button("ADMIN") { path.append(.web("/admin")) }
@@ -69,7 +69,7 @@ struct SelectionView: View {
                 GoalIcon(shape: levels.icon(for: goal), color: Color(hex: primary),
                          secondaryColor: Color(hex: levels.secondaryColor(for: goal, dark: dark)), isSmart: smart, size: 200)
                 Text("FRACTAL GOALS")
-                    .font(.system(size: 22, weight: .heavy))
+                    .font(Metric.font(size: 22, weight: .heavy))
                     .tracking(1)
                     .foregroundStyle(Color(hex: text))
                     .shadow(color: text == "#1a1a1a" ? .clear : .black.opacity(0.8), radius: 5, y: 2)
@@ -103,11 +103,11 @@ struct SelectionView: View {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(spacing: Metric.spacing("sm")) {
                     Text(fractal.name)
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(Metric.font(size: 18, weight: .semibold))
                         .foregroundStyle(Palette.textPrimary)
                         .multilineTextAlignment(.center)
                     Text(typeDisplayName(fractal.type))
-                        .font(.system(size: 12, weight: .bold))
+                        .font(Metric.font(size: 12, weight: .bold))
                         .foregroundStyle(Palette.textSecondary)
                     GoalIcon(shape: levels.icon(for: fractal.goal),
                              color: Color(hex: levels.color(for: fractal.goal, dark: dark)),
@@ -117,7 +117,7 @@ struct SelectionView: View {
                 .frame(maxWidth: .infinity)
                 Spacer(minLength: Metric.spacing("md"))
                 Text(SelectionModel.createdLabel(fractal.createdAt))
-                    .font(.system(size: 11))
+                    .font(Metric.font(size: 11))
                     .foregroundStyle(Palette.textSecondary)
             }
             .padding(20)
@@ -140,8 +140,8 @@ struct SelectionView: View {
         // Creating a fractal uses the goal form, which is still the web's (apple/PARITY.md).
         Button { path.append(.web("/")) } label: {
             VStack(spacing: Metric.spacing("sm")) {
-                Text("+").font(.system(size: 48, weight: .light)).foregroundStyle(Palette.textMuted)
-                Text("New Fractal").font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                Text("+").font(Metric.font(size: 48, weight: .light)).foregroundStyle(Palette.textMuted)
+                Text("New Fractal").font(Metric.font(size: 18, weight: .semibold)).foregroundStyle(Palette.textPrimary)
             }
             .frame(maxWidth: .infinity, minHeight: 144)
             .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("lg")))

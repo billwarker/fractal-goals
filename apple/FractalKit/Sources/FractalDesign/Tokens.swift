@@ -1,3 +1,4 @@
+import CoreText
 import Foundation
 import SwiftUI
 
@@ -75,15 +76,25 @@ public enum Palette {
 public enum Metric {
     public static func spacing(_ name: String) -> CGFloat { CGFloat(DesignTokens.shared.spacing[name] ?? 8) }
     public static func radius(_ name: String) -> CGFloat { CGFloat(DesignTokens.shared.radius[name] ?? 8) }
-    /// A web type size as the iOS text style nearest it, so it grows with Dynamic Type.
+    /// A web type size (a `--font-size-*` token) in DM Sans, the web's typeface, growing with Dynamic Type.
     public static func font(_ name: String, weight: Font.Weight = .regular) -> Font {
-        .system(textStyle(name), weight: weight)
+        font(size: DesignTokens.shared.fontSize[name] ?? 15, weight: weight)
+    }
+
+    /// A size in CSS pixels, for the places the web's CSS sets one directly.
+    public static func font(size: Double, weight: Font.Weight = .regular) -> Font {
+        _ = Typeface.register
+        return .custom(Typeface.family, size: size, relativeTo: textStyle(size: size)).weight(weight)
     }
 
     /// iOS's default sizes: caption2 11, caption 12, footnote 13, subheadline 15, callout 16, body 17,
     /// title2 22, title 28.
     static func textStyle(_ name: String) -> Font.TextStyle {
-        switch DesignTokens.shared.fontSize[name] ?? 15 {
+        textStyle(size: DesignTokens.shared.fontSize[name] ?? 15)
+    }
+
+    static func textStyle(size: Double) -> Font.TextStyle {
+        switch size {
         case ..<11.5: .caption2
         case ..<12.5: .caption
         case ..<13.5: .footnote
@@ -94,4 +105,16 @@ public enum Metric {
         default: .title
         }
     }
+}
+
+/// DM Sans (Fonts/DMSans.ttf, SIL Open Font License, Fonts/OFL.txt): the typeface the web loads from
+/// Google Fonts. One variable font carries every weight.
+public enum Typeface {
+    public static let family = "DM Sans"
+
+    /// Registers the bundled font with the process once.
+    public static let register: Void = {
+        guard let url = Bundle.module.url(forResource: "DMSans", withExtension: "ttf", subdirectory: "Fonts") else { return }
+        CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+    }()
 }

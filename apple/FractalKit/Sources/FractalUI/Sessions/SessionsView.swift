@@ -14,14 +14,12 @@ struct SessionsView: View {
     var body: some View {
         VStack(spacing: 0) {
             let levels = app.goalLevels(rootId: model.rootId)
-            FractalHeader(rootId: model.rootId, current: .sessions,
-                          rootGoal: ((try? app.account?.mirror.entity("goal", id: model.rootId)) ?? nil)?.data,
-                          levels: levels, path: $path)
+            AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: .sessions, path: $path)
             Group {
                 if scrolls { ScrollView { list(levels) } } else { list(levels).frame(maxHeight: .infinity, alignment: .top) }
             }
         }
-        .background(Palette.appBackground)
+        .gridPaper()
         .task { await model.observe() }
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
@@ -96,6 +94,6 @@ struct StatusBadge: View {
     var body: some View {
         Image(systemName: completed ? "checkmark.circle.fill" : paused ? "pause.circle.fill" : "circle.dotted")
             .foregroundStyle(completed ? AnyShapeStyle(Palette.success) : paused ? AnyShapeStyle(Palette.warning) : AnyShapeStyle(Palette.brand))
-            .font(.system(size: 14))
+            .font(Metric.font(size: 14))
     }
 }

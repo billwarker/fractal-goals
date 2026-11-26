@@ -9,13 +9,14 @@ import SwiftUI
 struct GoalsView: View {
     @State var model: GoalsModel
     @Binding var path: [Route]
+    @Environment(AppModel.self) private var app
     @Environment(\.colorScheme) private var scheme
     /// Off for snapshots, which can't draw inside a scroll view.
     var scrolls = true
 
     var body: some View {
         VStack(spacing: 0) {
-            FractalHeader(rootId: model.rootId, current: .goals, rootGoal: model.root, levels: model.levels, path: $path)
+            AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: .goals, path: $path)
             Group {
                 if let tree = model.tree {
                     if scrolls {
@@ -28,7 +29,7 @@ struct GoalsView: View {
                 }
             }
         }
-        .background(Palette.appBackground)
+        .gridPaper()
         .task { await model.observe() }
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
@@ -80,20 +81,20 @@ struct GoalsView: View {
                          isSmart: node.isSmart, size: GoalTree.HierarchyLayout.iconSize)
                     .shadow(color: node.completed ? Color(hex: color).opacity(0.6) : .clear, radius: 3)
                 if let step = node.sequencePosition {
-                    Text("\(step)").font(.system(size: 10, weight: .bold)).foregroundStyle(Palette.textSecondary)
+                    Text("\(step)").font(Metric.font(size: 10, weight: .bold)).foregroundStyle(Palette.textSecondary)
                         .offset(x: -14, y: 4)
                         .accessibilityLabel("Step \(step) in sequence")
                 }
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(node.name)
-                    .font(.system(size: node.type == "UltimateGoal" ? 15 : 13, weight: node.type == "UltimateGoal" ? .bold : .semibold))
+                    .font(Metric.font(size: node.type == "UltimateGoal" ? 15 : 13, weight: node.type == "UltimateGoal" ? .bold : .semibold))
                     .foregroundStyle(node.completed ? AnyShapeStyle(Color(hex: color)) : AnyShapeStyle(Palette.textPrimary))
                     .lineLimit(2)
                     .frame(maxWidth: 220, alignment: .leading)
                     .opacity(node.paused ? 0.6 : 1)
                 if let completed = meta.completed {
-                    Text(completed).font(.system(size: 11)).foregroundStyle(Color(hex: color))
+                    Text(completed).font(Metric.font(size: 11)).foregroundStyle(Color(hex: color))
                 } else if meta.age != nil || meta.due != nil {
                     HStack(spacing: 4) {
                         if let age = meta.age { Text(age) }
@@ -105,74 +106,12 @@ struct GoalsView: View {
                                 .accessibilityLabel(due.description)
                         }
                     }
-                    .font(.system(size: 11))
+                    .font(Metric.font(size: 11))
                     .foregroundStyle(Palette.textSecondary)
                 }
             }
         }
         .accessibilityElement(children: .combine)
         .accessibilityHint(node.paused ? "Paused" : "")
-    }
-}
-
-/// components/layout/NavigationHeader.jsx at phone width: the fractal, the sections, Settings and Exit.
-struct FractalHeader: View {
-    enum Section: String, CaseIterable {
-        case goals, programs, sessions, notes, analytics
-
-        /// Native where the screen is (apple/PARITY.md), the embedded web where it isn't yet.
-        func route(_ rootId: String) -> Route {
-            switch self {
-            case .goals: .goals(rootId: rootId)
-            case .sessions: .sessions(rootId: rootId)
-            case .notes: .notes(rootId: rootId)
-            default: .web("/\(rootId)/\(rawValue)")
-            }
-        }
-    }
-
-    let rootId: String
-    let current: Section
-    let rootGoal: JSONValue?
-    let levels: GoalLevels
-    @Binding var path: [Route]
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        VStack(spacing: Metric.spacing("sm")) {
-            HStack(spacing: Metric.spacing("md")) {
-                if let rootGoal {
-                    GoalIcon(shape: levels.icon(for: rootGoal),
-                             color: Color(hex: levels.color(for: rootGoal, dark: scheme == .dark)),
-                             secondaryColor: Color(hex: levels.secondaryColor(for: rootGoal, dark: scheme == .dark)),
-                             isSmart: rootGoal["is_smart"]?.bool ?? false, size: 30)
-                    Text(rootGoal["name"]?.string ?? "").font(Metric.font("md", weight: .bold))
-                        .foregroundStyle(Palette.textPrimary).lineLimit(1)
-                }
-                Spacer()
-                headerButton("SETTINGS") { path.append(.web("/\(rootId)/\(current.rawValue)?settings=general")) }
-                headerButton("EXIT") { path.removeAll() }
-            }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: Metric.spacing("lg")) {
-                    ForEach(Section.allCases, id: \.self) { section in
-                        Button(section.rawValue.uppercased()) {
-                            guard section != current else { return }
-                            path.append(section.route(rootId))
-                        }
-                        .font(Metric.font("sm", weight: section == current ? .bold : .medium))
-                        .foregroundStyle(section == current ? AnyShapeStyle(Palette.textPrimary) : AnyShapeStyle(Palette.textSecondary))
-                        .accessibilityAddTraits(section == current ? .isSelected : [])
-                    }
-                }
-            }
-        }
-        .padding(.horizontal, Metric.spacing("md"))
-        .padding(.vertical, Metric.spacing("sm"))
-        .background(Palette.header)
-    }
-
-    private func headerButton(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(title, action: action).font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textPrimary)
     }
 }

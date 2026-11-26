@@ -206,6 +206,55 @@ Built in this order:
 6. **Notes** (`pages/Notes.jsx`, `components/notes/`): the feed, filters, create, edit, delete, and
    attachments (viewed online; thumbnails cached).
 
+### Step 2, revised (2026-11-26): rebuild each screen until it looks like mobile web
+
+**What happened.** The first native Goals, Sessions and Notes screens carried the web's data and rules,
+but their layout was invented: system font, iOS text styles, a home-made header, cards where the web
+has a timeline or an expanded session. Nothing compared them with the web, because the sweep captures
+were never used as a reference. The rule is parity with mobile web in **look** as well as features. So
+from here each screen is rebuilt from its React component and CSS, and checked against the web side by
+side.
+
+**Already done (the shared layer, 2026-11-26):**
+
+- `apple/scripts/parity-capture.sh` captures mobile web (Playwright, 390×844) and the app (iPhone 16e
+  simulator, 390×844) on the same seeded sweep account. `ParityCaptureTests` is the app's half.
+- DM Sans is bundled (OFL) and `Metric.font` draws the web's pixel sizes in it, still scaling with
+  Dynamic Type.
+- The grid-paper page (`GridPaper`), and the mobile header (`AppHeader` + `HeaderModel`): the fractal
+  switcher, the session action with the server's active-session rule, underlined sections, Settings and
+  Exit.
+- Each screen in `apple/PARITY.md` has a **"Looks like mobile web"** row. A screen can't be marked
+  native until it is ticked.
+
+**The loop, for every screen (expect a few passes each):**
+
+1. Read the screen's React component and CSS. Measure anything unclear in the browser at phone width
+   (computed font, size, colour, padding), as the header was.
+2. Port the layout into SwiftUI with the same structure, tokens and sizes. Port any rule it needs, with
+   the logic in `FractalFeatures` (tested) and shared fixtures where the web has one.
+3. Run `parity-capture.sh`, compare side by side (light, then dark), and fix the differences.
+4. Tick the screen's PARITY rows, including "Looks like mobile web". Then you review it in the simulator.
+   Your notes are the next pass.
+
+**Order and known gaps:**
+
+| # | Screen | Web source | Gaps today |
+|---|---|---|---|
+| 1 | Goals: hierarchy | `FlowTree.jsx`, `flowTree/FlowTreeNode.jsx`, `flowTreeLayout.js`, `flowTreeViewport.js`, `flowTreeGraphUtils.js`, `FlowTreeOptionsPane.jsx`, `FlowTree.module.css`, `pages/FractalGoals.css` | Fit-to-screen canvas with pinch and pan (`getHierarchyViewport`, `fitViewportToDrawn`). Step connectors from each icon's left. Blue active-lineage and completed edge colours (port `useFlowTreeMetrics` activity evidence over a shared fixture). The "HIERARCHY VIEW" bar with mode toggles and options. "+ Add Child Goal" links. Node text at the web's 12 px / 750 weight, 2-line clamp, 10 px meta |
+| 2 | Goals: tree mode and view options | same, `getLayoutedElements` (dagre) | Tree layout pinned by a node-position fixture exported from the JS. Hide completed, hide or fade inactive. Saved surface settings |
+| 3 | Goal Detail | `components/goalDetail/` | Native sheet as mobile web shows it; edits with merge fields; completion online |
+| 4 | Sessions | `pages/Sessions.jsx` and its components | Manage Templates and Manage Activities buttons. The selected (newest) session expanded inline: metadata grid, sections, activities with sets and totals. The Show Filters footer and query pane. Heatmap |
+| 5 | Notes | `pages/Notes.jsx`, `components/notes/` | The timeline: dated rail, context icons, breadcrumb context lines, "…" menu. The Show Filters footer and sheet |
+| 6 | Selection and Sign in | `pages/Selection.jsx`, `AuthModal` | Small: uppercase tracking on labels, outlined square buttons, card weights |
+| 7 | Create Session, Session Detail | as Step 2 items 5 above | Built new, with the same loop from the start |
+
+Then Step 3's desk screens, with the same loop.
+
+**What "done" means for Stage 2:** every practice screen's PARITY rows are ticked (features and look), in
+light and dark, on the iPhone 16e and a Pro Max. The XCUITest journeys pass in CI. Then the first
+TestFlight build, once the Apple Developer account exists.
+
 ### Step 3: desk screens, native in order of phone use (about 10–14 weeks in total)
 
 The order comes from Step 0's `page_view` by `viewport` and from `web_fallback_opened`. It is set once
@@ -277,6 +326,8 @@ a web screen gains a feature row its native screen lacks, so the two can't drift
 
 ## This round of work
 
-Step 0, then Step 1, are done and verified locally. Step 2 starts with the embedded mobile web, then
-sign-in. Each step is left
-uncommitted for your review. The delivery record's status table is updated as parts land.
+- **Done:** Steps 0 and 1. The embedded mobile web, sign-in, Selection, and the first native Goals,
+  Sessions and Notes. The app builds and its sign-in journey passes on the iOS simulator with Xcode 26.3.
+  The shared look (DM Sans, grid paper, mobile header) now matches the web.
+- **Next:** the revised Step 2 loop, starting with Goals hierarchy mode, one screen per iteration, each
+  reviewed in the simulator before the next.

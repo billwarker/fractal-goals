@@ -15,14 +15,12 @@ struct NotesView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            FractalHeader(rootId: model.rootId, current: .notes,
-                          rootGoal: ((try? app.account?.mirror.entity("goal", id: model.rootId)) ?? nil)?.data,
-                          levels: app.goalLevels(rootId: model.rootId), path: $path)
+            AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: .notes, path: $path)
             Group {
                 if scrolls { ScrollView { timeline } } else { timeline.frame(maxHeight: .infinity, alignment: .top) }
             }
         }
-        .background(Palette.appBackground)
+        .gridPaper()
         .task { await model.observe() }
         .confirmationDialog("Delete this note?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
                             titleVisibility: .visible) {

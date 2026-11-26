@@ -4,6 +4,9 @@ The iPhone app matches mobile web screen by screen (ADR 0006): each native scree
 concepts and modes as the mobile-web screen it replaces, and nothing mobile web lacks. A screen not yet
 native is the mobile web build inside the app, so the app is complete from the first build.
 
+Features are judged against the web screen, and so is the look: `apple/scripts/parity-capture.sh` captures
+mobile web and the app on the same seeded account at the same size for side-by-side comparison.
+
 `node apple/scripts/check-parity.mjs` (CI) fails when a route in `client/src/FractalRoutes.jsx` or a surface
 in `client/e2e/sweep/manifest.js` has no row here, when a row names one that no longer exists, or when a
 screen marked **native** has an unticked feature.
@@ -63,6 +66,7 @@ the signed-in phone app, or admin).
 
 From `components/modals/AuthModal.jsx`.
 
+- [ ] Looks like mobile web: matches it side by side in `apple/scripts/parity-capture.sh` (type, spacing, colours, controls)
 - [x] Log in with username or email and password; the same required-field errors
 - [x] Forgot password: asks for the email above, sends the reset link, the same messages
 - [x] Sign up with username, email, invite key and password; at least 8 characters
@@ -77,6 +81,7 @@ From `components/modals/AuthModal.jsx`.
 
 From `pages/Selection.jsx`, at phone width.
 
+- [ ] Looks like mobile web: matches it side by side in `apple/scripts/parity-capture.sh` (type, spacing, colours, controls)
 - [x] Header logo in the top fractal's level shape and colours (the last opened, else the highest level's SMART goal), with "FRACTAL GOALS" over it
 - [x] Welcome, username; SETTINGS and LOGOUT; ADMIN for admins
 - [x] A card per fractal: name, level name, level icon (SMART or not), created date; opening it remembers it
@@ -89,22 +94,28 @@ From `pages/Selection.jsx`, at phone width.
 
 From `pages/FractalGoals.jsx`, `FlowTree.jsx` and `components/flowTree/` at phone width.
 
-- [x] Hierarchy mode, phones' default: indented rows joined by elbow lines, 28 pt per level, 84 pt per row
+- [ ] Looks like mobile web: matches it side by side in `apple/scripts/parity-capture.sh` (type, spacing, colours, controls)
+- [x] Hierarchy mode, phones' default: the web's positions (28 pt per level, 84 pt per row)
+- [ ] Hierarchy mode drawn as the web draws it: fitted to the screen below the options bar, pinch and pan, step connectors, coloured by recent practice (blue) and completion
+- [ ] The "HIERARCHY VIEW" bar: the mode toggles and the options button
+- [ ] "+ Add Child Goal" / "+ Add Immediate Goal" under each open goal
 - [x] Children in the server's order, then the level's `sort_children_by`, sequenced siblings together with step numbers
 - [x] Each goal's level icon and colours (SMART or not); completed goals in the completion colour with their date
 - [x] "Age" and the due date, coloured soon and overdue, in the user's timezone
-- [x] The mobile header: the fractal, the five sections, Settings and Exit
+- [x] The mobile header as the web's: the fractal switcher, the session action (+ ADD SESSION, or the session in progress or paused), the five sections with the current one underlined, Settings and Exit
 - [x] Works offline from the phone's copy
 - [ ] Tree mode (the flow-tree canvas), and switching between modes
 - [ ] The view options (hide completed, hide or fade inactive goals) and saved surface layouts
 - [ ] Goal Detail natively (opens the web's for now)
 - [ ] Adding a child goal from the tree
-- [ ] Scoping to a program, and the session action in the header
+- [ ] Scoping to a program
+- [ ] ASK AI in the header, when the agent is on
 
 ### Sessions
 
 From `pages/Sessions.jsx` and `components/sessions/` at phone width.
 
+- [ ] Looks like mobile web: matches it side by side in `apple/scripts/parity-capture.sh` (type, spacing, colours, controls)
 - [x] The default query: the last 90 days, newest first
 - [x] A card per session: start in the user's timezone, duration, status, note count, name, template badge in its colour, up to three goal tags and "+N"
 - [x] "Open →" to the session
@@ -118,6 +129,7 @@ From `pages/Sessions.jsx` and `components/sessions/` at phone width.
 
 From `pages/Notes.jsx` and `components/notes/` at phone width.
 
+- [ ] Looks like mobile web: matches it side by side in `apple/scripts/parity-capture.sh` (type, spacing, colours, controls)
 - [x] The count, then every note newest first, grouped by day ("Today ·", "Yesterday ·") in the user's timezone
 - [x] Each note's type, kind badge, next-time pin label, time and markdown content
 - [x] Editing and deleting a note, offline too (the web's queued requests)

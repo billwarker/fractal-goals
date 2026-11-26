@@ -1,0 +1,71 @@
+import FractalAPI
+import FractalSync
+import Foundation
+import Observation
+
+/// What the header shows, as components/layout/NavigationHeader.jsx: the fractal and the others to
+/// switch to, and the session action, which opens the session in progress if there is one.
+@MainActor
+@Observable
+public final class HeaderModel {
+    public struct ActiveSession: Equatable, Sendable {
+        public let id: String
+        public let paused: Bool
+    }
+
+    public let rootId: String
+    public private(set) var fractals: [SelectionModel.Fractal] = []
+    public private(set) var activeSession: ActiveSession?
+    let app: AppModel
+
+    public init(app: AppModel, rootId: String) {
+        self.app = app
+        self.rootId = rootId
+    }
+
+    public var root: SelectionModel.Fractal? { fractals.first { $0.id == rootId } }
+    public var levels: GoalLevels { app.goalLevels(rootId: rootId) }
+    public var otherFractals: [SelectionModel.Fractal] { fractals.filter { $0.id != rootId } }
+
+    public func observe() async {
+        async let goals: Void = observeFractals()
+        async let sessions: Void = observeSessions()
+        _ = await (goals, sessions)
+    }
+
+    private func observeFractals() async {
+        guard let mirror = app.account?.mirror else { return }
+        do {
+            for try await goals in mirror.observe("goal") {
+                fractals = goals.filter { ($0.data["attributes"]?["parent_id"] ?? .null).isNull }
+                    .map { SelectionModel.fractal($0) }
+                    .sorted { ($0.createdAt ?? .distantPast, $0.id) < ($1.createdAt ?? .distantPast, $1.id) }
+            }
+        } catch {}
+    }
+
+    private func observeSessions() async {
+        guard let mirror = app.account?.mirror else { return }
+        do {
+            for try await sessions in mirror.observe("session", rootId: rootId) {
+                activeSession = Self.active(sessions.map { ($0.id, $0.data) })
+            }
+        } catch {}
+    }
+
+    /// The server's rule (session_lifecycle_service.get_active_session): the earliest-created
+    /// session not completed.
+    nonisolated static func active(_ sessions: [(id: String, data: JSONValue)]) -> ActiveSession? {
+        let field = { (session: JSONValue, name: String) in session[name] ?? session["attributes"]?[name] }
+        let open = sessions.filter { !(field($0.data, "completed")?.bool ?? false) }
+        let created = { (session: JSONValue) in field(session, "created_at")?.string ?? "" }
+        guard let first = open.min(by: { created($0.data) < created($1.data) }) else { return nil }
+        return ActiveSession(id: first.id, paused: field(first.data, "is_paused")?.bool ?? false)
+    }
+
+    /// Remembered as the web does, so Selection and the web open this fractal next time.
+    public func remember(_ rootId: String) {
+        guard let key = app.account.map({ "fractal_recent_root_id:\($0.userId)" }) else { return }
+        UserDefaults.standard.set(rootId, forKey: key)
+    }
+}
