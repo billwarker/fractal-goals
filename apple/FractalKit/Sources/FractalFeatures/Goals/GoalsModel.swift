@@ -18,13 +18,22 @@ public final class GoalsModel {
     /// of the server when online, else the last answer this phone kept.
     public private(set) var evidence: Set<String> = []
     public private(set) var activeLineage: Set<String> = []
+    /// Hierarchy (phones' default) or tree; kept per device, as the web keeps goalsViewMode.
+    public var mode: ViewMode {
+        didSet { UserDefaults.standard.set(mode.rawValue, forKey: "goals_view_mode:\(rootId)") }
+    }
     let app: AppModel
+
+    public enum ViewMode: String, Sendable {
+        case hierarchy, tree
+    }
     private var goals: [JSONValue] = []
 
     public init(app: AppModel, rootId: String) {
         self.app = app
         self.rootId = rootId
         levels = app.goalLevels(rootId: rootId)
+        mode = UserDefaults.standard.string(forKey: "goals_view_mode:\(rootId)").flatMap(ViewMode.init(rawValue:)) ?? .hierarchy
         evidence = Set(evidenceKey.flatMap { UserDefaults.standard.stringArray(forKey: $0) } ?? [])
     }
 

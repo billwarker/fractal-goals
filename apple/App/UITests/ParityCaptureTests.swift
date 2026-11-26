@@ -28,6 +28,11 @@ final class ParityCaptureTests: XCTestCase {
         fractal.tap()
         sleep(2)
         save("goals", to: directory)
+        app.buttons["Tree"].firstMatch.tap()
+        sleep(2)
+        save("goals-tree", to: directory)
+        app.buttons["Hierarchy"].firstMatch.tap()
+        sleep(1)
         for (tab, name) in [("SESSIONS", "sessions"), ("NOTES", "notes")] {
             app.buttons[tab].firstMatch.tap()
             sleep(2)

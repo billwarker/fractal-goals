@@ -207,3 +207,10 @@ public struct GoalTree: Sendable {
             .trimmingCharacters(in: .whitespaces)
     }
 }
+
+extension GoalTree {
+    /// Tree mode's positions (getLayoutedElements): each goal's icon corner, nodes and edges in tree order.
+    public func treePositions(_ dimensions: TreeLayout.Dimensions) -> [String: CGPoint] {
+        TreeLayout.positions(nodes: nodes.map(\.id), edges: edges.map { ($0.parentId, $0.childId) }, dimensions: dimensions)
+    }
+}

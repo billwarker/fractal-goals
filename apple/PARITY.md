@@ -97,14 +97,15 @@ From `pages/FractalGoals.jsx`, `FlowTree.jsx` and `components/flowTree/` at phon
 - [ ] Looks like mobile web: matches it side by side in `apple/scripts/parity-capture.sh` (type, spacing, colours, controls)
 - [x] Hierarchy mode, phones' default: the web's positions (28 pt per level, 84 pt per row)
 - [x] Hierarchy mode drawn as the web draws it: fitted to the screen below the options bar, pinch and pan, step connectors, coloured by recent practice (blue, from the server's evidence, kept for offline) and completion
-- [ ] The "HIERARCHY VIEW" bar: drawn as the web's; Tree and "+" open the web's Goals page until tree mode and the options are native
+- [ ] The options bar ("HIERARCHY VIEW" / "TREE VIEW"): drawn as the web's, the mode toggles native; "+" opens the web's Goals page until the options are native
 - [ ] "+ Add Child Goal" / "+ Add Immediate Goal" under each open goal: shown; opens the goal on the web until the goal form is native
 - [x] Children in the server's order, then the level's `sort_children_by`, sequenced siblings together with step numbers
 - [x] Each goal's level icon and colours (SMART or not); completed goals in the completion colour with their date
 - [x] "Age" and the due date, coloured soon and overdue, in the user's timezone
 - [x] The mobile header as the web's: the fractal switcher, the session action (+ ADD SESSION, or the session in progress or paused), the five sections with the current one underlined, Settings and Exit
 - [x] Works offline from the phone's copy
-- [ ] Tree mode (the flow-tree canvas), and switching between modes
+- [x] Tree mode: dagre's layout ported (`TreeLayout`, pinned to the web's positions by `tests/fixtures/flow_tree_layout_cases.json`), straight edges between icons, active branches glowing with the dashed flow to the root, fitted to the screen, pinch and pan
+- [x] Switching between hierarchy and tree, kept per device as the web keeps it
 - [ ] The view options (hide completed, hide or fade inactive goals) and saved surface layouts
 - [ ] Goal Detail natively (opens the web's for now)
 - [ ] Adding a child goal from the tree

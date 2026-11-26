@@ -19,14 +19,18 @@ struct GoalsView: View {
             AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: .goals, path: $path)
             ZStack(alignment: .topLeading) {
                 if let tree = model.tree {
-                    HierarchyCanvas(tree: tree, model: model, interactive: scrolls,
-                                    topInset: GoalsOptionsBar.bottom + 12,
-                                    open: { path.append(.web("/\(model.rootId)/goals?goal=\($0)")) })
+                    switch model.mode {
+                    case .hierarchy:
+                        HierarchyCanvas(tree: tree, model: model, interactive: scrolls,
+                                        topInset: GoalsOptionsBar.bottom + 12, open: openGoal)
+                    case .tree:
+                        TreeCanvas(tree: tree, model: model, interactive: scrolls, open: openGoal)
+                    }
                 } else {
                     ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                GoalsOptionsBar(width: viewport.width) {
-                    // Tree mode and the view options are the web's until native (apple/PARITY.md).
+                GoalsOptionsBar(width: viewport.width, mode: model.mode, choose: { model.mode = $0 }) {
+                    // The view options are the web's until native (apple/PARITY.md).
                     path.append(.web("/\(model.rootId)/goals"))
                 }
             }
@@ -38,19 +42,23 @@ struct GoalsView: View {
         .toolbar(.hidden, for: .navigationBar)
         #endif
     }
+
+    private func openGoal(_ id: String) { path.append(.web("/\(model.rootId)/goals?goal=\(id)")) }
 }
 
 /// FlowTreeOptionsPane.jsx minimized, at phone width (pages/FractalGoals.css): "HIERARCHY VIEW", the
 /// Hierarchy and Tree toggles and the expand button, 20 pt in from the corner and scaled to 0.94.
 struct GoalsOptionsBar: View {
     let width: CGFloat
+    var mode: GoalsModel.ViewMode = .hierarchy
+    var choose: (GoalsModel.ViewMode) -> Void = { _ in }
     let openWeb: () -> Void
     /// The bar's bottom edge below the canvas top: 20 pt in, 40 pt tall at 0.94.
     static let bottom: CGFloat = 20 + 40 * 0.94
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 20) {
-            Text("HIERARCHY VIEW")
+            Text(mode == .hierarchy ? "HIERARCHY VIEW" : "TREE VIEW")
                 .font(Metric.font(size: 11, weight: .bold))
                 .tracking(0.88)
                 .foregroundStyle(Palette.textPrimary.opacity(0.78))
@@ -58,8 +66,8 @@ struct GoalsOptionsBar: View {
                 .frame(height: 20)
             HStack(alignment: .bottom, spacing: 20) {
                 HStack(alignment: .bottom, spacing: 8) {
-                    toggle(ViewModeIcon.hierarchy, label: "Hierarchy", active: true) {}
-                    toggle(ViewModeIcon.tree, label: "Tree", active: false, action: openWeb)
+                    toggle(ViewModeIcon.hierarchy, label: "Hierarchy", active: mode == .hierarchy) { choose(.hierarchy) }
+                    toggle(ViewModeIcon.tree, label: "Tree", active: mode == .tree) { choose(.tree) }
                 }
                 Button(action: openWeb) {
                     Text("+")
@@ -149,7 +157,7 @@ struct HierarchyCanvas: View {
                 .offset(x: camera.offset.x, y: camera.offset.y)
                 .frame(width: box.size.width, height: box.size.height, alignment: .topLeading)
                 .contentShape(Rectangle())
-                .gesture(interactive ? gestures : nil)
+                .gesture(interactive ? panZoom($camera, start: $gestureStart) : nil)
                 .onChange(of: drawn) { fit(box.size) }
                 .onChange(of: box.size) { fit(box.size, force: true) }
         }
@@ -233,29 +241,6 @@ struct HierarchyCanvas: View {
             x: insets.left + (area.width - bounds.width * zoom) / 2 - bounds.minX * zoom,
             y: insets.top + max(0, (area.height - bounds.height * zoom) / 2) - bounds.minY * zoom))
         fittedTo = size
-    }
-
-    private var gestures: some Gesture {
-        let pinch = MagnifyGesture()
-            .onChanged { value in
-                let start = gestureStart ?? camera
-                gestureStart = start
-                let zoom = min(1.6, max(0.06, start.zoom * value.magnification))
-                let anchor = value.startLocation
-                camera = Camera(zoom: zoom, offset: CGPoint(
-                    x: anchor.x - (anchor.x - start.offset.x) * zoom / start.zoom,
-                    y: anchor.y - (anchor.y - start.offset.y) * zoom / start.zoom))
-            }
-            .onEnded { _ in gestureStart = nil }
-        let pan = DragGesture(minimumDistance: 4)
-            .onChanged { value in
-                let start = gestureStart ?? camera
-                gestureStart = start
-                camera.offset = CGPoint(x: start.offset.x + value.translation.width,
-                                        y: start.offset.y + value.translation.height)
-            }
-            .onEnded { _ in gestureStart = nil }
-        return SimultaneousGesture(pinch, pan)
     }
 }
 
