@@ -133,9 +133,77 @@ public struct GoalTree: Sendable {
         public static let rowHeight: Double = 84
         public static let origin = (x: 24.0, y: 32.0)
         public static let iconSize: Double = 22
+        /// FlowTree.module.css `.nodeContainerHierarchy` pads the icon 4 pt down.
+        public static let iconTop: Double = 4
 
         public static func position(_ node: Node) -> (x: Double, y: Double) {
             (origin.x + Double(node.depth) * indent, origin.y + Double(node.row) * rowHeight)
         }
+
+        /// Where a connector meets a node: React Flow's left handle, 4 pt left of the icon at its middle.
+        public static func handle(_ node: Node) -> (x: Double, y: Double) {
+            let at = position(node)
+            return (at.x - 4, at.y + iconTop + iconSize / 2)
+        }
+
+        /// A React Flow `step` edge between two left handles: out 20 pt, down, then across.
+        public static func connector(from parent: Node, to child: Node) -> [(x: Double, y: Double)] {
+            let from = handle(parent), to = handle(child)
+            let elbow = min(from.x, to.x) - 20
+            return [from, (elbow, from.y), (elbow, to.y), to]
+        }
+    }
+
+    /// flowTreeGraphUtils.js: an edge is drawn plain; in the completion colour when its goal is complete;
+    /// or, on an active branch (both ends active), in the active-branch colour (the completion colour when
+    /// both ends are complete), thicker.
+    public enum EdgeStyle: Equatable, Sendable {
+        case plain
+        case completed
+        case active(completedColor: Bool, completedEdge: Bool)
+
+        public var width: Double {
+            switch self {
+            case .plain: 1.5
+            case .completed: 2.5
+            case .active(_, let completedEdge): completedEdge ? 3 : 2.25
+            }
+        }
+    }
+
+    public func style(_ edge: Edge, activeLineage: Set<String>) -> EdgeStyle {
+        guard activeLineage.contains(edge.parentId), activeLineage.contains(edge.childId) else {
+            return edge.completed ? .completed : .plain
+        }
+        let parentCompleted = nodes.first { $0.id == edge.parentId }?.completed ?? false
+        return .active(completedColor: parentCompleted && edge.completed, completedEdge: edge.completed)
+    }
+
+    /// useFlowTreeMetrics.js `getActiveLineageIds`: each goal with recent evidence and its ancestors,
+    /// stopping at a paused goal.
+    public func activeLineage(evidence: Set<String>) -> Set<String> {
+        let byId = Dictionary(uniqueKeysWithValues: nodes.map { ($0.id, $0) })
+        var active = Set<String>()
+        for goalId in evidence {
+            var current: String? = goalId
+            while let id = current {
+                if byId[id]?.paused == true { break }
+                active.insert(id)
+                current = byId[id]?.parentId
+            }
+        }
+        return active
+    }
+
+    /// flowTreeGraphUtils.js: "+ Add <child type>" names the one level a goal can have beneath it, else
+    /// "Child Goal" (goalHelpers.js `getValidChildTypes`: any lower level). None for the lowest level.
+    public static func childTypeName(for type: String?) -> String? {
+        let ranks = ["UltimateGoal", "LongTermGoal", "MidTermGoal", "ShortTermGoal", "ImmediateGoal"]
+        guard let type, let rank = ranks.firstIndex(of: type) else { return nil }
+        let below = ranks[(rank + 1)...]
+        guard let only = below.first else { return nil }
+        guard below.count == 1 else { return "Child Goal" }
+        return only.replacingOccurrences(of: "([A-Z])", with: " $1", options: .regularExpression)
+            .trimmingCharacters(in: .whitespaces)
     }
 }

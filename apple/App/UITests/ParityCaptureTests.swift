@@ -32,6 +32,12 @@ final class ParityCaptureTests: XCTestCase {
             app.buttons[tab].firstMatch.tap()
             sleep(2)
             save(name, to: directory)
+            // A screen further down, for the lists.
+            let middle = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+            middle.press(forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: -600)),
+                         withVelocity: 400, thenHoldForDuration: 0.3)
+            sleep(1)
+            save("\(name)-2", to: directory)
         }
     }
 

@@ -25,6 +25,7 @@ struct AppHeader: View {
     let current: Section?
     @Binding var path: [Route]
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.viewport) private var viewport
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -75,7 +76,7 @@ struct AppHeader: View {
                 }
                 Text("▾").font(Metric.font(size: 9)).foregroundStyle(Palette.textMuted)
             }
-            .frame(width: 52, height: 48)
+            .frame(width: viewport.atMost(360) ? 46 : 52, height: 48)
             .contentShape(Rectangle())
         }
         .accessibilityLabel("Switch fractal")
@@ -94,10 +95,11 @@ struct AppHeader: View {
             path.append(.web(active.map { "/\(model.rootId)/session/\($0.id)" } ?? "/\(model.rootId)/create-session"))
         } label: {
             Text(label)
-                .font(Metric.font(size: 10, weight: .bold))
+                .font(Metric.font(size: viewport.atMost(360) ? 9 : 10, weight: .bold))
                 .foregroundStyle(foreground)
                 .lineLimit(1)
-                .frame(width: 164, height: 34)
+                // .mobileTopAddBtn: clamp(150px, 42vw, 190px), 140px at 360px and below.
+                .frame(width: viewport.atMost(360) ? 140 : Viewport.clamp(150, viewport.vw(42), 190), height: 34)
                 .background(background, in: RoundedRectangle(cornerRadius: 4))
                 .overlay {
                     if let border { RoundedRectangle(cornerRadius: 4).strokeBorder(border, lineWidth: 1) }
@@ -134,7 +136,7 @@ struct AppHeader: View {
     private func textButton(_ title: String, color: ThemeColor, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(Metric.font(size: 11, weight: .medium))
+                .font(Metric.font(size: viewport.atMost(360) ? 9 : 11, weight: .medium))
                 .tracking(0.5)
                 .foregroundStyle(color)
                 .padding(.horizontal, 10)

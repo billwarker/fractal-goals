@@ -26,6 +26,7 @@ public struct RootView: View {
             }
         }
         .background(Palette.appBackground)
+        .measuresViewport()
         .task { model.start() }
     }
 }

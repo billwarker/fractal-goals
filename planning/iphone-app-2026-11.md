@@ -242,12 +242,23 @@ side.
 | # | Screen | Web source | Gaps today |
 |---|---|---|---|
 | 1 | Goals: hierarchy | `FlowTree.jsx`, `flowTree/FlowTreeNode.jsx`, `flowTreeLayout.js`, `flowTreeViewport.js`, `flowTreeGraphUtils.js`, `FlowTreeOptionsPane.jsx`, `FlowTree.module.css`, `pages/FractalGoals.css` | Fit-to-screen canvas with pinch and pan (`getHierarchyViewport`, `fitViewportToDrawn`). Step connectors from each icon's left. Blue active-lineage and completed edge colours (port `useFlowTreeMetrics` activity evidence over a shared fixture). The "HIERARCHY VIEW" bar with mode toggles and options. "+ Add Child Goal" links. Node text at the web's 12 px / 750 weight, 2-line clamp, 10 px meta |
+|   | ↳ pass 1 (2026-11-26) | | **Done:** fit-to-screen canvas with pinch and pan, step connectors (pinned to the web's paths), active-lineage colours from the server's evidence (cached offline), node layout, options bar, add-child links. Matches in light, dark and on a Pro Max. **Left:** Tree and "+" open the web; add-child opens the goal on the web; ♭ falls back to a system glyph (DM Sans lacks it) |
 | 2 | Goals: tree mode and view options | same, `getLayoutedElements` (dagre) | Tree layout pinned by a node-position fixture exported from the JS. Hide completed, hide or fade inactive. Saved surface settings |
 | 3 | Goal Detail | `components/goalDetail/` | Native sheet as mobile web shows it; edits with merge fields; completion online |
-| 4 | Sessions | `pages/Sessions.jsx` and its components | Manage Templates and Manage Activities buttons. The selected (newest) session expanded inline: metadata grid, sections, activities with sets and totals. The Show Filters footer and query pane. Heatmap |
+| 4 | Sessions | `pages/Sessions.jsx` and its components | Manage Templates and Manage Activities buttons. Every session as its full card: metadata grid, sections, activities with sets and totals. The Show Filters footer and query pane. Heatmap |
+|   | ↳ pass 1 (2026-11-26, taken before 2 and 3: the screen people open most) | | **Done:** the Manage row, every session's full card (`SessionCardExpanded`, `SessionSectionGrid`, `ActivityCard`, `CircuitWorkSummaryCard`) with the aggregations ported and tested, ten at a time with Load More, delete with the web's confirmation, the Show Filters footer. Matches in light at 390 and dark at 440. **Left:** the query pane and heatmap (Show Filters opens the web's page); the session, goal and template links open the web |
 | 5 | Notes | `pages/Notes.jsx`, `components/notes/` | The timeline: dated rail, context icons, breadcrumb context lines, "…" menu. The Show Filters footer and sheet |
 | 6 | Selection and Sign in | `pages/Selection.jsx`, `AuthModal` | Small: uppercase tracking on labels, outlined square buttons, card weights |
 | 7 | Create Session, Session Detail | as Step 2 items 5 above | Built new, with the same loop from the start |
+
+**Responsive, as the web is** (2026-11-26): the app follows the web's CSS breakpoints through `Viewport`
+(`FractalDesign/Viewport.swift`): `@media (max-width: N)` → `viewport.atMost(N)`, `vw` → `viewport.vw()`,
+`clamp()` → `Viewport.clamp`. Above 768 pt (iPad, a Pro Max in landscape) the web switches to its desktop
+layouts, and each screen's wide layout is ported in its own pass. Captures run at 390 (iPhone 16e) and 440
+(Pro Max) at least: `PARITY_DEVICE`, `PARITY_WIDTH`/`PARITY_HEIGHT` and `PARITY_THEME=dark`.
+
+**App-wide gap:** the web takes light or dark from the account's appearance setting (light, dark, system
+or scheduled; `ThemeSchedule` is ported); the app follows only the phone's. It should follow the setting.
 
 Then Step 3's desk screens, with the same loop.
 
@@ -329,5 +340,6 @@ a web screen gains a feature row its native screen lacks, so the two can't drift
 - **Done:** Steps 0 and 1. The embedded mobile web, sign-in, Selection, and the first native Goals,
   Sessions and Notes. The app builds and its sign-in journey passes on the iOS simulator with Xcode 26.3.
   The shared look (DM Sans, grid paper, mobile header) now matches the web.
-- **Next:** the revised Step 2 loop, starting with Goals hierarchy mode, one screen per iteration, each
-  reviewed in the simulator before the next.
+- **Next:** the revised Step 2 loop, one screen per iteration, each reviewed in the simulator before the
+  next. Done so far: Goals hierarchy (pass 1), Sessions (pass 1). Then Notes, the Sessions query pane,
+  Goals tree mode (a port of dagre's layout, pinned by a fixture), Goal Detail.

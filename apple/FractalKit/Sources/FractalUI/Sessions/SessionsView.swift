@@ -3,97 +3,359 @@ import FractalDesign
 import FractalFeatures
 import SwiftUI
 
-/// The Sessions page at phone width: one card per session (components/sessions/SessionCard.jsx).
+/// pages/Sessions.jsx at phone width: the Manage buttons, then every session in the query as its full
+/// card (SessionCardExpanded.jsx), ten at a time, with Show Filters fixed along the bottom.
 struct SessionsView: View {
     @State var model: SessionsModel
     @Binding var path: [Route]
     @Environment(AppModel.self) private var app
-    @Environment(\.colorScheme) private var scheme
+    /// Off for snapshots: the list is drawn in full, without scrolling.
     var scrolls = true
+    @State private var deleting: SessionCardContent?
+    @State private var failure: String?
 
     var body: some View {
         VStack(spacing: 0) {
-            let levels = app.goalLevels(rootId: model.rootId)
             AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: .sessions, path: $path)
+            actions
             Group {
-                if scrolls { ScrollView { list(levels) } } else { list(levels).frame(maxHeight: .infinity, alignment: .top) }
+                if scrolls { ScrollView { list } } else { list.frame(maxHeight: .infinity, alignment: .top) }
+            }
+            .gridPaper(spacing: 16)
+        }
+        .background(Palette.appBackground)
+        .overlay(alignment: .bottom) {
+            // The filters pane is the web's until native (apple/PARITY.md).
+            MobilePageFooter(label: "Show Filters", expanded: false) {
+                path.append(.web("/\(model.rootId)/sessions"))
             }
         }
-        .gridPaper()
         .task { await model.observe() }
+        .alert("Delete Session", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+               presenting: deleting) { card in
+            Button("Delete Session", role: .destructive) {
+                Task {
+                    do { try await model.delete(card) } catch {
+                        failure = "Failed to delete session: \((error as? APIError)?.message ?? error.localizedDescription)"
+                    }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { card in
+            Text(model.deleteMessage(card))
+        }
+        .alert(failure ?? "", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
+            Button("OK", role: .cancel) {}
+        }
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
         #endif
     }
 
-    private func list(_ levels: GoalLevels) -> some View {
-        VStack(spacing: Metric.spacing("md")) {
-            if model.cards.isEmpty {
-                Text("No sessions in the last 90 days.").font(Metric.font("md")).foregroundStyle(Palette.textMuted)
-                    .padding(.top, Metric.spacing("2xl"))
+    /// PageHeader with its title hidden at phone width: the actions in a row that scrolls sideways.
+    private var actions: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 12) {
+                HeaderButton(title: "Manage Session Templates", variant: .primary) {
+                    path.append(.web("/\(model.rootId)/manage-session-templates"))
+                }
+                HeaderButton(title: "Manage Activities") { path.append(.web("/\(model.rootId)/manage-activities")) }
             }
-            ForEach(model.cards) { card(for: $0, levels: levels) }
+            .padding(.horizontal, 12)
+            .padding(.bottom, 2)
         }
-        .padding(Metric.spacing("md"))
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        // A sideways scroll view takes any height offered: the list below would squeeze it.
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 12)
+        .background(Palette.appBackground)
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Sessions")
     }
 
-    private func card(for card: SessionsModel.Card, levels: GoalLevels) -> some View {
-        let dark = scheme == .dark
-        let selected = model.selectedId == card.id
-        return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-            HStack {
-                Text(model.startLabel(card)).font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
-                Spacer()
-                Text(card.duration).font(Metric.font("sm").monospacedDigit()).foregroundStyle(Palette.textSecondary)
-                StatusBadge(completed: card.completed, paused: card.paused).accessibilityLabel(card.status)
-                Label("\(card.notesCount)", systemImage: "note.text").labelStyle(.titleAndIcon)
-                    .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
-                    .accessibilityLabel("\(card.notesCount) notes")
+    @ViewBuilder private var list: some View {
+        VStack(spacing: 20) {
+            if !model.loaded {
+                Text("Loading session data...").font(Metric.font(size: 14)).foregroundStyle(Palette.textMuted)
+                    .padding(40)
+            } else if model.cards.isEmpty {
+                Text("Sessions are where you record practice against your goals. Start one with + Add Session at the top.")
+                    .font(Metric.font(size: 14)).foregroundStyle(Palette.textMuted).multilineTextAlignment(.center)
+                    .padding(40)
             }
-            Text(card.name).font(Metric.font("lg", weight: .semibold)).foregroundStyle(Palette.textPrimary)
-            if let template = card.templateName {
-                Text(template).font(Metric.font("xs", weight: .semibold))
-                    .padding(.horizontal, 8).padding(.vertical, 3)
-                    .foregroundStyle(Color(hex: ThemeColors.textColor(on: card.templateColor)))
-                    .background(Color(hex: card.templateColor), in: Capsule())
+            ForEach(model.cards) { card in
+                SessionCardView(card: card, model: model, selected: model.selectedId == card.id, path: $path,
+                                delete: { deleting = card })
             }
-            if !card.goals.isEmpty {
-                HStack(spacing: 6) {
-                    ForEach(Array(card.goals.prefix(3).enumerated()), id: \.offset) { _, goal in
-                        let type: JSONValue = .string(goal["type"]?.string ?? goal["attributes"]?["type"]?.string ?? "ImmediateGoal")
-                        Text(goal["name"]?.string ?? "").font(Metric.font("xs", weight: .semibold)).lineLimit(1)
-                            .padding(.horizontal, 8).padding(.vertical, 3)
-                            .foregroundStyle(Color(hex: levels.textColor(for: ["type": type], dark: dark)))
-                            .background(Color(hex: levels.color(for: ["type": type], dark: dark)), in: Capsule())
+            if model.hasMore {
+                VStack(spacing: 8) {
+                    Text(model.showingLabel).font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+                    Button(action: model.loadMore) {
+                        Text(model.loadMoreLabel)
+                            .font(Metric.font(size: 14, weight: .medium))
+                            .foregroundStyle(.white)
+                            .padding(.vertical, 10)
+                            .padding(.horizontal, 24)
+                            .background(Palette.brand, in: RoundedRectangle(cornerRadius: 6))
                     }
-                    if card.goals.count > 3 {
-                        Text("+\(card.goals.count - 3)").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
-                    }
+                    .buttonStyle(.plain)
                 }
-            }
-            HStack {
-                Spacer()
-                Button("Open →") { path.append(.web("/\(model.rootId)/session/\(card.id)")) }
-                    .font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.brand)
+                .padding(20)
+                .padding(.top, 10)
             }
         }
-        .padding(Metric.spacing("md"))
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("lg")))
-        .overlay(RoundedRectangle(cornerRadius: Metric.radius("lg"))
-            .stroke(selected ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.border), lineWidth: selected ? 2 : 1))
-        .contentShape(Rectangle())
-        .onTapGesture { model.selectedId = card.id }
+        .padding(12)
+        .padding(.bottom, 20 + MobilePageFooter.height - 12)
     }
 }
 
-/// CompletionCheckBadge: a tick when done, a pause sign when paused, a pulse while in progress.
-struct StatusBadge: View {
-    let completed: Bool
-    let paused: Bool
+/// components/sessions/SessionCardExpanded.jsx at phone width.
+struct SessionCardView: View {
+    let card: SessionCardContent
+    let model: SessionsModel
+    let selected: Bool
+    @Binding var path: [Route]
+    let delete: () -> Void
+    @Environment(AppModel.self) private var app
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        Image(systemName: completed ? "checkmark.circle.fill" : paused ? "pause.circle.fill" : "circle.dotted")
-            .foregroundStyle(completed ? AnyShapeStyle(Palette.success) : paused ? AnyShapeStyle(Palette.warning) : AnyShapeStyle(Palette.brand))
-            .font(Metric.font(size: 14))
+        VStack(alignment: .leading, spacing: 0) {
+            top
+            if !card.completedGoals.isEmpty { accomplishments }
+            bottom
+        }
+        .padding(1)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(selected ? ThemeColor("color-bg-card-hover") : Palette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8)
+            .strokeBorder(selected ? Palette.brand : ThemeColor("color-border-card"), lineWidth: 1))
+        .overlay(alignment: .topTrailing) {
+            Button(action: delete) {
+                CloseMark().stroke(Palette.textSecondary, style: StrokeStyle(lineWidth: 2.4 * 14 / 24, lineCap: .round))
+                    .frame(width: 14, height: 14)
+                    .frame(width: 30, height: 30)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .padding(8)
+            .accessibilityLabel("Delete session \(card.name)")
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { model.selectedId = card.id }
+    }
+
+    private var openPath: String {
+        card.isQuick ? "/\(model.rootId)/sessions?quickSessionId=\(card.id)" : "/\(model.rootId)/session/\(card.id)"
+    }
+
+    private var top: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                    Button { path.append(.web(openPath)) } label: {
+                        if let _ = card.templateName {
+                            TemplateNameBadge(name: card.name, color: card.templateColor)
+                        } else {
+                            Text(card.name).font(Metric.font(size: 16, weight: .medium)).foregroundStyle(Palette.textPrimary)
+                                .lineHeight(16, 24.8)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    CompletionCheckBadge(checked: card.completed, inProgress: card.inProgress, paused: card.paused,
+                                         label: card.status)
+                }
+                if let description = card.description {
+                    Text(description).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                }
+            }
+            .padding(.trailing, 12)
+            Grid(alignment: .topLeading, horizontalSpacing: 8, verticalSpacing: 8) {
+                GridRow {
+                    program
+                    field("Session Start", card.start.map(model.date))
+                }
+                GridRow {
+                    field("Session End", card.end.map(model.date))
+                    field("Last Modified", model.date(card.updatedAt))
+                }
+                GridRow {
+                    field("Duration", card.duration, emphasize: true)
+                    Color.clear.frame(height: 0)
+                }
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
+    }
+
+    /// MetaField: the label, then the value, muted and smaller when there is none.
+    private func field(_ label: String, _ value: String?, emphasize: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted).lineHeight(11, 17.05)
+            if let value, !value.isEmpty {
+                Text(value).font(Metric.font(size: 14, weight: emphasize ? .medium : .regular))
+                    .foregroundStyle(Palette.textPrimary).lineHeight(14, 21.7)
+            } else {
+                Text("-").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted).lineHeight(12, 18.6)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var program: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Program").font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted).lineHeight(11, 17.05)
+            if let program = card.program {
+                let dark = scheme == .dark
+                let color = program.programColor.map { ThemeColors.adapt($0, dark: dark, minContrast: ThemeColors.textContrast) }
+                Button {
+                    if let id = program.programId { path.append(.web("/\(model.rootId)/programs/\(id)")) }
+                } label: {
+                    Text(program.programName).font(Metric.font(size: 13, weight: .medium))
+                        .foregroundStyle(color.map { AnyShapeStyle(Color(hex: $0)) } ?? AnyShapeStyle(Palette.brand))
+                }
+                .buttonStyle(.plain)
+                (Text(program.blockName).fontWeight(.semibold)
+                    .foregroundStyle((program.blockColor ?? program.programColor).map {
+                        Color(hex: ThemeColors.adapt($0, dark: dark, minContrast: ThemeColors.textContrast))
+                    } ?? Palette.brand.color(dark: dark))
+                    + Text(" • ").foregroundStyle(Palette.textMuted) + Text(program.dayName).foregroundStyle(Palette.textMuted))
+                    .font(Metric.font(size: 11))
+            } else {
+                // An inline span in the card's 16/24.8 line, unlike MetaField's own block.
+                Text("-").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted).lineHeight(12, 24.8)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// "Completed in Session": the goals reached, as badges in the completed colour.
+    private var accomplishments: some View {
+        let levels = app.goalLevels(rootId: model.rootId)
+        let dark = scheme == .dark
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("COMPLETED IN SESSION").font(Metric.font(size: 10)).tracking(0.3).foregroundStyle(Palette.textMuted)
+            FlowLayout(spacing: 8, lineSpacing: 8, alignment: .top) {
+                ForEach(Array(card.completedGoals.enumerated()), id: \.offset) { _, goal in
+                    Button {
+                        if let id = goal["id"]?.string { path.append(.web("/\(model.rootId)/goals?goal=\(id)")) }
+                    } label: {
+                        HStack(alignment: .top, spacing: 8) {
+                            GoalIcon(shape: levels.icon(for: goal), color: Color(hex: levels.completedColor(dark: dark)),
+                                     secondaryColor: Color(hex: levels.completedSecondaryColor(dark: dark)),
+                                     isSmart: goal["is_smart"]?.bool ?? false, size: 16)
+                                .padding(.top, 1)
+                            Text(goal["name"]?.string ?? "").font(Metric.font(size: 13, weight: .medium))
+                                .foregroundStyle(Palette.textPrimary).multilineTextAlignment(.leading)
+                        }
+                        .padding(.vertical, 6)
+                        .padding(.leading, 9)
+                        .padding(.trailing, 11)
+                        .background(ColorMix("color-bg-card-alt", 92, "color-text-muted"), in: RoundedRectangle(cornerRadius: 18))
+                        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Palette.border, lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.cardAlt)
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
+    }
+
+    @ViewBuilder private var bottom: some View {
+        let instances = card.session["activity_instances"]?.array ?? []
+        Group {
+            switch card.body {
+            case .quick(let activities):
+                VStack(spacing: 12) {
+                    ForEach(Array(activities.enumerated()), id: \.offset) { _, activity in
+                        ActivityCardView(content: model.content(for: activity, in: card))
+                    }
+                }
+            case .sections(let sections, let notes):
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(spacing: 12) {
+                        ForEach(Array(sections.enumerated()), id: \.offset) { _, section in
+                            SectionColumnView(section: section, card: card, model: model, instances: instances)
+                        }
+                    }
+                    .padding(.bottom, 4 + 12)
+                    if let notes {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Session Notes:").font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted)
+                            Text(notes).font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                        }
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Palette.cardAlt)
+                        .overlay(alignment: .leading) { Rectangle().fill(ThemeColor("color-mode-sets")).frame(width: 3) }
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                    }
+                }
+            case .empty(let message):
+                Text(message).font(Metric.font(size: 16)).foregroundStyle(Palette.textMuted)
+                    .multilineTextAlignment(.center).padding(20).frame(maxWidth: .infinity)
+            }
+        }
+        .padding(12)
+    }
+
+    struct CloseMark: Shape {
+        func path(in rect: CGRect) -> Path {
+            let scale = rect.width / 24
+            var path = Path()
+            path.move(to: CGPoint(x: 6 * scale, y: 6 * scale))
+            path.addLine(to: CGPoint(x: 18 * scale, y: 18 * scale))
+            path.move(to: CGPoint(x: 18 * scale, y: 6 * scale))
+            path.addLine(to: CGPoint(x: 6 * scale, y: 18 * scale))
+            return path
+        }
+    }
+}
+
+/// SessionSectionGrid's SectionColumn at phone width: the section's name over a rule, its time, then its
+/// work in one column.
+struct SectionColumnView: View {
+    let section: SessionCardContent.Section
+    let card: SessionCardContent
+    let model: SessionsModel
+    let instances: [JSONValue]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(section.name)
+                .font(Metric.font(size: 14, weight: .semibold))
+                .foregroundStyle(Palette.textPrimary)
+                .lineHeight(14, 21.7)
+                .padding(.bottom, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
+                .padding(.bottom, 4)
+            Text(section.duration).font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted).lineHeight(11, 17.05)
+                .padding(.bottom, 12)
+            if !section.items.isEmpty {
+                VStack(spacing: 8) {
+                    ForEach(Array(section.items.enumerated()), id: \.offset) { _, item in
+                        switch item {
+                        case .activity(let activity):
+                            ActivityCardView(content: model.content(for: activity, in: card))
+                        case .circuit(let circuit):
+                            CircuitCardView(circuit: circuit, activities: model.activities, instances: instances)
+                        }
+                    }
+                }
+            }
+        }
+        .padding(13)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
     }
 }

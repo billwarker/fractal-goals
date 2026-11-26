@@ -14,6 +14,10 @@ public final class GoalsModel {
     public var settings = GoalTree.Settings() {
         didSet { rebuild() }
     }
+    /// Goals with recent practice (GET /:rootId/sessions/evidence-goals, as useFlowTreeEvidence): asked
+    /// of the server when online, else the last answer this phone kept.
+    public private(set) var evidence: Set<String> = []
+    public private(set) var activeLineage: Set<String> = []
     let app: AppModel
     private var goals: [JSONValue] = []
 
@@ -21,12 +25,31 @@ public final class GoalsModel {
         self.app = app
         self.rootId = rootId
         levels = app.goalLevels(rootId: rootId)
+        evidence = Set(evidenceKey.flatMap { UserDefaults.standard.stringArray(forKey: $0) } ?? [])
     }
+
+    private var evidenceKey: String? { app.account.map { "goal_evidence:\($0.userId):\(rootId)" } }
 
     public var rootName: String { goals.first { $0["id"]?.string == rootId }?["name"]?.string ?? "" }
     public var root: JSONValue? { goals.first { $0["id"]?.string == rootId } }
 
     public func observe() async {
+        async let goals: Void = observeGoals()
+        async let evidence: Void = loadEvidence()
+        _ = await (goals, evidence)
+    }
+
+    /// The server's window is the fractal's `active_goal_window_days` (7 by default) when none is asked for.
+    public func loadEvidence() async {
+        guard let api = app.account?.api,
+              let answer = try? await api.get("\(rootId)/sessions/evidence-goals", as: JSONValue.self) else { return }
+        let ids = (answer["goal_ids"]?.array ?? []).compactMap(\.string)
+        evidence = Set(ids)
+        if let evidenceKey { UserDefaults.standard.set(ids, forKey: evidenceKey) }
+        rebuild()
+    }
+
+    private func observeGoals() async {
         guard let mirror = app.account?.mirror else { return }
         do {
             for try await entities in mirror.observe("goal", rootId: rootId) {
@@ -39,6 +62,7 @@ public final class GoalsModel {
 
     private func rebuild() {
         tree = goals.isEmpty ? nil : GoalTree(rootId: rootId, goals: goals, levels: levels, settings: settings)
+        activeLineage = tree?.activeLineage(evidence: evidence) ?? []
     }
 
     /// Today in the user's timezone (Settings → General), else the phone's.

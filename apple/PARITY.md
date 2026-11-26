@@ -96,9 +96,9 @@ From `pages/FractalGoals.jsx`, `FlowTree.jsx` and `components/flowTree/` at phon
 
 - [ ] Looks like mobile web: matches it side by side in `apple/scripts/parity-capture.sh` (type, spacing, colours, controls)
 - [x] Hierarchy mode, phones' default: the web's positions (28 pt per level, 84 pt per row)
-- [ ] Hierarchy mode drawn as the web draws it: fitted to the screen below the options bar, pinch and pan, step connectors, coloured by recent practice (blue) and completion
-- [ ] The "HIERARCHY VIEW" bar: the mode toggles and the options button
-- [ ] "+ Add Child Goal" / "+ Add Immediate Goal" under each open goal
+- [x] Hierarchy mode drawn as the web draws it: fitted to the screen below the options bar, pinch and pan, step connectors, coloured by recent practice (blue, from the server's evidence, kept for offline) and completion
+- [ ] The "HIERARCHY VIEW" bar: drawn as the web's; Tree and "+" open the web's Goals page until tree mode and the options are native
+- [ ] "+ Add Child Goal" / "+ Add Immediate Goal" under each open goal: shown; opens the goal on the web until the goal form is native
 - [x] Children in the server's order, then the level's `sort_children_by`, sequenced siblings together with step numbers
 - [x] Each goal's level icon and colours (SMART or not); completed goals in the completion colour with their date
 - [x] "Age" and the due date, coloured soon and overdue, in the user's timezone
@@ -115,15 +115,20 @@ From `pages/FractalGoals.jsx`, `FlowTree.jsx` and `components/flowTree/` at phon
 
 From `pages/Sessions.jsx` and `components/sessions/` at phone width.
 
-- [ ] Looks like mobile web: matches it side by side in `apple/scripts/parity-capture.sh` (type, spacing, colours, controls)
-- [x] The default query: the last 90 days, newest first
-- [x] A card per session: start in the user's timezone, duration, status, note count, name, template badge in its colour, up to three goal tags and "+N"
-- [x] "Open →" to the session
-- [x] Works offline from the phone's copy
-- [ ] The query pane: date ranges, sort, duration, activity and goal filters
+- [x] Looks like mobile web: matches it side by side in `apple/scripts/parity-capture.sh`, light and dark, 390 and 440 pt
+- [x] The default query: the last 90 days, newest first, ten at a time with "Showing N of M sessions" and Load More
+- [x] Manage Session Templates and Manage Activities, in a row that scrolls sideways (they open the web)
+- [x] Every session as its full card (SessionCardExpanded): template badge or name, status, program, start, end, last modified and duration in the user's timezone
+- [x] "Completed in Session": the goals reached, by level then name, in the completed colour; each opens the goal (on the web)
+- [x] Sections with their times (worked, else planned), each activity's group, average, time and tags
+- [x] Sets with their values, splits side by side, per-set yields and the totals rail (yield, best set, totals), with the change from last time, as `utils/progressAggregations.js`
+- [x] Single values, circuits with their rounds, quick sessions' activities, session notes
+- [x] Tapping a card selects it; the name opens the session (on the web); the quick session's sheet opens on the web
+- [x] Deleting a session: the same confirmation, counting its notes; online only, as on the web
+- [x] Works offline from the phone's copy (deleting needs a connection)
+- [ ] The query pane behind Show Filters: date ranges, sort, duration, activity and goal filters (opens the web's Sessions page for now)
 - [ ] The heatmap, and choosing a day from it
-- [ ] The expanded card for the selected session (sections, activities, notes)
-- [ ] Deleting a session, and the quick-session sheet
+- [ ] Wide layouts (768 pt and up: the sections side by side, the filters pane beside the list)
 
 ### Notes
 

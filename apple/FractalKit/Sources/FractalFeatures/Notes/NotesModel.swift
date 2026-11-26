@@ -57,7 +57,7 @@ public final class NotesModel {
 
     /// "Today · Tuesday, November 25, 2026", "Yesterday · …", else the full date.
     static func dateLabel(_ iso: String?, timeZone: TimeZone, now: Date) -> String {
-        guard let iso, let date = SessionsModel.date(iso) else { return "Unknown date" }
+        guard let iso, let date = SessionCardContent.parseDate(iso) else { return "Unknown date" }
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         var style = Date.FormatStyle(locale: Locale(identifier: "en_US")).weekday(.wide).month(.wide).day().year()
@@ -107,7 +107,7 @@ public final class NotesModel {
     }
 
     public func time(_ note: JSONValue) -> String {
-        guard let date = note["created_at"]?.string.flatMap(SessionsModel.date) else { return "" }
+        guard let date = note["created_at"]?.string.flatMap(SessionCardContent.parseDate) else { return "" }
         var style = Date.FormatStyle.dateTime.hour().minute()
         style.timeZone = timeZone
         return date.formatted(style)

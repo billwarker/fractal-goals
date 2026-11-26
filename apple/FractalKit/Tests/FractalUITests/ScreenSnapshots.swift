@@ -90,7 +90,7 @@ struct ScreenSnapshots {
         for _ in 0..<50 where model.cards.count < 2 { try await Task.sleep(for: .milliseconds(20)) }
         observing.cancel()
         #expect(model.cards.map(\.id) == ["s1", "s2"])
-        #expect(model.cards[1].duration == "1:02:05")
+        #expect(model.cards[1].duration == "1:02")
         try render(SessionsView(model: model, path: .constant([]), scrolls: false).environment(app), "sessions", dark: true)
     }
 

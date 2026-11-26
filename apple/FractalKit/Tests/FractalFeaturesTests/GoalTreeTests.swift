@@ -5,8 +5,9 @@ import Testing
 @Suite("The Goals page's tree, as the flow tree orders it")
 struct GoalTreeTests {
     func goal(_ id: String, parent: String?, order: Int = 0, created: String = "2026-01-01", type: String = "MidTermGoal",
-              completed: Bool = false, deadline: String? = nil, track: String? = nil, step: Int? = nil) -> JSONValue {
-        ["id": .string(id), "name": .string(id), "type": .string(type), "completed": .bool(completed),
+              completed: Bool = false, deadline: String? = nil, track: String? = nil, step: Int? = nil,
+              paused: Bool = false) -> JSONValue {
+        ["id": .string(id), "name": .string(id), "type": .string(type), "completed": .bool(completed), "paused": .bool(paused),
          "deadline": deadline.map(JSONValue.string) ?? .null,
          "sequence_track_id": track.map(JSONValue.string) ?? .null,
          "sequence_position": step.map { .number(Double($0)) } ?? .null,
@@ -57,6 +58,44 @@ struct GoalTreeTests {
         let levels = GoalLevels(levels: effective)
         #expect(levels.storedColor(["type": "MidTermGoal"]) == "#444444")
         #expect(levels.icon(["type": "ShortTermGoal"]) == "triangle")
+    }
+    /// The web's own paths for the showcase (React Flow `step` edges between left handles), read from the
+    /// page: root at (24, 32) to its first child at (52, 116) runs (20, 47) → (0, 47) → (0, 131) → (48, 131).
+    @Test func connectorsRunAsTheWebsStepEdges() {
+        let tree = GoalTree(rootId: "r", goals: [goal("r", parent: nil, type: "UltimateGoal"), goal("a", parent: "r")],
+                            levels: GoalLevels(levels: []))
+        let points = GoalTree.HierarchyLayout.connector(from: tree.nodes[0], to: tree.nodes[1])
+        #expect(points.map { [$0.x, $0.y] } == [[20, 47], [0, 47], [0, 131], [48, 131]])
+    }
+
+    @Test func practiceLightsAGoalsLineUpToThePausedGoalAbove() {
+        let goals = [
+            goal("r", parent: nil, type: "UltimateGoal"), goal("p", parent: "r", paused: true),
+            goal("a", parent: "p"), goal("b", parent: "r"), goal("b1", parent: "b"),
+        ]
+        let tree = GoalTree(rootId: "r", goals: goals, levels: GoalLevels(levels: []))
+        #expect(tree.activeLineage(evidence: ["a", "b1"]) == ["a", "b1", "b", "r"])
+    }
+
+    @Test func edgesTakeTheWebsColours() {
+        let goals = [
+            goal("r", parent: nil, type: "UltimateGoal"), goal("a", parent: "r"), goal("done", parent: "r", completed: true),
+            goal("d", parent: "done", completed: true), goal("plain", parent: "r"),
+        ]
+        let tree = GoalTree(rootId: "r", goals: goals, levels: GoalLevels(levels: []))
+        let lineage = tree.activeLineage(evidence: ["a", "d"])
+        let style = { (child: String) in tree.style(tree.edges.first { $0.childId == child }!, activeLineage: lineage) }
+        #expect(style("a") == .active(completedColor: false, completedEdge: false))
+        #expect(style("done") == .active(completedColor: false, completedEdge: true))
+        #expect(style("d") == .active(completedColor: true, completedEdge: true))
+        #expect(style("plain") == .plain)
+        #expect(GoalTree.EdgeStyle.active(completedColor: true, completedEdge: true).width == 3)
+    }
+
+    @Test func addChildNamesTheOnlyLevelBelowElseChildGoal() {
+        #expect(GoalTree.childTypeName(for: "UltimateGoal") == "Child Goal")
+        #expect(GoalTree.childTypeName(for: "ShortTermGoal") == "Immediate Goal")
+        #expect(GoalTree.childTypeName(for: "ImmediateGoal") == nil)
     }
 }
 

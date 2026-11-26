@@ -4,30 +4,33 @@ import FractalDomain
 import FractalFeatures
 import SwiftUI
 
-/// The Goals page in hierarchy mode, as phones show it: the mobile header, then the tree as indented rows
-/// joined by elbow lines (FlowTree.jsx with flowTreeLayout.js `getHierarchyLayoutedElements`).
+/// The Goals page in hierarchy mode, phones' default (pages/FractalGoals.jsx): the options bar over the
+/// goal tree, which is drawn as FlowTree.jsx draws it, fitted to the screen and then pinched and panned.
 struct GoalsView: View {
     @State var model: GoalsModel
     @Binding var path: [Route]
     @Environment(AppModel.self) private var app
-    @Environment(\.colorScheme) private var scheme
-    /// Off for snapshots, which can't draw inside a scroll view.
+    @Environment(\.viewport) private var viewport
+    /// Off for snapshots: the tree is drawn fitted, without gestures.
     var scrolls = true
 
     var body: some View {
         VStack(spacing: 0) {
             AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: .goals, path: $path)
-            Group {
+            ZStack(alignment: .topLeading) {
                 if let tree = model.tree {
-                    if scrolls {
-                        ScrollView([.vertical, .horizontal]) { canvas(tree) }
-                    } else {
-                        canvas(tree).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    }
+                    HierarchyCanvas(tree: tree, model: model, interactive: scrolls,
+                                    topInset: GoalsOptionsBar.bottom + 12,
+                                    open: { path.append(.web("/\(model.rootId)/goals?goal=\($0)")) })
                 } else {
                     ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
+                GoalsOptionsBar(width: viewport.width) {
+                    // Tree mode and the view options are the web's until native (apple/PARITY.md).
+                    path.append(.web("/\(model.rootId)/goals"))
+                }
             }
+            .clipped()
         }
         .gridPaper()
         .task { await model.observe() }
@@ -35,83 +38,312 @@ struct GoalsView: View {
         .toolbar(.hidden, for: .navigationBar)
         #endif
     }
+}
+
+/// FlowTreeOptionsPane.jsx minimized, at phone width (pages/FractalGoals.css): "HIERARCHY VIEW", the
+/// Hierarchy and Tree toggles and the expand button, 20 pt in from the corner and scaled to 0.94.
+struct GoalsOptionsBar: View {
+    let width: CGFloat
+    let openWeb: () -> Void
+    /// The bar's bottom edge below the canvas top: 20 pt in, 40 pt tall at 0.94.
+    static let bottom: CGFloat = 20 + 40 * 0.94
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 20) {
+            Text("HIERARCHY VIEW")
+                .font(Metric.font(size: 11, weight: .bold))
+                .tracking(0.88)
+                .foregroundStyle(Palette.textPrimary.opacity(0.78))
+                .frame(minWidth: 100, maxWidth: .infinity, alignment: .leading)
+                .frame(height: 20)
+            HStack(alignment: .bottom, spacing: 20) {
+                HStack(alignment: .bottom, spacing: 8) {
+                    toggle(ViewModeIcon.hierarchy, label: "Hierarchy", active: true) {}
+                    toggle(ViewModeIcon.tree, label: "Tree", active: false, action: openWeb)
+                }
+                Button(action: openWeb) {
+                    Text("+")
+                        .font(Metric.font(size: 13))
+                        .foregroundStyle(Palette.textPrimary.opacity(0.72))
+                        .frame(width: 32, height: 32, alignment: .bottom)
+                        .overlay(alignment: .bottom) { Rectangle().fill(Palette.textPrimary.opacity(0.58)).frame(height: 1) }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Expand tree view options")
+            }
+        }
+        .frame(width: min(320, width - 40), alignment: .bottomLeading)
+        .frame(minHeight: 40, alignment: .bottom)
+        .scaleEffect(0.94, anchor: .topLeading)
+        .padding(.top, 20)
+        .padding(.leading, 20)
+    }
+
+    private func toggle(_ icon: ViewModeIcon, label: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            icon
+                .stroke(style: StrokeStyle(lineWidth: 1.8, lineCap: icon == .hierarchy ? .square : .round,
+                                           lineJoin: icon == .hierarchy ? .miter : .round))
+                .frame(width: 16, height: 16)
+                .foregroundStyle(active ? AnyShapeStyle(Palette.textPrimary) : AnyShapeStyle(Palette.textPrimary.opacity(0.66)))
+                .frame(width: 32, height: 32, alignment: .bottom)
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(active ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(.clear)).frame(height: 1)
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(active ? .isSelected : [])
+    }
+}
+
+/// The toggles' icons, from FlowTreeOptionsPane.jsx's 24-unit SVGs.
+enum ViewModeIcon: Shape {
+    case hierarchy, tree
+
+    func path(in rect: CGRect) -> Path {
+        let lines: [(CGFloat, CGFloat, CGFloat, CGFloat)] = switch self {
+        case .hierarchy: [(7, 3, 7, 21), (7, 8, 17, 8), (7, 14, 16, 14), (16, 14, 16, 19), (16, 19, 21, 19)]
+        case .tree: [(11, 3, 11, 9), (11, 9, 5, 15), (11, 9, 16, 14), (16, 14, 21, 19), (16, 14, 11, 19)]
+        }
+        let scale = min(rect.width, rect.height) / 24
+        var path = Path()
+        for (x1, y1, x2, y2) in lines {
+            path.move(to: CGPoint(x: rect.minX + x1 * scale, y: rect.minY + y1 * scale))
+            path.addLine(to: CGPoint(x: rect.minX + x2 * scale, y: rect.minY + y2 * scale))
+        }
+        return path
+    }
+}
+
+/// FlowTree.jsx in hierarchy layout: goals at flowTreeLayout.js positions joined by step connectors.
+/// The view starts fitted to what is drawn (flowTreeViewport.js `fitViewportToDrawn`), at most full
+/// size and at least 0.22, below the options bar; then pinch zooms (0.06 to 1.6) and drag pans.
+struct HierarchyCanvas: View {
+    let tree: GoalTree
+    let model: GoalsModel
+    let interactive: Bool
+    let topInset: CGFloat
+    let open: (String) -> Void
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.viewport) private var viewport
+    @State private var camera = Camera()
+    @State private var drawn: [String: CGRect] = [:]
+    @State private var fittedTo: CGSize?
+    @State private var gestureStart: Camera?
+
+    struct Camera: Equatable {
+        var zoom: CGFloat = 1
+        var offset: CGPoint = .zero
+    }
+
+    private typealias Layout = GoalTree.HierarchyLayout
+    private var dark: Bool { scheme == .dark }
+
+    var body: some View {
+        GeometryReader { box in
+            content
+                .scaleEffect(camera.zoom, anchor: .topLeading)
+                .offset(x: camera.offset.x, y: camera.offset.y)
+                .frame(width: box.size.width, height: box.size.height, alignment: .topLeading)
+                .contentShape(Rectangle())
+                .gesture(interactive ? gestures : nil)
+                .onChange(of: drawn) { fit(box.size) }
+                .onChange(of: box.size) { fit(box.size, force: true) }
+        }
+    }
+
+    // MARK: Drawing, in the layout's own coordinates
+
+    private var flowSize: CGSize {
+        let last = tree.nodes.map { Layout.position($0) }
+        return CGSize(width: (last.map(\.x).max() ?? 0) + 400, height: (last.map(\.y).max() ?? 0) + Layout.rowHeight)
+    }
+
+    private var content: some View {
+        ZStack(alignment: .topLeading) {
+            connectors
+            ForEach(tree.nodes) { node in
+                let at = Layout.position(node)
+                HierarchyNode(node: node, model: model, open: { open(node.id) })
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("flow")) } action: { drawn[node.id] = $0 }
+                    .offset(x: at.x, y: at.y)
+            }
+        }
+        .frame(width: flowSize.width, height: flowSize.height, alignment: .topLeading)
+        .coordinateSpace(.named("flow"))
+    }
+
+    private var connectors: some View {
+        let byId = Dictionary(uniqueKeysWithValues: tree.nodes.map { ($0.id, $0) })
+        let completed = Color(hex: model.levels.completedColor(dark: dark))
+        let activeLine = ThemeColor("color-active-branch-line").color(dark: dark)
+        let plainLine = ThemeColor("color-connection-line").color(dark: dark)
+        // --flowtree-glow-strength: glows read as light on dark; the light theme draws crisp lines.
+        let glow = dark ? 1.0 : 0.25
+        // In tree order, as React Flow draws them: a later branch's line lies over an earlier one's.
+        return Canvas { context, _ in
+            for edge in tree.edges {
+                guard let parent = byId[edge.parentId], let child = byId[edge.childId] else { continue }
+                let points = Layout.connector(from: parent, to: child)
+                var line = Path()
+                line.addLines(points.map { CGPoint(x: $0.x, y: $0.y) })
+                let style = tree.style(edge, activeLineage: model.activeLineage)
+                let stroke = StrokeStyle(lineWidth: style.width, lineCap: .square, lineJoin: .miter)
+                switch style {
+                case .plain:
+                    context.stroke(line, with: .color(plainLine), style: stroke)
+                case .completed:
+                    context.stroke(line, with: .color(completed), style: stroke)
+                case .active(let completedColor, _):
+                    let color = completedColor ? completed : activeLine
+                    var glowing = context
+                    glowing.addFilter(.shadow(color: color.opacity(0.55 * glow), radius: 2))
+                    glowing.addFilter(.shadow(color: color.opacity(0.24 * glow), radius: 7))
+                    glowing.opacity = 0.88
+                    glowing.stroke(line, with: .color(color), style: stroke)
+                }
+            }
+        }
+        .frame(width: flowSize.width, height: flowSize.height)
+        .allowsHitTesting(false)
+    }
+
+    // MARK: The view
+
+    /// Fits once per size, when every node has been measured.
+    private func fit(_ size: CGSize, force: Bool = false) {
+        guard size.width > 0, drawn.count == tree.nodes.count, force || fittedTo != size else { return }
+        var bounds = drawn.values.reduce(CGRect.null) { $0.union($1) }
+        for edge in tree.edges {
+            guard let parent = tree.nodes.first(where: { $0.id == edge.parentId }),
+                  let child = tree.nodes.first(where: { $0.id == edge.childId }) else { continue }
+            for point in Layout.connector(from: parent, to: child) {
+                bounds = bounds.union(CGRect(x: point.x - 1, y: point.y - 1, width: 2, height: 2))
+            }
+        }
+        guard !bounds.isNull else { return }
+        let insets = (top: topInset, right: 16.0, bottom: 24.0, left: 16.0)
+        let area = CGSize(width: max(size.width - insets.left - insets.right, 1),
+                          height: max(size.height - insets.top - insets.bottom, 1))
+        let zoom = min(1, max(0.22, min(area.width / bounds.width, area.height / bounds.height)))
+        camera = Camera(zoom: zoom, offset: CGPoint(
+            x: insets.left + (area.width - bounds.width * zoom) / 2 - bounds.minX * zoom,
+            y: insets.top + max(0, (area.height - bounds.height * zoom) / 2) - bounds.minY * zoom))
+        fittedTo = size
+    }
+
+    private var gestures: some Gesture {
+        let pinch = MagnifyGesture()
+            .onChanged { value in
+                let start = gestureStart ?? camera
+                gestureStart = start
+                let zoom = min(1.6, max(0.06, start.zoom * value.magnification))
+                let anchor = value.startLocation
+                camera = Camera(zoom: zoom, offset: CGPoint(
+                    x: anchor.x - (anchor.x - start.offset.x) * zoom / start.zoom,
+                    y: anchor.y - (anchor.y - start.offset.y) * zoom / start.zoom))
+            }
+            .onEnded { _ in gestureStart = nil }
+        let pan = DragGesture(minimumDistance: 4)
+            .onChanged { value in
+                let start = gestureStart ?? camera
+                gestureStart = start
+                camera.offset = CGPoint(x: start.offset.x + value.translation.width,
+                                        y: start.offset.y + value.translation.height)
+            }
+            .onEnded { _ in gestureStart = nil }
+        return SimultaneousGesture(pinch, pan)
+    }
+}
+
+/// FlowTreeNode.jsx in hierarchy layout at phone width (FlowTree.module.css): the 22 pt level icon, then
+/// the name (two lines at most) over "Age | Due" and "+ Add …", or the completed date.
+struct HierarchyNode: View {
+    let node: GoalTree.Node
+    let model: GoalsModel
+    let open: () -> Void
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.viewport) private var viewport
 
     private var dark: Bool { scheme == .dark }
 
-    private func canvas(_ tree: GoalTree) -> some View {
-        let layout = GoalTree.HierarchyLayout.self
-        let width = (tree.nodes.map { layout.position($0).x }.max() ?? 0) + 320
-        let height = (tree.nodes.map { layout.position($0).y }.max() ?? 0) + layout.rowHeight
-        let byId = Dictionary(uniqueKeysWithValues: tree.nodes.map { ($0.id, $0) })
-        let completed = Color(hex: model.levels.completedColor(dark: dark))
-        return ZStack(alignment: .topLeading) {
-            Canvas { context, _ in
-                for edge in tree.edges {
-                    guard let parent = byId[edge.parentId], let child = byId[edge.childId] else { continue }
-                    let from = layout.position(parent), to = layout.position(child)
-                    let half = layout.iconSize / 2
-                    var line = Path()
-                    // Down from under the parent's icon, then across to the child's, stopping short of both.
-                    line.move(to: CGPoint(x: from.x + half, y: from.y + layout.iconSize + 2))
-                    line.addLine(to: CGPoint(x: from.x + half, y: to.y + half))
-                    line.addLine(to: CGPoint(x: to.x - 2, y: to.y + half))
-                    context.stroke(line, with: edge.completed ? .color(completed) : .style(ThemeColor("color-connection-line")),
-                                   lineWidth: edge.completed ? 2.5 : 1.5)
-                }
-            }
-            .frame(width: width, height: height)
-            ForEach(tree.nodes) { node in
-                let position = layout.position(node)
-                Button { path.append(.web("/\(model.rootId)/goals?goal=\(node.id)")) } label: { nodeView(node) }
-                    .buttonStyle(.plain)
-                    .offset(x: position.x, y: position.y)
-            }
-        }
-        .frame(width: width, height: height, alignment: .topLeading)
-    }
-
-    private func nodeView(_ node: GoalTree.Node) -> some View {
+    var body: some View {
         let levels = model.levels
         let color = node.completed ? levels.completedColor(dark: dark) : levels.color(for: node.goal, dark: dark)
         let secondary = node.completed ? levels.completedSecondaryColor(dark: dark) : levels.secondaryColor(for: node.goal, dark: dark)
-        let meta = model.meta(node)
-        return HStack(alignment: .top, spacing: Metric.spacing("sm")) {
-            ZStack(alignment: .topLeading) {
-                GoalIcon(shape: levels.icon(for: node.goal), color: Color(hex: color), secondaryColor: Color(hex: secondary),
-                         isSmart: node.isSmart, size: GoalTree.HierarchyLayout.iconSize)
-                    .shadow(color: node.completed ? Color(hex: color).opacity(0.6) : .clear, radius: 3)
-                if let step = node.sequencePosition {
-                    Text("\(step)").font(Metric.font(size: 10, weight: .bold)).foregroundStyle(Palette.textSecondary)
-                        .offset(x: -14, y: 4)
-                        .accessibilityLabel("Step \(step) in sequence")
-                }
-            }
+        let mobile = viewport.isMobile
+        let ultimate = node.type == "UltimateGoal"
+        HStack(alignment: .top, spacing: 8) {
+            GoalIcon(shape: levels.icon(for: node.goal), color: Color(hex: color), secondaryColor: Color(hex: secondary),
+                     isSmart: node.isSmart, size: GoalTree.HierarchyLayout.iconSize)
+                .shadow(color: node.completed ? Color(hex: color).opacity(0.6) : .clear, radius: 3)
+                .frame(width: 22, height: 22)
+                .overlay(alignment: .leading) { stepNumber }
+                .onTapGesture(perform: open)
             VStack(alignment: .leading, spacing: 2) {
                 Text(node.name)
-                    .font(Metric.font(size: node.type == "UltimateGoal" ? 15 : 13, weight: node.type == "UltimateGoal" ? .bold : .semibold))
-                    .foregroundStyle(node.completed ? AnyShapeStyle(Color(hex: color)) : AnyShapeStyle(Palette.textPrimary))
+                    .font(Metric.font(size: mobile ? (ultimate ? 13 : 12) : 13, weight: .bold))
+                    .lineSpacing(mobile ? 2.4 : 2.9)
                     .lineLimit(2)
-                    .frame(maxWidth: 220, alignment: .leading)
+                    .foregroundStyle(node.completed ? AnyShapeStyle(Color(hex: color)) : AnyShapeStyle(Palette.textPrimary))
                     .opacity(node.paused ? 0.6 : 1)
-                if let completed = meta.completed {
-                    Text(completed).font(Metric.font(size: 11)).foregroundStyle(Color(hex: color))
-                } else if meta.age != nil || meta.due != nil {
-                    HStack(spacing: 4) {
-                        if let age = meta.age { Text(age) }
-                        if meta.age != nil, meta.due != nil { Text("|").foregroundStyle(Palette.textMuted) }
-                        if let due = meta.due {
-                            Text("Due: \(due.label)")
-                                .foregroundStyle(due.tone == .overdue ? AnyShapeStyle(Palette.danger)
-                                                 : due.tone == .soon ? AnyShapeStyle(Palette.warning) : AnyShapeStyle(Palette.textSecondary))
-                                .accessibilityLabel(due.description)
-                        }
-                    }
-                    .font(Metric.font(size: 11))
-                    .foregroundStyle(Palette.textSecondary)
-                }
+                    .onTapGesture(perform: open)
+                meta(color: color)
             }
         }
+        .padding(.vertical, 4)
+        // .nodeContainerHierarchy: min(72vw, 270px) on phones, min(58vw, 340px) wider.
+        .frame(width: mobile ? min(viewport.vw(72), 270) : min(viewport.vw(58), 340), alignment: .topLeading)
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
         .accessibilityHint(node.paused ? "Paused" : "")
+    }
+
+    @ViewBuilder private var stepNumber: some View {
+        if let step = node.sequencePosition {
+            Text("\(step)")
+                .font(Metric.font(size: 10, weight: .bold)).monospacedDigit()
+                .foregroundStyle(Palette.textSecondary)
+                .padding(.horizontal, 3)
+                .frame(minWidth: 16, minHeight: 16)
+                .background(Palette.card, in: Capsule())
+                .overlay(Capsule().strokeBorder(Palette.border, lineWidth: 1))
+                .fixedSize()
+                .offset(x: -22)
+                .accessibilityLabel("Step \(step) in sequence")
+        }
+    }
+
+    @ViewBuilder private func meta(color: String) -> some View {
+        let meta = model.meta(node)
+        if let completed = meta.completed {
+            Text(completed).font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Color(hex: color))
+        } else {
+            HStack(spacing: 5) {
+                HStack(spacing: 0) {
+                    if let age = meta.age { Text(age) }
+                    if meta.age != nil, meta.due != nil { Text("|").padding(.horizontal, 6) }
+                    if let due = meta.due {
+                        Text("Due: \(due.label)")
+                            .fontWeight(.bold).monospacedDigit()
+                            .foregroundStyle(due.tone == .overdue ? Palette.danger : due.tone == .soon ? Palette.warning : Palette.success)
+                            .accessibilityLabel(due.description)
+                    }
+                }
+                if !node.completed, let child = GoalTree.childTypeName(for: node.type) {
+                    Text("+ Add \(child)")
+                        .fontWeight(.bold).underline()
+                        .foregroundStyle(ThemeColor("color-mode-sets"))
+                        .onTapGesture(perform: open)
+                }
+            }
+            .font(Metric.font(size: 10))
+            .foregroundStyle(Palette.textSecondary)
+            .lineLimit(1)
+        }
     }
 }
