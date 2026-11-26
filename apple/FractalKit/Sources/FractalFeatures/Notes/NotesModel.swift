@@ -5,8 +5,8 @@ import Foundation
 import Observation
 
 /// The Notes page's timeline with no filters (pages/Notes.jsx, components/notes/NoteTimeline.jsx): newest
-/// first, grouped by day in the user's timezone. Edits and deletes queue as the web's do, so they work
-/// offline.
+/// first, 25 at a time, grouped by day in the user's timezone, with the display context the server adds
+/// worked out from the phone's copy. Edits and deletes queue as the web's do, so they work offline.
 @MainActor
 @Observable
 public final class NotesModel {
@@ -17,13 +17,26 @@ public final class NotesModel {
     }
 
     public let rootId: String
-    public private(set) var groups: [Group] = []
+    public private(set) var days: [NoteTimelineDay] = []
     public private(set) var total = 0
+    public private(set) var loaded = false
+    /// useNotesPageQuery's PAGE_SIZE: Load more adds a page.
+    public private(set) var shown = NotesModel.pageSize
+    public static let pageSize = 25
     let app: AppModel
+    private var notes: [JSONValue] = []
+    private var sources = NoteDisplaySources()
 
     public init(app: AppModel, rootId: String) {
         self.app = app
         self.rootId = rootId
+    }
+
+    public var hasMore: Bool { total > shown }
+
+    public func loadMore() {
+        shown += Self.pageSize
+        rebuild()
     }
 
     var timeZone: TimeZone {
@@ -32,17 +45,43 @@ public final class NotesModel {
     }
 
     public func observe() async {
+        async let notes: Void = observeNotes()
+        async let sessions: Void = observeSource("session") { $0.sessions = $1 }
+        async let goals: Void = observeSource("goal") { $0.goals = $1 }
+        async let activities: Void = observeSource("activity") { $0.activities = $1 }
+        async let programs: Void = observeSource("program") { $0.programs = $1 }
+        async let templates: Void = observeSource("template") { $0.templates = $1 }
+        _ = await (notes, sessions, goals, activities, programs, templates)
+    }
+
+    private func observeNotes() async {
         guard let mirror = app.account?.mirror else { return }
         do {
-            for try await notes in mirror.observe("note", rootId: rootId) {
-                let sorted = notes.map(\.data).sorted { ($0["created_at"]?.string ?? "") > ($1["created_at"]?.string ?? "") }
-                total = sorted.count
-                groups = Self.group(sorted, timeZone: timeZone)
+            for try await entities in mirror.observe("note", rootId: rootId) {
+                notes = entities.map(\.data).sorted { ($0["created_at"]?.string ?? "") > ($1["created_at"]?.string ?? "") }
+                total = notes.count
+                loaded = true
+                rebuild()
             }
         } catch {}
     }
 
-    static func group(_ notes: [JSONValue], timeZone: TimeZone, now: Date = Date()) -> [Group] {
+    private func observeSource(_ type: String, _ assign: (inout NoteDisplaySources, [String: JSONValue]) -> Void) async {
+        guard let mirror = app.account?.mirror else { return }
+        do {
+            for try await entities in mirror.observe(type, rootId: rootId) {
+                assign(&sources, Dictionary(entities.map { ($0.id, $0.data) }, uniquingKeysWith: { first, _ in first }))
+                rebuild()
+            }
+        } catch {}
+    }
+
+    private func rebuild() {
+        let page = notes.prefix(shown).map(sources.enrich)
+        days = NoteTimelineDay.days(Array(page), timeZone: timeZone)
+    }
+
+    nonisolated static func group(_ notes: [JSONValue], timeZone: TimeZone, now: Date = Date()) -> [Group] {
         var groups: [Group] = []
         for note in notes {
             let label = dateLabel(note["created_at"]?.string, timeZone: timeZone, now: now)
@@ -56,7 +95,7 @@ public final class NotesModel {
     }
 
     /// "Today · Tuesday, November 25, 2026", "Yesterday · …", else the full date.
-    static func dateLabel(_ iso: String?, timeZone: TimeZone, now: Date) -> String {
+    nonisolated static func dateLabel(_ iso: String?, timeZone: TimeZone, now: Date) -> String {
         guard let iso, let date = SessionCardContent.parseDate(iso) else { return "Unknown date" }
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
@@ -97,7 +136,7 @@ public final class NotesModel {
     }
 
     /// "Pinned to next session" while a next-time pin waits; "Carried to next …" once used.
-    public static func carryForwardLabel(_ note: JSONValue) -> String? {
+    nonisolated public static func carryForwardLabel(_ note: JSONValue) -> String? {
         let target = note["context_type"]?.string == "session" ? "session" : note["activity_definition_name"]?.string ?? "activity"
         switch note["carry_forward"]?.string {
         case "pending": return "Pinned to next \(target)"
@@ -108,14 +147,25 @@ public final class NotesModel {
 
     public func time(_ note: JSONValue) -> String {
         guard let date = note["created_at"]?.string.flatMap(SessionCardContent.parseDate) else { return "" }
-        var style = Date.FormatStyle.dateTime.hour().minute()
-        style.timeZone = timeZone
-        return date.formatted(style)
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "h:mm a"
+        formatter.timeZone = timeZone
+        return formatter.string(from: date)
     }
 
     public func save(_ note: JSONValue, content: String) async throws {
         guard let draft = RecordOps.noteUpdate(rootId: rootId, note: note, content: content) else { return }
         try await app.submit(draft)
+    }
+
+    /// Pins the note to the next session or instance of its activity, or unpins it: online, as the web's
+    /// mutation is.
+    public func setCarryForward(_ note: JSONValue, on: Bool) async throws {
+        guard let id = note["id"]?.string, let api = app.account?.api else { return }
+        _ = try await api.request("PUT", "\(rootId)/notes/\(id)", body: try JSONEncoder().encode(["carry_forward": on]),
+                                  headers: ["Content-Type": "application/json"])
+        await app.syncNow()
     }
 
     public func delete(_ note: JSONValue) async throws {

@@ -113,6 +113,7 @@ struct SessionCardTests {
             ["id": "a", "session_start": "2026-11-20T10:00:00Z"],
             ["id": "b", "session_start": "2026-11-25T10:00:00.123Z"],
         ]
-        #expect(SessionsModel.query(sessions, now: now).map(\.id) == ["b", "a"])
+        let context = SessionQuery.Context(timeZone: TimeZone(identifier: "UTC")!, now: now)
+        #expect(SessionQuery().apply(sessions, context: context).compactMap { $0["id"]?.string } == ["b", "a"])
     }
 }

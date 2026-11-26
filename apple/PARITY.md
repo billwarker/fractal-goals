@@ -126,19 +126,29 @@ From `pages/Sessions.jsx` and `components/sessions/` at phone width.
 - [x] Tapping a card selects it; the name opens the session (on the web); the quick session's sheet opens on the web
 - [x] Deleting a session: the same confirmation, counting its notes; online only, as on the web
 - [x] Works offline from the phone's copy (deleting needs a connection)
-- [ ] The query pane behind Show Filters: date ranges, sort, duration, activity and goal filters (opens the web's Sessions page for now)
-- [ ] The heatmap, and choosing a day from it
+- [x] Show Filters opens the query pane as the web's bottom sheet (backdrop, drag the handle down, Hide), with "10 of 15 sessions · last 90 days" and Reset Filters
+- [x] The heatmap (sessions or minutes per day across the range), choosing a day from it, "Show all days"
+- [x] Time range presets and a custom range; duration greater or less than; sort by session date or last modified, newest or oldest first
+- [x] The query applied to the phone's copy as `services/session_filters.py` applies it, offline too: the range in the user's timezone, duration, activities, and goals via their activities (own, groups and subgroups, descendants, an inheriting parent's) or direct links
+- [x] Filter By Activity and Filter By Goal pickers: search, select all of a group, hide completed goals, Clear, Cancel, Apply
+- [ ] The goal picker's ancestor and descendant arrows, and its connector lines (a plain indented list for now)
+- [ ] The query kept in the page's address, so it survives leaving and coming back (the web keeps it in the URL)
 - [ ] Wide layouts (768 pt and up: the sections side by side, the filters pane beside the list)
 
 ### Notes
 
 From `pages/Notes.jsx` and `components/notes/` at phone width.
 
-- [ ] Looks like mobile web: matches it side by side in `apple/scripts/parity-capture.sh` (type, spacing, colours, controls)
-- [x] The count, then every note newest first, grouped by day ("Today ·", "Yesterday ·") in the user's timezone
-- [x] Each note's type, kind badge, next-time pin label, time and markdown content
-- [x] Editing and deleting a note, offline too (the web's queued requests)
-- [ ] The filter sheet: search, saved filters, category, goal, activity and pinned filters, and the heatmap
-- [ ] The context line (the session, goal or program day a note belongs to) and opening it
-- [ ] Media attachments and video embeds
-- [ ] Pinning a note to the next session or activity; editing a review's answers
+- [x] Looks like mobile web: matches it side by side in `apple/scripts/parity-capture.sh`, light and dark, 390 and 440 pt
+- [x] The timeline: one rail through the days ("Today ·", "Yesterday ·" in the user's timezone), 25 notes at a time with Load more
+- [x] A session's notes under its template badge and node, on a bracket in its colour, with the count; notes on one activity under a lightning node, several under one header
+- [x] Notes outside a session on their goal's icon (the completed colour once done), an activity's or a program's node
+- [x] Each note's heading (goal name, "Goal Completion:", "Goal Review:" with its status, program and date in their colours, set), its kind, its pin label, context badges, time and markdown text; a review's answers
+- [x] The context line: a goal's path, the set's values, "Open session / goal / program", the activity's recorded sets with the noted one marked, the plan's note
+- [x] The display context the server adds (`serialize_note_display`, `note_display_context.py`) worked out from the phone's copy, so it reads the same offline
+- [x] "···": edit inline and delete (queued, offline too), pin to or unpin from next time (online, as on the web)
+- [x] The count stays for VoiceOver in the page header, hidden visually as on the web
+- [ ] The filter sheet behind Show Filters: search, saved filters, category, goal, activity and pinned filters, and the heatmap (opens the web's Notes page for now)
+- [ ] Opening a goal note's goal and a review's form natively (they open the web)
+- [ ] Media attachments and video embeds; attaching pictures, video or audio
+- [ ] Wide layouts (768 pt and up: the filters pane beside the feed)

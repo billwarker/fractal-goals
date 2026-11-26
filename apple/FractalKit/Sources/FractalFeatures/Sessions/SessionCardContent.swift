@@ -325,7 +325,7 @@ public struct ActivityCardContent: Equatable, Sendable {
     public init(activity: JSONValue, definition: JSONValue?, groups: [JSONValue], stats: JSONValue?, rootDeltaMode: String?) {
         let mode = Self.deltaMode(definition: definition, root: rootDeltaMode)
         let hasSplits = (definition?["has_splits"]?.bool ?? false) && !(definition?["split_definitions"]?.array ?? []).isEmpty
-        let comparison = activity["progress_comparison"].flatMap { $0.isNull ? nil : $0 }
+        let comparison = activity["progress_comparison"].present
         name = activity["name"]?.string ?? ""
         completed = activity["completed"]?.bool ?? activity["attributes"]?["completed"]?.bool
             ?? ProgressAggregations.truthy(activity["time_stop"])

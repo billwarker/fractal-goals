@@ -38,6 +38,24 @@ final class ParityCaptureTests: XCTestCase {
                          withVelocity: 400, thenHoldForDuration: 0.3)
             sleep(1)
             save("\(name)-2", to: directory)
+            // The filter pane, and its first picker.
+            if name == "sessions" {
+                app.buttons["Show Filters"].firstMatch.tap()
+                sleep(1)
+                save("\(name)-pane", to: directory)
+                let choose = app.buttons["Choose Activities"].firstMatch
+                let sheet = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+                sheet.press(forDuration: 0.05, thenDragTo: sheet.withOffset(CGVector(dx: 0, dy: -500)),
+                            withVelocity: 400, thenHoldForDuration: 0.3)
+                sleep(1)
+                save("\(name)-pane2", to: directory)
+                choose.tap()
+                sleep(1)
+                save("\(name)-activities", to: directory)
+                app.buttons["Cancel"].firstMatch.tap()
+                app.buttons["Hide filters panel"].firstMatch.tap()
+                sleep(1)
+            }
         }
     }
 

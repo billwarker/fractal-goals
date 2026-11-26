@@ -13,6 +13,10 @@ struct SessionsView: View {
     var scrolls = true
     @State private var deleting: SessionCardContent?
     @State private var failure: String?
+    @State private var filtersOpen = false
+    @State private var picker: Picker?
+
+    enum Picker { case activities, goals }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -25,9 +29,25 @@ struct SessionsView: View {
         }
         .background(Palette.appBackground)
         .overlay(alignment: .bottom) {
-            // The filters pane is the web's until native (apple/PARITY.md).
-            MobilePageFooter(label: "Show Filters", expanded: false) {
-                path.append(.web("/\(model.rootId)/sessions"))
+            MobilePageFooter(label: filtersOpen ? "Hide Filters" : "Show Filters", expanded: filtersOpen) {
+                filtersOpen.toggle()
+            }
+        }
+        .overlay {
+            BottomSheet(isPresented: $filtersOpen) {
+                SessionsFilterPane(model: model, hide: { filtersOpen = false }, picker: $picker)
+            }
+        }
+        .overlay {
+            switch picker {
+            case .activities:
+                ActivityPicker(activities: Array(model.activities.values), groups: model.groups, initial: model.query.activityIds,
+                               apply: { model.query.activityIds = $0.sorted() }, close: { picker = nil })
+            case .goals:
+                GoalPicker(options: model.goalOptions, levels: app.goalLevels(rootId: model.rootId), initial: model.query.goalIds,
+                           apply: { model.query.goalIds = $0.sorted() }, close: { picker = nil })
+            case nil:
+                EmptyView()
             }
         }
         .task { await model.observe() }
@@ -80,7 +100,9 @@ struct SessionsView: View {
                 Text("Loading session data...").font(Metric.font(size: 14)).foregroundStyle(Palette.textMuted)
                     .padding(40)
             } else if model.cards.isEmpty {
-                Text("Sessions are where you record practice against your goals. Start one with + Add Session at the top.")
+                Text(model.query.hasActiveFilters
+                     ? "No sessions match the current filters. Clear a filter or widen the dates."
+                     : "Sessions are where you record practice against your goals. Start one with + Add Session at the top.")
                     .font(Metric.font(size: 14)).foregroundStyle(Palette.textMuted).multilineTextAlignment(.center)
                     .padding(40)
             }

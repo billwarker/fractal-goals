@@ -4,7 +4,7 @@ import FractalSync
 import Foundation
 import Observation
 
-/// The Sessions page with its default query (pages/Sessions.jsx, hooks/useSessionsPageFilters.js): the
+/// The Sessions page and its query (pages/Sessions.jsx, hooks/useSessionsPageFilters.js): by default the
 /// last 90 days, newest first, ten at a time, from the phone's copy.
 @MainActor
 @Observable
@@ -20,9 +20,19 @@ public final class SessionsModel {
     /// The fractal's `progress_settings.delta_display_mode`.
     public private(set) var rootDeltaMode: String?
     public private(set) var loaded = false
+    /// The filter pane's query; changing it starts the list again from its first page.
+    public var query = SessionQuery() {
+        didSet {
+            guard query != oldValue else { return }
+            shown = Self.pageSize
+            rebuild()
+        }
+    }
+    public private(set) var heatmap: SessionQuery.Heatmap?
+    public private(set) var goals: [String: JSONValue] = [:]
     let app: AppModel
     public static let pageSize = 10
-    nonisolated static let lookbackDays = 90.0
+    private var sessions: [JSONValue] = []
 
     public init(app: AppModel, rootId: String) {
         self.app = app
@@ -53,9 +63,10 @@ public final class SessionsModel {
     private func observeSessions() async {
         guard let mirror = app.account?.mirror else { return }
         do {
-            for try await sessions in mirror.observe("session", rootId: rootId) {
-                all = Self.query(sessions.map(\.data), now: Date())
+            for try await entities in mirror.observe("session", rootId: rootId) {
+                sessions = entities.map(\.data)
                 loaded = true
+                rebuild()
             }
         } catch {}
     }
@@ -65,6 +76,7 @@ public final class SessionsModel {
         do {
             for try await entities in mirror.observe("activity", rootId: rootId) {
                 activities = Dictionary(entities.map { ($0.id, $0.data) }, uniquingKeysWith: { first, _ in first })
+                rebuild()
             }
         } catch {}
     }
@@ -72,29 +84,49 @@ public final class SessionsModel {
     private func observeGroups() async {
         guard let mirror = app.account?.mirror else { return }
         do {
-            for try await entities in mirror.observe("activity_group", rootId: rootId) { groups = entities.map(\.data) }
+            for try await entities in mirror.observe("activity_group", rootId: rootId) {
+                groups = entities.map(\.data)
+                rebuild()
+            }
         } catch {}
     }
 
     private func observeRoot() async {
         guard let mirror = app.account?.mirror else { return }
         do {
-            for try await goals in mirror.observe("goal", rootId: rootId) {
-                let root = goals.first { $0.id == rootId }?.data
+            for try await entities in mirror.observe("goal", rootId: rootId) {
+                goals = Dictionary(entities.map { ($0.id, $0.data) }, uniquingKeysWith: { first, _ in first })
+                rebuild()
+                let root = entities.first { $0.id == rootId }?.data
                 rootDeltaMode = (root?["attributes"]?["progress_settings"] ?? root?["progress_settings"])?["delta_display_mode"]?.string
             }
         } catch {}
     }
 
-    /// The default query: started in the last 90 days, newest first.
-    nonisolated static func query(_ sessions: [JSONValue], now: Date) -> [SessionCardContent] {
-        let since = now.addingTimeInterval(-lookbackDays * 86_400)
-        return sessions.map(SessionCardContent.init(session:))
-            .filter { card in card.start.flatMap(SessionCardContent.parseDate).map { $0 >= since } ?? true }
-            .sorted { left, right in
-                let (a, b) = (left.start.flatMap(SessionCardContent.parseDate), right.start.flatMap(SessionCardContent.parseDate))
-                return (a ?? .distantPast) > (b ?? .distantPast)
-            }
+    var context: SessionQuery.Context {
+        SessionQuery.Context(goals: goals, activities: activities, groups: groups, timeZone: timeZone)
+    }
+
+    private func rebuild() {
+        all = query.apply(sessions, context: context).map(SessionCardContent.init(session:))
+        heatmap = query.heatmap(sessions, context: context)
+    }
+
+    public var today: String { SessionQuery.today(in: timeZone) }
+
+    /// The pane's subtitle: "10 of 15 sessions · last 90 days".
+    public var paneSubtitle: String {
+        let noun = { (count: Int) in count == 1 ? "session" : "sessions" }
+        let visible = cards.count
+        let counted = all.count == 0 || visible >= all.count ? "\(visible) \(noun(visible))" : "\(visible) of \(all.count) \(noun(all.count))"
+        return "\(counted) · \(query.describe(today: today))"
+    }
+
+    /// The goals the goal filter offers, in tree order with their depth (goalFilterOptions).
+    public var goalOptions: [(goal: JSONValue, depth: Int)] {
+        guard !goals.isEmpty else { return [] }
+        let tree = GoalTree(rootId: rootId, goals: Array(goals.values), levels: app.goalLevels(rootId: rootId))
+        return tree.nodes.map { ($0.goal, $0.depth) }
     }
 
     public func date(_ text: String?) -> String { SessionCardContent.cardDate(text, timeZone: timeZone) }

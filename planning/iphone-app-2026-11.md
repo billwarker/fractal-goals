@@ -248,6 +248,7 @@ side.
 | 4 | Sessions | `pages/Sessions.jsx` and its components | Manage Templates and Manage Activities buttons. Every session as its full card: metadata grid, sections, activities with sets and totals. The Show Filters footer and query pane. Heatmap |
 |   | ↳ pass 1 (2026-11-26, taken before 2 and 3: the screen people open most) | | **Done:** the Manage row, every session's full card (`SessionCardExpanded`, `SessionSectionGrid`, `ActivityCard`, `CircuitWorkSummaryCard`) with the aggregations ported and tested, ten at a time with Load More, delete with the web's confirmation, the Show Filters footer. Matches in light at 390 and dark at 440. **Left:** the query pane and heatmap (Show Filters opens the web's page); the session, goal and template links open the web |
 | 5 | Notes | `pages/Notes.jsx`, `components/notes/` | The timeline: dated rail, context icons, breadcrumb context lines, "…" menu. The Show Filters footer and sheet |
+|   | ↳ pass 1 (2026-11-26) | | **Done:** the timeline's rail, day nodes, session brackets, goal, activity and program nodes; `NoteCard` in its timeline form with headings, kinds, pins, context lines and markdown; "···" edit, delete and pin to next time; the server's display context worked out from the phone's copy. Matches in light at 390 and dark at 440. **Left:** the filter sheet; attachments; goal and review links open the web |
 | 6 | Selection and Sign in | `pages/Selection.jsx`, `AuthModal` | Small: uppercase tracking on labels, outlined square buttons, card weights |
 | 7 | Create Session, Session Detail | as Step 2 items 5 above | Built new, with the same loop from the start |
 
@@ -341,5 +342,6 @@ a web screen gains a feature row its native screen lacks, so the two can't drift
   Sessions and Notes. The app builds and its sign-in journey passes on the iOS simulator with Xcode 26.3.
   The shared look (DM Sans, grid paper, mobile header) now matches the web.
 - **Next:** the revised Step 2 loop, one screen per iteration, each reviewed in the simulator before the
-  next. Done so far: Goals hierarchy (pass 1), Sessions (pass 1). Then Notes, the Sessions query pane,
+  next. Done so far: Goals hierarchy, Sessions and Notes (pass 1 each). The Sessions filter pane is done (pass 1: heatmap, ranges, duration, sort, activity and goal pickers, the
+  server's query rules ported and tested). Then the Notes filter sheet,
   Goals tree mode (a port of dagre's layout, pinned by a fixture), Goal Detail.
