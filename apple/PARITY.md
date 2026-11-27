@@ -107,7 +107,13 @@ From `pages/FractalGoals.jsx`, `FlowTree.jsx` and `components/flowTree/` at phon
 - [x] Tree mode: dagre's layout ported (`TreeLayout`, pinned to the web's positions by `tests/fixtures/flow_tree_layout_cases.json`), straight edges between icons, active branches glowing with the dashed flow to the root, fitted to the screen, pinch and pan
 - [x] Switching between hierarchy and tree, kept per device as the web keeps it
 - [ ] The view options (hide completed, hide or fade inactive goals) and saved surface layouts
-- [ ] Goal Detail natively (opens the web's for now)
+- [x] Goal Detail natively (pass 1): the panel edged in the goal's colour, its header (icon, name, SMART letters, Active / Inactive / Paused by practice, created, due or completed, age), the tabs
+- [x] Goal Detail's Details tab: the description, associated programs, Analytics, how the goal completes
+- [x] Goal Detail's Notes tab: goal notes, activity instance notes and children's notes as `filter_goal_notes` chooses them, on the notes timeline; adding a goal note (queued, offline too)
+- [x] Edit: name, description and due date, sending only what changed (queued, offline too)
+- [ ] Goal Detail's Timeline tab (its heatmap and evidence feed) and Activities tab (the associator): open the goal on the web for now
+- [ ] Options (complete, pause, sequence, review, delete) and "+ Add …": open the web for now
+- [ ] Charts, the completion condition's progress and child icons, a threshold's sentence, description media, the composer's template and attachment buttons
 - [ ] Adding a child goal from the tree
 - [ ] Scoping to a program
 - [ ] ASK AI in the header, when the agent is on

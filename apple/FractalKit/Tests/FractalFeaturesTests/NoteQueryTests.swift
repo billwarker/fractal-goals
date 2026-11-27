@@ -67,3 +67,33 @@ struct NoteQueryTests {
         #expect(map.totalSessions == 3)
     }
 }
+
+@Suite("A goal's Notes tab, as filter_goal_notes chooses")
+struct GoalNoteScopeTests {
+    @Test func aGoalShowsItsNotesAndItsActivitiesNotes() {
+        let sources = NoteDisplaySources(
+            sessions: ["s": ["id": "s", "activity_instances": [
+                ["id": "i1", "activity_definition_id": "scales"],
+                ["id": "i2", "activity_definition_id": "ear", "associated_goal_ids": ["g"]],
+                ["id": "i3", "activity_definition_id": "comping"],
+            ]]],
+            goals: ["g": ["id": "g", "attributes": ["associated_activity_ids": ["scales"]]],
+                    "child": ["id": "child", "attributes": ["parent_id": "g"]]],
+            activities: ["scales": ["id": "scales"], "ear": ["id": "ear"], "comping": ["id": "comping"]])
+        let notes: [JSONValue] = [
+            ["id": "own", "context_type": "goal", "goal_id": "g"],
+            ["id": "childs", "context_type": "goal", "goal_id": "child"],
+            ["id": "scales", "context_type": "activity_instance", "activity_instance_id": "i1"],
+            ["id": "linked", "context_type": "activity_instance", "activity_instance_id": "i2"],
+            ["id": "other", "context_type": "activity_instance", "activity_instance_id": "i3"],
+            ["id": "session", "context_type": "session", "goal_id": "g"],
+        ]
+        var scope = GoalNoteScope(goalId: "g")
+        let ids = { scope.filter(notes, sources: sources, groups: []).compactMap { $0["id"]?.string } }
+        #expect(ids() == ["own", "scales", "linked"])
+        scope.includeDescendants = true
+        #expect(ids() == ["own", "childs", "scales", "linked"])
+        scope.includeActivityNotes = false
+        #expect(ids() == ["own", "childs"])
+    }
+}

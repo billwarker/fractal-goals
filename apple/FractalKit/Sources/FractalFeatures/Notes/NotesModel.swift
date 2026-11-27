@@ -31,6 +31,27 @@ public final class NotesModel {
             rebuild()
         }
     }
+    /// Set for a goal's Notes tab: only that goal's notes show (GoalNotesView), not the page's query.
+    public var goalScope: GoalNoteScope? {
+        didSet { if goalScope != oldValue { rebuild() } }
+    }
+    /// What a note card shows here: everything on the Notes page; on a goal's tab no kind, and context
+    /// only with the children's notes (GoalNotesView).
+    public func card(_ note: JSONValue, suppressSession: Bool = false, suppressActivity: Bool = false) -> NoteCardContent {
+        NoteCardContent(note: note, suppressSession: suppressSession, suppressActivity: suppressActivity,
+                        showContext: goalScope.map(\.includeDescendants) ?? true, showTypePill: goalScope == nil)
+    }
+
+    /// GoalNotesView's composer: a note on the goal, queued so it works offline.
+    public func addGoalNote(_ content: String) async throws {
+        guard let goalId = goalScope?.goalId else { return }
+        let text = content.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        _ = try await app.submit(RecordOps.noteCreate(rootId: rootId, fields: [
+            "content": .string(text), "context_type": "goal", "context_id": .string(goalId), "goal_id": .string(goalId),
+        ]))
+    }
+
     /// The fractal's saved filters (GET /:rootId/note-filters), kept for offline.
     public private(set) var savedFilters: [JSONValue] = []
     public private(set) var heatmap: SessionQuery.Heatmap?
@@ -159,7 +180,8 @@ public final class NotesModel {
     }
 
     private func rebuild() {
-        let matching = query.apply(notes, saved: savedFilters, activities: sources.activities, timeZone: timeZone)
+        let matching = goalScope.map { $0.filter(notes, sources: sources, groups: groups) }
+            ?? query.apply(notes, saved: savedFilters, activities: sources.activities, timeZone: timeZone)
         total = matching.count
         let page = matching.prefix(shown).map(sources.enrich)
         days = NoteTimelineDay.days(Array(page), timeZone: timeZone)
@@ -256,5 +278,39 @@ public final class NotesModel {
     public func delete(_ note: JSONValue) async throws {
         guard let id = note["id"]?.string else { return }
         try await app.submit(RecordOps.noteDelete(rootId: rootId, noteId: id))
+    }
+}
+
+/// GoalNotesView's choice of notes (services/goal_note_read_model.py `filter_goal_notes`): the goal's own
+/// notes, and notes on activity instances of its activities or linked to it; with its children's too.
+public struct GoalNoteScope: Equatable, Sendable {
+    public var goalId: String
+    public var includeGoalNotes = true
+    public var includeActivityNotes = true
+    public var includeDescendants = false
+
+    public init(goalId: String) { self.goalId = goalId }
+
+    func filter(_ notes: [JSONValue], sources: NoteDisplaySources, groups: [JSONValue]) -> [JSONValue] {
+        let links = GoalActivityLinks(goals: sources.goals, activities: sources.activities, groups: groups)
+        let goalIds = includeDescendants ? links.subtree(goalId) : [goalId]
+        let activityIds = goalIds.reduce(into: Set<String>()) { $0.formUnion(links.effectiveActivities(of: $1)) }
+        let instances = sources.sessions.values.flatMap { $0["activity_instances"]?.array ?? [] }
+        let instanceById = Dictionary(instances.compactMap { instance in instance["id"]?.string.map { ($0, instance) } },
+                                      uniquingKeysWith: { first, _ in first })
+        return notes.filter { note in
+            switch note["context_type"]?.string {
+            case "goal":
+                return includeGoalNotes && goalIds.contains(note["goal_id"]?.string ?? "")
+            case "activity_instance":
+                guard includeActivityNotes else { return false }
+                if goalIds.contains(note["goal_id"]?.string ?? "") { return true }
+                guard let instance = note["activity_instance_id"]?.string.flatMap({ instanceById[$0] }) else { return false }
+                return activityIds.contains(instance["activity_definition_id"]?.string ?? "")
+                    || (instance["associated_goal_ids"]?.array ?? []).contains { goalIds.contains($0.string ?? "") }
+            default:
+                return false
+            }
+        }
     }
 }

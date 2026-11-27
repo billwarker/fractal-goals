@@ -13,6 +13,8 @@ struct GoalsView: View {
     @Environment(\.viewport) private var viewport
     /// Off for snapshots: the tree is drawn fitted, without gestures.
     var scrolls = true
+    /// The goal open in its detail panel.
+    @State private var openGoalId: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -35,6 +37,15 @@ struct GoalsView: View {
                 }
             }
             .clipped()
+            .overlay {
+                if let goalId = openGoalId {
+                    GoalDetailView(model: GoalDetailModel(app: app, rootId: model.rootId, goalId: goalId),
+                                   activeLineage: model.activeLineage, path: $path, close: { openGoalId = nil })
+                        .id(goalId)
+                        .transition(.move(edge: .bottom))
+                }
+            }
+            .animation(.spring(duration: 0.3), value: openGoalId)
         }
         .gridPaper()
         .task { await model.observe() }
@@ -43,7 +54,7 @@ struct GoalsView: View {
         #endif
     }
 
-    private func openGoal(_ id: String) { path.append(.web("/\(model.rootId)/goals?goal=\(id)")) }
+    private func openGoal(_ id: String) { openGoalId = id }
 }
 
 /// FlowTreeOptionsPane.jsx minimized, at phone width (pages/FractalGoals.css): "HIERARCHY VIEW", the

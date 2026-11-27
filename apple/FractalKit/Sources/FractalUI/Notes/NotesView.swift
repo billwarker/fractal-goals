@@ -78,14 +78,31 @@ struct NotesView: View {
         #endif
     }
 
-    @ViewBuilder private var timeline: some View {
+    private var timeline: some View {
+        NoteTimelineList(model: model, path: $path,
+                         empty: model.query.hasActiveFilters ? "No notes match the current filters."
+                             : "No notes yet. Write them on sessions, goals and program days.")
+            // .timelineArea at phone width: 12 pt above, 14 on the right, the footer's height below.
+            .padding(.top, 12)
+            .padding(.trailing, 14)
+            .padding(.bottom, 12 + MobilePageFooter.height)
+    }
+}
+
+/// NoteTimeline.jsx in its timeline presentation: the days, their session groups and lone notes, and
+/// Load more.
+struct NoteTimelineList: View {
+    let model: NotesModel
+    @Binding var path: [Route]
+    let empty: String
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !model.loaded {
                 Text("Loading notes…").font(Metric.font(size: 14)).foregroundStyle(Palette.textMuted)
                     .frame(maxWidth: .infinity).padding(.vertical, 24)
             } else if model.days.isEmpty {
-                Text(model.query.hasActiveFilters ? "No notes match the current filters."
-                     : "No notes yet. Write them on sessions, goals and program days.")
+                Text(empty)
                     .font(Metric.font(size: 14)).foregroundStyle(Palette.textMuted).multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity).padding(.vertical, 24)
             }
@@ -119,10 +136,6 @@ struct NotesView: View {
                 .padding(.top, 16)
             }
         }
-        // .timelineArea at phone width: 12 pt above, 14 on the right, the footer's height below.
-        .padding(.top, 12)
-        .padding(.trailing, 14)
-        .padding(.bottom, 12 + MobilePageFooter.height)
     }
 }
 
@@ -260,7 +273,7 @@ struct SessionGroupRow: View {
                 ForEach(Array(group.runs.enumerated()), id: \.offset) { index, run in
                     if let first = run.notes.first {
                         if run.instanceId == nil {
-                            NoteCardView(content: NoteCardContent(note: first, suppressSession: true), model: model, path: $path,
+                            NoteCardView(content: model.card(first, suppressSession: true), model: model, path: $path,
                                          separator: index < group.runs.count - 1)
                         } else {
                             ActivityBranchView(run: run, model: model, path: $path, separator: index < group.runs.count - 1)
@@ -299,11 +312,11 @@ struct ActivityBranchView: View {
                         Spacer(minLength: 0)
                         Text("\(run.notes.count) notes").font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted)
                     }
-                    let header = NoteCardContent(note: Self.withoutSet(first), suppressSession: true)
+                    let header = model.card(Self.withoutSet(first), suppressSession: true)
                     NoteContextLineView(content: header, path: $path)
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(run.notes.enumerated()), id: \.offset) { index, note in
-                            NoteCardView(content: NoteCardContent(note: note, suppressSession: true, suppressActivity: true),
+                            NoteCardView(content: model.card(note, suppressSession: true, suppressActivity: true),
                                          model: model, path: $path, separator: index < run.notes.count - 1)
                         }
                     }
@@ -316,7 +329,7 @@ struct ActivityBranchView: View {
                 .padding(.top, 10)
                 .padding(.bottom, 4)
             } else if let note = run.notes.first {
-                NoteCardView(content: NoteCardContent(note: note, suppressSession: true), model: model, path: $path,
+                NoteCardView(content: model.card(note, suppressSession: true), model: model, path: $path,
                              separator: separator)
             }
         }
@@ -346,7 +359,7 @@ struct StandaloneRow: View {
 
     var body: some View {
         let node = nodeView
-        NoteCardView(content: NoteCardContent(note: note), model: model, path: $path, separator: false)
+        NoteCardView(content: model.card(note), model: model, path: $path, separator: false)
             .padding(.leading, Rail.gap)
             .overlay(alignment: .topLeading) {
                 if let node {

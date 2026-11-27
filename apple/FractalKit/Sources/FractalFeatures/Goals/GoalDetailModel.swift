@@ -1,0 +1,148 @@
+import FractalAPI
+import FractalDomain
+import FractalSync
+import Foundation
+import Observation
+
+/// One goal's detail (components/GoalDetailModal.jsx at phone width), from the phone's copy: its header,
+/// its Details tab, and its edits, queued as the web's are so they work offline.
+@MainActor
+@Observable
+public final class GoalDetailModel {
+    public enum Tab: String, CaseIterable, Sendable {
+        case details = "Details", timeline = "Timeline", activities = "Activities", notes = "Notes"
+    }
+
+    public let rootId: String
+    public let goalId: String
+    public private(set) var goal: JSONValue?
+    public private(set) var goals: [String: JSONValue] = [:]
+    public private(set) var programs: [JSONValue] = []
+    public var tab = Tab.details
+    /// The goal's notes, as the Notes page's timeline draws them.
+    public let notes: NotesModel
+    let app: AppModel
+
+    public init(app: AppModel, rootId: String, goalId: String) {
+        self.app = app
+        self.rootId = rootId
+        self.goalId = goalId
+        notes = NotesModel(app: app, rootId: rootId)
+        notes.goalScope = GoalNoteScope(goalId: goalId)
+    }
+
+    public var levels: GoalLevels { app.goalLevels(rootId: rootId) }
+
+    public func observe() async {
+        async let goals: Void = observeGoals()
+        async let programs: Void = observePrograms()
+        async let notes: Void = self.notes.observe()
+        _ = await (goals, programs, notes)
+    }
+
+    private func observeGoals() async {
+        guard let mirror = app.account?.mirror else { return }
+        do {
+            for try await entities in mirror.observe("goal", rootId: rootId) {
+                goals = Dictionary(entities.map { ($0.id, $0.data) }, uniquingKeysWith: { first, _ in first })
+                goal = goals[goalId]
+            }
+        } catch {}
+    }
+
+    private func observePrograms() async {
+        guard let mirror = app.account?.mirror else { return }
+        do {
+            for try await entities in mirror.observe("program", rootId: rootId) { programs = entities.map(\.data) }
+        } catch {}
+    }
+
+    static func field(_ goal: JSONValue?, _ key: String) -> JSONValue? {
+        guard let goal else { return nil }
+        let value = goal[key] ?? goal["attributes"]?[key]
+        return value?.isNull == true ? nil : value
+    }
+
+    public var name: String { goal?["name"]?.string ?? "" }
+    public var type: String? { goal?["type"]?.string }
+    public var description: String { Self.field(goal, "description")?.string ?? "" }
+    public var completed: Bool { goal?["completed"]?.bool ?? false }
+    public var paused: Bool { goal?["paused"]?.bool ?? false }
+    public var isSmart: Bool { goal?["is_smart"]?.bool ?? false }
+    public var deadline: String? { Self.field(goal, "deadline")?.string }
+    public var childTypeName: String? { GoalTree.childTypeName(for: type) }
+
+    /// smart_status from the server: which of S, M, A, R and T the goal meets.
+    public var smart: [(letter: String, met: Bool)] {
+        let status = goal?["smart_status"]
+        return [("S", "specific"), ("M", "measurable"), ("A", "achievable"), ("R", "reviewed"), ("T", "timeBound")].map { letter, key in
+            let met = status?[key]?.bool ?? (key == "reviewed" ? status?["relevant"]?.bool : nil) ?? false
+            return (letter, met)
+        }
+    }
+
+    /// The header's status: paused, else active when practice reaches it (the active lineage), else inactive.
+    public func status(activeLineage: Set<String>?) -> String {
+        if paused { return "paused" }
+        guard let activeLineage else { return "active" }
+        return activeLineage.contains(goalId) ? "active" : "inactive"
+    }
+
+    var timeZone: TimeZone {
+        let zone = app.user?["timezone"]?.string ?? app.user?["preferences"]?["timezone"]?.string
+        return zone.flatMap(TimeZone.init(identifier:)) ?? .current
+    }
+
+    /// The header's dates: Created, then Completed (replacing Due once done) or Due, then Age.
+    public var dates: [(label: String, value: String)] {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = timeZone
+        var rows: [(String, String)] = []
+        let created = Self.field(goal, "created_at")?.string.flatMap(SessionCardContent.parseDate)
+        if let created {
+            formatter.dateFormat = "MMM d, yyyy"
+            rows.append(("Created", formatter.string(from: created)))
+        }
+        if completed, let done = goal?["completed_at"]?.string.flatMap(SessionCardContent.parseDate) {
+            formatter.dateFormat = "MMM d, yyyy, h:mm a"
+            rows.append(("Completed", formatter.string(from: done)))
+        } else if let deadline {
+            rows.append(("Due", deadline.count == 10 || !deadline.contains("T") ? NoteCardContent.literalDate(deadline)
+                         : SessionCardContent.parseDate(deadline).map { formatter.dateFormat = "MMM d, yyyy"; return formatter.string(from: $0) } ?? deadline))
+        }
+        if let age = GoalTiming.ageLabel(createdAt: created) {
+            rows.append(("Age", age))
+        }
+        return rows
+    }
+
+    /// CompletionConditionSummary's headline.
+    public var completionHeadline: String {
+        switch Self.field(goal, "completion_condition")?.string ?? "manual" {
+        case "children": return "Completes when every child goal is complete."
+        case "activity_threshold":
+            let condition = Self.field(goal, "condition")
+            return condition?["name"]?.string.map { "\($0) · Completes when its activity threshold is met." }
+                ?? "Completes when its activity threshold is met."
+        default: return "Completes when you mark it complete."
+        }
+    }
+
+    /// The programs that include this goal.
+    public var associatedPrograms: [JSONValue] {
+        programs.filter { ($0["goal_ids"]?.array ?? []).contains { $0.string == goalId } }
+    }
+
+    /// Saves the edit form's fields; only what changed is sent (RecordOps.goalUpdate).
+    public func save(name: String, description: String, deadline: String?) async throws {
+        guard let goal else { return }
+        let updates: [String: JSONValue] = [
+            "name": .string(name.trimmingCharacters(in: .whitespacesAndNewlines)),
+            "description": .string(description),
+            "deadline": deadline.map(JSONValue.string) ?? .null,
+        ]
+        guard let draft = RecordOps.goalUpdate(rootId: rootId, goal: goal, updates: updates) else { return }
+        _ = try await app.submit(draft)
+    }
+}

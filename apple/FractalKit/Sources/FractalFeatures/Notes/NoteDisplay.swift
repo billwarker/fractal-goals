@@ -205,7 +205,12 @@ public struct NoteCardContent: Equatable, Sendable {
 
     public static func == (lhs: NoteCardContent, rhs: NoteCardContent) -> Bool { lhs.note == rhs.note && lhs.heading == rhs.heading }
 
-    public init(note: JSONValue, suppressSession: Bool = false, suppressActivity: Bool = false) {
+    /// - Parameters:
+    ///   - showContext: the feed's context (badges and the context line); a goal's tab shows it only with
+    ///     its children's notes.
+    ///   - showTypePill: the note's kind beside its heading.
+    public init(note: JSONValue, suppressSession: Bool = false, suppressActivity: Bool = false,
+                showContext: Bool = true, showTypePill: Bool = true) {
         self.note = note
         let type = Self.noteType(note)
         self.type = type
@@ -240,13 +245,13 @@ public struct NoteCardContent: Equatable, Sendable {
             heading = .text(label)
         }
 
-        typeLabel = kind == nil && !suppressSession
+        typeLabel = showTypePill && kind == nil && !suppressSession
             ? (note["note_type_label"]?.string ?? NoteCategories.typeLabels[type] ?? "Note").replacing(/\s+Note$/.ignoresCase(), with: "")
             : nil
         pin = NotesModel.carryForwardLabel(note)
 
         var badges: [Badge] = []
-        if type != "fractal_note" {
+        if showContext, type != "fractal_note" {
             if !["goal_note", "goal_completion_note", "goal_review_note"].contains(type), let goal = note["goal_name"]?.string {
                 badges.append(.text(goal))
             }
@@ -263,7 +268,7 @@ public struct NoteCardContent: Equatable, Sendable {
         self.badges = badges
 
         // NoteContextLine, unless a review's header carries it.
-        let showLine = review == nil
+        let showLine = showContext && review == nil
         let hideLink = suppressSession || opensGoal || programLink != nil
         link = showLine && !suppressActivity && !hideLink ? Self.contextLink(note) : nil
         setValues = showLine && suppressActivity ? Self.setMetrics(note["set_metrics"]?.array).nilIfEmpty : nil
