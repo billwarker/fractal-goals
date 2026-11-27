@@ -83,6 +83,7 @@ struct MainView: View {
                     case .goals(let rootId): GoalsView(model: GoalsModel(app: model, rootId: rootId), path: $path)
                     case .sessions(let rootId): SessionsView(model: SessionsModel(app: model, rootId: rootId), path: $path)
                     case .notes(let rootId): NotesView(model: NotesModel(app: model, rootId: rootId), path: $path)
+                    case .programs(let rootId): ProgramsView(model: ProgramCalendarModel(app: model, rootId: rootId), path: $path)
                     case .session(let rootId, let sessionId, let instanceId):
                         SessionDetailView(model: SessionDetailModel(app: model, rootId: rootId, sessionId: sessionId,
                                                                     selectedInstanceId: instanceId), path: $path)

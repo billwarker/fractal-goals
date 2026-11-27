@@ -141,6 +141,22 @@ final class ParityCaptureTests: XCTestCase {
         app.buttons["Progress"].firstMatch.tap()
         sleep(3)
         save("session-progress", to: directory)
+        app.buttons["Close"].firstMatch.tap()
+        sleep(1)
+        // Programs: the month, a day's sheet, and the sidebar.
+        let header = app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.09))
+        header.press(forDuration: 0.05, thenDragTo: header.withOffset(CGVector(dx: -250, dy: 0)), withVelocity: 400, thenHoldForDuration: 0.2)
+        app.buttons["PROGRAMS"].firstMatch.tap()
+        sleep(3)
+        save("programs", to: directory)
+        app.buttons["Show Sidebar"].firstMatch.tap()
+        sleep(1)
+        save("programs-sidebar", to: directory)
+        app.buttons["Close"].firstMatch.tap()
+        sleep(1)
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Friday, November 20'")).firstMatch.tap()
+        sleep(1)
+        save("programs-day", to: directory)
     }
 
     private func save(_ name: String, to directory: String) {

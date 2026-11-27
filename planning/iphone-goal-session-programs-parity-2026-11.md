@@ -254,3 +254,18 @@ Done:
 Left: circuits (shown as a summary card), tags editor, goal-link control and scope, the progress chart,
 note attachments, templates and carry-forward, the paused hint styling, Options' save-as-template and
 duplicate, creating definitions from the add-activity sheet.
+
+### Phase D — Programs, first pass
+
+Done: `FractalFeatures/Programs/ProgramCalendarModel.swift` reads `programs/calendar-feed` for the six
+weeks on screen (cached per range for offline) and computes each day's mark as
+`getProgramDayStatusSymbol` does. `FractalUI/Programs/ProgramsView.swift` draws the toolbar, month
+navigation, the six-week grid (program shading, block and program labels, completed-session chips,
+✓ ✗ ☾ ○ marks, today), the day sheet (program and block, status with Mark complete / Mark rest / Use
+automatic status sent online to `day-statuses`, scheduled days, completed sessions that open natively)
+and the sidebar's program overview. The header's PROGRAMS tab and web program links open it.
+
+Left: the Days view, Continuous weeks, Select Days with the bulk status bar, block and period
+creation from a range, the day pane's credit/exclude, schedule, move and plan edits, date notes,
+Program Options and its modals (builder, block, day, period, delete), metrics, goals in the sheet,
+and the rest-with-evidence confirmation.

@@ -9,6 +9,7 @@ public enum Route: Hashable {
     case sessions(rootId: String)
     case notes(rootId: String)
     case session(rootId: String, sessionId: String, instanceId: String? = nil)
+    case programs(rootId: String)
 
     /// A web path, as the native screen when there is one: "/{root}/session/{id}?activityInstanceId=…"
     /// opens Session Detail; anything not yet native opens the embedded web.
@@ -21,6 +22,9 @@ public enum Route: Hashable {
         }
         if segments.count == 3, segments[1] == "session" {
             return .session(rootId: segments[0], sessionId: segments[2], instanceId: value("activityInstanceId"))
+        }
+        if segments.count == 2, segments[1] == "programs", query.isEmpty {
+            return .programs(rootId: segments[0])
         }
         if segments.count == 2, segments[1] == "sessions", let quick = value("quickSessionId") {
             return .session(rootId: segments[0], sessionId: quick)

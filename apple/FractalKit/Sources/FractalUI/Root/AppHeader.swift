@@ -16,6 +16,7 @@ struct AppHeader: View {
             case .goals: .goals(rootId: rootId)
             case .sessions: .sessions(rootId: rootId)
             case .notes: .notes(rootId: rootId)
+            case .programs: .programs(rootId: rootId)
             default: .web("/\(rootId)/\(rawValue)")
             }
         }
