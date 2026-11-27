@@ -77,9 +77,9 @@ struct SessionsView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {
                 HeaderButton(title: "Manage Session Templates", variant: .primary) {
-                    path.append(.web("/\(model.rootId)/manage-session-templates"))
+                    path.append(.page("/\(model.rootId)/manage-session-templates"))
                 }
-                HeaderButton(title: "Manage Activities") { path.append(.web("/\(model.rootId)/manage-activities")) }
+                HeaderButton(title: "Manage Activities") { path.append(.page("/\(model.rootId)/manage-activities")) }
             }
             .padding(.horizontal, 12)
             .padding(.bottom, 2)
@@ -177,7 +177,7 @@ struct SessionCardView: View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
-                    Button { path.append(.web(openPath)) } label: {
+                    Button { path.append(.page(openPath)) } label: {
                         if let _ = card.templateName {
                             TemplateNameBadge(name: card.name, color: card.templateColor)
                         } else {
@@ -235,7 +235,7 @@ struct SessionCardView: View {
                 let dark = scheme == .dark
                 let color = program.programColor.map { ThemeColors.adapt($0, dark: dark, minContrast: ThemeColors.textContrast) }
                 Button {
-                    if let id = program.programId { path.append(.web("/\(model.rootId)/programs/\(id)")) }
+                    if let id = program.programId { path.append(.page("/\(model.rootId)/programs/\(id)")) }
                 } label: {
                     Text(program.programName).font(Metric.font(size: 13, weight: .medium))
                         .foregroundStyle(color.map { AnyShapeStyle(Color(hex: $0)) } ?? AnyShapeStyle(Palette.brand))
@@ -264,7 +264,7 @@ struct SessionCardView: View {
             FlowLayout(spacing: 8, lineSpacing: 8, alignment: .top) {
                 ForEach(Array(card.completedGoals.enumerated()), id: \.offset) { _, goal in
                     Button {
-                        if let id = goal["id"]?.string { path.append(.web("/\(model.rootId)/goals?goal=\(id)")) }
+                        if let id = goal["id"]?.string { path.append(.page("/\(model.rootId)/goals?goal=\(id)")) }
                     } label: {
                         HStack(alignment: .top, spacing: 8) {
                             GoalIcon(shape: levels.icon(for: goal), color: Color(hex: levels.completedColor(dark: dark)),

@@ -8,6 +8,8 @@ import SwiftUI
 /// own button.
 struct BottomSheet<Content: View>: View {
     @Binding var isPresented: Bool
+    /// The sheet's height when the caller knows the whole screen's (the container is less of it).
+    var height: CGFloat?
     @ViewBuilder let content: Content
     @State private var drag: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -15,7 +17,7 @@ struct BottomSheet<Content: View>: View {
     var body: some View {
         GeometryReader { box in
             // --mobile-sidebar-height: min(82dvh, 760px, the viewport less the navigation).
-            let height = min(box.size.height * 0.82, 760, box.size.height - 56)
+            let height = self.height ?? min(box.size.height * 0.82, 760, box.size.height - 56)
             ZStack(alignment: .bottom) {
                 if isPresented {
                     Color.black.opacity(0.5)

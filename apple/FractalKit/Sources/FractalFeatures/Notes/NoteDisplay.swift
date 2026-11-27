@@ -367,7 +367,7 @@ private extension String {
 extension Optional where Wrapped == JSONValue {
     /// The value unless it is missing or JSON null. (`JSONValue` takes `nil` as a literal for `.null`, so a
     /// closure returning `nil` would give `.null`, not "none".)
-    var present: JSONValue? {
+    public var present: JSONValue? {
         guard case .some(let value) = self, !value.isNull else { return nil }
         return value
     }

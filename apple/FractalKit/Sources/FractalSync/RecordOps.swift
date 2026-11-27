@@ -14,6 +14,8 @@ public enum RecordOps {
 
     public static func now() -> String { ISO8601.format(Date()) }
 
+    public static func iso(_ date: Date) -> String { ISO8601.format(date) }
+
     public static func goalCreate(rootId: String, id: String = newId(), fields: [String: JSONValue]) -> OpDraft {
         var body = fields
         body["id"] = .string(id)

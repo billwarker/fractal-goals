@@ -141,7 +141,7 @@ struct TimelineEntryView: View {
             ActivityTimelineCard(instance: instance, definition: entry.activityDefinition, progress: entry.progressRecord,
                                  timestamp: entry.timestamp, timeZone: timeZone) {
                 if let session = instance["session_id"]?.string, let id = instance["id"]?.string {
-                    path.append(.web("/\(goalModel.rootId)/session/\(session)?activityInstanceId=\(id)"))
+                    path.append(.page("/\(goalModel.rootId)/session/\(session)?activityInstanceId=\(id)"))
                 }
             }
         } else {

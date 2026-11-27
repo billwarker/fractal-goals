@@ -38,7 +38,7 @@ struct AppHeader: View {
                     }
                 }
                 textButton("SETTINGS", color: Palette.textSecondary) {
-                    path.append(.web("/\(model.rootId)/\((current ?? .goals).rawValue)?settings=general"))
+                    path.append(.page("/\(model.rootId)/\((current ?? .goals).rawValue)?settings=general"))
                 }
                 textButton("EXIT", color: Palette.textMuted) { path.removeAll() }
             }
@@ -92,7 +92,7 @@ struct AppHeader: View {
             ?? ThemeColor("color-text-inverse")
         let border = active.map { ThemeColor($0.paused ? "color-session-paused-border" : "color-session-active-border") }
         return Button {
-            path.append(.web(active.map { "/\(model.rootId)/session/\($0.id)" } ?? "/\(model.rootId)/create-session"))
+            path.append(.page(active.map { "/\(model.rootId)/session/\($0.id)" } ?? "/\(model.rootId)/create-session"))
         } label: {
             Text(label)
                 .font(Metric.font(size: viewport.atMost(360) ? 9 : 10, weight: .bold))

@@ -225,3 +225,32 @@ pattern, and three large screens.
 - `apple/scripts/parity-capture.sh` side by side for every new surface, light and dark, iPhone 16e and
   Pro Max; `node apple/scripts/check-parity.mjs`; all PARITY rows for Goal Detail, Session Detail and
   Programs ticked.
+
+## Progress
+
+### Phase B — Goal Detail (committed 42684a3e)
+
+Done: full edit and create, complete/uncomplete with notes and sequences, Options (copy, pause, move,
+sequence, convert, delete), Timeline tab, Activities tab. Left for polish: the Details tab's condition
+progress and chart, child icon row, charts carousel, reviews, completion-note prompt, description media;
+the activity picker's group selection and inline group create.
+
+### Phase C — Session Detail, first pass
+
+Done:
+- `FractalSync/SessionOps.swift`: session update/complete, pause, resume, timers (start, switch, complete,
+  reset), instance updates with `base_sets`/`base_metrics` and coalescing, add/remove activity, goal link,
+  tags, progress comparison, session notes. Effects reach every copy of an instance in the record.
+- `tests/fixtures/session_op_cases.json` from `client/scripts/export-session-op-cases.mjs` (the web's own
+  `sessionOps.js`), checked by `SessionOpTests`.
+- `FractalDomain/MetricValues.swift`: metric precision, input text, storage (with arithmetic), empty sets,
+  and the time-expression grammar, with tests.
+- Native screen (`FractalUI/SessionDetail/`): sections with live durations and averages, activity cards
+  (order rail, times, Start/Reset/Complete, countdowns, sets and single metrics, ± math keys, cascade,
+  yields and ▲% deltas, totals, notes, ··· options), the dock and the side pane sheet (Details: info,
+  complete, options, goal hierarchy, session notes; Progress: activity, comparison, past sessions).
+- `Route.page` sends every web session link to the native screen.
+
+Left: circuits (shown as a summary card), tags editor, goal-link control and scope, the progress chart,
+note attachments, templates and carry-forward, the paused hint styling, Options' save-as-template and
+duplicate, creating definitions from the add-activity sheet.

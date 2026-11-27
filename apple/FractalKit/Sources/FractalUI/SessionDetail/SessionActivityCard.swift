@@ -1,0 +1,721 @@
+import FractalAPI
+import FractalDesign
+import FractalDomain
+import FractalFeatures
+import SwiftUI
+
+/// SessionActivityItem(View).jsx at phone width: the order rail and name, the start/stop/duration
+/// fields with Start, Reset and Complete, then its sets (or single metrics), totals and notes.
+struct SessionActivityCard: View {
+    let model: SessionDetailModel
+    let instance: JSONValue
+    let sectionIndex: Int
+    let itemIndex: Int
+    let itemCount: Int
+    let position: Int?
+    let run: (@escaping () async throws -> Void) -> Void
+    let startTimer: (String, Double?) -> Void
+    @State private var target = ""
+    @State private var targetError: String?
+    @State private var confirmingDelete = false
+    @State private var autoCompleted = false
+    @Environment(\.colorScheme) private var scheme
+
+    private var id: String { instance["id"]?.string ?? "" }
+    private var definition: JSONValue? { model.definition(for: instance) }
+    private var selected: Bool { model.selectedInstanceId == id }
+    private var started: Bool { instance["time_start"]?.string != nil }
+    private var running: Bool { SessionDetailModel.isRunning(instance) }
+    private var done: Bool { instance["time_stop"]?.string != nil || instance["completed"]?.bool == true }
+    private var hasSets: Bool { instance["has_sets"]?.bool ?? definition?["has_sets"]?.bool ?? false }
+    private var metricDefinitions: [JSONValue] { definition?["metric_definitions"]?.array ?? [] }
+    private var hasMetrics: Bool { !metricDefinitions.isEmpty }
+    private var splits: [JSONValue] { MetricValues.hasSplits(definition) ? definition?["split_definitions"]?.array ?? [] : [] }
+    private var comparison: JSONValue? { model.progress(for: instance) }
+    private var deltaMode: String {
+        for mode in [definition?["delta_display_mode"]?.string] where mode == "percent" || mode == "absolute" { return mode! }
+        return "percent"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 10) {
+                header
+                if !model.isQuick { timer }
+            }
+            .padding(.horizontal, 8)
+            content.padding(.top, 12)
+        }
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(selected ? AnyShapeStyle(ColorMix("color-brand-primary", 6, "color-bg-card-alt")) : AnyShapeStyle(Palette.cardAlt))
+        .overlay(alignment: .top) { Rectangle().fill(selected ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.border)).frame(height: 1) }
+        .overlay(alignment: .bottom) { Rectangle().fill(selected ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.border)).frame(height: 1) }
+        .overlay(alignment: .topTrailing) {
+            if !model.isQuick {
+                Button {
+                    if model.notes(for: id).isEmpty { run { try await model.removeActivity(id) } } else { confirmingDelete = true }
+                } label: {
+                    CloseGlyph().stroke(Palette.textSecondary, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                        .frame(width: 14, height: 14).frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Delete activity")
+                .padding(.top, -3).padding(.trailing, 8)
+            }
+        }
+        .confirmationDialog("Delete this activity and its notes?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) { run { try await model.removeActivity(id) } }
+        }
+        .onChange(of: running ? model.seconds(instance, at: .now) >= (instance["target_duration_seconds"]?.number ?? .infinity) : false) { _, reached in
+            // A countdown completes itself when it reaches its target.
+            guard reached, !autoCompleted else { return }
+            autoCompleted = true
+            run { try await model.complete(id) }
+        }
+    }
+
+    // MARK: Header
+
+    private var header: some View {
+        HStack(alignment: .top, spacing: 12) {
+            orderRail
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .top, spacing: 8) {
+                    Text(definition?["name"]?.string ?? instance["name"]?.string ?? "")
+                        .font(Metric.font(size: 16, weight: .bold)).foregroundStyle(Palette.success)
+                        .lineHeight(16, 24.8)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if selected { optionsMenu }
+                }
+                meta
+                if let description = definition?["description"]?.string, !description.isEmpty {
+                    Text(description).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted).lineLimit(3)
+                }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { select(nil) }
+            Spacer(minLength: 0)
+        }
+        .padding(.trailing, 30)
+    }
+
+    private func select(_ set: Int?) {
+        model.selectedInstanceId = id
+        model.selectedSetIndex = set
+    }
+
+    /// SessionItemOrderRail: up and down, then "#n".
+    private var orderRail: some View {
+        VStack(spacing: 2) {
+            railButton(up: true, enabled: itemIndex > 0)
+            railButton(up: false, enabled: itemIndex < itemCount - 1)
+            Text("#\(position ?? 0)").font(Metric.font(size: 11, weight: .bold)).foregroundStyle(Palette.textMuted)
+                .padding(.top, 4)
+        }
+        .frame(width: 36)
+    }
+
+    private func railButton(up: Bool, enabled: Bool) -> some View {
+        Button {
+            run { try await model.reorder(section: sectionIndex, item: itemIndex, up: up) }
+        } label: {
+            Image(systemName: up ? "chevron.up" : "chevron.down").font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(enabled ? AnyShapeStyle(Palette.success) : AnyShapeStyle(ThemeColor("color-border-hover")))
+                .frame(width: 36, height: 30)
+                .background(enabled ? AnyShapeStyle(Palette.input) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 3))
+                .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.border, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel(up ? "Move up" : "Move down")
+    }
+
+    /// The group, "Avg 11m" and the goals it counts toward.
+    @ViewBuilder private var meta: some View {
+        let group = definition?["group_id"]?.string.map { ActivityCardContent.breadcrumb($0, groups: model.groups) }.flatMap { $0.isEmpty ? nil : $0 }
+            ?? instance["group_name"]?.string
+        let average = model.average(for: instance)
+        let goals = model.lowestGoals(for: instance)
+        if group != nil || average != nil || !goals.isEmpty {
+            HStack(spacing: 6) {
+                if let group { Text(group) }
+                if group != nil && average != nil { Text("•") }
+                if let average { Text("Avg \(average)") }
+                if !goals.isEmpty && (group != nil || average != nil) { Text("•") }
+                ForEach(goals, id: \.self) { goal in
+                    let dark = scheme == .dark
+                    GoalIcon(shape: model.levels.icon(for: goal), color: Color(hex: model.levels.color(for: goal, dark: dark)),
+                             secondaryColor: Color(hex: model.levels.secondaryColor(for: goal, dark: dark)), isSmart: false, size: 12)
+                        .frame(width: 12, height: 12)
+                        .accessibilityLabel(goal["name"]?.string ?? "Goal")
+                }
+            }
+            .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+            .lineHeight(12, 18.6)
+        }
+    }
+
+    /// "···": Duplicate instance, Clear logged values, Delete from session.
+    private var optionsMenu: some View {
+        Menu {
+            Button("Duplicate instance") { run { try await model.duplicate(instance, section: sectionIndex) } }
+            Button("Clear logged values") { run { try await model.clearValues(instance) } }
+            if !model.isQuick {
+                Button("Delete from session", role: .destructive) { run { try await model.removeActivity(id) } }
+            }
+        } label: {
+            Text("···").font(Metric.font(size: 14, weight: .bold)).foregroundStyle(Palette.textSecondary)
+                .frame(width: 28, height: 24)
+                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                .padding(.vertical, -10)
+        }
+        .accessibilityLabel("\(definition?["name"]?.string ?? "Activity") options")
+    }
+
+    // MARK: Timer
+
+    private var timer: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
+                SessionTimeField(label: "Start", value: instance["time_start"]?.string, timeZone: model.timeZone, enabled: true) { date in
+                    run { try await model.setTime(id, field: "time_start", to: date) }
+                }
+                SessionTimeField(label: "Stop", value: instance["time_stop"]?.string, timeZone: model.timeZone, enabled: started) { date in
+                    run { try await model.setTime(id, field: "time_stop", to: date) }
+                }
+                durationField
+            }
+            HStack(spacing: 8) { timerActions }
+        }
+    }
+
+    @ViewBuilder private var durationField: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if !started {
+                fieldLabel("Duration")
+                TextField("30m", text: $target)
+                    .inputFont(11)
+                    .padding(.horizontal, 7).frame(height: 36)
+                    .background(Palette.input, in: RoundedRectangle(cornerRadius: 3))
+                    .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(targetError == nil ? Palette.border : Palette.danger, lineWidth: 1))
+                    .onChange(of: target) { targetError = nil }
+                    .accessibilityLabel("Target duration")
+                if let targetError {
+                    Text(targetError).font(Metric.font(size: 11)).foregroundStyle(Palette.danger)
+                } else if let seconds = MetricValues.targetDuration(target) {
+                    Text("Countdown \(MetricValues.clock(seconds))").font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted)
+                }
+            } else {
+                let countdown = running ? instance["target_duration_seconds"]?.number : nil
+                fieldLabel(countdown != nil ? "Remaining" : "Duration")
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    let elapsed = model.seconds(instance, at: context.date)
+                    let remaining = countdown.map { max(0, $0 - elapsed) }
+                    Text(MetricValues.clock(remaining ?? elapsed))
+                        .font(.system(size: 11, design: .monospaced)).monospacedDigit()
+                        .foregroundStyle(remaining.map { $0 <= 10 } == true ? AnyShapeStyle(Palette.danger)
+                                         : running ? AnyShapeStyle(Palette.success) : AnyShapeStyle(Palette.textMuted))
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 3))
+                        .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.border, lineWidth: 1))
+                }
+            }
+        }
+    }
+
+    private func fieldLabel(_ text: String) -> some View {
+        Text(text.uppercased()).font(Metric.font(size: 9)).foregroundStyle(Palette.textMuted).lineHeight(9, 10.8)
+    }
+
+    @ViewBuilder private var timerActions: some View {
+        if !started {
+            Button {
+                let trimmed = target.trimmingCharacters(in: .whitespaces)
+                let seconds = trimmed.isEmpty ? nil : MetricValues.targetDuration(trimmed)
+                if !trimmed.isEmpty && seconds == nil { targetError = TimeExpression.durationHint; return }
+                autoCompleted = false
+                startTimer(id, seconds)
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "play.fill").font(.system(size: 11))
+                    Text("Start")
+                }
+                .font(Metric.font(size: 14)).foregroundStyle(.white)
+                .frame(maxWidth: .infinity, minHeight: 36)
+                .background(Palette.brand, in: RoundedRectangle(cornerRadius: 4))
+            }
+            .buttonStyle(.plain)
+            completeButton
+        } else {
+            Button {
+                autoCompleted = false
+                target = ""
+                run { try await model.resetTimer(id) }
+            } label: {
+                Text("↺ Reset").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+                    .frame(maxWidth: .infinity, minHeight: 36)
+                    .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.textMuted, lineWidth: 1))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if done { completedStatus } else { completeButton }
+        }
+    }
+
+    private var completeButton: some View {
+        Button { run { try await model.complete(id) } } label: {
+            Text("✓ Complete").font(Metric.font(size: 13, weight: .medium)).foregroundStyle(.white)
+                .frame(maxWidth: .infinity, minHeight: 36)
+                .background(Palette.success, in: RoundedRectangle(cornerRadius: 3))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(started ? "Complete activity" : "Instant complete")
+    }
+
+    private var completedStatus: some View {
+        HStack(spacing: 4) {
+            Circle().fill(ColorMix("color-brand-success", 16, "transparent"))
+                .overlay(Circle().strokeBorder(ColorMix("color-brand-success", 55, "transparent"), lineWidth: 1))
+                .overlay(Image(systemName: "checkmark").font(.system(size: 7, weight: .bold)).foregroundStyle(Palette.success))
+                .frame(width: 14, height: 14)
+            Text("Completed").font(Metric.font(size: 13, weight: .medium)).foregroundStyle(Palette.success)
+        }
+        .frame(maxWidth: .infinity, minHeight: 36)
+        .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.success, lineWidth: 1))
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Content
+
+    @ViewBuilder private var content: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if hasSets {
+                VStack(spacing: 8) {
+                    ForEach(Array(model.sets(instance).enumerated()), id: \.offset) { index, set in setRow(set, index: index) }
+                }
+                Button { run { try await model.addSet(instance) } } label: {
+                    Text("+ Add Set").font(Metric.font(size: 12, weight: .medium)).foregroundStyle(Palette.textSecondary)
+                        .padding(.horizontal, 13).frame(minHeight: 44)
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
+                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 10)
+                summary.padding(.top, 8)
+            } else if hasMetrics {
+                VStack(alignment: .leading, spacing: 12) {
+                    if splits.isEmpty {
+                        ForEach(metricDefinitions, id: \.self) { metric in singleMetricRow(metric, split: nil, label: metric["name"]?.string ?? "") }
+                    } else {
+                        ForEach(splits, id: \.self) { split in
+                            Text(split["name"]?.string ?? "").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textSecondary)
+                            ForEach(metricDefinitions, id: \.self) { metric in
+                                singleMetricRow(metric, split: split["id"]?.string, label: metric["name"]?.string ?? "")
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 8)
+            } else {
+                Text(model.isQuick ? "This activity is completed when you complete the quick session." : "Track activity based on completion checkbox above.")
+                    .font(Metric.font(size: 13)).italic().foregroundStyle(Palette.textMuted).lineHeight(13, 20.15)
+                    .padding(.horizontal, 8)
+            }
+            if !model.isQuick {
+                SessionActivityNotes(model: model, instance: instance, run: run).padding(.top, 15)
+            }
+        }
+    }
+
+    private func setRow(_ set: JSONValue, index: Int) -> some View {
+        let metrics = set["metrics"]?.array ?? []
+        let setSelected = selected && model.selectedSetIndex == index
+        let yields = setYields
+        return HStack(alignment: .top, spacing: 8) {
+            Text("#\(index + 1)").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textMuted)
+                .lineHeight(12, 18.6).padding(.top, 6).fixedSize()
+            VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 12) {
+                    if splits.isEmpty {
+                        ForEach(metricDefinitions, id: \.self) { metric in
+                            metricRow(metric, split: nil, value: MetricValues.value(metrics, metricId: metric["id"]?.string ?? "", splitId: nil),
+                                      hint: ProgressHint.text(metricId: metric["id"]?.string ?? "", setIndex: index, comparison: comparison, mode: deltaMode)) { typed in
+                                run { try await model.setMetric(instance, set: index, metric: metric, split: nil, typed: typed) }
+                            }
+                        }
+                    } else {
+                        ForEach(splits, id: \.self) { split in
+                            Text(split["name"]?.string ?? "").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textSecondary)
+                            ForEach(metricDefinitions, id: \.self) { metric in
+                                let splitId = split["id"]?.string
+                                metricRow(metric, split: splitId,
+                                          value: MetricValues.value(metrics, metricId: metric["id"]?.string ?? "", splitId: splitId), hint: nil) { typed in
+                                    run { try await model.setMetric(instance, set: index, metric: metric, split: splitId, typed: typed) }
+                                }
+                            }
+                        }
+                    }
+                }
+                if let yield = yields[index] {
+                    HStack(spacing: 0) {
+                        Text("Yield: \(ProgressAggregations.format(yield))").font(Metric.font(size: 13, weight: .semibold))
+                            .foregroundStyle(Palette.textSecondary)
+                        if comparison?["is_first_instance"]?.bool != true, let previous = previousYields[index],
+                           let delta = ProgressHint.total(current: yield, previous: previous, mode: deltaMode) {
+                            Text(" \(delta.label)").font(Metric.font(size: 11, weight: .semibold))
+                                .foregroundStyle(delta.improved ? Palette.success : Palette.danger)
+                        }
+                    }
+                }
+                if index < model.sets(instance).count - 1 { cascadeButtons(set, index: index) }
+            }
+            Spacer(minLength: 0)
+            Button { run { try await model.removeSet(instance, at: index) } } label: {
+                CloseGlyph().stroke(Palette.textMuted, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                    .frame(width: 14, height: 14).frame(width: 40, height: 40).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Remove set")
+        }
+        .padding(8)
+        .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
+        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(setSelected ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(.clear), lineWidth: 1))
+        .contentShape(Rectangle())
+        .onTapGesture { select(model.selectedSetIndex == index && selected ? nil : index) }
+    }
+
+    /// MetricCascadeButton: "↓ 162 bpm" fills the following empty sets with this one's value.
+    @ViewBuilder private func cascadeButtons(_ set: JSONValue, index: Int) -> some View {
+        let next = model.sets(instance)[index + 1]["metrics"]?.array ?? []
+        let metrics = set["metrics"]?.array ?? []
+        let rows: [(metric: JSONValue, split: String?, value: JSONValue)] = (splits.isEmpty ? [nil] : splits.map { $0["id"]?.string }).flatMap { split in
+            metricDefinitions.compactMap { metric -> (JSONValue, String?, JSONValue)? in
+                let id = metric["id"]?.string ?? ""
+                guard let value = MetricValues.value(metrics, metricId: id, splitId: split), !MetricValues.isEmpty(value),
+                      MetricValues.isEmpty(MetricValues.value(next, metricId: id, splitId: split)) else { return nil }
+                return (metric, split, value)
+            }
+        }
+        if !rows.isEmpty {
+            FlowLayout(spacing: 6, lineSpacing: 6) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                    Button {
+                        run { try await model.cascade(instance, from: index, metricId: row.metric["id"]?.string ?? "", split: row.split, value: row.value) }
+                    } label: {
+                        Text("↓ \(MetricValues.inputText(row.metric, row.value)) \(row.metric["unit"]?.string ?? "")")
+                            .font(Metric.font(size: 11)).foregroundStyle(Palette.textSecondary)
+                            .padding(.horizontal, 8).frame(minHeight: 28)
+                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Copy to the following sets")
+                }
+            }
+        }
+    }
+
+    private func metricRow(_ metric: JSONValue, split: String?, value: JSONValue?, hint: (label: String, tone: ProgressHint.Tone)?,
+                           commit: @escaping (String) -> Void) -> some View {
+        HStack(spacing: 8) {
+            Text(metric["name"]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary)
+                .frame(width: 92, alignment: .leading)
+            MetricField(definition: metric, value: value, commit: commit) { select(model.selectedSetIndex) }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(metric["unit"]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted).fixedSize()
+                if let hint {
+                    Text(hint.label).font(Metric.font(size: 11, weight: .semibold))
+                        .foregroundStyle(hint.tone == .improved ? Palette.success : hint.tone == .regressed ? Palette.danger : Palette.textMuted)
+                }
+            }
+        }
+    }
+
+    private func singleMetricRow(_ metric: JSONValue, split: String?, label: String) -> some View {
+        let id = metric["id"]?.string ?? ""
+        return metricRow(metric, split: split, value: MetricValues.value(instance["metrics"]?.array ?? [], metricId: id, splitId: split),
+                         hint: ProgressHint.text(metricId: id, comparison: comparison, mode: deltaMode)) { typed in
+            run { try await model.singleMetric(instance, metric: metric, split: split, typed: typed) }
+        }
+    }
+
+    // MARK: Totals
+
+    private var tracked: [JSONValue] { ProgressAggregations.tracked(metricDefinitions) }
+
+    private var aggregate: ProgressAggregations.Result? {
+        let sets = model.sets(instance)
+        if !sets.isEmpty && !tracked.isEmpty { return ProgressAggregations.compute(sets: sets, definitions: tracked) }
+        return comparison?["derived_summary"]?["auto_aggregations"].map(ProgressAggregations.Result.init(server:))
+    }
+
+    private var setYields: [Int: Double] {
+        guard ProgressAggregations.canComputeYield(tracked) else { return [:] }
+        return Dictionary((aggregate?.yieldPerSet ?? []).map { ($0.index, $0.yield) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    private var previousYields: [Int: Double] {
+        let rows = comparison?["derived_summary"]?["prev_auto_aggregations"]?["yield_per_set"]?.array ?? []
+        return Dictionary(rows.compactMap { row in
+            row["set_index"]?.number.flatMap { index in row["yield"]?.number.map { (Int(index), $0) } }
+        }, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// buildActivitySummaryMetrics: each additive total, the total yield, then the best set.
+    @ViewBuilder private var summary: some View {
+        if let aggregate {
+            let rows = summaryRows(aggregate)
+            if !rows.isEmpty {
+                FlowLayout(spacing: 0, lineSpacing: 4) {
+                    ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                        HStack(spacing: 6) {
+                            if index > 0 { Text("·").foregroundStyle(Palette.textMuted).padding(.horizontal, 6) }
+                            Text(row.label).foregroundStyle(Palette.textMuted)
+                            HStack(spacing: 0) {
+                                Text(row.value).fontWeight(row.muted ? .regular : .semibold)
+                                    .foregroundStyle(row.muted ? AnyShapeStyle(Palette.textMuted) : AnyShapeStyle(Palette.textPrimary))
+                                if let delta = row.delta {
+                                    Text(" \(delta.label)").font(Metric.font(size: 11, weight: .semibold))
+                                        .foregroundStyle(delta.improved ? Palette.success : Palette.danger)
+                                }
+                            }
+                        }
+                        .font(Metric.font(size: 12)).lineHeight(12, 18.6)
+                    }
+                }
+                .padding(.top, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
+            }
+        }
+    }
+
+    private func summaryRows(_ aggregate: ProgressAggregations.Result) -> [(label: String, value: String, delta: (label: String, improved: Bool)?, muted: Bool)] {
+        let hasYield = ProgressAggregations.canComputeYield(tracked) && aggregate.totalYield != nil
+        var rows: [(label: String, value: String, delta: (label: String, improved: Bool)?, muted: Bool)] = []
+        for metric in tracked where metric["is_additive"]?.bool != false {
+            guard let id = metric["id"]?.string, let total = aggregate.additiveTotals[id] else { continue }
+            rows.append(("Total \(metric["name"]?.string ?? ""):", "\(ProgressAggregations.format(total)) \(metric["unit"]?.string ?? "")", nil, false))
+        }
+        if hasYield, let total = aggregate.totalYield {
+            let previous = comparison?["metric_comparisons"]?.array?.first { $0["type"]?.string == "yield" }?["previous_value"]?.number
+            let delta = comparison?["is_first_instance"]?.bool == true ? nil
+                : previous.flatMap { ProgressHint.total(current: total, previous: $0, mode: deltaMode) }
+            rows.append(("Total yield:", ProgressAggregations.format(total), delta, false))
+        }
+        if let best = aggregate.bestSetIndex {
+            let value = hasYield && aggregate.bestSetYield != nil
+                ? "= \(ProgressAggregations.format(aggregate.bestSetYield!))"
+                : tracked.compactMap { metric -> String? in
+                    guard let id = metric["id"]?.string, let found = aggregate.bestSetValues[id] else { return nil }
+                    return "\(ProgressAggregations.format(found)) \(metric["unit"]?.string ?? "")"
+                }.joined(separator: " × ")
+            if !value.isEmpty { rows.append(("Best:", "Set \(best + 1) \(value)", nil, true)) }
+        }
+        return rows
+    }
+}
+
+/// The × the web's CloseIcon draws.
+struct CloseGlyph: Shape {
+    func path(in rect: CGRect) -> Path {
+        let scale = rect.width / 24
+        var path = Path()
+        path.move(to: CGPoint(x: 6 * scale, y: 6 * scale))
+        path.addLine(to: CGPoint(x: 18 * scale, y: 18 * scale))
+        path.move(to: CGPoint(x: 18 * scale, y: 6 * scale))
+        path.addLine(to: CGPoint(x: 6 * scale, y: 18 * scale))
+        return path
+    }
+}
+
+/// MetricValueEditor: the value at the metric's precision, saved when the field is left or Return is
+/// pressed; "+−" opens the operator keys a phone's keypad lacks, for "2.5*4".
+struct MetricField: View {
+    let definition: JSONValue
+    let value: JSONValue?
+    let commit: (String) -> Void
+    let focus: () -> Void
+    @State private var draft = ""
+    @State private var showKeys = false
+    @FocusState private var focused: Bool
+
+    private var shown: String { MetricValues.inputText(definition, value) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 4) {
+                TextField("", text: $draft)
+                    .inputFont(13)
+                    .focused($focused)
+                    .metricKeyboard(duration: definition["input_type"]?.string == "duration")
+                    .padding(.horizontal, 7).frame(width: 96, height: 35)
+                    .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
+                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(focused ? Palette.brand : Palette.border, lineWidth: 1))
+                    .onSubmit { focused = false }
+                    .accessibilityLabel(definition["name"]?.string ?? "Metric")
+                if definition["input_type"]?.string != "duration" {
+                    Button { showKeys.toggle(); focused = true } label: {
+                        Text("+−").font(Metric.font(size: 14)).foregroundStyle(Palette.textSecondary)
+                            .frame(width: 36, height: 35)
+                            .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
+                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Math keys")
+                }
+            }
+            if showKeys {
+                HStack(spacing: 4) {
+                    ForEach(["+", "−", "×", "÷", "(", ")"], id: \.self) { key in
+                        Button { draft.append(key) } label: {
+                            Text(key).font(Metric.font(size: 15)).foregroundStyle(Palette.textPrimary)
+                                .frame(width: 30, height: 32)
+                                .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
+                                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+        .onAppear { draft = shown }
+        .onChange(of: shown) { _, next in if !focused { draft = next } }
+        .onChange(of: focused) { _, now in
+            if now { focus(); return }
+            showKeys = false
+            guard draft != shown else { return }
+            let typed = draft
+            if let stored = MetricValues.storage(definition, typed) { draft = MetricValues.inputText(definition, .string(stored)) }
+            commit(typed)
+        }
+    }
+}
+
+extension View {
+    @ViewBuilder func metricKeyboard(duration: Bool) -> some View {
+        #if os(iOS)
+        keyboardType(duration ? .numbersAndPunctuation : .decimalPad)
+        #else
+        self
+        #endif
+    }
+}
+
+/// An activity's start or stop: "YYYY-MM-DD HH:MM:SS" in the user's time zone, saved when left.
+struct SessionTimeField: View {
+    let label: String
+    let value: String?
+    let timeZone: TimeZone
+    let enabled: Bool
+    let save: (Date?) -> Void
+    @State private var draft = ""
+    @State private var error: String?
+    @FocusState private var focused: Bool
+
+    private var formatter: DateFormatter {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        return formatter
+    }
+
+    private var shown: String { value.flatMap(SessionCardContent.parseDate).map(formatter.string(from:)) ?? "" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label.uppercased()).font(Metric.font(size: 9)).foregroundStyle(Palette.textMuted).lineHeight(9, 10.8)
+                .frame(height: 14, alignment: .leading)
+            TextField("YYYY-MM-DD HH:MM:SS", text: $draft)
+                .font(.system(size: 16, design: .monospaced))
+                .focused($focused)
+                .disabled(!enabled)
+                .padding(.horizontal, 7).frame(height: 36)
+                .background(enabled ? AnyShapeStyle(Palette.input) : AnyShapeStyle(Palette.cardAlt), in: RoundedRectangle(cornerRadius: 3))
+                .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(error == nil ? Palette.border : Palette.danger, lineWidth: 1))
+                .onSubmit { focused = false }
+                .accessibilityLabel("Activity \(label.lowercased()) time")
+            if let error { Text(error).font(Metric.font(size: 11)).foregroundStyle(Palette.danger) }
+        }
+        .onAppear { draft = shown }
+        .onChange(of: shown) { _, next in if !focused { draft = next } }
+        .onChange(of: focused) { _, now in
+            guard !now, draft != shown else { return }
+            let trimmed = draft.trimmingCharacters(in: .whitespaces)
+            if trimmed.isEmpty { error = nil; save(nil); return }
+            guard let date = formatter.date(from: trimmed) else { error = "Use YYYY-MM-DD HH:MM:SS"; return }
+            error = nil
+            save(date)
+        }
+    }
+}
+
+/// The activity's notes (newest first) and NoteQuickAdd.
+struct SessionActivityNotes: View {
+    let model: SessionDetailModel
+    let instance: JSONValue
+    let run: (@escaping () async throws -> Void) -> Void
+    @State private var text = ""
+
+    var body: some View {
+        let id = instance["id"]?.string ?? ""
+        let notes = model.notes(for: id)
+        let setIndex = model.selectedInstanceId == id ? model.selectedSetIndex : nil
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(notes, id: \.self) { note in
+                HStack(alignment: .top, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        if let index = note["set_index"]?.number {
+                            Text("Set #\(Int(index) + 1)").font(Metric.font(size: 11, weight: .bold)).foregroundStyle(Palette.textMuted)
+                        }
+                        Text(note["content"]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    Button { if let noteId = note["id"]?.string { run { try await model.deleteNote(noteId) } } } label: {
+                        CloseGlyph().stroke(Palette.textMuted, style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+                            .frame(width: 10, height: 10).contentShape(Rectangle().inset(by: -15))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Delete note")
+                }
+                .padding(8)
+                .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
+                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+            }
+            .padding(.horizontal, 8)
+            HStack(spacing: 8) {
+                TextField(setIndex.map { "Note for Set #\($0 + 1)..." } ?? "Add a note about this activity...", text: $text, axis: .vertical)
+                    .inputFont(14)
+                    .lineLimit(1...4)
+                    .padding(.horizontal, 13).padding(.vertical, 11)
+                    .frame(minHeight: 44)
+                    .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
+                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(ThemeColor("color-border-hover"), lineWidth: 1))
+                    .onSubmit(send)
+                    .submitLabel(.send)
+                Button(action: send) {
+                    Image(systemName: "arrow.up").font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Palette.textMuted : Palette.brand)
+                        .frame(width: 38, height: 38)
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Add note")
+            }
+            .padding(8)
+            .background(Palette.cardAlt)
+            .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
+        }
+    }
+
+    private func send() {
+        let content = text
+        let setIndex = model.selectedInstanceId == instance["id"]?.string ? model.selectedSetIndex : nil
+        text = ""
+        run { try await model.addNote(content, instance: instance, setIndex: setIndex) }
+    }
+}

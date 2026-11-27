@@ -1,0 +1,1113 @@
+{
+  "at": "2026-11-27T10:30:00.000Z",
+  "rootId": "root-1",
+  "timer": [
+    {
+      "name": "start",
+      "session": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": null,
+        "total_duration_seconds": null,
+        "is_paused": false,
+        "last_paused_at": null,
+        "total_paused_seconds": 0,
+        "completed": false,
+        "completed_at": null,
+        "attributes": {
+          "session_data": {
+            "sections": []
+          }
+        },
+        "activity_instances": [
+          {
+            "id": "a",
+            "session_id": "session-1",
+            "activity_definition_id": "def-a",
+            "name": "Activity a",
+            "time_start": null,
+            "time_stop": null,
+            "duration_seconds": null,
+            "target_duration_seconds": null,
+            "is_paused": false,
+            "last_paused_at": null,
+            "total_paused_seconds": 0,
+            "completed": false,
+            "sets": [],
+            "metrics": []
+          }
+        ]
+      },
+      "instanceId": "a",
+      "action": "start",
+      "extraData": {},
+      "instances": [
+        {
+          "id": "a",
+          "session_id": "session-1",
+          "activity_definition_id": "def-a",
+          "name": "Activity a",
+          "time_start": "2026-11-27T10:30:00.000Z",
+          "time_stop": null,
+          "duration_seconds": null,
+          "target_duration_seconds": null,
+          "is_paused": false,
+          "last_paused_at": null,
+          "total_paused_seconds": 0,
+          "completed": false,
+          "sets": [],
+          "metrics": []
+        }
+      ]
+    },
+    {
+      "name": "start with a target, the session paused",
+      "session": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": null,
+        "total_duration_seconds": null,
+        "is_paused": true,
+        "last_paused_at": "2026-11-27T10:20:00.000Z",
+        "total_paused_seconds": 0,
+        "completed": false,
+        "completed_at": null,
+        "attributes": {
+          "session_data": {
+            "sections": []
+          }
+        },
+        "activity_instances": [
+          {
+            "id": "a",
+            "session_id": "session-1",
+            "activity_definition_id": "def-a",
+            "name": "Activity a",
+            "time_start": null,
+            "time_stop": null,
+            "duration_seconds": null,
+            "target_duration_seconds": null,
+            "is_paused": false,
+            "last_paused_at": null,
+            "total_paused_seconds": 0,
+            "completed": false,
+            "sets": [],
+            "metrics": []
+          }
+        ]
+      },
+      "instanceId": "a",
+      "action": "start",
+      "extraData": {
+        "target_duration_seconds": 300
+      },
+      "instances": [
+        {
+          "id": "a",
+          "session_id": "session-1",
+          "activity_definition_id": "def-a",
+          "name": "Activity a",
+          "time_start": "2026-11-27T10:30:00.000Z",
+          "time_stop": null,
+          "duration_seconds": null,
+          "target_duration_seconds": 300,
+          "is_paused": true,
+          "last_paused_at": "2026-11-27T10:30:00.000Z",
+          "total_paused_seconds": 0,
+          "completed": false,
+          "sets": [],
+          "metrics": []
+        }
+      ]
+    },
+    {
+      "name": "start, switching from the running one",
+      "session": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": null,
+        "total_duration_seconds": null,
+        "is_paused": false,
+        "last_paused_at": null,
+        "total_paused_seconds": 0,
+        "completed": false,
+        "completed_at": null,
+        "attributes": {
+          "session_data": {
+            "sections": []
+          }
+        },
+        "activity_instances": [
+          {
+            "id": "a",
+            "session_id": "session-1",
+            "activity_definition_id": "def-a",
+            "name": "Activity a",
+            "time_start": "2026-11-27T10:10:00.000Z",
+            "time_stop": null,
+            "duration_seconds": null,
+            "target_duration_seconds": null,
+            "is_paused": false,
+            "last_paused_at": null,
+            "total_paused_seconds": 0,
+            "completed": false,
+            "sets": [],
+            "metrics": []
+          },
+          {
+            "id": "b",
+            "session_id": "session-1",
+            "activity_definition_id": "def-b",
+            "name": "Activity b",
+            "time_start": null,
+            "time_stop": null,
+            "duration_seconds": null,
+            "target_duration_seconds": null,
+            "is_paused": false,
+            "last_paused_at": null,
+            "total_paused_seconds": 0,
+            "completed": false,
+            "sets": [],
+            "metrics": []
+          }
+        ]
+      },
+      "instanceId": "b",
+      "action": "start",
+      "extraData": {
+        "switch": true
+      },
+      "instances": [
+        {
+          "id": "a",
+          "session_id": "session-1",
+          "activity_definition_id": "def-a",
+          "name": "Activity a",
+          "time_start": "2026-11-27T10:10:00.000Z",
+          "time_stop": "2026-11-27T10:30:00.000Z",
+          "duration_seconds": 1200,
+          "target_duration_seconds": null,
+          "is_paused": false,
+          "last_paused_at": null,
+          "total_paused_seconds": 0,
+          "completed": true,
+          "sets": [],
+          "metrics": []
+        },
+        {
+          "id": "b",
+          "session_id": "session-1",
+          "activity_definition_id": "def-b",
+          "name": "Activity b",
+          "time_start": "2026-11-27T10:30:00.000Z",
+          "time_stop": null,
+          "duration_seconds": null,
+          "target_duration_seconds": null,
+          "is_paused": false,
+          "last_paused_at": null,
+          "total_paused_seconds": 0,
+          "completed": false,
+          "sets": [],
+          "metrics": []
+        }
+      ]
+    },
+    {
+      "name": "complete a running one",
+      "session": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": null,
+        "total_duration_seconds": null,
+        "is_paused": false,
+        "last_paused_at": null,
+        "total_paused_seconds": 0,
+        "completed": false,
+        "completed_at": null,
+        "attributes": {
+          "session_data": {
+            "sections": []
+          }
+        },
+        "activity_instances": [
+          {
+            "id": "a",
+            "session_id": "session-1",
+            "activity_definition_id": "def-a",
+            "name": "Activity a",
+            "time_start": "2026-11-27T10:10:00.000Z",
+            "time_stop": null,
+            "duration_seconds": null,
+            "target_duration_seconds": null,
+            "is_paused": false,
+            "last_paused_at": null,
+            "total_paused_seconds": 60,
+            "completed": false,
+            "sets": [],
+            "metrics": []
+          }
+        ]
+      },
+      "instanceId": "a",
+      "action": "complete",
+      "extraData": {},
+      "instances": [
+        {
+          "id": "a",
+          "session_id": "session-1",
+          "activity_definition_id": "def-a",
+          "name": "Activity a",
+          "time_start": "2026-11-27T10:10:00.000Z",
+          "time_stop": "2026-11-27T10:30:00.000Z",
+          "duration_seconds": 1140,
+          "target_duration_seconds": null,
+          "is_paused": false,
+          "last_paused_at": null,
+          "total_paused_seconds": 60,
+          "completed": true,
+          "sets": [],
+          "metrics": []
+        }
+      ]
+    },
+    {
+      "name": "complete a paused one",
+      "session": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": null,
+        "total_duration_seconds": null,
+        "is_paused": false,
+        "last_paused_at": null,
+        "total_paused_seconds": 0,
+        "completed": false,
+        "completed_at": null,
+        "attributes": {
+          "session_data": {
+            "sections": []
+          }
+        },
+        "activity_instances": [
+          {
+            "id": "a",
+            "session_id": "session-1",
+            "activity_definition_id": "def-a",
+            "name": "Activity a",
+            "time_start": "2026-11-27T10:10:00.000Z",
+            "time_stop": null,
+            "duration_seconds": null,
+            "target_duration_seconds": null,
+            "is_paused": true,
+            "last_paused_at": "2026-11-27T10:25:00.000Z",
+            "total_paused_seconds": 30,
+            "completed": false,
+            "sets": [],
+            "metrics": []
+          }
+        ]
+      },
+      "instanceId": "a",
+      "action": "complete",
+      "extraData": {},
+      "instances": [
+        {
+          "id": "a",
+          "session_id": "session-1",
+          "activity_definition_id": "def-a",
+          "name": "Activity a",
+          "time_start": "2026-11-27T10:10:00.000Z",
+          "time_stop": "2026-11-27T10:30:00.000Z",
+          "duration_seconds": 870,
+          "target_duration_seconds": null,
+          "is_paused": false,
+          "last_paused_at": null,
+          "total_paused_seconds": 330,
+          "completed": true,
+          "sets": [],
+          "metrics": []
+        }
+      ]
+    },
+    {
+      "name": "complete one never started",
+      "session": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": null,
+        "total_duration_seconds": null,
+        "is_paused": false,
+        "last_paused_at": null,
+        "total_paused_seconds": 0,
+        "completed": false,
+        "completed_at": null,
+        "attributes": {
+          "session_data": {
+            "sections": []
+          }
+        },
+        "activity_instances": [
+          {
+            "id": "a",
+            "session_id": "session-1",
+            "activity_definition_id": "def-a",
+            "name": "Activity a",
+            "time_start": null,
+            "time_stop": null,
+            "duration_seconds": null,
+            "target_duration_seconds": null,
+            "is_paused": false,
+            "last_paused_at": null,
+            "total_paused_seconds": 0,
+            "completed": false,
+            "sets": [],
+            "metrics": []
+          }
+        ]
+      },
+      "instanceId": "a",
+      "action": "complete",
+      "extraData": {},
+      "instances": [
+        {
+          "id": "a",
+          "session_id": "session-1",
+          "activity_definition_id": "def-a",
+          "name": "Activity a",
+          "time_start": "2026-11-27T10:30:00.000Z",
+          "time_stop": "2026-11-27T10:30:00.000Z",
+          "duration_seconds": 0,
+          "target_duration_seconds": null,
+          "is_paused": false,
+          "last_paused_at": null,
+          "total_paused_seconds": 0,
+          "completed": true,
+          "sets": [],
+          "metrics": []
+        }
+      ]
+    },
+    {
+      "name": "reset",
+      "session": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": null,
+        "total_duration_seconds": null,
+        "is_paused": false,
+        "last_paused_at": null,
+        "total_paused_seconds": 0,
+        "completed": false,
+        "completed_at": null,
+        "attributes": {
+          "session_data": {
+            "sections": []
+          }
+        },
+        "activity_instances": [
+          {
+            "id": "a",
+            "session_id": "session-1",
+            "activity_definition_id": "def-a",
+            "name": "Activity a",
+            "time_start": "2026-11-27T10:10:00.000Z",
+            "time_stop": null,
+            "duration_seconds": null,
+            "target_duration_seconds": 120,
+            "is_paused": false,
+            "last_paused_at": null,
+            "total_paused_seconds": 0,
+            "completed": false,
+            "sets": [],
+            "metrics": []
+          }
+        ]
+      },
+      "instanceId": "a",
+      "action": "reset",
+      "extraData": {},
+      "instances": [
+        {
+          "id": "a",
+          "session_id": "session-1",
+          "activity_definition_id": "def-a",
+          "name": "Activity a",
+          "time_start": null,
+          "time_stop": null,
+          "duration_seconds": null,
+          "target_duration_seconds": null,
+          "is_paused": false,
+          "last_paused_at": null,
+          "total_paused_seconds": 0,
+          "completed": false,
+          "sets": [],
+          "metrics": []
+        }
+      ]
+    }
+  ],
+  "pause": [
+    {
+      "name": "pause",
+      "action": "pause",
+      "session": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": null,
+        "total_duration_seconds": null,
+        "is_paused": false,
+        "last_paused_at": null,
+        "total_paused_seconds": 0,
+        "completed": false,
+        "completed_at": null,
+        "attributes": {
+          "session_data": {
+            "sections": []
+          }
+        },
+        "activity_instances": [
+          {
+            "id": "a",
+            "session_id": "session-1",
+            "activity_definition_id": "def-a",
+            "name": "Activity a",
+            "time_start": "2026-11-27T10:10:00.000Z",
+            "time_stop": null,
+            "duration_seconds": null,
+            "target_duration_seconds": null,
+            "is_paused": false,
+            "last_paused_at": null,
+            "total_paused_seconds": 0,
+            "completed": false,
+            "sets": [],
+            "metrics": []
+          },
+          {
+            "id": "b",
+            "session_id": "session-1",
+            "activity_definition_id": "def-b",
+            "name": "Activity b",
+            "time_start": null,
+            "time_stop": null,
+            "duration_seconds": null,
+            "target_duration_seconds": null,
+            "is_paused": false,
+            "last_paused_at": null,
+            "total_paused_seconds": 0,
+            "completed": false,
+            "sets": [],
+            "metrics": []
+          },
+          {
+            "id": "c",
+            "session_id": "session-1",
+            "activity_definition_id": "def-c",
+            "name": "Activity c",
+            "time_start": "2026-11-27T10:10:00.000Z",
+            "time_stop": null,
+            "duration_seconds": null,
+            "target_duration_seconds": null,
+            "is_paused": true,
+            "last_paused_at": "2026-11-27T10:15:00.000Z",
+            "total_paused_seconds": 0,
+            "completed": false,
+            "sets": [],
+            "metrics": []
+          }
+        ]
+      },
+      "expected": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": null,
+        "total_duration_seconds": null,
+        "is_paused": true,
+        "last_paused_at": "2026-11-27T10:30:00.000Z",
+        "total_paused_seconds": 0,
+        "completed": false,
+        "completed_at": null
+      },
+      "instances": [
+        {
+          "id": "a",
+          "session_id": "session-1",
+          "activity_definition_id": "def-a",
+          "name": "Activity a",
+          "time_start": "2026-11-27T10:10:00.000Z",
+          "time_stop": null,
+          "duration_seconds": null,
+          "target_duration_seconds": null,
+          "is_paused": true,
+          "last_paused_at": "2026-11-27T10:30:00.000Z",
+          "total_paused_seconds": 0,
+          "completed": false,
+          "sets": [],
+          "metrics": []
+        },
+        {
+          "id": "b",
+          "session_id": "session-1",
+          "activity_definition_id": "def-b",
+          "name": "Activity b",
+          "time_start": null,
+          "time_stop": null,
+          "duration_seconds": null,
+          "target_duration_seconds": null,
+          "is_paused": false,
+          "last_paused_at": null,
+          "total_paused_seconds": 0,
+          "completed": false,
+          "sets": [],
+          "metrics": []
+        },
+        {
+          "id": "c",
+          "session_id": "session-1",
+          "activity_definition_id": "def-c",
+          "name": "Activity c",
+          "time_start": "2026-11-27T10:10:00.000Z",
+          "time_stop": null,
+          "duration_seconds": null,
+          "target_duration_seconds": null,
+          "is_paused": true,
+          "last_paused_at": "2026-11-27T10:15:00.000Z",
+          "total_paused_seconds": 0,
+          "completed": false,
+          "sets": [],
+          "metrics": []
+        }
+      ]
+    },
+    {
+      "name": "resume",
+      "action": "resume",
+      "session": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": null,
+        "total_duration_seconds": null,
+        "is_paused": true,
+        "last_paused_at": "2026-11-27T10:20:00.000Z",
+        "total_paused_seconds": 45,
+        "completed": false,
+        "completed_at": null,
+        "attributes": {
+          "session_data": {
+            "sections": []
+          }
+        },
+        "activity_instances": [
+          {
+            "id": "a",
+            "session_id": "session-1",
+            "activity_definition_id": "def-a",
+            "name": "Activity a",
+            "time_start": "2026-11-27T10:10:00.000Z",
+            "time_stop": null,
+            "duration_seconds": null,
+            "target_duration_seconds": null,
+            "is_paused": true,
+            "last_paused_at": "2026-11-27T10:20:00.000Z",
+            "total_paused_seconds": 15,
+            "completed": false,
+            "sets": [],
+            "metrics": []
+          },
+          {
+            "id": "b",
+            "session_id": "session-1",
+            "activity_definition_id": "def-b",
+            "name": "Activity b",
+            "time_start": null,
+            "time_stop": null,
+            "duration_seconds": null,
+            "target_duration_seconds": null,
+            "is_paused": false,
+            "last_paused_at": null,
+            "total_paused_seconds": 0,
+            "completed": false,
+            "sets": [],
+            "metrics": []
+          }
+        ]
+      },
+      "expected": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": null,
+        "total_duration_seconds": null,
+        "is_paused": false,
+        "last_paused_at": null,
+        "total_paused_seconds": 645,
+        "completed": false,
+        "completed_at": null
+      },
+      "instances": [
+        {
+          "id": "a",
+          "session_id": "session-1",
+          "activity_definition_id": "def-a",
+          "name": "Activity a",
+          "time_start": "2026-11-27T10:10:00.000Z",
+          "time_stop": null,
+          "duration_seconds": null,
+          "target_duration_seconds": null,
+          "is_paused": false,
+          "last_paused_at": null,
+          "total_paused_seconds": 615,
+          "completed": false,
+          "sets": [],
+          "metrics": []
+        },
+        {
+          "id": "b",
+          "session_id": "session-1",
+          "activity_definition_id": "def-b",
+          "name": "Activity b",
+          "time_start": null,
+          "time_stop": null,
+          "duration_seconds": null,
+          "target_duration_seconds": null,
+          "is_paused": false,
+          "last_paused_at": null,
+          "total_paused_seconds": 0,
+          "completed": false,
+          "sets": [],
+          "metrics": []
+        }
+      ]
+    }
+  ],
+  "completion": [
+    {
+      "name": "complete",
+      "session": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": null,
+        "total_duration_seconds": null,
+        "is_paused": false,
+        "last_paused_at": null,
+        "total_paused_seconds": 0,
+        "completed": false,
+        "completed_at": null,
+        "attributes": {
+          "session_data": {
+            "sections": []
+          }
+        },
+        "activity_instances": []
+      },
+      "completed": true,
+      "expected": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": "2026-11-27T10:30:00.000Z",
+        "total_duration_seconds": 1800,
+        "is_paused": false,
+        "last_paused_at": null,
+        "total_paused_seconds": 0,
+        "completed": true,
+        "completed_at": "2026-11-27T10:30:00.000Z"
+      }
+    },
+    {
+      "name": "complete while paused",
+      "session": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": null,
+        "total_duration_seconds": null,
+        "is_paused": true,
+        "last_paused_at": "2026-11-27T10:20:00.000Z",
+        "total_paused_seconds": 120,
+        "completed": false,
+        "completed_at": null,
+        "attributes": {
+          "session_data": {
+            "sections": []
+          }
+        },
+        "activity_instances": []
+      },
+      "completed": true,
+      "expected": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": "2026-11-27T10:20:00.000Z",
+        "total_duration_seconds": 1080,
+        "is_paused": false,
+        "last_paused_at": null,
+        "total_paused_seconds": 120,
+        "completed": true,
+        "completed_at": "2026-11-27T10:30:00.000Z"
+      }
+    },
+    {
+      "name": "complete with a recorded end",
+      "session": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": "2026-11-27T10:25:00.000Z",
+        "total_duration_seconds": null,
+        "is_paused": false,
+        "last_paused_at": null,
+        "total_paused_seconds": 60,
+        "completed": false,
+        "completed_at": null,
+        "attributes": {
+          "session_data": {
+            "sections": []
+          }
+        },
+        "activity_instances": []
+      },
+      "completed": true,
+      "expected": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": "2026-11-27T10:25:00.000Z",
+        "total_duration_seconds": 1440,
+        "is_paused": false,
+        "last_paused_at": null,
+        "total_paused_seconds": 60,
+        "completed": true,
+        "completed_at": "2026-11-27T10:30:00.000Z"
+      }
+    },
+    {
+      "name": "complete a quick session",
+      "session": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": null,
+        "total_duration_seconds": null,
+        "is_paused": false,
+        "last_paused_at": null,
+        "total_paused_seconds": 0,
+        "completed": false,
+        "completed_at": null,
+        "attributes": {
+          "session_data": {
+            "sections": []
+          }
+        },
+        "activity_instances": [],
+        "session_type": "quick"
+      },
+      "completed": true,
+      "quick": true,
+      "expected": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": null,
+        "total_duration_seconds": null,
+        "is_paused": false,
+        "last_paused_at": null,
+        "total_paused_seconds": 0,
+        "completed": true,
+        "completed_at": "2026-11-27T10:30:00.000Z",
+        "session_type": "quick"
+      }
+    },
+    {
+      "name": "uncomplete",
+      "session": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": "2026-11-27T10:30:00.000Z",
+        "total_duration_seconds": 1800,
+        "is_paused": false,
+        "last_paused_at": null,
+        "total_paused_seconds": 0,
+        "completed": true,
+        "completed_at": "2026-11-27T10:30:00.000Z",
+        "attributes": {
+          "session_data": {
+            "sections": []
+          }
+        },
+        "activity_instances": []
+      },
+      "completed": false,
+      "expected": {
+        "id": "session-1",
+        "root_id": "root-1",
+        "session_start": "2026-11-27T10:00:00.000Z",
+        "session_end": null,
+        "total_duration_seconds": null,
+        "is_paused": false,
+        "last_paused_at": null,
+        "total_paused_seconds": 0,
+        "completed": false,
+        "completed_at": null
+      }
+    }
+  ],
+  "instanceUpdate": [
+    {
+      "name": "sets, a blank metric dropped",
+      "updates": {
+        "sets": [
+          {
+            "id": "set-1",
+            "status": "done",
+            "completed": true,
+            "metrics": [
+              {
+                "metric_id": "m1",
+                "split_id": null,
+                "value": 12
+              },
+              {
+                "metric_id": "m4",
+                "value": " "
+              }
+            ]
+          },
+          {
+            "id": "set-2",
+            "metrics": []
+          }
+        ]
+      },
+      "instance": {
+        "id": "a",
+        "session_id": "session-1",
+        "activity_definition_id": "def-a",
+        "name": "Activity a",
+        "time_start": null,
+        "time_stop": null,
+        "duration_seconds": null,
+        "target_duration_seconds": null,
+        "is_paused": false,
+        "last_paused_at": null,
+        "total_paused_seconds": 0,
+        "completed": false,
+        "sets": [
+          {
+            "id": "set-1",
+            "status": "done",
+            "completed": true,
+            "duration_seconds": null,
+            "notes": null,
+            "metrics": [
+              {
+                "metric_id": "m1",
+                "split_id": null,
+                "value": 10
+              }
+            ]
+          }
+        ],
+        "metrics": [
+          {
+            "metric_definition_id": "m2",
+            "value": "5"
+          },
+          {
+            "metric_id": "m3",
+            "value": ""
+          }
+        ]
+      },
+      "method": "PUT",
+      "path": "root-1/activity-instances/a",
+      "body": {
+        "session_id": "session-1",
+        "activity_definition_id": "def-a",
+        "sets": [
+          {
+            "id": "set-1",
+            "status": "done",
+            "completed": true,
+            "metrics": [
+              {
+                "metric_id": "m1",
+                "split_id": null,
+                "value": 12
+              }
+            ]
+          },
+          {
+            "id": "set-2",
+            "metrics": []
+          }
+        ],
+        "base_sets": [
+          {
+            "id": "set-1",
+            "status": "done",
+            "completed": true,
+            "duration_seconds": null,
+            "notes": null,
+            "metrics": [
+              {
+                "metric_id": "m1",
+                "split_id": null,
+                "value": 10
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "single metrics, typed as text",
+      "updates": {
+        "metrics": [
+          {
+            "metric_id": "m2",
+            "value": "7.5"
+          },
+          {
+            "metric_definition_id": "m3",
+            "split_definition_id": "s1",
+            "value": "3"
+          },
+          {
+            "metric_id": "m5",
+            "value": ""
+          }
+        ]
+      },
+      "instance": {
+        "id": "a",
+        "session_id": "session-1",
+        "activity_definition_id": "def-a",
+        "name": "Activity a",
+        "time_start": null,
+        "time_stop": null,
+        "duration_seconds": null,
+        "target_duration_seconds": null,
+        "is_paused": false,
+        "last_paused_at": null,
+        "total_paused_seconds": 0,
+        "completed": false,
+        "sets": [
+          {
+            "id": "set-1",
+            "status": "done",
+            "completed": true,
+            "duration_seconds": null,
+            "notes": null,
+            "metrics": [
+              {
+                "metric_id": "m1",
+                "split_id": null,
+                "value": 10
+              }
+            ]
+          }
+        ],
+        "metrics": [
+          {
+            "metric_definition_id": "m2",
+            "value": "5"
+          },
+          {
+            "metric_id": "m3",
+            "value": ""
+          }
+        ]
+      },
+      "method": "PUT",
+      "path": "root-1/sessions/session-1/activities/a/metrics",
+      "body": {
+        "metrics": [
+          {
+            "value": 7.5,
+            "metric_id": "m2",
+            "split_id": null
+          },
+          {
+            "value": 3,
+            "metric_id": "m3",
+            "split_id": "s1"
+          }
+        ],
+        "base_metrics": [
+          {
+            "metric_id": "m2",
+            "split_id": null,
+            "value": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "times",
+      "updates": {
+        "time_start": "2026-11-27T10:05:00.000Z",
+        "time_stop": "2026-11-27T10:15:00.000Z"
+      },
+      "instance": {
+        "id": "a",
+        "session_id": "session-1",
+        "activity_definition_id": "def-a",
+        "name": "Activity a",
+        "time_start": null,
+        "time_stop": null,
+        "duration_seconds": null,
+        "target_duration_seconds": null,
+        "is_paused": false,
+        "last_paused_at": null,
+        "total_paused_seconds": 0,
+        "completed": false,
+        "sets": [
+          {
+            "id": "set-1",
+            "status": "done",
+            "completed": true,
+            "duration_seconds": null,
+            "notes": null,
+            "metrics": [
+              {
+                "metric_id": "m1",
+                "split_id": null,
+                "value": 10
+              }
+            ]
+          }
+        ],
+        "metrics": [
+          {
+            "metric_definition_id": "m2",
+            "value": "5"
+          },
+          {
+            "metric_id": "m3",
+            "value": ""
+          }
+        ]
+      },
+      "method": "PUT",
+      "path": "root-1/activity-instances/a",
+      "body": {
+        "session_id": "session-1",
+        "activity_definition_id": "def-a",
+        "time_start": "2026-11-27T10:05:00.000Z",
+        "time_stop": "2026-11-27T10:15:00.000Z"
+      }
+    }
+  ]
+}

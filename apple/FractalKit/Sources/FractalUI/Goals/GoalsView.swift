@@ -33,7 +33,7 @@ struct GoalsView: View {
                 }
                 GoalsOptionsBar(width: viewport.width, mode: model.mode, choose: { model.mode = $0 }) {
                     // The view options are the web's until native (apple/PARITY.md).
-                    path.append(.web("/\(model.rootId)/goals"))
+                    path.append(.page("/\(model.rootId)/goals"))
                 }
             }
             .clipped()

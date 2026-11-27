@@ -34,7 +34,7 @@ struct SelectionView: View {
         .gridPaper()
         .overlay(alignment: .topTrailing) {
             if model.isAdmin {
-                Button("ADMIN") { path.append(.web("/admin")) }
+                Button("ADMIN") { path.append(.page("/admin")) }
                     .font(Metric.font("xs", weight: .bold))
                     .padding(.horizontal, 14).padding(.vertical, 7)
                     .background(Palette.elevated, in: Capsule())
@@ -79,7 +79,7 @@ struct SelectionView: View {
                 (Text("Welcome, ") + Text(model.welcomeName).bold())
                     .font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
                 HStack(spacing: Metric.spacing("sm")) {
-                    profileButton("SETTINGS") { path.append(.web("/?settings=general")) }
+                    profileButton("SETTINGS") { path.append(.page("/?settings=general")) }
                     profileButton("LOGOUT") { Task { await app.signOut() } }
                 }
             }
@@ -138,7 +138,7 @@ struct SelectionView: View {
 
     private var newFractalCard: some View {
         // Creating a fractal uses the goal form, which is still the web's (apple/PARITY.md).
-        Button { path.append(.web("/")) } label: {
+        Button { path.append(.page("/")) } label: {
             VStack(spacing: Metric.spacing("sm")) {
                 Text("+").font(Metric.font(size: 48, weight: .light)).foregroundStyle(Palette.textMuted)
                 Text("New Fractal").font(Metric.font(size: 18, weight: .semibold)).foregroundStyle(Palette.textPrimary)

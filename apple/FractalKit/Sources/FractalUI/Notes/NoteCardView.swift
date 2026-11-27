@@ -78,7 +78,7 @@ struct NoteCardView: View {
             FlowLayout(spacing: 6, lineSpacing: 4) {
                 if let prefix { Text("\(prefix):").font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(Palette.textPrimary) }
                 Button {
-                    if let goal = note["goal_id"]?.string { path.append(.web("/\(model.rootId)/goals?goal=\(goal)")) }
+                    if let goal = note["goal_id"]?.string { path.append(.page("/\(model.rootId)/goals?goal=\(goal)")) }
                 } label: {
                     Text(name).font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(Palette.textPrimary)
                         .multilineTextAlignment(.leading)
@@ -90,7 +90,7 @@ struct NoteCardView: View {
             FeedTemplateBadge(name: name, color: color ?? SessionTime.defaultTemplateColor)
         case .program(let name, let color, let date, let dateColor, let programId):
             ProgramHeading(name: name, color: color, date: date, dateColor: dateColor) {
-                if let programId { path.append(.web("/\(model.rootId)/programs/\(programId)")) }
+                if let programId { path.append(.page("/\(model.rootId)/programs/\(programId)")) }
             }
         case .text(let label):
             Text(label).font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(Palette.textPrimary).lineLimit(1)
@@ -171,7 +171,7 @@ struct NoteCardView: View {
                 }
             } else if let goal = note["goal_id"]?.string {
                 // A guided review is edited in its goal's review form.
-                Button("Edit") { path.append(.web("/\(model.rootId)/goals?goal=\(goal)")) }
+                Button("Edit") { path.append(.page("/\(model.rootId)/goals?goal=\(goal)")) }
             }
             if let carry = content.carryAction {
                 Button(carry) { Task { try? await model.setCarryForward(note, on: note["carry_forward"]?.string != "pending") } }
@@ -211,7 +211,7 @@ struct NoteContextLineView: View {
                             Text(values).font(Metric.font(size: 12, weight: .semibold).monospacedDigit()).foregroundStyle(Palette.textSecondary)
                         }
                         if let link = content.link {
-                            Button { path.append(.web(link.path)) } label: {
+                            Button { path.append(.page(link.path)) } label: {
                                 Text(link.label).font(Metric.font(size: 12, weight: .semibold)).underline()
                                     .foregroundStyle(Palette.textSecondary)
                             }

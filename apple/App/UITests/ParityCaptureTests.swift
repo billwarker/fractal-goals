@@ -101,6 +101,48 @@ final class ParityCaptureTests: XCTestCase {
         }
     }
 
+    /// Session Detail: the newest session, scrolled, and its Details and Progress panes.
+    func testCaptureSessionDetail() throws {
+        guard let directory = ProcessInfo.processInfo.environment["PARITY_DIR"] else {
+            throw XCTSkip("Set TEST_RUNNER_PARITY_DIR to capture")
+        }
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing"]
+        app.launchEnvironment["FRACTAL_API_URL"] = "http://127.0.0.1:8012"
+        app.launch()
+        let field = app.textFields["Username or Email"]
+        if field.waitForExistence(timeout: 10) {
+            field.tap()
+            field.typeText("sweep_admin")
+            let password = app.secureTextFields["Password"]
+            password.tap()
+            password.typeText("SweepAdmin123!")
+            app.buttons["LOG IN"].tap()
+        }
+        let fractal = app.staticTexts["Play jazz guitar at a jam session"].firstMatch
+        XCTAssertTrue(fractal.waitForExistence(timeout: 60))
+        fractal.tap()
+        sleep(2)
+        app.buttons["SESSIONS"].firstMatch.tap()
+        sleep(2)
+        app.buttons["Daily practice"].firstMatch.tap()
+        sleep(3)
+        save("session", to: directory)
+        let middle = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+        for index in 1...3 {
+            middle.press(forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: -500)),
+                         withVelocity: 400, thenHoldForDuration: 0.3)
+            sleep(1)
+            save("session-\(index)", to: directory)
+        }
+        app.buttons["Details"].firstMatch.tap()
+        sleep(2)
+        save("session-details", to: directory)
+        app.buttons["Progress"].firstMatch.tap()
+        sleep(3)
+        save("session-progress", to: directory)
+    }
+
     private func save(_ name: String, to directory: String) {
         let url = URL(fileURLWithPath: directory).appendingPathComponent("app-\(name).png")
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: url)

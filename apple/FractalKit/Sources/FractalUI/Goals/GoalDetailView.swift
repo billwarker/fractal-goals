@@ -349,7 +349,7 @@ struct GoalDetailView: View {
                     label("Associated Programs")
                     ForEach(Array(model.associatedPrograms.enumerated()), id: \.offset) { _, program in
                         Button {
-                            if let id = program["id"]?.string { path.append(.web("/\(model.rootId)/programs/\(id)")) }
+                            if let id = program["id"]?.string { path.append(.page("/\(model.rootId)/programs/\(id)")) }
                         } label: {
                             Label(program["name"]?.string ?? "", systemImage: "folder")
                                 .font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
@@ -361,7 +361,7 @@ struct GoalDetailView: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 12) {
                     label("Analytics")
-                    Button("+ Add chart") { path.append(.web("/\(model.rootId)/goals?goal=\(model.goalId)")) }
+                    Button("+ Add chart") { path.append(.page("/\(model.rootId)/goals?goal=\(model.goalId)")) }
                         .font(Metric.font(size: 12, weight: .medium)).foregroundStyle(Palette.textSecondary)
                         .padding(.horizontal, 12).frame(minHeight: 44)
                 }

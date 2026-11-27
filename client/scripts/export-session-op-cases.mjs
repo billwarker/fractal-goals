@@ -1,0 +1,129 @@
+#!/usr/bin/env node
+/**
+ * Writes tests/fixtures/session_op_cases.json: in-session writes worked out by the web's own helpers
+ * (src/offline/sessionOps.js), so the iPhone app's SessionOps is checked against the same requests and
+ * the same patched records. The helpers import without file extensions, so bundle first; from client/,
+ * after changing them:
+ *
+ *   npx esbuild scripts/export-session-op-cases.mjs --bundle --platform=node --format=esm | node --input-type=module
+ */
+import { writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+import {
+    applySessionCompletion,
+    applySessionPause,
+    applySessionResume,
+    applyTimerAction,
+    buildInstanceUpdateRequest,
+    instanceBase,
+} from '../src/offline/sessionOps.js';
+
+// Run from client/.
+const root = resolve(process.cwd(), '..');
+const rootId = 'root-1';
+const at = '2026-11-27T10:30:00.000Z';
+
+const instance = (id, fields = {}) => ({
+    id,
+    session_id: 'session-1',
+    activity_definition_id: `def-${id}`,
+    name: `Activity ${id}`,
+    time_start: null,
+    time_stop: null,
+    duration_seconds: null,
+    target_duration_seconds: null,
+    is_paused: false,
+    last_paused_at: null,
+    total_paused_seconds: 0,
+    completed: false,
+    sets: [],
+    metrics: [],
+    ...fields,
+});
+
+const session = (fields = {}, instances = []) => ({
+    id: 'session-1',
+    root_id: rootId,
+    session_start: '2026-11-27T10:00:00.000Z',
+    session_end: null,
+    total_duration_seconds: null,
+    is_paused: false,
+    last_paused_at: null,
+    total_paused_seconds: 0,
+    completed: false,
+    completed_at: null,
+    attributes: { session_data: { sections: [] } },
+    activity_instances: instances,
+    ...fields,
+});
+
+const running = (id, fields = {}) => instance(id, { time_start: '2026-11-27T10:10:00.000Z', ...fields });
+
+const timerCases = [
+    { name: 'start', session: session({}, [instance('a')]), instanceId: 'a', action: 'start' },
+    { name: 'start with a target, the session paused', session: session({ is_paused: true, last_paused_at: '2026-11-27T10:20:00.000Z' }, [instance('a')]),
+        instanceId: 'a', action: 'start', extraData: { target_duration_seconds: 300 } },
+    { name: 'start, switching from the running one', session: session({}, [running('a'), instance('b')]),
+        instanceId: 'b', action: 'start', extraData: { switch: true } },
+    { name: 'complete a running one', session: session({}, [running('a', { total_paused_seconds: 60 })]), instanceId: 'a', action: 'complete' },
+    { name: 'complete a paused one', session: session({}, [running('a', { is_paused: true, last_paused_at: '2026-11-27T10:25:00.000Z', total_paused_seconds: 30 })]),
+        instanceId: 'a', action: 'complete' },
+    { name: 'complete one never started', session: session({}, [instance('a')]), instanceId: 'a', action: 'complete' },
+    { name: 'reset', session: session({}, [running('a', { target_duration_seconds: 120 })]), instanceId: 'a', action: 'reset' },
+].map((entry) => ({
+    ...entry,
+    extraData: entry.extraData || {},
+    instances: applyTimerAction(entry.session.activity_instances, {
+        instanceId: entry.instanceId, action: entry.action, at, sessionPaused: Boolean(entry.session.is_paused), extraData: entry.extraData || {},
+    }),
+}));
+
+const pauseSession = session({}, [running('a'), instance('b'), running('c', { is_paused: true, last_paused_at: '2026-11-27T10:15:00.000Z' })]);
+const pausedSession = session({ is_paused: true, last_paused_at: '2026-11-27T10:20:00.000Z', total_paused_seconds: 45 },
+    [running('a', { is_paused: true, last_paused_at: '2026-11-27T10:20:00.000Z', total_paused_seconds: 15 }), instance('b')]);
+const fields = (next) => {
+    const { activity_instances: _instances, attributes: _attributes, ...rest } = next;
+    return rest;
+};
+const pauseCases = [
+    { name: 'pause', action: 'pause', session: pauseSession, ...(({ session: s, instances }) => ({ expected: fields(s), instances }))(applySessionPause(pauseSession, pauseSession.activity_instances, at)) },
+    { name: 'resume', action: 'resume', session: pausedSession, ...(({ session: s, instances }) => ({ expected: fields(s), instances }))(applySessionResume(pausedSession, pausedSession.activity_instances, at)) },
+];
+
+const completionCases = [
+    { name: 'complete', session: session(), completed: true },
+    { name: 'complete while paused', session: session({ is_paused: true, last_paused_at: '2026-11-27T10:20:00.000Z', total_paused_seconds: 120 }), completed: true },
+    { name: 'complete with a recorded end', session: session({ session_end: '2026-11-27T10:25:00.000Z', total_paused_seconds: 60 }), completed: true },
+    { name: 'complete a quick session', session: session({ session_type: 'quick' }), completed: true, quick: true },
+    { name: 'uncomplete', session: session({ completed: true, completed_at: at, session_end: at, total_duration_seconds: 1800 }), completed: false },
+].map((entry) => ({ ...entry, expected: fields(applySessionCompletion(entry.session, entry.completed, at, { quick: Boolean(entry.quick) })) }));
+
+const withSets = instance('a', {
+    sets: [{ id: 'set-1', status: 'done', completed: true, duration_seconds: null, notes: null,
+        metrics: [{ metric_id: 'm1', split_id: null, value: 10 }] }],
+    metrics: [{ metric_definition_id: 'm2', value: '5' }, { metric_id: 'm3', value: '' }],
+});
+const updateCases = [
+    { name: 'sets, a blank metric dropped', updates: { sets: [
+        { id: 'set-1', status: 'done', completed: true, metrics: [{ metric_id: 'm1', split_id: null, value: 12 }, { metric_id: 'm4', value: ' ' }] },
+        { id: 'set-2', metrics: [] },
+    ] } },
+    { name: 'single metrics, typed as text', updates: { metrics: [
+        { metric_id: 'm2', value: '7.5' }, { metric_definition_id: 'm3', split_definition_id: 's1', value: '3' }, { metric_id: 'm5', value: '' },
+    ] } },
+    { name: 'times', updates: { time_start: '2026-11-27T10:05:00.000Z', time_stop: '2026-11-27T10:15:00.000Z' } },
+].map((entry) => {
+    const request = buildInstanceUpdateRequest({ rootId, sessionId: 'session-1', instance: withSets, updates: entry.updates });
+    return {
+        ...entry,
+        instance: withSets,
+        method: request.method.toUpperCase(),
+        path: request.url.replace(/^\//, ''),
+        body: { ...request.body, ...instanceBase(withSets, entry.updates) },
+    };
+});
+
+const cases = { at, rootId, timer: timerCases, pause: pauseCases, completion: completionCases, instanceUpdate: updateCases };
+writeFileSync(resolve(root, 'tests/fixtures/session_op_cases.json'), `${JSON.stringify(cases, null, 2)}\n`);
+console.log('Wrote tests/fixtures/session_op_cases.json');

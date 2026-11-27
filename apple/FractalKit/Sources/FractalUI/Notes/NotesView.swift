@@ -255,7 +255,7 @@ struct SessionGroupRow: View {
         let tint: ColorMix.Source = group.color.map { .hex($0) } ?? "color-text-muted"
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-                Button { path.append(.web("/\(group.rootId ?? model.rootId)/session/\(group.sessionId)")) } label: {
+                Button { path.append(.page("/\(group.rootId ?? model.rootId)/session/\(group.sessionId)")) } label: {
                     FeedTemplateBadge(name: group.name, color: group.color ?? SessionTime.defaultTemplateColor)
                 }
                 .buttonStyle(.plain)

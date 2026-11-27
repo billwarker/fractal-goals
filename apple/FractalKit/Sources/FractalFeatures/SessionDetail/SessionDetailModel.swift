@@ -1,0 +1,529 @@
+import FractalAPI
+import FractalDomain
+import FractalSync
+import Foundation
+import Observation
+
+/// One session (pages/SessionDetail.jsx at phone width), from the phone's copy: its sections and their
+/// activities and circuits, and every change queued as the web's offline session writes are, so a
+/// session runs the same offline.
+@MainActor
+@Observable
+public final class SessionDetailModel {
+    public enum Pane: String, CaseIterable, Sendable { case details = "Details", progress = "Progress" }
+
+    public enum Item: Identifiable {
+        case activity(JSONValue)
+        case circuit(JSONValue)
+
+        public var id: String {
+            switch self {
+            case .activity(let instance): "activity:\(instance["id"]?.string ?? "")"
+            case .circuit(let run): "circuit:\(run["id"]?.string ?? "")"
+            }
+        }
+    }
+
+    public struct Section: Identifiable {
+        public let index: Int
+        public let name: String
+        public let items: [Item]
+        public let raw: JSONValue
+        public var id: Int { index }
+    }
+
+    public let rootId: String
+    public let sessionId: String
+    public private(set) var session: JSONValue?
+    public private(set) var loaded = false
+    public private(set) var definitions: [String: JSONValue] = [:]
+    public private(set) var groups: [JSONValue] = []
+    public private(set) var goals: [String: JSONValue] = [:]
+    public private(set) var notes: [JSONValue] = []
+    /// The activity (and set) the Progress pane follows.
+    public var selectedInstanceId: String?
+    /// GET /sessions/{id}: what the synced record leaves out (the template's and activities' averages,
+    /// each activity's comparison with its past), kept by this phone.
+    public private(set) var served: JSONValue?
+    /// GET …/goals-view: the goals each activity counts toward.
+    public private(set) var goalsView: JSONValue?
+    public private(set) var goalsViewStale = false
+    public var selectedSetIndex: Int?
+    public var pane: Pane?
+    let app: AppModel
+
+    public init(app: AppModel, rootId: String, sessionId: String, selectedInstanceId: String? = nil) {
+        self.app = app
+        self.rootId = rootId
+        self.sessionId = sessionId
+        self.selectedInstanceId = selectedInstanceId
+    }
+
+    public var levels: GoalLevels { app.goalLevels(rootId: rootId) }
+
+    public var timeZone: TimeZone {
+        let name = app.user?["timezone"]?.string ?? app.user?["preferences"]?["timezone"]?.string
+        return name.flatMap(TimeZone.init(identifier:)) ?? .current
+    }
+
+    // MARK: Reading
+
+    public func observe() async {
+        async let session: Void = observeSession()
+        async let definitions: Void = observe("activity") { self.definitions = Self.byId($0) }
+        async let groups: Void = observe("activity_group") { self.groups = $0 }
+        async let goals: Void = observe("goal") { self.goals = Self.byId($0) }
+        async let notes: Void = observe("note") { [sessionId] in
+            self.notes = $0.filter { $0["session_id"]?.string == sessionId && $0["deleted_at"].present == nil }
+        }
+        async let reads: Void = loadReads()
+        _ = await (session, definitions, groups, goals, notes, reads)
+    }
+
+    public func loadReads() async {
+        let served = CachedRead(app: app, path: "\(rootId)/sessions/\(sessionId)")
+        let view = makeGoalsView()
+        async let a: Void = served.load()
+        async let b: Void = view.load()
+        _ = await (a, b)
+        self.served = served.value
+        goalsView = view.value
+        goalsViewStale = view.stale
+    }
+
+    var stats: JSONValue? {
+        let own = session?["stats"]
+        let hasOwn = !(own?["activity_durations"]?.object ?? [:]).isEmpty || own?["template"]?.object?.isEmpty == false
+        return hasOwn ? own : served?["stats"] ?? own
+    }
+
+    /// The instance's comparison with its past: the synced record's, else the server's read.
+    public func progress(for instance: JSONValue) -> JSONValue? {
+        if let own = instance["progress_comparison"].present { return own }
+        let id = instance["id"]?.string
+        return served?["activity_instances"]?.array?.first { $0["id"]?.string == id }?["progress_comparison"].present
+    }
+
+    nonisolated static func byId(_ rows: [JSONValue]) -> [String: JSONValue] {
+        Dictionary(rows.compactMap { row in row["id"]?.string.map { ($0, row) } }, uniquingKeysWith: { first, _ in first })
+    }
+
+    private func observe(_ type: String, _ apply: @escaping @MainActor ([JSONValue]) -> Void) async {
+        guard let mirror = app.account?.mirror else { return }
+        do {
+            for try await entities in mirror.observe(type, rootId: rootId) { apply(entities.map(\.data)) }
+        } catch {}
+    }
+
+    private func observeSession() async {
+        guard let mirror = app.account?.mirror else { return }
+        do {
+            for try await entities in mirror.observe("session", rootId: rootId) {
+                session = entities.first { $0.id == sessionId }?.data
+                loaded = true
+            }
+        } catch {}
+    }
+
+    static func field(_ session: JSONValue?, _ key: String) -> JSONValue? {
+        guard let session else { return nil }
+        let value = session[key].flatMap { $0.isNull ? nil : $0 } ?? session["attributes"]?[key]
+        return value?.isNull == true ? nil : value
+    }
+
+    public var name: String { session?["name"]?.string ?? "" }
+    public var completed: Bool { Self.field(session, "completed")?.bool ?? false }
+    public var paused: Bool { Self.field(session, "is_paused")?.bool ?? false }
+    public var isQuick: Bool { session.map(SessionOps.isQuick) ?? false }
+    public var instances: [JSONValue] { session.map(SessionOps.instances) ?? [] }
+    public var circuitRuns: [JSONValue] { session.map(SessionOps.circuitRuns) ?? [] }
+    var sessionData: JSONValue { session?["attributes"]?["session_data"] ?? ["sections": []] }
+
+    public func instance(_ id: String) -> JSONValue? { instances.first { $0["id"]?.string == id } }
+    public func definition(for instance: JSONValue) -> JSONValue? { instance["activity_definition_id"]?.string.flatMap { definitions[$0] } }
+
+    /// getSectionItems: a section's typed items, or its activity ids from before items existed.
+    nonisolated static func items(_ section: JSONValue) -> [JSONValue] {
+        if let items = section["items"]?.array { return items }
+        return (section["activity_ids"]?.array ?? []).map { ["type": "activity", "activity_instance_id": $0] }
+    }
+
+    public var sections: [Section] {
+        let byId = Self.byId(instances)
+        let runs = Self.byId(circuitRuns)
+        return (sessionData["sections"]?.array ?? []).enumerated().map { index, section in
+            let items: [Item] = Self.items(section).compactMap { item in
+                if item["type"]?.string == "circuit" {
+                    return (item["circuit"].present ?? item["circuit_run_id"]?.string.flatMap { runs[$0] }).map(Item.circuit)
+                }
+                return item["activity_instance_id"]?.string.flatMap { byId[$0] }.map(Item.activity)
+            }
+            return Section(index: index, name: section["name"]?.string ?? "Section \(index + 1)", items: items, raw: section)
+        }
+    }
+
+    /// The order every item has in the whole session, for "#1", "#2".
+    public var positions: [String: Int] {
+        var positions: [String: Int] = [:]
+        for item in sections.flatMap(\.items) { positions[item.id] = positions.count + 1 }
+        return positions
+    }
+
+    /// liveInstanceSeconds: a running timer's time so far, less its pauses and the session's current one.
+    public func seconds(_ instance: JSONValue, at now: Date) -> Double {
+        guard SessionOps.isRunning(instance), let start = instance["time_start"]?.string.flatMap(SessionCardContent.parseDate) else {
+            return instance["duration_seconds"]?.number ?? 0
+        }
+        let pausedAt = paused ? Self.field(session, "last_paused_at")?.string.flatMap(SessionCardContent.parseDate) : nil
+        let currentPause = pausedAt.map { $0 > start ? now.timeIntervalSince($0).rounded(.down) : 0 } ?? 0
+        return max(0, now.timeIntervalSince(start).rounded(.down) - (instance["total_paused_seconds"]?.number ?? 0) - currentPause)
+    }
+
+    /// liveCircuitSeconds: a run's clock stops at its pause and at completion.
+    public func seconds(run: JSONValue, at now: Date) -> Double {
+        guard let start = run["time_start"]?.string.flatMap(SessionCardContent.parseDate), run["status"]?.string != "completed" else {
+            return run["duration_seconds"]?.number ?? 0
+        }
+        let end = run["status"]?.string == "paused" ? run["last_paused_at"]?.string.flatMap(SessionCardContent.parseDate) ?? now : now
+        return max(0, end.timeIntervalSince(start).rounded(.down) - (run["total_paused_seconds"]?.number ?? 0))
+    }
+
+    /// calculateSectionDurationFromInstanceIds, with running timers counted live.
+    public func duration(_ section: Section, at now: Date) -> Double {
+        section.items.reduce(0) { total, item in
+            switch item {
+            case .activity(let instance): total + seconds(instance, at: now)
+            case .circuit(let run): total + seconds(run: run, at: now)
+            }
+        }
+    }
+
+    /// The section's "Avg 33m" from the template's history.
+    public func average(_ section: Section) -> String? {
+        let stats = self.stats?["template"]?["section_stats"]
+        let key = section.raw["template_section_id"]?.string ?? section.raw["id"]?.string
+            ?? "legacy:\(section.index):\(section.name.trimmingCharacters(in: .whitespaces).lowercased())"
+        return ActivityCardContent.average(stats?[key])
+    }
+
+    public func average(for instance: JSONValue) -> String? {
+        instance["activity_definition_id"]?.string.flatMap { ActivityCardContent.average(stats?["activity_durations"]?[$0]) }
+    }
+
+    public var anyRunning: Bool { instances.contains(where: SessionOps.isRunning) || circuitRuns.contains { $0["status"]?.string == "active" } }
+
+    public func notes(for instanceId: String) -> [JSONValue] {
+        notes.filter { $0["activity_instance_id"]?.string == instanceId }
+            .sorted { ($0["created_at"]?.string ?? "") > ($1["created_at"]?.string ?? "") }
+    }
+
+    public var sessionNotes: [JSONValue] {
+        notes.filter { $0["activity_instance_id"].present == nil && $0["context_type"]?.string == "session" }
+            .sorted { ($0["created_at"]?.string ?? "") > ($1["created_at"]?.string ?? "") }
+    }
+
+    /// useInstanceLowestGoals: of the goals an activity counts toward (goals-view), those with no
+    /// descendant also counting, plus any linked to this instance directly.
+    public func lowestGoals(for instance: JSONValue) -> [JSONValue] {
+        let definitionId = instance["activity_definition_id"]?.string ?? ""
+        var ids = Set(goalsView?["activity_goal_ids_by_activity"]?[definitionId]?.array?.compactMap(\.string) ?? [])
+        ids.formUnion(instance["associated_goal_ids"]?.array?.compactMap(\.string) ?? [])
+        let parent = { (id: String) -> String? in
+            let goal = self.goals[id]
+            return (goal?["parent_id"].present ?? goal?["attributes"]?["parent_id"].present)?.string
+        }
+        let ancestors = Set(ids.flatMap { id -> [String] in
+            var chain: [String] = []
+            var cursor = parent(id)
+            while let next = cursor, !chain.contains(next) { chain.append(next); cursor = parent(next) }
+            return chain
+        })
+        return ids.subtracting(ancestors).compactMap { goals[$0] }.sorted { ($0["name"]?.string ?? "") < ($1["name"]?.string ?? "") }
+    }
+
+    // MARK: Writing
+
+    /// Why a change wasn't made (a timer conflict, a missing record).
+    public struct Failure: Error, LocalizedError, Sendable {
+        public let message: String
+        public let running: JSONValue?
+        public var errorDescription: String? { message }
+    }
+
+    private func submit(_ draft: OpDraft?) async throws {
+        guard let draft else { return }
+        try await app.submit(draft)
+    }
+
+    private func current() throws -> JSONValue {
+        guard let session else { throw Failure(message: "This session isn't on this phone yet.", running: nil) }
+        return session
+    }
+
+    /// The unsent change this one would replace, so it begins from what that one began from.
+    private func replaced(_ key: String) async -> JSONValue? {
+        guard let log = app.account?.log else { return nil }
+        return (try? await log.ops())?.last { $0.coalesceKey == key && $0.state == .pending }?.body
+    }
+
+    public nonisolated static func isRunning(_ instance: JSONValue) -> Bool { SessionOps.isRunning(instance) }
+
+    public func start(_ instanceId: String, target: Double? = nil, switching: Bool = false) async throws {
+        try await timer(instanceId, .start, target: target, switching: switching)
+    }
+
+    public func complete(_ instanceId: String) async throws { try await timer(instanceId, .complete) }
+    public func resetTimer(_ instanceId: String) async throws { try await timer(instanceId, .reset) }
+
+    func timer(_ instanceId: String, _ action: SessionOps.TimerAction, target: Double? = nil, switching: Bool = false) async throws {
+        do {
+            try await submit(SessionOps.timer(rootId: rootId, session: try current(), instanceId: instanceId, action: action,
+                                              targetSeconds: target, switching: switching))
+        } catch let conflict as SessionOps.TimerConflict {
+            throw Failure(message: conflict.message, running: conflict.running.isNull ? nil : conflict.running)
+        }
+    }
+
+    public func update(_ instanceId: String, _ updates: [String: JSONValue]) async throws {
+        let key = SessionOps.instanceCoalesceKey(instanceId, updates)
+        try await submit(SessionOps.updateInstance(rootId: rootId, session: try current(), instanceId: instanceId, updates: updates,
+                                                   replaced: await replaced(key)))
+    }
+
+    public func sets(_ instance: JSONValue) -> [JSONValue] { instance["sets"]?.array ?? [] }
+
+    public func addSet(_ instance: JSONValue) async throws {
+        let set = MetricValues.emptySet(definition(for: instance), id: RecordOps.newId())
+        try await update(instance["id"]?.string ?? "", ["sets": .array(sets(instance) + [set])])
+    }
+
+    public func removeSet(_ instance: JSONValue, at index: Int) async throws {
+        var rows = sets(instance)
+        guard rows.indices.contains(index) else { return }
+        rows.remove(at: index)
+        try await update(instance["id"]?.string ?? "", ["sets": .array(rows)])
+    }
+
+    /// A set's metric, as typed. False when what was typed can't be read.
+    @discardableResult
+    public func setMetric(_ instance: JSONValue, set index: Int, metric: JSONValue, split: String?, typed: String) async throws -> Bool {
+        guard let stored = MetricValues.storage(metric, typed), let metricId = metric["id"]?.string else { return false }
+        var rows = sets(instance)
+        guard rows.indices.contains(index) else { return false }
+        let metrics = rows[index]["metrics"]?.array ?? []
+        let value: JSONValue = .string(stored)
+        guard MetricValues.value(metrics, metricId: metricId, splitId: split) != value else { return true }
+        var row = rows[index].object ?? [:]
+        row["metrics"] = .array(MetricValues.setting(metrics, metricId: metricId, splitId: split, to: value))
+        rows[index] = .object(row)
+        try await update(instance["id"]?.string ?? "", ["sets": .array(rows)])
+        return true
+    }
+
+    /// handleCascade: a set's value into the following sets that have none.
+    public func cascade(_ instance: JSONValue, from index: Int, metricId: String, split: String?, value: JSONValue) async throws {
+        var rows = sets(instance)
+        var changed = false
+        for next in rows.indices where next > index {
+            let metrics = rows[next]["metrics"]?.array ?? []
+            guard MetricValues.isEmpty(MetricValues.value(metrics, metricId: metricId, splitId: split)) else { continue }
+            var row = rows[next].object ?? [:]
+            row["metrics"] = .array(MetricValues.setting(metrics, metricId: metricId, splitId: split, to: value))
+            rows[next] = .object(row)
+            changed = true
+        }
+        if changed { try await update(instance["id"]?.string ?? "", ["sets": .array(rows)]) }
+    }
+
+    /// A metric of an activity without sets.
+    @discardableResult
+    public func singleMetric(_ instance: JSONValue, metric: JSONValue, split: String?, typed: String) async throws -> Bool {
+        guard let stored = MetricValues.storage(metric, typed), let metricId = metric["id"]?.string else { return false }
+        let metrics = instance["metrics"]?.array ?? []
+        guard MetricValues.value(metrics, metricId: metricId, splitId: split) != .string(stored) else { return true }
+        try await update(instance["id"]?.string ?? "", ["metrics": .array(MetricValues.setting(metrics, metricId: metricId, splitId: split,
+                                                                                              to: .string(stored)))])
+        return true
+    }
+
+    public func setTime(_ instanceId: String, field: String, to date: Date?) async throws {
+        try await update(instanceId, [field: date.map { .string(RecordOps.iso($0)) } ?? .null])
+    }
+
+    public func removeActivity(_ instanceId: String) async throws {
+        try await submit(SessionOps.removeActivity(rootId: rootId, session: try current(), instanceId: instanceId))
+    }
+
+    public func addActivity(section: Int, definition: JSONValue, after: String? = nil) async throws -> String {
+        let id = RecordOps.newId()
+        let group = definition["group_id"]?.string.flatMap { id in groups.first { $0["id"]?.string == id } }?["name"]?.string
+        try await submit(SessionOps.addActivity(rootId: rootId, session: try current(), sectionIndex: section, definition: definition,
+                                                groupName: group, after: after, id: id))
+        return id
+    }
+
+    /// Duplicate instance: a new one after it, with its sets (not done) and metrics.
+    public func duplicate(_ instance: JSONValue, section: Int) async throws {
+        guard let instanceId = instance["id"]?.string else { return }
+        let definition = definition(for: instance) ?? ["id": instance["activity_definition_id"] ?? .null, "name": instance["name"] ?? "",
+                                                       "has_sets": instance["has_sets"] ?? false, "has_metrics": instance["has_metrics"] ?? false]
+        let id = try await addActivity(section: section, definition: definition, after: instanceId)
+        let rows: [JSONValue] = sets(instance).map { set in
+            ["instance_id": .string(RecordOps.newId()), "completed": false,
+             "metrics": .array((set["metrics"]?.array ?? []).map { ["metric_id": $0["metric_id"] ?? $0["metric_definition_id"] ?? .null,
+                                                                     "split_id": $0["split_id"] ?? .null, "value": $0["value"] ?? .null] })]
+        }
+        let metrics: [JSONValue] = (instance["metrics"]?.array ?? []).map {
+            ["metric_id": $0["metric_id"] ?? $0["metric_definition_id"] ?? .null, "split_id": $0["split_id"] ?? .null, "value": $0["value"] ?? .null]
+        }
+        if !rows.isEmpty { try await update(id, ["sets": .array(rows)]) }
+        if !metrics.isEmpty { try await update(id, ["metrics": .array(metrics)]) }
+    }
+
+    /// Clear logged values: its sets or metrics, and its times.
+    public func clearValues(_ instance: JSONValue) async throws {
+        guard let id = instance["id"]?.string else { return }
+        let reset: [String: JSONValue] = ["completed": false, "time_start": .null, "time_stop": .null, "duration_seconds": .null,
+                                          "target_duration_seconds": .null]
+        if !sets(instance).isEmpty {
+            try await update(id, reset.merging(["sets": []]) { $1 })
+        } else {
+            if !(instance["metrics"]?.array ?? []).isEmpty { try await update(id, ["metrics": []]) }
+            try await update(id, reset)
+        }
+    }
+
+    /// The plan without what the server adds when it reads it (withSectionItems).
+    static func persisted(_ data: JSONValue, sections: [JSONValue]) -> JSONValue {
+        var next = data.object ?? [:]
+        next["sections"] = .array(sections.map { section in
+            var row = section.object ?? [:]
+            row["items"] = .array(items(section).map { item in
+                item["type"]?.string == "circuit"
+                    ? ["type": "circuit", "circuit_run_id": item["circuit_run_id"] ?? .null]
+                    : ["type": "activity", "activity_instance_id": item["activity_instance_id"] ?? .null]
+            })
+            for key in ["activity_ids", "activities", "exercises"] { row.removeValue(forKey: key) }
+            return .object(row)
+        })
+        return .object(next)
+    }
+
+    /// Moves an item up or down its section.
+    public func reorder(section: Int, item index: Int, up: Bool) async throws {
+        var sections = sessionData["sections"]?.array ?? []
+        guard sections.indices.contains(section) else { return }
+        var items = Self.items(sections[section])
+        let target = up ? index - 1 : index + 1
+        guard items.indices.contains(index), items.indices.contains(target) else { return }
+        items.swapAt(index, target)
+        var row = sections[section].object ?? [:]
+        row["items"] = .array(items)
+        sections[section] = .object(row)
+        try await submit(SessionOps.update(rootId: rootId, session: try current(),
+                                           updates: ["session_data": Self.persisted(sessionData, sections: sections)]))
+    }
+
+    public func pause() async throws { try await submit(SessionOps.pause(rootId: rootId, session: try current())) }
+    public func resume() async throws { try await submit(SessionOps.resume(rootId: rootId, session: try current())) }
+
+    /// Complete or reopen the session (useSessionCompletion).
+    public func setCompleted(_ completed: Bool) async throws {
+        try await submit(SessionOps.update(rootId: rootId, session: try current(), updates: ["completed": .bool(completed)]))
+    }
+
+    public func updateSession(_ fields: [String: JSONValue]) async throws {
+        try await submit(SessionOps.update(rootId: rootId, session: try current(), updates: fields))
+    }
+
+    // MARK: Notes
+
+    /// A note on an activity (or one of its sets), or on the session.
+    public func addNote(_ content: String, instance: JSONValue? = nil, setIndex: Int? = nil) async throws {
+        let text = content.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        var fields: [String: JSONValue] = ["content": .string(text), "session_id": .string(sessionId)]
+        if let instance, let instanceId = instance["id"]?.string {
+            fields["context_type"] = "activity_instance"
+            fields["context_id"] = .string(instanceId)
+            fields["activity_instance_id"] = .string(instanceId)
+            fields["activity_definition_id"] = instance["activity_definition_id"] ?? .null
+            if let setIndex {
+                fields["set_index"] = .number(Double(setIndex))
+                if let setId = sets(instance)[safe: setIndex]?["id"]?.string { fields["activity_set_id"] = .string(setId) }
+            }
+        } else {
+            fields["context_type"] = "session"
+            fields["context_id"] = .string(sessionId)
+        }
+        try await submit(SessionOps.noteCreate(rootId: rootId, sessionId: sessionId, fields: fields))
+    }
+
+    public func updateNote(_ noteId: String, content: String) async throws {
+        try await submit(SessionOps.noteUpdate(rootId: rootId, sessionId: sessionId, noteId: noteId, fields: ["content": .string(content)]))
+    }
+
+    public func deleteNote(_ noteId: String) async throws {
+        try await submit(SessionOps.noteDelete(rootId: rootId, sessionId: sessionId, noteId: noteId))
+    }
+}
+
+extension Array {
+    subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
+}
+
+// MARK: The side pane's reads and actions
+
+extension SessionDetailModel {
+    public var templateName: String? { sessionData["template_name"]?.string.flatMap { $0.isEmpty ? nil : $0 } }
+    public var templateColor: String { SessionCardContent.templateColor(session ?? [:]) }
+
+    /// The session's time so far (useSessionDuration): its recorded total once done, else since it
+    /// started, less its pauses.
+    public func sessionSeconds(at now: Date) -> Double? {
+        guard let session else { return nil }
+        if completed, let total = Self.field(session, "total_duration_seconds")?.number { return total }
+        guard let start = Self.field(session, "session_start")?.string.flatMap(SessionCardContent.parseDate) else { return nil }
+        let end = Self.field(session, "session_end")?.string.flatMap(SessionCardContent.parseDate) ?? now
+        let pausedAt = paused ? Self.field(session, "last_paused_at")?.string.flatMap(SessionCardContent.parseDate) : nil
+        let current = pausedAt.map { max(0, now.timeIntervalSince($0)) } ?? 0
+        return max(0, end.timeIntervalSince(start) - (Self.field(session, "total_paused_seconds")?.number ?? 0) - current)
+    }
+
+    /// The activities' time together (calculateSessionItemDuration).
+    public func activitySeconds(at now: Date) -> Double { sections.reduce(0) { $0 + duration($1, at: now) } }
+
+    public var pausedAt: Date? { paused ? Self.field(session, "last_paused_at")?.string.flatMap(SessionCardContent.parseDate) : nil }
+
+    /// GET /fractal/{root}/sessions/{id}/goals-view: the goals this session's activities count toward.
+    public func makeGoalsView() -> CachedRead { CachedRead(app: app, path: "fractal/\(rootId)/sessions/\(sessionId)/goals-view") }
+
+    /// GET /activities/{id}/progress-timeline for the chosen instance: its past sessions to compare with.
+    public func makeProgressTimeline(_ instance: JSONValue, limit: Int = 20) -> CachedRead? {
+        guard let definitionId = instance["activity_definition_id"]?.string, let instanceId = instance["id"]?.string else { return nil }
+        return CachedRead(app: app, path: "\(rootId)/activities/\(definitionId)/progress-timeline",
+                          query: ["instance_id": instanceId, "limit": String(limit)])
+    }
+
+    public func setComparison(_ instance: JSONValue, mode: String, sameTemplate: Bool, sameProgramDay: Bool) async throws {
+        guard let instanceId = instance["id"]?.string else { return }
+        let tags = instance["comparison_context"]?["tags"]?.array ?? []
+        try await app.submit(SessionOps.progressComparison(rootId: rootId, session: try currentSession(), instanceId: instanceId, mode: mode,
+                                                           tags: tags, sameTemplate: sameTemplate, sameProgramDay: sameProgramDay))
+    }
+
+    private func currentSession() throws -> JSONValue {
+        guard let session else { throw Failure(message: "This session isn't on this phone yet.", running: nil) }
+        return session
+    }
+
+    /// Deletes the session (a direct request on the web too, so it needs a connection).
+    public func deleteSession() async throws {
+        try await OnlineAction.send(app, "DELETE", "\(rootId)/sessions/\(sessionId)")
+    }
+
+    /// The instances in plan order, for the Progress pane's activity picker.
+    public var orderedInstances: [JSONValue] {
+        sections.flatMap(\.items).compactMap { if case .activity(let instance) = $0 { instance } else { nil } }
+    }
+}
