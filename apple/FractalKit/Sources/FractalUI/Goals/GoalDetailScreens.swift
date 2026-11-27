@@ -1,0 +1,459 @@
+import FractalAPI
+import FractalDesign
+import FractalDomain
+import FractalFeatures
+import SwiftUI
+
+/// The goal panel's views besides the goal itself (GoalDetailModalRenderSurface's view states).
+enum GoalDetailScreen: Equatable {
+    case goal, edit, levelPicker, create, complete, uncomplete, options, move, convert, sequence, delete
+}
+
+/// GoalCompletionModal / GoalUncompletionModal: when, the completion note, the programs it touches, the
+/// sequence's next step, and how the goal completes.
+struct GoalCompletionScreen: View {
+    let model: GoalDetailModel
+    let completing: Bool
+    let color: String
+    @Binding var note: String
+    @Binding var sequenceChoice: Bool
+    let sequenceStep: JSONValue?
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if completing {
+                section("Will be marked as completed:") {
+                    infoBox { Image(systemName: "calendar"); Text(Self.webDate(Date(), seconds: true)) }
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    sectionLabel("Goal Completion Note (optional):")
+                    TextField("Capture what changed, what worked, or what to remember from completing this goal.",
+                              text: $note, axis: .vertical)
+                        .inputFont(14).lineLimit(4, reservesSpace: true).padding(.vertical, 10).inputBox()
+                    Text("Paste a YouTube, Instagram, Google Drive, or direct video link on its own line to embed it as evidence.")
+                        .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                }
+            } else if let completedAt = model.goal?["completed_at"]?.string.flatMap(SessionCardContent.parseDate) {
+                section("Was completed on:") {
+                    infoBox { Image(systemName: "calendar"); Text(Self.webDate(completedAt, seconds: false)) }
+                }
+            }
+            if !completing, let completionNote = model.completionNote {
+                section("Goal completion note:") {
+                    Text(completionNote["content"]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                }
+            }
+            section(completing ? "Programs that will log this completion:" : "Programs that will remove this completion:") {
+                let programs = model.programsAffected(completing: completing)
+                if programs.isEmpty {
+                    Text(completing ? "No active programs will log this completion"
+                         : "No programs have this completion in their date window")
+                        .font(Metric.font(size: 12)).italic().foregroundStyle(Palette.textMuted)
+                } else {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(Array(programs.enumerated()), id: \.offset) { _, program in
+                            let accent = program["color"]?.string.map { ThemeColors.adapt($0, dark: scheme == .dark) } ?? color
+                            HStack(spacing: 8) {
+                                Image(systemName: "folder").foregroundStyle(Color(hex: accent))
+                                Text(program["name"]?.string ?? "").font(Metric.font(size: 13, weight: .medium))
+                                    .foregroundStyle(ColorMix(.hex(accent), 82, "color-text-primary"))
+                            }
+                            .padding(.vertical, 10).padding(.horizontal, 12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(ThemeColor("color-bg-surface"), in: RoundedRectangle(cornerRadius: 4))
+                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(ThemeColor("color-border-card"), lineWidth: 1))
+                        }
+                    }
+                }
+            }
+            if let step = sequenceStep {
+                Button { sequenceChoice.toggle() } label: {
+                    HStack(alignment: .top, spacing: 8) {
+                        PickerCheck(checked: sequenceChoice).scaleEffect(0.8).frame(width: 16, height: 16).padding(.top, 2)
+                        (Text(completing ? "Begin next goal in sequence: " : "Pause next goal in sequence: ")
+                            + Text(step["name"]?.string ?? "").bold() + Text(completing ? "" : " again"))
+                            .font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary).multilineTextAlignment(.leading)
+                    }
+                    .padding(.vertical, 8).padding(.horizontal, 10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+            }
+            section("How this goal completes:") {
+                infoBox { Text(model.completionMethod) }
+                if model.completesOnItsOwn, completing {
+                    Text("If its condition isn’t met yet, this is recorded as a manual override.")
+                        .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted).padding(.top, 6)
+                }
+            }
+        }
+    }
+
+    /// "11/27/2026 at 12:53:05 PM", as toLocaleDateString and toLocaleTimeString write it.
+    static func webDate(_ date: Date, seconds: Bool) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = seconds ? "M/d/yyyy 'at' h:mm:ss a" : "M/d/yyyy 'at' hh:mm a"
+        return formatter.string(from: date)
+    }
+
+    private func sectionLabel(_ text: String) -> some View {
+        Text(text).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+    }
+
+    private func section<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            sectionLabel(label)
+            content()
+        }
+    }
+
+    private func infoBox<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        HStack(spacing: 8) { content() }
+            .font(Metric.font(size: 14)).foregroundStyle(Palette.textPrimary)
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(ThemeColor("color-bg-surface"), in: RoundedRectangle(cornerRadius: 4))
+            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+    }
+}
+
+/// GoalOptionsView's list: Copy, Pause/Resume, Move, Sequence, Convert Level, Delete.
+struct GoalOptionsScreen: View {
+    let model: GoalDetailModel
+    let color: String
+    let go: (GoalDetailScreen) -> Void
+    let run: (@escaping () async throws -> Void) -> Void
+    let openCopy: (String) -> Void
+
+    var body: some View {
+        let convert = model.convertibleLevels
+        let position = GoalDetailModel.field(model.goal, "sequence_position")?.number
+        let siblings = model.sequenceCandidates.count - 1
+        VStack(spacing: 12) {
+            option("Copy Goal", "Duplicate the current goal and open the copy in edit mode.", tint: .hex(color)) {
+                run { if let id = try await model.copy() { openCopy(id) } }
+            }
+            option(model.paused ? "Resume Goal" : "Pause Goal",
+                   model.paused ? "Resume progress and re-enable completion controls."
+                       : "Pause progress tracking and block completion until resumed.",
+                   tint: .hex(model.paused ? "#16a34a" : "#2563eb")) {
+                run { try await model.setPaused(!model.paused); go(.goal) }
+            }
+            option("Move Goal", "Choose any eligible parent from the hierarchy.") { go(.move) }
+            option("Sequence", position != nil ? "Step \(Int(position!)) of a sequence. Reorder it or change its steps."
+                       : siblings > 0 ? "Order this goal with same-level siblings so each begins when the one before completes."
+                       : "No sibling goals at this level to sequence with.",
+                   disabled: position == nil && siblings < 1) { go(.sequence) }
+            if convert.convertible {
+                option("Convert Level", convert.levels.isEmpty ? "No compatible level changes are available for this goal."
+                           : "Change the goal level without allowing conversion into the root tier.",
+                       disabled: convert.levels.isEmpty) { go(.convert) }
+            }
+            option("Delete Goal", "Remove this goal and its descendants.", tint: .hex("#d32f2f")) { go(.delete) }
+        }
+    }
+
+    private func option(_ title: String, _ description: String, tint: ColorMix.Source? = nil, disabled: Bool = false,
+                        action: @escaping () -> Void) -> some View {
+        OptionCard(title: title, description: description, tint: tint, action: action).disabled(disabled).opacity(disabled ? 0.55 : 1)
+    }
+}
+
+/// .optionButton: a title over a description on the card-alt surface, edged in its tint when it has one.
+struct OptionCard: View {
+    let title: String
+    var description: String?
+    var tint: ColorMix.Source?
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(Metric.font(size: 13, weight: .bold))
+                    .foregroundStyle(tint.map { AnyShapeStyle(ColorMix($0, 100, "transparent")) } ?? AnyShapeStyle(Palette.textPrimary))
+                if let description {
+                    Text(description).font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary).lineHeight(12, 12 * 1.45)
+                        .multilineTextAlignment(.leading)
+                }
+            }
+            .padding(.vertical, 12).padding(.horizontal, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8)
+                .strokeBorder(tint.map { AnyShapeStyle(ColorMix($0, 100, "transparent")) } ?? AnyShapeStyle(Palette.border), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// The sub-views' "← Back", heading and hint.
+struct OptionsHeading: View {
+    let title: String
+    let hint: String?
+    let back: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button("← Back", action: back).font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted).padding(.vertical, 4)
+            Text(title).font(Metric.font(size: 15, weight: .bold)).foregroundStyle(Palette.textPrimary).accessibilityAddTraits(.isHeader)
+            if let hint {
+                Text(hint).font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary).lineHeight(12, 12 * 1.45)
+            }
+        }
+    }
+}
+
+/// GoalMoveSubView: search the eligible parents, pick one, confirm.
+struct GoalMoveScreen: View {
+    let model: GoalDetailModel
+    let back: () -> Void
+    let run: (@escaping () async throws -> Void) -> Void
+    @State private var search = ""
+    @State private var parents: [JSONValue]?
+    @State private var selected: String?
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let levels = model.levels
+        let current = GoalDetailModel.field(model.goal, "parent_id")?.string
+        VStack(alignment: .leading, spacing: 12) {
+            OptionsHeading(title: "Move Goal", hint: "Choose any eligible parent from the hierarchy.", back: back)
+            TextField("Search eligible parents...", text: $search).inputFont(14).inputBox(height: 40)
+            if let parents {
+                if parents.isEmpty {
+                    Text("No eligible parents found.").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+                }
+                ForEach(Array(parents.enumerated()), id: \.offset) { _, parent in
+                    let id = parent["id"]?.string ?? ""
+                    let chosen = id == selected || id == current
+                    Button { if id != current { selected = id } } label: {
+                        HStack(spacing: 8) {
+                            GoalIcon(shape: levels.icon(for: parent), color: Color(hex: levels.color(for: parent, dark: scheme == .dark)),
+                                     secondaryColor: Color(hex: levels.secondaryColor(for: parent, dark: scheme == .dark)),
+                                     isSmart: parent["is_smart"]?.bool ?? false, size: 18)
+                            Text(parent["name"]?.string ?? "").font(Metric.font(size: 14, weight: .semibold))
+                                .foregroundStyle(Palette.textPrimary).underline(chosen)
+                            Spacer()
+                        }
+                        .padding(.vertical, 6)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(id == current)
+                }
+            } else {
+                ProgressView("Loading eligible parents…").font(Metric.font(size: 13))
+            }
+            if let selected {
+                Button { run { try await model.move(to: selected); back() } } label: {
+                    Text("Confirm Move").font(Metric.font(size: 14, weight: .bold)).foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 40).background(Palette.brand, in: RoundedRectangle(cornerRadius: 4))
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 8)
+            }
+        }
+        .task(id: search) {
+            try? await Task.sleep(for: .milliseconds(search.isEmpty ? 0 : 300))
+            parents = (try? await model.eligibleParents(search: search)) ?? parents ?? []
+        }
+    }
+}
+
+/// GoalConvertSubView: an eligible level, then confirm.
+struct GoalConvertScreen: View {
+    let model: GoalDetailModel
+    let back: () -> Void
+    let run: (@escaping () async throws -> Void) -> Void
+    @State private var pending: JSONValue?
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let levels = model.convertibleLevels.levels
+        VStack(alignment: .leading, spacing: 12) {
+            if let pending {
+                OptionsHeading(title: "Confirm Conversion",
+                               hint: "This will change the goal's level. Any children will remain at their current levels.") { self.pending = nil }
+                levelChip(pending)
+                Button { run { try await model.convert(to: pending["id"]?.string ?? ""); back() } } label: {
+                    Text("Confirm Convert").font(Metric.font(size: 14, weight: .bold)).foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .background(Color(hex: model.levels.color(for: ["level_id": pending["id"] ?? .null, "type": .string(type(pending))],
+                                                                  dark: scheme == .dark)), in: RoundedRectangle(cornerRadius: 4))
+                }
+                .buttonStyle(.plain)
+            } else {
+                OptionsHeading(title: "Convert Level", hint: "Compatible levels only. The fractal root tier is excluded.", back: back)
+                if levels.isEmpty {
+                    Text("No compatible level conversions are available right now.").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+                }
+                ForEach(Array(levels.enumerated()), id: \.offset) { _, level in
+                    Button { pending = level } label: { levelChip(level) }.buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private func type(_ level: JSONValue) -> String { (level["name"]?.string ?? "").replacingOccurrences(of: " ", with: "") }
+
+    private func levelChip(_ level: JSONValue) -> some View {
+        let goal: JSONValue = ["type": .string(type(level))]
+        let color = model.levels.color(for: goal, dark: scheme == .dark)
+        return HStack(spacing: 8) {
+            GoalIcon(shape: level["icon"]?.string ?? model.levels.icon(for: goal), color: Color(hex: color),
+                     secondaryColor: Color(hex: model.levels.secondaryColor(for: goal, dark: scheme == .dark)), isSmart: false, size: 20)
+            Text(level["name"]?.string ?? "").font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Color(hex: color))
+        }
+        .padding(.vertical, 10).padding(.horizontal, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(hex: color), lineWidth: 1))
+    }
+}
+
+/// GoalDeleteConfirmSubView: typed confirmation when it has children, the note count, the next step.
+struct GoalDeleteScreen: View {
+    let model: GoalDetailModel
+    let back: () -> Void
+    let run: (@escaping () async throws -> Void) -> Void
+    let closePanel: () -> Void
+    @State private var typed = ""
+    @State private var noteCount: Int?
+    @State private var nextStep: JSONValue?
+    @State private var beginNext = true
+
+    var body: some View {
+        let children = model.childCount
+        let notes = noteCount.map { $0 > 0 ? " Its \(NoteCategories.notesPhrase($0)) will be deleted too." : "" } ?? ""
+        VStack(alignment: .leading, spacing: 12) {
+            OptionsHeading(title: "Delete goal?",
+                           hint: children > 0
+                               ? "“\(model.name)” and its \(children) child \(children == 1 ? "goal" : "goals") (and their descendants) will be deleted.\(notes)"
+                               : "“\(model.name)” will be deleted.\(notes)", back: back)
+            if let step = nextStep {
+                Button { beginNext.toggle() } label: {
+                    HStack(spacing: 8) {
+                        PickerCheck(checked: beginNext).scaleEffect(0.8).frame(width: 16, height: 16)
+                        (Text("Begin next goal in sequence: ") + Text(step["name"]?.string ?? "").bold())
+                            .font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+            if children > 0 {
+                VStack(alignment: .leading, spacing: 6) {
+                    (Text("Type ") + Text("delete").bold() + Text(" to confirm")).font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                    TextField("", text: $typed).inputFont(14).inputBox(height: 40).accessibilityLabel("Type delete to confirm")
+                        .autocorrectionDisabled()
+                        #if os(iOS)
+                        .textInputAutocapitalization(.never)
+                        #endif
+                }
+            }
+            OptionCard(title: "Delete Goal", tint: "color-brand-danger") {
+                run { try await model.delete(beginNext: nextStep == nil ? nil : beginNext); closePanel() }
+            }
+            .disabled(children > 0 && typed != "delete")
+            .opacity(children > 0 && typed != "delete" ? 0.55 : 1)
+        }
+        .task {
+            noteCount = await model.ownedNoteCount()
+            if !model.completed, !model.paused { nextStep = await model.loadSequence()?["next_step"] }
+        }
+    }
+}
+
+/// GoalSequenceSubView: order same-level siblings so each begins when the one before completes.
+struct GoalSequenceScreen: View {
+    let model: GoalDetailModel
+    let back: () -> Void
+    let run: (@escaping () async throws -> Void) -> Void
+    @Binding var primary: (label: String, enabled: Bool, action: () -> Void)?
+    @State private var saved: [String] = []
+    @State private var draft: [String]?
+    @State private var loaded = false
+
+    var body: some View {
+        let candidates = model.sequenceCandidates
+        let byId = Dictionary(candidates.compactMap { goal in goal["id"]?.string.map { ($0, goal) } }, uniquingKeysWith: { first, _ in first })
+        let track = GoalDetailModel.field(model.goal, "sequence_track_id")?.string
+        let steps = draft ?? saved
+        let active = steps.first { !(byId[$0]?["completed"]?.bool ?? false) }
+        let unsequenced = candidates.filter { goal in
+            GoalDetailModel.field(goal, "sequence_track_id")?.string == nil && !steps.contains(goal["id"]?.string ?? "")
+        }
+        VStack(alignment: .leading, spacing: 12) {
+            OptionsHeading(title: "Sequence", hint: "Each goal begins when the one before it completes. Later goals wait, paused, until then.",
+                           back: back)
+            ForEach(Array(steps.enumerated()), id: \.element) { index, id in
+                let goal = byId[id]
+                let done = goal?["completed"]?.bool ?? false
+                HStack(spacing: 10) {
+                    Text("\(index + 1)").font(Metric.font(size: 13, weight: .bold)).monospacedDigit().frame(width: 20)
+                    Text(goal?["name"]?.string ?? "Goal").font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(done ? "Done" : id == active ? "Active" : "Waits").font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted)
+                    Button("↑") { move(index, -1, steps) }.disabled(index == 0).accessibilityLabel("Move \(goal?["name"]?.string ?? "") earlier")
+                    Button("↓") { move(index, 1, steps) }.disabled(index == steps.count - 1).accessibilityLabel("Move later")
+                    Button("×") { draft = steps.filter { $0 != id } }.disabled(track == nil && id == model.goalId)
+                        .accessibilityLabel("Remove from the sequence")
+                }
+                .font(Metric.font(size: 15))
+                .padding(.vertical, 8).padding(.horizontal, 10)
+                .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
+                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(id == model.goalId ? Palette.brand : Palette.border, lineWidth: 1))
+            }
+            if !unsequenced.isEmpty {
+                Text("Add a sibling at the same level:").font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                ForEach(Array(unsequenced.enumerated()), id: \.offset) { _, goal in
+                    let done = goal["completed"]?.bool ?? false
+                    OptionCard(title: goal["name"]?.string ?? "", description: done ? "+ Add (done)" : "+ Add") {
+                        guard let id = goal["id"]?.string else { return }
+                        let firstOpen = done ? steps.firstIndex { !(byId[$0]?["completed"]?.bool ?? false) } : nil
+                        var next = steps
+                        if let firstOpen { next.insert(id, at: firstOpen) } else { next.append(id) }
+                        draft = next
+                    }
+                }
+            }
+            if let track {
+                OptionCard(title: "Break entire sequence", tint: "color-brand-danger") {
+                    run { try await model.breakSequence(track: track); back() }
+                }
+            }
+        }
+        .task {
+            if track != nil, let sequence = await model.loadSequence() {
+                saved = (sequence["steps"]?.array ?? []).compactMap { $0["id"]?.string }
+            } else {
+                saved = [model.goalId]
+            }
+            loaded = true
+        }
+        .onChange(of: draft) { updatePrimary(track: track) }
+        .onChange(of: saved) { updatePrimary(track: track) }
+        .onDisappear { primary = nil }
+    }
+
+    private func move(_ index: Int, _ offset: Int, _ steps: [String]) {
+        var next = steps
+        next.swapAt(index, index + offset)
+        draft = next
+    }
+
+    private func updatePrimary(track: String?) {
+        let steps = draft ?? saved
+        let changed = draft != nil && draft != saved
+        if let track {
+            primary = (steps.count < 2 ? "Save (ends the sequence)" : "Save sequence", changed && loaded, {
+                run { try await model.setSequence(track: track, steps); back() }
+            })
+        } else {
+            primary = ("Create sequence", steps.count >= 2 && loaded, {
+                run { try await model.createSequence(steps); back() }
+            })
+        }
+    }
+}

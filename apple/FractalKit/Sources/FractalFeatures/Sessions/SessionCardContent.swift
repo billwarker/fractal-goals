@@ -242,7 +242,7 @@ public struct SessionCardContent: Identifiable, Equatable, Sendable {
                        duration: seconds > 0 ? short(seconds) : "\(minutes) min (planned)", items: items)
     }
 
-    static func parseDate(_ text: String) -> Date? {
+    public static func parseDate(_ text: String) -> Date? {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         if let date = formatter.date(from: text) { return date }
@@ -464,7 +464,7 @@ public struct ActivityCardContent: Equatable, Sendable {
     }
 
     /// getGroupBreadcrumb: "Parent - Child".
-    static func breadcrumb(_ groupId: String, groups: [JSONValue]) -> String {
+    public static func breadcrumb(_ groupId: String, groups: [JSONValue]) -> String {
         var parts: [String] = []
         var current: String? = groupId
         var seen = Set<String>()

@@ -229,11 +229,19 @@ struct CalendarHeatmapView: View {
     let select: (String) -> Void
     /// The line under the calendar naming the day in focus (off on Notes).
     var showsPreview = true
+    /// 24 pt cells; 20 for compactTouchTargets (a goal's timeline).
+    var cellSize: CGFloat = 24
+    /// A row of years above the months (showYears).
+    var showsYears = false
+    /// The accent palette's level colours (a goal's colour mixed into the card), instead of green.
+    var accent: String?
+    /// A day's markers: a milestone diamond, an event dot on an empty day, a paused outline.
+    var markers: ((String) -> (milestone: Bool, event: Bool, paused: Bool))?
     @Environment(\.colorScheme) private var scheme
     @State private var preview: String?
 
-    static let size: CGFloat = 24
     static let gap: CGFloat = 4
+    private var size: CGFloat { cellSize }
 
     var body: some View {
         let (columns, months) = Self.calendar(days)
@@ -241,23 +249,33 @@ struct CalendarHeatmapView: View {
             HStack(alignment: .top, spacing: 6) {
                 VStack(alignment: .leading, spacing: Self.gap) {
                     ForEach(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], id: \.self) { day in
-                        Text(day).font(Metric.font(size: 10)).foregroundStyle(Palette.textMuted).frame(height: Self.size)
+                        Text(day).font(Metric.font(size: 10)).foregroundStyle(Palette.textMuted).frame(height: size)
                     }
                 }
                 .frame(width: 30, alignment: .leading)
-                .padding(.top, 24 + 2)
+                .padding(.top, (showsYears ? 41 : 24) + 2)
                 .accessibilityHidden(true)
                 ScrollViewReader { reader in
                     ScrollView(.horizontal, showsIndicators: false) {
                         VStack(alignment: .leading, spacing: 2) {
+                            if showsYears {
+                                ZStack(alignment: .topLeading) {
+                                    ForEach(Self.years(columns), id: \.column) { year in
+                                        Text(year.label).font(Metric.font(size: 10, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                                            .fixedSize().offset(x: CGFloat(year.column) * (size + Self.gap))
+                                    }
+                                }
+                                .frame(width: CGFloat(columns.count) * (size + Self.gap), height: 18, alignment: .topLeading)
+                                .accessibilityHidden(true)
+                            }
                             ZStack(alignment: .topLeading) {
                                 ForEach(months, id: \.column) { month in
                                     Text(month.label).font(Metric.font(size: 10)).foregroundStyle(Palette.textMuted)
                                         .fixedSize()
-                                        .offset(x: CGFloat(month.column) * (Self.size + Self.gap))
+                                        .offset(x: CGFloat(month.column) * (size + Self.gap))
                                 }
                             }
-                            .frame(width: CGFloat(columns.count) * (Self.size + Self.gap), height: 22, alignment: .topLeading)
+                            .frame(width: CGFloat(columns.count) * (size + Self.gap), height: showsYears ? 21 : 22, alignment: .topLeading)
                             .accessibilityHidden(true)
                             HStack(alignment: .top, spacing: Self.gap) {
                                 ForEach(Array(columns.enumerated()), id: \.offset) { index, column in
@@ -285,8 +303,18 @@ struct CalendarHeatmapView: View {
         if cell.inRange {
             let isSelected = selected == cell.date
             Button { preview = cell.date; select(cell.date) } label: {
-                RoundedRectangle(cornerRadius: 2).fill(Self.fill(level(cell.date), dark: scheme == .dark))
-                    .frame(width: Self.size, height: Self.size)
+                RoundedRectangle(cornerRadius: 2).fill(fill(level(cell.date)))
+                    .frame(width: size, height: size)
+                    .overlay {
+                        if let marks = markers?(cell.date) {
+                            if marks.paused { RoundedRectangle(cornerRadius: 2).strokeBorder(Palette.textMuted, lineWidth: 1) }
+                            if marks.milestone {
+                                Rectangle().fill(Palette.textPrimary).frame(width: 5, height: 5).rotationEffect(.degrees(45))
+                            } else if marks.event, level(cell.date) == 0 {
+                                Circle().fill(Palette.textSecondary).frame(width: 3, height: 3)
+                            }
+                        }
+                    }
                     .overlay {
                         if isSelected {
                             RoundedRectangle(cornerRadius: 3).stroke(Palette.textPrimary, lineWidth: 2).padding(-2)
@@ -297,8 +325,33 @@ struct CalendarHeatmapView: View {
             .accessibilityLabel(label(cell.date))
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         } else {
-            Color.clear.frame(width: Self.size, height: Self.size)
+            Color.clear.frame(width: size, height: size)
         }
+    }
+
+    /// The cell's colour: the accent palette when there is one (mixed 25, 45, 70 % into the card), else green.
+    private func fill(_ level: Int) -> AnyShapeStyle {
+        guard let accent, level > 0 else { return Self.fill(level, dark: scheme == .dark) }
+        return level >= 4 ? AnyShapeStyle(Color(hex: accent)) : AnyShapeStyle(ColorMix(.hex(accent), [25, 45, 70][level - 1], "color-bg-card"))
+    }
+
+    /// A year boundary belongs to the week holding its first in-range day; one a few weeks after another joins it.
+    static func years(_ columns: [[Cell]]) -> [(column: Int, label: String)] {
+        var years: [(column: Int, label: String)] = []
+        var previous: String?
+        for (index, column) in columns.enumerated() {
+            for cell in column where cell.inRange {
+                let year = String(cell.date.prefix(4))
+                guard year != previous else { continue }
+                if let last = years.last, index - last.column < 6 {
+                    years[years.count - 1].label += " / \(year)"
+                } else {
+                    years.append((index, year))
+                }
+                previous = year
+            }
+        }
+        return years
     }
 
     /// The palette's levels, light and dark, from CalendarHeatmap.module.css.
@@ -452,6 +505,7 @@ struct ActivityPicker: View {
     let initial: [String]
     let apply: ([String]) -> Void
     let close: () -> Void
+    var title = "Filter By Activity"
     @State private var selected: Set<String> = []
     @State private var search = ""
 
@@ -460,7 +514,7 @@ struct ActivityPicker: View {
         let visible = activities.filter { query.isEmpty || ($0["name"]?.string ?? "").lowercased().contains(query) }
             .sorted { ($0["name"]?.string ?? "").localizedCompare($1["name"]?.string ?? "") == .orderedAscending }
         let sections = groupedSections(visible)
-        PickerDialog(title: "Filter By Activity", placeholder: "Search activities...", search: $search,
+        PickerDialog(title: title, placeholder: "Search activities...", search: $search,
                      summary: selected.isEmpty ? "None selected" : "\(selected.count) selected", count: selected.count,
                      clear: { selected = [] }, cancel: close, apply: { apply(Array(selected)); close() }) {
             ForEach(sections, id: \.id) { section in

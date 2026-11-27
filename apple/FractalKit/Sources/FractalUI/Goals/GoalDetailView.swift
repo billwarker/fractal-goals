@@ -12,35 +12,177 @@ struct GoalDetailView: View {
     let activeLineage: Set<String>?
     @Binding var path: [Route]
     let close: () -> Void
-    @State private var editing = false
+    /// Opens another goal in the panel (a copy, say).
+    var openGoal: (String) -> Void = { _ in }
+    @State private var screen = GoalDetailScreen.goal
+    @State private var completionNote = ""
+    @State private var sequenceChoice = true
+    @State private var sequenceStep: JSONValue?
+    @State private var sequencePrimary: (label: String, enabled: Bool, action: () -> Void)?
+    @State private var busy = false
+    @State private var failure: String?
+    @State private var formStart = GoalFormValues()
+    @State private var formValues = GoalFormValues()
+    @State private var formErrors: [String: String] = [:]
+    @State private var creatingType: String?
+    @State private var activities: GoalActivitiesModel?
+    @State private var picking = false
     @Environment(\.colorScheme) private var scheme
 
     private var dark: Bool { scheme == .dark }
 
     var body: some View {
-        let goal = model.goal ?? [:]
+        // Creating a child, the header shows the new goal's level.
+        let goal: JSONValue = screen == .create ? ["type": .string(creatingType ?? "")] : model.goal ?? [:]
         let levels = model.levels
-        let color = model.completed ? levels.completedColor(dark: dark) : levels.color(for: goal, dark: dark)
+        let color = model.completed && screen != .create ? levels.completedColor(dark: dark) : levels.color(for: goal, dark: dark)
         VStack(spacing: 0) {
             // .modalContent's top border in the goal's colour.
             Rectangle().fill(Color(hex: color)).frame(height: 4)
-            if editing {
-                GoalEditForm(model: model, color: color, close: { editing = false })
-            } else {
+            Group {
                 header(goal: goal, color: color)
                 ScrollView {
-                    content(color: color)
-                        .padding(.top, 8)
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 24)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Group {
+                        switch screen {
+                        case .complete, .uncomplete:
+                            GoalCompletionScreen(model: model, completing: screen == .complete, color: color, note: $completionNote,
+                                                 sequenceChoice: $sequenceChoice, sequenceStep: sequenceStep)
+                        case .options:
+                            GoalOptionsScreen(model: model, color: color, go: { screen = $0 }, run: run,
+                                              openCopy: { id in screen = .goal; openGoal(id) })
+                        case .move: GoalMoveScreen(model: model, back: { screen = .goal }, run: run)
+                        case .convert: GoalConvertScreen(model: model, back: { screen = .goal }, run: run)
+                        case .delete: GoalDeleteScreen(model: model, back: { screen = .options }, run: run, closePanel: close)
+                        case .sequence:
+                            GoalSequenceScreen(model: model, back: { screen = .goal }, run: run, primary: $sequencePrimary)
+                        case .edit, .create:
+                            GoalFormView(model: model, creating: screen == .create ? creatingType : nil,
+                                         values: $formValues, errors: $formErrors)
+                        case .goal, .levelPicker: content(color: color)
+                        }
+                    }
+                    .padding(.top, 8)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 24)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .background(Palette.appBackground)
-                if model.tab == .notes { composer } else { footer(color: color) }
+                switch screen {
+                case .goal:
+                    switch model.tab {
+                    case .notes: composer
+                    case .activities:
+                        footerRow { footerButton("+ Associate Activities", color: color, filled: false) { picking = true } }
+                    default: footer(color: color)
+                    }
+                case .complete, .uncomplete: confirmFooter(color: color)
+                case .edit, .create: formFooter(color: color)
+                case .levelPicker: EmptyView()
+                default: optionsFooter(color: color)
+                }
             }
         }
         .background(ThemeColor("color-bg-surface"))
+        .overlay {
+            if screen == .levelPicker {
+                ZStack {
+                    Color.black.opacity(0.5).ignoresSafeArea().onTapGesture { screen = .goal }.accessibilityHidden(true)
+                    VStack(alignment: .trailing, spacing: 8) {
+                        Button { screen = .goal } label: {
+                            SessionCardView.CloseMark().stroke(Palette.textSecondary, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                                .frame(width: 18, height: 18).frame(width: 32, height: 32)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Close")
+                        GoalLevelPicker(model: model, pick: { startCreate($0) }, back: { screen = .goal })
+                    }
+                    .padding(16)
+                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 10))
+                    .overlay(alignment: .top) {
+                        UnevenRoundedRectangle(topLeadingRadius: 10, topTrailingRadius: 10)
+                            .fill(Color(hex: model.levels.color(for: ["type": .string(model.childTypes.first ?? "")], dark: dark)))
+                            .frame(height: 4)
+                    }
+                    .padding(.horizontal, 12)
+                    .accessibilityAddTraits(.isModal)
+                }
+            }
+        }
+        .overlay {
+            if picking, let activities {
+                GoalActivitiesPicker(model: activities, goalModel: model, run: run, close: { picking = false })
+            }
+        }
+        .disabled(busy)
         .task { await model.observe() }
+        .onChange(of: model.tab, initial: true) { _, tab in
+            if tab == .activities && activities == nil { activities = model.makeActivities() }
+        }
+        .onChange(of: screen) { _, next in
+            sequenceStep = nil
+            sequenceChoice = true
+            if next == .complete || next == .uncomplete {
+                Task {
+                    let sequence = await model.loadSequence()
+                    sequenceStep = next == .complete ? sequence?["next_step"] : sequence?["next_step_begun_by_this"]
+                    if sequenceStep?.isNull == true { sequenceStep = nil }
+                }
+            }
+        }
+        .alert(failure ?? "", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
+            Button("OK", role: .cancel) {}
+        }
+    }
+
+    private func startEdit() {
+        if let goal = model.goal { formStart = GoalFormValues(goal: goal) }
+        formValues = formStart
+        formErrors = [:]
+        screen = .edit
+    }
+
+    private func startCreate(_ type: String) {
+        creatingType = type
+        formStart = GoalFormValues()
+        formValues = formStart
+        formErrors = [:]
+        screen = .create
+    }
+
+    /// The form's footer: Cancel, then Save or Create (useGoalForm's validation first).
+    private func formFooter(color: String) -> some View {
+        footerRow {
+            footerButton("Cancel", color: color, filled: false) { screen = .goal }
+            footerButton(screen == .create ? "Create" : "Save", color: color, filled: true) {
+                var errors = formValues.conditionErrors(activities: model.activities)
+                if formValues.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { errors["name"] = "Name is required" }
+                formErrors = errors
+                guard errors.isEmpty else { return }
+                let values = formValues
+                if screen == .create, let type = creatingType {
+                    run {
+                        let id = try await model.createChild(type: type, values: values)
+                        screen = .goal
+                        if !id.isEmpty { openGoal(id) }
+                    }
+                } else {
+                    let start = formStart
+                    run {
+                        try await model.save(values, from: start)
+                        screen = .goal
+                    }
+                }
+            }
+        }
+    }
+
+    /// Runs an online action, showing its failure.
+    private func run(_ action: @escaping () async throws -> Void) {
+        busy = true
+        Task {
+            do { try await action() } catch { failure = OnlineAction.message(error) }
+            busy = false
+        }
     }
 
     // MARK: The header (GoalHeader.jsx)
@@ -55,7 +197,8 @@ struct GoalDetailView: View {
                                                 : levels.secondaryColor(for: goal, dark: dark)),
                          isSmart: model.isSmart, size: 28)
                     .frame(width: 28, height: 28)
-                Text(model.name).font(Metric.font(size: 22, weight: .bold)).foregroundStyle(text)
+                Text(screen == .create ? (formValues.name.isEmpty ? "New Goal" : formValues.name) : model.name)
+                    .font(Metric.font(size: 22, weight: .bold)).foregroundStyle(text)
                     .lineLimit(1).truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
@@ -66,13 +209,31 @@ struct GoalDetailView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close")
             }
-            metaRail(color: color, text: text)
-            tabs.padding(.top, 4)
+            if screen == .create {
+                HStack(spacing: 8) {
+                    Text("+ Create").font(Metric.font(size: 13, weight: .bold)).foregroundStyle(Palette.success)
+                    Text("under \"\(model.name)\"").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                }
+            } else {
+                metaRail(color: color, text: text)
+                tabs.padding(.top, 4)
+                // The Activities tab's counts stay pinned under the tabs, over the goal's colour.
+                if screen == .goal && model.tab == .activities, let activities {
+                    GoalActivitiesCounts(model: activities, hasParent: GoalDetailModel.field(model.goal, "parent_id")?.string != nil,
+                                         inherits: model.inheritsParentActivities, color: text) { on in
+                        run { try await activities.setInheritsFromParent(on) }
+                    }
+                    .padding(.top, 10)
+                }
+            }
         }
         .padding(.top, 16)
         .padding(.horizontal, 16)
-        .padding(.bottom, 10)
+        .padding(.bottom, screen == .goal && model.tab == .activities ? 14 : 10)
         .background(ThemeColor("color-bg-surface"))
+        .overlay(alignment: .bottom) {
+            if screen == .goal && model.tab == .activities { Rectangle().fill(Color(hex: color)).frame(height: 2) }
+        }
     }
 
     /// The badges and dates, panning sideways on phones.
@@ -135,13 +296,10 @@ struct GoalDetailView: View {
     private var tabs: some View {
         HStack(spacing: 4) {
             ForEach(GoalDetailModel.Tab.allCases, id: \.self) { tab in
-                let active = model.tab == tab
+                let active = (screen == .goal || screen == .edit) && model.tab == tab
                 Button {
-                    switch tab {
-                    // Not native yet (apple/PARITY.md): these open the goal on the web.
-                    case .timeline, .activities: path.append(.web("/\(model.rootId)/goals?goal=\(model.goalId)"))
-                    default: model.tab = tab
-                    }
+                    screen = .goal
+                    model.tab = tab
                 } label: {
                     Text(tab.rawValue).font(Metric.font(size: 13, weight: .semibold))
                         .foregroundStyle(active ? Palette.textPrimary : Palette.textSecondary)
@@ -164,6 +322,11 @@ struct GoalDetailView: View {
     @ViewBuilder private func content(color: String) -> some View {
         switch model.tab {
         case .notes: notesTab
+        case .timeline: GoalTimelineView(model: model.makeTimeline(), goalModel: model, color: color, path: $path)
+        case .activities:
+            if let activities {
+                GoalActivitiesView(model: activities, goalModel: model, color: color, run: run)
+            }
         default: details(color: color)
         }
     }
@@ -256,12 +419,14 @@ struct GoalDetailView: View {
     private func footer(color: String) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                footerButton("Edit", color: color) { editing = true }
-                // Not native yet (apple/PARITY.md): completion, pausing, sequences and deletion are on the web.
-                footerButton("Options", color: color) { path.append(.web("/\(model.rootId)/goals?goal=\(model.goalId)")) }
-                if let child = model.childTypeName, !model.completed {
-                    footerButton("+ Add \(child)", color: color) { path.append(.web("/\(model.rootId)/goals?goal=\(model.goalId)")) }
+                footerButton("Edit", color: color) { startEdit() }
+                footerButton("Options", color: color) { screen = .options }
+                if model.canAddChild, let child = model.childTypeName {
+                    footerButton("+ Add \(child)", color: color) {
+                        if model.childTypes.count > 1 { screen = .levelPicker } else if let only = model.childTypes.first { startCreate(only) }
+                    }
                 }
+                completionButton(color: color)
             }
             .padding(.horizontal, 16)
         }
@@ -270,6 +435,85 @@ struct GoalDetailView: View {
         .padding(.vertical, 10)
         .background(ThemeColor("color-bg-sidebar"))
         .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
+    }
+
+    /// The completion button: the goal's colour while open; a gradient in the completed colours once done.
+    private func completionButton(color: String) -> some View {
+        let levels = model.levels
+        let completedColor = levels.completedColor(dark: dark)
+        let secondary = levels.completedSecondaryColor(dark: dark)
+        return Button {
+            guard !model.paused else { return }
+            completionNote = ""
+            screen = model.completed ? .uncomplete : .complete
+        } label: {
+            Text(model.completionLabel).font(Metric.font(size: 13, weight: .heavy))
+                .foregroundStyle(model.completed ? AnyShapeStyle(Color(hex: ThemeColors.textColor(on: completedColor)))
+                                 : AnyShapeStyle(Palette.textPrimary))
+                .lineLimit(1)
+                .padding(.horizontal, 15)
+                .frame(minWidth: 134, minHeight: 44)
+                .background {
+                    if model.completed {
+                        LinearGradient(colors: [Color(hex: completedColor), Color(hex: secondary)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing)
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 4))
+                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color(hex: model.completed ? completedColor : color), lineWidth: 1))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(model.paused)
+    }
+
+    /// The completion views' footer: Cancel, then Complete Goal or Mark Incomplete.
+    private func confirmFooter(color: String) -> some View {
+        footerRow {
+            footerButton("Cancel", color: color, filled: false) { screen = .goal }
+            footerButton(screen == .complete ? "Complete Goal" : "Mark Incomplete", color: color, filled: true) {
+                let completing = screen == .complete
+                let choice = sequenceStep == nil ? nil : sequenceChoice
+                run {
+                    if completing { try await model.complete(note: completionNote, beginNext: choice) }
+                    else { try await model.uncomplete(pauseNext: choice) }
+                    screen = .goal
+                }
+            }
+        }
+    }
+
+    /// Options' footer: Cancel, and a sub-view's own action (Save sequence…).
+    private func optionsFooter(color: String) -> some View {
+        footerRow {
+            footerButton("Cancel", color: color, filled: false) { screen = .goal }
+            if screen == .sequence, let primary = sequencePrimary {
+                footerButton(primary.label, color: color, filled: true, action: primary.action)
+                    .disabled(!primary.enabled).opacity(primary.enabled ? 1 : 0.55)
+            }
+        }
+    }
+
+    private func footerRow<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        HStack(spacing: 8) { content() }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(ThemeColor("color-bg-sidebar"))
+            .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
+    }
+
+    private func footerButton(_ title: String, color: String, filled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            // .editFooterSaveButton: filled with the accent, its text readable on it.
+            Text(title).font(Metric.font(size: 13, weight: .heavy))
+                .foregroundStyle(filled ? AnyShapeStyle(Color(hex: ThemeColors.textColor(on: color))) : AnyShapeStyle(Palette.textPrimary))
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(filled ? AnyShapeStyle(Color(hex: color)) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 4))
+                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color(hex: color), lineWidth: 1))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private func footerButton(_ title: String, color: String, action: @escaping () -> Void) -> some View {
@@ -281,104 +525,6 @@ struct GoalDetailView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-}
-
-/// GoalEditForm's name, description and due date, saved with Save; queued, so it works offline.
-struct GoalEditForm: View {
-    let model: GoalDetailModel
-    let color: String
-    let close: () -> Void
-    @State private var name = ""
-    @State private var description = ""
-    @State private var hasDeadline = false
-    @State private var deadline = Date()
-    @State private var saving = false
-    @State private var failure: String?
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("Edit \(model.name)").font(Metric.font(size: 18, weight: .bold)).foregroundStyle(Palette.textPrimary)
-                        .accessibilityAddTraits(.isHeader)
-                    field("Name") {
-                        TextField("Name", text: $name).inputFont(15).fontWeight(.bold).inputBox(height: 40)
-                    }
-                    field("Description") {
-                        TextField("What does this goal mean?", text: $description, axis: .vertical)
-                            .inputFont(13).lineLimit(3...10).padding(.vertical, 8).inputBox()
-                    }
-                    field("Due date") {
-                        HStack {
-                            if hasDeadline {
-                                DatePicker("Due date", selection: $deadline, displayedComponents: .date)
-                                    .labelsHidden()
-                                    .environment(\.timeZone, TimeZone(identifier: "UTC")!)
-                                Spacer()
-                                Button("Clear") { hasDeadline = false }
-                                    .font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(Palette.brand)
-                            } else {
-                                Button("+ Add a due date") { hasDeadline = true }
-                                    .font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(Palette.brand)
-                            }
-                        }
-                    }
-                    if let failure { Text(failure).font(Metric.font(size: 12)).foregroundStyle(Palette.danger) }
-                }
-                .padding(16)
-            }
-            HStack(spacing: 8) {
-                button("Cancel", primary: false, action: close)
-                button("Save", primary: true, action: save)
-                    .disabled(saving || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .background(ThemeColor("color-bg-sidebar"))
-            .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
-        }
-        .onAppear {
-            name = model.name
-            description = model.description
-            if let day = model.deadline?.prefix(10), let date = CalendarHeatmapView.date(String(day)) {
-                hasDeadline = true
-                deadline = date
-            }
-        }
-    }
-
-    private func field<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(label).font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textPrimary)
-            content()
-        }
-    }
-
-    private func button(_ title: String, primary: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title).font(Metric.font(size: 13, weight: .heavy))
-                .foregroundStyle(Palette.textPrimary)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(primary ? AnyShapeStyle(ColorMix(.hex(color), 16, "transparent")) : AnyShapeStyle(.clear),
-                            in: RoundedRectangle(cornerRadius: 4))
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color(hex: color), lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func save() {
-        saving = true
-        Task {
-            do {
-                try await model.save(name: name, description: description,
-                                     deadline: hasDeadline ? CalendarHeatmapView.format(deadline) : nil)
-                close()
-            } catch {
-                failure = (error as? APIError)?.message ?? "The goal could not be saved. Try again."
-            }
-            saving = false
-        }
     }
 }
 

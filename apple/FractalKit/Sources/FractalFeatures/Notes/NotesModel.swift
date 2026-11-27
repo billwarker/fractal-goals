@@ -67,6 +67,9 @@ public final class NotesModel {
 
     public var hasMore: Bool { total > shown }
 
+    /// Every note of the fractal as the phone holds it, newest first.
+    public var allNotes: [JSONValue] { notes }
+
     public func loadMore() {
         shown += Self.pageSize
         rebuild()

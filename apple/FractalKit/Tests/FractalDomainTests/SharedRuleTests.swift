@@ -152,3 +152,23 @@ struct GoalTimingTests {
         #expect(GoalTiming.ageLabel(createdAt: now.addingTimeInterval(-400 * 86_400), now: now) == "1.1y")
     }
 }
+
+@Suite("A program's goal window, as programGoalWindow.js and the server decide it")
+struct ProgramGoalWindowTests {
+    @Test func completionsOutsideTheProgramLeaveItsWindow() throws {
+        for item in try cases("program_goal_window_cases.json") {
+            let eligible = ProgramGoalWindow.isGoalInWindow(completed: item["completed"] as! Bool,
+                                                            completedAt: item["completed_at"] as? String,
+                                                            start: "2026-05-22", end: "2026-08-31")
+            #expect(eligible == item["eligible"] as? Bool, "\(item["name"]!)")
+        }
+    }
+
+    @Test func statusAndExpansion() {
+        let now = ISO8601DateFormatter().date(from: "2026-06-01T12:00:00Z")!
+        #expect(ProgramGoalWindow.status(start: "2026-05-22", end: "2026-08-31", on: now) == .active)
+        #expect(ProgramGoalWindow.status(start: "2026-07-01", end: "2026-08-31", on: now) == .upcoming)
+        #expect(ProgramGoalWindow.status(start: nil, end: "2026-08-31", on: now) == .inactive)
+        #expect(ProgramGoalWindow.expand(["a"], children: ["a": ["b", "c"], "b": ["d"]]) == ["a", "b", "d", "c"])
+    }
+}

@@ -18,6 +18,8 @@ public final class GoalDetailModel {
     public private(set) var goal: JSONValue?
     public private(set) var goals: [String: JSONValue] = [:]
     public private(set) var programs: [JSONValue] = []
+    public private(set) var activities: [String: JSONValue] = [:]
+    public private(set) var groups: [JSONValue] = []
     public var tab = Tab.details
     /// The goal's notes, as the Notes page's timeline draws them.
     public let notes: NotesModel
@@ -33,11 +35,37 @@ public final class GoalDetailModel {
 
     public var levels: GoalLevels { app.goalLevels(rootId: rootId) }
 
+    /// The Timeline tab's reads.
+    public func makeTimeline() -> GoalTimelineModel { GoalTimelineModel(app: app, rootId: rootId, goalId: goalId) }
+
     public func observe() async {
         async let goals: Void = observeGoals()
         async let programs: Void = observePrograms()
         async let notes: Void = self.notes.observe()
-        _ = await (goals, programs, notes)
+        async let activities: Void = observeActivities()
+        _ = await (goals, programs, notes, activities)
+    }
+
+    private func observeActivities() async {
+        async let definitions: Void = observeDefinitions()
+        async let groups: Void = observeGroups()
+        _ = await (definitions, groups)
+    }
+
+    private func observeDefinitions() async {
+        guard let mirror = app.account?.mirror else { return }
+        do {
+            for try await entities in mirror.observe("activity", rootId: rootId) {
+                activities = Dictionary(entities.map { ($0.id, $0.data) }, uniquingKeysWith: { first, _ in first })
+            }
+        } catch {}
+    }
+
+    private func observeGroups() async {
+        guard let mirror = app.account?.mirror else { return }
+        do {
+            for try await entities in mirror.observe("activity_group", rootId: rootId) { groups = entities.map(\.data) }
+        } catch {}
     }
 
     private func observeGoals() async {
@@ -57,7 +85,7 @@ public final class GoalDetailModel {
         } catch {}
     }
 
-    static func field(_ goal: JSONValue?, _ key: String) -> JSONValue? {
+    nonisolated public static func field(_ goal: JSONValue?, _ key: String) -> JSONValue? {
         guard let goal else { return nil }
         let value = goal[key] ?? goal["attributes"]?[key]
         return value?.isNull == true ? nil : value
@@ -88,7 +116,7 @@ public final class GoalDetailModel {
         return activeLineage.contains(goalId) ? "active" : "inactive"
     }
 
-    var timeZone: TimeZone {
+    public var timeZone: TimeZone {
         let zone = app.user?["timezone"]?.string ?? app.user?["preferences"]?["timezone"]?.string
         return zone.flatMap(TimeZone.init(identifier:)) ?? .current
     }

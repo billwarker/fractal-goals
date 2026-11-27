@@ -1,0 +1,227 @@
+# iPhone parity: finish Goal Detail, then Session Detail (with side pane), then Programs
+
+## Context
+
+The iPhone app (Stage 2 of `planning/iphone-app-2026-11.md`) rebuilds each mobile-web screen natively until
+it matches feature for feature and side by side. Done and committed: header, Goals (hierarchy + tree),
+Sessions (+ filter pane), Notes (+ filter sheet), Goal Detail pass 1 (header, Details, Notes, Edit
+name/description/due). You asked to fully finish Goal Detail, then Session Detail with its side pane,
+then Programs.
+
+The three explorations set the shape of the work:
+
+- **Goal Detail.** Only goal create/update and notes are offline on the web, and Swift already has all
+  five ops (`FractalSync/RecordOps.swift`). Everything else is direct API and online only.
+  - Endpoints: complete/uncomplete, pause, move, sequence, convert level, copy, delete, associations,
+    charts, condition progress and evidence, reviews, completion note, timeline/heatmap.
+  - Parity therefore means calling the same endpoints online. Offline they say "needs a connection"
+    as the web does.
+- **Session Detail.** About 16k web lines (75 components + circuits). Every write is one of 21+
+  session op kinds replayed by the outbox (`client/src/offline/sessionOps.js`, `sessionOpHandlers.js`,
+  `circuitOps.js`), each with an optimistic patch.
+  - The native `Effect` layer (`FractalSync/Effects.swift`) can set, upsert and remove by key or
+    element `id`.
+  - But the session record repeats each instance in `activity_instances[]`,
+    `session_data.sections[].exercises[]` and `sections[].items[].activity`. Circuit runs live only in
+    `items[].circuit`, and sections and items have no ids. So session ops need a small Effect
+    extension before anything else.
+- **Programs.** One page (`ProgramCalendarPage.jsx`), with a month calendar, a Days view and a bottom
+  sheet (Details | Goals; day and range scopes).
+  - Most reads are API read models: `calendar-feed`, `day-read-model`, metrics, plans, periods.
+  - All writes are direct API calls, with no outbox ops on the web.
+  - The block-week and goal-window math have shared fixtures.
+
+## Grade: the codebase today, against this plan
+
+| Area | Grade | Why |
+|---|---|---|
+| Server for these screens | **A** | Every endpoint exists, is validated and is idempotent where it writes; the feed embeds sessions with instances, sets, tags, circuits; a server contract (`serverContract.json`) pins session op fields |
+| Web as the reference | **A-** | Clear components and pure op helpers with tests; the per-screen behaviour is all there to port. Minus: Session Detail's mutation hook is 779 lines, so some rules are spread across hooks |
+| Native write layer | **C+** | Op log, coalescing, superseding, clock correction and overlays are solid. Effects can't address section items or circuit runs, and there is no session op builder |
+| Native reads | **B-** | The mirror has every synced entity. API-only reads (timeline, heatmap, goals-view, progress, history, program read models) have no typed client or cache pattern yet beyond `Mirror.cache` |
+| Native UI for these screens | **D** | Goal Detail pass 1 only; no Session Detail; no Programs |
+| Parity evidence | **B** | `parity-capture.sh` and the PARITY gate work. There are no captures for Session Detail or Programs yet, and no XCUITest journeys for writes |
+
+**Overall: C+.** The server and web are ready. The native work is a write-layer extension, a read cache
+pattern, and three large screens.
+
+## S+ plan
+
+### Phase A: shared foundations (first, used by all three screens)
+
+1. **`OnlineAPI` read cache** (`FractalFeatures/Common/CachedRead.swift`):
+   - A typed `get` that returns the cached answer at once, then the server's when online, storing it
+     in `Mirror.cache` under a key per endpoint and parameters.
+   - Used for timeline, heatmap, goals-view, progress, history, previous and carried notes, and the
+     program read models.
+   - Shows "Showing what this phone kept. Connect to refresh." when stale and offline.
+2. **Online-only actions** (`FractalFeatures/Common/OnlineAction.swift`):
+   - Run a direct API write, then `app.syncNow()`.
+   - On a network failure, show the web's wording ("You're offline…"); otherwise the server's error
+     message.
+   - One helper for every online-only button (goal complete, pause, move, program writes…).
+3. **Effect addressing for sessions** (`FractalSync/Effects.swift`): add
+   - a `PathStep.match(field, value)` step (an array element whose `field` equals `value`, e.g.
+     `activity_instance_id`, `circuit_run_id`), and
+   - an `Edit.insert(path, value, at:)` edit (idempotent by the inserted element's id or match field).
+
+   Unit tests over the session record's real shape (from the feed's serializer), with the overlay and
+   catch-up rules unchanged.
+4. **Shared sheet and dialogs**:
+   - Reuse `BottomSheet`, `SidePaneHeader`, `PickerDialog` and `FlowLayout`.
+   - Add a `ConfirmDialog` matching `DeleteConfirmModal`, and a typed-confirmation variant for goal
+     delete.
+
+### Phase B: finish Goal Detail (`components/GoalDetailModal.jsx` and its children)
+
+1. **Full edit and create** (`GoalEditForm.jsx`, `useGoalForm.js`, `goalFormPayload.js`):
+   - Fields: start date, deadline (hidden for execution levels) with the soft due-date warnings
+     (`GoalDeadlineRules` is ported), review cadence (pairs sent together), and the completion editor
+     (manual / via children / activity threshold) with `condition/preview`.
+   - Create-child from the footer: the level picker when more than one child level fits,
+     `record.goal.create` queued as the web does, and activities chosen before the goal exists saved
+     after it.
+   - Port `buildConditionPayload` / `validateConditionDraft` with tests.
+   - Fix Swift `goalUpdate` to keep the web's field pairs.
+2. **Complete and uncomplete** (`GoalCompletionModal`, `GoalUncompletionModal`):
+   - The completion note (queued note create) and begin-next / pause-next.
+   - `PATCH /goals/{id}/complete` (online); "Undo begin next" via `sequence-hold`.
+   - The completed footer's gradient button.
+3. **Options** (`GoalOptionsView.jsx` and sub-views), all online:
+   - copy, pause/resume, move (eligible parents with search), sequence (track create, edit, delete,
+     reorder), convert level, and delete with typed confirmation and the note count.
+4. **Timeline tab** (`GoalActivityHeatmap`, `GoalTimelineFeed`, `GoalTimelineEntries`,
+   `goalTimelineViewModel.js`, `ActivityTimelineCard`):
+   - Calendar heatmap (reusing `CalendarHeatmapView`, with milestone and paused marks), day detail,
+     and the paged entries feed with "include children".
+   - Port `normalizeTimelineEntry` with a fixture exported from the JS, so the event labels match.
+5. **Activities tab** (`ActivityAssociator.jsx`): linked and inherited groups and activities; add or
+   remove via `associations/batch`; inherit toggle; inline group create.
+   - The inline activity builder opens the web's builder until Activities is native (Step 3 in the
+     stage plan).
+6. **Details tab completion**:
+   - Condition progress bar and evidence chart (Swift Charts).
+   - Child icon row; a threshold's sentence (port `describeCondition`).
+   - Goal charts carousel: add, remove and reorder online; each chart drawn from its saved view's
+     series.
+   - Review prompt, form and banner; completion-note prompt and composer; description media.
+7. **"Goal Detail" PARITY rows all ticked.** Captures cover every tab and option sub-view, light and
+   dark, 390 and 440.
+
+### Phase C: Session Detail with its side pane (`pages/SessionDetail.jsx`, `components/sessionDetail/*`, `components/circuits/*`)
+
+1. **`SessionOps` builder** (`FractalSync/SessionOps.swift`):
+   - Every kind in the exploration's table (`session.update`, `timer`, `pause`/`resume`,
+     `activity.add`/`remove`, `instance.update`/`tags`/`progress-comparison`/`progress-chart`/
+     `goal-link`, `set.tags`, `note.*`, `circuit.*`, `quick.complete`).
+   - The same paths, bodies, scope, coalesce keys and supersedes as the web.
+   - Effects computed at draft time by Swift ports of `applyTimerAction`, `applySessionPause/Resume`,
+     `applySessionCompletion`, `buildPlaceholderInstance`, `insertCircuitItem`, `addRoundToRun`,
+     `cascadeMemberMetric`.
+   - **Shared conformance:**
+     - New `tests/fixtures/session_op_cases.json`, exported from the JS helpers: an op's input, then
+       its request and its patched session.
+     - Consumed by the web's `sessionOps` / `circuitOps` tests and the Swift tests, plus the existing
+       `serverContract.json` field sets.
+   - Integration: a session driven offline on the simulator then reconnected must equal a fresh
+     snapshot.
+2. **Page and dock**:
+   - The section column; the fixed dock (Details | Progress) opening the side pane as the bottom sheet
+     (`SessionDetailPaneLayout`).
+   - The quick-session workspace; the sync indicator with pending and rejected review.
+3. **Activity card** (`SessionActivityItem(View)`, `useMetricDrafts`, `MetricValueEditor`,
+   `useRelativeTimeAdjustment`, `TimerConflictAction`):
+   - Timer start, instant complete, complete, reset, edit times, countdown target.
+   - Sets: add, remove, edit, cascade; single metrics; `base_sets` and `base_metrics`.
+   - "···" (duplicate, copy previous, clear, delete with notes confirm); plan chips and progress
+     summary.
+   - Tags (`ActivityTagEditor`: pick, create, edit, archive); goal link.
+4. **Sections and adding**:
+   - Select, reorder (draft `session_data`), and the section activity selector sheet (pick an activity
+     or circuit, scoped goal auto-link).
+   - Creating a definition opens the web builder until Activities and Circuits are native.
+5. **Circuits** (`CircuitRunCard`, timer controls, member metrics, rounds, tags, notes): every
+   `session.circuit.*` op.
+6. **Side pane, Details**:
+   - Info panel (start and end edits), complete/uncomplete (with the paused hint), Options modal
+     (save as template, duplicate, pause/resume, delete).
+   - Goal hierarchy panel via `goals-view` (cached), with scope adjust, sub-goal create and goal detail
+     (reusing Phase B).
+   - Session notes with previous and carried notes, attachments, pins and carry-forward.
+7. **Side pane, Progress**:
+   - Activity picker, past-sessions timeline, compare controls, and the progress chart (Swift Charts)
+     with goal lines.
+   - Expanded chart; settings saved through `instance.progress-chart`.
+8. **Sessions list and Notes links** open Session Detail natively. The "Session Detail" PARITY rows
+   are all ticked; captures cover a session in progress, paused, completed, quick, and with a circuit.
+
+### Phase D: Programs (`pages/ProgramCalendarPage.jsx`, `components/programs/*`)
+
+1. **Domain ports with their fixtures**: `programBlockWeeks.js` (`block_weeks_cases.json`),
+   `programGoalWindow.js` (`program_goal_window_cases.json`), `programDaySchedule.js`,
+   `programDayState.js`, `programViewModel.js` (block labels and colours).
+2. **Reads**: `calendar-feed` (chunked by month, with ETag), `day-read-model`, metrics, plans,
+   periods, all through the Phase A cache. The synced program record supplies blocks and day
+   definitions offline.
+3. **Calendar view** (phone):
+   - The month grid with block labels, program labels, day-status marks, streak decorations, and
+     events (occurrences, completed sessions, periods, deadlines).
+   - The continuous weeks mode; tap a day; multi-select with the bulk status bar; add a block from a
+     selection; Today.
+4. **Days view**: the day-definition navigator (reorder), session plan cards, executed sessions, the
+   goal panel.
+5. **The sheet** (Details | Goals; day and range scopes):
+   - Overview metrics and blocks panel.
+   - Day pane: status, credit/exclude, schedule, unschedule, move, plan edit, date note.
+   - Range: create block, create period.
+6. **Modals**: Program Options (edit, delete, duplicate, plan event, create, other programs, goals),
+   Program Builder, Block, Day (templates, weekdays and repeats, dates, conditions, minimums, goals,
+   notes), Calendar Period, Delete.
+7. **Writes online**, as on the web, through `OnlineAction`; goal edits reuse Goal Detail. The header
+   section and Notes links open Programs natively. PARITY rows are ticked, with captures.
+
+### Order and checkpoints
+
+- **Order:** A, then B, then C, then D.
+- **Per pass:** each screen is built pass by pass with the same loop: port from React and CSS, measure,
+  `parity-capture.sh` in light and dark at 390 and 440, tick the rows.
+- **Commits:** at the end of each phase, and when you ask.
+- **Plan record:** `planning/iphone-app-2026-11.md` gets a row per pass.
+
+## Critical files
+
+- **New, native:**
+  - `FractalFeatures/Common/{CachedRead,OnlineAction}.swift`
+  - `FractalSync/SessionOps.swift`
+  - `FractalFeatures/Goals/{GoalForm,GoalOptions,GoalTimeline,GoalActivities}*.swift`
+  - `FractalFeatures/SessionDetail/*`, `FractalUI/SessionDetail/*`
+  - `FractalFeatures/Programs/*`, `FractalUI/Programs/*`
+  - Domain ports in `FractalDomain/`
+- **Changed:** `FractalSync/Effects.swift` (match step, insert edit), `RecordOps.swift` (goal update
+  pairs), `FractalUI/Goals/GoalDetailView.swift`, `Root/RootView.swift` and `Route.swift` (native
+  session and program routes), `apple/PARITY.md`, `apple/App/UITests/ParityCaptureTests.swift`.
+- **Fixtures and exporters:** `tests/fixtures/session_op_cases.json` and
+  `goal_timeline_entry_cases.json`, with exporters in `client/scripts/` next to
+  `export-flow-tree-layout.mjs`.
+- **Web reused as the reference:** the files named per phase above, plus `client/src/offline/*`,
+  `serverContract.json`, `planning/programs-domain-reference.md`.
+
+## Verification
+
+- `swift test` in `apple/FractalKit` must pass every new suite:
+  - Effects match and insert
+  - session op cases from the shared fixture
+  - condition payload and validation
+  - timeline entry normalisation
+  - block weeks and goal window fixtures
+- `./run-tests.sh frontend` for the new fixture exporters' JS tests, and `backend` for the offline
+  contract test.
+- **XCUITest journeys** against `browser_test_server.py`:
+  - complete and uncomplete a goal;
+  - add a child goal offline, then reconnect;
+  - run a session offline (start a timer, log sets, add an activity, add a circuit round, complete),
+    reconnect, and check the web shows the same session;
+  - mark a program day complete.
+- `apple/scripts/parity-capture.sh` side by side for every new surface, light and dark, iPhone 16e and
+  Pro Max; `node apple/scripts/check-parity.mjs`; all PARITY rows for Goal Detail, Session Detail and
+  Programs ticked.

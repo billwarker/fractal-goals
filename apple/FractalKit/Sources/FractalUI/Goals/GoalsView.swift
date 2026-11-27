@@ -40,7 +40,8 @@ struct GoalsView: View {
             .overlay {
                 if let goalId = openGoalId {
                     GoalDetailView(model: GoalDetailModel(app: app, rootId: model.rootId, goalId: goalId),
-                                   activeLineage: model.activeLineage, path: $path, close: { openGoalId = nil })
+                                   activeLineage: model.activeLineage, path: $path, close: { openGoalId = nil },
+                                   openGoal: { openGoalId = $0 })
                         .id(goalId)
                         .transition(.move(edge: .bottom))
                 }

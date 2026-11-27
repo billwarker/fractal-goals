@@ -24,6 +24,13 @@ public enum PathStep: Sendable, Hashable, Codable {
     case key(String)
     /// The element of an array whose `id` is this.
     case id(String)
+    /// Every element of an array whose `field` is this value (a session's section items carry an
+    /// instance or circuit run by `activity_instance_id` / `circuit_run_id`, not an `id`).
+    case match(String, String)
+    /// Every element of an array (a session's sections have no ids).
+    case all
+    /// The array element at this position (one section of a session).
+    case index(Int)
 }
 
 public enum Edit: Sendable, Hashable, Codable {
@@ -37,6 +44,9 @@ public enum Edit: Sendable, Hashable, Codable {
     case remove([PathStep])
     /// Into the array at the path: replaces the element with the value's `id`, or appends it.
     case upsert([PathStep], JSONValue)
+    /// Into the array at the path: replaces the element whose `key` matches the value's, or inserts the
+    /// value at `index` (appends when nil or past the end).
+    case upsertBy([PathStep], key: String, value: JSONValue, index: Int?)
 }
 
 extension Effect {
@@ -69,6 +79,18 @@ extension Edit {
                 }
                 return .array(items)
             }
+        case .upsertBy(let path, let key, let value, let index):
+            guard let entity else { return nil }
+            return entity.updating(path[...]) { array in
+                var items = array?.array ?? []
+                let match = value[key]
+                if let match, !match.isNull, let found = items.firstIndex(where: { $0[key] == match }) {
+                    items[found] = value
+                } else {
+                    items.insert(value, at: min(max(index ?? items.count, 0), items.count))
+                }
+                return .array(items)
+            }
         }
     }
 }
@@ -87,6 +109,8 @@ extension JSONValue {
                 return .object(fields)
             case (.array(let items)?, .id(let id)):
                 return .array(items.filter { $0["id"]?.string != id })
+            case (.array(let items)?, .match(let field, let value)):
+                return .array(items.filter { $0[field]?.string != value })
             case (let other, _):
                 return other ?? .null
             }
@@ -108,6 +132,17 @@ extension JSONValue {
             guard let index = items.firstIndex(where: { $0["id"]?.string == id }) else { return self }
             items[index] = rest.isEmpty ? change(items[index]) : items[index].updating(rest, change)
             return .array(items)
+        case (.array(let items), .match(let field, let value)):
+            return .array(items.map { item in
+                guard item[field]?.string == value else { return item }
+                return rest.isEmpty ? change(item) : item.updating(rest, change)
+            })
+        case (.array(var items), .index(let index)):
+            guard items.indices.contains(index) else { return self }
+            items[index] = rest.isEmpty ? change(items[index]) : items[index].updating(rest, change)
+            return .array(items)
+        case (.array(let items), .all):
+            return .array(items.map { rest.isEmpty ? change($0) : $0.updating(rest, change) })
         default:
             return self
         }
