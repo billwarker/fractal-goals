@@ -1,0 +1,109 @@
+import FractalAPI
+import Foundation
+import Testing
+@testable import FractalFeatures
+
+/// The ports checked against cases the web's own helpers wrote (client/scripts/export-shared-model-cases.mjs).
+@Suite("Shared cases: plans, goal condition series, timeline entries, program duplication")
+struct SharedModelCaseTests {
+    static func load(_ name: String) -> JSONValue {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appending(path: "../../../..").standardized
+        let data = try! Data(contentsOf: root.appending(path: "tests/fixtures/\(name)"))
+        return try! JSONDecoder().decode(JSONValue.self, from: data)
+    }
+
+    static func optional(_ value: JSONValue?) -> JSONValue? {
+        guard let value, !value.isNull else { return Optional<JSONValue>.none }
+        return value
+    }
+
+    @Test func plansMatchPrescriptionModel() {
+        let cases = Self.load("prescription_cases.json")
+        for step in cases["steps"]?.array ?? [] {
+            let input = Self.optional(step["input"])
+            let output: JSONValue? = switch step["op"]?.string {
+            case "normalize": Prescription.normalize(input)
+            case "withSetValue":
+                step["name"]?.string?.contains("blank") == true
+                    ? Prescription.withSetValue(input, set: 0, metricId: "m", splitId: nil, to: nil)
+                    : Prescription.withSetValue(input, set: 2, metricId: "m", splitId: nil, to: 8)
+            case "withFlatValue": Prescription.withFlatValue(input, metricId: "m", splitId: "s1", to: 12.5)
+            case "withAddedSet": Prescription.withAddedSet(input)
+            case "withRemovedSet": Prescription.withRemovedSet(input, at: 0)
+            case "withNotes": Prescription.withNotes(input, "Keep it light")
+            default: nil
+            }
+            var expected = Self.optional(step["output"])
+            // The web leaves the sets before a padded one as holes (sent as null); the phone sends them empty.
+            if let sets = expected?["sets"]?.array, sets.contains(where: \.isNull), var object = expected?.object {
+                object["sets"] = .array(sets.map { $0.isNull ? ["metrics": [], "notes": .null] : $0 })
+                expected = .object(object)
+            }
+            #expect(output == expected, "\(step["name"]?.string ?? "")")
+        }
+        for item in cases["summaries"]?.array ?? [] {
+            #expect(Prescription.summary(Self.optional(item["input"])) == item["output"]?.string)
+        }
+        let plan: JSONValue = ["schema": 1, "sets": [["metrics": [["metric_id": "m", "split_id": .null, "value": 10]]]],
+                               "metrics": [["metric_id": "f", "split_id": .null, "value": 4]]]
+        for item in cases["planned"]?.array ?? [] {
+            let index = item["setIndex"]?.number.map { Int($0) }
+            #expect(Prescription.planned(plan, metricId: item["metricId"]?.string ?? "", setIndex: index) == item["output"]?.number)
+        }
+        for item in cases["evaluations"]?.array ?? [] {
+            let state = Prescription.evaluate(planned: item["planned"]?.number ?? 0, actual: Self.optional(item["actual"]),
+                                              higherIsBetter: item["higher_is_better"]?.bool)
+            let name = switch state { case .pending: "pending"; case .met: "met"; case .under: "under" }
+            #expect(name == item["output"]?.string, "\(item)")
+        }
+    }
+
+    @Test func conditionSeriesMatchGoalConditionSeries() {
+        let cases = Self.load("goal_condition_series_cases.json")
+        let instances = cases["instances"]?.array ?? []
+        for item in cases["cases"]?.array ?? [] {
+            let result = GoalConditionSeries.build(condition: Self.optional(item["condition"]), instances: instances, activity: cases["activity"])
+            #expect(result.points.map(\.instanceId) == (item["points"]?.array ?? []).compactMap(\.string), "\(item["name"]?.string ?? "")")
+            let expected = item["series"]?.array ?? []
+            #expect(result.series.count == expected.count, "\(item["name"]?.string ?? "")")
+            for (series, want) in zip(result.series, expected) {
+                #expect(series.id == want["id"]?.string && series.label == want["label"]?.string && series.unit == want["unit"]?.string,
+                        "\(item["name"]?.string ?? ""): \(series.label)")
+                #expect(series.threshold == want["threshold"]?.number && series.op == want["operator"]?.string)
+                #expect(series.data == (want["data"]?.array ?? []).map(\.number), "\(item["name"]?.string ?? ""): \(series.data)")
+            }
+        }
+    }
+
+    @Test func timelineEntriesReadAsNormalizeTimelineEntry() {
+        for item in Self.load("goal_timeline_entry_cases.json")["cases"]?.array ?? [] {
+            let entry = GoalTimelineEntry(item["item"] ?? [:])
+            let want = item["entry"] ?? [:]
+            let type = item["item"]?["event_type"]?.string ?? ""
+            #expect(entry.eventLabel == want["eventLabel"]?.string, "\(type) label")
+            #expect(entry.title == want["title"]?.string, "\(type) title")
+            #expect(entry.timestamp == want["timestamp"]?.string, "\(type) timestamp")
+            #expect(entry.contextText == want["contextText"]?.string, "\(type) context")
+            #expect(entry.duration == want["duration"]?.string, "\(type) duration")
+            if let goal = Self.optional(want["goalTitle"]) {
+                #expect(entry.goalTitle?.action == goal["action"]?.string && entry.goalTitle?.level == goal["level"]?.string
+                        && entry.goalTitle?.name == goal["name"]?.string, "\(type) goal title")
+            } else {
+                #expect(entry.goalTitle == nil, "\(type) goal title")
+            }
+        }
+    }
+
+    @Test func duplicationSendsWhatDuplicateProgramStructureSends() {
+        let cases = Self.load("program_duplication_cases.json")
+        let requests = ProgramCalendarModel.duplicationRequests(cases["source"] ?? [:], rootId: "root-1", programId: "new-1",
+                                                                startDate: cases["start_date"]?.string ?? "",
+                                                                goalIds: (cases["program_goal_ids"]?.array ?? []).compactMap(\.string))
+        let expected = cases["requests"]?.array ?? []
+        #expect(requests.count == expected.count)
+        for (request, want) in zip(requests, expected) {
+            #expect(request.path == want["path"]?.string)
+            #expect(request.body == want["body"], "\(request.path): \(request.body)")
+        }
+    }
+}

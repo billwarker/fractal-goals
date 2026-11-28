@@ -105,4 +105,34 @@ public enum RecordOps {
                 effects: [Effect(type: "note", id: noteId, rootId: rootId, edits: [.delete])],
                 entityIds: [noteId], supersedes: [noteId])
     }
+
+    /// queueTemplateCreate: the template shows at once with the server's defaults.
+    public static func templateCreate(rootId: String, id: String = newId(), fields: [String: JSONValue], at createdAt: String = now()) -> OpDraft {
+        var body = fields
+        body["id"] = .string(id)
+        var placeholder: [String: JSONValue] = [
+            "id": .string(id), "root_id": .string(rootId), "revision": 1, "is_archived": false, "archived_at": .null,
+            "is_effectively_active": true, "is_used_in_active_program": false, "created_at": .string(createdAt),
+            "updated_at": .string(createdAt), "stats": [:], "goals": [], "description": "",
+        ]
+        placeholder.merge(fields) { $1 }
+        return OpDraft(scope: scope(rootId), kind: "record.template.create", method: "POST", path: "\(rootId)/session-templates",
+                       body: .object(body),
+                       effects: [Effect(type: "template", id: id, rootId: rootId, edits: [.replace(.object(placeholder))])],
+                       creates: [id])
+    }
+
+    /// queueTemplateUpdate: `expected_revision` has the server refuse it, for review, when another
+    /// device changed the template meanwhile; a newer unsent save replaces this one.
+    public static func templateUpdate(rootId: String, templateId: String, updates: [String: JSONValue],
+                                      editedAt: String = now()) -> OpDraft {
+        var body = updates
+        body["_edited_at"] = .string(editedAt)
+        return OpDraft(scope: scope(rootId), kind: "record.template.update", method: "PUT",
+                       path: "\(rootId)/session-templates/\(templateId)", body: .object(body),
+                       effects: [Effect(type: "template", id: templateId, rootId: rootId,
+                                        edits: updates.filter { $0.key != "expected_revision" }.sorted { $0.key < $1.key }
+                                            .map { .set([.key($0.key)], $0.value) })],
+                       entityIds: [templateId], coalesceKey: "template:\(templateId)")
+    }
 }

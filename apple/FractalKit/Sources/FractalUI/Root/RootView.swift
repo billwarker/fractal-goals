@@ -27,6 +27,7 @@ public struct RootView: View {
         }
         .background(Palette.appBackground)
         .measuresViewport()
+        .modifier(AppearanceFollower())
         .task { model.start() }
     }
 }
@@ -84,6 +85,14 @@ struct MainView: View {
                     case .sessions(let rootId): SessionsView(model: SessionsModel(app: model, rootId: rootId), path: $path)
                     case .notes(let rootId): NotesView(model: NotesModel(app: model, rootId: rootId), path: $path)
                     case .programs(let rootId): ProgramsView(model: ProgramCalendarModel(app: model, rootId: rootId), path: $path)
+                    case .program(let rootId, let programId):
+                        ProgramsView(model: ProgramCalendarModel(app: model, rootId: rootId, focusProgramId: programId), path: $path)
+                    case .settings(let rootId, let section): SettingsView(model: SettingsModel(app: model, rootId: rootId), open: section, path: $path)
+                    case .activities(let rootId): ActivitiesView(model: ActivitiesModel(app: model, rootId: rootId), path: $path)
+                    case .templates(let rootId): TemplatesView(model: TemplatesModel(app: model, rootId: rootId), path: $path)
+                    case .analytics(let rootId): AnalyticsView(model: AnalyticsModel(app: model, rootId: rootId), path: $path)
+                    case .goal(let rootId, let goalId):
+                        GoalsView(model: GoalsModel(app: model, rootId: rootId), path: $path, initialGoalId: goalId)
                     case .session(let rootId, let sessionId, let instanceId):
                         SessionDetailView(model: SessionDetailModel(app: model, rootId: rootId, sessionId: sessionId,
                                                                     selectedInstanceId: instanceId), path: $path)
@@ -94,5 +103,35 @@ struct MainView: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active { model.startPolling() } else { model.stopPolling() }
         }
+    }
+}
+
+/// ThemeContext: Settings → Appearance's theme — the system's, light, dark, or dark on a schedule —
+/// rechecked each minute so a schedule switches on time.
+struct AppearanceFollower: ViewModifier {
+    @Environment(AppModel.self) private var model
+    @State private var minute = AppearanceFollower.currentMinute()
+
+    static func currentMinute() -> Int {
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: Date())
+        return (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+    }
+
+    func body(content: Content) -> some View {
+        let preference = model.themePreference
+        let scheme: ColorScheme? = switch preference.mode {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        case .schedule: preference.theme(atMinute: minute, systemPrefersLight: true) == .dark ? .dark : .light
+        }
+        content
+            .preferredColorScheme(scheme)
+            .task(id: preference.mode == .schedule) {
+                while preference.mode == .schedule && !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(30))
+                    minute = Self.currentMinute()
+                }
+            }
     }
 }

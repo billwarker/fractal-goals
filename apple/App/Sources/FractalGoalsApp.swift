@@ -17,15 +17,20 @@ struct FractalGoalsApp: App {
         let configuration = APIConfiguration(baseURL: URL(string: address)!, build: build,
                                              deviceName: UIDevice.current.name)
         let directory = URL.applicationSupportDirectory.appending(path: "mirrors")
-        let credentials: any CredentialStore = ProcessInfo.processInfo.arguments.contains("--ui-testing")
-            ? MemoryCredentialStore() : KeychainCredentialStore()
-        _model = State(initialValue: AppModel(configuration: configuration, credentials: credentials, directory: directory))
+        let testing = ProcessInfo.processInfo.arguments.contains("--ui-testing")
+        let credentials: any CredentialStore = testing ? MemoryCredentialStore() : KeychainCredentialStore()
+        let connectivity = Connectivity()
+        _model = State(initialValue: AppModel(configuration: configuration,
+                                              transport: testing ? UITestNetworkTransport(connectivity: connectivity) : URLSession.shared,
+                                              credentials: credentials, directory: directory, connectivity: connectivity))
+        if testing { UITestNetwork.listen(connectivity) }
     }
 
     var body: some Scene {
         WindowGroup {
             RootView(legal: Self.legal)
                 .environment(model)
+
         }
     }
 

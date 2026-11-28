@@ -6,10 +6,22 @@ import SwiftUI
 public enum Route: Hashable {
     case web(String)
     case goals(rootId: String)
+    /// Goals with one goal's detail open (`/goals?goal=`).
+    case goal(rootId: String, goalId: String)
     case sessions(rootId: String)
     case notes(rootId: String)
     case session(rootId: String, sessionId: String, instanceId: String? = nil)
     case programs(rootId: String)
+    /// Settings (components/modals/SettingsModal.jsx), inside a fractal or not.
+    case settings(rootId: String?, section: String? = nil)
+    /// Manage Activities (`/manage-activities`).
+    case activities(rootId: String)
+    /// Manage Session Templates (`/manage-session-templates`).
+    case templates(rootId: String)
+    /// Analytics (`/analytics`).
+    case analytics(rootId: String)
+    /// Programs showing one program (`/programs/{id}`).
+    case program(rootId: String, programId: String)
 
     /// A web path, as the native screen when there is one: "/{root}/session/{id}?activityInstanceId=…"
     /// opens Session Detail; anything not yet native opens the embedded web.
@@ -20,12 +32,27 @@ public enum Route: Hashable {
         let value = { (name: String) in
             query.split(separator: "&").first { $0.hasPrefix("\(name)=") }.map { String($0.dropFirst(name.count + 1)) }
         }
+        if let section = value("settings") {
+            // General, Account and Cloud Storage are native; the other sections are still the web's.
+            guard ["general", "account", "storage"].contains(section) else { return .web(path) }
+            return .settings(rootId: segments.count >= 2 ? segments[0] : nil, section: section)
+        }
         if segments.count == 3, segments[1] == "session" {
             return .session(rootId: segments[0], sessionId: segments[2], instanceId: value("activityInstanceId"))
         }
         if segments.count == 2, segments[1] == "programs", query.isEmpty {
             return .programs(rootId: segments[0])
         }
+        if segments.count == 3, segments[1] == "programs" {
+            return .program(rootId: segments[0], programId: segments[2])
+        }
+        if segments.count == 2, segments[1] == "goals" {
+            if let goal = value("goal") { return .goal(rootId: segments[0], goalId: goal) }
+            return .goals(rootId: segments[0])
+        }
+        if segments.count == 2, segments[1] == "manage-activities" { return .activities(rootId: segments[0]) }
+        if segments.count == 2, segments[1] == "manage-session-templates" { return .templates(rootId: segments[0]) }
+        if segments.count == 2, segments[1] == "analytics" { return .analytics(rootId: segments[0]) }
         if segments.count == 2, segments[1] == "sessions", let quick = value("quickSessionId") {
             return .session(rootId: segments[0], sessionId: quick)
         }

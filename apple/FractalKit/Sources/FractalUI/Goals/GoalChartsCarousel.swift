@@ -56,10 +56,10 @@ struct GoalChartsCarousel: View {
                 if item.dashboardId == nil {
                     ConditionChart(model: model)
                 } else if SavedViewChart(layout: item.layout).drawsNatively {
-                    SavedViewChartView(model: model, view: SavedViewChart(layout: item.layout))
+                    SavedViewChartView(evidence: model.makeActivityEvidence, view: SavedViewChart(layout: item.layout))
                         .id(item.key)
                 } else {
-                    Button { path.append(.web("/\(model.rootId)/analytics")) } label: {
+                    Button { path.append(.analytics(rootId: model.rootId)) } label: {
                         Label("Open this chart in Analytics", systemImage: "chart.xyaxis.line")
                             .font(Metric.font(size: 13, weight: .medium)).foregroundStyle(Palette.brand)
                             .frame(maxWidth: .infinity, minHeight: 120)
@@ -80,7 +80,7 @@ struct GoalChartsCarousel: View {
     private func addSheet(attached: Set<String>) -> some View {
         NavigationStack {
             List {
-                let candidates = (views?.value?.array ?? views?.value?["dashboards"]?.array ?? [])
+                let candidates = (views?.value?.array ?? views?.value?["data"]?.array ?? views?.value?["dashboards"]?.array ?? [])
                     .filter { !attached.contains($0["id"]?.string ?? "") }
                 if views?.value != nil && candidates.isEmpty {
                     Text("No saved views to add. Save a view in Analytics first.").foregroundStyle(Palette.textMuted)
@@ -170,8 +170,10 @@ struct ConditionChart: View {
 /// A saved view about one activity, drawn as the Progress pane draws its chart: a scatter of two
 /// metrics, or each trend metric over the sessions.
 struct SavedViewChartView: View {
-    let model: GoalDetailModel
+    /// One activity's evidence (GET /activities/{id}/analytics-evidence).
+    let evidence: (String) -> CachedRead
     let view: SavedViewChart
+    var height: CGFloat = 180
     @State private var read: CachedRead?
 
     var body: some View {
@@ -183,15 +185,15 @@ struct SavedViewChartView: View {
             } else if lines.allSatisfy({ $0.series.points.isEmpty }) {
                 Text("Nothing to chart yet.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
             } else if let scatter = lines.first?.series, scatter.kind == .scatter {
-                ScatterChart(series: scatter, color: palette[0])
+                ScatterChart(series: scatter, color: palette[0]).frame(height: height)
             } else {
-                TrendLinesChart(lines: lines.map { ($0.label, $0.series.points) }, palette: palette)
+                TrendLinesChart(lines: lines.map { ($0.label, $0.series.points) }, palette: palette).frame(height: height)
             }
         }
         .accessibilityLabel(lines.map(\.label).filter { !$0.isEmpty }.joined(separator: ", "))
         .task {
             guard let activityId = view.activityId else { return }
-            let next = model.makeActivityEvidence(activityId)
+            let next = evidence(activityId)
             read = next
             await next.load()
         }
@@ -211,7 +213,6 @@ private struct ScatterChart: View {
         .chartYScale(domain: .automatic(includesZero: false))
         .chartXAxisLabel(series.xLabel)
         .chartYAxisLabel(series.yLabel)
-        .frame(height: 180)
     }
 }
 
@@ -244,6 +245,5 @@ private struct TrendLinesChart: View {
         }
         .chartYScale(domain: .automatic(includesZero: false))
         .chartForegroundStyleScale(domain: labels, range: colors)
-        .frame(height: 180)
     }
 }

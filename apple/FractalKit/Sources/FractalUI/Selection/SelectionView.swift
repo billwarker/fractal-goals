@@ -79,7 +79,7 @@ struct SelectionView: View {
                 (Text("Welcome, ") + Text(model.welcomeName).bold())
                     .font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
                 HStack(spacing: Metric.spacing("sm")) {
-                    profileButton("SETTINGS") { path.append(.page("/?settings=general")) }
+                    profileButton("SETTINGS") { path.append(.settings(rootId: nil, section: "general")) }
                     profileButton("LOGOUT") { Task { await app.signOut() } }
                 }
             }

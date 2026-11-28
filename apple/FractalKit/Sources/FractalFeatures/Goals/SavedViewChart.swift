@@ -13,8 +13,15 @@ public struct SavedViewChart: Sendable {
     static let aliases = ["lineGraph": "metricTrends", "timeByActivity": "activityFrequency", "personalBest": "metricTrends",
                           "metricVolume": "metricTrends"]
 
+    /// sanitizeDashboardLayoutPayload: a saved view keeps its one chart in `profile`; an older dashboard
+    /// layout keeps it in `window_states` under `selected_window_id`.
+    public static func window(_ layout: JSONValue?) -> JSONValue {
+        if layout?["type"]?.string == "analytics_view" { return layout?["profile"] ?? [:] }
+        return layout?["window_states"]?[layout?["selected_window_id"]?.string ?? ""] ?? [:]
+    }
+
     public init(layout: JSONValue?) {
-        let window = layout?["windowStates"]?[layout?["selectedWindowId"]?.string ?? ""] ?? [:]
+        let window = Self.window(layout)
         category = window["selectedCategory"]?.string
         let raw = window["selectedVisualization"]?.string
         let visualization = category == "activities" ? raw.map { Self.aliases[$0] ?? $0 } : raw

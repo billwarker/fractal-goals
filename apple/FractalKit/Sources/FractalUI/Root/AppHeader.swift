@@ -10,14 +10,14 @@ struct AppHeader: View {
     enum Section: String, CaseIterable {
         case goals, programs, sessions, notes, analytics
 
-        /// Native where the screen is (apple/PARITY.md), the embedded web where it isn't yet.
+        /// Each section's native screen.
         func route(_ rootId: String) -> Route {
             switch self {
             case .goals: .goals(rootId: rootId)
             case .sessions: .sessions(rootId: rootId)
             case .notes: .notes(rootId: rootId)
             case .programs: .programs(rootId: rootId)
-            default: .web("/\(rootId)/\(rawValue)")
+            case .analytics: .analytics(rootId: rootId)
             }
         }
     }
@@ -39,7 +39,7 @@ struct AppHeader: View {
                     }
                 }
                 textButton("SETTINGS", color: Palette.textSecondary) {
-                    path.append(.page("/\(model.rootId)/\((current ?? .goals).rawValue)?settings=general"))
+                    path.append(.settings(rootId: model.rootId, section: "general"))
                 }
                 textButton("EXIT", color: Palette.textMuted) { path.removeAll() }
             }

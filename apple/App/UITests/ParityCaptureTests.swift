@@ -184,6 +184,172 @@ final class ParityCaptureTests: XCTestCase {
         save("programs-day-detail", to: directory)
     }
 
+    /// The data apple/scripts/parity-extras.mjs adds: a session in progress with a circuit, a goal's saved
+    /// chart, and a planned program day.
+    func testCaptureExtras() throws {
+        guard let directory = ProcessInfo.processInfo.environment["PARITY_DIR"] else {
+            throw XCTSkip("Set TEST_RUNNER_PARITY_DIR to capture")
+        }
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing"]
+        app.launchEnvironment["FRACTAL_API_URL"] = "http://127.0.0.1:8012"
+        app.launch()
+        let field = app.textFields["Username or Email"]
+        if field.waitForExistence(timeout: 10) {
+            field.tap()
+            field.typeText("sweep_admin")
+            let password = app.secureTextFields["Password"]
+            password.tap()
+            password.typeText("SweepAdmin123!")
+            app.buttons["LOG IN"].tap()
+        }
+        let fractal = app.staticTexts["Play jazz guitar at a jam session"].firstMatch
+        XCTAssertTrue(fractal.waitForExistence(timeout: 60))
+        fractal.tap()
+        sleep(2)
+        app.buttons["SESSION IN PROGRESS"].firstMatch.tap()
+        sleep(3)
+        save("extras-session", to: directory)
+        let middle = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+        for index in 1...6 {
+            middle.press(forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: -500)), withVelocity: 400, thenHoldForDuration: 0.3)
+            sleep(1)
+            save("extras-session-\(index)", to: directory)
+        }
+        app.buttons["GOALS"].firstMatch.tap()
+        sleep(2)
+        app.staticTexts["Improvise over ii–V–I"].firstMatch.tap()
+        sleep(3)
+        save("extras-goal", to: directory)
+        app.buttons["Close"].firstMatch.tap()
+        let header = app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.09))
+        header.press(forDuration: 0.05, thenDragTo: header.withOffset(CGVector(dx: -250, dy: 0)), withVelocity: 400, thenHoldForDuration: 0.2)
+        app.buttons["PROGRAMS"].firstMatch.tap()
+        sleep(3)
+        app.buttons["Days"].firstMatch.tap()
+        sleep(3)
+        save("extras-days", to: directory)
+    }
+
+    /// Manage Activities (and its builder), Manage Session Templates (and its builder), and Analytics.
+    func testCaptureCatalogue() throws {
+        guard let directory = ProcessInfo.processInfo.environment["PARITY_DIR"] else {
+            throw XCTSkip("Set TEST_RUNNER_PARITY_DIR to capture")
+        }
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing"]
+        app.launchEnvironment["FRACTAL_API_URL"] = "http://127.0.0.1:8012"
+        app.launch()
+        let field = app.textFields["Username or Email"]
+        if field.waitForExistence(timeout: 10) {
+            field.tap()
+            field.typeText("sweep_admin")
+            let password = app.secureTextFields["Password"]
+            password.tap()
+            password.typeText("SweepAdmin123!")
+            app.buttons["LOG IN"].tap()
+        }
+        let fractal = app.staticTexts["Play jazz guitar at a jam session"].firstMatch
+        XCTAssertTrue(fractal.waitForExistence(timeout: 60))
+        fractal.tap()
+        sleep(2)
+        app.buttons["SESSIONS"].firstMatch.tap()
+        sleep(2)
+        app.buttons["Manage Activities"].firstMatch.tap()
+        sleep(3)
+        save("activities", to: directory)
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Scale practice")).firstMatch.tap()
+        sleep(2)
+        save("activity-builder", to: directory)
+        app.buttons["Close"].firstMatch.tap()
+        sleep(1)
+        app.buttons["Activity Circuits"].firstMatch.tap()
+        sleep(2)
+        save("circuits", to: directory)
+        app.buttons["SESSIONS"].firstMatch.tap()
+        sleep(2)
+        app.buttons["Manage Session Templates"].firstMatch.tap()
+        sleep(3)
+        save("templates", to: directory)
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Daily practice")).firstMatch.tap()
+        sleep(2)
+        save("template-builder", to: directory)
+        app.buttons["Close"].firstMatch.tap()
+        sleep(1)
+        let header = app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.09))
+        let analytics = app.buttons["ANALYTICS"].firstMatch
+        for _ in 0..<3 where !analytics.isHittable {
+            header.press(forDuration: 0.05, thenDragTo: header.withOffset(CGVector(dx: -250, dy: 0)), withVelocity: 400, thenHoldForDuration: 0.2)
+        }
+        analytics.tap()
+        sleep(3)
+        save("analytics", to: directory)
+        for (category, chart, name) in [("Sessions", "Summary Stats", "an-session-stats"), ("Sessions", "Session Trends", "an-session-trends"),
+                                        ("Goals", "Completion Rate", "an-goal-rate"), ("Sessions", "Streak Timeline", "an-streaks")] {
+            let home = app.buttons["Analytics home"].firstMatch
+            if home.exists { home.tap(); sleep(1) }
+            app.buttons[category].firstMatch.tap()
+            sleep(1)
+            app.buttons[chart].firstMatch.tap()
+            sleep(3)
+            save(name, to: directory)
+        }
+        app.buttons["Saved Analytics"].firstMatch.tap()
+        sleep(2)
+        save("an-saved", to: directory)
+        app.buttons["Open"].firstMatch.tap()
+        sleep(4)
+        save("an-saved-view", to: directory)
+    }
+
+    /// Settings: the section list, then General, Account and Cloud Storage.
+    func testCaptureSettings() throws {
+        guard let directory = ProcessInfo.processInfo.environment["PARITY_DIR"] else {
+            throw XCTSkip("Set TEST_RUNNER_PARITY_DIR to capture")
+        }
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing"]
+        app.launchEnvironment["FRACTAL_API_URL"] = "http://127.0.0.1:8012"
+        app.launch()
+        let field = app.textFields["Username or Email"]
+        if field.waitForExistence(timeout: 10) {
+            field.tap()
+            field.typeText("sweep_admin")
+            let password = app.secureTextFields["Password"]
+            password.tap()
+            password.typeText("SweepAdmin123!")
+            app.buttons["LOG IN"].tap()
+        }
+        let fractal = app.staticTexts["Play jazz guitar at a jam session"].firstMatch
+        XCTAssertTrue(fractal.waitForExistence(timeout: 60))
+        fractal.tap()
+        sleep(2)
+        let header = app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.09))
+        let settings = app.buttons["SETTINGS"].firstMatch
+        for _ in 0..<3 where !settings.isHittable {
+            header.press(forDuration: 0.05, thenDragTo: header.withOffset(CGVector(dx: -250, dy: 0)), withVelocity: 400, thenHoldForDuration: 0.2)
+        }
+        settings.tap()
+        sleep(3)
+        save("settings-general", to: directory)
+        app.buttons["All settings"].firstMatch.tap()
+        sleep(1)
+        save("settings", to: directory)
+        let middle = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+        for (label, name, pages) in [("Account", "account", 4), ("Cloud Storage", "storage", 1)] {
+            app.staticTexts[label].firstMatch.tap()
+            sleep(3)
+            save("settings-\(name)", to: directory)
+            for page in stride(from: 1, to: pages, by: 1) {
+                middle.press(forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: -500)), withVelocity: 400, thenHoldForDuration: 0.3)
+                sleep(1)
+                save("settings-\(name)-\(page)", to: directory)
+            }
+            app.buttons["All settings"].firstMatch.tap()
+            sleep(1)
+        }
+    }
+
     private func save(_ name: String, to directory: String) {
         let url = URL(fileURLWithPath: directory).appendingPathComponent("app-\(name).png")
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: url)

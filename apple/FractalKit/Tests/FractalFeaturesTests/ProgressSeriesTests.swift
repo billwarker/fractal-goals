@@ -33,11 +33,11 @@ struct ProgressSeriesTests {
 @Suite("Saved Analytics views on a goal")
 struct SavedViewChartTests {
     @Test func legacyFieldsThenKeyedState() {
-        let layout: JSONValue = ["selectedWindowId": "w", "windowStates": ["w": [
+        let layout: JSONValue = ["type": "analytics_view", "version": 1, "profile": [
             "selectedCategory": "activities", "selectedVisualization": "lineGraph", "selectedActivity": ["id": "scales"],
             "selectedMetric": ["id": "tempo"], "setsHandling": "average",
             "visualizationStateByKey": ["activities:metricTrends": ["setsHandling": "top"]],
-        ]]]
+        ]]
         let view = SavedViewChart(layout: layout)
         #expect(view.visualization == "metricTrends")
         #expect(view.drawsNatively)
@@ -46,7 +46,7 @@ struct SavedViewChartTests {
     }
 
     @Test func goalAndSessionChartsStayInAnalytics() {
-        let layout: JSONValue = ["selectedWindowId": "w", "windowStates": ["w": ["selectedCategory": "sessions", "selectedVisualization": "streaks"]]]
+        let layout: JSONValue = ["version": 3, "selected_window_id": "w", "window_states": ["w": ["selectedCategory": "sessions", "selectedVisualization": "streaks"]]]
         #expect(!SavedViewChart(layout: layout).drawsNatively)
     }
 }

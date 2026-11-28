@@ -211,8 +211,7 @@ extension GoalDetailModel {
     /// viewAttachProblem: only single-chart views of activities, goals or sessions can go on a goal.
     nonisolated public static func attachProblem(_ view: JSONValue) -> String? {
         if (view["kind"]?.string ?? "dashboard") != "view" { return "Only single-chart views can be added to goals" }
-        let layout = view["layout"]
-        let window = layout?["windowStates"]?[layout?["selectedWindowId"]?.string ?? ""]
+        let window: JSONValue? = SavedViewChart.window(view["layout"])
         if window?["selectedVisualization"].present == nil { return "This view has no chart yet" }
         if !["activities", "goals", "sessions"].contains(window?["selectedCategory"]?.string ?? "") { return "Query views stay in Analytics" }
         return nil

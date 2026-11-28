@@ -35,6 +35,7 @@ public final class ProgramCalendarModel {
     public var selectedDayId: String?
     /// The synced programs, for the Days view (their day definitions and templates).
     public private(set) var syncedPrograms: [JSONValue] = []
+    private var focused = false
     /// The fractal's session templates and goals, for the program and day forms.
     public private(set) var templates: [JSONValue] = []
     public private(set) var goals: [JSONValue] = []
@@ -43,16 +44,19 @@ public final class ProgramCalendarModel {
     public var visibleMonth: String?
     let app: AppModel
 
-    public init(app: AppModel, rootId: String, today: Date = Date()) {
+    /// The program a link opened the page with: the calendar starts at its month (or today's, while it runs).
+    public let focusProgramId: String?
+
+    public init(app: AppModel, rootId: String, focusProgramId: String? = nil, today: Date = Date()) {
         self.app = app
         self.rootId = rootId
+        self.focusProgramId = focusProgramId
         month = ""
         month = Self.monthStart(of: self.today(from: today))
     }
 
     public var timeZone: TimeZone {
-        let name = app.user?["timezone"]?.string ?? app.user?["preferences"]?["timezone"]?.string
-        return name.flatMap(TimeZone.init(identifier:)) ?? .current
+        app.timeZone
     }
 
     var calendar: Calendar {
@@ -184,8 +188,16 @@ public final class ProgramCalendarModel {
 
     public var programs: [JSONValue] { feed?["programs"]?.array ?? [] }
 
+    /// Moves to the linked program's month once its record is known (unless it's running today).
+    func focusLinkedProgram() {
+        guard let id = focusProgramId, !focused, let program = syncedPrograms.first(where: { $0["id"]?.string == id }) else { return }
+        focused = true
+        let start = String((program["start_date"]?.string ?? "").prefix(10)), end = String((program["end_date"]?.string ?? "").prefix(10))
+        if !start.isEmpty, !(start <= today && (end.isEmpty || end >= today)) { goTo(start) }
+    }
+
     public func observePrograms() async {
-        async let programs: Void = observe("program") { self.syncedPrograms = $0 }
+        async let programs: Void = observe("program") { self.syncedPrograms = $0; self.focusLinkedProgram() }
         async let templates: Void = observe("template") { self.templates = $0 }
         async let goals: Void = observe("goal") { self.goals = $0 }
         async let activities: Void = observe("activity") { self.activities = $0 }
@@ -199,8 +211,10 @@ public final class ProgramCalendarModel {
         } catch {}
     }
 
-    /// The program the Days view plans: the one running today, else the next, else the latest.
+    /// The program the Days view plans and Options acts on: a linked one, else the one running today,
+    /// else the next, else the latest.
     public var displayProgram: JSONValue? {
+        if let id = focusProgramId, let linked = syncedPrograms.first(where: { $0["id"]?.string == id }) { return linked }
         let day = { (program: JSONValue, key: String) in String((program[key]?.string ?? "").prefix(10)) }
         let sorted = syncedPrograms.sorted { day($0, "start_date") < day($1, "start_date") }
         return sorted.first { day($0, "start_date") <= today && (day($0, "end_date").isEmpty || day($0, "end_date") >= today) }

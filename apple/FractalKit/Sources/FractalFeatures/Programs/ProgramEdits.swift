@@ -67,39 +67,60 @@ extension ProgramCalendarModel {
 
     /// duplicateProgramStructure.
     func duplicateStructure(_ source: JSONValue, into programId: String, startDate: String, goalIds: [String]) async throws {
-        let offset = days(from: String((source["start_date"]?.string ?? "").prefix(10)), to: startDate)
+        for request in Self.duplicationRequests(source, rootId: rootId, programId: programId, startDate: startDate, goalIds: goalIds) {
+            _ = try await OnlineAction.send(app, "POST", request.path, body: request.body)
+        }
+    }
+
+    /// The requests that copy a program's blocks and days into a new one, its dates shifted to the new
+    /// start (utils/programDuplication.js). Program-day goals carry over only if the new program has them.
+    public nonisolated static func duplicationRequests(_ source: JSONValue, rootId: String, programId: String, startDate: String,
+                                                       goalIds: [String]) -> [(path: String, body: JSONValue)] {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        let day = { (text: String?) in text.flatMap { formatter.date(from: String($0.prefix(10))) } }
+        let offset = day(source["start_date"]?.string).flatMap { from in
+            day(startDate).flatMap { calendar.dateComponents([.day], from: from, to: $0).day }
+        } ?? 0
         let shift = { (value: JSONValue?) -> JSONValue in
-            value?.string.flatMap { self.shifted(String($0.prefix(10)), by: offset) }.map(JSONValue.string) ?? .null
+            day(value?.string).flatMap { calendar.date(byAdding: .day, value: offset, to: $0) }.map { .string(formatter.string(from: $0)) } ?? .null
         }
+        var requests: [(String, JSONValue)] = []
         for block in source["blocks"]?.array ?? [] {
-            _ = try await OnlineAction.send(app, "POST", "\(rootId)/programs/\(programId)/blocks", body: [
+            requests.append(("\(rootId)/programs/\(programId)/blocks", [
                 "name": block["name"] ?? "", "start_date": shift(block["start_date"]), "end_date": shift(block["end_date"]),
-                "color": block["color"] ?? .null, "track_weeks": .bool(block["track_weeks"]?.bool == true),
+                "color": block["color"] ?? .null, "track_weeks": .bool(block["track_weeks"].map { $0.bool ?? (($0.number ?? 0) != 0) } ?? false),
                 "week_start_day": block["week_start_day"] ?? .null,
-            ])
+            ]))
         }
-        for day in source["days"]?.array ?? [] {
-            let configs: [JSONValue] = (day["templates"]?.array ?? []).enumerated().compactMap { index, template in
-                guard let id = template["id"] else { return nil }
+        for programDay in source["days"]?.array ?? [] {
+            let configs: [JSONValue] = (programDay["templates"]?.array ?? []).enumerated().compactMap { index, template in
+                guard let id = template["id"], !id.isNull else { return nil }
                 return ["template_id": id, "is_required": .bool(template["is_required"]?.bool != false),
                         "order": template["order"] ?? .number(Double(index))]
             }
-            let conditions: [JSONValue] = (day["activity_conditions"]?.array ?? []).filter { $0["activity_deleted"]?.bool != true }.map {
+            let conditions: [JSONValue] = (programDay["activity_conditions"]?.array ?? []).filter { $0["activity_deleted"]?.bool != true }.map {
                 ["activity_definition_id": $0["activity_definition_id"] ?? .null, "is_required": .bool($0["is_required"]?.bool != false),
                  "tag_ids": $0["tag_ids"] ?? [], "tag_match": $0["tag_match"] ?? "contains"]
             }
-            let minimum = min(Int(day["completion_min_templates"]?.number ?? 0), configs.count + conditions.count)
-            _ = try await OnlineAction.send(app, "POST", "\(rootId)/programs/\(programId)/days", body: [
-                "name": day["name"] ?? "", "day_of_week": day["day_of_week"] ?? [],
-                "repeat_every_weeks": day["repeat_every_weeks"] ?? 1,
-                "scheduled_dates": .array((day["scheduled_dates"]?.array ?? []).map(shift).filter { !$0.isNull }),
-                "excluded_dates": .array((day["excluded_dates"]?.array ?? []).map(shift).filter { !$0.isNull }),
+            let minimum = min(Int(programDay["completion_min_templates"]?.number ?? 0), configs.count + conditions.count)
+            requests.append(("\(rootId)/programs/\(programId)/days", [
+                "name": programDay["name"] ?? .null, "day_of_week": programDay["day_of_week"] ?? [],
+                "repeat_every_weeks": programDay["repeat_every_weeks"] ?? 1,
+                "scheduled_dates": .array((programDay["scheduled_dates"]?.array ?? []).map(shift).filter { !$0.isNull }),
+                "excluded_dates": .array((programDay["excluded_dates"]?.array ?? []).map(shift).filter { !$0.isNull }),
                 "template_ids": .array(configs.compactMap { $0["template_id"] }), "template_configs": .array(configs),
                 "activity_conditions": .array(conditions),
                 "completion_min_templates": minimum > 0 ? .number(Double(minimum)) : .null,
-                "goal_ids": .array((day["goal_ids"]?.array ?? []).filter { goalIds.contains($0.string ?? "") }),
-            ])
+                "goal_ids": .array((programDay["goal_ids"]?.array ?? []).filter { goalIds.contains($0.string ?? "") }),
+            ]))
         }
+        return requests
     }
 
     func days(from start: String, to end: String) -> Int {

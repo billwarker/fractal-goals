@@ -20,17 +20,17 @@ the signed-in phone app, or admin).
 | Route | Status | Screen |
 |---|---|---|
 | `/:rootId/goals` | in progress | Goals |
-| `/:rootId/programs` | web | Programs |
-| `/:rootId/programs/:programId` | web | Programs |
-| `/:rootId/programs/:programId/blocks` | web | Programs |
+| `/:rootId/programs` | in progress | Programs |
+| `/:rootId/programs/:programId` | in progress | Programs |
+| `/:rootId/programs/:programId/blocks` | in progress | Programs |
 | `/:rootId/sessions` | in progress | Sessions |
-| `/:rootId/analytics` | web | Analytics |
+| `/:rootId/analytics` | in progress | Analytics |
 | `/:rootId/notes` | in progress | Notes |
 | `/:rootId/logs` | web only | Logs (admin) |
-| `/:rootId/session/:sessionId` | web | Session Detail |
+| `/:rootId/session/:sessionId` | in progress | Session Detail |
 | `/:rootId/create-session` | web | Create Session |
-| `/:rootId/manage-session-templates` | web | Templates |
-| `/:rootId/manage-activities` | web | Activities |
+| `/:rootId/manage-session-templates` | in progress | Templates |
+| `/:rootId/manage-activities` | in progress | Activities |
 
 ## Surfaces
 
@@ -44,21 +44,21 @@ the signed-in phone app, or admin).
 | `auth-login` | in progress | Sign in |
 | `selection` | in progress | Selection |
 | `goals` | in progress | Goals |
-| `goal-detail` | web | Goals |
-| `goal-detail-completed` | web | Goals |
+| `goal-detail` | in progress | Goals |
+| `goal-detail-completed` | in progress | Goals |
 | `sessions` | in progress | Sessions |
-| `quick-session-modal` | web | Sessions |
-| `session-detail` | web | Session Detail |
+| `quick-session-modal` | in progress | Session Detail |
+| `session-detail` | in progress | Session Detail |
 | `create-session` | web | Create Session |
 | `create-session-quick` | web | Create Session |
 | `create-session-quick-selector` | web | Create Session |
-| `programs` | web | Programs |
-| `program-calendar` | web | Programs |
-| `analytics` | web | Analytics |
+| `programs` | in progress | Programs |
+| `program-calendar` | in progress | Programs |
+| `analytics` | in progress | Analytics |
 | `notes` | in progress | Notes |
 | `logs` | web only | Logs (admin) |
-| `manage-activities` | web | Activities |
-| `manage-templates` | web | Templates |
+| `manage-activities` | in progress | Activities |
+| `manage-templates` | in progress | Templates |
 
 ## Screens
 
@@ -111,9 +111,16 @@ From `pages/FractalGoals.jsx`, `FlowTree.jsx` and `components/flowTree/` at phon
 - [x] Goal Detail's Details tab: the description, associated programs, Analytics, how the goal completes
 - [x] Goal Detail's Notes tab: goal notes, activity instance notes and children's notes as `filter_goal_notes` chooses them, on the notes timeline; adding a goal note (queued, offline too)
 - [x] Edit: name, description and due date, sending only what changed (queued, offline too)
-- [ ] Goal Detail's Timeline tab (its heatmap and evidence feed) and Activities tab (the associator): open the goal on the web for now
-- [ ] Options (complete, pause, sequence, review, delete) and "+ Add …": open the web for now
-- [ ] Charts, the completion condition's progress and child icons, a threshold's sentence, description media, the composer's template and attachment buttons
+- [x] Full edit and create: start and due dates with the soft due-date warnings, review cadence, the completion editor (manual, via children, activity threshold) with `goal_condition_validation_cases.json`; "+ Add …" with the level picker (create queued, offline too)
+- [x] Complete and uncomplete with the completion note and begin-next / pause-next; Options: copy, pause, move, sequence, convert level, delete with typed confirmation (online, as on the web)
+- [x] Timeline tab: the heatmap with milestones and pauses, day detail, the paged evidence feed, "include children"
+- [x] Activities tab: counts, groups with link switches, direct and inherited activities, remove with the web's rules, the parent-inheritance checkbox, "+ Associate Activities"
+- [x] Completion: the threshold's sentence, live progress, "already meets this", child icons; the completion note card; the review prompt, banner and form
+- [x] Charts carousel: add, remove, the threshold chart drawn natively; saved views about one activity drawn natively
+- [ ] Saved goal and session Analytics views on a goal (open Analytics until Analytics is native)
+- [ ] The Activities picker's group selection and inline group create; creating an activity from it (the web's builder)
+- [ ] Description media, the expanded chart, setting a goal from a chart, editing a past review
+- [ ] Goal links from Sessions and Notes (`/goals?goal=`) open the web's goal, not the native Goal Detail
 - [ ] Adding a child goal from the tree
 - [ ] Scoping to a program
 - [ ] ASK AI in the header, when the agent is on
@@ -130,7 +137,7 @@ From `pages/Sessions.jsx` and `components/sessions/` at phone width.
 - [x] Sections with their times (worked, else planned), each activity's group, average, time and tags
 - [x] Sets with their values, splits side by side, per-set yields and the totals rail (yield, best set, totals), with the change from last time, as `utils/progressAggregations.js`
 - [x] Single values, circuits with their rounds, quick sessions' activities, session notes
-- [x] Tapping a card selects it; the name opens the session (on the web); the quick session's sheet opens on the web
+- [x] Tapping a card selects it; the name opens the session natively (Session Detail), a quick session too
 - [x] Deleting a session: the same confirmation, counting its notes; online only, as on the web
 - [x] Works offline from the phone's copy (deleting needs a connection)
 - [x] Show Filters opens the query pane as the web's bottom sheet (backdrop, drag the handle down, Hide), with "10 of 15 sessions · last 90 days" and Reset Filters
@@ -165,3 +172,95 @@ From `pages/Notes.jsx` and `components/notes/` at phone width.
 - [ ] Opening a goal note's goal and a review's form natively (they open the web)
 - [ ] Media attachments and video embeds; attaching pictures, video or audio
 - [ ] Wide layouts (768 pt and up: the filters pane beside the feed)
+
+### Session Detail
+
+From `pages/SessionDetail.jsx`, `components/sessionDetail/` and `components/circuits/` at phone width.
+
+- [x] Looks like mobile web: matches it side by side (390 pt light and dark, 440 pt light): sections, activity cards, the dock, the Details sheet
+- [x] Every write queued as `useOfflineSessionWrites` queues it (`SessionOps`, `CircuitOps`), offline too, checked against `tests/fixtures/session_op_cases.json` exported from the web's own `sessionOps.js` and `circuitOps.js`
+- [x] Sections with live durations and averages; reorder; "+ Add Activity" and circuits
+- [x] Activity cards: order rail, start/stop/duration with the ± adjuster, Start/Reset/Complete, countdowns, sets and single metrics, ± math keys, copy-down, yields and changes, totals, "···" (duplicate, clear, link to goals, delete), tags on the instance and sets
+- [x] Activity notes with attachments, pinning to next time, notes carried in from earlier sessions
+- [x] Circuits: timer, rounds, member metrics, copy-down, add/remove round, run and round tags, delete
+- [x] Details: session info (start/end editable), complete, Options (pause/resume, save as template, duplicate, delete), goal hierarchy with the web's connectors, session notes
+- [x] Progress: activity picker, comparison choices, the chart (scatter or trends), past sessions
+- [x] The sync indicator (pending and rejected changes, their review; retry now, finish the other session)
+- [x] The quick session workspace (title, start and last modified, Complete, its activities; no dock)
+- [x] Plan chips and planned values on activity cards (`ActivityPlanNote`, `PlannedValueChip`)
+- [ ] Predefined metric values as a picker; editing a note; note templates
+- [ ] The goal hierarchy's "adjust scope" and sub-goal create (opening a goal opens its native detail)
+- [ ] Progress: "Specific tags" picker, chart settings (`instance.progress-chart`), goal lines, the expanded chart
+- [ ] Circuits: member tags, round notes, duplicate, editing the definition; creating activity or circuit definitions (the web's builders)
+- [ ] Sheets and pickers styled as the web's (the add-activity and tag pickers use native lists)
+
+### Programs
+
+From `pages/ProgramCalendarPage.jsx` and `components/programs/` at phone width.
+
+- [x] Looks like mobile web: the month calendar matches side by side (390 pt light and dark, 440 pt light)
+- [x] The calendar from `calendar-feed`, a month per request, kept for offline: program and block tints at the web's weights, block and program labels, session chips, ✓ ✗ ☾ ○ marks, today, six weeks; Continuous
+- [x] Select Days with the bulk status bar, "+ Add Block" and "Plan event…"
+- [x] The day sheet from the day read model: status, schedule / unschedule / move, session credit, date notes
+- [x] Program Options: edit, delete, duplicate, plan an event, create, other programs, program goals; the program, block, day (with activity conditions) and event forms (online, as on the web)
+- [x] The Days view: default day, empty states, the plan editor (items, planned sets and values, notes, save, reset, pull changes, load)
+- [x] Program links (`/programs/{id}`) open Programs on that program; goal links (`/goals?goal=`) open native Goal Detail
+- [ ] The overview metrics (adherence, streaks) and the Goals tab of the sheet; streak decorations, goal deadlines and calendar periods on the calendar
+- [ ] Days view: day reorder and duplicate, the compare column and copying a plan across, plan item tags, circuit plans (rounds)
+- [ ] Weekday and date conflicts in the day form ("Taken by …"); the web's colour palette for blocks
+- [ ] Forms and sheets styled as the web's modals (they use native forms)
+
+### Settings
+
+From `components/modals/SettingsModal.jsx` (MobileSettings) and `components/settings/` at phone width.
+Opened from the header's SETTINGS and the fractal list's, on General as on the web; `?settings=` links open
+it at that section.
+
+- [x] Looks like mobile web: the modal header, the section list with summaries and legal links, "All settings" back, sections and rows (390 pt light)
+- [x] General: this device's timezone or a chosen one (per device, as the web keeps it); theme System, Light, Dark or Scheduled with its times, kept on the account and followed app-wide; animated icons; this fractal's active goal window, progress comparisons and how changes show
+- [x] Account: plan and usage meters, password, email, signed-in devices and signing out of one or all, data download, account deletion and cancelling it
+- [x] Cloud Storage: each provider's state, Connect through the system sign-in window, Disconnect, where new uploads go, the limits
+- [ ] Usage counted from chosen fractals (the web's "Count from" picker; native counts every fractal)
+- [ ] Goal Characteristics, AI Connections and Getting Started natively (they open the web's settings at that section); Sync review (native shows its own review from the sync indicator)
+- [ ] Captures in dark and at 440 pt
+
+### Activities
+
+From `pages/ManageActivities.jsx`, `components/ActivityBuilder.jsx`, `components/circuits/` and the metrics
+and tags modals at phone width.
+
+- [x] Looks like mobile web: the toolbar row (Activities | Activity Circuits, search, collapse all, Manage Metrics, Manage Tags, + Create) and the activity cards match side by side (390 pt light)
+- [x] The catalogue: groups nested as on the web, search that keeps a matching group's contents and a matching item's groups (useManageActivitiesCatalogue), ungrouped items, empty states; usage per activity (instances, last used, average)
+- [x] The activity builder: name, description, group (its goals added), linked goals, sets, splits, metrics (up to three, from the fractal's metrics or new; best set, multiplicative, progress), how changes show; duplicate; the removed-metrics warning; delete
+- [x] Groups: create, edit (parent, linked goals), delete, move top-level groups up and down
+- [x] Circuits: the list, the builder (activities in order), duplicate, delete
+- [x] Manage Metrics (create, copy, edit, delete) and Manage Tags (tags by family; create, rename, recolour, archive, restore; families)
+- [ ] Dragging an activity between groups (the group field in the builder moves it); tag merges, reordering and impact; metric input types
+- [ ] Captures in dark and at 440 pt
+
+### Templates
+
+From `pages/CreateSessionTemplate.jsx` and `components/modals/TemplateBuilderModal.jsx` at phone width.
+
+- [x] Looks like mobile web: Sort, + Create Template, the template card (badge, Active Program, average, sections, activities, Duplicate, Archive, Delete) side by side (390 pt light)
+- [x] Sorting as the web (recently used, recently updated, most used, name), archived templates folded away, archive and reactivate, delete
+- [x] The builder: name, description, colour with the badge preview, total duration; sections (name, minutes, the group "+ Add Activity" opens in) added, edited, reordered and removed; activities and circuits added, reordered and removed; plans kept
+- [x] Creating and editing are queued as the web queues them (`record.template.create` / `update` with `expected_revision`), so they work offline
+- [ ] Editing an item's plan in the template builder (TemplateItemPlanEditor); creating a circuit from the builder
+- [ ] Captures in dark and at 440 pt
+
+### Analytics
+
+From `pages/Analytics.jsx` and `components/analytics/` at phone width: one chart window.
+
+- [x] Looks like mobile web: the view name, Save and Saved Analytics, the window with home and back, category and chart cards, Session Summary matching the web's figures side by side (390 pt light)
+- [x] Every chart in the registry: Goals (summary, completion timeline, time per goal, completion rate, aging, momentum, stale goals), Sessions (summary, trends, section time, streaks, start and end times, duration histogram), Activities (scatter, activity trends, metric trends, metric progress, group mix), each computed as the web computes it (calendar buckets checked against `chart_grain_cases.json`)
+- [x] Saved views: open, save, save as, duplicate, delete; a saved view on a goal opens here
+- [ ] The filters sidebar (date range, goals, activities, tags), splitting the window, annotations and setting goals from a chart, grouping trends by template or program day, the query console
+- [ ] Captures in dark and at 440 pt
+
+### Shared checks
+
+- [x] Shared fixtures the ports run against: `prescription_cases.json`, `goal_condition_series_cases.json`, `goal_timeline_entry_cases.json`, `program_duplication_cases.json` (written by `client/scripts/export-shared-model-cases.mjs`), with `chart_grain_cases.json` and the earlier ones
+- [x] XCUITest journeys against the test server (`apple/App/UITests/JourneyTests.swift`): complete and uncomplete a goal; add a child goal offline, then reconnect; run a session offline, then reconnect; mark a program day complete
+

@@ -76,8 +76,7 @@ public final class GoalsModel {
 
     /// Today in the user's timezone (Settings → General), else the phone's.
     public var today: String {
-        let zone = app.user?["timezone"]?.string ?? app.user?["preferences"]?["timezone"]?.string
-        return GoalTiming.today(in: zone.flatMap(TimeZone.init(identifier:)) ?? .current)
+        GoalTiming.today(in: app.timeZone)
     }
 
     /// FlowTreeNode's meta line: the completed date, else "Age: …" and the due date.

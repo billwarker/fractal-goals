@@ -1,0 +1,237 @@
+{
+  "cases": [
+    {
+      "item": {
+        "id": "e1",
+        "type": "activity",
+        "event_type": "activity.completed",
+        "timestamp": "2026-05-13T11:37:00Z",
+        "title": "Completed Handstand Practice",
+        "subtitle": "Upper Body Day 2",
+        "relationship": "self",
+        "entity_id": "i1",
+        "payload": {
+          "id": "i1",
+          "name": "Handstand Practice",
+          "duration_seconds": 336,
+          "metrics": []
+        }
+      },
+      "entry": {
+        "eventLabel": "Upper Body Day 2",
+        "title": "Completed activity: Handstand Practice",
+        "goalTitle": null,
+        "timestamp": "2026-05-13T11:37:00Z",
+        "contextText": null,
+        "duration": "5m"
+      }
+    },
+    {
+      "item": {
+        "id": "e2",
+        "type": "activity",
+        "event_type": "activity.associated",
+        "timestamp": "2026-05-13T11:37:00Z",
+        "title": "Associated activity: Handstand Practice",
+        "relationship": "descendant",
+        "source_goal_name": "HSPU Single",
+        "payload": {
+          "activity_name": "Handstand Practice"
+        }
+      },
+      "entry": {
+        "eventLabel": "Activity association",
+        "title": "Associated activity: Handstand Practice",
+        "goalTitle": null,
+        "timestamp": "2026-05-13T11:37:00Z",
+        "contextText": "via child goal: HSPU Single",
+        "duration": null
+      }
+    },
+    {
+      "item": {
+        "id": "e3",
+        "type": "activity",
+        "event_type": "activity.disassociated",
+        "timestamp": "2026-05-13T11:37:00Z",
+        "title": "Disassociated activity: Archived Practice",
+        "relationship": "self",
+        "payload": {
+          "activity_name": "Archived Practice"
+        }
+      },
+      "entry": {
+        "eventLabel": "Activity disassociation",
+        "title": "Disassociated activity: Archived Practice",
+        "goalTitle": null,
+        "timestamp": "2026-05-13T11:37:00Z",
+        "contextText": null,
+        "duration": null
+      }
+    },
+    {
+      "item": {
+        "id": "e4",
+        "type": "goal_lifecycle",
+        "event_type": "goal.created",
+        "timestamp": "2026-05-13T11:37:00Z",
+        "title": "Created goal: HSPU Single",
+        "relationship": "descendant",
+        "source_goal_name": "HSPU Single",
+        "payload": {
+          "goal_id": "g2",
+          "goal_name": "HSPU Single",
+          "level_name": "Short Term Goal"
+        }
+      },
+      "entry": {
+        "eventLabel": "",
+        "title": "Created goal: HSPU Single",
+        "goalTitle": {
+          "action": "Created",
+          "level": "Short Term",
+          "name": "HSPU Single"
+        },
+        "timestamp": "2026-05-13T11:37:00Z",
+        "contextText": null,
+        "duration": null
+      }
+    },
+    {
+      "item": {
+        "id": "e5",
+        "type": "goal_lifecycle",
+        "event_type": "goal.completed",
+        "timestamp": "2026-05-13T11:37:00Z",
+        "title": "Completed goal: Lean Forward",
+        "relationship": "self",
+        "payload": {
+          "goal_id": "g1",
+          "goal_name": "Lean Forward",
+          "level_name": "Immediate Goal"
+        }
+      },
+      "entry": {
+        "eventLabel": "",
+        "title": "Completed goal: Lean Forward",
+        "goalTitle": {
+          "action": "Completed",
+          "level": "Immediate",
+          "name": "Lean Forward"
+        },
+        "timestamp": "2026-05-13T11:37:00Z",
+        "contextText": null,
+        "duration": null
+      }
+    },
+    {
+      "item": {
+        "id": "e6",
+        "type": "goal_lifecycle",
+        "event_type": "goal.paused",
+        "timestamp": "2026-05-13T11:37:00Z",
+        "title": "Paused goal: Lean Forward",
+        "relationship": "self",
+        "payload": {
+          "goal_name": "Lean Forward"
+        }
+      },
+      "entry": {
+        "eventLabel": "",
+        "title": "Paused goal: Lean Forward",
+        "goalTitle": {
+          "action": "Paused",
+          "level": "",
+          "name": "Lean Forward"
+        },
+        "timestamp": "2026-05-13T11:37:00Z",
+        "contextText": null,
+        "duration": null
+      }
+    },
+    {
+      "item": {
+        "id": "e7",
+        "type": "goal_lifecycle",
+        "event_type": "goal.uncompleted",
+        "timestamp": "2026-05-13T11:37:00Z",
+        "title": "Uncompleted goal: Lean Forward",
+        "relationship": "self",
+        "payload": {}
+      },
+      "entry": {
+        "eventLabel": "",
+        "title": "Uncompleted goal: Lean Forward",
+        "goalTitle": {
+          "action": "Uncompleted",
+          "level": "",
+          "name": "Goal"
+        },
+        "timestamp": "2026-05-13T11:37:00Z",
+        "contextText": null,
+        "duration": null
+      }
+    },
+    {
+      "item": {
+        "id": "e8",
+        "type": "target",
+        "event_type": "target.created",
+        "timestamp": "2026-05-13T11:37:00Z",
+        "title": "Created target: 10 reps",
+        "relationship": "self",
+        "payload": {
+          "name": "10 reps"
+        }
+      },
+      "entry": {
+        "eventLabel": "Target created",
+        "title": "Created target: 10 reps",
+        "goalTitle": null,
+        "timestamp": "2026-05-13T11:37:00Z",
+        "contextText": null,
+        "duration": null
+      }
+    },
+    {
+      "item": {
+        "id": "e9",
+        "type": "target",
+        "event_type": "target.achieved",
+        "timestamp": "2026-05-13T11:37:00Z",
+        "title": "Achieved target: 10 reps",
+        "relationship": "self",
+        "payload": {}
+      },
+      "entry": {
+        "eventLabel": "Target achieved",
+        "title": "Achieved target: 10 reps",
+        "goalTitle": null,
+        "timestamp": "2026-05-13T11:37:00Z",
+        "contextText": null,
+        "duration": null
+      }
+    },
+    {
+      "item": {
+        "id": "e10",
+        "type": "note",
+        "event_type": "note.created",
+        "timestamp": "2026-05-13T11:37:00Z",
+        "title": "Added a note",
+        "relationship": "self",
+        "payload": {
+          "content": "Felt strong"
+        }
+      },
+      "entry": {
+        "eventLabel": "Timeline event",
+        "title": "Added a note",
+        "goalTitle": null,
+        "timestamp": "2026-05-13T11:37:00Z",
+        "contextText": null,
+        "duration": null
+      }
+    }
+  ]
+}

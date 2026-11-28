@@ -303,6 +303,17 @@ struct SessionActivityCard: View {
 
     @ViewBuilder private var content: some View {
         VStack(alignment: .leading, spacing: 0) {
+            // ActivityPlanNote: the plan's note for this activity, at the top of its card.
+            if let note = instance["prescription"]?["notes"]?.string, !note.isEmpty {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("From plan").font(Metric.font(size: 10, weight: .bold)).tracking(0.4).foregroundStyle(Palette.brand)
+                    Text(note).font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                }
+                .padding(8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(ColorMix("color-brand-primary", 8, "color-bg-card"), in: RoundedRectangle(cornerRadius: 6))
+                .padding(.horizontal, 8).padding(.bottom, 10)
+            }
             if hasSets {
                 VStack(spacing: 8) {
                     ForEach(Array(model.sets(instance).enumerated()), id: \.offset) { index, set in setRow(set, index: index) }
@@ -353,7 +364,8 @@ struct SessionActivityCard: View {
                     if splits.isEmpty {
                         ForEach(metricDefinitions, id: \.self) { metric in
                             metricRow(metric, split: nil, value: MetricValues.value(metrics, metricId: metric["id"]?.string ?? "", splitId: nil),
-                                      hint: ProgressHint.text(metricId: metric["id"]?.string ?? "", setIndex: index, comparison: comparison, mode: deltaMode)) { typed in
+                                      hint: ProgressHint.text(metricId: metric["id"]?.string ?? "", setIndex: index, comparison: comparison, mode: deltaMode),
+                                      setIndex: index) { typed in
                                 run { try await model.setMetric(instance, set: index, metric: metric, split: nil, typed: typed) }
                             }
                         }
@@ -369,6 +381,9 @@ struct SessionActivityCard: View {
                             }
                         }
                     }
+                }
+                if let note = instance["prescription"]?["sets"]?.array.flatMap({ $0.indices.contains(index) ? $0[index]["notes"]?.string : nil }) {
+                    Text(note).font(Metric.font(size: 12)).italic().foregroundStyle(Palette.textSecondary)
                 }
                 if let yield = yields[index] {
                     HStack(spacing: 0) {
@@ -434,13 +449,22 @@ struct SessionActivityCard: View {
     }
 
     private func metricRow(_ metric: JSONValue, split: String?, value: JSONValue?, hint: (label: String, tone: ProgressHint.Tone)?,
-                           commit: @escaping (String) -> Void) -> some View {
-        HStack(spacing: 8) {
+                           setIndex: Int? = nil, commit: @escaping (String) -> Void) -> some View {
+        let planned = Prescription.planned(instance["prescription"].present, metricId: metric["id"]?.string ?? "", setIndex: setIndex, splitId: split)
+        return HStack(spacing: 8) {
             Text(metric["name"]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary)
                 .frame(width: 92, alignment: .leading)
             MetricField(definition: metric, value: value, commit: commit) { select(model.selectedSetIndex) }
             VStack(alignment: .leading, spacing: 0) {
                 Text(metric["unit"]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted).fixedSize()
+                // PlannedValueChip: "(plan 105)", coloured once a value is entered.
+                if let planned {
+                    let state = Prescription.evaluate(planned: planned, actual: value, higherIsBetter: metric["higher_is_better"]?.bool)
+                    Text("(plan \(Prescription.format(planned, precision: MetricValues.precision(metric))))")
+                        .font(Metric.font(size: 11, weight: .semibold))
+                        .foregroundStyle(state == .met ? Palette.success : state == .under ? Palette.warning : Palette.textMuted)
+                        .accessibilityLabel("Planned \(Prescription.format(planned, precision: MetricValues.precision(metric)))\(state == .met ? ", met" : state == .under ? ", under plan" : "")")
+                }
                 if let hint {
                     Text(hint.label).font(Metric.font(size: 11, weight: .semibold))
                         .foregroundStyle(hint.tone == .improved ? Palette.success : hint.tone == .regressed ? Palette.danger : Palette.textMuted)

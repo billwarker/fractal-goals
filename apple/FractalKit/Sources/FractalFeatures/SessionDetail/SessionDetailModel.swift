@@ -64,8 +64,7 @@ public final class SessionDetailModel {
     public var levels: GoalLevels { app.goalLevels(rootId: rootId) }
 
     public var timeZone: TimeZone {
-        let name = app.user?["timezone"]?.string ?? app.user?["preferences"]?["timezone"]?.string
-        return name.flatMap(TimeZone.init(identifier:)) ?? .current
+        app.timeZone
     }
 
     // MARK: Reading
@@ -741,5 +740,15 @@ extension SessionDetailModel {
         if let definitionId { data["definition_id"] = .string(definitionId) }
         guard let draft = CircuitOps.tag(rootId: rootId, session: session, runId: runId, roundId: roundId, data: .object(data)) else { return }
         try await app.submit(draft)
+    }
+}
+
+extension SessionDetailModel {
+    /// A quick session's activities in its saved order (QuickSessionWorkspace's buildOrderedInstances).
+    public var quickInstances: [JSONValue] {
+        let ids = sessionData["activity_ids"]?.array?.compactMap(\.string) ?? []
+        guard !ids.isEmpty else { return instances }
+        let byId = Self.byId(instances)
+        return ids.compactMap { byId[$0] }
     }
 }

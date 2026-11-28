@@ -1,0 +1,353 @@
+import FractalAPI
+import FractalDesign
+import FractalFeatures
+import SwiftUI
+
+/// pages/ManageActivities.jsx at phone width: Activities | Activity Circuits, search, collapse all,
+/// Manage Metrics, Manage Tags and + Create in a row that scrolls sideways; the groups nested as cards
+/// with their activities (or circuits), then those in no group.
+struct ActivitiesView: View {
+    @State var model: ActivitiesModel
+    @Binding var path: [Route]
+    @Environment(AppModel.self) private var app
+    @State private var view = "activities"
+    @State private var search = ""
+    @State private var collapsed: Set<String> = []
+    @State private var sheet: ActivitySheet?
+    @State private var deleting: Deleting?
+    @State private var failure: String?
+
+    enum Deleting: Identifiable {
+        case activity(JSONValue), group(JSONValue), circuit(JSONValue)
+        var id: String {
+            switch self {
+            case .activity(let item): "a:\(item["id"]?.string ?? "")"
+            case .group(let item): "g:\(item["id"]?.string ?? "")"
+            case .circuit(let item): "c:\(item["id"]?.string ?? "")"
+            }
+        }
+    }
+
+    private var circuitsView: Bool { view == "circuits" }
+
+    var body: some View {
+        let items = circuitsView ? model.circuitList : model.activities
+        let catalogue = ActivitiesModel.catalogue(items: items, groups: model.groups, search: search, includeEmptyGroups: !circuitsView)
+        VStack(spacing: 0) {
+            AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: nil, path: $path)
+            toolbar
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    if let failure { Text(failure).font(Metric.font("sm")).foregroundStyle(Palette.danger) }
+                    if let notice = model.circuits.staleNotice, circuitsView {
+                        Text(notice).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                    }
+                    if !model.loaded {
+                        Text("Loading activities…").font(Metric.font(size: 14)).foregroundStyle(Palette.textMuted).padding(40)
+                    } else {
+                        ForEach(catalogue.rootGroups, id: \.self) { group in groupCard(group, catalogue: catalogue, level: 0) }
+                        ungrouped(catalogue, items: items)
+                    }
+                }
+                .padding(.horizontal, 12).padding(.vertical, 16)
+            }
+            .gridPaper(spacing: 16)
+            .refreshable { await model.refresh() }
+        }
+        .background(Palette.appBackground)
+        #if os(iOS)
+        .toolbar(.hidden, for: .navigationBar)
+        #endif
+        .task { await model.observe() }
+        .sheet(item: $sheet) { sheet in ActivitySheetView(sheet: sheet, model: model, onCircuitCreated: { view = "circuits" }) }
+        .alert(deleteTitle, isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { target in
+            Button(deleteButton, role: .destructive) { delete(target) }
+            Button("Cancel", role: .cancel) {}
+        } message: { target in Text(deleteMessage(target)) }
+    }
+
+    private var toolbar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 12) {
+                ToggleTabs(items: [("activities", "Activities"), ("circuits", "Activity Circuits")],
+                           value: Binding(get: { view }, set: { view = $0; search = "" }), compact: true)
+                    .frame(height: 44)
+                HStack(spacing: 8) {
+                    Text("Search").font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                    TextField(circuitsView ? "Groups or activity circuits" : "Groups or activities", text: $search)
+                        .font(Metric.font(size: 13)).frame(width: 170)
+                        .padding(.horizontal, 10).frame(height: 44)
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
+                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                }
+                if !model.groups.isEmpty {
+                    let ids = Set(model.groups.compactMap { $0["id"]?.string })
+                    let all = ids.isSubset(of: collapsed)
+                    HeaderButton(title: all ? "Expand All" : "Collapse All") { collapsed = all ? [] : ids }
+                }
+                HeaderButton(title: "Manage Metrics") { sheet = .metrics }
+                HeaderButton(title: "Manage Tags") { sheet = .tags }
+                Menu {
+                    Button("Activity") { sheet = .activity(nil, copy: false) }
+                    Button("Activity Group") { sheet = .group(nil) }
+                    Button("Activity Circuit") { sheet = .circuit(nil, copy: false) }
+                } label: {
+                    Text("+ Create").font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                        .padding(.horizontal, 13).frame(minHeight: 44)
+                        .background(Palette.card, in: RoundedRectangle(cornerRadius: 4))
+                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                }
+                .accessibilityLabel("Create")
+            }
+            .padding(.horizontal, 12)
+        }
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 12)
+        .background(Palette.appBackground)
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
+    }
+
+    // MARK: Groups
+
+    private func groupCard(_ group: JSONValue, catalogue: ActivitiesModel.Catalogue, level: Int) -> AnyView {
+        let id = group["id"]?.string ?? ""
+        let isCollapsed = !catalogue.hasSearch && collapsed.contains(id)
+        let children = catalogue.children(of: id)
+        let items = catalogue.items(in: id)
+        let siblings = model.groups.filter { $0["parent_id"]?.string == nil }
+            .sorted { ($0["sort_order"]?.number ?? 0) < ($1["sort_order"]?.number ?? 0) }
+        let index = siblings.firstIndex { $0["id"]?.string == id }
+        return AnyView(VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .top, spacing: 10) {
+                    Button { if collapsed.contains(id) { collapsed.remove(id) } else { collapsed.insert(id) } } label: {
+                        Text(isCollapsed ? "+" : "-").font(Metric.font(size: 14)).foregroundStyle(Palette.textPrimary)
+                            .frame(width: 24, height: 24).background(Palette.textPrimary.opacity(0.05), in: RoundedRectangle(cornerRadius: 4))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(isCollapsed ? "Expand \(group["name"]?.string ?? "")" : "Collapse \(group["name"]?.string ?? "")")
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(group["name"]?.string ?? "").font(Metric.font(size: level == 0 ? 20 : 18)).foregroundStyle(Palette.textPrimary)
+                        if let description = group["description"]?.string, !description.isEmpty {
+                            Text(description).font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+                        }
+                    }
+                }
+                HStack(spacing: 8) {
+                    if level == 0 {
+                        moveButton("↑", disabled: index == 0) { move(group, up: true) }
+                        moveButton("↓", disabled: index == siblings.count - 1) { move(group, up: false) }
+                    }
+                    Button("Edit") { sheet = .group(group) }.buttonStyle(GroupButtonStyle())
+                    Button("Delete") { deleting = .group(group) }.buttonStyle(GroupButtonStyle(outlined: true))
+                    Spacer()
+                }
+            }
+            if !isCollapsed {
+                ForEach(children, id: \.self) { child in groupCard(child, catalogue: catalogue, level: level + 1) }
+                if !items.isEmpty {
+                    ForEach(items, id: \.self) { item in card(item) }
+                } else if children.isEmpty {
+                    emptyGroup("No \(circuitsView ? "activity circuits" : "activities") in this group")
+                }
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: level == 0 ? 0 : 8))
+        .overlay { if level > 0 { RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 1) } })
+    }
+
+    private func moveButton(_ label: String, disabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(label, action: action).font(Metric.font(size: 18)).foregroundStyle(Palette.textPrimary)
+            .buttonStyle(.plain).disabled(disabled).opacity(disabled ? 0.3 : 1).frame(minWidth: 32, minHeight: 32)
+            .accessibilityLabel(label == "↑" ? "Move group up" : "Move group down")
+    }
+
+    private func emptyGroup(_ text: String) -> some View {
+        Text(text).font(Metric.font(size: 14)).foregroundStyle(Palette.textMuted).frame(maxWidth: .infinity).padding(15)
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+    }
+
+    @ViewBuilder private func ungrouped(_ catalogue: ActivitiesModel.Catalogue, items all: [JSONValue]) -> some View {
+        let items = catalogue.items(in: ActivitiesModel.Catalogue.ungrouped)
+        let heading = circuitsView ? !items.isEmpty : !catalogue.rootGroups.isEmpty
+        VStack(alignment: .leading, spacing: 14) {
+            if heading {
+                Text("Ungrouped \(circuitsView ? "Activity Circuits" : "Activities")").font(Metric.font(size: 16, weight: .medium))
+                    .foregroundStyle(Palette.textMuted)
+            }
+            ForEach(items, id: \.self) { item in card(item) }
+            if catalogue.hasSearch && catalogue.resultCount == 0 && items.isEmpty {
+                Text("No groups or \(circuitsView ? "activity circuits" : "activities") match \"\(search.trimmingCharacters(in: .whitespaces))\"")
+                    .font(Metric.font(size: 14)).foregroundStyle(Palette.textMuted).frame(maxWidth: .infinity).padding(30)
+            }
+            if !catalogue.hasSearch && all.isEmpty && catalogue.rootGroups.isEmpty {
+                emptyState
+            }
+        }
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 12) {
+            Text(circuitsView ? "Build your first activity circuit" : "Define the practice that moves a goal")
+                .font(Metric.font(size: 18, weight: .semibold)).foregroundStyle(Palette.textPrimary).multilineTextAlignment(.center)
+            Text(circuitsView ? "Activity circuits repeat an ordered sequence without double-counting activity time."
+                 : "Activities describe what you do. Add a metric when you want sessions to produce measurable evidence.")
+                .font(Metric.font(size: 14)).foregroundStyle(Palette.textSecondary).multilineTextAlignment(.center)
+            HeaderButton(title: circuitsView ? "Create your first activity circuit" : "Create your first activity", variant: .primary) {
+                sheet = circuitsView ? .circuit(nil, copy: false) : .activity(nil, copy: false)
+            }
+        }
+        .padding(30).frame(maxWidth: .infinity)
+    }
+
+    // MARK: Cards
+
+    @ViewBuilder private func card(_ item: JSONValue) -> some View {
+        if circuitsView { circuitCard(item) } else { activityCard(item) }
+    }
+
+    /// ActivityCard: name, description, usage; Sets, Splits, No Metrics, Yield and each metric; Duplicate and Delete.
+    private func activityCard(_ activity: JSONValue) -> some View {
+        let metrics = activity["metric_definitions"]?.array ?? []
+        let multiplicative = metrics.filter { $0["is_multiplicative"]?.bool != false }.count
+        return CatalogueCard(name: activity["name"]?.string ?? "", description: activity["description"]?.string,
+                             usage: CatalogueFormat.usage(model.usage(activity: activity["id"]?.string ?? ""))) {
+            if activity["has_sets"]?.bool == true { Indicator(text: "Sets", color: ThemeColor("color-mode-sets")) }
+            if activity["has_splits"]?.bool == true { Indicator(text: "Splits", color: ThemeColor("color-mode-splits")) }
+            if metrics.isEmpty { Indicator(text: "No Metrics", color: Palette.textMuted) }
+            if multiplicative > 1 { Indicator(text: "Yield", color: ThemeColor("color-mode-multi")) }
+            ForEach(metrics, id: \.self) { metric in
+                Indicator(text: "\(metric["name"]?.string ?? "") (\(metric["unit"]?.string ?? ""))", color: Palette.success, filled: true)
+            }
+        } actions: {
+            Button("Duplicate") { sheet = .activity(activity, copy: true) }.buttonStyle(GhostButtonStyle())
+            Button("Delete") { deleting = .activity(activity) }.buttonStyle(GhostButtonStyle())
+        }
+        .onTapGesture { sheet = .activity(activity, copy: false) }
+        .accessibilityAddTraits(.isButton)
+    }
+
+    /// CircuitDefinitionCard: name, description, usage, Circuit and its activities in order; Duplicate and Delete.
+    private func circuitCard(_ circuit: JSONValue) -> some View {
+        CatalogueCard(name: circuit["name"]?.string ?? "", description: circuit["description"]?.string,
+                      usage: CatalogueFormat.usage(circuit["instantiation_summary"])) {
+            Indicator(text: "Circuit", color: Palette.brand)
+            ForEach(Array((circuit["slots"]?.array ?? []).enumerated()), id: \.offset) { index, slot in
+                Indicator(text: "\(index + 1). \(slot["activity"]?["name"]?.string ?? "Activity")", color: Palette.textSecondary)
+            }
+        } actions: {
+            Button("Duplicate") { sheet = .circuit(circuit, copy: true) }.buttonStyle(GhostButtonStyle())
+            Button("Delete") { deleting = .circuit(circuit) }.buttonStyle(GhostButtonStyle())
+        }
+        .onTapGesture { sheet = .circuit(circuit, copy: false) }
+        .accessibilityAddTraits(.isButton)
+    }
+
+    // MARK: Writes
+
+    private func move(_ group: JSONValue, up: Bool) {
+        run { try await model.move(group: group["id"]?.string ?? "", up: up) }
+    }
+
+    private func delete(_ target: Deleting) {
+        run {
+            switch target {
+            case .activity(let item): try await model.delete(activity: item["id"]?.string ?? "")
+            case .group(let item): try await model.delete(group: item["id"]?.string ?? "")
+            case .circuit(let item): try await model.archive(circuit: item["id"]?.string ?? "")
+            }
+        }
+    }
+
+    private var deleteTitle: String {
+        switch deleting {
+        case .group: "Delete Activity Group"
+        case .circuit: "Delete Circuit"
+        default: "Delete Activity"
+        }
+    }
+
+    private var deleteButton: String { if case .group = deleting { "Delete Group" } else { "Delete" } }
+
+    private func deleteMessage(_ target: Deleting) -> String {
+        switch target {
+        case .activity(let item): "Are you sure you want to delete \"\(item["name"]?.string ?? "")\"? This cannot be undone."
+        case .group(let item): "Are you sure you want to delete \"\(item["name"]?.string ?? "")\"? Nested groups will be deleted. Activities will become ungrouped."
+        case .circuit(let item): "Delete \"\(item["name"]?.string ?? "")\"? Sessions that ran it keep their results."
+        }
+    }
+
+    private func run(_ action: @escaping () async throws -> Void) {
+        Task { do { failure = nil; try await action() } catch { failure = OnlineAction.message(error) } }
+    }
+}
+
+/// ActivityCard.module.css's tile.
+struct CatalogueCard<Indicators: View, Actions: View>: View {
+    let name: String
+    let description: String?
+    let usage: String
+    @ViewBuilder let indicators: Indicators
+    @ViewBuilder let actions: Actions
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(name).font(Metric.font(size: 15, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                if let description, !description.isEmpty {
+                    Text(description).font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                }
+                Text(usage).font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted)
+            }
+            FlowLayout(spacing: 4, lineSpacing: 4) { indicators }
+            Rectangle().fill(Palette.border).frame(height: 1).padding(.top, 2)
+            HStack(spacing: 8) { actions }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
+        .contentShape(Rectangle())
+    }
+}
+
+/// `.indicator`: a pill naming a mode or metric.
+struct Indicator: View {
+    let text: String
+    let color: ThemeColor
+    var filled = false
+
+    var body: some View {
+        Text(text).font(Metric.font(size: 11, weight: .medium)).foregroundStyle(color)
+            .padding(.horizontal, 10).padding(.vertical, 4)
+            .background(filled ? Palette.cardAlt : Palette.input, in: Capsule())
+            .overlay(Capsule().strokeBorder(Palette.border, lineWidth: 1))
+    }
+}
+
+/// `.ghostAction`: Duplicate and Delete under a card.
+struct GhostButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+            .padding(.horizontal, 12).frame(minHeight: 44)
+            .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
+            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+/// `.editGroupBtn` and `.deleteGroupBtn`.
+struct GroupButtonStyle: ButtonStyle {
+    var outlined = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.font(Metric.font(size: 13)).foregroundStyle(outlined ? Palette.textMuted : Palette.textPrimary)
+            .padding(.horizontal, 12).frame(minHeight: 32)
+            .background(outlined ? AnyShapeStyle(.clear) : AnyShapeStyle(Palette.input), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: outlined ? 1 : 0))
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}

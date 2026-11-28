@@ -76,8 +76,7 @@ public final class NotesModel {
     }
 
     var timeZone: TimeZone {
-        let zone = app.user?["timezone"]?.string ?? app.user?["preferences"]?["timezone"]?.string
-        return zone.flatMap(TimeZone.init(identifier:)) ?? .current
+        app.timeZone
     }
 
     public func observe() async {

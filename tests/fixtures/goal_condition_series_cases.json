@@ -1,0 +1,325 @@
+{
+  "activity": {
+    "metric_definitions": [
+      {
+        "id": "weight",
+        "name": "Weight",
+        "unit": "lbs"
+      },
+      {
+        "id": "reps",
+        "name": "Reps",
+        "unit": "reps"
+      }
+    ],
+    "yield_metric_ids": [
+      "weight",
+      "reps"
+    ]
+  },
+  "instances": [
+    {
+      "id": "b",
+      "session_date": "2026-03-04T00:00:00Z",
+      "sets": [
+        {
+          "metrics": [
+            {
+              "metric_id": "weight",
+              "value": 100
+            },
+            {
+              "metric_id": "reps",
+              "value": 8
+            }
+          ]
+        },
+        {
+          "metrics": [
+            {
+              "metric_id": "weight",
+              "value": 110
+            },
+            {
+              "metric_id": "reps",
+              "value": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "session_date": "2026-03-02T00:00:00Z",
+      "sets": [
+        {
+          "metrics": [
+            {
+              "metric_id": "weight",
+              "value": 95
+            },
+            {
+              "metric_id": "reps",
+              "value": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "session_date": "2026-03-06T00:00:00Z",
+      "sets": [
+        {
+          "metrics": [
+            {
+              "metric_id": "weight",
+              "value": 120
+            },
+            {
+              "metric_id": "reps",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "status": "skipped",
+          "metrics": [
+            {
+              "metric_id": "weight",
+              "value": 0
+            },
+            {
+              "metric_id": "reps",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "undated",
+      "sets": [
+        {
+          "metrics": [
+            {
+              "metric_id": "weight",
+              "value": 500
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "name": "no condition",
+      "condition": null,
+      "points": [
+        "a",
+        "b",
+        "c"
+      ],
+      "series": []
+    },
+    {
+      "name": "sets with two rules",
+      "condition": {
+        "kind": "single_session",
+        "measure": "sets",
+        "rules": [
+          {
+            "metric_definition_id": "weight",
+            "operator": ">=",
+            "value": 110
+          },
+          {
+            "metric_definition_id": "reps",
+            "operator": ">=",
+            "value": 5
+          }
+        ]
+      },
+      "points": [
+        "a",
+        "b",
+        "c"
+      ],
+      "series": [
+        {
+          "id": "weight",
+          "label": "Weight",
+          "unit": "lbs",
+          "threshold": 110,
+          "operator": ">=",
+          "data": [
+            95,
+            110,
+            120
+          ]
+        },
+        {
+          "id": "reps",
+          "label": "Reps",
+          "unit": "reps",
+          "threshold": 5,
+          "operator": ">=",
+          "data": [
+            10,
+            8,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "consistency",
+      "condition": {
+        "kind": "consistency",
+        "measure": "sets",
+        "required_count": 2,
+        "rules": [
+          {
+            "metric_definition_id": "weight",
+            "operator": ">=",
+            "value": 100
+          }
+        ]
+      },
+      "points": [
+        "a",
+        "b",
+        "c"
+      ],
+      "series": [
+        {
+          "id": "count",
+          "label": "Qualifying sessions",
+          "unit": "",
+          "threshold": 2,
+          "operator": ">=",
+          "data": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "metric single session",
+      "condition": {
+        "kind": "single_session",
+        "measure": "metric",
+        "metric_definition_id": "reps",
+        "operator": ">=",
+        "target_value": 8
+      },
+      "points": [
+        "a",
+        "b",
+        "c"
+      ],
+      "series": [
+        {
+          "id": "reps",
+          "label": "Reps",
+          "unit": "reps",
+          "threshold": 8,
+          "operator": ">=",
+          "data": [
+            10,
+            13,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "metric cumulative",
+      "condition": {
+        "kind": "cumulative",
+        "measure": "metric",
+        "metric_definition_id": "reps",
+        "operator": ">=",
+        "target_value": 20
+      },
+      "points": [
+        "a",
+        "b",
+        "c"
+      ],
+      "series": [
+        {
+          "id": "reps",
+          "label": "Reps",
+          "unit": "reps",
+          "threshold": 20,
+          "operator": ">=",
+          "data": [
+            10,
+            23,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "name": "set yield top",
+      "condition": {
+        "kind": "single_session",
+        "measure": "set_yield",
+        "operator": ">=",
+        "target_value": 800
+      },
+      "points": [
+        "a",
+        "b",
+        "c"
+      ],
+      "series": [
+        {
+          "id": "yield",
+          "label": "Top set yield",
+          "unit": "",
+          "threshold": 800,
+          "operator": ">=",
+          "data": [
+            950,
+            800,
+            360
+          ]
+        }
+      ]
+    },
+    {
+      "name": "set yield average",
+      "condition": {
+        "kind": "single_session",
+        "measure": "set_yield",
+        "set_aggregate": "average",
+        "operator": ">=",
+        "target_value": 600
+      },
+      "points": [
+        "a",
+        "b",
+        "c"
+      ],
+      "series": [
+        {
+          "id": "yield",
+          "label": "Average set yield",
+          "unit": "",
+          "threshold": 600,
+          "operator": ">=",
+          "data": [
+            950,
+            675,
+            360
+          ]
+        }
+      ]
+    }
+  ]
+}

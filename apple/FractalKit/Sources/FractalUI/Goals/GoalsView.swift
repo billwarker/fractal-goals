@@ -13,8 +13,11 @@ struct GoalsView: View {
     @Environment(\.viewport) private var viewport
     /// Off for snapshots: the tree is drawn fitted, without gestures.
     var scrolls = true
+    /// The goal a link opened the page with.
+    var initialGoalId: String?
     /// The goal open in its detail panel.
     @State private var openGoalId: String?
+    @State private var openedInitial = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -50,6 +53,11 @@ struct GoalsView: View {
         }
         .gridPaper()
         .task { await model.observe() }
+        .onAppear {
+            guard !openedInitial, let initialGoalId else { return }
+            openedInitial = true
+            openGoalId = initialGoalId
+        }
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
         #endif

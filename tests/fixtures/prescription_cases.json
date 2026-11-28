@@ -1,0 +1,312 @@
+{
+  "steps": [
+    {
+      "name": "normalize:empty",
+      "input": {
+        "schema": 1,
+        "notes": "  ",
+        "tags": [],
+        "sets": []
+      },
+      "op": "normalize",
+      "output": null
+    },
+    {
+      "name": "normalize:dedupes tags and trims notes",
+      "input": {
+        "notes": " slow ",
+        "tags": [
+          "a",
+          "a",
+          "",
+          "b"
+        ],
+        "metrics": [
+          {
+            "metric_id": "m",
+            "split_id": null,
+            "value": 5
+          }
+        ]
+      },
+      "op": "normalize",
+      "output": {
+        "schema": 1,
+        "notes": "slow",
+        "tags": [
+          "a",
+          "b"
+        ],
+        "metrics": [
+          {
+            "metric_id": "m",
+            "split_id": null,
+            "value": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "withSetValue:third set pads the first two",
+      "input": null,
+      "op": "withSetValue",
+      "output": {
+        "schema": 1,
+        "sets": [
+          null,
+          null,
+          {
+            "metrics": [
+              {
+                "metric_id": "m",
+                "split_id": null,
+                "value": 8
+              }
+            ],
+            "notes": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "withSetValue:blank removes",
+      "input": {
+        "schema": 1,
+        "sets": [
+          {
+            "metrics": [
+              {
+                "metric_id": "m",
+                "split_id": null,
+                "value": 8
+              }
+            ],
+            "notes": null
+          }
+        ]
+      },
+      "op": "withSetValue",
+      "output": {
+        "schema": 1,
+        "sets": [
+          {
+            "metrics": [],
+            "notes": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "withFlatValue:split",
+      "input": null,
+      "op": "withFlatValue",
+      "output": {
+        "schema": 1,
+        "metrics": [
+          {
+            "metric_id": "m",
+            "split_id": "s1",
+            "value": 12.5
+          }
+        ]
+      }
+    },
+    {
+      "name": "withAddedSet:repeats the last",
+      "input": {
+        "schema": 1,
+        "sets": [
+          {
+            "metrics": [
+              {
+                "metric_id": "m",
+                "split_id": null,
+                "value": 3
+              }
+            ],
+            "notes": "x"
+          }
+        ]
+      },
+      "op": "withAddedSet",
+      "output": {
+        "schema": 1,
+        "sets": [
+          {
+            "metrics": [
+              {
+                "metric_id": "m",
+                "split_id": null,
+                "value": 3
+              }
+            ],
+            "notes": "x"
+          },
+          {
+            "metrics": [
+              {
+                "metric_id": "m",
+                "split_id": null,
+                "value": 3
+              }
+            ],
+            "notes": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "withRemovedSet:first",
+      "input": {
+        "schema": 1,
+        "sets": [
+          {
+            "metrics": [],
+            "notes": "a"
+          },
+          {
+            "metrics": [
+              {
+                "metric_id": "m",
+                "split_id": null,
+                "value": 1
+              }
+            ],
+            "notes": null
+          }
+        ]
+      },
+      "op": "withRemovedSet",
+      "output": {
+        "schema": 1,
+        "sets": [
+          {
+            "metrics": [
+              {
+                "metric_id": "m",
+                "split_id": null,
+                "value": 1
+              }
+            ],
+            "notes": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "withNotes:notes",
+      "input": null,
+      "op": "withNotes",
+      "output": {
+        "schema": 1,
+        "notes": "Keep it light"
+      }
+    }
+  ],
+  "summaries": [
+    {
+      "input": null,
+      "output": ""
+    },
+    {
+      "input": {
+        "schema": 1,
+        "sets": [
+          {
+            "metrics": []
+          },
+          {
+            "metrics": []
+          },
+          {
+            "metrics": []
+          }
+        ]
+      },
+      "output": "3 sets"
+    },
+    {
+      "input": {
+        "schema": 1,
+        "metrics": [
+          {
+            "metric_id": "m",
+            "split_id": null,
+            "value": 1
+          },
+          {
+            "metric_id": "n",
+            "split_id": null,
+            "value": 2
+          }
+        ],
+        "notes": "n"
+      },
+      "output": "2 values · notes"
+    },
+    {
+      "input": {
+        "schema": 1,
+        "sets": [
+          {
+            "metrics": [],
+            "notes": "one"
+          }
+        ],
+        "tags": [
+          "t"
+        ]
+      },
+      "output": "1 set · notes · tags"
+    }
+  ],
+  "planned": [
+    {
+      "metricId": "m",
+      "setIndex": 0,
+      "output": 10
+    },
+    {
+      "metricId": "m",
+      "setIndex": 1,
+      "output": null
+    },
+    {
+      "metricId": "f",
+      "setIndex": null,
+      "output": 4
+    }
+  ],
+  "evaluations": [
+    {
+      "planned": 10,
+      "actual": "12",
+      "higher_is_better": true,
+      "output": "met"
+    },
+    {
+      "planned": 10,
+      "actual": 9,
+      "higher_is_better": true,
+      "output": "under"
+    },
+    {
+      "planned": 10,
+      "actual": 9,
+      "higher_is_better": false,
+      "output": "met"
+    },
+    {
+      "planned": 10,
+      "actual": "",
+      "higher_is_better": true,
+      "output": "pending"
+    },
+    {
+      "planned": 10,
+      "actual": null,
+      "higher_is_better": null,
+      "output": "pending"
+    }
+  ]
+}

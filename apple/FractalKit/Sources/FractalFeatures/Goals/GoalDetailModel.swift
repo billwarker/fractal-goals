@@ -117,8 +117,7 @@ public final class GoalDetailModel {
     }
 
     public var timeZone: TimeZone {
-        let zone = app.user?["timezone"]?.string ?? app.user?["preferences"]?["timezone"]?.string
-        return zone.flatMap(TimeZone.init(identifier:)) ?? .current
+        app.timeZone
     }
 
     /// The header's dates: Created, then Completed (replacing Due once done) or Due, then Age.

@@ -257,8 +257,8 @@ struct SessionDetailsPane: View {
             if let view = model.goalsView, let tree = view["goal_tree"].present {
                 let shown = Set(["automatic_goal_ids", "manual_goal_ids", "session_goal_ids"].flatMap { view[$0]?.array?.compactMap(\.string) ?? [] })
                 let rows = Self.rows(tree, shown: shown)
-                GoalHierarchyRows(rows: rows, levels: model.levels, edgeState: Self.edgeStates(rows, view: view, model: model)) { _ in
-                    path.append(.goals(rootId: model.rootId))
+                GoalHierarchyRows(rows: rows, levels: model.levels, edgeState: Self.edgeStates(rows, view: view, model: model)) { id in
+                    path.append(.goal(rootId: model.rootId, goalId: id))
                 }
             } else {
                 Text("Goals need a connection the first time.")

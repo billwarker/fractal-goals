@@ -23,6 +23,7 @@ struct SessionDetailView: View {
                         AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: nil, path: $path)
                         ScrollView {
                             VStack(spacing: 16) {
+                                SyncIndicator(model: SyncStatusModel(app: app, scope: model.sessionId))
                                 if model.session == nil {
                                     if model.loaded {
                                         Text("This session isn't on this phone yet.").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
@@ -31,8 +32,12 @@ struct SessionDetailView: View {
                                         ProgressView().padding(.top, 40)
                                     }
                                 }
-                                ForEach(model.sections) { section in
-                                    SessionSectionView(model: model, section: section, run: run, startTimer: startTimer)
+                                if model.isQuick {
+                                    QuickSessionWorkspace(model: model, run: run)
+                                } else {
+                                    ForEach(model.sections) { section in
+                                        SessionSectionView(model: model, section: section, run: run, startTimer: startTimer)
+                                    }
                                 }
                             }
                             .padding(.horizontal, 12)
@@ -48,7 +53,8 @@ struct SessionDetailView: View {
                         }
                     }
                 }
-                dock
+                // A quick session has no side pane.
+                if !model.isQuick { dock }
             }
         }
         .background(Palette.appBackground)

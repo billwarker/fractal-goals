@@ -32,7 +32,7 @@ public final class GoalTimelineModel {
     }
 
     var timeZone: String {
-        app.user?["timezone"]?.string ?? app.user?["preferences"]?["timezone"]?.string ?? TimeZone.current.identifier
+        app.timeZone.identifier
     }
 
     var path: String { "\(rootId)/goals/\(goalId)/activity-heatmap" }

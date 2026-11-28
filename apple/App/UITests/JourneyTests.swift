@@ -1,0 +1,236 @@
+import XCTest
+
+/// End-to-end journeys against scripts/browser_test_server.py (port 8012, the sweep showcase seed, plus
+/// apple/scripts/parity-extras.mjs): each acts in the app, then checks the server saw it, then puts
+/// the seed back. Offline journeys take the app offline with the UI-testing network switch.
+@MainActor
+final class JourneyTests: XCTestCase {
+    nonisolated static let base = URL(string: "http://127.0.0.1:8012/api/")!
+    static let root = "sweep-showcase-root"
+    var app: XCUIApplication!
+    var token = ""
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+        token = try await Self.login()
+        app = XCUIApplication()
+    }
+
+    // MARK: Journeys
+
+    /// Goal Detail: complete a goal, see the server record it, then mark it incomplete again.
+    func testCompleteAndUncompleteAGoal() async throws {
+        let goalId = "sweep-goal-ii-v-i"
+        try await reset(goal: goalId)
+        openFractal()
+        app.staticTexts["Improvise over ii–V–I"].firstMatch.tap()
+        tapFooter("Mark Complete")
+        tap("Complete Goal")
+        try await waitFor("the goal to be completed") { try await self.goal(goalId)["completed"] as? Bool == true }
+        tapFooter("Mark Incomplete")
+        tap("Mark Incomplete")
+        try await waitFor("the goal to be incomplete") { try await self.goal(goalId)["completed"] as? Bool == false }
+    }
+
+    /// A child goal added offline is queued on the phone and reaches the server on reconnecting.
+    func testAddAChildGoalOfflineThenReconnect() async throws {
+        let name = "Offline child \(Int(Date().timeIntervalSince1970))"
+        openFractal()
+        setNetwork(offline: true)
+        app.staticTexts["Improvise over ii–V–I"].firstMatch.tap()
+        let add = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '+ Add Child'")).firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        app.buttons["Options"].firstMatch.swipeLeft()
+        sleep(1)
+        add.tap()
+        let level = app.buttons["Short Term Goal"].firstMatch
+        if level.waitForExistence(timeout: 3) { level.tap() }
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText(name)
+        tap("Create")
+        sleep(2)
+        let created = try await goals().contains { $0["name"] as? String == name }
+        XCTAssertFalse(created, "nothing should reach the server while offline")
+        setNetwork(offline: false)
+        try await waitFor("the child goal to sync") { try await self.goals().contains { $0["name"] as? String == name } }
+        if let id = try await goals().first(where: { $0["name"] as? String == name })?["id"] as? String {
+            _ = try await request("DELETE", "\(Self.root)/goals/\(id)")
+        }
+    }
+
+    /// A session run offline (an activity's timer started) is saved on reconnecting.
+    func testRunASessionOfflineThenReconnect() async throws {
+        let session = try await sessionInProgress()
+        let sessionId = try XCTUnwrap(session["id"] as? String)
+        let instanceIds = ((session["activity_instances"] as? [[String: Any]]) ?? []).compactMap { $0["id"] as? String }
+        for id in instanceIds { try await resetTimer(id, session: sessionId) }
+        openFractal()
+        setNetwork(offline: true)
+        app.buttons["SESSION IN PROGRESS"].firstMatch.tap()
+        sleep(2)
+        let start = app.buttons.matching(NSPredicate(format: "label == 'Start'")).firstMatch
+        XCTAssertTrue(start.waitForExistence(timeout: 10))
+        start.tap()
+        sleep(3)
+        let early = try await request("GET", "\(Self.root)/sessions/\(sessionId)") as? [String: Any]
+        XCTAssertFalse(((early?["activity_instances"] as? [[String: Any]]) ?? []).contains { $0["time_start"] as? String != nil },
+                       "nothing should reach the server while offline")
+        setNetwork(offline: false)
+        try await waitFor("the timer start to sync") {
+            let fresh = try await self.request("GET", "\(Self.root)/sessions/\(sessionId)") as? [String: Any]
+            let instances = (fresh?["activity_instances"] as? [[String: Any]]) ?? []
+            return instances.contains { $0["time_start"] as? String != nil }
+        }
+        for id in instanceIds { try await resetTimer(id, session: sessionId) }
+    }
+
+    /// Programs: today's day marked complete from its sheet.
+    func testMarkAProgramDayComplete() async throws {
+        openFractal()
+        let header = app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.09))
+        header.press(forDuration: 0.05, thenDragTo: header.withOffset(CGVector(dx: -250, dy: 0)), withVelocity: 400, thenHoldForDuration: 0.2)
+        app.buttons["PROGRAMS"].firstMatch.tap()
+        sleep(3)
+        let formatter = DateFormatter()
+        formatter.dateFormat = "EEEE, MMMM d, yyyy"
+        let today = formatter.string(from: Date())
+        let cell = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", today)).firstMatch
+        XCTAssertTrue(cell.waitForExistence(timeout: 10))
+        cell.tap()
+        sleep(2)
+        tap("Change status")
+        tap("Mark complete")
+        let day = DateFormatter()
+        day.dateFormat = "yyyy-MM-dd"
+        let key = day.string(from: Date())
+        try await waitFor("the server to record the day complete") { try await self.manualStatus(on: key) == "complete" }
+        XCTAssertTrue(app.staticTexts["Complete"].firstMatch.waitForExistence(timeout: 10), "the sheet shows Complete")
+        // Back to automatic, so the seed is as it was.
+        tap("Change status")
+        tap("Use automatic status")
+        try await waitFor("the day back on automatic") { try await self.manualStatus(on: key) == nil }
+    }
+
+    // MARK: App steps
+
+    private func openFractal() {
+        app.launchArguments = ["--ui-testing"]
+        app.launchEnvironment["FRACTAL_API_URL"] = "http://127.0.0.1:8012"
+        app.launch()
+        let field = app.textFields["Username or Email"]
+        if field.waitForExistence(timeout: 10) {
+            field.tap()
+            field.typeText("sweep_admin")
+            let password = app.secureTextFields["Password"]
+            password.tap()
+            password.typeText("SweepAdmin123!")
+            app.buttons["LOG IN"].tap()
+        }
+        let fractal = app.staticTexts["Play jazz guitar at a jam session"].firstMatch
+        XCTAssertTrue(fractal.waitForExistence(timeout: 60))
+        fractal.tap()
+        sleep(2)
+    }
+
+    private func setNetwork(offline: Bool) {
+        let name = offline ? "com.fractalgoals.uitest.offline" : "com.fractalgoals.uitest.online"
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName(name as CFString), nil, nil, true)
+        sleep(1)
+    }
+
+    /// Goal Detail's footer scrolls sideways; brings `label` into view and taps it.
+    private func tapFooter(_ label: String) {
+        XCTAssertTrue(app.buttons["Options"].firstMatch.waitForExistence(timeout: 10))
+        app.buttons["Options"].firstMatch.swipeLeft()
+        sleep(1)
+        let button = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 10), "\(label) in the footer")
+        button.tap()
+        sleep(1)
+    }
+
+    @MainActor
+    private func tap(_ label: String, timeout: TimeInterval = 10) {
+        let button = app.buttons[label].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: timeout), label)
+        button.tap()
+        sleep(1)
+    }
+
+    // MARK: Server
+
+    nonisolated static func login() async throws -> String {
+        var request = URLRequest(url: base.appending(path: "auth/login"))
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONSerialization.data(withJSONObject: ["username_or_email": "sweep_admin", "password": "SweepAdmin123!"])
+        let (data, _) = try await URLSession.shared.data(for: request)
+        let body = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        return (body?["token"] as? String) ?? (body?["access_token"] as? String) ?? ""
+    }
+
+    @discardableResult
+    func request(_ method: String, _ path: String, _ body: [String: Any]? = nil) async throws -> Any? {
+        var request = URLRequest(url: URL(string: path, relativeTo: Self.base)!.absoluteURL)
+        request.httpMethod = method
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        if let body {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        }
+        let (data, _) = try await URLSession.shared.data(for: request)
+        return data.isEmpty ? nil : try? JSONSerialization.jsonObject(with: data)
+    }
+
+    func goal(_ id: String) async throws -> [String: Any] {
+        let value = try await request("GET", "\(Self.root)/goals/\(id)") as? [String: Any] ?? [:]
+        return (value["attributes"] as? [String: Any]).map { value.merging($0) { first, _ in first } } ?? value
+    }
+
+    func goals() async throws -> [[String: Any]] {
+        func flatten(_ node: [String: Any]) -> [[String: Any]] {
+            [node] + ((node["children"] as? [[String: Any]]) ?? []).flatMap(flatten)
+        }
+        let tree = try await request("GET", "\(Self.root)/goals") as? [String: Any] ?? [:]
+        return flatten(tree)
+    }
+
+    func reset(goal id: String) async throws {
+        if try await goal(id)["completed"] as? Bool == true {
+            _ = try await request("PATCH", "\(Self.root)/goals/\(id)/complete", ["completed": false])
+        }
+    }
+
+    /// The app's own timer reset (SessionOps .reset): the instance's times cleared.
+    func resetTimer(_ instanceId: String, session sessionId: String) async throws {
+        try await request("PUT", "\(Self.root)/activity-instances/\(instanceId)", [
+            "session_id": sessionId, "time_start": NSNull(), "time_stop": NSNull(), "duration_seconds": NSNull(),
+            "target_duration_seconds": NSNull(), "completed": false,
+        ])
+    }
+
+    func manualStatus(on day: String) async throws -> String? {
+        let feed = try await request("GET", "\(Self.root)/programs/calendar-feed?range_start=\(day)&range_end=\(day)&timezone=\(TimeZone.current.identifier)")
+            as? [String: Any]
+        let days = (feed?["program_days"] as? [[String: Any]]) ?? []
+        return days.first { $0["date"] as? String == day }?["manual_status"] as? String
+    }
+
+    func sessionInProgress() async throws -> [String: Any] {
+        let list = try await request("GET", "\(Self.root)/sessions") as? [String: Any]
+        let sessions = (list?["sessions"] as? [[String: Any]]) ?? []
+        let open = try XCTUnwrap(sessions.first { $0["name"] as? String == "Circuit practice" }, "run apple/scripts/parity-extras.mjs first")
+        return try await request("GET", "\(Self.root)/sessions/\(open["id"] as? String ?? "")") as? [String: Any] ?? open
+    }
+
+    func waitFor(_ what: String, timeout: TimeInterval = 60, _ condition: () async throws -> Bool) async throws {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if try await condition() { return }
+            try await Task.sleep(for: .seconds(2))
+        }
+        XCTFail("Timed out waiting for \(what)")
+    }
+}

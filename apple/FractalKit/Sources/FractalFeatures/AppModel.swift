@@ -28,6 +28,8 @@ public final class AppModel {
     /// Queued changes the server hasn't saved, and refused ones awaiting review.
     public private(set) var pendingCount = 0
     public private(set) var rejectedCount = 0
+    /// Bumped when a device preference changes, so views reading them refresh.
+    public internal(set) var preferencesVersion = 0
 
     public let configuration: APIConfiguration
     public let api: APIClient

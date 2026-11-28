@@ -81,6 +81,30 @@ public enum Prescription {
         with(value, "sets", .array((value?["sets"]?.array ?? []).enumerated().filter { $0.offset != index }.map(\.element)))
     }
 
+    /// getPlannedValue: the plan's value for a metric (in a planned set, or among the flat values).
+    public static func planned(_ value: JSONValue?, metricId: String, setIndex: Int? = nil, splitId: String? = nil) -> Double? {
+        guard let value else { return nil }
+        if let setIndex {
+            guard let sets = value["sets"]?.array, sets.indices.contains(setIndex) else { return nil }
+            return entry(sets[setIndex]["metrics"]?.array ?? [], metricId: metricId, splitId: splitId)
+        }
+        return entry(value["metrics"]?.array ?? [], metricId: metricId, splitId: splitId)
+    }
+
+    public enum PlanState: Sendable { case pending, met, under }
+
+    /// evaluatePlannedMetric: lower meets the plan only when higher isn't better.
+    public static func evaluate(planned: Double, actual: JSONValue?, higherIsBetter: Bool?) -> PlanState {
+        guard let actual = actual?.number ?? actual?.string.flatMap({ Double($0.trimmingCharacters(in: .whitespaces)) }) else { return .pending }
+        return (higherIsBetter == false ? actual <= planned : actual >= planned) ? .met : .under
+    }
+
+    /// formatPlannedValue: the metric's precision without padding zeros.
+    public static func format(_ value: Double, precision: Int) -> String {
+        let rounded = (value * pow(10, Double(precision))).rounded() / pow(10, Double(precision))
+        return rounded.rounded() == rounded ? String(Int(rounded)) : String(rounded)
+    }
+
     /// summarizePrescription: "3 sets", "2 values · notes".
     public static func summary(_ value: JSONValue?) -> String {
         guard let value else { return "" }

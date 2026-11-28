@@ -6,10 +6,13 @@ import Synchronization
 /// signal starts a sync.
 public final class Connectivity: Sendable {
     private let monitor = NWPathMonitor()
-    private let state = Mutex((online: true, listeners: [UUID: @Sendable (Bool) -> Void]()))
+    private let state = Mutex((online: true, forced: Bool?.none, listeners: [UUID: @Sendable (Bool) -> Void]()))
 
     public init() {
-        monitor.pathUpdateHandler = { [weak self] path in self?.update(path.status == .satisfied) }
+        monitor.pathUpdateHandler = { [weak self] path in
+            guard self?.state.withLock({ $0.forced }) == nil else { return }
+            self?.update(path.status == .satisfied)
+        }
         monitor.start(queue: DispatchQueue(label: "com.fractalgoals.connectivity"))
     }
 
@@ -24,6 +27,15 @@ public final class Connectivity: Sendable {
         state.withLock { $0.listeners[id] = listener }
         return id
     }
+
+    /// Holds the connection up or down regardless of the network (UI tests take the app offline with it);
+    /// nil follows the network again.
+    public func force(online: Bool?) {
+        state.withLock { $0.forced = online }
+        update(online ?? (monitor.currentPath.status == .satisfied))
+    }
+
+    public var isForcedOffline: Bool { state.withLock { $0.forced == false } }
 
     public func stop(_ id: UUID) { _ = state.withLock { $0.listeners.removeValue(forKey: id) } }
 

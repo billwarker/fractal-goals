@@ -1,0 +1,390 @@
+import FractalAPI
+import FractalDesign
+import FractalFeatures
+import SwiftUI
+
+/// pages/CreateSessionTemplate.jsx (Manage Session Templates) at phone width: Sort and + Create Template
+/// in the header row; the template cards, then "Archived templates" folded away.
+struct TemplatesView: View {
+    @State var model: TemplatesModel
+    @Binding var path: [Route]
+    @Environment(AppModel.self) private var app
+    @State private var building: Building?
+    @State private var deleting: JSONValue?
+    @State private var showArchived = false
+    @State private var failure: String?
+
+    struct Building: Identifiable {
+        let template: JSONValue?
+        let copy: Bool
+        var id: String { "\(template?["id"]?.string ?? "new")\(copy ? ":copy" : "")" }
+    }
+
+    var body: some View {
+        let sections = model.sections
+        VStack(spacing: 0) {
+            AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: nil, path: $path)
+            toolbar
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    if let failure { Text(failure).font(Metric.font("sm")).foregroundStyle(Palette.danger) }
+                    if !model.loaded {
+                        Text("Loading templates…").font(Metric.font(size: 14)).foregroundStyle(Palette.textMuted).padding(40)
+                    } else if model.templates.isEmpty {
+                        VStack(spacing: 16) {
+                            Text("No session templates created yet").font(Metric.font(size: 16)).foregroundStyle(Palette.textMuted)
+                            HeaderButton(title: "+ Create Your First Template", variant: .primary) { building = Building(template: nil, copy: false) }
+                        }
+                        .frame(maxWidth: .infinity).padding(40)
+                    } else {
+                        ForEach(sections.active, id: \.self) { template in card(template) }
+                        if !sections.archived.isEmpty {
+                            Button { showArchived.toggle() } label: {
+                                HStack(spacing: 6) {
+                                    Image(systemName: showArchived ? "chevron.down" : "chevron.right").font(.system(size: 11, weight: .semibold))
+                                    Text("Archived templates (\(sections.archived.count))").font(Metric.font(size: 14, weight: .medium))
+                                }
+                                .foregroundStyle(Palette.textSecondary)
+                            }
+                            .buttonStyle(.plain)
+                            if showArchived { ForEach(sections.archived, id: \.self) { template in card(template) } }
+                        }
+                    }
+                }
+                .padding(.horizontal, 12).padding(.vertical, 12)
+            }
+            .gridPaper(spacing: 16)
+            .refreshable { await model.refresh() }
+        }
+        .background(Palette.appBackground)
+        #if os(iOS)
+        .toolbar(.hidden, for: .navigationBar)
+        #endif
+        .task { await model.observe() }
+        .sheet(item: $building) { build in TemplateBuilderSheet(model: model, template: build.copy ? nil : build.template, seed: build.template, copy: build.copy) }
+        .alert("Delete Template", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { template in
+            Button("Delete", role: .destructive) { run { try await model.delete(template) } }
+            Button("Cancel", role: .cancel) {}
+        } message: { template in Text("Are you sure you want to delete \"\(template["name"]?.string ?? "")\"? This action cannot be undone.") }
+    }
+
+    private var toolbar: some View {
+        HStack(spacing: 12) {
+            if !model.templates.isEmpty {
+                Text("Sort").font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                SettingsSelect(options: TemplatesModel.sorts.map { ($0.value, $0.label) }, value: $model.sort)
+                    .frame(minHeight: 44)
+            }
+            Spacer(minLength: 0)
+            HeaderButton(title: "+ Create Template", variant: .primary) { building = Building(template: nil, copy: false) }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 12)
+        .background(Palette.appBackground)
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
+    }
+
+    /// TemplateCard: the name badge, Archived and Active Program pills, description, average length,
+    /// sections and activities, the first four section names; Duplicate, Archive or Reactivate, Delete.
+    private func card(_ template: JSONValue) -> some View {
+        let data = template["template_data"]
+        let sections = data?["sections"]?.array ?? []
+        let activityCount = sections.reduce(0) { sum, section in
+            sum + ((section["items"]?.array ?? section["activities"]?.array ?? section["exercises"]?.array ?? [])
+                .filter { $0["type"]?.string != "rest" }.count)
+        }
+        let stats = template["stats"]
+        let samples = Int(stats?["sample_count"]?.number ?? stats?["session_count"]?.number ?? 0)
+        let average = samples > 1 ? CatalogueFormat.averageDuration(stats?["average_duration_seconds"]?.number) : nil
+        let archived = template["is_archived"]?.bool == true
+        return VStack(alignment: .leading, spacing: 10) {
+            TemplateNameBadge(name: template["name"]?.string ?? "", color: data?["template_color"]?.string ?? TemplateDraft.defaultColor)
+            if archived || template["is_used_in_active_program"]?.bool == true {
+                HStack(spacing: 6) {
+                    if archived { pill("Archived", color: Palette.textMuted) }
+                    if template["is_used_in_active_program"]?.bool == true { pill("Active Program", color: Palette.success) }
+                }
+            }
+            if let description = template["description"]?.string, !description.isEmpty {
+                Text(description).font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary)
+            }
+            FlowLayout(spacing: 14, lineSpacing: 6) {
+                if let average {
+                    HStack(spacing: 5) {
+                        Image(systemName: "clock").font(.system(size: 12)).foregroundStyle(Palette.brand)
+                        Text("Avg \(average)").foregroundStyle(Palette.textSecondary)
+                        Text("(\(samples))").foregroundStyle(Palette.textMuted)
+                    }
+                }
+                HStack(spacing: 5) {
+                    Text("§").foregroundStyle(Palette.success)
+                    Text("\(sections.count) section\(sections.count == 1 ? "" : "s")").foregroundStyle(Palette.textSecondary)
+                }
+                HStack(spacing: 5) {
+                    Text("◆").font(.system(size: 9)).foregroundStyle(ThemeColor("color-mode-sets"))
+                    Text("\(activityCount) activit\(activityCount == 1 ? "y" : "ies")").foregroundStyle(Palette.textSecondary)
+                }
+            }
+            .font(Metric.font(size: 13))
+            if !sections.isEmpty {
+                FlowLayout(spacing: 6, lineSpacing: 6) {
+                    ForEach(Array(sections.prefix(4).enumerated()), id: \.offset) { _, section in
+                        Text(section["name"]?.string ?? "").font(Metric.font(size: 11)).foregroundStyle(Palette.textPrimary)
+                            .padding(.horizontal, 8).padding(.vertical, 4)
+                            .background(Palette.card, in: RoundedRectangle(cornerRadius: 4))
+                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                    }
+                    if sections.count > 4 {
+                        Text("+\(sections.count - 4) more").font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted)
+                    }
+                }
+            }
+            Rectangle().fill(Palette.border).frame(height: 1)
+            HStack(spacing: 8) {
+                Button("Duplicate") { building = Building(template: template, copy: true) }.buttonStyle(GhostButtonStyle())
+                Button(archived ? "Reactivate" : "Archive") { run { try await model.setArchived(template, !archived) } }
+                    .buttonStyle(GhostButtonStyle())
+                Button("Delete") { deleting = template }.buttonStyle(GhostButtonStyle())
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
+        .contentShape(Rectangle())
+        .onTapGesture { building = Building(template: template, copy: false) }
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func pill(_ text: String, color: ThemeColor) -> some View {
+        Text(text).font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(color)
+            .padding(.horizontal, 10).padding(.vertical, 4)
+            .background(color.opacity(0.12), in: Capsule())
+            .overlay(Capsule().strokeBorder(color.opacity(0.5), lineWidth: 1))
+    }
+
+    private func run(_ action: @escaping () async throws -> Void) {
+        Task { do { failure = nil; try await action() } catch { failure = OnlineAction.message(error) } }
+    }
+}
+
+/// TemplateBuilderModal: name, description, colour with its badge preview, total duration; sections
+/// (name, minutes, the group the add-activity picker opens in) each with its activities and circuits.
+struct TemplateBuilderSheet: View {
+    let model: TemplatesModel
+    let template: JSONValue?
+    let seed: JSONValue?
+    let copy: Bool
+    @Environment(\.dismiss) private var dismiss
+    @State private var draft = TemplateDraft()
+    @State private var sectionEditor: SectionEditor?
+    @State private var addingTo: Int?
+    @State private var error: String?
+    @State private var working = false
+
+    struct SectionEditor: Identifiable {
+        var index: Int?
+        var name = ""
+        var minutes = "10"
+        var groupId = ""
+        var id: String { "\(index ?? -1)" }
+    }
+
+    static let colors = ["#4A90E2", "#2ECC71", "#E67E22", "#E74C3C", "#9B59B6", "#1ABC9C", "#F1C40F", "#34495E"]
+
+    var body: some View {
+        WebModal(title: template == nil ? "Create Template" : "Edit Template", primary: template == nil ? "Create Template" : "Save Template",
+                 working: working, error: error, primaryAction: save) {
+            ModalField(label: "Template Name") { WebTextField(placeholder: "e.g., Morning Guitar Practice", text: $draft.name) }
+            ModalField(label: "Description") { WebTextField(placeholder: "Describe this practice template...", text: $draft.description, multiline: true) }
+            ModalField(label: "Template Color") {
+                HStack(spacing: 8) {
+                    ForEach(Self.colors, id: \.self) { color in
+                        Button { draft.color = color } label: {
+                            Circle().fill(Color(hex: color)).frame(width: 26, height: 26)
+                                .overlay(Circle().strokeBorder(Palette.textPrimary, lineWidth: draft.color.uppercased() == color ? 2 : 0))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(color)
+                    }
+                }
+            }
+            ModalField(label: "Preview") {
+                TemplateNameBadge(name: draft.name.isEmpty ? "Template Name" : draft.name, color: draft.color)
+            }
+            HStack {
+                Text("Total Duration: ").font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
+                    + Text("\(draft.totalMinutes) minutes").font(Metric.font("sm", weight: .bold)).foregroundStyle(Palette.textPrimary)
+                Spacer()
+                Button("+ Add Section") { sectionEditor = SectionEditor() }.buttonStyle(SmallButtonStyle(variant: .primary))
+            }
+            Text("Sections").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+            if draft.sections.isEmpty {
+                Text("No sections yet. Click \"Add Section\" to start building your template.").font(Metric.font("sm"))
+                    .foregroundStyle(Palette.textMuted).frame(maxWidth: .infinity).padding(20)
+                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+            }
+            ForEach(Array(draft.sections.indices), id: \.self) { index in section(index) }
+        }
+        .onAppear { if let seed { draft = TemplateDraft(seed, copy: copy) } }
+        .sheet(item: $sectionEditor) { editor in sectionSheet(editor) }
+        .overlay {
+            if let index = addingTo {
+                ActivityPicker(activities: model.activities + model.circuitList.map(Self.circuitEntry), groups: model.groups, initial: [],
+                               apply: { ids in
+                                   let catalogue = model.activities + model.circuitList.map(Self.circuitEntry)
+                                   for id in ids { if let entry = catalogue.first(where: { $0["id"]?.string == id }) { draft.add(entry, toSection: index) } }
+                               }, close: { addingTo = nil }, title: "Add to \(draft.sections[safe: index]?.name ?? "section")")
+            }
+        }
+    }
+
+    /// buildTemplateActivityCatalogue: circuits listed beside activities.
+    static func circuitEntry(_ circuit: JSONValue) -> JSONValue {
+        var object = circuit.object ?? [:]
+        object["circuit_definition_id"] = circuit["id"]
+        object["id"] = .string("circuit:\(circuit["id"]?.string ?? "")")
+        object["name"] = .string("\(circuit["name"]?.string ?? "Circuit") (Circuit)")
+        return .object(object)
+    }
+
+    private func section(_ index: Int) -> some View {
+        let section = draft.sections[index]
+        let groupLabel = section.fields["default_activity_group_id"]?.string.flatMap { id in model.groups.first { $0["id"]?.string == id }?["name"]?.string }
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 8) {
+                        Text(section.name).font(Metric.font("md", weight: .bold)).foregroundStyle(Palette.textPrimary)
+                        Text("\(section.minutes) min").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                    }
+                    Text("\(section.items.count) item\(section.items.count == 1 ? "" : "s")").font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
+                    if let groupLabel { Text("Opens in \(groupLabel)").font(Metric.font("xs")).foregroundStyle(Palette.textSecondary) }
+                }
+                Spacer()
+                HStack(spacing: 4) {
+                    Button { sectionEditor = SectionEditor(index: index, name: section.name, minutes: String(section.minutes),
+                                                           groupId: section.fields["default_activity_group_id"]?.string ?? "") } label: {
+                        Image(systemName: "pencil").font(.system(size: 12))
+                    }
+                    .buttonStyle(SmallButtonStyle()).accessibilityLabel("Edit section")
+                    Button("↑") { draft.moveSection(index, up: true) }.buttonStyle(SmallButtonStyle()).disabled(index == 0)
+                    Button("↓") { draft.moveSection(index, up: false) }.buttonStyle(SmallButtonStyle()).disabled(index == draft.sections.count - 1)
+                    Button { draft.sections.remove(at: index) } label: { Image(systemName: "xmark").font(.system(size: 12)) }
+                        .buttonStyle(SmallButtonStyle(variant: .danger)).accessibilityLabel("Remove section")
+                }
+            }
+            ForEach(Array(section.items.enumerated()), id: \.offset) { itemIndex, item in
+                itemRow(item, section: index, at: itemIndex, count: section.items.count)
+            }
+            Button("+ Add Activity") { addingTo = index }.buttonStyle(SmallButtonStyle())
+        }
+        .padding(10)
+        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
+    }
+
+    private func itemName(_ item: JSONValue) -> String {
+        if item["type"]?.string == "circuit" {
+            return model.circuitList.first { $0["id"]?.string == item["circuit_definition_id"]?.string }?["name"]?.string ?? "Archived circuit"
+        }
+        if let name = item["name"]?.string { return name }
+        return model.activities.first { $0["id"]?.string == item["activity_definition_id"]?.string }?["name"]?.string ?? "Activity"
+    }
+
+    private func itemRow(_ item: JSONValue, section index: Int, at itemIndex: Int, count: Int) -> some View {
+        let name = itemName(item)
+        let plan: JSONValue? = item["prescription"].flatMap { $0.isNull ? nil : $0 }
+        return HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name).font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                if item["type"]?.string == "circuit" { Text("Circuit").font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
+                if let plan { Text("Plan: \(Prescription.summary(plan))").font(Metric.font("xs")).foregroundStyle(Palette.textSecondary) }
+            }
+            Spacer()
+            Button("↑") { draft.moveItem(section: index, item: itemIndex, up: true) }.font(Metric.font("sm")).buttonStyle(.plain)
+                .disabled(itemIndex == 0).accessibilityLabel("Move up")
+            Button("↓") { draft.moveItem(section: index, item: itemIndex, up: false) }.font(Metric.font("sm")).buttonStyle(.plain)
+                .disabled(itemIndex == count - 1).accessibilityLabel("Move down")
+            Button { draft.sections[index].items.remove(at: itemIndex) } label: {
+                Image(systemName: "xmark").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.textSecondary).frame(width: 28, height: 28)
+            }
+            .buttonStyle(.plain).accessibilityLabel("Remove \(name)")
+        }
+        .foregroundStyle(Palette.textSecondary)
+        .padding(8)
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+    }
+
+    private func sectionSheet(_ editor: SectionEditor) -> some View {
+        SectionEditorSheet(editor: editor, groups: model.groups) { result in
+            if let index = result.index, draft.sections.indices.contains(index) {
+                draft.sections[index].fields["name"] = .string(result.name)
+                draft.sections[index].fields["duration_minutes"] = .number(Double(result.minutes))
+                draft.sections[index].fields["default_activity_group_id"] = result.groupId.isEmpty ? .null : .string(result.groupId)
+            } else {
+                draft.sections.append(.init(fields: ["name": .string(result.name), "duration_minutes": .number(Double(result.minutes)),
+                                                     "default_activity_group_id": result.groupId.isEmpty ? .null : .string(result.groupId)],
+                                            items: []))
+            }
+        }
+        .presentationDetents([.medium])
+    }
+
+    private func save() {
+        if let problem = draft.problem { error = problem; return }
+        working = true
+        Task {
+            do {
+                try await model.save(template: template, name: draft.name.trimmingCharacters(in: .whitespaces), description: draft.description,
+                                     data: draft.data)
+                dismiss()
+            } catch {
+                self.error = OnlineAction.message(error)
+            }
+            working = false
+        }
+    }
+}
+
+/// The builder's section form: name, minutes, and the group "+ Add Activity" opens in.
+struct SectionEditorSheet: View {
+    struct Result { let index: Int?; let name: String; let minutes: Int; let groupId: String }
+
+    @State var editor: TemplateBuilderSheet.SectionEditor
+    let groups: [JSONValue]
+    let done: (Result) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var error: String?
+
+    var body: some View {
+        WebModal(title: editor.index == nil ? "Add Section" : "Edit Section", primary: editor.index == nil ? "Add Section" : "Update Section",
+                 error: error, primaryAction: submit) {
+            ModalField(label: "Section Name") { WebTextField(placeholder: "e.g., Warm-up", text: $editor.name) }
+            ModalField(label: "Duration (minutes)") {
+                WebTextField(placeholder: "10", text: $editor.minutes)
+                    #if os(iOS)
+                    .keyboardType(.numberPad)
+                    #endif
+            }
+            ModalField(label: "Default activity group", hint: "Where \"+ Add Activity\" opens for this section.") {
+                SettingsSelect(options: [("", "(None)")] + groups.compactMap { group in group["id"]?.string.map { ($0, group["name"]?.string ?? "") } },
+                               value: $editor.groupId)
+            }
+        }
+    }
+
+    private func submit() {
+        switch TemplateDraft.sectionDuration(name: editor.name, minutes: editor.minutes) {
+        case .failure(let failure): error = failure.message
+        case .success(let minutes):
+            done(Result(index: editor.index, name: editor.name.trimmingCharacters(in: .whitespaces), minutes: minutes, groupId: editor.groupId))
+            dismiss()
+        }
+    }
+}
+
+extension Array {
+    subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
+}
