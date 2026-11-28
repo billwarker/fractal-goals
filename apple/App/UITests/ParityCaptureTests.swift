@@ -173,6 +173,15 @@ final class ParityCaptureTests: XCTestCase {
         app.buttons["Days"].firstMatch.tap()
         sleep(1)
         save("programs-days", to: directory)
+        app.buttons["Calendar"].firstMatch.tap()
+        app.buttons["Program Options"].firstMatch.tap()
+        sleep(1)
+        save("programs-options", to: directory)
+        app.buttons["Close"].firstMatch.tap()
+        sleep(1)
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Tuesday, November 24'")).firstMatch.tap()
+        sleep(2)
+        save("programs-day-detail", to: directory)
     }
 
     private func save(_ name: String, to directory: String) {

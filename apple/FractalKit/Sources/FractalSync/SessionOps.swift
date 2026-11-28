@@ -408,6 +408,16 @@ public enum SessionOps {
                        entityIds: [noteId], coalesceKey: "note:\(noteId):\(key)")
     }
 
+    /// Pin to (or unpin from) the next session or the next instance of the note's activity: the
+    /// request sends a flag; the note shows "pending" until the server delivers it.
+    public static func carryForward(rootId: String, sessionId: String, noteId: String, on: Bool) -> OpDraft {
+        OpDraft(scope: sessionId, kind: "session.note.update", method: "PUT", path: "\(rootId)/notes/\(noteId)",
+                body: ["carry_forward": .bool(on)],
+                effects: [Effect(type: "note", id: noteId, rootId: rootId,
+                                 edits: [.set([.key("carry_forward")], on ? "pending" : .null)])],
+                entityIds: [noteId], coalesceKey: "note:\(noteId):carry_forward")
+    }
+
     public static func noteDelete(rootId: String, sessionId: String, noteId: String) -> OpDraft {
         OpDraft(scope: sessionId, kind: "session.note.delete", method: "DELETE", path: "\(rootId)/notes/\(noteId)",
                 effects: [Effect(type: "note", id: noteId, rootId: rootId, edits: [.delete])],

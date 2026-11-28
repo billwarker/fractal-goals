@@ -1,0 +1,165 @@
+import Charts
+import FractalAPI
+import FractalDesign
+import FractalFeatures
+import SwiftUI
+
+/// GoalChartsCarousel: the goal's charts one at a time (‹ ›, a dot each), "+ Add chart" from the
+/// saved views, and "Remove this chart" on an attached one. The threshold chart is drawn here; a saved
+/// view, being an Analytics chart, opens in Analytics.
+struct GoalChartsCarousel: View {
+    let model: GoalDetailModel
+    let run: (@escaping () async throws -> Void) -> Void
+    @Binding var path: [Route]
+    @State private var charts: CachedRead?
+    @State private var views: CachedRead?
+    @State private var index = 0
+    @State private var adding = false
+
+    var body: some View {
+        let items = model.chartItems(charts?.value)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Text("Analytics").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textPrimary)
+                Spacer()
+                if items.count > 1 {
+                    Button { index = (index - 1 + items.count) % items.count } label: { Image(systemName: "chevron.left").frame(width: 32, height: 32) }
+                        .accessibilityLabel("Previous chart")
+                    HStack(spacing: 4) {
+                        ForEach(items.indices, id: \.self) { i in
+                            Circle().fill(i == index ? Palette.brand : Palette.border).frame(width: 6, height: 6)
+                        }
+                    }
+                    .accessibilityElement().accessibilityLabel("Chart \(index + 1) of \(items.count)")
+                    Button { index = (index + 1) % items.count } label: { Image(systemName: "chevron.right").frame(width: 32, height: 32) }
+                        .accessibilityLabel("Next chart")
+                }
+                Button("+ Add chart") { adding = true }
+                    .font(Metric.font(size: 12, weight: .medium)).foregroundStyle(Palette.textSecondary)
+                    .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            if items.isEmpty {
+                Text("Track this goal with a saved analytics chart.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+            } else {
+                let item = items[min(index, items.count - 1)]
+                HStack {
+                    Text(item.name).font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(Palette.textPrimary).lineLimit(1)
+                    Spacer()
+                    if let id = item.dashboardId {
+                        Button("Remove this chart") {
+                            run { try await model.detachChart(id); index = 0; await charts?.load() }
+                        }
+                        .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                    }
+                }
+                if item.dashboardId == nil {
+                    ConditionChart(model: model)
+                } else {
+                    Button { path.append(.web("/\(model.rootId)/analytics")) } label: {
+                        Label("Open this chart in Analytics", systemImage: "chart.xyaxis.line")
+                            .font(Metric.font(size: 13, weight: .medium)).foregroundStyle(Palette.brand)
+                            .frame(maxWidth: .infinity, minHeight: 120)
+                            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 6))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .task {
+            let read = model.makeCharts()
+            charts = read
+            await read.load()
+        }
+        .sheet(isPresented: $adding) { addSheet(attached: Set(items.compactMap(\.dashboardId))) }
+    }
+
+    private func addSheet(attached: Set<String>) -> some View {
+        NavigationStack {
+            List {
+                let candidates = (views?.value?.array ?? views?.value?["dashboards"]?.array ?? [])
+                    .filter { !attached.contains($0["id"]?.string ?? "") }
+                if views?.value != nil && candidates.isEmpty {
+                    Text("No saved views to add. Save a view in Analytics first.").foregroundStyle(Palette.textMuted)
+                } else if views?.value == nil {
+                    Text(views?.failure ?? "Loading…").foregroundStyle(Palette.textMuted)
+                }
+                ForEach(candidates, id: \.self) { view in
+                    let problem = GoalDetailModel.attachProblem(view)
+                    Button {
+                        guard let id = view["id"]?.string else { return }
+                        adding = false
+                        run { try await model.attachChart(id); await charts?.load() }
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(view["name"]?.string ?? "").foregroundStyle(problem == nil ? Palette.textPrimary : Palette.textMuted)
+                            if let problem { Text(problem).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted) }
+                        }
+                    }
+                    .disabled(problem != nil)
+                }
+            }
+            .navigationTitle("Add chart")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { adding = false } } }
+        }
+        .task {
+            let read = model.makeAnalyticsViews()
+            views = read
+            await read.load()
+        }
+        .presentationDetents([.medium, .large])
+    }
+}
+
+/// ConditionProgressChart (compact): each contributing session against the threshold's dashed line.
+struct ConditionChart: View {
+    let model: GoalDetailModel
+    @State private var read: CachedRead?
+
+    var body: some View {
+        let payload = read?.value
+        let built = GoalConditionSeries.build(condition: payload?["condition"].present, instances: payload?["instances"]?.array ?? [],
+                                              activity: payload?["activity_definition"].present)
+        let palette = [Color(hex: "#3b82f6"), Color(hex: "#22c55e")]
+        Group {
+            if payload == nil {
+                Text(read?.failure == nil ? "Loading chart…" : "This chart couldn’t load.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+            } else if payload?["condition"].present == nil {
+                Text("This goal has no threshold to chart.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+            } else {
+                Chart {
+                    ForEach(Array(built.series.enumerated()), id: \.offset) { index, series in
+                        ForEach(Array(zip(built.points, series.data).enumerated()), id: \.offset) { _, row in
+                            if let value = row.1 {
+                                LineMark(x: .value("Session", row.0.date), y: .value(series.label, value), series: .value("Series", series.id))
+                                    .foregroundStyle(palette[index % 2])
+                                PointMark(x: .value("Session", row.0.date), y: .value(series.label, value))
+                                    .foregroundStyle(palette[index % 2]).symbolSize(24)
+                            }
+                        }
+                        if let threshold = series.threshold {
+                            RuleMark(y: .value("Threshold", threshold))
+                                .foregroundStyle(palette[index % 2])
+                                .lineStyle(StrokeStyle(lineWidth: 2, dash: [6, 4]))
+                                .annotation(position: .top, alignment: .leading) {
+                                    Text("\(GoalCondition.symbols[series.op ?? ""] ?? "") \(ProgressAggregations.format(threshold))\(series.unit.isEmpty ? "" : " \(series.unit)")")
+                                        .font(Metric.font(size: 10)).foregroundStyle(palette[index % 2])
+                                }
+                        }
+                    }
+                }
+                .chartYScale(domain: .automatic(includesZero: false))
+                .frame(height: 180)
+                .accessibilityLabel(built.series.first.map { "\($0.label) over sessions" } ?? "Progress chart")
+            }
+        }
+        .task {
+            let next = model.makeConditionEvidence()
+            read = next
+            await next.load()
+        }
+    }
+}

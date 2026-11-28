@@ -473,7 +473,10 @@ struct GoalCompletionSummary: View {
         let children = model.children
         let byChildren = (GoalDetailModel.field(model.goal, "completion_condition")?.string == "children") && !children.isEmpty
         let accent = Color(hex: color)
+        // A threshold's progress is the carousel's "Progress toward …" chart; only the prompt stays here.
+        let chartShowsProgress = GoalDetailModel.field(model.goal, "completion_condition")?.string == "activity_threshold"
         VStack(alignment: .leading, spacing: 8) {
+            if !chartShowsProgress {
             HStack {
                 Text("Completion").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textPrimary)
                 Spacer()
@@ -508,6 +511,7 @@ struct GoalCompletionSummary: View {
                         }
                     }
                 }
+            }
             }
             if !model.completed && !model.paused && progress?["met"]?.bool == true {
                 HStack {

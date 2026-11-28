@@ -12,6 +12,7 @@ struct ProgramsView: View {
     @Environment(AppModel.self) private var app
     @State private var sidebar = false
     @State private var failure: String?
+    @State private var sheet: ProgramSheet?
 
     var body: some View {
         GeometryReader { screen in
@@ -62,7 +63,7 @@ struct ProgramsView: View {
                         } else if sidebar && model.showingDays {
                             ProgramDaysNavigator(model: model) { sidebar = false }
                         } else if sidebar {
-                            ProgramSidebarSheet(model: model) { sidebar = false }
+                            ProgramSidebarSheet(model: model, edit: { sheet = $0 }) { sidebar = false }
                         }
                     }
                 }
@@ -86,6 +87,27 @@ struct ProgramsView: View {
         .background(Palette.appBackground)
         .task { await model.load() }
         .task { await model.observePrograms() }
+        .sheet(item: $sheet) { which in
+            switch which {
+            case .options:
+                ProgramOptionsSheet(model: model, open: { next in sheet = nil; Task { try? await Task.sleep(for: .milliseconds(350)); sheet = next } },
+                                    planEvent: { model.selecting = true }, showProgram: { program in
+                                        model.goTo(String((program["start_date"]?.string ?? "").prefix(10)))
+                                    })
+            case .program(let editing, let duplicating):
+                ProgramFormSheet(model: model, editing: editing, duplicating: duplicating, run: run)
+            case .block(let programId, let block, let start, let end):
+                BlockFormSheet(model: model, programId: programId, block: block, start: start, end: end, run: run)
+            case .day(let programId, let day):
+                DayFormSheet(model: model, programId: programId, day: day, run: run)
+            case .period(let period, let dates):
+                PeriodFormSheet(model: model, period: period, dates: dates, run: run)
+            case .delete(let program):
+                DeleteProgramSheet(model: model, program: program, run: run)
+            case .goals(let program):
+                ProgramGoalsSheet(model: model, program: program)
+            }
+        }
         .alert(failure ?? "", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
             Button("OK", role: .cancel) {}
         }
@@ -105,7 +127,7 @@ struct ProgramsView: View {
         HStack(spacing: 12) {
             ToggleTabs(items: [("calendar", "Calendar"), ("days", "Days")],
                        value: Binding(get: { model.showingDays ? "days" : "calendar" }, set: { model.showingDays = $0 == "days" }))
-            Button { path.append(.web("/\(model.rootId)/programs")) } label: {
+            Button { sheet = .options } label: {
                 Text("Program Options").font(Metric.font(size: 14, weight: .medium)).foregroundStyle(Palette.textPrimary)
                     .lineLimit(1)
                     .padding(.horizontal, 12).frame(minHeight: 44)
@@ -160,6 +182,13 @@ struct ProgramsView: View {
                 bulkButton("Rest", .rest, enabled: !scheduled.isEmpty) { run { try await model.applyToSelection("rest") } }
                 bulkButton("Automatic", .scheduled, enabled: !scheduled.isEmpty) { run { try await model.applyToSelection("automatic") } }
                 bulkButton("Cancel", nil, enabled: true) { model.selecting = false }
+            }
+            HStack(spacing: 6) {
+                bulkButton("+ Add Block", nil, enabled: model.selectedProgramId != nil) {
+                    let dates = model.selectedDates.sorted()
+                    if let id = model.selectedProgramId { sheet = .block(programId: id, block: nil, start: dates.first, end: dates.last) }
+                }
+                bulkButton("Plan event…", nil, enabled: true) { sheet = .period(nil, dates: model.selectedDates.sorted()) }
             }
             if future {
                 Text("Future days cannot be marked complete; Rest or Automatic remains available.")
@@ -298,18 +327,26 @@ struct ProgramStatusMark: View {
     }
 }
 
-/// ProgramDayPane: the day's status (and changing it), what was scheduled, and its sessions.
+/// ProgramDayPane: the day's status (and changing it), what's scheduled (unschedule, move, or schedule
+/// another program day), its sessions (and what they count toward), and its notes.
 struct ProgramDaySheet: View {
     let model: ProgramCalendarModel
     let date: String
     @Binding var path: [Route]
     let run: (@escaping () async throws -> Void) -> Void
     let close: () -> Void
+    @State private var detail: CachedRead?
+    @State private var moving: String?
+    @State private var moveTo = ""
+    @State private var note = ""
+
+    private var programId: String? { model.program(on: date)?["id"]?.string }
 
     var body: some View {
         let status = model.status(on: date)
         let days = model.programDays(on: date)
         let manual = days.compactMap { $0["manual_status"]?.string }.first
+        let info = detail?.value?["detail"]
         VStack(spacing: 0) {
             HStack {
                 Text(model.longDate(date)).font(Metric.font(size: 16, weight: .semibold)).foregroundStyle(Palette.textPrimary)
@@ -327,7 +364,7 @@ struct ProgramDaySheet: View {
             .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    if let program = model.program(on: date) {
+                    if let program = model.program(on: date), let programId {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(program["name"]?.string ?? "").font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.textPrimary)
                             if let block = model.block(on: date)?["name"]?.string {
@@ -339,64 +376,217 @@ struct ProgramDaySheet: View {
                             Text(ProgramCalendarModel.statusLabel(status)).font(Metric.font(size: 14)).foregroundStyle(Palette.textPrimary)
                             Spacer()
                             Menu {
-                                Button("Mark complete") { run { try await model.setStatus("complete", on: [date]) } }
+                                Button("Mark complete") { run { try await model.setStatus("complete", on: [date]); await reload() } }
                                     .disabled(date > model.today)
-                                Button("Mark rest") { run { try await model.setStatus("rest", on: [date]) } }
+                                Button("Mark rest") { run { try await model.setStatus("rest", on: [date]); await reload() } }
                                 if manual != nil {
-                                    Button("Use automatic status") { run { try await model.setStatus("automatic", on: [date]) } }
+                                    Button("Use automatic status") { run { try await model.setStatus("automatic", on: [date]); await reload() } }
                                 }
-                            } label: {
-                                Text("Change status").font(Metric.font(size: 13, weight: .medium)).foregroundStyle(Palette.brand)
-                                    .padding(.horizontal, 10).frame(minHeight: 36)
-                                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(ColorMix("color-brand-primary", 55, "color-border"), lineWidth: 1))
-                            }
+                            } label: { pill("Change status") }
                         }
-                        let scheduled = days.flatMap { $0["occurrences"]?.array ?? [] }
-                        if !scheduled.isEmpty {
-                            section("Scheduled")
-                            ForEach(Array(scheduled.enumerated()), id: \.offset) { _, occurrence in
-                                Text(occurrence["name"]?.string ?? occurrence["day_name"]?.string ?? "Program day")
-                                    .font(Metric.font(size: 14)).foregroundStyle(Palette.textPrimary)
-                            }
-                        }
+                        scheduled(programId: programId, info: info)
+                        sessions(programId: programId, info: info)
+                        notes(programId: programId, info: info)
                     } else {
                         Text("No program runs on this day.").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
-                    }
-                    let sessions = model.completedSessions(on: date)
-                    section("Completed sessions")
-                    if sessions.isEmpty {
-                        Text("No completed sessions.").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
-                    }
-                    ForEach(Array(sessions.enumerated()), id: \.offset) { _, session in
-                        Button {
-                            if let id = session["id"]?.string { path.append(.session(rootId: model.rootId, sessionId: id)) }
-                        } label: {
-                            HStack {
-                                Text(session["template_name"]?.string ?? session["name"]?.string ?? "Session")
-                                    .font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.success)
-                                Spacer()
-                                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.textMuted)
-                            }
-                            .padding(12)
-                            .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
-                            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
+                        completedFromFeed
                     }
                 }
                 .padding(16)
             }
         }
+        .task(id: date) { await reload() }
+    }
+
+    private func reload() async {
+        guard let programId else { return }
+        let read = model.makeDayDetail(programId: programId, date: date)
+        detail = read
+        await read.load()
+    }
+
+    private func pill(_ title: String) -> some View {
+        Text(title).font(Metric.font(size: 13, weight: .medium)).foregroundStyle(Palette.brand)
+            .padding(.horizontal, 10).frame(minHeight: 36)
+            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(ColorMix("color-brand-primary", 55, "color-border"), lineWidth: 1))
     }
 
     private func section(_ text: String) -> some View {
         Text(text.uppercased()).font(Metric.font(size: 11, weight: .bold)).tracking(0.6).foregroundStyle(Palette.textMuted)
     }
+
+    /// Each scheduled program day, with Unschedule and Move; Schedule another day here.
+    @ViewBuilder private func scheduled(programId: String, info: JSONValue?) -> some View {
+        let occurrences = info?["occurrences"]?.array ?? model.programDays(on: date).flatMap { $0["occurrences"]?.array ?? [] }
+        let definitions = model.syncedProgram(programId)?["days"]?.array ?? []
+        let here = Set(occurrences.compactMap { $0["program_day_id"]?.string })
+        HStack {
+            section("Scheduled")
+            Spacer()
+            let available = definitions.filter { !here.contains($0["id"]?.string ?? "") }
+            if !available.isEmpty {
+                Menu {
+                    ForEach(Array(available.enumerated()), id: \.offset) { _, day in
+                        Button(day["name"]?.string ?? "Program day") {
+                            if let dayId = day["id"]?.string { run { try await model.schedule(programId: programId, dayId: dayId, on: date); await reload() } }
+                        }
+                    }
+                } label: { pill("+ Schedule") }
+            }
+        }
+        if occurrences.isEmpty { Text("Nothing scheduled.").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted) }
+        ForEach(Array(occurrences.enumerated()), id: \.offset) { _, occurrence in
+            let dayId = occurrence["program_day_id"]?.string ?? ""
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(occurrence["name"]?.string ?? "Program day").font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                    Spacer()
+                    Menu {
+                        Button("Move to another date…") { moving = dayId; moveTo = date }
+                        Button("Unschedule", role: .destructive) {
+                            run { try await model.unschedule(programId: programId, dayId: dayId, on: date); await reload() }
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis").frame(width: 44, height: 32).contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("\(occurrence["name"]?.string ?? "Program day") options")
+                }
+                let templates = (occurrence["templates"]?.array ?? []).compactMap { $0["name"]?.string }
+                if !templates.isEmpty {
+                    Text(templates.joined(separator: " · ")).font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                }
+                if moving == dayId {
+                    HStack {
+                        DayField(title: "Move to", value: $moveTo, timeZone: model.timeZone)
+                        Button("Move") {
+                            let target = moveTo
+                            moving = nil
+                            run { try await model.move(programId: programId, dayId: dayId, from: date, to: target) }
+                        }
+                        .disabled(moveTo == date)
+                    }
+                }
+            }
+            .padding(12)
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+        }
+    }
+
+    /// The date's sessions, each opening natively, with what it counts toward (ProgramDaySessionRow).
+    @ViewBuilder private func sessions(programId: String, info: JSONValue?) -> some View {
+        section("Sessions")
+        let rows = info?["sessions"]?.array ?? model.completedSessions(on: date)
+        let canEdit = info?["can_edit_credits"]?.bool == true
+        if rows.isEmpty { Text("No sessions.").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted) }
+        ForEach(Array(rows.enumerated()), id: \.offset) { _, session in
+            let actions = ProgramCalendarModel.creditActions(session, canEdit: canEdit)
+            HStack {
+                Button {
+                    if let id = session["id"]?.string { path.append(.session(rootId: model.rootId, sessionId: id)) }
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(session["template"]?["name"]?.string ?? session["template_name"]?.string ?? session["name"]?.string ?? "Session")
+                            .font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.success)
+                        if session["excluded"]?.bool == true {
+                            Text("Doesn’t count toward this day").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                        } else if let relation = session["relation"]?.string, relation == "off_plan" {
+                            Text("Off plan").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+                if !actions.isEmpty, let sessionId = session["id"]?.string {
+                    Menu {
+                        ForEach(Array(actions.enumerated()), id: \.offset) { _, action in
+                            Button(action.label) {
+                                run {
+                                    try await model.setCredit(programId: programId, date: date, sessionId: sessionId,
+                                                              disposition: action.disposition, templateId: action.templateId)
+                                    await reload()
+                                }
+                            }
+                        }
+                    } label: { Image(systemName: "ellipsis").frame(width: 44, height: 32).contentShape(Rectangle()) }
+                    .accessibilityLabel("Session credit")
+                }
+            }
+            .padding(12)
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+        }
+    }
+
+    /// ProgramDateNotes and its composer.
+    @ViewBuilder private func notes(programId: String, info: JSONValue?) -> some View {
+        let notes = info?["notes"]?.array ?? []
+        section(notes.isEmpty ? "Notes" : "Notes (\(notes.count))")
+        ForEach(Array(notes.enumerated()), id: \.offset) { _, entry in
+            HStack(alignment: .top) {
+                Text(entry["content"]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer()
+                Button {
+                    if let id = entry["id"]?.string { run { try await model.deleteNote(id); await reload() } }
+                } label: { Image(systemName: "xmark").font(.system(size: 11)).foregroundStyle(Palette.textMuted).frame(width: 32, height: 32) }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Delete note")
+            }
+            .padding(10)
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
+        }
+        HStack(spacing: 8) {
+            TextField("Add a note for \(model.shortDate(date))…", text: $note, axis: .vertical)
+                .inputFont(14).lineLimit(1...4)
+                .padding(10)
+                .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
+                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+            Button {
+                let content = note
+                note = ""
+                run { try await model.addDateNote(programId: programId, date: date, content: content); await reload() }
+            } label: {
+                Image(systemName: "arrow.up").font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.brand)
+                    .frame(width: 38, height: 38)
+                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .disabled(note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .accessibilityLabel("Add note")
+        }
+    }
+
+    /// Outside any program: just the completed sessions from the feed.
+    @ViewBuilder private var completedFromFeed: some View {
+        ForEach(Array(model.completedSessions(on: date).enumerated()), id: \.offset) { _, session in
+            Button {
+                if let id = session["id"]?.string { path.append(.session(rootId: model.rootId, sessionId: id)) }
+            } label: {
+                Text(session["template_name"]?.string ?? session["name"]?.string ?? "Session")
+                    .font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.success)
+                    .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+
+private func sidebarButton(_ title: String, action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+        Text(title).font(Metric.font(size: 13, weight: .medium)).foregroundStyle(Palette.textPrimary)
+            .frame(maxWidth: .infinity, minHeight: 38)
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: 4))
+            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+    }
+    .buttonStyle(.plain)
 }
 
 /// ProgramMobileSidePane's overview: each program in view, its dates and its blocks.
 struct ProgramSidebarSheet: View {
     let model: ProgramCalendarModel
+    let edit: (ProgramSheet) -> Void
     let close: () -> Void
 
     var body: some View {
@@ -427,6 +617,7 @@ struct ProgramSidebarSheet: View {
                             Text("\(String((program["start_date"]?.string ?? "").prefix(10))) – \(String((program["end_date"]?.string ?? "").prefix(10)))")
                                 .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
                             ForEach(Array(model.blocks.filter { $0["program_id"]?.string == id }.enumerated()), id: \.offset) { _, block in
+                                Button { if let id { edit(.block(programId: id, block: block, start: nil, end: nil)) } } label: {
                                 HStack {
                                     Text(block["name"]?.string ?? "").font(Metric.font(size: 14, weight: .medium)).foregroundStyle(Palette.textPrimary)
                                     Spacer()
@@ -435,6 +626,27 @@ struct ProgramSidebarSheet: View {
                                 }
                                 .padding(10)
                                 .background(ColorMix("color-brand-primary", 10, "color-bg-card"), in: RoundedRectangle(cornerRadius: 6))
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityHint("Edit block")
+                            }
+                            if let id {
+                                HStack(spacing: 8) {
+                                    sidebarButton("+ Add Block") { edit(.block(programId: id, block: nil, start: nil, end: nil)) }
+                                    sidebarButton("+ Program Day") { edit(.day(programId: id, day: nil)) }
+                                }
+                                ForEach(Array((model.syncedProgram(id)?["days"]?.array ?? []).enumerated()), id: \.offset) { _, day in
+                                    Button { edit(.day(programId: id, day: day)) } label: {
+                                        HStack {
+                                            Text(day["name"]?.string ?? "Program day").font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                                            Spacer()
+                                            Image(systemName: "pencil").font(.system(size: 12)).foregroundStyle(Palette.textMuted)
+                                        }
+                                        .frame(minHeight: 36).contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel("Edit \(day["name"]?.string ?? "program day")")
+                                }
                             }
                         }
                         .padding(12)

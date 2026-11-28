@@ -89,3 +89,39 @@ struct GoalTimelineTests {
         #expect([0, 1, 2, 3, 6, 7].map { GoalTimelineModel.level(activities: Double($0)) } == [0, 1, 2, 2, 3, 4])
     }
 }
+
+/// client/src/utils/goalConditionSeries.js buildConditionSeries.
+@Suite("The threshold chart's series, as the web builds it")
+struct GoalConditionSeriesTests {
+    let activity: JSONValue = ["metric_definitions": [["id": "reps", "name": "Reps", "unit": "reps"], ["id": "kg", "name": "Weight"]],
+                               "yield_metric_ids": ["reps", "kg"]]
+    func instance(_ id: String, _ date: String, _ sets: [[Double]]) -> JSONValue {
+        ["id": .string(id), "session_date": .string(date),
+         "sets": .array(sets.map { ["metrics": [["metric_id": "reps", "value": .number($0[0])], ["metric_id": "kg", "value": .number($0[1])]]] })]
+    }
+
+    @Test func cumulativeTotalsRunOnInDateOrder() {
+        let condition: JSONValue = ["kind": "cumulative", "measure": "metric", "metric_definition_id": "reps", "target_value": 50, "operator": ">="]
+        let built = GoalConditionSeries.build(condition: condition,
+                                              instances: [instance("b", "2026-11-02T10:00:00Z", [[5, 10]]), instance("a", "2026-11-01T10:00:00Z", [[3, 10], [4, 10]])],
+                                              activity: activity)
+        #expect(built.points.map(\.instanceId) == ["a", "b"])
+        #expect(built.series.first?.data == [7, 12])
+        #expect(built.series.first?.threshold == 50)
+        #expect(built.series.first?.unit == "reps")
+    }
+
+    @Test func consistencyCountsQualifyingSessions() {
+        let condition: JSONValue = ["kind": "consistency", "required_count": 3, "rules": [["metric_definition_id": "reps", "operator": ">=", "value": 5]]]
+        let built = GoalConditionSeries.build(condition: condition,
+                                              instances: [instance("a", "2026-11-01T10:00:00Z", [[6, 1]]), instance("b", "2026-11-02T10:00:00Z", [[2, 1]]),
+                                                          instance("c", "2026-11-03T10:00:00Z", [[5, 1]])], activity: activity)
+        #expect(built.series.first?.data == [1, 1, 2])
+    }
+
+    @Test func topSetYield() {
+        let condition: JSONValue = ["kind": "single_session", "measure": "set_yield", "set_aggregate": "top", "operator": ">=", "target_value": 100]
+        let built = GoalConditionSeries.build(condition: condition, instances: [instance("a", "2026-11-01T10:00:00Z", [[5, 10], [8, 10]])], activity: activity)
+        #expect(built.series.first?.data == [80])
+    }
+}

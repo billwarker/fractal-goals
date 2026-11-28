@@ -19,7 +19,7 @@ public final class ProgramCalendarModel {
 
     public let rootId: String
     /// The month shown, as "yyyy-MM-01".
-    public private(set) var month: String
+    public internal(set) var month: String
     public private(set) var feed: JSONValue?
     public private(set) var stale = false
     public private(set) var failure: String?
@@ -35,6 +35,9 @@ public final class ProgramCalendarModel {
     public var selectedDayId: String?
     /// The synced programs, for the Days view (their day definitions and templates).
     public private(set) var syncedPrograms: [JSONValue] = []
+    /// The fractal's session templates and goals, for the program and day forms.
+    public private(set) var templates: [JSONValue] = []
+    public private(set) var goals: [JSONValue] = []
     /// The top row's month in continuous mode, for the title.
     public var visibleMonth: String?
     let app: AppModel
@@ -121,6 +124,19 @@ public final class ProgramCalendarModel {
         Task { await load() }
     }
 
+    /// Shows the month a date is in.
+    public func goTo(_ day: String) {
+        guard !day.isEmpty else { return }
+        month = Self.monthStart(of: day)
+        Task { await load() }
+    }
+
+    /// The program every picked day falls in, if they share one (Add Block from a selection).
+    public var selectedProgramId: String? {
+        let ids = Set(selectedDates.compactMap { program(on: $0)?["id"]?.string })
+        return ids.count == 1 && selectedDates.allSatisfy({ program(on: $0) != nil }) ? ids.first : nil
+    }
+
     public func goToToday() {
         month = Self.monthStart(of: today)
         Task { await load() }
@@ -165,9 +181,16 @@ public final class ProgramCalendarModel {
     public var programs: [JSONValue] { feed?["programs"]?.array ?? [] }
 
     public func observePrograms() async {
+        async let programs: Void = observe("program") { self.syncedPrograms = $0 }
+        async let templates: Void = observe("template") { self.templates = $0 }
+        async let goals: Void = observe("goal") { self.goals = $0 }
+        _ = await (programs, templates, goals)
+    }
+
+    private func observe(_ type: String, _ apply: @escaping @MainActor ([JSONValue]) -> Void) async {
         guard let mirror = app.account?.mirror else { return }
         do {
-            for try await entities in mirror.observe("program", rootId: rootId) { syncedPrograms = entities.map(\.data) }
+            for try await entities in mirror.observe(type, rootId: rootId) { apply(entities.map(\.data)) }
         } catch {}
     }
 
@@ -294,6 +317,14 @@ public final class ProgramCalendarModel {
                                            "timezone": .string(timeZone.identifier),
                                            "acknowledge_completed_evidence": .bool(acknowledgeEvidence)])
         await load()
+    }
+
+    public func shortDate(_ day: String) -> String {
+        guard let value = date(day) else { return day }
+        let formatter = DateFormatter()
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "MMM d"
+        return formatter.string(from: value)
     }
 
     public func shortMonth(_ day: String) -> String {

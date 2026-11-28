@@ -48,6 +48,8 @@ public final class SessionDetailModel {
     /// GET …/goals-view: the goals each activity counts toward.
     public private(set) var goalsView: JSONValue?
     public private(set) var goalsViewStale = false
+    /// GET …/carried-notes: notes pinned to next time from earlier sessions.
+    public private(set) var carriedNotes: JSONValue?
     public var selectedSetIndex: Int?
     public var pane: Pane?
     let app: AppModel
@@ -83,9 +85,12 @@ public final class SessionDetailModel {
     public func loadReads() async {
         let served = CachedRead(app: app, path: "\(rootId)/sessions/\(sessionId)")
         let view = makeGoalsView()
+        let carried = makeCarriedNotes()
         async let a: Void = served.load()
         async let b: Void = view.load()
-        _ = await (a, b)
+        async let c: Void = carried.load()
+        _ = await (a, b, c)
+        carriedNotes = carried.value
         self.served = served.value
         goalsView = view.value
         goalsViewStale = view.stale
@@ -439,10 +444,14 @@ public final class SessionDetailModel {
     // MARK: Notes
 
     /// A note on an activity (or one of its sets), or on the session.
-    public func addNote(_ content: String, instance: JSONValue? = nil, setIndex: Int? = nil) async throws {
+    public func addNote(_ content: String, instance: JSONValue? = nil, setIndex: Int? = nil, attachments: [JSONValue] = []) async throws {
         let text = content.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
+        guard !text.isEmpty || !attachments.isEmpty else { return }
         var fields: [String: JSONValue] = ["content": .string(text), "session_id": .string(sessionId)]
+        // useAttachmentDraft's payload: each uploaded asset by id; the placeholder shows the assets.
+        if !attachments.isEmpty {
+            fields["attachments"] = .array(attachments.map { ["asset_id": $0["id"] ?? .null, "alt_text": ""] })
+        }
         if let instance, let instanceId = instance["id"]?.string {
             fields["context_type"] = "activity_instance"
             fields["context_id"] = .string(instanceId)
@@ -664,5 +673,62 @@ extension SessionDetailModel {
     /// Duplicate (POST …/duplicate): only for a completed session while no other is in progress.
     public func duplicateSession() async throws -> String? {
         try await OnlineAction.send(app, "POST", "\(rootId)/sessions/\(sessionId)/duplicate", body: [:])?["id"]?.string
+    }
+}
+
+// MARK: Carry-forward and attachments (useSessionNotes, carriedNotes.js, useAttachmentDraft)
+
+extension SessionDetailModel {
+    /// GET …/carried-notes: pins from earlier sessions waiting for this one, and those it used.
+    public func makeCarriedNotes() -> CachedRead { CachedRead(app: app, path: "\(rootId)/sessions/\(sessionId)/carried-notes") }
+
+    /// carriedNotesForInstance.
+    nonisolated public static func carried(_ carried: JSONValue?, instance: JSONValue) -> [JSONValue] {
+        let delivered = (carried?["delivered"]?.array ?? []).filter { $0["carried_into_instance_id"] == instance["id"] }
+        let pending = (carried?["pending"]?.array ?? []).filter {
+            $0["activity_definition_id"] == instance["activity_definition_id"] && $0["context_type"]?.string != "session"
+        }
+        return delivered + pending
+    }
+
+    /// carriedNotesForSession.
+    nonisolated public static func carried(_ carried: JSONValue?, sessionId: String) -> [JSONValue] {
+        (carried?["delivered"]?.array ?? []).filter { $0["carried_into_session_id"]?.string == sessionId }
+            + (carried?["pending"]?.array ?? []).filter { $0["context_type"]?.string == "session" }
+    }
+
+    /// "Pinned to next Bench Press" while waiting, "Carried to next …" once used.
+    nonisolated public static func carryLabel(_ note: JSONValue) -> String? {
+        let target = note["context_type"]?.string == "session" ? "session" : note["activity_definition_name"]?.string ?? "activity"
+        switch note["carry_forward"]?.string {
+        case "pending": return "Pinned to next \(target)"
+        case "delivered": return "Carried to next \(target)"
+        default: return nil
+        }
+    }
+
+    nonisolated public static func canCarry(_ note: JSONValue) -> Bool {
+        note["carry_forward"]?.string != "delivered" && (note["activity_definition_id"].present != nil || note["context_type"]?.string == "session")
+    }
+
+    public func setCarryForward(_ noteId: String, on: Bool) async throws {
+        try await app.submit(SessionOps.carryForward(rootId: rootId, sessionId: sessionId, noteId: noteId, on: on))
+    }
+
+    public func makeStorageConnections() -> CachedRead { Media.connections(app) }
+
+    /// Uploads one file to the connected storage for a note's attachments.
+    public func uploadAttachment(name: String, mimeType: String, data: Data, connections: JSONValue?,
+                                 progress: (@MainActor (Double) -> Void)? = nil) async throws -> JSONValue {
+        guard let provider = Media.destination(connections) else {
+            throw Media.Failure(message: "Connect Google Drive or Dropbox in Settings to attach files.")
+        }
+        return try await Media.upload(app, rootId: rootId, provider: provider, name: name, mimeType: mimeType, data: data,
+                                      maxBytes: connections?["limits"]?["max_file_bytes"]?.number, progress: progress)
+    }
+
+    public func mediaToken() async -> String? { await Media.mediaToken(app) }
+    public func mediaURL(_ assetId: String, kind: String = "content", token: String?) -> URL? {
+        Media.url(app, rootId: rootId, assetId: assetId, kind: kind, token: token)
     }
 }

@@ -26,3 +26,29 @@ struct ProgramCalendarTests {
         #expect(ProgramCalendarModel.status(["scheduled": false, "manual_status": "complete"]) == .complete)
     }
 }
+
+/// client/src/utils/programDaySessionCredit.js sessionCreditActions.
+@Suite("What a session can count toward on a program day")
+struct ProgramCreditTests {
+    @Test func linkedOrMatchedSessionsCanOnlyBeExcluded() {
+        let actions = ProgramCalendarModel.creditActions(["completed": true, "credit": ["source": "linked"]], canEdit: true)
+        #expect(actions.map(\.disposition) == ["exclude"])
+    }
+
+    @Test func otherSessionsCountAsATemplateAndCanGoBack() {
+        let session: JSONValue = ["completed": true, "excluded": true,
+                                  "credit_options": [["template_id": "t1", "name": "Daily practice"]]]
+        let actions = ProgramCalendarModel.creditActions(session, canEdit: true)
+        #expect(actions.map(\.label) == ["Count as Daily practice", "Use automatic credit"])
+        #expect(actions.first?.templateId == "t1")
+        #expect(ProgramCalendarModel.creditActions(session, canEdit: false).isEmpty)
+        #expect(ProgramCalendarModel.creditActions(["completed": false], canEdit: true).isEmpty)
+    }
+
+    @Test func programValuesValidateAsTheBuilderDoes() {
+        var values = ProgramCalendarModel.ProgramValues()
+        values.startDate = "2026-12-10"
+        values.endDate = "2026-12-01"
+        #expect(Set(values.errors.keys) == ["name", "goals", "dateRange"])
+    }
+}

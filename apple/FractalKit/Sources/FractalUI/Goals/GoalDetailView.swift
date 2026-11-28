@@ -388,15 +388,7 @@ struct GoalDetailView: View {
                     }
                 }
             }
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 12) {
-                    label("Analytics")
-                    Button("+ Add chart") { path.append(.page("/\(model.rootId)/goals?goal=\(model.goalId)")) }
-                        .font(Metric.font(size: 12, weight: .medium)).foregroundStyle(Palette.textSecondary)
-                        .padding(.horizontal, 12).frame(minHeight: 44)
-                }
-                Text("Track this goal with a saved analytics chart.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
-            }
+            GoalChartsCarousel(model: model, run: run, path: $path)
             GoalCompletionSummary(model: model, color: color, completeNow: {
                 completionNote = ""
                 screen = .complete

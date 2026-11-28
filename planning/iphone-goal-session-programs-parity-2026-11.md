@@ -289,3 +289,23 @@ Still open: the goal charts carousel and description media; the activity picker'
 and group create; Program Options and its modals (builder, block, day, period, delete), the day
 pane's credit/exclude, schedule, move and plan edits, date notes; session note attachments and
 carry-forward; the relative time adjuster (+10m) on time fields; circuit tags; dark and 440pt captures.
+
+### Pass, 2026-11-28 (after 917d2f91, uncommitted)
+
+Closed:
+- The "+10m" adjuster (`useRelativeTimeAdjustment`, `TimeExpression`) on activity start/stop, and editing
+  the session's own start and end in the Details pane, both with `validateTimerRange`.
+- Session notes: attachments uploaded to the connected Google Drive or Dropbox through the resumable
+  upload (`Media.upload`, as `runCloudUpload`), shown with media-token URLs; pinning to the next
+  session or activity (`SessionOps.carryForward`) and notes carried in from earlier sessions.
+- Programs: Program Options (edit, delete with session count, duplicate with
+  `duplicateProgramStructure`, plan an event, create, other programs, program goals), the block, day and
+  event forms, "+ Add Block" and "Plan event…" from a selection, block and day editing from the sidebar,
+  and the day sheet's schedule, unschedule, move, session credit (`sessionCreditActions`) and date notes,
+  from the day read model.
+- Goal Detail: the charts carousel (attach, remove, the saved-view picker with `viewAttachProblem`), and
+  the threshold chart drawn natively from `condition/evidence` (`GoalConditionSeries`, a port of
+  `buildConditionSeries`); a saved Analytics view opens Analytics until Analytics is native.
+
+Still open: saved Analytics views drawn natively (they need the Analytics charts), the day form's
+activity conditions and the session plan editor, circuit tags, dark and 440pt captures.

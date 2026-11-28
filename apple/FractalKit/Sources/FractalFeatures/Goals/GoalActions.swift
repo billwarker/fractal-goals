@@ -183,3 +183,46 @@ extension GoalDetailModel {
         _ = try await OnlineAction.send(app, "PUT", "\(rootId)/goals/\(goalId)", body: ["review_disabled": .bool(!on)])
     }
 }
+
+// MARK: Charts (GoalChartsCarousel, useGoalCharts): attaching is a direct request on the web too.
+
+extension GoalDetailModel {
+    /// GET /goals/{id}/charts: the attached saved views and the default threshold chart.
+    public func makeCharts() -> CachedRead { CachedRead(app: app, path: "\(rootId)/goals/\(goalId)/charts") }
+
+    /// GET /goals/{id}/condition/evidence: the sessions that count toward the threshold in its active period.
+    public func makeConditionEvidence() -> CachedRead { CachedRead(app: app, path: "\(rootId)/goals/\(goalId)/condition/evidence") }
+
+    /// GET /roots/{root}/dashboards: the saved views that could be added.
+    public func makeAnalyticsViews() -> CachedRead { CachedRead(app: app, path: "roots/\(rootId)/dashboards") }
+
+    /// buildGoalChartItems: the attached views, then the threshold chart when the goal has one.
+    public func chartItems(_ payload: JSONValue?) -> [(key: String, name: String, dashboardId: String?)] {
+        var items: [(key: String, name: String, dashboardId: String?)] = (payload?["charts"]?.array ?? []).map {
+            ("view:\($0["dashboard_id"]?.string ?? "")", $0["name"]?.string ?? "Chart", $0["dashboard_id"]?.string)
+        }
+        if payload?["default_chart"]?.string == "condition_progress" {
+            let name = conditionName ?? GoalCondition.describe(Self.field(goal, "condition"))
+            items.append(("condition_progress", Self.field(goal, "condition") == nil ? "Progress toward the goal" : "Progress toward \(name)", nil))
+        }
+        return items
+    }
+
+    /// viewAttachProblem: only single-chart views of activities, goals or sessions can go on a goal.
+    nonisolated public static func attachProblem(_ view: JSONValue) -> String? {
+        if (view["kind"]?.string ?? "dashboard") != "view" { return "Only single-chart views can be added to goals" }
+        let layout = view["layout"]
+        let window = layout?["windowStates"]?[layout?["selectedWindowId"]?.string ?? ""]
+        if window?["selectedVisualization"].present == nil { return "This view has no chart yet" }
+        if !["activities", "goals", "sessions"].contains(window?["selectedCategory"]?.string ?? "") { return "Query views stay in Analytics" }
+        return nil
+    }
+
+    public func attachChart(_ dashboardId: String) async throws {
+        _ = try await OnlineAction.send(app, "POST", "\(rootId)/goals/\(goalId)/charts", body: ["dashboard_id": .string(dashboardId)])
+    }
+
+    public func detachChart(_ dashboardId: String) async throws {
+        _ = try await OnlineAction.send(app, "DELETE", "\(rootId)/goals/\(goalId)/charts/\(dashboardId)")
+    }
+}

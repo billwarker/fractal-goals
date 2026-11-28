@@ -189,10 +189,12 @@ struct SessionActivityCard: View {
     private var timer: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 8) {
-                SessionTimeField(label: "Start", value: instance["time_start"]?.string, timeZone: model.timeZone, enabled: true) { date in
+                SessionTimeField(label: "Start", value: instance["time_start"]?.string, counterpart: instance["time_stop"]?.string,
+                                 timeZone: model.timeZone, enabled: true, adjustable: selected) { date in
                     run { try await model.setTime(id, field: "time_start", to: date) }
                 }
-                SessionTimeField(label: "Stop", value: instance["time_stop"]?.string, timeZone: model.timeZone, enabled: started) { date in
+                SessionTimeField(label: "Stop", value: instance["time_stop"]?.string, counterpart: instance["time_start"]?.string,
+                                 timeZone: model.timeZone, enabled: started, adjustable: selected) { date in
                     run { try await model.setTime(id, field: "time_stop", to: date) }
                 }
                 durationField
@@ -618,15 +620,22 @@ extension View {
     }
 }
 
-/// An activity's start or stop: "YYYY-MM-DD HH:MM:SS" in the user's time zone, saved when left.
+/// An activity's start or stop: "YYYY-MM-DD HH:MM:SS" in the user's time zone, saved when left; once
+/// it's set and the card is chosen, "±" opens useRelativeTimeAdjustment's field ("+10m", "-1h30m",
+/// "now", "now - 30m"). Either way a start can't pass its stop (validateTimerRange).
 struct SessionTimeField: View {
     let label: String
     let value: String?
+    let counterpart: String?
     let timeZone: TimeZone
     let enabled: Bool
+    var adjustable = false
     let save: (Date?) -> Void
     @State private var draft = ""
     @State private var error: String?
+    @State private var adjusting = false
+    @State private var adjustment = ""
+    @State private var adjustmentError: String?
     @FocusState private var focused: Bool
 
     private var formatter: DateFormatter {
@@ -637,12 +646,35 @@ struct SessionTimeField: View {
         return formatter
     }
 
-    private var shown: String { value.flatMap(SessionCardContent.parseDate).map(formatter.string(from:)) ?? "" }
+    private var current: Date? { value.flatMap(SessionCardContent.parseDate) }
+    private var shown: String { current.map(formatter.string(from:)) ?? "" }
+    private var isStart: Bool { label == "Start" }
+
+    /// validateTimerRange.
+    private func rangeError(_ date: Date) -> String? {
+        guard let other = counterpart.flatMap(SessionCardContent.parseDate) else { return nil }
+        if isStart && date > other { return "Start must be before stop" }
+        if !isStart && date < other { return "Stop must be after start" }
+        return nil
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label.uppercased()).font(Metric.font(size: 9)).foregroundStyle(Palette.textMuted).lineHeight(9, 10.8)
-                .frame(height: 14, alignment: .leading)
+            HStack(spacing: 6) {
+                Text(label.uppercased()).font(Metric.font(size: 9)).foregroundStyle(Palette.textMuted).lineHeight(9, 10.8)
+                if adjustable && current != nil {
+                    Button { adjusting.toggle(); adjustmentError = nil } label: {
+                        Text("±").font(Metric.font(size: 11, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                            .frame(width: 20, height: 14)
+                            .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.border, lineWidth: 1))
+                            .contentShape(Rectangle().inset(by: -14))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Adjust \(label.lowercased()) time")
+                    .accessibilityAddTraits(adjusting ? .isSelected : [])
+                }
+            }
+            .frame(height: 14, alignment: .leading)
             TextField("YYYY-MM-DD HH:MM:SS", text: $draft)
                 .font(.system(size: 16, design: .monospaced))
                 .focused($focused)
@@ -653,6 +685,24 @@ struct SessionTimeField: View {
                 .onSubmit { focused = false }
                 .accessibilityLabel("Activity \(label.lowercased()) time")
             if let error { Text(error).font(Metric.font(size: 11)).foregroundStyle(Palette.danger) }
+            if adjusting {
+                HStack(spacing: 6) {
+                    TextField("+10m or now", text: $adjustment)
+                        .inputFont(12)
+                        .padding(.horizontal, 7).frame(height: 32)
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 3))
+                        .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(adjustmentError == nil ? Palette.border : Palette.danger, lineWidth: 1))
+                        .onSubmit(apply)
+                        .onChange(of: adjustment) { adjustmentError = nil }
+                        .accessibilityLabel("Relative \(label.lowercased()) adjustment")
+                    Button("Apply", action: apply)
+                        .font(Metric.font(size: 12, weight: .medium)).foregroundStyle(Palette.textPrimary)
+                        .padding(.horizontal, 10).frame(minHeight: 32)
+                        .background(Palette.card, in: RoundedRectangle(cornerRadius: 4))
+                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                }
+                if let adjustmentError { Text(adjustmentError).font(Metric.font(size: 11)).foregroundStyle(Palette.danger) }
+            }
         }
         .onAppear { draft = shown }
         .onChange(of: shown) { _, next in if !focused { draft = next } }
@@ -661,76 +711,54 @@ struct SessionTimeField: View {
             let trimmed = draft.trimmingCharacters(in: .whitespaces)
             if trimmed.isEmpty { error = nil; save(nil); return }
             guard let date = formatter.date(from: trimmed) else { error = "Use YYYY-MM-DD HH:MM:SS"; return }
+            if let range = rangeError(date) { error = range; return }
             error = nil
             save(date)
         }
     }
+
+    /// applyRelativeTimeAdjustment from the field's time (or now), then the range check.
+    private func apply() {
+        do {
+            let date = try TimeExpression.resolve(adjustment, base: current)
+            if let range = rangeError(date) { adjustmentError = range; return }
+            save(date)
+            adjusting = false
+            adjustment = ""
+            adjustmentError = nil
+        } catch {
+            adjustmentError = error.localizedDescription
+        }
+    }
 }
 
-/// The activity's notes (newest first) and NoteQuickAdd.
+/// The activity's notes: those carried in from earlier sessions first, then its own (newest first),
+/// then NoteQuickAdd with attachments.
 struct SessionActivityNotes: View {
     let model: SessionDetailModel
     let instance: JSONValue
     let run: (@escaping () async throws -> Void) -> Void
-    @State private var text = ""
 
     var body: some View {
         let id = instance["id"]?.string ?? ""
-        let notes = model.notes(for: id)
         let setIndex = model.selectedInstanceId == id ? model.selectedSetIndex : nil
         VStack(alignment: .leading, spacing: 8) {
-            ForEach(notes, id: \.self) { note in
-                HStack(alignment: .top, spacing: 8) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        if let index = note["set_index"]?.number {
-                            Text("Set #\(Int(index) + 1)").font(Metric.font(size: 11, weight: .bold)).foregroundStyle(Palette.textMuted)
-                        }
-                        Text(note["content"]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 0)
-                    Button { if let noteId = note["id"]?.string { run { try await model.deleteNote(noteId) } } } label: {
-                        CloseGlyph().stroke(Palette.textMuted, style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
-                            .frame(width: 10, height: 10).contentShape(Rectangle().inset(by: -15))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Delete note")
-                }
-                .padding(8)
-                .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
-                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+            ForEach(SessionDetailModel.carried(model.carriedNotes, instance: instance), id: \.self) { note in
+                SessionNoteRow(model: model, note: note, carried: true, run: run)
             }
             .padding(.horizontal, 8)
-            HStack(spacing: 8) {
-                TextField(setIndex.map { "Note for Set #\($0 + 1)..." } ?? "Add a note about this activity...", text: $text, axis: .vertical)
-                    .inputFont(14)
-                    .lineLimit(1...4)
-                    .padding(.horizontal, 13).padding(.vertical, 11)
-                    .frame(minHeight: 44)
-                    .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
-                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(ThemeColor("color-border-hover"), lineWidth: 1))
-                    .onSubmit(send)
-                    .submitLabel(.send)
-                Button(action: send) {
-                    Image(systemName: "arrow.up").font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Palette.textMuted : Palette.brand)
-                        .frame(width: 38, height: 38)
-                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Add note")
+            ForEach(model.notes(for: id), id: \.self) { note in
+                SessionNoteRow(model: model, note: note, run: run)
+            }
+            .padding(.horizontal, 8)
+            SessionNoteComposer(model: model, placeholder: setIndex.map { "Note for Set #\($0 + 1)..." } ?? "Add a note about this activity...") {
+                content, attachments in
+                let set = model.selectedInstanceId == id ? model.selectedSetIndex : nil
+                run { try await model.addNote(content, instance: instance, setIndex: set, attachments: attachments) }
             }
             .padding(8)
             .background(Palette.cardAlt)
             .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
         }
-    }
-
-    private func send() {
-        let content = text
-        let setIndex = model.selectedInstanceId == instance["id"]?.string ? model.selectedSetIndex : nil
-        text = ""
-        run { try await model.addNote(content, instance: instance, setIndex: setIndex) }
     }
 }

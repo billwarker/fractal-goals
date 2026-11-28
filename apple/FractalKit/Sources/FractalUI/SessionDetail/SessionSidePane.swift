@@ -129,6 +129,12 @@ struct SessionDetailsPane: View {
         }
     }
 
+    static func iso(_ date: Date) -> String {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter.string(from: date)
+    }
+
     private func time(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.timeZone = model.timeZone
@@ -183,8 +189,16 @@ struct SessionDetailsPane: View {
             }
             if expanded {
                 VStack(alignment: .leading, spacing: 8) {
-                    row("Started:", date(model.session?["session_start"]?.string))
-                    row("Ended:", date(model.session?["session_end"]?.string))
+                    SessionTimeField(label: "Start", value: model.session?["session_start"]?.string,
+                                     counterpart: model.session?["session_end"]?.string, timeZone: model.timeZone, enabled: true,
+                                     adjustable: true) { date in
+                        run { try await model.updateSession(["session_start": date.map { .string(Self.iso($0)) } ?? .null]) }
+                    }
+                    SessionTimeField(label: "Stop", value: model.session?["session_end"]?.string,
+                                     counterpart: model.session?["session_start"]?.string, timeZone: model.timeZone,
+                                     enabled: model.session?["session_start"]?.string != nil, adjustable: true) { date in
+                        run { try await model.updateSession(["session_end": date.map { .string(Self.iso($0)) } ?? .null]) }
+                    }
                     if (model.session?["total_paused_seconds"]?.number ?? 0) > 0 || model.paused {
                         row("Paused Time:", SessionTime.clock(model.session?["total_paused_seconds"]?.number))
                     }
@@ -397,56 +411,24 @@ struct GoalHierarchyRows: View {
     }
 }
 
-/// SessionNotesPanel: the session's own notes, newest first, and a box to add one.
+/// SessionNotesPanel: a box to add a session note, notes carried in from earlier sessions, then the
+/// session's own, newest first.
 struct SessionNotesList: View {
     let model: SessionDetailModel
     let run: (@escaping () async throws -> Void) -> Void
-    @State private var text = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                TextField("Add a session note...", text: $text, axis: .vertical)
-                    .inputFont(14).lineLimit(1...4)
-                    .padding(.horizontal, 12).padding(.vertical, 10)
-                    .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
-                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(ThemeColor("color-border-hover"), lineWidth: 1))
-                    .onSubmit(send).submitLabel(.send)
-                Button(action: send) {
-                    Image(systemName: "arrow.up").font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.brand)
-                        .frame(width: 38, height: 38)
-                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Add note")
+            SessionNoteComposer(model: model, placeholder: "Add a session note...") { content, attachments in
+                run { try await model.addNote(content, attachments: attachments) }
             }
-            if model.sessionNotes.isEmpty {
+            let carried = SessionDetailModel.carried(model.carriedNotes, sessionId: model.sessionId)
+            ForEach(carried, id: \.self) { note in SessionNoteRow(model: model, note: note, carried: true, run: run) }
+            if model.sessionNotes.isEmpty && carried.isEmpty {
                 Text("No session notes yet.").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
             }
-            ForEach(model.sessionNotes, id: \.self) { note in
-                HStack(alignment: .top) {
-                    Text(note["content"]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 8)
-                    Button { if let id = note["id"]?.string { run { try await model.deleteNote(id) } } } label: {
-                        CloseGlyph().stroke(Palette.textMuted, style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
-                            .frame(width: 10, height: 10).contentShape(Rectangle().inset(by: -15))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Delete note")
-                }
-                .padding(10)
-                .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
-                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
-            }
+            ForEach(model.sessionNotes, id: \.self) { note in SessionNoteRow(model: model, note: note, run: run) }
         }
-    }
-
-    private func send() {
-        let content = text
-        text = ""
-        run { try await model.addNote(content) }
     }
 }
 
