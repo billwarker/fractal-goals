@@ -242,11 +242,9 @@ struct SessionDetailsPane: View {
             if model.goalsViewStale { Text("Showing what this phone kept. Connect to refresh.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted) }
             if let view = model.goalsView, let tree = view["goal_tree"].present {
                 let shown = Set(["automatic_goal_ids", "manual_goal_ids", "session_goal_ids"].flatMap { view[$0]?.array?.compactMap(\.string) ?? [] })
-                let selected = model.selectedInstanceId.flatMap(model.instance)?["activity_definition_id"]?.string
-                let highlighted = Set(selected.flatMap { view["activity_goal_ids_by_activity"]?[$0]?.array?.compactMap(\.string) } ?? [])
-                GoalHierarchyRows(rows: Self.rows(tree, shown: shown), levels: model.levels, highlighted: highlighted) { id in
+                let rows = Self.rows(tree, shown: shown)
+                GoalHierarchyRows(rows: rows, levels: model.levels, edgeState: Self.edgeStates(rows, view: view, model: model)) { _ in
                     path.append(.goals(rootId: model.rootId))
-                    _ = id
                 }
             } else {
                 Text("Goals need a connection the first time.")
@@ -255,79 +253,145 @@ struct SessionDetailsPane: View {
         }
     }
 
-    /// The tree's goals this session reaches (and the goals above them), in order, with their depth and
-    /// whether each is the last of its siblings.
+    /// useGoalHierarchyHighlights' getGoalConnectorEdgeState, by child goal: "selected" along the chosen
+    /// activity's goals and their ancestors, "completed" where a completed activity counts, "solid"
+    /// where any of the session's activities counts, else "dashed".
+    static func edgeStates(_ rows: [GoalHierarchyRows.Row], view: JSONValue, model: SessionDetailModel) -> [String: GoalHierarchyRows.Edge] {
+        let parent = Dictionary(rows.compactMap { row in row.goal["id"]?.string.map { ($0, row.parentId) } }, uniquingKeysWith: { a, _ in a })
+        let withAncestors = { (ids: Set<String>) -> Set<String> in
+            var all = ids
+            for id in ids {
+                var cursor = parent[id] ?? nil
+                while let next = cursor, all.insert(next).inserted { cursor = parent[next] ?? nil }
+            }
+            return all
+        }
+        let goalsFor = { (definitionIds: [String]) in
+            Set(definitionIds.flatMap { view["activity_goal_ids_by_activity"]?[$0]?.array?.compactMap(\.string) ?? [] })
+        }
+        let instances = model.instances
+        let evidence = withAncestors(goalsFor(instances.compactMap { $0["activity_definition_id"]?.string })
+            .union(instances.flatMap { $0["associated_goal_ids"]?.array?.compactMap(\.string) ?? [] }))
+        let completed = withAncestors(goalsFor(instances.filter { $0["completed"]?.bool == true }.compactMap { $0["activity_definition_id"]?.string }))
+        let chosen = model.selectedInstanceId.flatMap(model.instance)?["activity_definition_id"]?.string
+        let selected = chosen.map { withAncestors(goalsFor([$0])) } ?? []
+        var states: [String: GoalHierarchyRows.Edge] = [:]
+        for row in rows {
+            guard let id = row.goal["id"]?.string else { continue }
+            states[id] = selected.contains(id) ? .selected : completed.contains(id) ? .completed : evidence.contains(id) ? .solid : .dashed
+        }
+        return states
+    }
+
+    /// The tree's goals this session reaches (and the goals above them), in order, with each row's
+    /// parent for its connector.
     static func rows(_ tree: JSONValue, shown: Set<String>) -> [GoalHierarchyRows.Row] {
         func keep(_ node: JSONValue) -> Bool {
             shown.contains(node["id"]?.string ?? "") || (node["children"]?.array ?? []).contains(where: keep)
         }
         var rows: [GoalHierarchyRows.Row] = []
-        func visit(_ node: JSONValue, depth: Int, last: Bool, rails: [Bool]) {
-            rows.append(.init(goal: node, depth: depth, last: last, rails: rails))
-            let children = (node["children"]?.array ?? []).filter(keep)
-            for (index, child) in children.enumerated() {
-                visit(child, depth: depth + 1, last: index == children.count - 1, rails: rails + [!last || depth == 0])
-            }
+        func visit(_ node: JSONValue, depth: Int, parent: String?) {
+            rows.append(.init(goal: node, depth: depth, parentId: parent))
+            for child in (node["children"]?.array ?? []).filter(keep) { visit(child, depth: depth + 1, parent: node["id"]?.string) }
         }
-        if keep(tree) { visit(tree, depth: 0, last: true, rails: []) }
+        if keep(tree) { visit(tree, depth: 0, parent: nil) }
         return rows
     }
 }
 
-/// HierarchySection: each goal's icon and name, joined to its parent by the tree's lines.
+/// GoalHierarchyList's session variant: a 16pt icon per goal, indented 24pt a level, each joined to
+/// its parent by a line from the parent icon's centre straight down and across to the child's, cut
+/// back 2pt around every icon (renderConnectorEdges).
 struct GoalHierarchyRows: View {
     struct Row: Hashable {
         let goal: JSONValue
         let depth: Int
-        let last: Bool
-        let rails: [Bool]
+        let parentId: String?
     }
+
+    enum Edge { case selected, completed, solid, dashed }
 
     let rows: [Row]
     let levels: GoalLevels
-    let highlighted: Set<String>
+    let edgeState: [String: Edge]
     let open: (String) -> Void
     @Environment(\.colorScheme) private var scheme
+
+    struct IconAnchors: PreferenceKey {
+        static let defaultValue: [String: Anchor<CGRect>] = [:]
+        static func reduce(value: inout [String: Anchor<CGRect>], nextValue: () -> [String: Anchor<CGRect>]) {
+            value.merge(nextValue()) { $1 }
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(rows, id: \.self) { row in
                 let id = row.goal["id"]?.string ?? ""
                 let dark = scheme == .dark
-                HStack(spacing: 8) {
-                    if row.depth > 0 {
-                        ZStack(alignment: .leading) {
-                            ForEach(1..<row.depth + 1, id: \.self) { level in
-                                let x = CGFloat(level - 1) * 24 + 8
-                                if level == row.depth {
-                                    Path { path in
-                                        path.move(to: CGPoint(x: x, y: 0))
-                                        path.addLine(to: CGPoint(x: x, y: row.last ? 15 : 30))
-                                        path.move(to: CGPoint(x: x, y: 15))
-                                        path.addLine(to: CGPoint(x: x + 14, y: 15))
-                                    }
-                                    .stroke(Palette.brand, lineWidth: 1.5)
-                                } else if row.rails.indices.contains(level), row.rails[level] {
-                                    Path { path in
-                                        path.move(to: CGPoint(x: x, y: 0))
-                                        path.addLine(to: CGPoint(x: x, y: 30))
-                                    }
-                                    .stroke(Palette.brand, lineWidth: 1.5)
-                                }
-                            }
-                        }
-                        .frame(width: CGFloat(row.depth) * 24, height: 30, alignment: .leading)
-                    }
-                    GoalIcon(shape: levels.icon(for: row.goal), color: Color(hex: levels.color(for: row.goal, dark: dark)),
-                             secondaryColor: Color(hex: levels.secondaryColor(for: row.goal, dark: dark)), isSmart: false, size: 14)
-                        .frame(width: 14, height: 14)
-                    Text(row.goal["name"]?.string ?? "").font(Metric.font(size: 15, weight: highlighted.contains(id) ? .semibold : .regular))
-                        .foregroundStyle(Palette.textPrimary).lineLimit(1)
+                let done = row.goal["completed"]?.bool == true
+                HStack(alignment: .top, spacing: 12) {
+                    GoalIcon(shape: levels.icon(for: row.goal),
+                             color: Color(hex: done ? levels.completedColor(dark: dark) : levels.color(for: row.goal, dark: dark)),
+                             secondaryColor: Color(hex: done ? levels.completedSecondaryColor(dark: dark) : levels.secondaryColor(for: row.goal, dark: dark)),
+                             isSmart: row.goal["is_smart"]?.bool ?? false, size: 16)
+                        .frame(width: 16, height: 16)
+                        .anchorPreference(key: IconAnchors.self, value: .bounds) { [id: $0] }
+                        .padding(.top, 1)
+                    Text(row.goal["name"]?.string ?? "").font(Metric.font(size: 15, weight: edgeState[id] == .selected ? .semibold : .regular))
+                        .foregroundStyle(Palette.textPrimary).lineHeight(15, 18)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(height: 30)
-                .padding(.leading, 4)
+                .padding(.leading, CGFloat(row.depth) * 24)
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
                 .contentShape(Rectangle())
                 .onTapGesture { open(id) }
+            }
+        }
+        .backgroundPreferenceValue(IconAnchors.self) { anchors in
+            GeometryReader { box in
+                let dark = scheme == .dark
+                let centre = { (id: String) -> (point: CGPoint, radius: CGFloat)? in
+                    anchors[id].map { anchor in
+                        let rect = box[anchor]
+                        return (CGPoint(x: rect.midX, y: rect.midY), max(rect.width, rect.height) / 2)
+                    }
+                }
+                let edges: [(from: CGPoint, to: CGPoint, state: Edge)] = rows.compactMap { row in
+                    guard let id = row.goal["id"]?.string, let parent = row.parentId,
+                          let from = centre(parent)?.point, let to = centre(id)?.point else { return nil }
+                    return (from, to, edgeState[id] ?? .dashed)
+                }
+                let cutouts = rows.compactMap { $0.goal["id"]?.string.flatMap(centre) }
+                Canvas { context, _ in
+                    // Plain edges first, highlighted ones on top.
+                    for state in [Edge.dashed, .solid, .completed, .selected] {
+                        for edge in edges where edge.state == state {
+                            var path = Path()
+                            path.move(to: edge.from)
+                            path.addLine(to: CGPoint(x: edge.from.x, y: edge.to.y))
+                            path.addLine(to: edge.to)
+                            let color: Color, width: CGFloat, dash: [CGFloat], opacity: Double
+                            switch state {
+                            case .selected: (color, width, dash, opacity) = (ThemeColor("color-brand-secondary").color(dark: dark), 2, [], 1)
+                            case .completed: (color, width, dash, opacity) = (ThemeColor("color-active-branch-line").color(dark: dark), 2.25, [], 0.88)
+                            case .solid: (color, width, dash, opacity) = (Palette.border.color(dark: dark), 1, [], 1)
+                            case .dashed: (color, width, dash, opacity) = (Palette.border.color(dark: dark), 1, [5, 5], 1)
+                            }
+                            context.opacity = opacity
+                            context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .square, lineJoin: .miter, dash: dash))
+                        }
+                    }
+                    // The 2pt gap round every icon.
+                    context.opacity = 1
+                    context.blendMode = .destinationOut
+                    for cutout in cutouts {
+                        let r = cutout.radius + 2
+                        context.fill(Path(ellipseIn: CGRect(x: cutout.point.x - r, y: cutout.point.y - r, width: r * 2, height: r * 2)), with: .color(.black))
+                    }
+                }
+                .allowsHitTesting(false)
             }
         }
     }
