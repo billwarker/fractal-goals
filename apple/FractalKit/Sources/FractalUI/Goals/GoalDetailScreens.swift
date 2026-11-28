@@ -6,7 +6,7 @@ import SwiftUI
 
 /// The goal panel's views besides the goal itself (GoalDetailModalRenderSurface's view states).
 enum GoalDetailScreen: Equatable {
-    case goal, edit, levelPicker, create, complete, uncomplete, options, move, convert, sequence, delete
+    case goal, edit, levelPicker, create, complete, uncomplete, options, move, convert, sequence, delete, review
 }
 
 /// GoalCompletionModal / GoalUncompletionModal: when, the completion note, the programs it touches, the
@@ -454,6 +454,199 @@ struct GoalSequenceScreen: View {
             primary = ("Create sequence", steps.count >= 2 && loaded, {
                 run { try await model.createSequence(steps); back() }
             })
+        }
+    }
+}
+
+/// CompletionConditionSummary: how the goal completes, its progress toward it, the "already meets
+/// this" prompt, and for a goal completed by its children, one icon per child.
+struct GoalCompletionSummary: View {
+    let model: GoalDetailModel
+    let color: String
+    let completeNow: () -> Void
+    let openGoal: (String) -> Void
+    @State private var read: CachedRead?
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let progress = read?.value?["goals"]?[model.goalId]
+        let children = model.children
+        let byChildren = (GoalDetailModel.field(model.goal, "completion_condition")?.string == "children") && !children.isEmpty
+        let accent = Color(hex: color)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Completion").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textPrimary)
+                Spacer()
+                if let source = model.completionSource {
+                    Text(source).font(Metric.font(size: 12)).foregroundStyle(Color(hex: ThemeColors.adapt(color, dark: scheme == .dark,
+                                                                                                         minContrast: ThemeColors.textContrast)))
+                }
+            }
+            if byChildren {
+                childIcons(children)
+            } else {
+                (model.conditionName.map { Text($0).bold() + Text(" · ") } ?? Text(""))
+                    .font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                    + Text(model.completionHeadline).font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                if model.tracksProgress, let progress {
+                    let fraction = model.completed ? 1 : max(0, min(1, progress["progress"]?.number ?? 0))
+                    let met = model.completed || progress["met"]?.bool == true
+                    let label = model.progressLabel(progress)
+                    HStack(spacing: 10) {
+                        GeometryReader { box in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(Palette.input).overlay(Capsule().strokeBorder(Palette.border, lineWidth: 1))
+                                Capsule().fill(met ? accent : accent.opacity(0.75)).frame(width: box.size.width * fraction)
+                            }
+                        }
+                        .frame(height: 8)
+                        .accessibilityElement()
+                        .accessibilityLabel(label.isEmpty ? "Progress" : "Progress: \(label)")
+                        .accessibilityValue("\(Int((fraction * 100).rounded())) percent")
+                        if !label.isEmpty {
+                            Text(label).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted).monospacedDigit().lineLimit(1)
+                        }
+                    }
+                }
+            }
+            if !model.completed && !model.paused && progress?["met"]?.bool == true {
+                HStack {
+                    Text("Your logged activity already meets this.").font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                    Spacer(minLength: 8)
+                    Button("Mark complete", action: completeNow)
+                        .font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                        .padding(.horizontal, 10).frame(minHeight: 32)
+                        .background(accent.opacity(0.28), in: RoundedRectangle(cornerRadius: 4))
+                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(accent, lineWidth: 1))
+                }
+                .padding(.vertical, 8).padding(.horizontal, 10)
+                .background(accent.opacity(0.14), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+            }
+        }
+        .task {
+            guard model.tracksProgress else { return }
+            let next = model.makeConditionProgress()
+            read = next
+            await next.load()
+        }
+    }
+
+    /// ChildGoalIconRow: a 34pt icon per child in its level's colours (the completed colours once done),
+    /// with its step number when sequenced.
+    private func childIcons(_ children: [JSONValue]) -> some View {
+        let dark = scheme == .dark
+        let levels = model.levels
+        let done = children.filter { $0["completed"]?.bool == true }.count
+        return FlowLayout(spacing: 8, lineSpacing: 8) {
+            ForEach(children, id: \.self) { child in
+                let completed = child["completed"]?.bool == true
+                let step = GoalDetailModel.field(child, "sequence_track_id") != nil
+                    ? GoalDetailModel.field(child, "sequence_position")?.number.map { Int($0) } : nil
+                let name = child["name"]?.string ?? ""
+                Button { if let id = child["id"]?.string { openGoal(id) } } label: {
+                    VStack(spacing: 2) {
+                        if let step {
+                            Text("\(step)").font(Metric.font(size: 10, weight: .bold)).foregroundStyle(Palette.textSecondary)
+                                .frame(minWidth: 16, minHeight: 16)
+                                .overlay(Capsule().strokeBorder(Palette.border, lineWidth: 1))
+                        }
+                        GoalIcon(shape: levels.icon(for: child),
+                                 color: Color(hex: completed ? levels.completedColor(dark: dark) : levels.color(for: child, dark: dark)),
+                                 secondaryColor: Color(hex: completed ? levels.completedSecondaryColor(dark: dark) : levels.secondaryColor(for: child, dark: dark)),
+                                 isSmart: child["is_smart"]?.bool ?? false, size: 34)
+                            .frame(width: 34, height: 34)
+                    }
+                    .frame(minWidth: 44, minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(step.map { "Step \($0): " } ?? "")\(name)\(completed ? " (complete)" : "")")
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Child goals: \(done) of \(children.count) complete")
+    }
+}
+
+/// GoalReviewPrompt: "Reviews are off… Turn on", or GoalReviewBanner once a review is due.
+struct GoalReviewPrompt: View {
+    let model: GoalDetailModel
+    let run: (@escaping () async throws -> Void) -> Void
+    let review: () -> Void
+
+    var body: some View {
+        if model.reviewsOff {
+            HStack(spacing: 8) {
+                Text("Reviews are off for this goal.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                Button("Turn on") { run { try await model.setReviewsOn(true) } }
+                    .font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.brand)
+                    .frame(minHeight: 44)
+            }
+        } else if model.reviewDue {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Review due").font(Metric.font(size: 13, weight: .bold)).foregroundStyle(Palette.textPrimary)
+                    Text("Reviewed \(model.reviewCadence). Look back at the goal and what’s changed.")
+                        .font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                }
+                Spacer(minLength: 0)
+                Button(action: review) {
+                    Text("Review").font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(ThemeColor("color-text-inverse"))
+                        .padding(.horizontal, 12).frame(minHeight: 36)
+                        .background(Palette.brand, in: RoundedRectangle(cornerRadius: 4))
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.vertical, 10).padding(.horizontal, 12)
+            .background(ColorMix("color-brand-warning", 10, "color-bg-card"), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(ColorMix("color-brand-warning", 45, "color-border"), lineWidth: 1))
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Review due")
+        }
+    }
+}
+
+/// GoalReviewForm: how the goal is going, and the review's three questions.
+struct GoalReviewScreen: View {
+    let model: GoalDetailModel
+    @Binding var status: String?
+    @Binding var answers: [String: String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(model.description.isEmpty ? "No description yet." : model.description)
+                    .font(Metric.font(size: 13)).foregroundStyle(model.description.isEmpty ? Palette.textMuted : Palette.textSecondary)
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                Text("How is this goal going?").font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                HStack(spacing: 6) {
+                    ForEach(GoalReview.statuses, id: \.value) { option in
+                        let on = status == option.value
+                        Button { status = on ? nil : option.value } label: {
+                            Text(option.label).font(Metric.font(size: 13, weight: .medium))
+                                .foregroundStyle(on ? ThemeColor("color-text-inverse") : Palette.textPrimary)
+                                .frame(maxWidth: .infinity, minHeight: 40)
+                                .background(on ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.card), in: RoundedRectangle(cornerRadius: 4))
+                                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(on ? Palette.brand : Palette.border, lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                }
+            }
+            ForEach(GoalReview.prompts, id: \.key) { prompt in
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(prompt.label).font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                    TextField("", text: Binding(get: { answers[prompt.key] ?? "" }, set: { answers[prompt.key] = String($0.prefix(2000)) }),
+                              axis: .vertical)
+                        .inputFont(13).lineLimit(3...8)
+                        .padding(10)
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+                        .accessibilityLabel(prompt.label)
+                }
+            }
         }
     }
 }

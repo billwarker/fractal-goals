@@ -24,6 +24,19 @@ public final class ProgramCalendarModel {
     public private(set) var stale = false
     public private(set) var failure: String?
     public var selectedDate: String?
+    /// Select Days: days picked for a status change together.
+    public var selecting = false { didSet { if !selecting { selectedDates = [] } } }
+    public var selectedDates: Set<String> = []
+    /// Continuous: a year of unbroken weeks centred on the month, instead of one month.
+    public var continuous = false { didSet { if continuous != oldValue { Task { await load() } } } }
+    /// Calendar or Days.
+    public var showingDays = false
+    /// The Days view's chosen program day.
+    public var selectedDayId: String?
+    /// The synced programs, for the Days view (their day definitions and templates).
+    public private(set) var syncedPrograms: [JSONValue] = []
+    /// The top row's month in continuous mode, for the title.
+    public var visibleMonth: String?
     let app: AppModel
 
     public init(app: AppModel, rootId: String, today: Date = Date()) {
@@ -61,16 +74,26 @@ public final class ProgramCalendarModel {
     func string(_ date: Date) -> String { Self.dayFormatter(timeZone).string(from: date) }
 
     public var title: String {
-        guard let first = date(month) else { return "" }
+        guard let first = date(continuous ? visibleMonth ?? month : month) else { return "" }
         let formatter = DateFormatter()
         formatter.timeZone = timeZone
         formatter.dateFormat = "MMMM yyyy"
         return formatter.string(from: first)
     }
 
-    /// The month's weeks, Sunday first, with the days of the months either side that fill them.
+    /// The month's weeks, Sunday first, with the days of the months either side that fill them; in
+    /// continuous mode, getContinuousWindow's 52 weeks, 26 either side of the month's first week.
     public var weeks: [[Day]] {
         guard let first = date(month) else { return [] }
+        if continuous {
+            let weekday = calendar.component(.weekday, from: first) - 1
+            guard let start = calendar.date(byAdding: .day, value: -weekday - 26 * 7, to: first) else { return [] }
+            return (0..<52).map { row in
+                (0..<7).compactMap { column in
+                    calendar.date(byAdding: .day, value: row * 7 + column, to: start).map { Day(date: string($0), inMonth: true) }
+                }
+            }
+        }
         let weekday = calendar.component(.weekday, from: first) - 1
         guard let start = calendar.date(byAdding: .day, value: -weekday, to: first),
               let count = calendar.range(of: .day, in: .month, for: first)?.count else { return [] }
@@ -86,6 +109,12 @@ public final class ProgramCalendarModel {
         }
     }
 
+    /// The row the continuous view opens at: the month's first week.
+    public var anchorRow: Int { 26 }
+
+    /// getWeekRowMonth: the month a week belongs to is its Thursday's.
+    public func month(ofRow week: [Day]) -> String { Self.monthStart(of: week.count > 4 ? week[4].date : week.first?.date ?? month) }
+
     public func move(by months: Int) {
         guard let first = date(month), let next = calendar.date(byAdding: .month, value: months, to: first) else { return }
         month = string(next)
@@ -97,18 +126,99 @@ public final class ProgramCalendarModel {
         Task { await load() }
     }
 
-    /// The feed for the weeks on screen (the month's first and last weeks reach into its neighbours).
+    /// The feed for the weeks on screen, a calendar month per request as the web asks for it (the feed
+    /// takes at most 62 days), merged.
     public func load() async {
-        guard let first = weeks.first?.first?.date, let last = weeks.last?.last?.date else { return }
-        let read = CachedRead(app: app, path: "\(rootId)/programs/calendar-feed",
-                              query: ["range_start": first, "range_end": last, "timezone": timeZone.identifier])
-        await read.load()
-        feed = read.value
-        stale = read.stale
-        failure = read.value == nil ? read.failure : nil
+        guard let first = weeks.first?.first?.date, let last = weeks.last?.last?.date,
+              var cursor = date(Self.monthStart(of: first)) else { return }
+        var months: [(String, String)] = []
+        while string(cursor) <= last {
+            guard let next = calendar.date(byAdding: .month, value: 1, to: cursor),
+                  let end = calendar.date(byAdding: .day, value: -1, to: next) else { break }
+            months.append((string(cursor), string(end)))
+            cursor = next
+        }
+        let zone = timeZone.identifier
+        let reads = months.map { CachedRead(app: app, path: "\(rootId)/programs/calendar-feed",
+                                            query: ["range_start": $0.0, "range_end": $0.1, "timezone": zone]) }
+        await withTaskGroup(of: Void.self) { group in
+            for read in reads { group.addTask { await read.load() } }
+        }
+        let values = reads.compactMap(\.value)
+        feed = values.isEmpty ? nil : Self.merge(values)
+        stale = reads.contains(where: \.stale)
+        failure = values.isEmpty ? reads.compactMap(\.failure).first : nil
+    }
+
+    /// Month chunks as one feed: programs and blocks once each, days and sessions together.
+    nonisolated static func merge(_ chunks: [JSONValue]) -> JSONValue {
+        func unique(_ key: String) -> JSONValue {
+            var seen = Set<String>()
+            return .array(chunks.flatMap { $0[key]?.array ?? [] }.filter { seen.insert($0["id"]?.string ?? UUID().uuidString).inserted })
+        }
+        let all = { (key: String) in JSONValue.array(chunks.flatMap { $0[key]?.array ?? [] }) }
+        return ["programs": unique("programs"), "blocks": unique("blocks"), "periods": unique("periods"),
+                "program_days": all("program_days"), "completed_session_days": all("completed_session_days"),
+                "date_notes": all("date_notes")]
     }
 
     public var programs: [JSONValue] { feed?["programs"]?.array ?? [] }
+
+    public func observePrograms() async {
+        guard let mirror = app.account?.mirror else { return }
+        do {
+            for try await entities in mirror.observe("program", rootId: rootId) { syncedPrograms = entities.map(\.data) }
+        } catch {}
+    }
+
+    /// The program the Days view plans: the one running today, else the next, else the latest.
+    public var displayProgram: JSONValue? {
+        let day = { (program: JSONValue, key: String) in String((program[key]?.string ?? "").prefix(10)) }
+        let sorted = syncedPrograms.sorted { day($0, "start_date") < day($1, "start_date") }
+        return sorted.first { day($0, "start_date") <= today && (day($0, "end_date").isEmpty || day($0, "end_date") >= today) }
+            ?? sorted.first { day($0, "start_date") > today } ?? sorted.last
+    }
+
+    public var programDayDefinitions: [JSONValue] {
+        (displayProgram?["days"]?.array ?? []).sorted { ($0["day_number"]?.number ?? 0) < ($1["day_number"]?.number ?? 0) }
+    }
+
+    nonisolated public static func isPlannable(_ day: JSONValue) -> Bool { !(day["templates"]?.array ?? []).isEmpty }
+
+    /// A program day's dates: its own, and its weekdays across the program.
+    public func dates(of day: JSONValue) -> [String] {
+        var dates = Set(day["scheduled_dates"]?.array?.compactMap(\.string) ?? [])
+        let weekdays = Set((day["day_of_week"]?.array ?? []).compactMap { $0.number.map(Int.init) ?? $0.string.flatMap(Self.weekdayNumber) })
+        if !weekdays.isEmpty, let program = displayProgram,
+           let start = date(String((program["start_date"]?.string ?? "").prefix(10))),
+           let end = date(String((program["end_date"]?.string ?? "").prefix(10))) {
+            var cursor = start
+            while cursor <= end {
+                if weekdays.contains(calendar.component(.weekday, from: cursor) - 1) { dates.insert(string(cursor)) }
+                guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
+                cursor = next
+            }
+        }
+        let excluded = Set(day["excluded_dates"]?.array?.compactMap(\.string) ?? [])
+        return dates.subtracting(excluded).sorted()
+    }
+
+    nonisolated static func weekdayNumber(_ name: String) -> Int? {
+        ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"].firstIndex { $0.hasPrefix(name.lowercased().prefix(3)) }
+    }
+
+    /// pickDefaultDayId: the plannable day whose next date comes first, else the first plannable, else the first.
+    public var defaultDayId: String? {
+        let days = programDayDefinitions
+        let plannable = days.filter(Self.isPlannable)
+        let upcoming = plannable.compactMap { day in dates(of: day).first { $0 >= today }.map { (day, $0) } }.min { $0.1 < $1.1 }?.0
+        return (upcoming ?? plannable.first ?? days.first)?["id"]?.string
+    }
+
+    public var selectedDay: JSONValue? {
+        let id = selectedDayId ?? defaultDayId
+        return programDayDefinitions.first { $0["id"]?.string == id }
+    }
     public var blocks: [JSONValue] { feed?["blocks"]?.array ?? [] }
 
     public func programDays(on day: String) -> [JSONValue] {
@@ -183,6 +293,51 @@ public final class ProgramCalendarModel {
                                     body: ["dates": .array(dates.map(JSONValue.string)), "status": .string(status),
                                            "timezone": .string(timeZone.identifier),
                                            "acknowledge_completed_evidence": .bool(acknowledgeEvidence)])
+        await load()
+    }
+
+    public func shortMonth(_ day: String) -> String {
+        guard let value = date(day) else { return "" }
+        let formatter = DateFormatter()
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "MMM"
+        return formatter.string(from: value)
+    }
+
+    public func toggle(_ day: String) {
+        if selectedDates.contains(day) { selectedDates.remove(day) } else { selectedDates.insert(day) }
+    }
+
+    /// The picked days a status can apply to: the scheduled ones.
+    public var scheduledSelection: [String] {
+        selectedDates.filter { programDays(on: $0).contains { $0["scheduled"]?.bool == true } }.sorted()
+    }
+
+    /// formatProgramCalendarSelection: "Nov 3 – Nov 9" for a run of days, else "4 selected days".
+    public var selectionLabel: String? {
+        let sorted = selectedDates.sorted()
+        guard let first = sorted.first, let last = sorted.last else { return nil }
+        let contiguous = zip(sorted, sorted.dropFirst()).allSatisfy { pair in
+            guard let a = self.date(pair.0), let b = self.date(pair.1) else { return false }
+            return self.calendar.dateComponents([.day], from: a, to: b).day == 1
+        }
+        guard contiguous else { return "\(sorted.count) selected days" }
+        let formatter = DateFormatter()
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "MMM d"
+        let text = { (day: String) in self.date(day).map(formatter.string(from:)) ?? day }
+        return first == last ? text(first) : "\(text(first)) – \(text(last))"
+    }
+
+    /// The bulk bar: one status for every picked scheduled day, sent per program.
+    public func applyToSelection(_ status: String) async throws {
+        let byProgram = Dictionary(grouping: scheduledSelection) { program(on: $0)?["id"]?.string ?? "" }
+        for (programId, dates) in byProgram where !programId.isEmpty {
+            try await OnlineAction.send(app, "PATCH", "\(rootId)/programs/\(programId)/day-statuses",
+                                        body: ["dates": .array(dates.map(JSONValue.string)), "status": .string(status),
+                                               "timezone": .string(timeZone.identifier), "acknowledge_completed_evidence": false])
+        }
+        selecting = false
         await load()
     }
 

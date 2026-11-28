@@ -25,6 +25,8 @@ struct GoalDetailView: View {
     @State private var formValues = GoalFormValues()
     @State private var formErrors: [String: String] = [:]
     @State private var creatingType: String?
+    @State private var reviewStatus: String?
+    @State private var reviewAnswers: [String: String] = [:]
     @State private var activities: GoalActivitiesModel?
     @State private var picking = false
     @Environment(\.colorScheme) private var scheme
@@ -55,6 +57,8 @@ struct GoalDetailView: View {
                         case .delete: GoalDeleteScreen(model: model, back: { screen = .options }, run: run, closePanel: close)
                         case .sequence:
                             GoalSequenceScreen(model: model, back: { screen = .goal }, run: run, primary: $sequencePrimary)
+                        case .review:
+                            GoalReviewScreen(model: model, status: $reviewStatus, answers: $reviewAnswers)
                         case .edit, .create:
                             GoalFormView(model: model, creating: screen == .create ? creatingType : nil,
                                          values: $formValues, errors: $formErrors)
@@ -77,6 +81,19 @@ struct GoalDetailView: View {
                     }
                 case .complete, .uncomplete: confirmFooter(color: color)
                 case .edit, .create: formFooter(color: color)
+                case .review:
+                    let answered = reviewStatus != nil || reviewAnswers.values.contains { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+                    footerRow {
+                        footerButton("Cancel", color: color, filled: false) { screen = .goal }
+                        footerButton("Save review", color: color, filled: true) {
+                            let status = reviewStatus, answers = reviewAnswers
+                            run {
+                                try await model.writeReview(status: status, answers: answers)
+                                screen = .goal
+                            }
+                        }
+                        .disabled(!answered).opacity(answered ? 1 : 0.55)
+                    }
                 case .levelPicker: EmptyView()
                 default: optionsFooter(color: color)
                 }
@@ -334,6 +351,19 @@ struct GoalDetailView: View {
     /// GoalViewMode: the description, programs, analytics and how the goal completes.
     private func details(color: String) -> some View {
         VStack(alignment: .leading, spacing: 12) {
+            GoalReviewPrompt(model: model, run: run) {
+                reviewStatus = nil
+                reviewAnswers = [:]
+                screen = .review
+            }
+            // The note written when the goal was completed leads its details.
+            if let note = model.completionNote {
+                VStack(alignment: .leading, spacing: 6) {
+                    label("Goal Completion Note")
+                    NoteCardView(content: model.notes.card(note), model: model.notes, path: $path, separator: false)
+                        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 6))
+                }
+            }
             VStack(alignment: .leading, spacing: 4) {
                 label("Description")
                 if model.description.isEmpty {
@@ -367,10 +397,10 @@ struct GoalDetailView: View {
                 }
                 Text("Track this goal with a saved analytics chart.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
             }
-            VStack(alignment: .leading, spacing: 8) {
-                label("Completion")
-                Text(model.completionHeadline).font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary).lineHeight(13, 20.15)
-            }
+            GoalCompletionSummary(model: model, color: color, completeNow: {
+                completionNote = ""
+                screen = .complete
+            }, openGoal: openGoal)
         }
         .padding(.top, 0)
     }

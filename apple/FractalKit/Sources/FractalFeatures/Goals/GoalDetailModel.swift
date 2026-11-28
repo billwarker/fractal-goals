@@ -146,15 +146,49 @@ public final class GoalDetailModel {
     }
 
     /// CompletionConditionSummary's headline.
+    /// CompletionConditionSummary's headline: the threshold's sentence (describeCondition), or how
+    /// a children or manual goal completes.
     public var completionHeadline: String {
         switch Self.field(goal, "completion_condition")?.string ?? "manual" {
         case "children": return "Completes when every child goal is complete."
         case "activity_threshold":
             let condition = Self.field(goal, "condition")
-            return condition?["name"]?.string.map { "\($0) · Completes when its activity threshold is met." }
-                ?? "Completes when its activity threshold is met."
+            let activity = condition?["activity_definition_id"]?.string.flatMap { activities[$0] }
+            return GoalCondition.describe(condition, activity: activity)
         default: return "Completes when you mark it complete."
         }
+    }
+
+    /// The threshold's own name, shown bold before the sentence.
+    public var conditionName: String? {
+        (Self.field(goal, "completion_condition")?.string == "activity_threshold") ? Self.field(goal, "condition")?["name"]?.string : nil
+    }
+
+    public var tracksProgress: Bool { (Self.field(goal, "completion_condition")?.string ?? "manual") != "manual" }
+
+    /// describeCompletionSource, once the goal is complete.
+    public var completionSource: String? {
+        guard completed, let source = (goal?["completion_state"] ?? goal?["attributes"]?["completion_state"])?["source"]?.string else { return nil }
+        return GoalCondition.describeSource(source)
+    }
+
+    /// GET /goals/condition-progress for this goal, kept by this phone.
+    public func makeConditionProgress() -> CachedRead {
+        CachedRead(app: app, path: "\(rootId)/goals/condition-progress", query: ["goal_ids": goalId])
+    }
+
+    public func progressLabel(_ progress: JSONValue?) -> String {
+        GoalCondition.describeProgress(progress, condition: Self.field(goal, "condition"))
+    }
+
+    /// The goal's children, sequenced ones in step order (orderSequencedSiblings).
+    public var children: [JSONValue] {
+        goals.values.filter { (Self.field($0, "parent_id")?.string) == goalId && $0["deleted_at"].present == nil }
+            .sorted { a, b in
+                let step = { (goal: JSONValue) in Self.field(goal, "sequence_position")?.number ?? .infinity }
+                let order = { (goal: JSONValue) in Self.field(goal, "sort_order")?.number ?? 0 }
+                return step(a) != step(b) ? step(a) < step(b) : order(a) < order(b)
+            }
     }
 
     /// The programs that include this goal.

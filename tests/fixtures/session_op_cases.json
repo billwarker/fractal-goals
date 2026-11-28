@@ -1,6 +1,725 @@
 {
   "at": "2026-11-27T10:30:00.000Z",
   "rootId": "root-1",
+  "circuit": {
+    "run": {
+      "id": "run-1",
+      "name": "Core",
+      "status": "planned",
+      "time_start": null,
+      "time_stop": null,
+      "duration_seconds": null,
+      "total_paused_seconds": 0,
+      "completed_at": null,
+      "is_paused": false,
+      "tags": [],
+      "slots": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "sort_order": 0,
+          "has_sets": true,
+          "activity_instance_id": "slot-instance-a",
+          "activity_definition_id": "def-a",
+          "activity_name": "Push-ups",
+          "has_metrics": true
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "sort_order": 1,
+          "has_sets": false,
+          "activity_instance_id": null,
+          "activity_definition_id": "def-b",
+          "activity_name": "Plank",
+          "has_metrics": true
+        }
+      ],
+      "round_count": 3,
+      "rounds": [
+        {
+          "id": "round-1",
+          "round_number": 1,
+          "tags": [],
+          "members": [
+            {
+              "id": "m1",
+              "circuit_run_slot_id": "11111111-1111-4111-8111-111111111111",
+              "metrics": [
+                {
+                  "metric_definition_id": "reps",
+                  "metric_id": "reps",
+                  "split_id": null,
+                  "value": 12
+                }
+              ]
+            },
+            {
+              "id": "m2",
+              "circuit_run_slot_id": "22222222-2222-4222-8222-222222222222",
+              "metrics": []
+            }
+          ]
+        },
+        {
+          "id": "round-2",
+          "round_number": 2,
+          "tags": [],
+          "members": [
+            {
+              "id": "m3",
+              "circuit_run_slot_id": "11111111-1111-4111-8111-111111111111",
+              "metrics": []
+            },
+            {
+              "id": "m4",
+              "circuit_run_slot_id": "22222222-2222-4222-8222-222222222222",
+              "metrics": []
+            }
+          ]
+        },
+        {
+          "id": "round-3",
+          "round_number": 3,
+          "tags": [],
+          "members": [
+            {
+              "id": "m5",
+              "circuit_run_slot_id": "11111111-1111-4111-8111-111111111111",
+              "metrics": [
+                {
+                  "metric_definition_id": "reps",
+                  "metric_id": "reps",
+                  "split_id": null,
+                  "value": 9
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "start": {
+      "id": "run-1",
+      "name": "Core",
+      "status": "active",
+      "time_start": "2026-11-27T10:30:00.000Z",
+      "time_stop": null,
+      "duration_seconds": null,
+      "total_paused_seconds": 0,
+      "completed_at": null,
+      "is_paused": false,
+      "tags": [],
+      "slots": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "sort_order": 0,
+          "has_sets": true,
+          "activity_instance_id": "slot-instance-a",
+          "activity_definition_id": "def-a",
+          "activity_name": "Push-ups",
+          "has_metrics": true
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "sort_order": 1,
+          "has_sets": false,
+          "activity_instance_id": null,
+          "activity_definition_id": "def-b",
+          "activity_name": "Plank",
+          "has_metrics": true
+        }
+      ],
+      "round_count": 3,
+      "rounds": [
+        {
+          "id": "round-1",
+          "round_number": 1,
+          "tags": [],
+          "members": [
+            {
+              "id": "m1",
+              "circuit_run_slot_id": "11111111-1111-4111-8111-111111111111",
+              "metrics": [
+                {
+                  "metric_definition_id": "reps",
+                  "metric_id": "reps",
+                  "split_id": null,
+                  "value": 12
+                }
+              ]
+            },
+            {
+              "id": "m2",
+              "circuit_run_slot_id": "22222222-2222-4222-8222-222222222222",
+              "metrics": []
+            }
+          ]
+        },
+        {
+          "id": "round-2",
+          "round_number": 2,
+          "tags": [],
+          "members": [
+            {
+              "id": "m3",
+              "circuit_run_slot_id": "11111111-1111-4111-8111-111111111111",
+              "metrics": []
+            },
+            {
+              "id": "m4",
+              "circuit_run_slot_id": "22222222-2222-4222-8222-222222222222",
+              "metrics": []
+            }
+          ]
+        },
+        {
+          "id": "round-3",
+          "round_number": 3,
+          "tags": [],
+          "members": [
+            {
+              "id": "m5",
+              "circuit_run_slot_id": "11111111-1111-4111-8111-111111111111",
+              "metrics": [
+                {
+                  "metric_definition_id": "reps",
+                  "metric_id": "reps",
+                  "split_id": null,
+                  "value": 9
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "complete": {
+      "id": "run-1",
+      "name": "Core",
+      "status": "completed",
+      "time_start": "2026-11-27T10:10:00.000Z",
+      "time_stop": "2026-11-27T10:30:00.000Z",
+      "duration_seconds": 1170,
+      "total_paused_seconds": 30,
+      "completed_at": "2026-11-27T10:30:00.000Z",
+      "is_paused": false,
+      "tags": [],
+      "slots": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "sort_order": 0,
+          "has_sets": true,
+          "activity_instance_id": "slot-instance-a",
+          "activity_definition_id": "def-a",
+          "activity_name": "Push-ups",
+          "has_metrics": true
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "sort_order": 1,
+          "has_sets": false,
+          "activity_instance_id": null,
+          "activity_definition_id": "def-b",
+          "activity_name": "Plank",
+          "has_metrics": true
+        }
+      ],
+      "round_count": 3,
+      "rounds": [
+        {
+          "id": "round-1",
+          "round_number": 1,
+          "tags": [],
+          "members": [
+            {
+              "id": "m1",
+              "circuit_run_slot_id": "11111111-1111-4111-8111-111111111111",
+              "metrics": [
+                {
+                  "metric_definition_id": "reps",
+                  "metric_id": "reps",
+                  "split_id": null,
+                  "value": 12
+                }
+              ]
+            },
+            {
+              "id": "m2",
+              "circuit_run_slot_id": "22222222-2222-4222-8222-222222222222",
+              "metrics": []
+            }
+          ]
+        },
+        {
+          "id": "round-2",
+          "round_number": 2,
+          "tags": [],
+          "members": [
+            {
+              "id": "m3",
+              "circuit_run_slot_id": "11111111-1111-4111-8111-111111111111",
+              "metrics": []
+            },
+            {
+              "id": "m4",
+              "circuit_run_slot_id": "22222222-2222-4222-8222-222222222222",
+              "metrics": []
+            }
+          ]
+        },
+        {
+          "id": "round-3",
+          "round_number": 3,
+          "tags": [],
+          "members": [
+            {
+              "id": "m5",
+              "circuit_run_slot_id": "11111111-1111-4111-8111-111111111111",
+              "metrics": [
+                {
+                  "metric_definition_id": "reps",
+                  "metric_id": "reps",
+                  "split_id": null,
+                  "value": 9
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "reset": {
+      "id": "run-1",
+      "name": "Core",
+      "status": "planned",
+      "time_start": null,
+      "time_stop": null,
+      "duration_seconds": null,
+      "total_paused_seconds": 0,
+      "completed_at": null,
+      "is_paused": false,
+      "tags": [],
+      "slots": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "sort_order": 0,
+          "has_sets": true,
+          "activity_instance_id": "slot-instance-a",
+          "activity_definition_id": "def-a",
+          "activity_name": "Push-ups",
+          "has_metrics": true
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "sort_order": 1,
+          "has_sets": false,
+          "activity_instance_id": null,
+          "activity_definition_id": "def-b",
+          "activity_name": "Plank",
+          "has_metrics": true
+        }
+      ],
+      "round_count": 3,
+      "rounds": [
+        {
+          "id": "round-1",
+          "round_number": 1,
+          "tags": [],
+          "members": [
+            {
+              "id": "m1",
+              "circuit_run_slot_id": "11111111-1111-4111-8111-111111111111",
+              "metrics": [
+                {
+                  "metric_definition_id": "reps",
+                  "metric_id": "reps",
+                  "split_id": null,
+                  "value": 12
+                }
+              ]
+            },
+            {
+              "id": "m2",
+              "circuit_run_slot_id": "22222222-2222-4222-8222-222222222222",
+              "metrics": []
+            }
+          ]
+        },
+        {
+          "id": "round-2",
+          "round_number": 2,
+          "tags": [],
+          "members": [
+            {
+              "id": "m3",
+              "circuit_run_slot_id": "11111111-1111-4111-8111-111111111111",
+              "metrics": []
+            },
+            {
+              "id": "m4",
+              "circuit_run_slot_id": "22222222-2222-4222-8222-222222222222",
+              "metrics": []
+            }
+          ]
+        },
+        {
+          "id": "round-3",
+          "round_number": 3,
+          "tags": [],
+          "members": [
+            {
+              "id": "m5",
+              "circuit_run_slot_id": "11111111-1111-4111-8111-111111111111",
+              "metrics": [
+                {
+                  "metric_definition_id": "reps",
+                  "metric_id": "reps",
+                  "split_id": null,
+                  "value": 9
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "removeRound": {
+      "id": "run-1",
+      "name": "Core",
+      "status": "planned",
+      "time_start": null,
+      "time_stop": null,
+      "duration_seconds": null,
+      "total_paused_seconds": 0,
+      "completed_at": null,
+      "is_paused": false,
+      "tags": [],
+      "slots": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "sort_order": 0,
+          "has_sets": true,
+          "activity_instance_id": "slot-instance-a",
+          "activity_definition_id": "def-a",
+          "activity_name": "Push-ups",
+          "has_metrics": true
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "sort_order": 1,
+          "has_sets": false,
+          "activity_instance_id": null,
+          "activity_definition_id": "def-b",
+          "activity_name": "Plank",
+          "has_metrics": true
+        }
+      ],
+      "round_count": 2,
+      "rounds": [
+        {
+          "id": "round-1",
+          "round_number": 1,
+          "tags": [],
+          "members": [
+            {
+              "id": "m1",
+              "circuit_run_slot_id": "11111111-1111-4111-8111-111111111111",
+              "metrics": [
+                {
+                  "metric_definition_id": "reps",
+                  "metric_id": "reps",
+                  "split_id": null,
+                  "value": 12
+                }
+              ]
+            },
+            {
+              "id": "m2",
+              "circuit_run_slot_id": "22222222-2222-4222-8222-222222222222",
+              "metrics": []
+            }
+          ]
+        },
+        {
+          "id": "round-3",
+          "round_number": 2,
+          "tags": [],
+          "members": [
+            {
+              "id": "m5",
+              "circuit_run_slot_id": "11111111-1111-4111-8111-111111111111",
+              "metrics": [
+                {
+                  "metric_definition_id": "reps",
+                  "metric_id": "reps",
+                  "split_id": null,
+                  "value": 9
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "cascade": {
+      "id": "run-1",
+      "name": "Core",
+      "status": "planned",
+      "time_start": null,
+      "time_stop": null,
+      "duration_seconds": null,
+      "total_paused_seconds": 0,
+      "completed_at": null,
+      "is_paused": false,
+      "tags": [],
+      "slots": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "sort_order": 0,
+          "has_sets": true,
+          "activity_instance_id": "slot-instance-a",
+          "activity_definition_id": "def-a",
+          "activity_name": "Push-ups",
+          "has_metrics": true
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "sort_order": 1,
+          "has_sets": false,
+          "activity_instance_id": null,
+          "activity_definition_id": "def-b",
+          "activity_name": "Plank",
+          "has_metrics": true
+        }
+      ],
+      "round_count": 3,
+      "rounds": [
+        {
+          "id": "round-1",
+          "round_number": 1,
+          "tags": [],
+          "members": [
+            {
+              "id": "m1",
+              "circuit_run_slot_id": "11111111-1111-4111-8111-111111111111",
+              "metrics": [
+                {
+                  "metric_definition_id": "reps",
+                  "metric_id": "reps",
+                  "split_id": null,
+                  "value": 12
+                }
+              ]
+            },
+            {
+              "id": "m2",
+              "circuit_run_slot_id": "22222222-2222-4222-8222-222222222222",
+              "metrics": []
+            }
+          ]
+        },
+        {
+          "id": "round-2",
+          "round_number": 2,
+          "tags": [],
+          "members": [
+            {
+              "id": "m3",
+              "circuit_run_slot_id": "11111111-1111-4111-8111-111111111111",
+              "metrics": [
+                {
+                  "metric_definition_id": "reps",
+                  "metric_id": "reps",
+                  "split_id": null,
+                  "value": 12
+                }
+              ]
+            },
+            {
+              "id": "m4",
+              "circuit_run_slot_id": "22222222-2222-4222-8222-222222222222",
+              "metrics": []
+            }
+          ]
+        },
+        {
+          "id": "round-3",
+          "round_number": 3,
+          "tags": [],
+          "members": [
+            {
+              "id": "m5",
+              "circuit_run_slot_id": "11111111-1111-4111-8111-111111111111",
+              "metrics": [
+                {
+                  "metric_definition_id": "reps",
+                  "metric_id": "reps",
+                  "split_id": null,
+                  "value": 9
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "createdInstanceIds": [
+      "717746c1-9bae-5bc5-b31f-7946798c867c",
+      "2a436696-dc5f-548a-a241-fdcb804fe2f1"
+    ],
+    "newRoundId": "33333333-3333-4333-8333-333333333333",
+    "definition": {
+      "id": "circuit-def",
+      "version": 3,
+      "name": "Core",
+      "description": "Two moves",
+      "slots": [
+        {
+          "id": "55555555-5555-4555-8555-555555555555",
+          "sort_order": 0,
+          "activity_definition_id": "def-a",
+          "activity": {
+            "id": "def-a",
+            "name": "Push-ups",
+            "has_sets": true,
+            "has_metrics": true,
+            "metric_definitions": [
+              {
+                "id": "reps",
+                "name": "Reps"
+              }
+            ]
+          }
+        },
+        {
+          "id": "66666666-6666-4666-8666-666666666666",
+          "sort_order": 1,
+          "activity_definition_id": "def-b",
+          "activity": {
+            "id": "def-b",
+            "name": "Plank",
+            "has_sets": false,
+            "has_metrics": false
+          }
+        }
+      ]
+    },
+    "createdRunId": "44444444-4444-4444-8444-444444444444",
+    "created": {
+      "id": "44444444-4444-4444-8444-444444444444",
+      "root_id": "root-1",
+      "session_id": "session-1",
+      "circuit_definition_id": "circuit-def",
+      "source_version": 3,
+      "name": "Core",
+      "description": "Two moves",
+      "round_count": 1,
+      "prescription": null,
+      "status": "planned",
+      "time_start": null,
+      "time_stop": null,
+      "duration_seconds": null,
+      "is_paused": false,
+      "last_paused_at": null,
+      "total_paused_seconds": 0,
+      "completed_at": null,
+      "created_at": "2026-11-27T10:30:00.000Z",
+      "updated_at": "2026-11-27T10:30:00.000Z",
+      "tags": [],
+      "slots": [
+        {
+          "id": "bce9005d-93cd-5c37-99ac-a18636159e85",
+          "source_slot_id": "55555555-5555-4555-8555-555555555555",
+          "activity_definition_id": "def-a",
+          "activity_instance_id": "717746c1-9bae-5bc5-b31f-7946798c867c",
+          "sort_order": 0,
+          "activity_name": "Push-ups",
+          "has_sets": true,
+          "has_metrics": true,
+          "activity_schema": {
+            "id": "def-a",
+            "name": "Push-ups",
+            "has_sets": true,
+            "has_metrics": true,
+            "has_splits": false,
+            "metric_definitions": [
+              {
+                "id": "reps",
+                "name": "Reps"
+              }
+            ],
+            "split_definitions": []
+          }
+        },
+        {
+          "id": "6abe8fb3-b20b-5d9e-91d5-37d6b9fa565a",
+          "source_slot_id": "66666666-6666-4666-8666-666666666666",
+          "activity_definition_id": "def-b",
+          "activity_instance_id": null,
+          "sort_order": 1,
+          "activity_name": "Plank",
+          "has_sets": false,
+          "has_metrics": false,
+          "activity_schema": {
+            "id": "def-b",
+            "name": "Plank",
+            "has_sets": false,
+            "has_metrics": false,
+            "has_splits": false,
+            "metric_definitions": [],
+            "split_definitions": []
+          }
+        }
+      ],
+      "rounds": [
+        {
+          "id": "2f413fce-57f8-5782-a3d0-f88a86eb3e8a",
+          "round_number": 1,
+          "tags": [],
+          "members": [
+            {
+              "id": "1625dd53-7c2c-554c-b0fb-77cb9032215e",
+              "circuit_run_slot_id": "bce9005d-93cd-5c37-99ac-a18636159e85",
+              "activity_instance_id": "717746c1-9bae-5bc5-b31f-7946798c867c",
+              "activity_set_id": "a04c8b27-57a0-5f8e-92f1-c1cb52a612be",
+              "sort_order": 0,
+              "metrics": []
+            },
+            {
+              "id": "222f4e0f-47da-54f8-b884-e685263b2157",
+              "circuit_run_slot_id": "6abe8fb3-b20b-5d9e-91d5-37d6b9fa565a",
+              "activity_instance_id": "2a436696-dc5f-548a-a241-fdcb804fe2f1",
+              "activity_set_id": null,
+              "sort_order": 1,
+              "metrics": []
+            }
+          ]
+        }
+      ]
+    },
+    "newRound": {
+      "id": "33333333-3333-4333-8333-333333333333",
+      "round_number": 4,
+      "tags": [],
+      "members": [
+        {
+          "id": "352761ac-8a1e-501e-bedd-a8d122d67577",
+          "circuit_run_slot_id": "11111111-1111-4111-8111-111111111111",
+          "activity_instance_id": "slot-instance-a",
+          "activity_set_id": "7c3198de-86d6-56d9-a22a-0122d3870eda",
+          "sort_order": 0,
+          "metrics": []
+        },
+        {
+          "id": "c4900e60-a53c-5903-b74c-a38b80aba52d",
+          "circuit_run_slot_id": "22222222-2222-4222-8222-222222222222",
+          "activity_instance_id": "b0742791-52b5-5059-8926-0d6d9c29aa7e",
+          "activity_set_id": null,
+          "sort_order": 1,
+          "metrics": []
+        }
+      ]
+    }
+  },
   "timer": [
     {
       "name": "start",

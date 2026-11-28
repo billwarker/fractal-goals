@@ -21,9 +21,17 @@ struct ProgramsView: View {
                     VStack(spacing: 0) {
                         AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: .programs, path: $path)
                         toolbar
+                        if model.showingDays {
+                            ProgramDaysMain(model: model, path: $path)
+                        } else {
+                        ScrollViewReader { reader in
                         ScrollView {
                             VStack(spacing: 12) {
                                 navigation
+                                if model.selecting, let label = model.selectionLabel {
+                                    Text(label).font(Metric.font(size: 13, weight: .medium)).foregroundStyle(Palette.brand)
+                                        .frame(maxWidth: .infinity, alignment: .trailing)
+                                }
                                 if model.stale {
                                     Text("Showing what this phone kept. Connect to refresh.").font(Metric.font(size: 12))
                                         .foregroundStyle(Palette.textMuted)
@@ -40,17 +48,27 @@ struct ProgramsView: View {
                             .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 3) }
                         }
                         .background(Palette.card)
+                        .onChange(of: model.continuous) { _, on in
+                            if on { Task { try? await Task.sleep(for: .milliseconds(100)); reader.scrollTo("week-\(model.anchorRow)", anchor: .top) } }
+                        }
+                        }
+                        }
                     }
                     BottomSheet(isPresented: Binding(get: { model.selectedDate != nil || sidebar },
                                                      set: { if !$0 { model.selectedDate = nil; sidebar = false } }),
                                 height: min(full * 0.82, 760, full - 56)) {
                         if let date = model.selectedDate {
                             ProgramDaySheet(model: model, date: date, path: $path, run: run) { model.selectedDate = nil }
+                        } else if sidebar && model.showingDays {
+                            ProgramDaysNavigator(model: model) { sidebar = false }
                         } else if sidebar {
                             ProgramSidebarSheet(model: model) { sidebar = false }
                         }
                     }
                 }
+                if model.selecting && !model.selectedDates.isEmpty {
+                    bulkBar
+                } else {
                 Button { withAnimation(.easeOut(duration: 0.25)) { sidebar.toggle() } } label: {
                     Text(sidebar ? "Hide Sidebar" : "Show Sidebar").font(Metric.font(size: 14, weight: .medium)).foregroundStyle(Palette.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: 46)
@@ -62,10 +80,12 @@ struct ProgramsView: View {
                 .padding(EdgeInsets(top: 8, leading: 12, bottom: 12, trailing: 12))
                 .background(ThemeColor("color-bg-sidebar"))
                 .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
+                }
             }
         }
         .background(Palette.appBackground)
         .task { await model.load() }
+        .task { await model.observePrograms() }
         .alert(failure ?? "", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
             Button("OK", role: .cancel) {}
         }
@@ -84,10 +104,7 @@ struct ProgramsView: View {
     private var toolbar: some View {
         HStack(spacing: 12) {
             ToggleTabs(items: [("calendar", "Calendar"), ("days", "Days")],
-                       value: Binding(get: { "calendar" }, set: { value in
-                           // Not native yet (apple/PARITY.md): the Days view opens on the web.
-                           if value == "days" { path.append(.web("/\(model.rootId)/programs?view=days")) }
-                       }))
+                       value: Binding(get: { model.showingDays ? "days" : "calendar" }, set: { model.showingDays = $0 == "days" }))
             Button { path.append(.web("/\(model.rootId)/programs")) } label: {
                 Text("Program Options").font(Metric.font(size: 14, weight: .medium)).foregroundStyle(Palette.textPrimary)
                     .lineLimit(1)
@@ -107,8 +124,67 @@ struct ProgramsView: View {
             navButton("‹", label: "Previous month") { model.move(by: -1) }
             navButton("›", label: "Next month") { model.move(by: 1) }
             navButton("Today", label: "Today") { model.goToToday() }
-            Spacer()
+            Button { model.continuous.toggle() } label: {
+                HStack(spacing: 6) {
+                    PickerCheck(checked: model.continuous).scaleEffect(0.8).frame(width: 16, height: 16)
+                    Text("Continuous").font(Metric.font(size: 14, weight: .medium)).foregroundStyle(Palette.textSecondary)
+                }
+                .frame(minHeight: 44).padding(.horizontal, 4).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(model.continuous ? .isSelected : [])
+            Spacer(minLength: 0)
+            Button { model.selecting.toggle() } label: {
+                Text(model.selecting ? "Selecting" : "Select Days").font(Metric.font(size: 13, weight: .medium))
+                    .foregroundStyle(model.selecting ? ThemeColor("color-text-inverse") : Palette.textSecondary)
+                    .lineLimit(1)
+                    .padding(.horizontal, 10).frame(minHeight: 44)
+                    .background(model.selecting ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(ThemeColor("color-bg-card-alt")))
+                    .overlay(Rectangle().strokeBorder(model.selecting ? Palette.brand : Palette.border, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(model.selecting ? .isSelected : [])
         }
+    }
+
+    /// ProgramDayStatusBulkBar: how many are picked, then Complete, Rest, Automatic and Cancel.
+    private var bulkBar: some View {
+        let scheduled = model.scheduledSelection
+        let future = scheduled.contains { $0 > model.today }
+        let count = model.selectedDates.count
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("\(count) selected\(scheduled.count != count ? " · \(scheduled.count) scheduled" : "")")
+                .font(Metric.font(size: 13, weight: .bold)).foregroundStyle(Palette.textPrimary)
+            HStack(spacing: 6) {
+                bulkButton("Complete", .complete, enabled: !scheduled.isEmpty && !future) { run { try await model.applyToSelection("complete") } }
+                bulkButton("Rest", .rest, enabled: !scheduled.isEmpty) { run { try await model.applyToSelection("rest") } }
+                bulkButton("Automatic", .scheduled, enabled: !scheduled.isEmpty) { run { try await model.applyToSelection("automatic") } }
+                bulkButton("Cancel", nil, enabled: true) { model.selecting = false }
+            }
+            if future {
+                Text("Future days cannot be marked complete; Rest or Automatic remains available.")
+                    .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+            }
+        }
+        .padding(EdgeInsets(top: 10, leading: 12, bottom: 12, trailing: 12))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ThemeColor("color-bg-sidebar"))
+        .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
+    }
+
+    private func bulkButton(_ title: String, _ status: ProgramCalendarModel.Status?, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                if let status { ProgramStatusMark(status: status).scaleEffect(0.8) }
+                Text(title).font(Metric.font(size: 13, weight: .medium)).foregroundStyle(Palette.textPrimary)
+            }
+            .frame(maxWidth: .infinity, minHeight: 40)
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: 4))
+            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled).opacity(enabled ? 1 : 0.5)
     }
 
     private func navButton(_ title: String, label: String, action: @escaping () -> Void) -> some View {
@@ -126,6 +202,7 @@ struct ProgramsView: View {
 /// ProgramCalendarView's month: the weekday row, then each day's number, its sessions and status.
 struct ProgramMonthGrid: View {
     let model: ProgramCalendarModel
+    @State private var topRows: Set<Int> = []
 
     var body: some View {
         VStack(spacing: 0) {
@@ -137,9 +214,15 @@ struct ProgramMonthGrid: View {
                 }
             }
             .overlay(Rectangle().strokeBorder(Palette.border, lineWidth: 1))
-            ForEach(Array(model.weeks.enumerated()), id: \.offset) { _, week in
+            ForEach(Array(model.weeks.enumerated()), id: \.offset) { index, week in
                 HStack(spacing: 0) {
                     ForEach(week) { day in cell(day).zIndex(model.labels(on: day.date).isEmpty ? 0 : 1) }
+                }
+                .id("week-\(index)")
+                .onScrollVisibilityChange(threshold: 0.6) { visible in
+                    // The title reads the top visible row's month, as the continuous view's does.
+                    if visible && model.continuous { topRows.insert(index) } else { topRows.remove(index) }
+                    if model.continuous, let top = topRows.min() { model.visibleMonth = model.month(ofRow: model.weeks[top]) }
                 }
             }
         }
@@ -152,9 +235,11 @@ struct ProgramMonthGrid: View {
         let status = model.status(on: day.date)
         let chips = model.sessionChips(on: day.date)
         let labels = model.labels(on: day.date)
-        return Button { model.selectedDate = day.date } label: {
+        let picked = model.selecting && model.selectedDates.contains(day.date)
+        return Button { if model.selecting { model.toggle(day.date) } else { model.selectedDate = day.date } } label: {
             VStack(alignment: .trailing, spacing: 4) {
-                Text("\(day.number)").font(Metric.font(size: 12, weight: today ? .bold : .regular))
+                Text(model.continuous && day.number == 1 ? model.shortMonth(day.date) + " 1" : "\(day.number)")
+                    .font(Metric.font(size: 12, weight: today || (model.continuous && day.number == 1) ? .bold : .regular))
                     .foregroundStyle(day.inMonth ? Palette.textPrimary : Palette.textMuted)
                 VStack(spacing: 3) {
                     if let status {
@@ -190,10 +275,12 @@ struct ProgramMonthGrid: View {
             .background(inProgram ? AnyShapeStyle(ColorMix("color-brand-primary", 14, "color-bg-card")) : AnyShapeStyle(.clear))
             .overlay(Rectangle().strokeBorder(Palette.border.opacity(0.6), lineWidth: 0.5))
             .overlay { if today { Rectangle().strokeBorder(Palette.brand, lineWidth: 2) } }
+            .overlay { if picked { Rectangle().fill(ColorMix("color-brand-primary", 22, "transparent")).overlay(Rectangle().strokeBorder(Palette.brand, lineWidth: 2)) } }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(model.longDate(day.date)), \(ProgramCalendarModel.statusLabel(status))\(chips.isEmpty ? "" : ", \(chips.count) sessions")")
+        .accessibilityAddTraits(picked ? .isSelected : [])
     }
 }
 
@@ -354,6 +441,142 @@ struct ProgramSidebarSheet: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(Palette.card, in: RoundedRectangle(cornerRadius: 8))
                         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 1))
+                    }
+                }
+                .padding(16)
+            }
+        }
+    }
+}
+
+/// ProgramDaysView: the chosen program day, its empty states, and its dates with their status.
+struct ProgramDaysMain: View {
+    let model: ProgramCalendarModel
+    @Binding var path: [Route]
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                if let day = model.selectedDay {
+                    Text(day["name"]?.string ?? "Program day").font(Metric.font(size: 20, weight: .semibold))
+                        .foregroundStyle(Palette.textPrimary).accessibilityAddTraits(.isHeader)
+                    let dates = model.dates(of: day)
+                    if !ProgramCalendarModel.isPlannable(day) {
+                        empty("No sessions on this day yet", "Add a session template to this program day to plan it.", "Edit day")
+                    } else if dates.isEmpty {
+                        empty("Not scheduled yet", "Give this day weekdays or specific dates in the program to plan its sessions.", "Edit schedule")
+                    } else {
+                        plan(day, dates: dates)
+                    }
+                } else {
+                    empty("No program days yet", "Add a day to the program to plan its sessions.", "Program Options")
+                }
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Palette.appBackground)
+    }
+
+    private func empty(_ title: String, _ detail: String, _ action: String) -> some View {
+        VStack(spacing: 10) {
+            Text(title).font(Metric.font(size: 18, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+            Text(detail).font(Metric.font(size: 15)).foregroundStyle(Palette.textSecondary).multilineTextAlignment(.center)
+            // The day editor isn't native yet (apple/PARITY.md): it opens on the web.
+            Button { path.append(.web("/\(model.rootId)/programs")) } label: {
+                Text(action).font(Metric.font(size: 15, weight: .medium)).foregroundStyle(.white)
+                    .padding(.horizontal, 18).frame(minHeight: 40)
+                    .background(Palette.brand, in: RoundedRectangle(cornerRadius: 6))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.top, 8)
+    }
+
+    /// The day's templates, then its dates, the next one first, each with its status.
+    private func plan(_ day: JSONValue, dates: [String]) -> some View {
+        let templates = day["templates"]?.array ?? []
+        let next = dates.first { $0 >= model.today } ?? dates.last
+        return VStack(alignment: .leading, spacing: 12) {
+            Text("SESSIONS").font(Metric.font(size: 11, weight: .bold)).tracking(0.6).foregroundStyle(Palette.textMuted)
+            ForEach(Array(templates.enumerated()), id: \.offset) { _, template in
+                Text(template["name"]?.string ?? "Session").font(Metric.font(size: 15, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                    .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
+                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+            }
+            Text("DATES").font(Metric.font(size: 11, weight: .bold)).tracking(0.6).foregroundStyle(Palette.textMuted)
+            ForEach(dates, id: \.self) { date in
+                Button { model.showingDays = false; model.selectedDate = date } label: {
+                    HStack(spacing: 8) {
+                        if let status = model.status(on: date) { ProgramStatusMark(status: status).frame(width: 18) }
+                        Text(model.longDate(date)).font(Metric.font(size: 14, weight: date == next ? .semibold : .regular))
+                            .foregroundStyle(Palette.textPrimary)
+                        Spacer()
+                        if date == model.today { Text("Today").font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.brand) }
+                    }
+                    .padding(.vertical, 8).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+}
+
+/// ProgramDaysNavigator: every program day once, in order, with its schedule and templates.
+struct ProgramDaysNavigator: View {
+    let model: ProgramCalendarModel
+    let close: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text("Program Days").font(Metric.font(size: 16, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                Spacer()
+                Button(action: close) {
+                    Image(systemName: "xmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                        .frame(width: 32, height: 32)
+                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                        .frame(width: 44, height: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Close")
+            }
+            .padding(.leading, 16).padding(.trailing, 6).padding(.vertical, 6)
+            .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
+            ScrollView {
+                VStack(spacing: 8) {
+                    let selected = model.selectedDay?["id"]?.string
+                    ForEach(Array(model.programDayDefinitions.enumerated()), id: \.offset) { _, day in
+                        let dates = model.dates(of: day)
+                        let counts = Dictionary(grouping: dates.compactMap(model.status(on:)), by: { $0 }).mapValues(\.count)
+                        Button { model.selectedDayId = day["id"]?.string; close() } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(day["name"]?.string ?? "Program day").font(Metric.font(size: 15, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                                Text(dates.isEmpty ? "Not scheduled" : "\(dates.count) date\(dates.count == 1 ? "" : "s")")
+                                    .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                                if !counts.isEmpty {
+                                    HStack(spacing: 10) {
+                                        ForEach([ProgramCalendarModel.Status.complete, .missed, .rest, .scheduled], id: \.self) { status in
+                                            if let count = counts[status] {
+                                                HStack(spacing: 3) { ProgramStatusMark(status: status).scaleEffect(0.8); Text("\(count)") }
+                                                    .font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                                            }
+                                        }
+                                    }
+                                }
+                                let templates = (day["templates"]?.array ?? []).compactMap { $0["name"]?.string }
+                                if !templates.isEmpty {
+                                    Text(templates.joined(separator: " · ")).font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                                }
+                            }
+                            .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                            .background(day["id"]?.string == selected ? AnyShapeStyle(ColorMix("color-brand-primary", 10, "color-bg-card")) : AnyShapeStyle(Palette.card),
+                                        in: RoundedRectangle(cornerRadius: 6))
+                            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(day["id"]?.string == selected ? Palette.brand : Palette.border, lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(day["id"]?.string == selected ? .isSelected : [])
                     }
                 }
                 .padding(16)

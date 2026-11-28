@@ -527,3 +527,142 @@ extension SessionDetailModel {
         sections.flatMap(\.items).compactMap { if case .activity(let instance) = $0 { instance } else { nil } }
     }
 }
+
+// MARK: Tags (ActivityTagEditor) and goal links (InstanceGoalLinkControl)
+
+extension SessionDetailModel {
+    /// GET /activity-tags: the fractal's tag families and tags, in picker order, kept by this phone.
+    public func makeTagCatalog() -> CachedRead { CachedRead(app: app, path: "\(rootId)/activity-tags", query: ["include_archived": "true"]) }
+
+    /// toggleTagSelection: a tag in a single-select family replaces the family's other tag.
+    nonisolated public static func toggle(_ selected: [String], tag: JSONValue, families: [JSONValue], catalog: [JSONValue]) -> [String] {
+        guard let id = tag["id"]?.string else { return selected }
+        if selected.contains(id) { return selected.filter { $0 != id } }
+        if let familyId = tag["family_id"]?.string,
+           families.first(where: { $0["id"]?.string == familyId })?["single_select"]?.bool == true {
+            let members = Set(catalog.filter { $0["family_id"]?.string == familyId }.compactMap { $0["id"]?.string })
+            return selected.filter { !members.contains($0) } + [id]
+        }
+        return selected + [id]
+    }
+
+    /// Replaces an instance's (or one set's) tags, queued with the session's changes.
+    public func setTags(_ instance: JSONValue, setId: String? = nil, tags: [JSONValue]) async throws {
+        guard let instanceId = instance["id"]?.string, let session else { return }
+        try await app.submit(SessionOps.tags(rootId: rootId, session: session, instanceId: instanceId, setId: setId, tags: tags))
+    }
+
+    /// Creates a catalog tag (a direct request on the web too), restoring an archived one of that name.
+    public func createTag(_ name: String, existing: JSONValue?) async throws -> JSONValue? {
+        if let existing, existing["archived"]?.bool == true, let id = existing["id"]?.string {
+            let restored = try await OnlineAction.send(app, "POST", "\(rootId)/activity-tags/\(id)/restore",
+                                                       body: ["version": existing["version"] ?? .null])
+            return restored ?? existing
+        }
+        if let existing { return existing }
+        return try await OnlineAction.send(app, "POST", "\(rootId)/activity-tags", body: ["name": .string(TagNames.canonical(name))])
+    }
+
+    /// Links or unlinks a goal for this instance, queued (a link and an unlink offline cancel out).
+    public func setGoalLink(_ instance: JSONValue, goalId: String, linked: Bool) async throws {
+        guard let instanceId = instance["id"]?.string, let session else { return }
+        try await app.submit(SessionOps.goalLink(rootId: rootId, session: session, instanceId: instanceId, goalId: goalId, remove: !linked))
+    }
+}
+
+// MARK: Circuits (CircuitRunCard)
+
+extension SessionDetailModel {
+    public enum CircuitAction: Sendable { case start, complete, reset }
+
+    public func circuit(_ runId: String, _ action: CircuitAction) async throws {
+        guard let session else { return }
+        do {
+            let kind: CircuitOps.Action = switch action { case .start: .start; case .complete: .complete; case .reset: .reset }
+            if let draft = try CircuitOps.timer(rootId: rootId, session: session, runId: runId, action: kind) { try await app.submit(draft) }
+        } catch let conflict as CircuitOps.Conflict {
+            throw Failure(message: conflict.message, running: nil)
+        }
+    }
+
+    public func deleteCircuit(_ runId: String) async throws {
+        guard let session else { return }
+        try await app.submit(CircuitOps.delete(rootId: rootId, session: session, runId: runId))
+    }
+
+    public func addRound(_ runId: String) async throws {
+        guard let session, let draft = CircuitOps.addRound(rootId: rootId, session: session, runId: runId) else { return }
+        try await app.submit(draft)
+    }
+
+    public func removeRound(_ runId: String, roundId: String) async throws {
+        guard let session, let draft = CircuitOps.removeRound(rootId: rootId, session: session, runId: runId, roundId: roundId) else { return }
+        try await app.submit(draft)
+    }
+
+    /// The metrics a circuit slot's members record: the run's saved schema, else the activity's.
+    public func slotMetrics(_ slot: JSONValue?) -> [JSONValue] {
+        slot?["activity_schema"]?["metric_definitions"]?.array
+            ?? slot?["activity_definition_id"]?.string.flatMap { definitions[$0] }?["metric_definitions"]?.array ?? []
+    }
+
+    /// One member's metric, as typed (stored as a number, as CircuitMemberMetrics does).
+    @discardableResult
+    public func setMemberMetric(_ runId: String, member: JSONValue, metric: JSONValue, split: String?, typed: String) async throws -> Bool {
+        guard let session, let memberId = member["id"]?.string, let metricId = metric["id"]?.string,
+              let stored = MetricValues.storage(metric, typed) else { return false }
+        var rows: [JSONValue] = (member["metrics"]?.array ?? []).map { row in
+            var value: [String: JSONValue] = ["metric_id": row["metric_id"] ?? row["metric_definition_id"] ?? .null, "value": row["value"] ?? .null]
+            if let split = (row["split_id"].flatMap { $0.isNull ? nil : $0 })?.string { value["split_id"] = .string(split) }
+            return .object(value)
+        }
+        let matches = { (row: JSONValue) in row["metric_id"]?.string == metricId && row["split_id"]?.string == split }
+        rows.removeAll(where: matches)
+        if !stored.isEmpty, let number = Double(stored) {
+            var row: [String: JSONValue] = ["metric_id": .string(metricId), "value": .number(number)]
+            if let split { row["split_id"] = .string(split) }
+            rows.append(.object(row))
+        }
+        guard let draft = CircuitOps.memberMetrics(rootId: rootId, session: session, runId: runId, memberId: memberId, metrics: rows) else { return false }
+        try await app.submit(draft)
+        return true
+    }
+
+    public func cascadeMember(_ runId: String, memberId: String, metricId: String, split: String?) async throws {
+        guard let session, let draft = CircuitOps.cascade(rootId: rootId, session: session, runId: runId, memberId: memberId,
+                                                         metricId: metricId, splitId: split) else { return }
+        try await app.submit(draft)
+    }
+}
+
+extension SessionDetailModel {
+    /// GET /circuits: the fractal's circuit definitions (not synced), kept by this phone.
+    public func makeCircuitDefinitions() -> CachedRead { CachedRead(app: app, path: "\(rootId)/circuits") }
+
+    /// Adds a circuit to a section, queued with the ids the server derives.
+    public func addCircuit(section: Int, definition: JSONValue) async throws {
+        guard let session else { return }
+        try await app.submit(CircuitOps.create(rootId: rootId, session: session, definition: definition, sectionIndex: section))
+    }
+}
+
+extension SessionDetailModel {
+    /// GET /activities/{id}/progress-series for the chosen instance: what the Progress chart plots.
+    public func makeProgressSeries(_ instance: JSONValue) -> CachedRead? {
+        guard let definitionId = instance["activity_definition_id"]?.string, let instanceId = instance["id"]?.string else { return nil }
+        return CachedRead(app: app, path: "\(rootId)/activities/\(definitionId)/progress-series", query: ["instance_id": instanceId])
+    }
+}
+
+extension SessionDetailModel {
+    /// Save as Template (POST …/create-template), a direct request on the web too.
+    public func saveAsTemplate(_ name: String) async throws {
+        _ = try await OnlineAction.send(app, "POST", "\(rootId)/sessions/\(sessionId)/create-template",
+                                        body: ["name": .string(name.trimmingCharacters(in: .whitespaces))])
+    }
+
+    /// Duplicate (POST …/duplicate): only for a completed session while no other is in progress.
+    public func duplicateSession() async throws -> String? {
+        try await OnlineAction.send(app, "POST", "\(rootId)/sessions/\(sessionId)/duplicate", body: [:])?["id"]?.string
+    }
+}

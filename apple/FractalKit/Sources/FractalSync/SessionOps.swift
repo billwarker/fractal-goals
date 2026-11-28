@@ -10,7 +10,7 @@ import Foundation
 public enum SessionOps {
     public static func now() -> String { RecordOps.now() }
 
-    static let sessionData: [PathStep] = [.key("attributes"), .key("session_data")]
+    public static let sessionData: [PathStep] = [.key("attributes"), .key("session_data")]
 
     /// Every copy of one instance in the session record.
     static func instancePaths(_ instanceId: String) -> [[PathStep]] {
@@ -30,7 +30,7 @@ public enum SessionOps {
         fields.sorted { $0.key < $1.key }.flatMap { [Edit.set([.key($0.key)], $0.value), .set([.key("attributes"), .key($0.key)], $0.value)] }
     }
 
-    static func effect(_ session: JSONValue, _ edits: [Edit]) -> Effect {
+    public static func effect(_ session: JSONValue, _ edits: [Edit]) -> Effect {
         Effect(type: "session", id: session["id"]?.string ?? "", rootId: session["root_id"]?.string, edits: edits)
     }
 
@@ -40,7 +40,7 @@ public enum SessionOps {
         instances(session).first { $0["id"]?.string == id }
     }
 
-    static func seconds(_ start: String?, _ end: String?) -> Double {
+    public static func seconds(_ start: String?, _ end: String?) -> Double {
         guard let start = start.flatMap(ISO8601.parse), let end = end.flatMap(ISO8601.parse) else { return 0 }
         return max(0, (end.timeIntervalSince(start)).rounded(.down))
     }
@@ -289,7 +289,7 @@ public enum SessionOps {
     }
 
     /// buildPlaceholderInstance: an instance made on this device, shaped like serialize_activity_instance.
-    static func placeholder(id: String, sessionId: String, definition: JSONValue, groupName: String?, at: String) -> JSONValue {
+    public static func placeholder(id: String, sessionId: String, definition: JSONValue, groupName: String?, at: String) -> JSONValue {
         ["id": .string(id), "session_id": .string(sessionId), "activity_definition_id": definition["id"] ?? .null,
          "associated_goal_ids": [], "name": definition["name"] ?? "", "definition_name": definition["name"] ?? "",
          "group_name": groupName.map(JSONValue.string) ?? .null, "created_at": .string(at),

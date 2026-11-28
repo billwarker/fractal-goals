@@ -18,6 +18,7 @@ import {
     buildInstanceUpdateRequest,
     instanceBase,
 } from '../src/offline/sessionOps.js';
+import { buildPlaceholderRound, buildPlaceholderRun, cascadeMemberMetric, patchRun, placeholderCircuitInstances, removeRoundFromRun } from '../src/offline/circuitOps.js';
 
 // Run from client/.
 const root = resolve(process.cwd(), '..');
@@ -124,6 +125,54 @@ const updateCases = [
     };
 });
 
-const cases = { at, rootId, timer: timerCases, pause: pauseCases, completion: completionCases, instanceUpdate: updateCases };
+const slots = [
+    { id: '11111111-1111-4111-8111-111111111111', sort_order: 0, has_sets: true, activity_instance_id: 'slot-instance-a',
+        activity_definition_id: 'def-a', activity_name: 'Push-ups', has_metrics: true },
+    { id: '22222222-2222-4222-8222-222222222222', sort_order: 1, has_sets: false, activity_instance_id: null,
+        activity_definition_id: 'def-b', activity_name: 'Plank', has_metrics: true },
+];
+const roundOne = {
+    id: 'round-1', round_number: 1, tags: [], members: [
+        { id: 'm1', circuit_run_slot_id: slots[0].id, metrics: [{ metric_definition_id: 'reps', metric_id: 'reps', split_id: null, value: 12 }] },
+        { id: 'm2', circuit_run_slot_id: slots[1].id, metrics: [] },
+    ],
+};
+const roundTwo = { id: 'round-2', round_number: 2, tags: [], members: [
+    { id: 'm3', circuit_run_slot_id: slots[0].id, metrics: [] }, { id: 'm4', circuit_run_slot_id: slots[1].id, metrics: [] }] };
+const roundThree = { id: 'round-3', round_number: 3, tags: [], members: [
+    { id: 'm5', circuit_run_slot_id: slots[0].id, metrics: [{ metric_definition_id: 'reps', metric_id: 'reps', split_id: null, value: 9 }] }] };
+const circuitRun = {
+    id: 'run-1', name: 'Core', status: 'planned', time_start: null, time_stop: null, duration_seconds: null,
+    total_paused_seconds: 0, completed_at: null, is_paused: false, tags: [], slots, round_count: 3,
+    rounds: [roundOne, roundTwo, roundThree],
+};
+const started = { ...circuitRun, status: 'active', time_start: '2026-11-27T10:10:00.000Z', total_paused_seconds: 30 };
+const circuitDefinition = {
+    id: 'circuit-def', version: 3, name: 'Core', description: 'Two moves',
+    slots: [
+        { id: '55555555-5555-4555-8555-555555555555', sort_order: 0, activity_definition_id: 'def-a',
+            activity: { id: 'def-a', name: 'Push-ups', has_sets: true, has_metrics: true, metric_definitions: [{ id: 'reps', name: 'Reps' }] } },
+        { id: '66666666-6666-4666-8666-666666666666', sort_order: 1, activity_definition_id: 'def-b',
+            activity: { id: 'def-b', name: 'Plank', has_sets: false, has_metrics: false } },
+    ],
+};
+const circuitCases = {
+    run: circuitRun,
+    start: patchRun(circuitRun, 'startRun', at),
+    complete: patchRun(started, 'completeRun', at),
+    reset: patchRun(started, 'resetRun', at),
+    removeRound: removeRoundFromRun(circuitRun, 'round-2'),
+    cascade: cascadeMemberMetric(circuitRun, { memberId: 'm1', metricId: 'reps' }),
+    createdInstanceIds: [],
+    newRoundId: '33333333-3333-4333-8333-333333333333',
+    definition: circuitDefinition,
+    createdRunId: '44444444-4444-4444-8444-444444444444',
+    created: await buildPlaceholderRun(circuitDefinition, { runId: '44444444-4444-4444-8444-444444444444', sessionId: 'session-1', rootId, now: at }),
+    newRound: await buildPlaceholderRound(slots, { roundId: '33333333-3333-4333-8333-333333333333', roundNumber: 4, tags: [] }),
+};
+
+circuitCases.createdInstanceIds = placeholderCircuitInstances(circuitCases.created, { sessionId: 'session-1', rootId }).map((instance) => instance.id);
+delete circuitCases.created._pendingSync;
+const cases = { at, rootId, circuit: circuitCases, timer: timerCases, pause: pauseCases, completion: completionCases, instanceUpdate: updateCases };
 writeFileSync(resolve(root, 'tests/fixtures/session_op_cases.json'), `${JSON.stringify(cases, null, 2)}\n`);
 console.log('Wrote tests/fixtures/session_op_cases.json');

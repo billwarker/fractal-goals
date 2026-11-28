@@ -150,8 +150,9 @@ struct SessionSectionView: View {
                     case .activity(let instance):
                         SessionActivityCard(model: model, instance: instance, sectionIndex: section.index, itemIndex: index,
                                             itemCount: section.items.count, position: positions[item.id], run: run, startTimer: startTimer)
-                    case .circuit(let run):
-                        SessionCircuitPlaceholder(run: run, position: positions[item.id])
+                    case .circuit(let circuit):
+                        CircuitRunCard(model: model, run: circuit, sectionIndex: section.index, itemIndex: index,
+                                       itemCount: section.items.count, position: positions[item.id], run_: run)
                     }
                 }
                 if !model.completed {
@@ -166,29 +167,6 @@ struct SessionSectionView: View {
     }
 }
 
-/// A circuit in the plan: drawn natively in a later pass, for now as the Sessions list shows one.
-struct SessionCircuitPlaceholder: View {
-    let run: JSONValue
-    let position: Int?
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text("#\(position ?? 0)").font(Metric.font(size: 11, weight: .bold)).foregroundStyle(Palette.textMuted).frame(width: 36)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(run["name"]?.string ?? run["circuit_name"]?.string ?? "Circuit").font(Metric.font(size: 16, weight: .bold))
-                    .foregroundStyle(Palette.success)
-                Text("\((run["rounds"]?.array ?? []).count) rounds · \(run["status"]?.string?.capitalized ?? "")")
-                    .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
-            }
-            Spacer()
-        }
-        .padding(.vertical, 12).padding(.horizontal, 8)
-        .background(Palette.cardAlt)
-        .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
-        .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
-    }
-}
-
 /// SessionAddActivityButton and the section's activity selector: pick an activity for this section.
 struct SessionAddActivityButton: View {
     let model: SessionDetailModel
@@ -196,6 +174,7 @@ struct SessionAddActivityButton: View {
     let run: (@escaping () async throws -> Void) -> Void
     @State private var picking = false
     @State private var search = ""
+    @State private var circuits: CachedRead?
 
     var body: some View {
         Button { picking = true } label: {
@@ -213,6 +192,23 @@ struct SessionAddActivityButton: View {
                     let definitions = model.definitions.values
                         .filter { query.isEmpty || ($0["name"]?.string ?? "").lowercased().contains(query) }
                         .sorted { ($0["name"]?.string ?? "").localizedCompare($1["name"]?.string ?? "") == .orderedAscending }
+                    let circuitDefinitions = (circuits?.value?.array ?? circuits?.value?["items"]?.array ?? [])
+                        .filter { $0["archived_at"].present == nil && (query.isEmpty || ($0["name"]?.string ?? "").lowercased().contains(query)) }
+                    if !circuitDefinitions.isEmpty {
+                        Section("Circuits") {
+                            ForEach(circuitDefinitions, id: \.self) { definition in
+                                Button {
+                                    picking = false
+                                    run { try await model.addCircuit(section: sectionIndex, definition: definition) }
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(definition["name"]?.string ?? "").font(Metric.font(size: 15, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                                        Text("\((definition["slots"]?.array ?? []).count) activities").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                                    }
+                                }
+                            }
+                        }
+                    }
                     ForEach(definitions, id: \.self) { definition in
                         Button {
                             picking = false
@@ -229,6 +225,11 @@ struct SessionAddActivityButton: View {
                     }
                 }
                 .searchable(text: $search, prompt: "Search activities...")
+                .task {
+                    let read = model.makeCircuitDefinitions()
+                    circuits = read
+                    await read.load()
+                }
                 .navigationTitle("Add Activity")
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)

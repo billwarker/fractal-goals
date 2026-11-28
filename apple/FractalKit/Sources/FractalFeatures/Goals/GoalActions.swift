@@ -147,3 +147,39 @@ extension GoalDetailModel {
         try await OnlineAction.send(app, "DELETE", "\(rootId)/goals/\(goalId)", query: beginNext == false ? ["begin_next": "false"] : [:])
     }
 }
+
+// MARK: Reviews (GoalReviewSection, useGoalReviewActions): direct requests on the web too.
+
+extension GoalDetailModel {
+    public var review: JSONValue? { (goal?["review"].present ?? goal?["attributes"]?["review"].present) }
+    public var reviewsOff: Bool { review?["status"]?.string == "off" }
+
+    public var reviewToday: String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: Date())
+    }
+
+    /// isReviewDue: its next review date has come.
+    public var reviewDue: Bool { GoalReview.isDue(nextReviewOn: review?["next_review_on"]?.string, today: reviewToday) }
+
+    public var reviewCadence: String {
+        guard let value = review?["cadence"]?["value"]?.number, let unit = review?["cadence"]?["unit"]?.string else { return "" }
+        return GoalReview.describe(GoalReview.Cadence(value: Int(value), unit: unit))
+    }
+
+    /// Saves a review; the server writes the note's text from the answers and restarts the cadence.
+    public func writeReview(status: String?, answers: [String: String]) async throws {
+        var data: [String: JSONValue] = ["schema": 1, "status": status.map(JSONValue.string) ?? .null]
+        for (key, value) in answers { data[key] = .string(value.trimmingCharacters(in: .whitespacesAndNewlines)) }
+        _ = try await OnlineAction.send(app, "POST", "\(rootId)/notes",
+                                        body: ["review_data": .object(data), "context_type": "goal", "context_id": .string(goalId),
+                                               "goal_id": .string(goalId), "note_kind": "goal_review"])
+    }
+
+    public func setReviewsOn(_ on: Bool) async throws {
+        _ = try await OnlineAction.send(app, "PUT", "\(rootId)/goals/\(goalId)", body: ["review_disabled": .bool(!on)])
+    }
+}

@@ -19,6 +19,7 @@ struct SessionActivityCard: View {
     @State private var targetError: String?
     @State private var confirmingDelete = false
     @State private var autoCompleted = false
+    @State private var linkingGoals = false
     @Environment(\.colorScheme) private var scheme
 
     private var id: String { instance["id"]?.string ?? "" }
@@ -64,6 +65,9 @@ struct SessionActivityCard: View {
                 .padding(.top, -3).padding(.trailing, 8)
             }
         }
+        .sheet(isPresented: $linkingGoals) {
+            GoalLinkPicker(model: model, instance: instance, run: run).presentationDetents([.medium, .large])
+        }
         .confirmationDialog("Delete this activity and its notes?", isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) { run { try await model.removeActivity(id) } }
         }
@@ -89,6 +93,11 @@ struct SessionActivityCard: View {
                     if selected { optionsMenu }
                 }
                 meta
+                let tags = instance["tags"]?.array ?? []
+                if (selected || !tags.isEmpty) && !model.isQuick && definition != nil {
+                    SessionTagEditor(model: model, instance: instance, tags: tags, editable: selected, run: run)
+                        .padding(.top, 4)
+                }
                 if let description = definition?["description"]?.string, !description.isEmpty {
                     Text(description).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted).lineLimit(3)
                 }
@@ -161,6 +170,7 @@ struct SessionActivityCard: View {
         Menu {
             Button("Duplicate instance") { run { try await model.duplicate(instance, section: sectionIndex) } }
             Button("Clear logged values") { run { try await model.clearValues(instance) } }
+            Button("Link to goals…") { linkingGoals = true }
             if !model.isQuick {
                 Button("Delete from session", role: .destructive) { run { try await model.removeActivity(id) } }
             }
@@ -370,6 +380,11 @@ struct SessionActivityCard: View {
                     }
                 }
                 if index < model.sets(instance).count - 1 { cascadeButtons(set, index: index) }
+                let setTags = set["tags"]?.array ?? []
+                if let setId = set["id"]?.string, !model.isQuick, definition != nil, setSelected || !setTags.isEmpty {
+                    SessionTagEditor(model: model, instance: instance, setId: setId, tags: setTags,
+                                     inherited: set["inherited_tags"]?.array ?? instance["tags"]?.array ?? [], editable: setSelected, run: run)
+                }
             }
             Spacer(minLength: 0)
             Button { run { try await model.removeSet(instance, at: index) } } label: {

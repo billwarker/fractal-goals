@@ -1,0 +1,237 @@
+import FractalAPI
+import FractalDesign
+import FractalDomain
+import FractalFeatures
+import SwiftUI
+
+/// components/circuits/CircuitRunCard.jsx at phone width: the run's name and round count, its timer,
+/// then each round's members and their metrics, + Add Round, and removing a round or the circuit.
+struct CircuitRunCard: View {
+    let model: SessionDetailModel
+    let run: JSONValue
+    let sectionIndex: Int
+    let itemIndex: Int
+    let itemCount: Int
+    let position: Int?
+    let run_: (@escaping () async throws -> Void) -> Void
+
+    private var id: String { run["id"]?.string ?? "" }
+    private var status: String { run["status"]?.string ?? "planned" }
+    private var slots: [JSONValue] { (run["slots"]?.array ?? []).sorted { ($0["sort_order"]?.number ?? 0) < ($1["sort_order"]?.number ?? 0) } }
+    private var rounds: [JSONValue] { (run["rounds"]?.array ?? []).sorted { ($0["round_number"]?.number ?? 0) < ($1["round_number"]?.number ?? 0) } }
+    private var disabled: Bool { model.completed }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            header.padding(.horizontal, 8)
+            timer.padding(.horizontal, 8)
+            VStack(spacing: 8) {
+                ForEach(Array(rounds.enumerated()), id: \.offset) { _, round in roundCard(round) }
+            }
+            if !disabled {
+                Button { run_ { try await model.addRound(id) } } label: {
+                    Text("+ Add Round").font(Metric.font(size: 12, weight: .medium)).foregroundStyle(Palette.textSecondary)
+                        .padding(.horizontal, 13).frame(minHeight: 44)
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
+                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 8)
+            }
+        }
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.cardAlt)
+        .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
+        .overlay(alignment: .topTrailing) {
+            if !disabled {
+                Button { run_ { try await model.deleteCircuit(id) } } label: {
+                    CloseGlyph().stroke(Palette.textSecondary, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                        .frame(width: 14, height: 14).frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Delete circuit \(run["name"]?.string ?? "")")
+                .padding(.top, -3).padding(.trailing, 8)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Activity circuit \(run["name"]?.string ?? "")")
+    }
+
+    private var header: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(spacing: 2) {
+                rail(up: true, enabled: itemIndex > 0)
+                rail(up: false, enabled: itemIndex < itemCount - 1)
+                Text("#\(position ?? 0)").font(Metric.font(size: 11, weight: .bold)).foregroundStyle(Palette.textMuted).padding(.top, 4)
+            }
+            .frame(width: 36)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(run["name"]?.string ?? "Circuit").font(Metric.font(size: 16, weight: .bold)).foregroundStyle(Palette.success)
+                HStack(spacing: 6) {
+                    Text("Circuit"); Text("•"); Text("\(rounds.count) \(rounds.count == 1 ? "round" : "rounds")")
+                }
+                .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                if let description = run["description"]?.string, !description.isEmpty {
+                    Text(description).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.trailing, 30)
+    }
+
+    private func rail(up: Bool, enabled: Bool) -> some View {
+        Button { run_ { try await model.reorder(section: sectionIndex, item: itemIndex, up: up) } } label: {
+            Image(systemName: up ? "chevron.up" : "chevron.down").font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(enabled ? AnyShapeStyle(Palette.success) : AnyShapeStyle(ThemeColor("color-border-hover")))
+                .frame(width: 36, height: 30)
+                .background(enabled ? AnyShapeStyle(Palette.input) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 3))
+                .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.border, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel(up ? "Move up" : "Move down")
+    }
+
+    /// CircuitRunTimerControls: Start, Stop and Duration (read only; Start and Complete set them).
+    private var timer: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                field("Start", time(run["time_start"]?.string))
+                field("Stop", time(run["time_stop"]?.string))
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                label("Duration")
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    Text(SessionTime.clock(model.seconds(run: run, at: context.date)))
+                        .font(.system(size: 11, design: .monospaced)).monospacedDigit()
+                        .foregroundStyle(status == "active" ? Palette.success : Palette.textMuted)
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 3))
+                        .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.border, lineWidth: 1))
+                }
+            }
+            if !disabled {
+                HStack(spacing: 8) {
+                    if status == "planned" {
+                        Button { run_ { try await model.circuit(id, .start) } } label: {
+                            HStack(spacing: 4) { Image(systemName: "play.fill").font(.system(size: 11)); Text("Start") }
+                                .font(Metric.font(size: 14)).foregroundStyle(.white)
+                                .frame(maxWidth: .infinity, minHeight: 36).background(Palette.brand, in: RoundedRectangle(cornerRadius: 4))
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        Button { run_ { try await model.circuit(id, .reset) } } label: {
+                            Text("↺ Reset").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+                                .frame(maxWidth: .infinity, minHeight: 36)
+                                .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.textMuted, lineWidth: 1))
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    if status == "completed" {
+                        Text("Completed").font(Metric.font(size: 13, weight: .medium)).foregroundStyle(Palette.success)
+                            .frame(maxWidth: .infinity, minHeight: 36)
+                            .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.success, lineWidth: 1))
+                    } else {
+                        Button { run_ { try await model.circuit(id, .complete) } } label: {
+                            Text("✓ Complete").font(Metric.font(size: 13, weight: .medium)).foregroundStyle(.white)
+                                .frame(maxWidth: .infinity, minHeight: 36).background(Palette.success, in: RoundedRectangle(cornerRadius: 3))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Complete circuit")
+                    }
+                }
+            }
+        }
+    }
+
+    private func label(_ text: String) -> some View {
+        Text(text.uppercased()).font(Metric.font(size: 9)).foregroundStyle(Palette.textMuted)
+    }
+
+    private func field(_ title: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            label(title)
+            Text(value.isEmpty ? "—" : value).font(.system(size: 12, design: .monospaced)).foregroundStyle(Palette.textPrimary)
+                .lineLimit(1).minimumScaleFactor(0.8)
+                .padding(.horizontal, 7).frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+                .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 3))
+                .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.border, lineWidth: 1))
+        }
+    }
+
+    private func time(_ text: String?) -> String {
+        guard let date = text.flatMap(SessionCardContent.parseDate) else { return "" }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = model.timeZone
+        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        return formatter.string(from: date)
+    }
+
+    private func roundCard(_ round: JSONValue) -> some View {
+        let number = Int(round["round_number"]?.number ?? 0)
+        let laterRounds = rounds.filter { ($0["round_number"]?.number ?? 0) > Double(number) }
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("#\(number)").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textMuted)
+                Text("Round \(number)").font(Metric.font(size: 14, weight: .bold)).foregroundStyle(Palette.textPrimary)
+                Spacer()
+                if !disabled {
+                    Button { run_ { try await model.removeRound(id, roundId: round["id"]?.string ?? "") } } label: {
+                        CloseGlyph().stroke(Palette.textMuted, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                            .frame(width: 12, height: 12).frame(width: 40, height: 40).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(rounds.count <= 1)
+                    .opacity(rounds.count <= 1 ? 0.4 : 1)
+                    .accessibilityLabel(rounds.count <= 1 ? "A circuit must keep at least one round" : "Remove round \(number)")
+                }
+            }
+            ForEach(Array((round["members"]?.array ?? []).enumerated()), id: \.offset) { index, member in
+                let slot = slots.first { $0["id"] == member["circuit_run_slot_id"] }
+                let metrics = model.slotMetrics(slot)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("\(number).\(index + 1)  \(slot?["activity_name"]?.string ?? "Activity")")
+                        .font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.success)
+                    ForEach(metrics, id: \.self) { metric in
+                        let metricId = metric["id"]?.string ?? ""
+                        let value = MetricValues.value(member["metrics"]?.array ?? [], metricId: metricId, splitId: nil)
+                        HStack(spacing: 8) {
+                            Text(metric["name"]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary)
+                                .frame(width: 80, alignment: .leading)
+                            MetricField(definition: metric, value: value, commit: { typed in
+                                run_ { try await model.setMemberMetric(id, member: member, metric: metric, split: nil, typed: typed) }
+                            }, focus: {})
+                            Text(metric["unit"]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted).fixedSize()
+                        }
+                        if let value, !MetricValues.isEmpty(value), !disabled, !laterRounds.isEmpty {
+                            Button {
+                                run_ { try await model.cascadeMember(id, memberId: member["id"]?.string ?? "", metricId: metricId, split: nil) }
+                            } label: {
+                                Text("↓ \(MetricValues.inputText(metric, value)) \(metric["unit"]?.string ?? "") to later rounds")
+                                    .font(Metric.font(size: 11)).foregroundStyle(Palette.textSecondary)
+                                    .padding(.horizontal, 8).frame(minHeight: 28)
+                                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    if metrics.isEmpty {
+                        Text("Done when the circuit is.").font(Metric.font(size: 12)).italic().foregroundStyle(Palette.textMuted)
+                    }
+                }
+                .padding(8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.card, in: RoundedRectangle(cornerRadius: 4))
+                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+            }
+        }
+        .padding(8)
+        .background(Palette.input)
+        .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
+    }
+}

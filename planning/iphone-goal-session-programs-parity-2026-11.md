@@ -269,3 +269,23 @@ Left: the Days view, Continuous weeks, Select Days with the bulk status bar, blo
 creation from a range, the day pane's credit/exclude, schedule, move and plan edits, date notes,
 Program Options and its modals (builder, block, day, period, delete), metrics, goals in the sheet,
 and the rest-with-evidence confirmation.
+
+### Burn-down, 2026-11-28 (uncommitted)
+
+Closed:
+- Programs: Select Days with the bulk status bar (sent per program), Continuous (52 weeks; the feed is
+  read a month per request, as it takes at most 62 days, and merged), the Days view and its day navigator.
+- Session Detail: the tag editor (instance and set tags, single-select families, create/restore a
+  tag), linking an activity to session goals, circuits (`FractalSync/CircuitOps.swift`: start,
+  complete, reset, delete, add/remove round, member metrics, copy-down, adding a run with the
+  server's derived ids; checked against new circuit cases in `session_op_cases.json`), the Progress
+  chart (`ProgressSeries`: scatter and trends as ScatterPlot/MetricTrendsChart reduce sets), Save as
+  Template and Duplicate in Options.
+- Goal Detail: the Completion section (condition sentence, live progress bar from
+  `condition-progress`, "already meets this" prompt, child goal icon row), the completion note card,
+  the review prompt/banner, the review form, and turning reviews on.
+
+Still open: the goal charts carousel and description media; the activity picker's group selection
+and group create; Program Options and its modals (builder, block, day, period, delete), the day
+pane's credit/exclude, schedule, move and plan edits, date notes; session note attachments and
+carry-forward; the relative time adjuster (+10m) on time fields; circuit tags; dark and 440pt captures.

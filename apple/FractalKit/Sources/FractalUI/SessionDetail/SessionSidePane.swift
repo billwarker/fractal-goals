@@ -2,6 +2,7 @@ import FractalAPI
 import FractalDesign
 import FractalDomain
 import FractalFeatures
+import Charts
 import SwiftUI
 
 /// SessionSidePane at phone width, in the bottom sheet the dock opens: Details (the session's times,
@@ -54,6 +55,8 @@ struct SessionDetailsPane: View {
     @State private var showNotes = false
     @State private var options = false
     @State private var confirmingDelete = false
+    @State private var naming = false
+    @State private var templateName = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -91,7 +94,26 @@ struct SessionDetailsPane: View {
                     Button("Pause Session") { run { try await model.pause() } }
                 }
             }
+            Button("Save as Template") { templateName = model.name; naming = true }
+            if model.completed {
+                Button("Duplicate Session") {
+                    run {
+                        if let id = try await model.duplicateSession() {
+                            path.append(.session(rootId: model.rootId, sessionId: id))
+                        }
+                    }
+                }
+            }
             Button("Delete Session", role: .destructive) { confirmingDelete = true }
+            Button("Cancel", role: .cancel) {}
+        }
+        .alert("Save as Template", isPresented: $naming) {
+            TextField("Template name", text: $templateName)
+            Button("Create Template") {
+                let name = templateName
+                run { try await model.saveAsTemplate(name) }
+            }
+            .disabled(templateName.trimmingCharacters(in: .whitespaces).isEmpty)
             Button("Cancel", role: .cancel) {}
         }
         .alert("Delete this session?", isPresented: $confirmingDelete) {
@@ -396,6 +418,7 @@ struct SessionProgressPane: View {
                 }
             }
             if let instance {
+                ProgressChartCard(model: model, instance: instance)
                 compare(instance)
                 pastSessions
             }
@@ -538,5 +561,61 @@ struct SessionProgressPane: View {
             .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// ProgressChartView: the chosen activity's past sessions as the web's chart draws them, this one
+/// standing out.
+struct ProgressChartCard: View {
+    let model: SessionDetailModel
+    let instance: JSONValue
+    @State private var read: CachedRead?
+
+    var body: some View {
+        let series = read?.value.map(ProgressSeries.init)
+        VStack(alignment: .leading, spacing: 8) {
+            if let series, series.kind != .none, !series.points.isEmpty {
+                Chart(series.points) { point in
+                    if series.kind == .trend {
+                        LineMark(x: .value("Session", Date(timeIntervalSince1970: point.x)), y: .value(series.yLabel, point.y))
+                            .foregroundStyle(Palette.brand.color(dark: false).opacity(0.6))
+                        PointMark(x: .value("Session", Date(timeIntervalSince1970: point.x)), y: .value(series.yLabel, point.y))
+                            .foregroundStyle(point.current ? Palette.success.color(dark: false) : Palette.brand.color(dark: false))
+                            .symbolSize(point.current ? 90 : 30)
+                    } else {
+                        PointMark(x: .value(series.xLabel, point.x), y: .value(series.yLabel, point.y))
+                            .foregroundStyle(point.current ? Palette.success.color(dark: false) : Palette.brand.color(dark: false).opacity(0.7))
+                            .symbolSize(point.current ? 90 : 36)
+                    }
+                }
+                // Chart.js scales to the data rather than from zero.
+                .chartYScale(domain: .automatic(includesZero: false))
+                .modifier(ScatterXScale(scatter: series.kind == .scatter))
+                .chartXAxisLabel(series.kind == .scatter ? series.xLabel : "")
+                .chartYAxisLabel(series.yLabel)
+                .frame(height: 200)
+                .accessibilityLabel("\(series.yLabel) over past sessions")
+            } else if read?.value == nil {
+                Text(read?.failure == nil ? "Loading chart…" : "The chart needs a connection the first time.")
+                    .font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+            } else {
+                Text("Nothing to chart yet.").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+            }
+        }
+        .padding(12)
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+        .task(id: instance["id"]?.string) {
+            guard let next = model.makeProgressSeries(instance) else { return }
+            read = next
+            await next.load()
+        }
+    }
+}
+
+private struct ScatterXScale: ViewModifier {
+    let scatter: Bool
+    func body(content: Content) -> some View {
+        if scatter { content.chartXScale(domain: .automatic(includesZero: false)) } else { content }
     }
 }
