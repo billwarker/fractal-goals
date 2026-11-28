@@ -38,6 +38,7 @@ public final class ProgramCalendarModel {
     /// The fractal's session templates and goals, for the program and day forms.
     public private(set) var templates: [JSONValue] = []
     public private(set) var goals: [JSONValue] = []
+    public private(set) var activities: [JSONValue] = []
     /// The top row's month in continuous mode, for the title.
     public var visibleMonth: String?
     let app: AppModel
@@ -124,6 +125,9 @@ public final class ProgramCalendarModel {
         Task { await load() }
     }
 
+    /// GET /activity-tags: the tag catalog, for an activity condition's tags.
+    public func makeTagCatalog() -> CachedRead { CachedRead(app: app, path: "\(rootId)/activity-tags") }
+
     /// Shows the month a date is in.
     public func goTo(_ day: String) {
         guard !day.isEmpty else { return }
@@ -184,7 +188,8 @@ public final class ProgramCalendarModel {
         async let programs: Void = observe("program") { self.syncedPrograms = $0 }
         async let templates: Void = observe("template") { self.templates = $0 }
         async let goals: Void = observe("goal") { self.goals = $0 }
-        _ = await (programs, templates, goals)
+        async let activities: Void = observe("activity") { self.activities = $0 }
+        _ = await (programs, templates, goals, activities)
     }
 
     private func observe(_ type: String, _ apply: @escaping @MainActor ([JSONValue]) -> Void) async {
@@ -257,6 +262,19 @@ public final class ProgramCalendarModel {
             let start = String((program["start_date"]?.string ?? "").prefix(10)), end = String((program["end_date"]?.string ?? "").prefix(10))
             return !start.isEmpty && day >= start && (end.isEmpty || day <= end)
         }
+    }
+
+    static let programColors = ["#3A86FF", "#06A77D", "#FFBE0B", "#EF476F", "#7B5CFF", "#4ECDC4"]
+
+    /// getProgramColor and the cell's background: its block's colour, else its program's.
+    public func cellColor(on day: String) -> String? {
+        guard let program = program(on: day) else { return nil }
+        if let color = block(on: day)?["color"]?.string { return color }
+        if let color = program["color"]?.string { return color }
+        let id = program["id"]?.string
+        if let color = blocks.first(where: { $0["program_id"]?.string == id && $0["color"]?.string != nil })?["color"]?.string { return color }
+        let index = programs.firstIndex { $0["id"]?.string == id } ?? 0
+        return Self.programColors[index % Self.programColors.count]
     }
 
     public func block(on day: String) -> JSONValue? {

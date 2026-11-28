@@ -170,6 +170,42 @@ public enum CircuitOps {
                        creates: creates)
     }
 
+    static func normalized(_ name: String?) -> String {
+        (name ?? "").split(whereSeparator: { $0.isWhitespace }).joined(separator: " ").lowercased()
+    }
+
+    /// applyTagChange: a run- or round-scope tag added (as a pending chip) or removed, matched by its
+    /// catalog id or else its name.
+    static func applyTag(_ tags: [JSONValue], data: JSONValue) -> [JSONValue] {
+        let matches = { (tag: JSONValue) -> Bool in
+            if let id = data["definition_id"]?.string { return tag["definition_id"]?.string == id }
+            return normalized(tag["name"]?.string) == normalized(data["name"]?.string)
+        }
+        if data["assigned"]?.bool == false { return tags.filter { !matches($0) } }
+        if tags.contains(where: matches) { return tags }
+        let key = data["definition_id"]?.string ?? normalized(data["name"]?.string)
+        return tags + [["id": .string("pending-\(key)"), "definition_id": data["definition_id"] ?? .null, "name": data["name"] ?? "",
+                        "color": data["color"].flatMap { $0.isNull ? nil : $0 } ?? .null, "sort_order": .number(Double(tags.count))]]
+    }
+
+    /// Tags a whole run, or one round.
+    public static func tag(rootId: String, session: JSONValue, runId: String, roundId: String? = nil, data: JSONValue) -> OpDraft? {
+        guard var run = run(session, runId)?.object else { return nil }
+        if let roundId {
+            run["rounds"] = .array((run["rounds"]?.array ?? []).map { round in
+                guard round["id"]?.string == roundId else { return round }
+                var row = round.object ?? [:]
+                row["tags"] = .array(applyTag(round["tags"]?.array ?? [], data: data))
+                return .object(row)
+            })
+        } else {
+            run["tags"] = .array(applyTag(run["tags"]?.array ?? [], data: data))
+        }
+        let base = "\(rootId)/circuit-runs/\(runId)"
+        return draft(session, kind: "session.circuit.tag", method: "PATCH", path: roundId.map { "\(base)/rounds/\($0)/tags" } ?? "\(base)/tags",
+                     body: data, run: .object(run), runId: runId, entityIds: [runId] + (roundId.map { [$0] } ?? []))
+    }
+
     /// Removing a round renumbers the rest, as the server does.
     public static func removeRound(rootId: String, session: JSONValue, runId: String, roundId: String) -> OpDraft? {
         guard var run = run(session, runId)?.object else { return nil }

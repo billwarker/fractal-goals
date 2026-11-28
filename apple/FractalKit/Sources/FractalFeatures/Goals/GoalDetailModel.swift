@@ -136,8 +136,9 @@ public final class GoalDetailModel {
             formatter.dateFormat = "MMM d, yyyy, h:mm a"
             rows.append(("Completed", formatter.string(from: done)))
         } else if let deadline {
-            rows.append(("Due", deadline.count == 10 || !deadline.contains("T") ? NoteCardContent.literalDate(deadline)
-                         : SessionCardContent.parseDate(deadline).map { formatter.dateFormat = "MMM d, yyyy"; return formatter.string(from: $0) } ?? deadline))
+            // GoalHeader gets the deadline from the form as its date part and shows it as written:
+            // a deadline is a calendar date, so it never shifts with the time zone.
+            rows.append(("Due", NoteCardContent.literalDate(String(deadline.prefix(10)))))
         }
         if let age = GoalTiming.ageLabel(createdAt: created) {
             rows.append(("Age", age))

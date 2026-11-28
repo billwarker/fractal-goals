@@ -303,6 +303,7 @@ struct DayFormSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var values = ProgramCalendarModel.DayValues()
     @State private var newDate = ""
+    @State private var tagCatalog: CachedRead?
     @State private var error: String?
 
     var body: some View {
@@ -344,11 +345,55 @@ struct DayFormSheet: View {
                         }
                     }
                 }
-                if values.templateIds.count > 1 {
+                Section {
+                    ForEach($values.conditions) { $condition in
+                        let activity = model.activities.first { $0["id"]?.string == condition.activityId }
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Text(activity?["name"]?.string ?? "Activity").font(Metric.font(size: 15, weight: .semibold))
+                                Spacer()
+                                Button(role: .destructive) { values.conditions.removeAll { $0.id == condition.id } } label: { Image(systemName: "minus.circle") }
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel("Remove \(activity?["name"]?.string ?? "activity")")
+                            }
+                            Toggle("Required", isOn: $condition.required)
+                            Picker("Tags", selection: $condition.tagMatch) {
+                                Text("Containing").tag("contains")
+                                Text("Exactly").tag("exact")
+                            }
+                            .pickerStyle(.segmented)
+                            FlowLayout(spacing: 4, lineSpacing: 4) {
+                                ForEach((tagCatalog?.value?["tags"]?.array ?? []).filter { $0["archived"]?.bool != true }, id: \.self) { tag in
+                                    let id = tag["id"]?.string ?? ""
+                                    let on = condition.tagIds.contains(id)
+                                    Button {
+                                        if on { condition.tagIds.removeAll { $0 == id } } else { condition.tagIds.append(id) }
+                                    } label: {
+                                        TagChip(tag: tag).opacity(on ? 1 : 0.45)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityAddTraits(on ? .isSelected : [])
+                                }
+                            }
+                        }
+                    }
+                    Menu("+ Add Activity") {
+                        ForEach(model.activities.sorted { ($0["name"]?.string ?? "") < ($1["name"]?.string ?? "") }, id: \.self) { activity in
+                            Button(activity["name"]?.string ?? "") {
+                                if let id = activity["id"]?.string { values.conditions.append(.init(activityId: id)) }
+                            }
+                        }
+                    }
+                } header: {
+                    Text("Activities")
+                } footer: {
+                    Text("Done when completed in any session that day, a quick session included.")
+                }
+                if values.itemCount > 1 {
                     Section("Completion") {
-                        Stepper("Complete after \(values.minimum ?? values.templateIds.count) of \(values.templateIds.count)",
-                                value: Binding(get: { values.minimum ?? values.templateIds.count }, set: { values.minimum = $0 }),
-                                in: 1...values.templateIds.count)
+                        Stepper("Complete after \(values.minimum ?? values.itemCount) of \(values.itemCount)",
+                                value: Binding(get: { min(values.minimum ?? values.itemCount, values.itemCount) }, set: { values.minimum = $0 }),
+                                in: 1...values.itemCount)
                     }
                 }
                 Section("Goals") {
@@ -383,6 +428,11 @@ struct DayFormSheet: View {
             }
         }
         .onAppear { if let day { values = ProgramCalendarModel.DayValues(day: day) }; newDate = model.today }
+        .task {
+            let read = model.makeTagCatalog()
+            tagCatalog = read
+            await read.load()
+        }
     }
 
     private func check(_ title: String, on: Bool, toggle: @escaping () -> Void) -> some View {

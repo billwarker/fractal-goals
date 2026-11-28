@@ -309,3 +309,25 @@ Closed:
 
 Still open: saved Analytics views drawn natively (they need the Analytics charts), the day form's
 activity conditions and the session plan editor, circuit tags, dark and 440pt captures.
+
+### Pass, 2026-11-28 (after 7d88b542, uncommitted)
+
+Closed:
+- Circuit tags: `CircuitOps.tag` (applyTagChange, checked against new circuit cases), with a tag row on
+  the run and each round.
+- The program day form's activity conditions (activity, Required, Containing/Exactly tags), counted in
+  the completion minimum.
+- The session plan editor in the Days view: a date strip, then each template's plan card (items
+  reordered, removed or added; planned sets or values; notes; Save, Discard, Reset to template, Pull
+  changes, Add to this day; past dates read-only), with `Prescription` and `PlanDraft` ported from
+  prescriptionModel.js and sessionPlanDraft.js.
+- Saved Analytics views on a goal: one activity's scatter plot, metric trends or activity trend are
+  drawn natively from `analytics-evidence` (`SavedViewChart`, normalizeVisualizationState's legacy and
+  keyed state). Goal and session views, and views across activities, open Analytics until Analytics is
+  native.
+- Captures in dark (iPhone 16e) and at 440pt (iPhone 17 Pro Max). Fixed from them: program days now tint
+  with the block's or program's colour at the web's 18%/32% weight, "Continuous" no longer wraps, and a
+  goal's due date shows its calendar date as the web does (it had shifted a day in time zones behind UTC).
+
+Still open: native Analytics (its goal and session charts and the Analytics page), circuit plans
+(rounds) in the plan editor, the plan item's tag editor.

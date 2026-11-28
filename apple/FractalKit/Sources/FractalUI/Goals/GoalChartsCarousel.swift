@@ -55,6 +55,9 @@ struct GoalChartsCarousel: View {
                 }
                 if item.dashboardId == nil {
                     ConditionChart(model: model)
+                } else if SavedViewChart(layout: item.layout).drawsNatively {
+                    SavedViewChartView(model: model, view: SavedViewChart(layout: item.layout))
+                        .id(item.key)
                 } else {
                     Button { path.append(.web("/\(model.rootId)/analytics")) } label: {
                         Label("Open this chart in Analytics", systemImage: "chart.xyaxis.line")
@@ -161,5 +164,86 @@ struct ConditionChart: View {
             read = next
             await next.load()
         }
+    }
+}
+
+/// A saved view about one activity, drawn as the Progress pane draws its chart: a scatter of two
+/// metrics, or each trend metric over the sessions.
+struct SavedViewChartView: View {
+    let model: GoalDetailModel
+    let view: SavedViewChart
+    @State private var read: CachedRead?
+
+    var body: some View {
+        let palette = [Color(hex: "#3b82f6"), Color(hex: "#22c55e"), Color(hex: "#f59f4d")]
+        let lines = read?.value.map(view.series) ?? []
+        Group {
+            if read?.value == nil {
+                Text(read?.failure == nil ? "Loading chart…" : "This chart couldn’t load.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+            } else if lines.allSatisfy({ $0.series.points.isEmpty }) {
+                Text("Nothing to chart yet.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+            } else if let scatter = lines.first?.series, scatter.kind == .scatter {
+                ScatterChart(series: scatter, color: palette[0])
+            } else {
+                TrendLinesChart(lines: lines.map { ($0.label, $0.series.points) }, palette: palette)
+            }
+        }
+        .accessibilityLabel(lines.map(\.label).filter { !$0.isEmpty }.joined(separator: ", "))
+        .task {
+            guard let activityId = view.activityId else { return }
+            let next = model.makeActivityEvidence(activityId)
+            read = next
+            await next.load()
+        }
+    }
+}
+
+private struct ScatterChart: View {
+    let series: ProgressSeries
+    let color: Color
+
+    var body: some View {
+        Chart(series.points) { point in
+            PointMark(x: .value(series.xLabel, point.x), y: .value(series.yLabel, point.y))
+                .foregroundStyle(color.opacity(0.8)).symbolSize(36)
+        }
+        .chartXScale(domain: .automatic(includesZero: false))
+        .chartYScale(domain: .automatic(includesZero: false))
+        .chartXAxisLabel(series.xLabel)
+        .chartYAxisLabel(series.yLabel)
+        .frame(height: 180)
+    }
+}
+
+private struct TrendLinesChart: View {
+    struct Mark: Identifiable {
+        let id: String
+        let label: String
+        let date: Date
+        let value: Double
+    }
+
+    let lines: [(label: String, points: [ProgressSeries.Point])]
+    let palette: [Color]
+
+    private var marks: [Mark] {
+        lines.flatMap { line in
+            line.points.map { Mark(id: "\(line.label):\($0.instanceId)", label: line.label, date: Date(timeIntervalSince1970: $0.x), value: $0.y) }
+        }
+    }
+
+    var body: some View {
+        let labels = lines.map(\.label)
+        let colors = Array(palette.prefix(max(1, labels.count)))
+        Chart(marks) { mark in
+            LineMark(x: .value("Session", mark.date), y: .value("Value", mark.value), series: .value("Metric", mark.label))
+                .foregroundStyle(by: .value("Metric", mark.label))
+            PointMark(x: .value("Session", mark.date), y: .value("Value", mark.value))
+                .foregroundStyle(by: .value("Metric", mark.label))
+                .symbolSize(20)
+        }
+        .chartYScale(domain: .automatic(includesZero: false))
+        .chartForegroundStyleScale(domain: labels, range: colors)
+        .frame(height: 180)
     }
 }

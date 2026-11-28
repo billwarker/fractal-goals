@@ -18,7 +18,7 @@ import {
     buildInstanceUpdateRequest,
     instanceBase,
 } from '../src/offline/sessionOps.js';
-import { buildPlaceholderRound, buildPlaceholderRun, cascadeMemberMetric, patchRun, placeholderCircuitInstances, removeRoundFromRun } from '../src/offline/circuitOps.js';
+import { applyTagChange, buildPlaceholderRound, buildPlaceholderRun, cascadeMemberMetric, patchRun, placeholderCircuitInstances, removeRoundFromRun } from '../src/offline/circuitOps.js';
 
 // Run from client/.
 const root = resolve(process.cwd(), '..');
@@ -166,6 +166,11 @@ const circuitCases = {
     createdInstanceIds: [],
     newRoundId: '33333333-3333-4333-8333-333333333333',
     definition: circuitDefinition,
+    tagRunAdd: applyTagChange({ ...circuitRun, tags: [{ id: 't1', definition_id: 'd1', name: 'Warm up', color: null, sort_order: 0 }] },
+        { data: { definition_id: 'd2', name: 'Heavy', color: '#ff0000', assigned: true } }),
+    tagRunRemove: applyTagChange({ ...circuitRun, tags: [{ id: 't1', definition_id: 'd1', name: 'Warm up', color: null, sort_order: 0 }] },
+        { data: { name: ' warm  UP ', assigned: false } }),
+    tagRoundAdd: applyTagChange(circuitRun, { roundId: 'round-2', data: { name: 'Fast', assigned: true } }),
     createdRunId: '44444444-4444-4444-8444-444444444444',
     created: await buildPlaceholderRun(circuitDefinition, { runId: '44444444-4444-4444-8444-444444444444', sessionId: 'session-1', rootId, now: at }),
     newRound: await buildPlaceholderRound(slots, { roundId: '33333333-3333-4333-8333-333333333333', roundNumber: 4, tags: [] }),

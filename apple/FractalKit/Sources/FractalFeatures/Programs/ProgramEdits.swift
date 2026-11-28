@@ -145,7 +145,21 @@ extension ProgramCalendarModel {
         public var dates: [String] = []
         public var minimum: Int?
         public var goalIds: [String] = []
+        public var conditions: [Condition] = []
         public init() {}
+
+        /// An activity the day asks for: done when it's completed in any session that day.
+        public struct Condition: Sendable, Equatable, Identifiable {
+            public var id = UUID()
+            public var activityId: String
+            public var required = true
+            public var tagIds: [String] = []
+            public var tagMatch = "contains"
+            public init(activityId: String) { self.activityId = activityId }
+        }
+
+        /// How many items (templates and activities) the day has, for its completion minimum.
+        public var itemCount: Int { templateIds.count + conditions.count }
 
         public init(day: JSONValue) {
             name = day["name"]?.string ?? ""
@@ -155,14 +169,26 @@ extension ProgramCalendarModel {
             dates = day["scheduled_dates"]?.array?.compactMap(\.string) ?? []
             minimum = day["completion_min_templates"]?.number.map(Int.init)
             goalIds = day["goal_ids"]?.array?.compactMap(\.string) ?? []
+            conditions = (day["activity_conditions"]?.array ?? []).filter { $0["activity_deleted"]?.bool != true }.compactMap { row in
+                guard let id = row["activity_definition_id"]?.string else { return nil }
+                var condition = Condition(activityId: id)
+                condition.required = row["is_required"]?.bool != false
+                condition.tagIds = row["tag_ids"]?.array?.compactMap(\.string) ?? []
+                condition.tagMatch = row["tag_match"]?.string ?? "contains"
+                return condition
+            }
         }
 
         var payload: JSONValue {
             let configs: [JSONValue] = templateIds.enumerated().map { ["template_id": .string($1), "is_required": true, "order": .number(Double($0))] }
             return ["name": .string(name), "template_ids": .array(templateIds.map(JSONValue.string)), "template_configs": .array(configs),
                     "day_of_week": .array(weekdays.map(JSONValue.string)), "repeat_every_weeks": .number(Double(weekdays.isEmpty ? 1 : repeatEveryWeeks)),
-                    "scheduled_dates": .array(dates.map(JSONValue.string)), "activity_conditions": [],
-                    "completion_min_templates": minimum.map { .number(Double(max(1, min($0, max(1, templateIds.count))))) } ?? .null,
+                    "scheduled_dates": .array(dates.map(JSONValue.string)),
+                    "activity_conditions": .array(conditions.map {
+                        ["activity_definition_id": .string($0.activityId), "is_required": .bool($0.required),
+                         "tag_ids": .array($0.tagIds.map(JSONValue.string)), "tag_match": .string($0.tagMatch)]
+                    }),
+                    "completion_min_templates": minimum.map { .number(Double(max(1, min($0, max(1, itemCount))))) } ?? .null,
                     "goal_ids": .array(goalIds.map(JSONValue.string))]
         }
     }

@@ -23,7 +23,9 @@ struct ProgramsView: View {
                         AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: .programs, path: $path)
                         toolbar
                         if model.showingDays {
-                            ProgramDaysMain(model: model, path: $path)
+                            ProgramDaysMain(model: model, path: $path) { day in
+                                if let id = model.displayProgram?["id"]?.string { sheet = .day(programId: id, day: day) }
+                            }
                         } else {
                         ScrollViewReader { reader in
                         ScrollView {
@@ -150,6 +152,7 @@ struct ProgramsView: View {
                 HStack(spacing: 6) {
                     PickerCheck(checked: model.continuous).scaleEffect(0.8).frame(width: 16, height: 16)
                     Text("Continuous").font(Metric.font(size: 14, weight: .medium)).foregroundStyle(Palette.textSecondary)
+                        .lineLimit(1).fixedSize()
                 }
                 .frame(minHeight: 44).padding(.horizontal, 4).contentShape(Rectangle())
             }
@@ -231,6 +234,7 @@ struct ProgramsView: View {
 /// ProgramCalendarView's month: the weekday row, then each day's number, its sessions and status.
 struct ProgramMonthGrid: View {
     let model: ProgramCalendarModel
+    @Environment(\.colorScheme) private var scheme
     @State private var topRows: Set<Int> = []
 
     var body: some View {
@@ -259,7 +263,7 @@ struct ProgramMonthGrid: View {
     }
 
     private func cell(_ day: ProgramCalendarModel.Day) -> some View {
-        let inProgram = model.program(on: day.date) != nil
+        let tint = model.cellColor(on: day.date)
         let today = day.date == model.today
         let status = model.status(on: day.date)
         let chips = model.sessionChips(on: day.date)
@@ -301,7 +305,8 @@ struct ProgramMonthGrid: View {
                 .padding(.leading, 3).padding(.bottom, 12)
             }
             .frame(maxWidth: .infinity, minHeight: 86, alignment: .top)
-            .background(inProgram ? AnyShapeStyle(ColorMix("color-brand-primary", 14, "color-bg-card")) : AnyShapeStyle(.clear))
+            // --program-calendar-color-weight: 18% light, 32% dark, over the card.
+            .background(tint.map { AnyShapeStyle(ColorMix(.hex($0), scheme == .dark ? 32 : 18, "color-bg-card")) } ?? AnyShapeStyle(.clear))
             .overlay(Rectangle().strokeBorder(Palette.border.opacity(0.6), lineWidth: 0.5))
             .overlay { if today { Rectangle().strokeBorder(Palette.brand, lineWidth: 2) } }
             .overlay { if picked { Rectangle().fill(ColorMix("color-brand-primary", 22, "transparent")).overlay(Rectangle().strokeBorder(Palette.brand, lineWidth: 2)) } }
@@ -665,6 +670,8 @@ struct ProgramSidebarSheet: View {
 struct ProgramDaysMain: View {
     let model: ProgramCalendarModel
     @Binding var path: [Route]
+    var editDay: (JSONValue?) -> Void = { _ in }
+    @State private var planDate: String?
 
     var body: some View {
         ScrollView {
@@ -674,14 +681,14 @@ struct ProgramDaysMain: View {
                         .foregroundStyle(Palette.textPrimary).accessibilityAddTraits(.isHeader)
                     let dates = model.dates(of: day)
                     if !ProgramCalendarModel.isPlannable(day) {
-                        empty("No sessions on this day yet", "Add a session template to this program day to plan it.", "Edit day")
+                        empty("No sessions on this day yet", "Add a session template to this program day to plan it.", "Edit day") { editDay(day) }
                     } else if dates.isEmpty {
-                        empty("Not scheduled yet", "Give this day weekdays or specific dates in the program to plan its sessions.", "Edit schedule")
+                        empty("Not scheduled yet", "Give this day weekdays or specific dates in the program to plan its sessions.", "Edit schedule") { editDay(day) }
                     } else {
                         plan(day, dates: dates)
                     }
                 } else {
-                    empty("No program days yet", "Add a day to the program to plan its sessions.", "Program Options")
+                    empty("No program days yet", "Add a day to the program to plan its sessions.", "New program day") { editDay(nil) }
                 }
             }
             .padding(16)
@@ -690,12 +697,11 @@ struct ProgramDaysMain: View {
         .background(Palette.appBackground)
     }
 
-    private func empty(_ title: String, _ detail: String, _ action: String) -> some View {
+    private func empty(_ title: String, _ detail: String, _ action: String, perform: @escaping () -> Void) -> some View {
         VStack(spacing: 10) {
             Text(title).font(Metric.font(size: 18, weight: .semibold)).foregroundStyle(Palette.textPrimary)
             Text(detail).font(Metric.font(size: 15)).foregroundStyle(Palette.textSecondary).multilineTextAlignment(.center)
-            // The day editor isn't native yet (apple/PARITY.md): it opens on the web.
-            Button { path.append(.web("/\(model.rootId)/programs")) } label: {
+            Button(action: perform) {
                 Text(action).font(Metric.font(size: 15, weight: .medium)).foregroundStyle(.white)
                     .padding(.horizontal, 18).frame(minHeight: 40)
                     .background(Palette.brand, in: RoundedRectangle(cornerRadius: 6))
@@ -705,31 +711,35 @@ struct ProgramDaysMain: View {
         .padding(.top, 8)
     }
 
-    /// The day's templates, then its dates, the next one first, each with its status.
+    /// PlanOccurrenceStrip, then the chosen date's plans (the next date first, as pickDefaultDate does).
     private func plan(_ day: JSONValue, dates: [String]) -> some View {
-        let templates = day["templates"]?.array ?? []
-        let next = dates.first { $0 >= model.today } ?? dates.last
+        let chosen = planDate.flatMap { dates.contains($0) ? $0 : nil } ?? dates.first { $0 >= model.today } ?? dates.last ?? ""
         return VStack(alignment: .leading, spacing: 12) {
-            Text("SESSIONS").font(Metric.font(size: 11, weight: .bold)).tracking(0.6).foregroundStyle(Palette.textMuted)
-            ForEach(Array(templates.enumerated()), id: \.offset) { _, template in
-                Text(template["name"]?.string ?? "Session").font(Metric.font(size: 15, weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                    .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
-                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
-            }
-            Text("DATES").font(Metric.font(size: 11, weight: .bold)).tracking(0.6).foregroundStyle(Palette.textMuted)
-            ForEach(dates, id: \.self) { date in
-                Button { model.showingDays = false; model.selectedDate = date } label: {
-                    HStack(spacing: 8) {
-                        if let status = model.status(on: date) { ProgramStatusMark(status: status).frame(width: 18) }
-                        Text(model.longDate(date)).font(Metric.font(size: 14, weight: date == next ? .semibold : .regular))
-                            .foregroundStyle(Palette.textPrimary)
-                        Spacer()
-                        if date == model.today { Text("Today").font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.brand) }
+            ScrollViewReader { reader in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(dates, id: \.self) { date in
+                            Button { planDate = date } label: {
+                                HStack(spacing: 4) {
+                                    if let status = model.status(on: date) { ProgramStatusMark(status: status).scaleEffect(0.8) }
+                                    Text(model.shortDate(date)).font(Metric.font(size: 13, weight: date == chosen ? .semibold : .regular))
+                                }
+                                .foregroundStyle(date == chosen ? ThemeColor("color-text-inverse") : Palette.textPrimary)
+                                .padding(.horizontal, 10).frame(minHeight: 34)
+                                .background(date == chosen ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.card), in: Capsule())
+                                .overlay(Capsule().strokeBorder(date == chosen ? Palette.brand : Palette.border, lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+                            .id(date)
+                            .accessibilityLabel("\(model.longDate(date))\(date == model.today ? ", today" : "")")
+                            .accessibilityAddTraits(date == chosen ? .isSelected : [])
+                        }
                     }
-                    .padding(.vertical, 8).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .onAppear { reader.scrollTo(chosen, anchor: .center) }
+            }
+            if let programId = model.displayProgram?["id"]?.string, let dayId = day["id"]?.string, !chosen.isEmpty {
+                ProgramDayPlans(model: model, programId: programId, dayId: dayId, date: chosen)
             }
         }
     }

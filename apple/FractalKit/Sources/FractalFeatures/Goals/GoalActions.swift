@@ -197,13 +197,13 @@ extension GoalDetailModel {
     public func makeAnalyticsViews() -> CachedRead { CachedRead(app: app, path: "roots/\(rootId)/dashboards") }
 
     /// buildGoalChartItems: the attached views, then the threshold chart when the goal has one.
-    public func chartItems(_ payload: JSONValue?) -> [(key: String, name: String, dashboardId: String?)] {
-        var items: [(key: String, name: String, dashboardId: String?)] = (payload?["charts"]?.array ?? []).map {
-            ("view:\($0["dashboard_id"]?.string ?? "")", $0["name"]?.string ?? "Chart", $0["dashboard_id"]?.string)
+    public func chartItems(_ payload: JSONValue?) -> [(key: String, name: String, dashboardId: String?, layout: JSONValue?)] {
+        var items: [(key: String, name: String, dashboardId: String?, layout: JSONValue?)] = (payload?["charts"]?.array ?? []).map {
+            ("view:\($0["dashboard_id"]?.string ?? "")", $0["name"]?.string ?? "Chart", $0["dashboard_id"]?.string, $0["layout"])
         }
         if payload?["default_chart"]?.string == "condition_progress" {
             let name = conditionName ?? GoalCondition.describe(Self.field(goal, "condition"))
-            items.append(("condition_progress", Self.field(goal, "condition") == nil ? "Progress toward the goal" : "Progress toward \(name)", nil))
+            items.append(("condition_progress", Self.field(goal, "condition") == nil ? "Progress toward the goal" : "Progress toward \(name)", nil, nil))
         }
         return items
     }

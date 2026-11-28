@@ -28,3 +28,25 @@ struct ProgressSeriesTests {
         #expect(trend.points.map(\.y) == [170])
     }
 }
+
+/// normalizeVisualizationState for the saved views the phone draws.
+@Suite("Saved Analytics views on a goal")
+struct SavedViewChartTests {
+    @Test func legacyFieldsThenKeyedState() {
+        let layout: JSONValue = ["selectedWindowId": "w", "windowStates": ["w": [
+            "selectedCategory": "activities", "selectedVisualization": "lineGraph", "selectedActivity": ["id": "scales"],
+            "selectedMetric": ["id": "tempo"], "setsHandling": "average",
+            "visualizationStateByKey": ["activities:metricTrends": ["setsHandling": "top"]],
+        ]]]
+        let view = SavedViewChart(layout: layout)
+        #expect(view.visualization == "metricTrends")
+        #expect(view.drawsNatively)
+        #expect(view.state["metrics"] == ["tempo"])
+        #expect(view.state["setsHandling"] == "top")
+    }
+
+    @Test func goalAndSessionChartsStayInAnalytics() {
+        let layout: JSONValue = ["selectedWindowId": "w", "windowStates": ["w": ["selectedCategory": "sessions", "selectedVisualization": "streaks"]]]
+        #expect(!SavedViewChart(layout: layout).drawsNatively)
+    }
+}

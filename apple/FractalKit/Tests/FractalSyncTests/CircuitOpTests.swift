@@ -67,3 +67,20 @@ extension CircuitOpTests {
         #expect(SessionOps.instances(next).compactMap { $0["id"]?.string } == Self.fixture["createdInstanceIds"]?.array?.compactMap(\.string))
     }
 }
+
+extension CircuitOpTests {
+    @Test func tagsAddAsPendingChipsAndRemoveByName() throws {
+        var run = Self.fixture["run"]!.object!
+        run["tags"] = [["id": "t1", "definition_id": "d1", "name": "Warm up", "color": .null, "sort_order": 0]]
+        let session = Self.session(.object(run))
+        let added = try Self.patched(CircuitOps.tag(rootId: "r", session: session, runId: "run-1",
+                                                    data: ["definition_id": "d2", "name": "Heavy", "color": "#ff0000", "assigned": true]), session)
+        #expect(added?["tags"] == Self.fixture["tagRunAdd"]?["tags"])
+        let removed = try Self.patched(CircuitOps.tag(rootId: "r", session: session, runId: "run-1", data: ["name": " warm  UP ", "assigned": false]), session)
+        #expect(removed?["tags"] == Self.fixture["tagRunRemove"]?["tags"])
+        let plain = Self.session(Self.fixture["run"]!)
+        let round = try Self.patched(CircuitOps.tag(rootId: "r", session: plain, runId: "run-1", roundId: "round-2",
+                                                    data: ["name": "Fast", "assigned": true]), plain)
+        #expect(round?["rounds"]?.array?[1]["tags"] == Self.fixture["tagRoundAdd"]?["rounds"]?.array?[1]["tags"])
+    }
+}
