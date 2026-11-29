@@ -173,14 +173,18 @@ struct SessionSectionView: View {
     }
 }
 
-/// SessionAddActivityButton and the section's activity selector: pick an activity for this section.
+/// SessionAddActivityButton and the section's activity selector: pick an activity or circuit, or create
+/// one natively with ActivityBuilderSheet / CircuitBuilderSheet.
 struct SessionAddActivityButton: View {
     let model: SessionDetailModel
     let sectionIndex: Int
     let run: (@escaping () async throws -> Void) -> Void
+    @Environment(AppModel.self) private var app
     @State private var picking = false
     @State private var search = ""
     @State private var circuits: CachedRead?
+    @State private var creatingActivity = false
+    @State private var creatingCircuit = false
 
     var body: some View {
         Button { picking = true } label: {
@@ -192,8 +196,24 @@ struct SessionAddActivityButton: View {
         }
         .buttonStyle(.plain)
         .sheet(isPresented: $picking) {
-            NavigationStack {
-                List {
+            WebModal(title: "Add Activity") {
+                VStack(alignment: .leading, spacing: 12) {
+                    TextField("Search activities...", text: $search)
+                        .inputFont(14).inputBox(height: 38)
+                    HStack(spacing: 8) {
+                        Button("+ Create Activity") { creatingActivity = true }
+                            .font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.brand)
+                            .padding(.horizontal, 10).padding(.vertical, 6)
+                            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 4))
+                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border))
+                        Button("+ Create Circuit") { creatingCircuit = true }
+                            .font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.success)
+                            .padding(.horizontal, 10).padding(.vertical, 6)
+                            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 4))
+                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border))
+                        Spacer()
+                    }
+                    .buttonStyle(.plain)
                     let query = search.trimmingCharacters(in: .whitespaces).lowercased()
                     let definitions = model.definitions.values
                         .filter { query.isEmpty || ($0["name"]?.string ?? "").lowercased().contains(query) }
@@ -201,46 +221,66 @@ struct SessionAddActivityButton: View {
                     let circuitDefinitions = (circuits?.value?.array ?? circuits?.value?["items"]?.array ?? [])
                         .filter { $0["archived_at"].present == nil && (query.isEmpty || ($0["name"]?.string ?? "").lowercased().contains(query)) }
                     if !circuitDefinitions.isEmpty {
-                        Section("Circuits") {
+                        Text("CIRCUITS").font(Metric.font(size: 11, weight: .bold)).tracking(0.5).foregroundStyle(Palette.textMuted)
+                        VStack(spacing: 6) {
                             ForEach(circuitDefinitions, id: \.self) { definition in
                                 Button {
                                     picking = false
                                     run { try await model.addCircuit(section: sectionIndex, definition: definition) }
                                 } label: {
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(definition["name"]?.string ?? "").font(Metric.font(size: 15, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                                        Text(definition["name"]?.string ?? "").font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.success)
                                         Text("\((definition["slots"]?.array ?? []).count) activities").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
                                     }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(10)
+                                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
+                                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border))
                                 }
+                                .buttonStyle(.plain)
                             }
                         }
                     }
-                    ForEach(definitions, id: \.self) { definition in
-                        Button {
-                            picking = false
-                            run { _ = try await model.addActivity(section: sectionIndex, definition: definition) }
-                        } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(definition["name"]?.string ?? "").font(Metric.font(size: 15, weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                                if let group = definition["group_id"]?.string {
-                                    Text(ActivityCardContent.breadcrumb(group, groups: model.groups)).font(Metric.font(size: 12))
-                                        .foregroundStyle(Palette.textMuted)
+                    Text("ACTIVITIES").font(Metric.font(size: 11, weight: .bold)).tracking(0.5).foregroundStyle(Palette.textMuted)
+                    VStack(spacing: 6) {
+                        ForEach(definitions, id: \.self) { definition in
+                            Button {
+                                picking = false
+                                run { _ = try await model.addActivity(section: sectionIndex, definition: definition) }
+                            } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(definition["name"]?.string ?? "").font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                                    if let group = definition["group_id"]?.string {
+                                        Text(ActivityCardContent.breadcrumb(group, groups: model.groups)).font(Metric.font(size: 12))
+                                            .foregroundStyle(Palette.textMuted)
+                                    }
                                 }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(10)
+                                .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
+                                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border))
                             }
+                            .buttonStyle(.plain)
                         }
                     }
                 }
-                .searchable(text: $search, prompt: "Search activities...")
-                .task {
-                    let read = model.makeCircuitDefinitions()
-                    circuits = read
-                    await read.load()
-                }
-                .navigationTitle("Add Activity")
-                #if os(iOS)
-                .navigationBarTitleDisplayMode(.inline)
-                #endif
-                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { picking = false } } }
+            }
+            .task {
+                let read = model.makeCircuitDefinitions()
+                circuits = read
+                await read.load()
+            }
+            .sheet(isPresented: $creatingActivity) {
+                let actModel = ActivitiesModel(app: app, rootId: model.rootId)
+                ActivityBuilderSheet(model: actModel, editing: nil, seed: nil, copy: false)
+                    .task { await actModel.observe() }
+            }
+            .sheet(isPresented: $creatingCircuit) {
+                let actModel = ActivitiesModel(app: app, rootId: model.rootId)
+                CircuitBuilderSheet(model: actModel, circuit: nil, copy: false, onCreated: {
+                    Task { await circuits?.load() }
+                })
+                .task { await actModel.observe() }
             }
         }
     }

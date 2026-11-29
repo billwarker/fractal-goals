@@ -6,22 +6,22 @@ import SwiftUI
 public enum Route: Hashable {
     case web(String)
     case goals(rootId: String)
-    /// Goals with one goal's detail open (`/goals?goal=`).
-    case goal(rootId: String, goalId: String)
+    /// Goals with one goal's detail open (`/goals?goal=`, optionally `&review=` to edit a review).
+    case goal(rootId: String, goalId: String, reviewNoteId: String? = nil)
     case sessions(rootId: String)
     case notes(rootId: String)
     case session(rootId: String, sessionId: String, instanceId: String? = nil)
     case programs(rootId: String)
     /// Settings (components/modals/SettingsModal.jsx), inside a fractal or not.
     case settings(rootId: String?, section: String? = nil)
-    /// Create Session (`/create-session`, `?source=` program, template or quick).
-    case createSession(rootId: String, source: String? = nil)
+    /// Create Session (`/create-session`, `?source=` program, template or quick, `?activities=` preselected).
+    case createSession(rootId: String, source: String? = nil, activities: [String] = [])
     /// Manage Activities (`/manage-activities`).
     case activities(rootId: String)
     /// Manage Session Templates (`/manage-session-templates`).
     case templates(rootId: String)
-    /// Analytics (`/analytics`).
-    case analytics(rootId: String)
+    /// Analytics (`/analytics`, optionally opening a saved view).
+    case analytics(rootId: String, viewId: String? = nil)
     /// Programs showing one program (`/programs/{id}`).
     case program(rootId: String, programId: String)
 
@@ -35,8 +35,6 @@ public enum Route: Hashable {
             query.split(separator: "&").first { $0.hasPrefix("\(name)=") }.map { String($0.dropFirst(name.count + 1)) }
         }
         if let section = value("settings") {
-            // General, Account and Cloud Storage are native; the other sections are still the web's.
-            guard ["general", "account", "storage"].contains(section) else { return .web(path) }
             return .settings(rootId: segments.count >= 2 ? segments[0] : nil, section: section)
         }
         if segments.count == 3, segments[1] == "session" {
@@ -49,13 +47,16 @@ public enum Route: Hashable {
             return .program(rootId: segments[0], programId: segments[2])
         }
         if segments.count == 2, segments[1] == "goals" {
-            if let goal = value("goal") { return .goal(rootId: segments[0], goalId: goal) }
+            if let goal = value("goal") { return .goal(rootId: segments[0], goalId: goal, reviewNoteId: value("review")) }
             return .goals(rootId: segments[0])
         }
-        if segments.count == 2, segments[1] == "create-session" { return .createSession(rootId: segments[0], source: value("source")) }
+        if segments.count == 2, segments[1] == "create-session" {
+            let acts = (value("activities") ?? "").split(separator: ",").map(String.init).filter { !$0.isEmpty }
+            return .createSession(rootId: segments[0], source: value("source"), activities: acts)
+        }
         if segments.count == 2, segments[1] == "manage-activities" { return .activities(rootId: segments[0]) }
         if segments.count == 2, segments[1] == "manage-session-templates" { return .templates(rootId: segments[0]) }
-        if segments.count == 2, segments[1] == "analytics" { return .analytics(rootId: segments[0]) }
+        if segments.count == 2, segments[1] == "analytics" { return .analytics(rootId: segments[0], viewId: value("view") ?? value("dashboard")) }
         if segments.count == 2, segments[1] == "sessions", let quick = value("quickSessionId") {
             return .session(rootId: segments[0], sessionId: quick)
         }

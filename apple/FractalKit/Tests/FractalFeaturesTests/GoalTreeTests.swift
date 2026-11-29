@@ -47,6 +47,16 @@ struct GoalTreeTests {
         #expect(tree.nodes.map(\.id) == ["r", "open"])
     }
 
+    @Test func inactiveGoalsAndProgramScopeFilterTheTree() {
+        let goals = [goal("r", parent: nil), goal("a", parent: "r"), goal("a1", parent: "a"), goal("b", parent: "r")]
+        let activeOnly = GoalTree(rootId: "r", goals: goals, levels: GoalLevels(levels: []),
+                                  settings: .init(hideInactiveGoals: true), activeLineage: ["r", "a", "a1"])
+        #expect(activeOnly.nodes.map(\.id) == ["r", "a", "a1"])
+        let scoped = GoalTree(rootId: "r", goals: goals, levels: GoalLevels(levels: []),
+                              scopedGoalIds: ["r", "b"])
+        #expect(scoped.nodes.map(\.id) == ["r", "b"])
+    }
+
     @Test func theLevelsAFractalSeesLayerAsTheServersDo() {
         let system: [JSONValue] = [["id": "s1", "name": "Ultimate Goal", "color": "#111111"],
                                    ["id": "s2", "name": "Mid Term Goal", "color": "#222222"]]

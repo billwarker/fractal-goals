@@ -14,6 +14,10 @@ struct CircuitRunCard: View {
     let itemCount: Int
     let position: Int?
     let run_: (@escaping () async throws -> Void) -> Void
+    @Environment(AppModel.self) private var app
+    @State private var editingDefinition = false
+    @State private var roundNoteDrafts: [String: String] = [:]
+    @State private var expandedRoundNotes: Set<String> = []
 
     private var id: String { run["id"]?.string ?? "" }
     private var status: String { run["status"]?.string ?? "planned" }
@@ -46,14 +50,24 @@ struct CircuitRunCard: View {
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
         .overlay(alignment: .topTrailing) {
             if !disabled {
-                Button { run_ { try await model.deleteCircuit(id) } } label: {
-                    CloseGlyph().stroke(Palette.textSecondary, style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                        .frame(width: 14, height: 14).frame(width: 44, height: 44).contentShape(Rectangle())
+                Menu {
+                    Button("Duplicate circuit") {
+                        run_ { try await model.addCircuit(section: sectionIndex, definition: run) }
+                    }
+                    Button("Edit circuit definition") { editingDefinition = true }
+                    Button("Delete circuit", role: .destructive) { run_ { try await model.deleteCircuit(id) } }
+                } label: {
+                    Text("···").font(Metric.font(size: 16, weight: .bold)).foregroundStyle(Palette.textSecondary)
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Delete circuit \(run["name"]?.string ?? "")")
+                .accessibilityLabel("Circuit options for \(run["name"]?.string ?? "")")
                 .padding(.top, -3).padding(.trailing, 8)
             }
+        }
+        .sheet(isPresented: $editingDefinition) {
+            let actModel = ActivitiesModel(app: app, rootId: model.rootId)
+            CircuitBuilderSheet(model: actModel, circuit: run, copy: false, onCreated: {})
+                .task { await actModel.observe() }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Activity circuit \(run["name"]?.string ?? "")")
@@ -194,12 +208,51 @@ struct CircuitRunCard: View {
                 }
             }
             CircuitTagRow(model: model, runId: id, roundId: round["id"]?.string, tags: round["tags"]?.array ?? [], editable: !disabled, run: run_)
+            let roundId = round["id"]?.string ?? "\(number)"
+            let roundNote = round["notes"]?.string ?? ""
+            if !roundNote.isEmpty || expandedRoundNotes.contains(roundId) {
+                HStack(spacing: 6) {
+                    TextField("Round \(number) note...", text: Binding(
+                        get: { roundNoteDrafts[roundId] ?? roundNote },
+                        set: { roundNoteDrafts[roundId] = $0 }
+                    ))
+                    .inputFont(12)
+                    .padding(.horizontal, 8).padding(.vertical, 6)
+                    .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
+                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border))
+                    Button("Save") {
+                        let text = (roundNoteDrafts[roundId] ?? roundNote).trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !text.isEmpty else { return }
+                        run_ { try await model.addNote("[\(run["name"]?.string ?? "Circuit") · Round \(number)] \(text)", instance: nil) }
+                        roundNoteDrafts[roundId] = ""
+                        expandedRoundNotes.remove(roundId)
+                    }
+                    .font(Metric.font(size: 11, weight: .bold)).foregroundStyle(Palette.brand)
+                }
+            } else if !disabled {
+                Button("+ Round note") { expandedRoundNotes.insert(roundId) }
+                    .font(Metric.font(size: 11, weight: .medium)).foregroundStyle(Palette.textMuted)
+                    .buttonStyle(.plain)
+            }
             ForEach(Array((round["members"]?.array ?? []).enumerated()), id: \.offset) { index, member in
                 let slot = slots.first { $0["id"] == member["circuit_run_slot_id"] }
                 let metrics = model.slotMetrics(slot)
+                let memberTags = member["tags"]?.array ?? []
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("\(number).\(index + 1)  \(slot?["activity_name"]?.string ?? "Activity")")
-                        .font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.success)
+                    HStack {
+                        Text("\(number).\(index + 1)  \(slot?["activity_name"]?.string ?? "Activity")")
+                            .font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.success)
+                        Spacer()
+                        if !memberTags.isEmpty {
+                            HStack(spacing: 4) {
+                                ForEach(memberTags, id: \.self) { tag in
+                                    Text(tag["name"]?.string ?? "").font(Metric.font(size: 10))
+                                        .padding(.horizontal, 5).padding(.vertical, 2)
+                                        .background(Palette.cardAlt, in: Capsule())
+                                }
+                            }
+                        }
+                    }
                     ForEach(metrics, id: \.self) { metric in
                         let metricId = metric["id"]?.string ?? ""
                         let value = MetricValues.value(member["metrics"]?.array ?? [], metricId: metricId, splitId: nil)

@@ -584,27 +584,64 @@ struct MetricField: View {
 
     private var shown: String { MetricValues.inputText(definition, value) }
 
+    private var predefinedValues: [String] {
+        let raw = definition["predefined_values"]?.array ?? definition["options"]?.array ?? []
+        return raw.compactMap { item in
+            if let s = item.string, !s.isEmpty { return s }
+            if let n = item.number { return ProgressAggregations.format(n) }
+            if let label = item["label"]?.string ?? item["value"]?.string { return label }
+            return nil
+        }
+    }
+
     var body: some View {
+        let options = predefinedValues
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 4) {
-                TextField("", text: $draft)
-                    .inputFont(13)
-                    .focused($focused)
-                    .metricKeyboard(duration: definition["input_type"]?.string == "duration")
-                    .padding(.horizontal, 7).frame(width: 96, height: 35)
-                    .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(focused ? Palette.brand : Palette.border, lineWidth: 1))
-                    .onSubmit { focused = false }
-                    .accessibilityLabel(definition["name"]?.string ?? "Metric")
-                if definition["input_type"]?.string != "duration" {
-                    Button { showKeys.toggle(); focused = true } label: {
-                        Text("+−").font(Metric.font(size: 14)).foregroundStyle(Palette.textSecondary)
-                            .frame(width: 36, height: 35)
-                            .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+            if !options.isEmpty {
+                Menu {
+                    Button("Clear") { draft = ""; commit("") }
+                    ForEach(options, id: \.self) { option in
+                        Button(option) {
+                            focus()
+                            draft = option
+                            commit(option)
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Math keys")
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(draft.isEmpty ? "Select…" : draft)
+                            .font(Metric.font(size: 13))
+                            .foregroundStyle(draft.isEmpty ? Palette.textMuted : Palette.textPrimary)
+                            .lineLimit(1)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 10)).foregroundStyle(Palette.textMuted)
+                    }
+                    .padding(.horizontal, 7).frame(width: 112, height: 35)
+                    .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
+                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                }
+                .accessibilityLabel(definition["name"]?.string ?? "Metric")
+            } else {
+                HStack(spacing: 4) {
+                    TextField("", text: $draft)
+                        .inputFont(13)
+                        .focused($focused)
+                        .metricKeyboard(duration: definition["input_type"]?.string == "duration")
+                        .padding(.horizontal, 7).frame(width: 96, height: 35)
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
+                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(focused ? Palette.brand : Palette.border, lineWidth: 1))
+                        .onSubmit { focused = false }
+                        .accessibilityLabel(definition["name"]?.string ?? "Metric")
+                    if definition["input_type"]?.string != "duration" {
+                        Button { showKeys.toggle(); focused = true } label: {
+                            Text("+−").font(Metric.font(size: 14)).foregroundStyle(Palette.textSecondary)
+                                .frame(width: 36, height: 35)
+                                .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
+                                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Math keys")
+                    }
                 }
             }
             if showKeys {

@@ -41,10 +41,18 @@ public struct GoalTree: Sendable {
 
     public struct Settings: Sendable, Equatable {
         public var hideCompletedGoals = false
-        public init(hideCompletedGoals: Bool = false) { self.hideCompletedGoals = hideCompletedGoals }
+        public var hideInactiveGoals = false
+        public var fadeInactiveBranches = false
+
+        public init(hideCompletedGoals: Bool = false, hideInactiveGoals: Bool = false, fadeInactiveBranches: Bool = false) {
+            self.hideCompletedGoals = hideCompletedGoals
+            self.hideInactiveGoals = hideInactiveGoals
+            self.fadeInactiveBranches = fadeInactiveBranches
+        }
     }
 
-    public init(rootId: String, goals: [JSONValue], levels: GoalLevels, settings: Settings = .init()) {
+    public init(rootId: String, goals: [JSONValue], levels: GoalLevels, settings: Settings = .init(),
+                activeLineage: Set<String>? = nil, scopedGoalIds: Set<String>? = nil) {
         let parent = { (goal: JSONValue) in goal["attributes"]?["parent_id"]?.string }
         var children: [String: [JSONValue]] = [:]
         var byId: [String: JSONValue] = [:]
@@ -65,7 +73,11 @@ public struct GoalTree: Sendable {
         var seen = Set<String>()
         func visit(_ goal: JSONValue, depth: Int) {
             guard let id = goal["id"]?.string, seen.insert(id).inserted else { return }
-            if settings.hideCompletedGoals && (goal["completed"]?.bool ?? false) { return }
+            if id != rootId {
+                if settings.hideCompletedGoals && (goal["completed"]?.bool ?? false) { return }
+                if settings.hideInactiveGoals, let activeLineage, !activeLineage.contains(id) { return }
+                if let scopedGoalIds, !scopedGoalIds.contains(id) { return }
+            }
             if let parentId = parent(goal) {
                 edges.append(Edge(parentId: parentId, childId: id, completed: goal["completed"]?.bool ?? false))
             }

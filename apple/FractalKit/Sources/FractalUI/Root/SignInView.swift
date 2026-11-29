@@ -101,3 +101,54 @@ struct CheckboxStyle: ToggleStyle {
         .accessibilityAddTraits(configuration.isOn ? [.isSelected] : [])
     }
 }
+
+/// pages/ResetPassword.jsx: choose a new password from an emailed `/reset-password?token=…` link.
+struct ResetPasswordView: View {
+    @State var model: ResetPasswordModel
+    let onSuccess: (String) -> Void
+    let onBack: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
+                Text("Reset Password")
+                    .font(Metric.font("2xl", weight: .heavy))
+                    .foregroundStyle(Palette.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, Metric.spacing("2xl"))
+                Text("Choose a new password for your Fractal Goals account.")
+                    .font(Metric.font("sm"))
+                    .foregroundStyle(Palette.textMuted)
+                FormField(label: "New password", text: $model.password, placeholder: "••••••••", secure: true,
+                          content: .newPassword)
+                FormField(label: "Confirm password", text: $model.confirmPassword, placeholder: "••••••••", secure: true,
+                          content: .newPassword)
+                if let error = model.error {
+                    Text(error)
+                        .font(Metric.font("sm"))
+                        .foregroundStyle(Palette.danger)
+                        .padding(Metric.spacing("md"))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Palette.danger.color(dark: true).opacity(0.12), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+                }
+                Button(model.isSubmitting ? "Resetting..." : "Reset Password") {
+                    Task {
+                        if await model.submit() {
+                            onSuccess("Password reset. Please log in with your new password.")
+                        }
+                    }
+                }
+                .buttonStyle(AppButtonStyle())
+                .disabled(model.isSubmitting)
+                Button("Back to login", action: onBack)
+                    .font(Metric.font("sm", weight: .semibold))
+                    .foregroundStyle(Palette.textSecondary)
+                    .frame(maxWidth: .infinity)
+            }
+            .padding(.horizontal, Metric.spacing("lg"))
+            .frame(maxWidth: 480)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Palette.appBackground)
+    }
+}

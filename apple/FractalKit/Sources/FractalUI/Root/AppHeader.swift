@@ -41,6 +41,11 @@ struct AppHeader: View {
                 textButton("SETTINGS", color: Palette.textSecondary) {
                     path.append(.settings(rootId: model.rootId, section: "general"))
                 }
+                if model.isAiEnabled {
+                    textButton("ASK AI", color: Palette.brand) {
+                        path.append(.web("/\(model.rootId)/goals?agent=open"))
+                    }
+                }
                 textButton("EXIT", color: Palette.textMuted) { path.removeAll() }
             }
         }

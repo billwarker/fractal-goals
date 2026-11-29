@@ -36,6 +36,25 @@ struct SignInTests {
         #expect(form.mode == .signUp && form.inviteKey == "fg_invite_x" && form.email == "a@b.co")
     }
 
+    @Test func deepLinksParseInviteAndResetPassword() async {
+        let invite = SignInDeepLink.parse(URL(string: "https://my.fractalgoals.com/?invite_key=fg_123&email=test@example.com")!)
+        #expect(invite == .invite(key: "fg_123", email: "test@example.com"))
+        let reset = SignInDeepLink.parse(URL(string: "https://my.fractalgoals.com/reset-password?token=tok_abc")!)
+        #expect(reset == .resetPassword(token: "tok_abc"))
+        let customReset = SignInDeepLink.parse(URL(string: "fractalgoals://reset-password?token=tok_xyz")!)
+        #expect(customReset == .resetPassword(token: "tok_xyz"))
+
+        let model = ResetPasswordModel(app: app, token: "tok_abc")
+        model.password = "short"
+        model.confirmPassword = "short"
+        #expect(await !model.submit())
+        #expect(model.error == "Password must be at least 8 characters long, contain an uppercase letter, and a number.")
+        model.password = "StrongPass1"
+        model.confirmPassword = "Different1"
+        #expect(await !model.submit())
+        #expect(model.error == "Passwords do not match.")
+    }
+
     @Test func failuresReadAsTheyDoOnTheWeb() {
         let error = { (status: Int?, body: String) in
             APIError(status: status, message: "x", method: "POST", path: "auth/token", body: Data(body.utf8))

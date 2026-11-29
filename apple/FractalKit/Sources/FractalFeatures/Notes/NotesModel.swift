@@ -27,9 +27,16 @@ public final class NotesModel {
     public var query = NoteQuery() {
         didSet {
             guard query != oldValue else { return }
+            if goalScope == nil { Self.savedQueries[rootId] = query }
             shown = Self.pageSize
             rebuild()
         }
+    }
+    private static var savedQueries: [String: NoteQuery] = [:]
+
+    /// Looks up a loaded note by id (for opening a past review natively).
+    public func note(id: String) -> JSONValue? {
+        notes.first { $0["id"]?.string == id }
     }
     /// Set for a goal's Notes tab: only that goal's notes show (GoalNotesView), not the page's query.
     public var goalScope: GoalNoteScope? {
@@ -43,13 +50,15 @@ public final class NotesModel {
     }
 
     /// GoalNotesView's composer: a note on the goal, queued so it works offline.
-    public func addGoalNote(_ content: String) async throws {
+    public func addGoalNote(_ content: String, attachments: [JSONValue] = []) async throws {
         guard let goalId = goalScope?.goalId else { return }
         let text = content.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
-        _ = try await app.submit(RecordOps.noteCreate(rootId: rootId, fields: [
+        guard !text.isEmpty || !attachments.isEmpty else { return }
+        var fields: [String: JSONValue] = [
             "content": .string(text), "context_type": "goal", "context_id": .string(goalId), "goal_id": .string(goalId),
-        ]))
+        ]
+        if !attachments.isEmpty { fields["attachments"] = .array(attachments) }
+        _ = try await app.submit(RecordOps.noteCreate(rootId: rootId, fields: fields))
     }
 
     /// The fractal's saved filters (GET /:rootId/note-filters), kept for offline.
@@ -60,9 +69,10 @@ public final class NotesModel {
     private var notes: [JSONValue] = []
     private var sources = NoteDisplaySources()
 
-    public init(app: AppModel, rootId: String) {
+    public init(app: AppModel, rootId: String, restoreQuery: Bool = true) {
         self.app = app
         self.rootId = rootId
+        if restoreQuery, let saved = Self.savedQueries[rootId] { query = saved }
     }
 
     public var hasMore: Bool { total > shown }

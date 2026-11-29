@@ -12,6 +12,8 @@ struct SessionNoteRow: View {
     let note: JSONValue
     var carried = false
     let run: (@escaping () async throws -> Void) -> Void
+    @State private var editing = false
+    @State private var draft = ""
 
     var body: some View {
         let id = note["id"]?.string ?? ""
@@ -24,12 +26,37 @@ struct SessionNoteRow: View {
                     if let index = note["set_index"]?.number {
                         Text("Set #\(Int(index) + 1)").font(Metric.font(size: 11, weight: .bold)).foregroundStyle(Palette.textMuted)
                     }
-                    if let text = note["content"]?.string, !text.isEmpty {
+                    if editing {
+                        VStack(alignment: .trailing, spacing: 6) {
+                            TextField("Edit note...", text: $draft, axis: .vertical)
+                                .inputFont(13)
+                                .padding(6)
+                                .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
+                                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.brand, lineWidth: 1))
+                            HStack(spacing: 8) {
+                                Button("Cancel") { editing = false }
+                                    .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                                Button("Save") {
+                                    let updated = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+                                    guard !updated.isEmpty else { return }
+                                    editing = false
+                                    run { try await model.updateNote(id, content: updated) }
+                                }
+                                .font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.brand)
+                            }
+                        }
+                    } else if let text = note["content"]?.string, !text.isEmpty {
                         Text(text).font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 0)
                 Menu {
+                    if !carried {
+                        Button("Edit") {
+                            draft = note["content"]?.string ?? ""
+                            editing = true
+                        }
+                    }
                     if SessionDetailModel.canCarry(note) {
                         let pinned = note["carry_forward"]?.string == "pending"
                         let target = note["context_type"]?.string == "session" ? "session" : note["activity_definition_name"]?.string ?? "activity"
@@ -161,6 +188,14 @@ struct SessionNoteComposer: View {
                 Menu {
                     Button { pickingPhotos = true } label: { Label("Photos or videos", systemImage: "photo.on.rectangle") }
                     Button { importing = true } label: { Label("Audio or files", systemImage: "waveform") }
+                    Divider()
+                    Menu("Note Templates") {
+                        ForEach(Self.builtInTemplates, id: \.title) { tmpl in
+                            Button(tmpl.title) {
+                                text = text.isEmpty ? tmpl.body : "\(text)\n\(tmpl.body)"
+                            }
+                        }
+                    }
                 } label: {
                     Image(systemName: "paperclip").font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.brand)
                         .frame(width: 38, height: 38)
@@ -199,6 +234,12 @@ struct SessionNoteComposer: View {
     }
 
     @State private var pickingPhotos = false
+
+    static let builtInTemplates: [(title: String, body: String)] = [
+        ("Session reflection", "What went well:\nWhat to adjust next time:\n"),
+        ("Form & cues", "Focus cue:\nFelt like:\n"),
+        ("Energy & recovery", "Energy (1-10):\nSoreness / notes:\n"),
+    ]
 
     private var canSend: Bool { (!text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !ready.isEmpty) && !busy }
 

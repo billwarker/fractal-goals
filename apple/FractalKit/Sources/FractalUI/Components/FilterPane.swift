@@ -602,34 +602,125 @@ struct GoalPicker: View {
             }
             .buttonStyle(.plain)
             .padding(.bottom, 6)
-            ForEach(Array(options.enumerated()), id: \.offset) { _, option in
+            ForEach(Array(options.enumerated()), id: \.offset) { index, option in
                 let goal = option.goal
                 let id = goal["id"]?.string ?? ""
                 let completed = goal["completed"]?.bool ?? false
                 if (query.isEmpty || (goal["name"]?.string ?? "").lowercased().contains(query)) && !(hideCompleted && completed) {
                     let on = selected.contains(id)
-                    Button { if on { selected.remove(id) } else { selected.insert(id) } } label: {
-                        HStack(alignment: .top, spacing: 8) {
-                            PickerCheck(checked: on)
-                            GoalIcon(shape: levels.icon(for: goal),
-                                     color: Color(hex: completed ? levels.completedColor(dark: dark) : levels.color(for: goal, dark: dark)),
-                                     secondaryColor: Color(hex: completed ? levels.completedSecondaryColor(dark: dark)
-                                                                : levels.secondaryColor(for: goal, dark: dark)),
-                                     isSmart: goal["is_smart"]?.bool ?? false, size: 16)
-                                .padding(.top, 2)
-                            Text(goal["name"]?.string ?? "").font(Metric.font(size: 15, weight: .semibold))
-                                .foregroundStyle(Palette.textPrimary).multilineTextAlignment(.leading)
-                            Spacer(minLength: 0)
+                    let anc = ancestors(of: index)
+                    let desc = descendants(of: index)
+                    HStack(alignment: .center, spacing: 6) {
+                        Button { if on { selected.remove(id) } else { selected.insert(id) } } label: {
+                            HStack(alignment: .center, spacing: 8) {
+                                if option.depth > 0 {
+                                    treeGuides(depth: option.depth, hasNextSibling: hasNextSibling(at: index))
+                                }
+                                PickerCheck(checked: on)
+                                GoalIcon(shape: levels.icon(for: goal),
+                                         color: Color(hex: completed ? levels.completedColor(dark: dark) : levels.color(for: goal, dark: dark)),
+                                         secondaryColor: Color(hex: completed ? levels.completedSecondaryColor(dark: dark)
+                                                                    : levels.secondaryColor(for: goal, dark: dark)),
+                                         isSmart: goal["is_smart"]?.bool ?? false, size: 16)
+                                Text(goal["name"]?.string ?? "").font(Metric.font(size: 15, weight: .semibold))
+                                    .foregroundStyle(Palette.textPrimary).multilineTextAlignment(.leading)
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.vertical, 4)
+                            .contentShape(Rectangle())
                         }
-                        .padding(.leading, CGFloat(option.depth) * 24)
-                        .padding(.vertical, 4)
-                        .contentShape(Rectangle())
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                        if !anc.isEmpty {
+                            let allAnc = anc.allSatisfy { selected.contains($0) }
+                            Button {
+                                if allAnc { selected.subtract(anc) } else { selected.formUnion(anc); selected.insert(id) }
+                            } label: {
+                                Image(systemName: "arrow.up")
+                                    .font(.system(size: 10, weight: .bold))
+                                    .foregroundStyle(allAnc ? Palette.brand : Palette.textMuted)
+                                    .frame(width: 24, height: 24)
+                                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 4))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Select ancestors")
+                        }
+                        if !desc.isEmpty {
+                            let allDesc = desc.allSatisfy { selected.contains($0) }
+                            Button {
+                                if allDesc { selected.subtract(desc) } else { selected.formUnion(desc); selected.insert(id) }
+                            } label: {
+                                Image(systemName: "arrow.down")
+                                    .font(.system(size: 10, weight: .bold))
+                                    .foregroundStyle(allDesc ? Palette.brand : Palette.textMuted)
+                                    .frame(width: 24, height: 24)
+                                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 4))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Select descendants")
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
         }
         .onAppear { selected = Set(initial) }
+    }
+
+    private func ancestors(of index: Int) -> [String] {
+        var result: [String] = []
+        var targetDepth = options[index].depth - 1
+        var i = index - 1
+        while i >= 0 && targetDepth >= 0 {
+            if options[i].depth == targetDepth {
+                if let id = options[i].goal["id"]?.string { result.append(id) }
+                targetDepth -= 1
+            }
+            i -= 1
+        }
+        return result
+    }
+
+    private func descendants(of index: Int) -> [String] {
+        var result: [String] = []
+        let baseDepth = options[index].depth
+        var i = index + 1
+        while i < options.count && options[i].depth > baseDepth {
+            if let id = options[i].goal["id"]?.string { result.append(id) }
+            i += 1
+        }
+        return result
+    }
+
+    private func hasNextSibling(at index: Int) -> Bool {
+        let depth = options[index].depth
+        var i = index + 1
+        while i < options.count {
+            if options[i].depth < depth { return false }
+            if options[i].depth == depth { return true }
+            i += 1
+        }
+        return false
+    }
+
+    private func treeGuides(depth: Int, hasNextSibling: Bool) -> some View {
+        HStack(spacing: 0) {
+            if depth > 1 {
+                ForEach(0..<(depth - 1), id: \.self) { _ in
+                    Rectangle().fill(Palette.border).frame(width: 1, height: 28)
+                        .frame(width: 20, alignment: .center)
+                }
+            }
+            Canvas { context, size in
+                var p = Path()
+                let midX = size.width / 2
+                let midY = size.height / 2
+                p.move(to: CGPoint(x: midX, y: 0))
+                p.addLine(to: CGPoint(x: midX, y: hasNextSibling ? size.height : midY))
+                p.move(to: CGPoint(x: midX, y: midY))
+                p.addLine(to: CGPoint(x: size.width, y: midY))
+                context.stroke(p, with: .color(Palette.border.color(dark: scheme == .dark)), lineWidth: 1)
+            }
+            .frame(width: 20, height: 28)
+        }
     }
 }

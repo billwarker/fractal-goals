@@ -513,12 +513,18 @@ extension SessionDetailModel {
                           query: ["instance_id": instanceId, "limit": String(limit)])
     }
 
-    public func setComparison(_ instance: JSONValue, mode: String, sameTemplate: Bool, sameProgramDay: Bool) async throws {
+    public func setComparison(_ instance: JSONValue, mode: String, tagIds: [String]? = nil, sameTemplate: Bool, sameProgramDay: Bool) async throws {
         guard let instanceId = instance["id"]?.string else { return }
-        let tags = instance["comparison_context"]?["tags"]?.array ?? []
+        let tags: [JSONValue] = if let tagIds {
+            tagIds.map { ["id": .string($0)] }
+        } else {
+            instance["comparison_context"]?["tags"]?.array ?? []
+        }
         try await app.submit(SessionOps.progressComparison(rootId: rootId, session: try currentSession(), instanceId: instanceId, mode: mode,
-                                                           tags: tags, sameTemplate: sameTemplate, sameProgramDay: sameProgramDay))
+                                                           tags: tags, sameTemplate: sameTemplate, sameProgramDay: sameDayBool(sameProgramDay)))
     }
+
+    private func sameDayBool(_ value: Bool) -> Bool { value }
 
     private func currentSession() throws -> JSONValue {
         guard let session else { throw Failure(message: "This session isn't on this phone yet.", running: nil) }

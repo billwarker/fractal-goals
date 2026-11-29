@@ -11,8 +11,11 @@ import Observation
 public final class SettingsModel {
     public let rootId: String?
     public private(set) var usage: JSONValue?
+    public var usageRootIds: Set<String> = []
     public private(set) var devices: [JSONValue] = []
     public private(set) var storage: JSONValue?
+    public private(set) var aiConnections: [JSONValue] = []
+    public private(set) var onboarding: JSONValue?
     let app: AppModel
 
     public init(app: AppModel, rootId: String?) {
@@ -27,7 +30,54 @@ public final class SettingsModel {
         ("ai-connections", "AI Connections", "Assistants that can use Fractal"),
         ("storage", "Cloud Storage", "Where your media is kept"),
         ("getting-started", "Getting Started", "Your onboarding checklist"),
+        ("sync", "Sync", "Pending and refused changes on this device"),
     ]
+
+    public var fractals: [(id: String, name: String)] {
+        let all = (try? app.account?.mirror.entities("goal")) ?? []
+        return all.filter { ($0.data["attributes"]?["parent_id"] ?? .null).isNull }
+            .map { ($0.id, $0.data["name"]?.string ?? "Fractal") }
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    public func goalLevels() -> [JSONValue] {
+        app.goalLevels(rootId: rootId).levels
+    }
+
+    public func updateLevel(_ levelId: String, fields: [String: JSONValue]) async throws {
+        _ = try await OnlineAction.send(app, "PUT", "goal-levels/\(levelId)", body: .object(fields))
+        await app.syncNow()
+    }
+
+    public func loadAIConnections() async {
+        guard let api = app.account?.api else { return }
+        if let res = try? await api.get("ai/connections", as: JSONValue.self) {
+            aiConnections = res["connections"]?.array ?? res.array ?? []
+        }
+    }
+
+    public func createAIConnection(name: String, provider: String, apiKey: String) async throws {
+        _ = try await OnlineAction.send(app, "POST", "ai/connections", body: [
+            "name": .string(name), "provider": .string(provider), "api_key": .string(apiKey),
+        ])
+        await loadAIConnections()
+    }
+
+    public func deleteAIConnection(_ id: String) async throws {
+        _ = try await OnlineAction.send(app, "DELETE", "ai/connections/\(id)")
+        await loadAIConnections()
+    }
+
+    public func loadOnboarding() async {
+        guard let api = app.account?.api else { return }
+        let query = rootId.map { ["root_id": $0] } ?? [:]
+        onboarding = try? await api.get("auth/onboarding", query: query, as: JSONValue.self)
+    }
+
+    public func updateOnboarding(_ fields: [String: JSONValue]) async throws {
+        _ = try await OnlineAction.send(app, "PATCH", "auth/onboarding", body: .object(fields))
+        await loadOnboarding()
+    }
 
     public var user: JSONValue? { app.user }
 
@@ -102,9 +152,15 @@ public final class SettingsModel {
     public var quotaRows: [QuotaRow] { Self.quotaRows(usage) }
 
     public func loadAccount() async {
-        usage = try? await OnlineAction.send(app, "GET", "auth/account/usage")
+        await reloadUsage()
         let answer: JSONValue? = try? await OnlineAction.send(app, "GET", "auth/devices")
         devices = answer.flatMap { $0.array ?? $0["devices"]?.array } ?? []
+    }
+
+    public func reloadUsage() async {
+        guard let api = app.account?.api else { return }
+        let query: [String: String] = usageRootIds.isEmpty ? [:] : ["root_ids": usageRootIds.sorted().joined(separator: ",")]
+        usage = try? await api.get("auth/account/usage", query: query, as: JSONValue.self)
     }
 
     /// Changing the password signs out every other device; this phone signs in again with it.

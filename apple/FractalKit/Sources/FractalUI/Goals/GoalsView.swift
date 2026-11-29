@@ -15,8 +15,11 @@ struct GoalsView: View {
     var scrolls = true
     /// The goal a link opened the page with.
     var initialGoalId: String?
+    /// An optional review note to edit natively when opening the goal.
+    var initialReviewNoteId: String?
     /// The goal open in its detail panel.
     @State private var openGoalId: String?
+    @State private var openGoalCreating = false
     @State private var openedInitial = false
 
     var body: some View {
@@ -27,25 +30,27 @@ struct GoalsView: View {
                     switch model.mode {
                     case .hierarchy:
                         HierarchyCanvas(tree: tree, model: model, interactive: scrolls,
-                                        topInset: GoalsOptionsBar.bottom + 12, open: openGoal)
+                                        topInset: GoalsOptionsBar.bottom + 12,
+                                        open: openGoal, addChild: openAddChild)
                     case .tree:
-                        TreeCanvas(tree: tree, model: model, interactive: scrolls, open: openGoal)
+                        TreeCanvas(tree: tree, model: model, interactive: scrolls,
+                                   open: openGoal, addChild: openAddChild)
                     }
                 } else {
                     ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                GoalsOptionsBar(width: viewport.width, mode: model.mode, choose: { model.mode = $0 }) {
-                    // The view options are the web's until native (apple/PARITY.md).
-                    path.append(.page("/\(model.rootId)/goals"))
-                }
+                GoalsOptionsBar(width: viewport.width, model: model)
             }
             .clipped()
             .overlay {
                 if let goalId = openGoalId {
                     GoalDetailView(model: GoalDetailModel(app: app, rootId: model.rootId, goalId: goalId),
-                                   activeLineage: model.activeLineage, path: $path, close: { openGoalId = nil },
-                                   openGoal: { openGoalId = $0 })
-                        .id(goalId)
+                                   activeLineage: model.activeLineage, path: $path,
+                                   close: { openGoalId = nil; openGoalCreating = false },
+                                   openGoal: { openGoalCreating = false; openGoalId = $0 },
+                                   startCreating: openGoalCreating,
+                                   initialReviewNoteId: goalId == initialGoalId ? initialReviewNoteId : nil)
+                        .id("\(goalId)-\(openGoalCreating)")
                         .transition(.move(edge: .bottom))
                 }
             }
@@ -56,6 +61,7 @@ struct GoalsView: View {
         .onAppear {
             guard !openedInitial, let initialGoalId else { return }
             openedInitial = true
+            openGoalCreating = false
             openGoalId = initialGoalId
         }
         #if os(iOS)
@@ -63,42 +69,150 @@ struct GoalsView: View {
         #endif
     }
 
-    private func openGoal(_ id: String) { openGoalId = id }
+    private func openGoal(_ id: String) {
+        openGoalCreating = false
+        openGoalId = id
+    }
+
+    private func openAddChild(_ id: String) {
+        openGoalCreating = true
+        openGoalId = id
+    }
 }
 
-/// FlowTreeOptionsPane.jsx minimized, at phone width (pages/FractalGoals.css): "HIERARCHY VIEW", the
-/// Hierarchy and Tree toggles and the expand button, 20 pt in from the corner and scaled to 0.94.
+/// FlowTreeOptionsPane.jsx at phone width (pages/FractalGoals.css): "HIERARCHY VIEW" / "TREE VIEW",
+/// Hierarchy and Tree toggles, and the native expand/collapse panel with view options, program scoping,
+/// and saved surface layouts.
 struct GoalsOptionsBar: View {
     let width: CGFloat
-    var mode: GoalsModel.ViewMode = .hierarchy
-    var choose: (GoalsModel.ViewMode) -> Void = { _ in }
-    let openWeb: () -> Void
+    @Bindable var model: GoalsModel
+    @State private var expanded = false
+    @State private var namingSurface = false
+    @State private var surfaceName = ""
+    @State private var surfaceError: String?
     /// The bar's bottom edge below the canvas top: 20 pt in, 40 pt tall at 0.94.
     static let bottom: CGFloat = 20 + 40 * 0.94
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 20) {
-            Text(mode == .hierarchy ? "HIERARCHY VIEW" : "TREE VIEW")
-                .font(Metric.font(size: 11, weight: .bold))
-                .tracking(0.88)
-                .foregroundStyle(Palette.textPrimary.opacity(0.78))
-                .frame(minWidth: 100, maxWidth: .infinity, alignment: .leading)
-                .frame(height: 20)
+        VStack(alignment: .leading, spacing: 8) {
+            if let scoped = model.scopedProgram {
+                Text(scoped.name)
+                    .font(Metric.font(size: 11, weight: .bold))
+                    .foregroundStyle(Color(hex: scoped.color))
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(Color(hex: scoped.color).opacity(0.14), in: RoundedRectangle(cornerRadius: 4))
+                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color(hex: scoped.color).opacity(0.45), lineWidth: 1))
+            }
             HStack(alignment: .bottom, spacing: 20) {
-                HStack(alignment: .bottom, spacing: 8) {
-                    toggle(ViewModeIcon.hierarchy, label: "Hierarchy", active: mode == .hierarchy) { choose(.hierarchy) }
-                    toggle(ViewModeIcon.tree, label: "Tree", active: mode == .tree) { choose(.tree) }
+                Text(model.mode == .hierarchy ? "HIERARCHY VIEW" : "TREE VIEW")
+                    .font(Metric.font(size: 11, weight: .bold))
+                    .tracking(0.88)
+                    .foregroundStyle(Palette.textPrimary.opacity(0.78))
+                    .frame(minWidth: 100, maxWidth: .infinity, alignment: .leading)
+                    .frame(height: 20)
+                HStack(alignment: .bottom, spacing: 20) {
+                    HStack(alignment: .bottom, spacing: 8) {
+                        toggle(ViewModeIcon.hierarchy, label: "Hierarchy", active: model.mode == .hierarchy) { model.mode = .hierarchy }
+                        toggle(ViewModeIcon.tree, label: "Tree", active: model.mode == .tree) { model.mode = .tree }
+                    }
+                    Button { withAnimation(.easeInOut(duration: 0.18)) { expanded.toggle() } } label: {
+                        Text(expanded ? "−" : "+")
+                            .font(Metric.font(size: 13))
+                            .foregroundStyle(Palette.textPrimary.opacity(0.72))
+                            .frame(width: 32, height: 32, alignment: .bottom)
+                            .overlay(alignment: .bottom) { Rectangle().fill(Palette.textPrimary.opacity(0.58)).frame(height: 1) }
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(expanded ? "Minimize tree view options" : "Expand tree view options")
                 }
-                Button(action: openWeb) {
-                    Text("+")
-                        .font(Metric.font(size: 13))
-                        .foregroundStyle(Palette.textPrimary.opacity(0.72))
-                        .frame(width: 32, height: 32, alignment: .bottom)
-                        .overlay(alignment: .bottom) { Rectangle().fill(Palette.textPrimary.opacity(0.58)).frame(height: 1) }
-                        .contentShape(Rectangle())
+            }
+            if expanded {
+                VStack(alignment: .leading, spacing: 8) {
+                    Toggle("Fade inactive branches", isOn: $model.settings.fadeInactiveBranches)
+                        .toggleStyle(CheckboxStyle())
+                    Toggle("Hide inactive goals", isOn: $model.settings.hideInactiveGoals)
+                        .toggleStyle(CheckboxStyle())
+                    Toggle("Hide completed goals", isOn: $model.settings.hideCompletedGoals)
+                        .toggleStyle(CheckboxStyle())
+                    if !model.activePrograms.isEmpty {
+                        Divider().overlay(Palette.border)
+                        ForEach(model.activePrograms) { program in
+                            let isScoped = model.scopedProgramId == program.id
+                            Toggle(isOn: Binding(get: { isScoped }, set: { model.scopedProgramId = $0 ? program.id : nil })) {
+                                Text("Scope to \(program.name)")
+                                    .font(Metric.font(size: 12, weight: .semibold))
+                                    .foregroundStyle(Color(hex: program.color))
+                            }
+                            .toggleStyle(CheckboxStyle())
+                        }
+                    }
+                    Divider().overlay(Palette.border)
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 8) {
+                            Menu {
+                                Button("Default") { model.selectSurface(nil) }
+                                ForEach(model.surfaces) { surface in
+                                    Button("\(surface.name)\(surface.isDefault ? " (default)" : "")") {
+                                        model.selectSurface(surface.id)
+                                    }
+                                }
+                            } label: {
+                                HStack(spacing: 4) {
+                                    Text(model.surfaces.first { $0.id == model.activeSurfaceId }?.name ?? "Default layout")
+                                        .font(Metric.font(size: 12, weight: .medium))
+                                        .foregroundStyle(Palette.textPrimary)
+                                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 10)).foregroundStyle(Palette.textMuted)
+                                }
+                                .padding(.horizontal, 8).padding(.vertical, 5)
+                                .background(Palette.appBackground, in: RoundedRectangle(cornerRadius: 4))
+                                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border))
+                            }
+                            Button("Save layout") { namingSurface.toggle() }
+                                .font(Metric.font(size: 11, weight: .semibold))
+                                .foregroundStyle(Palette.brand)
+                            if let active = model.activeSurfaceId {
+                                Button {
+                                    Task { try? await model.deleteSurface(active) }
+                                } label: {
+                                    Image(systemName: "trash").font(.system(size: 11)).foregroundStyle(Palette.danger)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Delete layout")
+                            }
+                        }
+                        if namingSurface {
+                            HStack(spacing: 6) {
+                                TextField("Layout name", text: $surfaceName)
+                                    .font(Metric.font(size: 12))
+                                    .padding(.horizontal, 8).padding(.vertical, 5)
+                                    .background(Palette.appBackground, in: RoundedRectangle(cornerRadius: 4))
+                                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border))
+                                Button("Save") {
+                                    let trimmed = surfaceName.trimmingCharacters(in: .whitespacesAndNewlines)
+                                    guard !trimmed.isEmpty else { return }
+                                    Task {
+                                        do {
+                                            try await model.saveSurface(name: trimmed)
+                                            surfaceName = ""; namingSurface = false; surfaceError = nil
+                                        } catch {
+                                            surfaceError = error.localizedDescription
+                                        }
+                                    }
+                                }
+                                .font(Metric.font(size: 11, weight: .bold))
+                                .foregroundStyle(Palette.brand)
+                            }
+                        }
+                        if let surfaceError {
+                            Text(surfaceError).font(Metric.font(size: 11)).foregroundStyle(Palette.danger)
+                        }
+                    }
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Expand tree view options")
+                .font(Metric.font(size: 12))
+                .padding(12)
+                .background(Palette.card.opacity(0.96), in: RoundedRectangle(cornerRadius: 6))
+                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border))
             }
         }
         .frame(width: min(320, width - 40), alignment: .bottomLeading)
@@ -155,6 +269,7 @@ struct HierarchyCanvas: View {
     let interactive: Bool
     let topInset: CGFloat
     let open: (String) -> Void
+    var addChild: (String) -> Void = { _ in }
     @Environment(\.colorScheme) private var scheme
     @Environment(\.viewport) private var viewport
     @State private var camera = Camera()
@@ -195,7 +310,8 @@ struct HierarchyCanvas: View {
             connectors
             ForEach(tree.nodes) { node in
                 let at = Layout.position(node)
-                HierarchyNode(node: node, model: model, open: { open(node.id) })
+                HierarchyNode(node: node, model: model, open: { open(node.id) }, addChild: { addChild(node.id) })
+                    .opacity(model.isFaded(node.id) ? 0.35 : 1)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("flow")) } action: { drawn[node.id] = $0 }
                     .offset(x: at.x, y: at.y)
             }
@@ -222,9 +338,13 @@ struct HierarchyCanvas: View {
                 let stroke = StrokeStyle(lineWidth: style.width, lineCap: .square, lineJoin: .miter)
                 switch style {
                 case .plain:
-                    context.stroke(line, with: .color(plainLine), style: stroke)
+                    var faded = context
+                    if model.isFaded(edge.childId) { faded.opacity = 0.3 }
+                    faded.stroke(line, with: .color(plainLine), style: stroke)
                 case .completed:
-                    context.stroke(line, with: .color(completed), style: stroke)
+                    var faded = context
+                    if model.isFaded(edge.childId) { faded.opacity = 0.3 }
+                    faded.stroke(line, with: .color(completed), style: stroke)
                 case .active(let completedColor, _):
                     let color = completedColor ? completed : activeLine
                     var glowing = context
@@ -270,6 +390,7 @@ struct HierarchyNode: View {
     let node: GoalTree.Node
     let model: GoalsModel
     let open: () -> Void
+    var addChild: () -> Void = {}
     @Environment(\.colorScheme) private var scheme
     @Environment(\.viewport) private var viewport
 
@@ -343,7 +464,7 @@ struct HierarchyNode: View {
                     Text("+ Add \(child)")
                         .fontWeight(.bold).underline()
                         .foregroundStyle(ThemeColor("color-mode-sets"))
-                        .onTapGesture(perform: open)
+                        .onTapGesture(perform: addChild)
                 }
             }
             .font(Metric.font(size: 10))

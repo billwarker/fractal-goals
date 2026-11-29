@@ -11,22 +11,36 @@ public struct GoalIcon: View {
     let secondaryColor: Color
     let isSmart: Bool
     let size: CGFloat
+    let animated: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(shape: String?, color: Color, secondaryColor: Color, isSmart: Bool, size: CGFloat) {
+    public init(shape: String?, color: Color, secondaryColor: Color, isSmart: Bool, size: CGFloat, animated: Bool = false) {
         self.shape = (shape ?? "circle").lowercased()
         self.color = color
         self.secondaryColor = secondaryColor
         self.isSmart = isSmart
         self.size = size
+        self.animated = animated
     }
 
     public var body: some View {
+        let shouldAnimate = animated && isSmart && !reduceMotion
+        if shouldAnimate {
+            TimelineView(.animation) { timeline in
+                canvas(time: timeline.date.timeIntervalSinceReferenceDate)
+            }
+        } else {
+            canvas(time: nil)
+        }
+    }
+
+    private func canvas(time: TimeInterval?) -> some View {
         Canvas { context, canvas in
             context.scaleBy(x: canvas.width / 100, y: canvas.height / 100)
             if let illusion = GoalIllusions.shared.shapes[shape] {
-                illusion.draw(in: context, color: color, secondary: secondaryColor, isSmart: isSmart)
+                illusion.draw(in: context, color: color, secondary: secondaryColor, isSmart: isSmart, time: time)
             } else {
-                BasicShape(name: shape).draw(in: context, color: color, secondary: secondaryColor, isSmart: isSmart)
+                BasicShape(name: shape).draw(in: context, color: color, secondary: secondaryColor, isSmart: isSmart, time: time)
             }
         }
         .frame(width: size, height: size)
@@ -79,7 +93,7 @@ struct BasicShape {
             .translatedBy(x: -center.x, y: -center.y)
     }
 
-    func draw(in context: GraphicsContext, color: Color, secondary: Color, isSmart: Bool) {
+    func draw(in context: GraphicsContext, color: Color, secondary: Color, isSmart: Bool, time: TimeInterval? = nil) {
         let full = self.full
         let check = normalized == "check"
         let round = StrokeStyle(lineWidth: 12, lineCap: .round, lineJoin: .round)
@@ -87,13 +101,20 @@ struct BasicShape {
             if check { context.stroke(full, with: .color(color), style: round) } else { context.fill(full, with: .color(color)) }
             return
         }
-        var inside = context
+        var animatedContext = context
+        if let time, normalized != "check" {
+            let angle = (time.truncatingRemainder(dividingBy: 18) / 18) * 360
+            if normalized == "twelve-point-star" || normalized == "star" || normalized == "square" || normalized == "diamond" || normalized == "hexagon" {
+                animatedContext.concatenate(Self.rotation(angle))
+            }
+        }
+        var inside = animatedContext
         inside.clip(to: full)
         switch normalized {
         case "check":
-            context.stroke(full, with: .color(color), style: round)
+            animatedContext.stroke(full, with: .color(color), style: round)
         case "circle":
-            context.fill(full, with: .color(secondary))
+            animatedContext.fill(full, with: .color(secondary))
             // A globe: latitudes and meridians, tilted 18° back.
             var globe = inside
             globe.concatenate(Self.rotation(-18))
@@ -101,16 +122,18 @@ struct BasicShape {
                 globe.stroke(Path(ellipseIn: CGRect(x: 50 - rx, y: cy - ry, width: 2 * rx, height: 2 * ry)),
                              with: .color(color), lineWidth: 3.5)
             }
-            for scale in [1.0, 0.58, -0.58, 0.18] {
+            let phase = time.map { ($0.truncatingRemainder(dividingBy: 8) / 8) * .pi } ?? 0
+            for (index, baseScale) in [1.0, 0.58, -0.58, 0.18].enumerated() {
+                let scale = time == nil ? baseScale : cos(phase + Double(index) * (.pi / 4))
                 var meridian = globe
                 meridian.concatenate(CGAffineTransform(translationX: 50, y: 50).scaledBy(x: scale, y: 1).translatedBy(x: -50, y: -50))
                 meridian.stroke(Path(ellipseIn: CGRect(x: 6, y: 6, width: 88, height: 88)), with: .color(color), lineWidth: 4.5)
             }
-            context.stroke(full, with: .color(color), lineWidth: 3)
+            animatedContext.stroke(full, with: .color(color), lineWidth: 3)
         case "twelve-point-star":
-            context.fill(full, with: .color(secondary))
+            animatedContext.fill(full, with: .color(secondary))
             for (index, inset) in [20.0, 30, 40].enumerated() {
-                let layer = index == 0 ? context : inside
+                let layer = index == 0 ? animatedContext : inside
                 let side = 100 - 2 * inset
                 for degrees in [0.0, 30, 60] {
                     let square = Path(CGRect(x: inset, y: inset, width: side, height: side)).applying(Self.rotation(degrees))
@@ -118,12 +141,12 @@ struct BasicShape {
                     layer.stroke(square, with: .color(color), style: StrokeStyle(lineWidth: 5, lineJoin: .miter))
                 }
             }
-            context.fill(Path(ellipseIn: CGRect(x: 44, y: 44, width: 12, height: 12)), with: .color(secondary))
+            animatedContext.fill(Path(ellipseIn: CGRect(x: 44, y: 44, width: 12, height: 12)), with: .color(secondary))
         case "triangle":
-            context.fill(full, with: .color(color))
+            animatedContext.fill(full, with: .color(color))
             inside.fill(SVGPath.parse("M50 165 L-40 5 L140 5 Z"), with: .color(secondary))
         case "square":
-            context.fill(full, with: .color(color))
+            animatedContext.fill(full, with: .color(color))
             let layers: [(size: Double, degrees: Double, fill: Color?, stroke: Color)] = [
                 (90, 0, nil, color), (56, 45, secondary, color), (24, 0, color, color), (10, 45, secondary, secondary),
             ]
@@ -136,7 +159,7 @@ struct BasicShape {
             }
         default:
             // Diamond, hexagon and star: a ring cut into the shape, and a small core.
-            context.fill(full, with: .color(color))
+            animatedContext.fill(full, with: .color(color))
             let center = CGPoint(x: 50, y: 50)
             var ring = inside
             ring.concatenate(Self.scaled(0.62, around: center))
@@ -144,7 +167,7 @@ struct BasicShape {
             var core = inside
             core.concatenate(Self.scaled(0.18, around: center))
             core.fill(full, with: .color(color))
-            context.stroke(full, with: .color(color), lineWidth: 4)
+            animatedContext.stroke(full, with: .color(color), lineWidth: 4)
         }
     }
 }
@@ -206,12 +229,72 @@ public struct GoalIllusions: Sendable {
             func first(_ attribute: String) -> String? {
                 anims?.first { $0.attr == attribute && $0.type == nil }?.values.first.flatMap(\.text)
             }
+
+            /// The value of an animated attribute at `time` (or its static rest value when `time == nil`).
+            func value(for attribute: String, at time: TimeInterval?) -> String? {
+                guard let anim = anims?.first(where: { $0.attr == attribute && $0.type == nil }),
+                      !anim.values.isEmpty else { return nil }
+                guard let time, let dur = anim.dur, dur > 0, anim.values.count > 1 else {
+                    return anim.values.first?.text
+                }
+                let progress = time.truncatingRemainder(dividingBy: dur) / dur
+                if anim.calcMode == "discrete" || attribute == "d" {
+                    let index = anim.frameIndex(for: progress)
+                    return anim.values[index].text
+                }
+                if let number = anim.interpolatedNumber(for: progress) {
+                    return String(number)
+                }
+                return anim.values[anim.frameIndex(for: progress)].text
+            }
+
+            func rotationTransform(at time: TimeInterval?) -> CGAffineTransform? {
+                guard let time,
+                      let anim = anims?.first(where: { $0.attr == "transform" && $0.type == "rotate" }),
+                      let dur = anim.dur, dur > 0, anim.values.count >= 2,
+                      let start = anim.values.first?.text, let end = anim.values.last?.text else { return nil }
+                let sParts = start.split(separator: " ").compactMap { Double($0) }
+                let eParts = end.split(separator: " ").compactMap { Double($0) }
+                guard let sAngle = sParts.first, let eAngle = eParts.first else { return nil }
+                let cx = sParts.count >= 3 ? sParts[1] : 50
+                let cy = sParts.count >= 3 ? sParts[2] : 50
+                let progress = time.truncatingRemainder(dividingBy: dur) / dur
+                let angle = sAngle + (eAngle - sAngle) * progress
+                return BasicShape.rotation(angle, around: CGPoint(x: cx, y: cy))
+            }
         }
 
         struct Animation: Sendable, Decodable {
             let attr: String
             let type: String?
             let values: [Value]
+            let dur: Double?
+            let keyTimes: [Double]?
+            let calcMode: String?
+
+            func frameIndex(for progress: Double) -> Int {
+                guard !values.isEmpty else { return 0 }
+                if let keyTimes, keyTimes.count == values.count {
+                    var chosen = 0
+                    for (idx, kt) in keyTimes.enumerated() where progress >= kt { chosen = idx }
+                    return chosen
+                }
+                return min(values.count - 1, max(0, Int(floor(progress * Double(values.count)))))
+            }
+
+            func interpolatedNumber(for progress: Double) -> Double? {
+                let nums = values.compactMap { value -> Double? in
+                    switch value {
+                    case .number(let n): n
+                    case .text(let s): Double(s)
+                    }
+                }
+                guard nums.count == values.count, nums.count >= 2 else { return nil }
+                let scaled = progress * Double(nums.count - 1)
+                let idx = min(nums.count - 2, max(0, Int(floor(scaled))))
+                let frac = scaled - Double(idx)
+                return nums[idx] + (nums[idx + 1] - nums[idx]) * frac
+            }
 
             enum Value: Sendable, Decodable {
                 case text(String)
@@ -233,7 +316,7 @@ public struct GoalIllusions: Sendable {
             }
         }
 
-        func draw(in context: GraphicsContext, color: Color, secondary: Color, isSmart: Bool) {
+        func draw(in context: GraphicsContext, color: Color, secondary: Color, isSmart: Bool, time: TimeInterval? = nil) {
             guard isSmart else {
                 for entry in silhouette {
                     switch entry {
@@ -261,20 +344,24 @@ public struct GoalIllusions: Sendable {
                     if let clip = node.clip, let d = clips?[clip] {
                         group.clip(to: SVGPath.parse(d), style: FillStyle(eoFill: true))
                     }
+                    if let transform = node.rotationTransform(at: time) {
+                        group.concatenate(transform)
+                    }
                     children.forEach { draw($0, in: group) }
                     return
                 }
-                guard let d = node.first("d") ?? node.d else { return }
+                guard let d = node.value(for: "d", at: time) ?? node.d else { return }
                 let path = SVGPath.parse(d)
                 var layer = context
-                if let opacity = node.first("opacity").flatMap(Double.init) { layer.opacity = opacity }
+                if let transform = node.rotationTransform(at: time) { layer.concatenate(transform) }
+                if let opacity = node.value(for: "opacity", at: time).flatMap(Double.init) { layer.opacity = opacity }
                 if let fill = tone(node.fill) { layer.fill(path, with: .color(fill), style: FillStyle(eoFill: true)) }
                 if let stroke = tone(node.stroke), let width = node.sw {
                     // Dashes are written against `pathLength`; scale them to the path's real length.
                     let scale = node.pathLength.map { SVGPath.length(of: path) / $0 } ?? 1
                     let dash = (node.dash ?? "").split(whereSeparator: { $0 == " " || $0 == "," })
                         .compactMap { Double($0) }.map { CGFloat($0 * scale) }
-                    let offset = (node.first("stroke-dashoffset").flatMap(Double.init) ?? 0) * scale
+                    let offset = (node.value(for: "stroke-dashoffset", at: time).flatMap(Double.init) ?? 0) * scale
                     layer.stroke(path, with: .color(stroke), style: StrokeStyle(
                         lineWidth: width, lineCap: Self.cap(node.cap), lineJoin: Self.join(node.join ?? "round"),
                         dash: dash, dashPhase: CGFloat(offset)))

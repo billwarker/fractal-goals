@@ -14,7 +14,7 @@ struct SettingsView: View {
     @Binding var path: [Route]
     @Environment(\.dismiss) private var dismiss
 
-    static let native: Set<String> = ["general", "account", "storage"]
+    static let native: Set<String> = ["general", "styling", "account", "ai-connections", "storage", "getting-started", "sync"]
 
     private var sections: [(id: String, label: String, summary: String)] {
         SettingsModel.sections.filter { $0.id != "styling" || model.rootId != nil }
@@ -40,7 +40,11 @@ struct SettingsView: View {
                     Group {
                         switch open {
                         case "general": GeneralSettingsPage(model: model)
+                        case "styling": GoalCharacteristicsPage(model: model)
                         case "account": AccountSettingsPage(model: model)
+                        case "ai-connections": AIConnectionsPage(model: model)
+                        case "getting-started": GettingStartedPage(model: model)
+                        case "sync": SyncSettingsPage()
                         default: StorageSettingsPage(model: model)
                         }
                     }
@@ -383,6 +387,42 @@ struct AccountSettingsPage: View {
                             description: "Subscription: \(status.replacingOccurrences(of: "_", with: " "))", first: true) { EmptyView() }
             }
             SettingsSection(title: "Usage", description: "What counts toward your plan’s limits.") {
+                let fractals = model.fractals
+                if !fractals.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Count from").font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 6) {
+                                Button {
+                                    model.usageRootIds = []
+                                    Task { await model.reloadUsage() }
+                                } label: {
+                                    Text("All fractals").font(Metric.font(size: 12, weight: .medium))
+                                        .foregroundStyle(model.usageRootIds.isEmpty ? Palette.brand : Palette.textPrimary)
+                                        .padding(.horizontal, 10).padding(.vertical, 5)
+                                        .background(model.usageRootIds.isEmpty ? AnyShapeStyle(ColorMix("color-brand-primary", 14, "color-bg-card")) : AnyShapeStyle(Palette.cardAlt), in: Capsule())
+                                        .overlay(Capsule().strokeBorder(model.usageRootIds.isEmpty ? Palette.brand : Palette.border))
+                                }
+                                .buttonStyle(.plain)
+                                ForEach(fractals, id: \.id) { f in
+                                    let on = model.usageRootIds.contains(f.id)
+                                    Button {
+                                        if on { model.usageRootIds.remove(f.id) } else { model.usageRootIds.insert(f.id) }
+                                        Task { await model.reloadUsage() }
+                                    } label: {
+                                        Text(f.name).font(Metric.font(size: 12, weight: .medium))
+                                            .foregroundStyle(on ? Palette.brand : Palette.textPrimary)
+                                            .padding(.horizontal, 10).padding(.vertical, 5)
+                                            .background(on ? AnyShapeStyle(ColorMix("color-brand-primary", 14, "color-bg-card")) : AnyShapeStyle(Palette.cardAlt), in: Capsule())
+                                            .overlay(Capsule().strokeBorder(on ? Palette.brand : Palette.border))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
                 if model.usage == nil {
                     ProgressView().padding(.vertical, Metric.spacing("sm"))
                 } else {
@@ -514,7 +554,6 @@ struct AccountSettingsPage: View {
     }
 }
 
-/// The web's Button atom at size "sm".
 struct SmallButtonStyle: ButtonStyle {
     enum Variant { case primary, secondary, danger }
     var variant: Variant = .secondary
@@ -631,5 +670,236 @@ struct StorageSettingsPage: View {
 
     private func run(_ action: @escaping () async throws -> Void) {
         Task { do { message = nil; try await action() } catch { message = OnlineAction.message(error) } }
+    }
+}
+
+// MARK: Goal Characteristics
+
+struct GoalCharacteristicsPage: View {
+    let model: SettingsModel
+    @State private var message: String?
+    @Environment(\.colorScheme) private var scheme
+
+    static let basicShapes = ["circle", "square", "triangle", "diamond", "hexagon", "star", "twelve-point-star"]
+    static let sortOptions: [(id: String, label: String)] = [
+        ("manual", "Manual order"), ("deadline", "Deadline"), ("created_at", "Created date"), ("completion_rate", "Completion"),
+    ]
+
+    var body: some View {
+        let levels = model.goalLevels()
+        let shapes = Self.basicShapes + GoalIllusions.shared.names
+        VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
+            if let message { Text(message).font(Metric.font("sm")).foregroundStyle(Palette.brand) }
+            SettingsSection(title: "Goal Levels", description: "Customise each level’s icon, colour, child sorting and reviews.") {
+                VStack(spacing: 12) {
+                    ForEach(levels, id: \.self) { level in
+                        let id = level["id"]?.string ?? ""
+                        let name = level["name"]?.string ?? "Level"
+                        let icon = level["icon"]?.string ?? "circle"
+                        let primary = level["color"]?.string ?? "#3a86ff"
+                        let secondary = level["secondary_color"]?.string ?? "#1e293b"
+                        let sort = level["sort_children_by"]?.string ?? "manual"
+                        let reviews = level["uses_reviews"]?.bool ?? false
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack(spacing: 10) {
+                                GoalIcon(shape: icon, color: Color(hex: primary), secondaryColor: Color(hex: secondary), isSmart: true, size: 28)
+                                Text(name).font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                                Spacer()
+                                Menu {
+                                    ForEach(shapes, id: \.self) { s in
+                                        Button(s) { save(id, ["icon": .string(s)]) }
+                                    }
+                                } label: {
+                                    Text(icon).font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.brand)
+                                        .padding(.horizontal, 8).padding(.vertical, 4)
+                                        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 4))
+                                }
+                            }
+                            HStack(spacing: 12) {
+                                Menu {
+                                    ForEach(Self.sortOptions, id: \.id) { opt in
+                                        Button(opt.label) { save(id, ["sort_children_by": .string(opt.id)]) }
+                                    }
+                                } label: {
+                                    HStack(spacing: 4) {
+                                        Text("Sort: \(Self.sortOptions.first { $0.id == sort }?.label ?? sort)")
+                                            .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
+                                        Image(systemName: "chevron.down").font(.system(size: 9)).foregroundStyle(Palette.textMuted)
+                                    }
+                                }
+                                Spacer()
+                                Toggle("Reviews", isOn: Binding(get: { reviews }, set: { save(id, ["uses_reviews": .bool($0)]) }))
+                                    .toggleStyle(CheckboxStyle())
+                                    .font(Metric.font("xs"))
+                            }
+                        }
+                        .padding(12)
+                        .background(Palette.appBackground, in: RoundedRectangle(cornerRadius: 6))
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border))
+                    }
+                }
+            }
+        }
+    }
+
+    private func save(_ id: String, _ fields: [String: JSONValue]) {
+        guard !id.isEmpty else { return }
+        Task {
+            do { try await model.updateLevel(id, fields: fields); message = "Saved" } catch { message = OnlineAction.message(error) }
+        }
+    }
+}
+
+// MARK: AI Connections
+
+struct AIConnectionsPage: View {
+    let model: SettingsModel
+    @State private var name = ""
+    @State private var provider = "openai"
+    @State private var apiKey = ""
+    @State private var message: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Metric.spacing("xl")) {
+            if let message { Text(message).font(Metric.font("sm")).foregroundStyle(Palette.brand) }
+            SettingsSection(title: "Connected Assistants", description: "Assistants and API keys connected to your Fractal account.") {
+                if model.aiConnections.isEmpty {
+                    Text("No AI connections configured yet.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
+                        .padding(.vertical, 6)
+                } else {
+                    VStack(spacing: 8) {
+                        ForEach(model.aiConnections, id: \.self) { conn in
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(conn["name"]?.string ?? conn["provider"]?.string ?? "Connection")
+                                        .font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                                    Text(conn["provider"]?.string ?? "").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                                }
+                                Spacer()
+                                if let id = conn["id"]?.string {
+                                    Button("Remove", role: .destructive) {
+                                        Task {
+                                            do { try await model.deleteAIConnection(id); message = "Connection removed" }
+                                            catch { message = OnlineAction.message(error) }
+                                        }
+                                    }
+                                    .font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.danger)
+                                }
+                            }
+                            .padding(10)
+                            .background(Palette.appBackground, in: RoundedRectangle(cornerRadius: 6))
+                            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border))
+                        }
+                    }
+                }
+            }
+            SettingsSection(title: "Add Connection") {
+                VStack(alignment: .leading, spacing: 10) {
+                    SettingsInput(label: "Name", text: $name)
+                    ToggleTabs(items: [("openai", "OpenAI"), ("anthropic", "Anthropic"), ("google", "Gemini")], value: $provider)
+                    SettingsInput(label: "API Key", text: $apiKey, secure: true)
+                    Button("Add Connection") {
+                        let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                        let k = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !n.isEmpty, !k.isEmpty else { return }
+                        Task {
+                            do {
+                                try await model.createAIConnection(name: n, provider: provider, apiKey: k)
+                                name = ""; apiKey = ""; message = "Connection added"
+                            } catch { message = OnlineAction.message(error) }
+                        }
+                    }
+                    .buttonStyle(AppButtonStyle())
+                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+        .task { await model.loadAIConnections() }
+    }
+}
+
+// MARK: Getting Started
+
+struct GettingStartedPage: View {
+    let model: SettingsModel
+    @State private var message: String?
+
+    var body: some View {
+        let steps = model.onboarding?["steps"]?.array ?? model.onboarding?["checklist"]?.array ?? []
+        let dismissed = model.onboarding?["dismissed"]?.bool ?? false
+        VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
+            if let message { Text(message).font(Metric.font("sm")).foregroundStyle(Palette.brand) }
+            SettingsSection(title: "Getting Started", description: "Track your initial Fractal Goals setup.") {
+                if steps.isEmpty {
+                    Text("You’re all set up! Create goals, log sessions, and track progress in Analytics.")
+                        .font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
+                } else {
+                    VStack(spacing: 8) {
+                        ForEach(steps, id: \.self) { step in
+                            let done = step["completed"]?.bool == true
+                            HStack(spacing: 10) {
+                                Image(systemName: done ? "checkmark.circle.fill" : "circle")
+                                    .foregroundStyle(done ? Palette.success : Palette.textMuted)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(step["title"]?.string ?? step["label"]?.string ?? "Step")
+                                        .font(Metric.font("md", weight: .medium)).foregroundStyle(Palette.textPrimary)
+                                    if let desc = step["description"]?.string, !desc.isEmpty {
+                                        Text(desc).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                                    }
+                                }
+                                Spacer()
+                            }
+                            .padding(10)
+                            .background(Palette.appBackground, in: RoundedRectangle(cornerRadius: 6))
+                            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border))
+                        }
+                    }
+                }
+                Button(dismissed ? "Show onboarding checklist" : "Dismiss onboarding checklist") {
+                    Task {
+                        do { try await model.updateOnboarding(["dismissed": .bool(!dismissed)]); message = "Updated" }
+                        catch { message = OnlineAction.message(error) }
+                    }
+                }
+                .buttonStyle(AppButtonStyle(variant: .secondary))
+                .padding(.top, 8)
+            }
+        }
+        .task { await model.loadOnboarding() }
+    }
+}
+
+// MARK: Sync Review
+
+struct SyncSettingsPage: View {
+    @Environment(AppModel.self) private var app
+    @State private var syncing = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
+            SettingsSection(title: "Device Sync", description: "Changes saved on this device while offline sync automatically when you reconnect.") {
+                VStack(alignment: .leading, spacing: 10) {
+                    SettingsRow(label: "Pending changes", description: "Waiting to send to the server", first: true) {
+                        Text("\(app.pendingCount)").font(Metric.font("md", weight: .bold)).foregroundStyle(Palette.textPrimary)
+                    }
+                    SettingsRow(label: "Refused changes", description: "Changes the server rejected") {
+                        Text("\(app.rejectedCount)").font(Metric.font("md", weight: .bold))
+                            .foregroundStyle(app.rejectedCount > 0 ? Palette.danger : Palette.textPrimary)
+                    }
+                    if let synced = app.syncedAt {
+                        SettingsRow(label: "Last synced", description: synced.formatted(date: .abbreviated, time: .shortened)) { EmptyView() }
+                    }
+                    if let problem = app.syncProblem {
+                        Text(problem).font(Metric.font("xs")).foregroundStyle(Palette.danger)
+                    }
+                    Button(syncing ? "Syncing..." : "Sync Now") {
+                        syncing = true
+                        Task { await app.syncNow(); syncing = false }
+                    }
+                    .buttonStyle(AppButtonStyle())
+                    .disabled(syncing || !app.isOnline)
+                }
+            }
+        }
     }
 }

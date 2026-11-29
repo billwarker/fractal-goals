@@ -12,6 +12,7 @@ struct TreeCanvas: View {
     let model: GoalsModel
     let interactive: Bool
     let open: (String) -> Void
+    var addChild: (String) -> Void = { _ in }
     @Environment(\.colorScheme) private var scheme
     @Environment(\.viewport) private var viewport
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -48,7 +49,9 @@ struct TreeCanvas: View {
             edges(positions, size: size)
             ForEach(tree.nodes) { node in
                 if let at = positions[node.id] {
-                    FlowTreeNode(node: node, model: model, open: { open(node.id) }).offset(x: at.x, y: at.y)
+                    FlowTreeNode(node: node, model: model, open: { open(node.id) }, addChild: { addChild(node.id) })
+                        .opacity(model.isFaded(node.id) ? 0.35 : 1)
+                        .offset(x: at.x, y: at.y)
                 }
             }
         }
@@ -78,9 +81,13 @@ struct TreeCanvas: View {
                     let stroke = StrokeStyle(lineWidth: style.width, lineCap: .round)
                     switch style {
                     case .plain:
-                        context.stroke(line, with: .color(plainLine), style: stroke)
+                        var faded = context
+                        if model.isFaded(edge.childId) { faded.opacity = 0.3 }
+                        faded.stroke(line, with: .color(plainLine), style: stroke)
                     case .completed:
-                        context.stroke(line, with: .color(completed), style: stroke)
+                        var faded = context
+                        if model.isFaded(edge.childId) { faded.opacity = 0.3 }
+                        faded.stroke(line, with: .color(completed), style: stroke)
                     case .active(let completedColor, _):
                         let color = completedColor ? completed : activeLine
                         var glowing = context
@@ -125,6 +132,7 @@ struct FlowTreeNode: View {
     let node: GoalTree.Node
     let model: GoalsModel
     let open: () -> Void
+    var addChild: () -> Void = {}
     @Environment(\.colorScheme) private var scheme
     @Environment(\.viewport) private var viewport
 
@@ -200,7 +208,7 @@ struct FlowTreeNode: View {
                     .font(Metric.font(size: mobile ? 10 : 11, weight: .bold)).underline()
                     .foregroundStyle(ThemeColor("color-mode-sets"))
                     .padding(.top, 4)
-                    .onTapGesture(perform: open)
+                    .onTapGesture(perform: addChild)
             }
         }
     }

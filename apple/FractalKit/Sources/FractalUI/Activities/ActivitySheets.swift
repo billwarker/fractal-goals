@@ -424,6 +424,7 @@ struct ManageMetricsSheet: View {
 
     struct MetricForm {
         var name = "", unit = "", description = "", defaultValue = "", predefined = "", min = "", max = ""
+        var inputType = "number"
         var multiplicative = true, additive = true
         var higherIsBetter: Bool?
 
@@ -433,6 +434,7 @@ struct ManageMetricsSheet: View {
             name = metric["name"]?.string ?? ""
             unit = metric["unit"]?.string ?? ""
             description = metric["description"]?.string ?? ""
+            inputType = metric["input_type"]?.string ?? "number"
             defaultValue = metric["default_value"]?.number.map { Prescription.format($0, precision: 4) } ?? ""
             predefined = (metric["predefined_values"]?.array ?? []).compactMap { $0.number.map { Prescription.format($0, precision: 4) } }
                 .joined(separator: ", ")
@@ -450,7 +452,7 @@ struct ManageMetricsSheet: View {
             return [
                 "name": .string(name.trimmingCharacters(in: .whitespaces)), "unit": .string(unit.trimmingCharacters(in: .whitespaces)),
                 "is_multiplicative": .bool(multiplicative), "is_additive": .bool(additive),
-                "input_type": base?["input_type"] ?? "number", "precision": base?["precision"] ?? 2,
+                "input_type": .string(inputType), "precision": base?["precision"] ?? 2,
                 "default_value": number(defaultValue), "higher_is_better": higherIsBetter.map(JSONValue.bool) ?? .null,
                 "predefined_values": values.isEmpty ? .null : .array(values.map(JSONValue.number)),
                 "min_value": number(min), "max_value": number(max),
@@ -512,6 +514,9 @@ struct ManageMetricsSheet: View {
         Button("← Back to metrics") { formOpen = false; error = nil }.font(Metric.font("sm")).foregroundStyle(Palette.brand).buttonStyle(.plain)
         ModalField(label: "Name *") { WebTextField(placeholder: "Reps, Weight, Distance...", text: $form.name) }
         ModalField(label: "Unit *") { WebTextField(placeholder: "reps, lbs, km...", text: $form.unit) }
+        ModalField(label: "Input type") {
+            ToggleTabs(items: [("number", "Number"), ("duration", "Duration"), ("select", "Predefined")], value: $form.inputType)
+        }
         WebCheckbox(label: "Multiplicative (×) — counts toward yield", isOn: $form.multiplicative)
         WebCheckbox(label: "Additive (+) — totals across sets", isOn: $form.additive)
         ModalField(label: "Trend direction") {
@@ -559,6 +564,7 @@ struct ManageTagsSheet: View {
     @State private var error: String?
     @State private var working = false
     @State private var deletingFamily: JSONValue?
+    @Environment(AppModel.self) private var app
 
     struct Draft {
         var tag: JSONValue?
@@ -633,12 +639,55 @@ struct ManageTagsSheet: View {
                         Text("No tags").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                     }
                     FlowLayout(spacing: 6, lineSpacing: 6) {
-                        ForEach(rows, id: \.self) { tag in
+                        ForEach(Array(rows.enumerated()), id: \.offset) { idx, tag in
                             let archived = tag["archived_at"]?.string != nil || tag["is_archived"]?.bool == true
+                            let tagId = tag["id"]?.string ?? ""
+                            let usage = Int(tag["usage_count"]?.number ?? tag["instance_count"]?.number ?? 0)
+                            let others = tags.filter { ($0["id"]?.string ?? "") != tagId }
                             Menu {
                                 Button("Edit") {
                                     draft = Draft(tag: tag, name: tag["name"]?.string ?? "", color: tag["color"]?.string ?? Self.colors[0],
                                                   familyId: tag["family_id"]?.string ?? "")
+                                }
+                                if idx > 0 {
+                                    Button("Move earlier") {
+                                        var ids = rows.compactMap { $0["id"]?.string }
+                                        ids.swapAt(idx, idx - 1)
+                                        run {
+                                            _ = try await OnlineAction.send(app, "PUT", "\(model.rootId)/activity-tags/reorder",
+                                                                            body: ["tag_ids": .array(ids.map(JSONValue.string))])
+                                            await model.tags.load()
+                                        }
+                                    }
+                                }
+                                if idx < rows.count - 1 {
+                                    Button("Move later") {
+                                        var ids = rows.compactMap { $0["id"]?.string }
+                                        ids.swapAt(idx, idx + 1)
+                                        run {
+                                            _ = try await OnlineAction.send(app, "PUT", "\(model.rootId)/activity-tags/reorder",
+                                                                            body: ["tag_ids": .array(ids.map(JSONValue.string))])
+                                            await model.tags.load()
+                                        }
+                                    }
+                                }
+                                if !others.isEmpty {
+                                    Menu("Merge into…") {
+                                        ForEach(others, id: \.self) { target in
+                                            if let targetId = target["id"]?.string {
+                                                Button(target["name"]?.string ?? "Tag") {
+                                                    run {
+                                                        _ = try await OnlineAction.send(app, "POST", "\(model.rootId)/activity-tags/\(tagId)/merge",
+                                                                                        body: ["target_tag_id": .string(targetId)])
+                                                        await model.tags.load()
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                if usage > 0 {
+                                    Text("Used \(usage) time\(usage == 1 ? "" : "s")")
                                 }
                                 Button(archived ? "Restore" : "Archive") { run { try await model.setArchived(tag: tag, !archived) } }
                             } label: {

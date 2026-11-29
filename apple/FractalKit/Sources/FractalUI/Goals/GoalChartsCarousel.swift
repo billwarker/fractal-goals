@@ -15,6 +15,14 @@ struct GoalChartsCarousel: View {
     @State private var views: CachedRead?
     @State private var index = 0
     @State private var adding = false
+    @State private var expandedItem: ExpandedChartItem?
+
+    struct ExpandedChartItem: Identifiable {
+        let id: String
+        let name: String
+        let dashboardId: String?
+        let layout: JSONValue?
+    }
 
     var body: some View {
         let items = model.chartItems(charts?.value)
@@ -43,9 +51,17 @@ struct GoalChartsCarousel: View {
                 Text("Track this goal with a saved analytics chart.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
             } else {
                 let item = items[min(index, items.count - 1)]
-                HStack {
+                HStack(spacing: 8) {
                     Text(item.name).font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(Palette.textPrimary).lineLimit(1)
                     Spacer()
+                    Button {
+                        expandedItem = ExpandedChartItem(id: item.key, name: item.name, dashboardId: item.dashboardId, layout: item.layout)
+                    } label: {
+                        Image(systemName: "arrow.up.left.and.arrow.down.right")
+                            .font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Expand chart")
                     if let id = item.dashboardId {
                         Button("Remove this chart") {
                             run { try await model.detachChart(id); index = 0; await charts?.load() }
@@ -59,8 +75,8 @@ struct GoalChartsCarousel: View {
                     SavedViewChartView(evidence: model.makeActivityEvidence, view: SavedViewChart(layout: item.layout))
                         .id(item.key)
                 } else {
-                    Button { path.append(.analytics(rootId: model.rootId)) } label: {
-                        Label("Open this chart in Analytics", systemImage: "chart.xyaxis.line")
+                    Button { path.append(.analytics(rootId: model.rootId, viewId: item.dashboardId)) } label: {
+                        Label("Open this view in Analytics", systemImage: "chart.xyaxis.line")
                             .font(Metric.font(size: 13, weight: .medium)).foregroundStyle(Palette.brand)
                             .frame(maxWidth: .infinity, minHeight: 120)
                             .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 6))
@@ -75,6 +91,9 @@ struct GoalChartsCarousel: View {
             await read.load()
         }
         .sheet(isPresented: $adding) { addSheet(attached: Set(items.compactMap(\.dashboardId))) }
+        .sheet(item: $expandedItem) { item in
+            ExpandedGoalChartSheet(item: item, model: model, run: run, path: $path)
+        }
     }
 
     private func addSheet(attached: Set<String>) -> some View {
@@ -120,6 +139,7 @@ struct GoalChartsCarousel: View {
 /// ConditionProgressChart (compact): each contributing session against the threshold's dashed line.
 struct ConditionChart: View {
     let model: GoalDetailModel
+    var height: CGFloat = 180
     @State private var read: CachedRead?
 
     var body: some View {
@@ -155,7 +175,7 @@ struct ConditionChart: View {
                     }
                 }
                 .chartYScale(domain: .automatic(includesZero: false))
-                .frame(height: 180)
+                .frame(height: height)
                 .accessibilityLabel(built.series.first.map { "\($0.label) over sessions" } ?? "Progress chart")
             }
         }
@@ -163,6 +183,86 @@ struct ConditionChart: View {
             let next = model.makeConditionEvidence()
             read = next
             await next.load()
+        }
+    }
+}
+
+/// Expanded chart modal with "Set Goal from Chart" (creates a child goal with a threshold condition).
+struct ExpandedGoalChartSheet: View {
+    let item: GoalChartsCarousel.ExpandedChartItem
+    let model: GoalDetailModel
+    let run: (@escaping () async throws -> Void) -> Void
+    @Binding var path: [Route]
+    @Environment(\.dismiss) private var dismiss
+    @State private var settingGoal = false
+    @State private var goalName = ""
+    @State private var targetValue = ""
+    @State private var deadline = ""
+
+    var body: some View {
+        let saved = SavedViewChart(layout: item.layout)
+        WebModal(title: item.name) {
+            VStack(alignment: .leading, spacing: 16) {
+                if item.dashboardId == nil {
+                    ConditionChart(model: model, height: 300)
+                } else if saved.drawsNatively {
+                    SavedViewChartView(evidence: model.makeActivityEvidence, view: saved, height: 300)
+                } else {
+                    Button {
+                        dismiss()
+                        path.append(.analytics(rootId: model.rootId, viewId: item.dashboardId))
+                    } label: {
+                        Label("Open full view in Analytics", systemImage: "chart.xyaxis.line")
+                            .font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.brand)
+                            .frame(maxWidth: .infinity, minHeight: 160)
+                            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 8))
+                    }
+                    .buttonStyle(.plain)
+                }
+                if model.canAddChild, let childType = model.childTypes.first {
+                    Divider().overlay(Palette.border)
+                    if !settingGoal {
+                        Button("Set Goal from Chart") {
+                            goalName = item.name
+                            settingGoal = true
+                        }
+                        .buttonStyle(AppButtonStyle(variant: .secondary))
+                    } else {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Create child goal from chart").font(Metric.font(size: 13, weight: .bold)).foregroundStyle(Palette.textPrimary)
+                            FormField(label: "Goal name", text: $goalName, placeholder: "Target goal")
+                            FormField(label: "Target value (optional)", text: $targetValue, placeholder: "e.g. 100")
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Deadline").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textPrimary)
+                                DateField(day: $deadline)
+                            }
+                            HStack(spacing: 8) {
+                                Button("Cancel") { settingGoal = false }.buttonStyle(AppButtonStyle(variant: .secondary))
+                                Button("Create Goal") {
+                                    var values = GoalFormValues()
+                                    values.name = goalName.trimmingCharacters(in: .whitespacesAndNewlines)
+                                    values.deadline = deadline
+                                    if let actId = saved.activityId, !targetValue.isEmpty, Double(targetValue) != nil {
+                                        values.completionCondition = "activity_threshold"
+                                        var draft = GoalCondition.Draft()
+                                        draft.activityId = actId
+                                        if let firstMetric = model.activities[actId]?["metric_definitions"]?.array?.first?["id"]?.string {
+                                            draft.rules = [GoalCondition.Rule(metricId: firstMetric, op: ">=", value: targetValue)]
+                                        }
+                                        values.conditionDraft = draft
+                                    }
+                                    run {
+                                        _ = try await model.createChild(type: childType, values: values)
+                                        dismiss()
+                                    }
+                                }
+                                .buttonStyle(AppButtonStyle())
+                                .disabled(goalName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

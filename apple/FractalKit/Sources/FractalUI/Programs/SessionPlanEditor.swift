@@ -10,11 +10,65 @@ struct ProgramDayPlans: View {
     let programId: String
     let dayId: String
     let date: String
+    var availableDates: [String] = []
     @State private var read: CachedRead?
+    @State private var compareDate: String?
+    @State private var compareRead: CachedRead?
     @State private var failure: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            if availableDates.count > 1 {
+                HStack(spacing: 8) {
+                    Text("Compare with:").font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                    Menu {
+                        Button("None") { compareDate = nil; compareRead = nil }
+                        ForEach(availableDates.filter { $0 != date }, id: \.self) { other in
+                            Button(model.shortDate(other)) { compareDate = other }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(compareDate.map(model.shortDate) ?? "None")
+                                .font(Metric.font(size: 12, weight: .medium)).foregroundStyle(Palette.textPrimary)
+                            Image(systemName: "chevron.up.chevron.down").font(.system(size: 10)).foregroundStyle(Palette.textMuted)
+                        }
+                        .padding(.horizontal, 8).padding(.vertical, 4)
+                        .background(Palette.card, in: RoundedRectangle(cornerRadius: 4))
+                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border))
+                    }
+                    Spacer()
+                }
+            }
+            if let compareDate, let refPlans = compareRead?.value?["plans"]?.array, !refPlans.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text("Comparing: \(model.shortDate(compareDate))")
+                            .font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.brand)
+                        Spacer()
+                        if date >= model.today {
+                            Button("Copy plan here") {
+                                run {
+                                    for entry in refPlans {
+                                        if let tid = entry["template"]?["id"]?.string, let secs = entry["sections"]?.array {
+                                            try await model.savePlan(programId: programId, dayId: dayId, templateId: tid,
+                                                                     date: date, sections: secs, rowVersion: nil)
+                                        }
+                                    }
+                                }
+                            }
+                            .font(Metric.font(size: 11, weight: .bold)).foregroundStyle(Palette.brand)
+                        }
+                    }
+                    ForEach(Array(refPlans.enumerated()), id: \.offset) { _, ref in
+                        let names = (ref["sections"]?.array ?? []).flatMap { $0["items"]?.array ?? [] }.compactMap { $0["name"]?.string }
+                        Text("\(ref["template"]?["name"]?.string ?? "Session"): \(names.joined(separator: ", "))")
+                            .font(Metric.font(size: 11)).foregroundStyle(Palette.textSecondary).lineLimit(2)
+                    }
+                }
+                .padding(10)
+                .background(ColorMix("color-brand-primary", 8, "color-bg-card"), in: RoundedRectangle(cornerRadius: 6))
+                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(ColorMix("color-brand-primary", 35, "color-border")))
+            }
             if let notice = read?.staleNotice { Text(notice).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted) }
             if let failure { Text(failure).font(Metric.font(size: 12)).foregroundStyle(Palette.danger) }
             let plans = read?.value?["plans"]?.array ?? []
@@ -29,6 +83,12 @@ struct ProgramDayPlans: View {
             }
         }
         .task(id: date) { await reload() }
+        .task(id: compareDate) {
+            guard let compareDate else { compareRead = nil; return }
+            let next = model.makeDayPlans(programId: programId, dayId: dayId, date: compareDate)
+            compareRead = next
+            await next.load()
+        }
     }
 
     private func reload() async {
@@ -187,6 +247,39 @@ struct SessionPlanCard: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(Palette.textSecondary)
+            let itemTags = item["tags"]?.array ?? prescription?["tags"]?.array ?? []
+            if !itemTags.isEmpty {
+                FlowLayout(spacing: 4, lineSpacing: 4) {
+                    ForEach(itemTags, id: \.self) { tag in
+                        Text(tag["name"]?.string ?? tag.string ?? "")
+                            .font(Metric.font(size: 10, weight: .medium)).foregroundStyle(Palette.textSecondary)
+                            .padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(Palette.cardAlt, in: Capsule())
+                            .overlay(Capsule().strokeBorder(Palette.border))
+                    }
+                }
+            }
+            if item["type"]?.string == "circuit" {
+                let rounds = Int(prescription?["rounds"]?.number ?? item["rounds"]?.number ?? 3)
+                HStack(spacing: 8) {
+                    Text("Rounds: \(rounds)").font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                    if !readOnly && loaded {
+                        Button("−") {
+                            var obj = prescription?.object ?? [:]
+                            obj["rounds"] = .number(Double(max(1, rounds - 1)))
+                            edit { PlanDraft.setPrescription($0, section: section, item: index, to: .object(obj)) }
+                        }
+                        .frame(width: 28, height: 24).background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
+                        Button("+") {
+                            var obj = prescription?.object ?? [:]
+                            obj["rounds"] = .number(Double(min(20, rounds + 1)))
+                            edit { PlanDraft.setPrescription($0, section: section, item: index, to: .object(obj)) }
+                        }
+                        .frame(width: 28, height: 24).background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
+                    }
+                }
+                .buttonStyle(.plain)
+            }
             if definition != nil, !metrics.isEmpty {
                 if usesSets {
                     let sets = prescription?["sets"]?.array ?? []

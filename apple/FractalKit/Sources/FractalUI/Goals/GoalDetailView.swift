@@ -14,7 +14,15 @@ struct GoalDetailView: View {
     let close: () -> Void
     /// Opens another goal in the panel (a copy, say).
     var openGoal: (String) -> Void = { _ in }
+    /// Opens directly into creating a child of this goal (from "+ Add …" on the Goals canvas).
+    var startCreating = false
+    /// Opens directly into editing a past review note (from `/goals?goal=…&review=…`).
+    var initialReviewNoteId: String?
+    @State private var didStartCreating = false
+    @State private var didOpenInitialReview = false
+    @State private var editingReviewNoteId: String?
     @State private var screen = GoalDetailScreen.goal
+    @Environment(AppModel.self) private var app
     @State private var completionNote = ""
     @State private var sequenceChoice = true
     @State private var sequenceStep: JSONValue?
@@ -82,18 +90,7 @@ struct GoalDetailView: View {
                 case .complete, .uncomplete: confirmFooter(color: color)
                 case .edit, .create: formFooter(color: color)
                 case .review:
-                    let answered = reviewStatus != nil || reviewAnswers.values.contains { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
-                    footerRow {
-                        footerButton("Cancel", color: color, filled: false) { screen = .goal }
-                        footerButton("Save review", color: color, filled: true) {
-                            let status = reviewStatus, answers = reviewAnswers
-                            run {
-                                try await model.writeReview(status: status, answers: answers)
-                                screen = .goal
-                            }
-                        }
-                        .disabled(!answered).opacity(answered ? 1 : 0.55)
-                    }
+                    reviewFooter(color: color)
                 case .levelPicker: EmptyView()
                 default: optionsFooter(color: color)
                 }
@@ -149,6 +146,62 @@ struct GoalDetailView: View {
         .alert(failure ?? "", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
             Button("OK", role: .cancel) {}
         }
+        .onChange(of: model.goal != nil, initial: true) { _, loaded in handleInitialCreate(loaded) }
+        .onChange(of: model.notes.total, initial: true) { _, _ in handleInitialReview() }
+    }
+
+    private func handleInitialCreate(_ loaded: Bool) {
+        guard startCreating, !didStartCreating, loaded else { return }
+        didStartCreating = true
+        if model.childTypes.count > 1 {
+            screen = .levelPicker
+        } else if let only = model.childTypes.first {
+            startCreate(only)
+        }
+    }
+
+    private func handleInitialReview() {
+        guard !didOpenInitialReview, let targetId = initialReviewNoteId,
+              let note = model.notes.note(id: targetId) else { return }
+        didOpenInitialReview = true
+        startEditReview(note)
+    }
+
+    private func reviewFooter(color: String) -> some View {
+        let answered = reviewStatus != nil || reviewAnswers.values.contains { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        return footerRow {
+            footerButton("Cancel", color: color, filled: false) {
+                editingReviewNoteId = nil
+                screen = .goal
+            }
+            footerButton(editingReviewNoteId == nil ? "Save review" : "Update review", color: color, filled: true) {
+                let status = reviewStatus, answers = reviewAnswers, editId = editingReviewNoteId
+                run {
+                    if let editId {
+                        try await model.updateReview(noteId: editId, status: status, answers: answers)
+                    } else {
+                        try await model.writeReview(status: status, answers: answers)
+                    }
+                    editingReviewNoteId = nil
+                    screen = .goal
+                }
+            }
+            .disabled(!answered).opacity(answered ? 1 : 0.55)
+        }
+    }
+
+    private func startEditReview(_ note: JSONValue) {
+        editingReviewNoteId = note["id"]?.string
+        let data = note["review_data"]
+        reviewStatus = data?["status"]?.string
+        var loaded: [String: String] = [:]
+        if let dict = data?.object {
+            for (k, v) in dict where k != "schema" && k != "status" {
+                if let s = v.string { loaded[k] = s }
+            }
+        }
+        reviewAnswers = loaded
+        screen = .review
     }
 
     private func startEdit() {
@@ -373,6 +426,8 @@ struct GoalDetailView: View {
                     Text(model.description).font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary).lineHeight(13, 18.2)
                         .textSelection(.enabled)
                 }
+                let descAttachments = model.goal?["attachments"]?.array ?? model.goal?["attributes"]?["attachments"]?.array ?? []
+                MediaAttachmentsView(app: app, rootId: model.rootId, attachments: descAttachments, textForEmbeds: model.description)
             }
             if !model.associatedPrograms.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
@@ -428,12 +483,14 @@ struct GoalDetailView: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    /// The Notes tab's footer: a note on the goal, sent with Return.
+    /// The Notes tab's footer: a note on the goal, sent with Return, with optional media attachments.
     private var composer: some View {
-        GoalNoteComposer { try await model.notes.addGoalNote($0) }
-            .padding(16)
-            .background(ThemeColor("color-bg-sidebar"))
-            .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
+        GoalNoteComposer(app: app, rootId: model.rootId) { content, attachments in
+            try await model.notes.addGoalNote(content, attachments: attachments)
+        }
+        .padding(16)
+        .background(ThemeColor("color-bg-sidebar"))
+        .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
     }
 
     // MARK: The footer (GoalDetailModalFooter.jsx)
@@ -550,34 +607,68 @@ struct GoalDetailView: View {
     }
 }
 
-/// NoteComposer in the goal panel's footer: "Add a goal note...", sent with Return.
+/// NoteComposer in the goal panel's footer: "Add a goal note...", sent with Return, plus media attachments.
 struct GoalNoteComposer: View {
-    let submit: (String) async throws -> Void
+    let app: AppModel
+    let rootId: String
+    let submit: (String, [JSONValue]) async throws -> Void
     @State private var text = ""
+    @State private var attachments: [JSONValue] = []
     @State private var sending = false
 
     var body: some View {
-        TextField("Add a goal note...", text: $text, axis: .vertical)
-            .inputFont(16)
-            .lineLimit(1...6)
-            .submitLabel(.send)
-            .onSubmit(send)
-            .padding(.vertical, 10)
-            .inputBox(height: 44)
-            .disabled(sending)
-            .padding(12)
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 1))
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                TextField("Add a goal note...", text: $text, axis: .vertical)
+                    .inputFont(16)
+                    .lineLimit(1...6)
+                    .submitLabel(.send)
+                    .onSubmit(send)
+                    .padding(.vertical, 10)
+                    .inputBox(height: 44)
+                    .disabled(sending)
+                if !attachments.isEmpty || !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Button("Send", action: send)
+                        .font(Metric.font(size: 13, weight: .bold))
+                        .foregroundStyle(Palette.brand)
+                        .disabled(sending)
+                }
+            }
+            MediaUploadButton(app: app, rootId: rootId, attachments: $attachments)
+            if !attachments.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(Array(attachments.enumerated()), id: \.offset) { idx, item in
+                            HStack(spacing: 4) {
+                                Text(item["name"]?.string ?? "Attachment").font(Metric.font(size: 11)).lineLimit(1)
+                                Button { attachments.remove(at: idx) } label: {
+                                    Image(systemName: "xmark").font(.system(size: 9, weight: .bold))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                            .padding(.horizontal, 8).padding(.vertical, 4)
+                            .background(Palette.cardAlt, in: Capsule())
+                            .overlay(Capsule().strokeBorder(Palette.border))
+                        }
+                    }
+                }
+            }
+        }
+        .padding(12)
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 1))
     }
 
     private func send() {
         let content = text
-        guard !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        let files = attachments
+        guard !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !files.isEmpty else { return }
         sending = true
         Task {
             do {
-                try await submit(content)
+                try await submit(content, files)
                 text = ""
+                attachments = []
             } catch {}
             sending = false
         }

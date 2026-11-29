@@ -33,12 +33,15 @@ public final class CreateSessionModel {
     public let dayOptions: CachedRead
     public let circuits: CachedRead
     public let tags: CachedRead
+    public var initialActivityIds: [String] = []
+    private var appliedInitialActivities = false
     let app: AppModel
 
-    public init(app: AppModel, rootId: String, source: Source? = nil) {
+    public init(app: AppModel, rootId: String, source: Source? = nil, initialActivityIds: [String] = []) {
         self.app = app
         self.rootId = rootId
-        chosenSource = source
+        self.initialActivityIds = initialActivityIds
+        chosenSource = source ?? (initialActivityIds.isEmpty ? nil : .quick)
         serverTemplates = CachedRead(app: app, path: "\(rootId)/session-templates")
         let today = Self.day(Date(), app.timeZone)
         dayOptions = CachedRead(app: app, path: "\(rootId)/programs/day-options", query: ["date": today, "timezone": app.timeZone.identifier])
@@ -60,7 +63,16 @@ public final class CreateSessionModel {
         async let reads: Void = refresh()
         async let templates: Void = observe("template") { self.templatesStored = $0 }
         async let programs: Void = observe("program") { self.programs = $0 }
-        async let activities: Void = observe("activity") { self.activities = $0.sorted { ($0["name"]?.string ?? "") < ($1["name"]?.string ?? "") } }
+        async let activities: Void = observe("activity") {
+            self.activities = $0.sorted { ($0["name"]?.string ?? "") < ($1["name"]?.string ?? "") }
+            if !self.appliedInitialActivities, !self.initialActivityIds.isEmpty, !self.activities.isEmpty {
+                self.appliedInitialActivities = true
+                let defs = self.initialActivityIds.compactMap { id in
+                    self.activities.first(where: { $0["id"]?.string == id }).map { (definition: $0, previous: JSONValue?.none) }
+                }
+                if !defs.isEmpty { self.quick.add(defs) }
+            }
+        }
         async let groups: Void = observe("activity_group") { self.groups = $0 }
         async let goals: Void = observe("goal") { self.goals = $0 }
         async let sessions: Void = observe("session") { self.sessions = $0; self.loaded = true }

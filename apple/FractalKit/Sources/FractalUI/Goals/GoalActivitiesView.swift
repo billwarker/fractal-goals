@@ -237,25 +237,102 @@ struct GoalActivitiesView: View {
     }
 }
 
-/// "+ Associate Activities": the activities not yet on the goal, added on Apply.
+/// "+ Associate Activities": the activities and groups not yet on the goal, plus inline "+ New Group"
+/// and "+ Create Activity" using the native builders.
 struct GoalActivitiesPicker: View {
     let model: GoalActivitiesModel
     let goalModel: GoalDetailModel
     let run: (@escaping () async throws -> Void) -> Void
     let close: () -> Void
+    @Environment(AppModel.self) private var app
+    @State private var creatingActivity = false
+    @State private var creatingGroup = false
+    @State private var newGroupName = ""
+    @State private var selectedGroups: Set<String> = []
 
     var body: some View {
         let associated = Set(model.activities.compactMap { $0["id"]?.string })
-        ActivityPicker(activities: goalModel.activities.values.filter { !associated.contains($0["id"]?.string ?? "") },
-                       groups: goalModel.groups, initial: [],
-                       apply: { ids in
-                           guard !ids.isEmpty else { return }
-                           run {
-                               try await model.associate(ids)
-                               model.show("Added \(ids.count) activit\(ids.count == 1 ? "y" : "ies")")
-                           }
-                       },
-                       close: close, title: "Available Activities & Groups")
+        let unlinkedGroups = goalModel.groups.filter { group in
+            guard let id = group["id"]?.string else { return false }
+            return !model.isLinked(id)
+        }
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    Button("+ Create Activity") { creatingActivity = true }
+                        .font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.brand)
+                    Button("+ New Group") { creatingGroup.toggle() }
+                        .font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                    Spacer()
+                }
+                if creatingGroup {
+                    HStack(spacing: 8) {
+                        TextField("New group name", text: $newGroupName)
+                            .font(Metric.font(size: 13))
+                            .padding(.horizontal, 8).padding(.vertical, 6)
+                            .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
+                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border))
+                        Button("Create") {
+                            let trimmed = newGroupName.trimmingCharacters(in: .whitespacesAndNewlines)
+                            guard !trimmed.isEmpty else { return }
+                            run {
+                                let created = try await OnlineAction.send(app, "POST", "\(goalModel.rootId)/activity-groups",
+                                                                          body: ["name": .string(trimmed)])
+                                if let id = created?["id"]?.string { try await model.linkGroup(id) }
+                                newGroupName = ""; creatingGroup = false
+                                await app.syncNow()
+                            }
+                        }
+                        .font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.brand)
+                    }
+                }
+                if !unlinkedGroups.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            ForEach(unlinkedGroups, id: \.self) { group in
+                                let gid = group["id"]?.string ?? ""
+                                let picked = selectedGroups.contains(gid)
+                                Button {
+                                    if picked { selectedGroups.remove(gid) } else { selectedGroups.insert(gid) }
+                                } label: {
+                                    HStack(spacing: 4) {
+                                        Image(systemName: picked ? "checkmark.circle.fill" : "folder")
+                                            .font(.system(size: 11))
+                                        Text(group["name"]?.string ?? "").font(Metric.font(size: 12, weight: .medium))
+                                    }
+                                    .foregroundStyle(picked ? Palette.brand : Palette.textPrimary)
+                                    .padding(.horizontal, 10).padding(.vertical, 5)
+                                    .background(picked ? AnyShapeStyle(ColorMix("color-brand-primary", 14, "color-bg-card")) : AnyShapeStyle(Palette.cardAlt),
+                                                in: Capsule())
+                                    .overlay(Capsule().strokeBorder(picked ? Palette.brand : Palette.border))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 6)
+            .background(Palette.card)
+            ActivityPicker(activities: goalModel.activities.values.filter { !associated.contains($0["id"]?.string ?? "") },
+                           groups: goalModel.groups, initial: [],
+                           apply: { ids in
+                               let groupsToLink = Array(selectedGroups)
+                               guard !ids.isEmpty || !groupsToLink.isEmpty else { return }
+                               run {
+                                   if !ids.isEmpty { try await model.associate(ids) }
+                                   for gid in groupsToLink { try await model.linkGroup(gid) }
+                                   let total = ids.count + groupsToLink.count
+                                   model.show("Added \(total) item\(total == 1 ? "" : "s")")
+                               }
+                           },
+                           close: close, title: "Available Activities & Groups")
+        }
+        .sheet(isPresented: $creatingActivity) {
+            let actModel = ActivitiesModel(app: app, rootId: goalModel.rootId)
+            ActivityBuilderSheet(model: actModel, editing: nil, seed: nil, copy: false)
+                .task { await actModel.observe() }
+        }
     }
 }
 

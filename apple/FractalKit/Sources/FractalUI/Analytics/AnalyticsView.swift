@@ -16,15 +16,32 @@ struct AnalyticsView: View {
     @State private var failure: String?
     @State private var filtersOpen = false
     @State private var picker: Picker?
+    @State private var extraPanes: [AnalyticsModel] = []
+    @State private var activePaneIndex = 0
+    @State private var consoleOpen = false
+    @State private var settingGoal = false
+    @State private var annotationsOpen = false
+    @State private var annotations: [(date: String, text: String)] = []
 
     enum Picker { case goals, activities, tags }
+
+    private var activeModel: AnalyticsModel {
+        activePaneIndex > 0 && activePaneIndex - 1 < extraPanes.count ? extraPanes[activePaneIndex - 1] : model
+    }
 
     var body: some View {
         VStack(spacing: 0) {
             AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: .analytics, path: $path)
             header
             ScrollView {
-                window.padding(.horizontal, 16).padding(.top, 16).padding(.bottom, MobilePageFooter.height + 16)
+                VStack(spacing: 16) {
+                    window(for: model, paneIndex: 0, removable: false)
+                    ForEach(Array(extraPanes.enumerated()), id: \.offset) { idx, pane in
+                        window(for: pane, paneIndex: idx + 1, removable: true)
+                            .task { await pane.observe() }
+                    }
+                }
+                .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, MobilePageFooter.height + 16)
             }
             .gridPaper(spacing: 16)
             .refreshable { await model.refresh() }
@@ -39,23 +56,26 @@ struct AnalyticsView: View {
         }
         .overlay {
             BottomSheet(isPresented: $filtersOpen) {
-                AnalyticsFiltersPane(model: model, hide: { filtersOpen = false }, picker: $picker)
+                AnalyticsFiltersPane(model: activeModel, hide: { filtersOpen = false }, picker: $picker)
             }
         }
         .overlay {
             switch picker {
             case .goals:
                 GoalPicker(options: GoalTree(rootId: model.rootId, goals: goalRecords, levels: app.goalLevels(rootId: model.rootId)).nodes
-                    .map { ($0.goal, $0.depth) }, levels: app.goalLevels(rootId: model.rootId), initial: model.filters.goalIds,
-                           apply: { model.filters.goalIds = $0 }, close: { picker = nil })
+                    .map { ($0.goal, $0.depth) }, levels: app.goalLevels(rootId: model.rootId), initial: activeModel.filters.goalIds,
+                           apply: { activeModel.filters.goalIds = $0 }, close: { picker = nil })
             case .activities:
-                ActivityPicker(activities: model.activities, groups: model.groups, initial: model.filters.activityIds,
-                               apply: { model.filters.activityIds = $0.sorted() }, close: { picker = nil })
+                ActivityPicker(activities: activeModel.activities, groups: activeModel.groups, initial: activeModel.filters.activityIds,
+                               apply: { activeModel.filters.activityIds = $0.sorted() }, close: { picker = nil })
             case .tags, nil:
                 EmptyView()
             }
         }
         .sheet(isPresented: $savedOpen) { SavedAnalyticsSheet(model: model) }
+        .sheet(isPresented: $consoleOpen) { AnalyticsQueryConsoleSheet(model: model) }
+        .sheet(isPresented: $settingGoal) { AnalyticsSetGoalSheet(model: activeModel, app: app) }
+        .sheet(isPresented: $annotationsOpen) { AnalyticsAnnotationsSheet(annotations: $annotations) }
         .alert("Save view", isPresented: $naming) {
             TextField("View name", text: $name)
             Button("Save") { run { try await model.save(as: name) } }
@@ -73,14 +93,22 @@ struct AnalyticsView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(model.viewName).font(Metric.font(size: 24, weight: .bold)).foregroundStyle(Palette.textPrimary).lineLimit(2)
-            HStack {
-                if model.hasUnsavedChanges && model.visualization != nil {
-                    HeaderButton(title: "Save", variant: .primary) {
-                        if model.viewId == nil { name = ""; naming = true } else { run { try await model.save() } }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    if model.hasUnsavedChanges && model.visualization != nil {
+                        HeaderButton(title: "Save", variant: .primary) {
+                            if model.viewId == nil { name = ""; naming = true } else { run { try await model.save() } }
+                        }
                     }
+                    HeaderButton(title: "Saved Analytics") { savedOpen = true }
+                    if extraPanes.count < 3 {
+                        HeaderButton(title: "+ Split") {
+                            extraPanes.append(AnalyticsModel(app: app, rootId: model.rootId))
+                            activePaneIndex = extraPanes.count
+                        }
+                    }
+                    HeaderButton(title: "Query Console") { consoleOpen = true }
                 }
-                Spacer()
-                HeaderButton(title: "Saved Analytics") { savedOpen = true }
             }
             if let failure { Text(failure).font(Metric.font("sm")).foregroundStyle(Palette.danger) }
         }
@@ -91,36 +119,73 @@ struct AnalyticsView: View {
 
     // MARK: The window (ProfileWindow)
 
-    private var window: some View {
-        VStack(alignment: .leading, spacing: 0) {
+    private func window(for pane: AnalyticsModel, paneIndex: Int, removable: Bool) -> some View {
+        let isFocused = activePaneIndex == paneIndex
+        return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 12) {
-                if model.category != nil {
-                    HStack(spacing: 8) {
-                        iconButton("house", label: "Analytics home") { model.choose(category: nil) }
+                HStack(spacing: 8) {
+                    if pane.category != nil {
+                        iconButton("house", label: "Analytics home") { pane.choose(category: nil) }
                         iconButton("arrow.left", label: "Back") {
-                            if model.visualization != nil { model.choose(visualization: nil) } else { model.choose(category: nil) }
+                            if pane.visualization != nil { pane.choose(visualization: nil) } else { pane.choose(category: nil) }
                         }
-                        Spacer()
+                    }
+                    Spacer()
+                    if pane.visualization != nil {
+                        iconButton("note.text", label: "Annotations") { activePaneIndex = paneIndex; annotationsOpen = true }
+                        iconButton("target", label: "Set goal from chart") { activePaneIndex = paneIndex; settingGoal = true }
+                    }
+                    if extraPanes.count > 0 {
+                        Button(isFocused ? "Filtering this" : "Filter") {
+                            activePaneIndex = paneIndex
+                            filtersOpen = true
+                        }
+                        .font(Metric.font(size: 11, weight: .semibold))
+                        .foregroundStyle(isFocused ? Palette.brand : Palette.textSecondary)
+                        .buttonStyle(.plain)
+                    }
+                    if removable {
+                        iconButton("xmark", label: "Close chart pane") {
+                            let idx = paneIndex - 1
+                            if idx >= 0 && idx < extraPanes.count { extraPanes.remove(at: idx) }
+                            if activePaneIndex >= paneIndex { activePaneIndex = max(0, activePaneIndex - 1) }
+                        }
                     }
                 }
                 HStack(spacing: 10) {
-                    Image(systemName: titleIcon).font(.system(size: 15)).foregroundStyle(Palette.textPrimary)
-                    Text(model.current?.name ?? AnalyticsModel.categories.first { $0.id == model.category }?.name ?? "Analytics")
+                    Image(systemName: titleIcon(for: pane)).font(.system(size: 15)).foregroundStyle(Palette.textPrimary)
+                    Text(pane.current?.name ?? AnalyticsModel.categories.first { $0.id == pane.category }?.name ?? "Analytics")
                         .font(Metric.font(size: 17, weight: .semibold)).foregroundStyle(Palette.textPrimary)
                 }
             }
             .padding(14)
             Rectangle().fill(Palette.border).frame(height: 1)
             VStack(alignment: .leading, spacing: 14) {
-                if model.category == nil {
+                if pane.category == nil {
                     ForEach(AnalyticsModel.categories, id: \.id) { category in
-                        choiceCard(category.name, icon: Self.categoryIcons[category.id] ?? "chart.bar") { model.choose(category: category.id) }
+                        choiceCard(category.name, icon: Self.categoryIcons[category.id] ?? "chart.bar") {
+                            activePaneIndex = paneIndex
+                            pane.choose(category: category.id)
+                        }
                     }
-                } else if let current = model.current {
-                    AnalyticsChart(model: model, visualization: current)
+                } else if let current = pane.current {
+                    AnalyticsChart(model: pane, visualization: current)
+                    if !annotations.isEmpty {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("ANNOTATIONS").font(Metric.font(size: 10, weight: .bold)).foregroundStyle(Palette.textMuted)
+                            ForEach(Array(annotations.enumerated()), id: \.offset) { _, ann in
+                                Text("\(ann.date): \(ann.text)").font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                            }
+                        }
+                        .padding(8).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 6))
+                    }
                 } else {
-                    ForEach(model.visualizations, id: \.id) { visualization in
-                        choiceCard(visualization.name, icon: Self.icons[visualization.id] ?? "chart.bar") { model.choose(visualization: visualization.id) }
+                    ForEach(pane.visualizations, id: \.id) { visualization in
+                        choiceCard(visualization.name, icon: Self.icons[visualization.id] ?? "chart.bar") {
+                            activePaneIndex = paneIndex
+                            pane.choose(visualization: visualization.id)
+                        }
                     }
                 }
             }
@@ -128,7 +193,14 @@ struct AnalyticsView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.appBackground.opacity(0.6), in: RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Palette.brand, lineWidth: 1.5))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(isFocused ? Palette.brand : Palette.border, lineWidth: isFocused ? 1.5 : 1))
+        .onTapGesture { activePaneIndex = paneIndex }
+    }
+
+    private func titleIcon(for pane: AnalyticsModel) -> String {
+        if let v = pane.visualization, let icon = Self.icons[v] { return icon }
+        if let c = pane.category, let icon = Self.categoryIcons[c] { return icon }
+        return "chart.xyaxis.line"
     }
 
     static let categoryIcons = ["goals": "circle.fill", "sessions": "stopwatch", "activities": "bolt.fill"]
@@ -642,5 +714,137 @@ struct SavedAnalyticsSheet: View {
 
     private func run(_ action: @escaping () async throws -> Void) {
         Task { do { error = nil; try await action() } catch { self.error = OnlineAction.message(error) } }
+    }
+}
+
+/// Native Analytics Query Console: run preset or filtered queries against the fractal's local analytics data.
+struct AnalyticsQueryConsoleSheet: View {
+    let model: AnalyticsModel
+    @State private var query = "sessions"
+    @State private var search = ""
+
+    var body: some View {
+        WebModal(title: "Query Console") {
+            VStack(alignment: .leading, spacing: 12) {
+                ToggleTabs(items: [("sessions", "Sessions"), ("goals", "Goals"), ("activities", "Activities")], value: $query)
+                WebTextField(placeholder: "Filter results by name...", text: $search)
+                let q = search.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                let rows: [(title: String, detail: String)] = switch query {
+                case "goals":
+                    model.allGoalRows.compactMap { row in
+                        let name = row["name"]?.string ?? "Goal"
+                        guard q.isEmpty || name.lowercased().contains(q) else { return nil }
+                        let done = row["completed"]?.bool == true ? "Completed" : "Open"
+                        return (name, "\(row["type"]?.string ?? "") · \(done)")
+                    }
+                case "activities":
+                    model.activities.compactMap { row in
+                        let name = row["name"]?.string ?? "Activity"
+                        guard q.isEmpty || name.lowercased().contains(q) else { return nil }
+                        let metrics = (row["metric_definitions"]?.array ?? []).compactMap { $0["name"]?.string }.joined(separator: ", ")
+                        return (name, metrics.isEmpty ? "No metrics" : metrics)
+                    }
+                default:
+                    model.scopedEvidence.sessions.compactMap { row in
+                        let name = row["name"]?.string ?? row["template_name"]?.string ?? "Session"
+                        guard q.isEmpty || name.lowercased().contains(q) else { return nil }
+                        let dur = Int((row["total_duration_seconds"]?.number ?? 0) / 60)
+                        return (name, "\(String((row["session_start"]?.string ?? "").prefix(10))) · \(dur) min")
+                    }
+                }
+                Text("\(rows.count) row\(rows.count == 1 ? "" : "s")").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textMuted)
+                VStack(spacing: 6) {
+                    ForEach(Array(rows.prefix(50).enumerated()), id: \.offset) { _, row in
+                        HStack {
+                            Text(row.title).font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                            Spacer()
+                            Text(row.detail).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
+                        }
+                        .padding(8)
+                        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 4))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Set a goal directly from an Analytics chart.
+struct AnalyticsSetGoalSheet: View {
+    let model: AnalyticsModel
+    let app: AppModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var deadline = ""
+    @State private var saving = false
+    @State private var error: String?
+
+    var body: some View {
+        WebModal(title: "Set Goal from Chart", primary: saving ? "Creating..." : "Create Goal",
+                 primaryDisabled: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                 working: saving, error: error, primaryAction: {
+                     let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                     guard !trimmed.isEmpty else { return }
+                     saving = true; error = nil
+                     Task {
+                         do {
+                             var body: [String: JSONValue] = ["name": .string(trimmed), "parent_id": .string(model.rootId)]
+                             if !deadline.isEmpty { body["deadline"] = .string(deadline) }
+                             _ = try await OnlineAction.send(app, "POST", "\(model.rootId)/goals", body: .object(body))
+                             await app.syncNow()
+                             dismiss()
+                         } catch {
+                             self.error = OnlineAction.message(error)
+                         }
+                         saving = false
+                     }
+                 }) {
+            VStack(alignment: .leading, spacing: 12) {
+                FormField(label: "Goal name", text: $name, placeholder: model.current?.name ?? "New goal")
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Deadline").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textPrimary)
+                    DateField(day: $deadline)
+                }
+            }
+        }
+        .onAppear { name = model.current?.name ?? "" }
+    }
+}
+
+/// Chart annotations modal: add or remove date-stamped notes on the active chart.
+struct AnalyticsAnnotationsSheet: View {
+    @Binding var annotations: [(date: String, text: String)]
+    @State private var date = ""
+    @State private var text = ""
+
+    var body: some View {
+        WebModal(title: "Chart Annotations") {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 8) {
+                    DateField(day: $date)
+                    WebTextField(placeholder: "Annotation note...", text: $text)
+                }
+                Button("Add Annotation") {
+                    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !trimmed.isEmpty else { return }
+                    annotations.append((date: date.isEmpty ? "Note" : date, text: trimmed))
+                    text = ""
+                }
+                .buttonStyle(SmallButtonStyle(variant: .primary))
+                .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                ForEach(Array(annotations.enumerated()), id: \.offset) { idx, ann in
+                    HStack {
+                        Text("\(ann.date): \(ann.text)").font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
+                        Spacer()
+                        Button { annotations.remove(at: idx) } label: {
+                            Image(systemName: "trash").font(.system(size: 12)).foregroundStyle(Palette.danger)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(8)
+                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 4))
+                }
+            }
+        }
     }
 }

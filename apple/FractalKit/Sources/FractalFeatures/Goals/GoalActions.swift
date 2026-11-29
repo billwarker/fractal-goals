@@ -179,6 +179,15 @@ extension GoalDetailModel {
                                                "goal_id": .string(goalId), "note_kind": "goal_review"])
     }
 
+    /// Updates a past review note's status and answers.
+    public func updateReview(noteId: String, status: String?, answers: [String: String]) async throws {
+        var data: [String: JSONValue] = ["schema": 1, "status": status.map(JSONValue.string) ?? .null]
+        for (key, value) in answers { data[key] = .string(value.trimmingCharacters(in: .whitespacesAndNewlines)) }
+        _ = try await OnlineAction.send(app, "PUT", "\(rootId)/notes/\(noteId)",
+                                        body: ["review_data": .object(data)])
+        await app.syncNow()
+    }
+
     public func setReviewsOn(_ on: Bool) async throws {
         _ = try await OnlineAction.send(app, "PUT", "\(rootId)/goals/\(goalId)", body: ["review_disabled": .bool(!on)])
     }

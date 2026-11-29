@@ -7,6 +7,8 @@ import SwiftUI
 public struct RootView: View {
     @Environment(AppModel.self) private var model
     let legal: LegalVersions
+    @State private var signInForm: SignInModel?
+    @State private var resetToken: String?
 
     public init(legal: LegalVersions) { self.legal = legal }
 
@@ -16,7 +18,21 @@ public struct RootView: View {
             case .starting:
                 Color.clear
             case .signedOut:
-                SignInView(form: SignInModel(app: model, legal: legal), appURL: model.configuration.baseURL)
+                if let token = resetToken {
+                    ResetPasswordView(
+                        model: ResetPasswordModel(app: model, token: token),
+                        onSuccess: { message in
+                            resetToken = nil
+                            let form = signInForm ?? SignInModel(app: model, legal: legal)
+                            form.mode = .logIn
+                            form.setNotice(message)
+                            signInForm = form
+                        },
+                        onBack: { resetToken = nil })
+                } else {
+                    SignInView(form: signInForm ?? SignInModel(app: model, legal: legal), appURL: model.configuration.baseURL)
+                        .id(signInForm.map(ObjectIdentifier.init))
+                }
             case .downloading(let count):
                 DownloadingView(count: count)
             case .updateRequired:
@@ -28,6 +44,18 @@ public struct RootView: View {
         .background(Palette.appBackground)
         .measuresViewport()
         .modifier(AppearanceFollower())
+        .onOpenURL { url in
+            guard let link = SignInDeepLink.parse(url) else { return }
+            switch link {
+            case .invite(let key, let email):
+                resetToken = nil
+                let form = signInForm ?? SignInModel(app: model, legal: legal)
+                form.applyInvite(key: key, email: email)
+                signInForm = form
+            case .resetPassword(let token):
+                resetToken = token
+            }
+        }
         .task { model.start() }
     }
 }
@@ -88,14 +116,17 @@ struct MainView: View {
                     case .program(let rootId, let programId):
                         ProgramsView(model: ProgramCalendarModel(app: model, rootId: rootId, focusProgramId: programId), path: $path)
                     case .settings(let rootId, let section): SettingsView(model: SettingsModel(app: model, rootId: rootId), open: section, path: $path)
-                    case .createSession(let rootId, let source):
+                    case .createSession(let rootId, let source, let activities):
                         CreateSessionView(model: CreateSessionModel(app: model, rootId: rootId,
-                                                                    source: source.flatMap(CreateSessionModel.Source.init(rawValue:))), path: $path)
+                                                                    source: source.flatMap(CreateSessionModel.Source.init(rawValue:)),
+                                                                    initialActivityIds: activities), path: $path)
                     case .activities(let rootId): ActivitiesView(model: ActivitiesModel(app: model, rootId: rootId), path: $path)
                     case .templates(let rootId): TemplatesView(model: TemplatesModel(app: model, rootId: rootId), path: $path)
-                    case .analytics(let rootId): AnalyticsView(model: AnalyticsModel(app: model, rootId: rootId), path: $path)
-                    case .goal(let rootId, let goalId):
-                        GoalsView(model: GoalsModel(app: model, rootId: rootId), path: $path, initialGoalId: goalId)
+                    case .analytics(let rootId, let viewId):
+                        AnalyticsView(model: AnalyticsModel(app: model, rootId: rootId, initialViewId: viewId), path: $path)
+                    case .goal(let rootId, let goalId, let reviewNoteId):
+                        GoalsView(model: GoalsModel(app: model, rootId: rootId), path: $path,
+                                  initialGoalId: goalId, initialReviewNoteId: reviewNoteId)
                     case .session(let rootId, let sessionId, let instanceId):
                         SessionDetailView(model: SessionDetailModel(app: model, rootId: rootId, sessionId: sessionId,
                                                                     selectedInstanceId: instanceId), path: $path)

@@ -252,7 +252,19 @@ struct BlockFormSheet: View {
                 TextField("Block name", text: $name)
                 DayField(title: "Start", value: $startDate, timeZone: model.timeZone)
                 DayField(title: "End", value: $endDate, timeZone: model.timeZone)
-                ColorPicker("Color", selection: $color, supportsOpacity: false)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Color").font(Metric.font(size: 13, weight: .medium)).foregroundStyle(Palette.textSecondary)
+                    HStack(spacing: 8) {
+                        ForEach(["#3a86ff", "#8338ec", "#ff006e", "#fb5607", "#ffbe0b", "#22c55e", "#14b8a6", "#64748b"], id: \.self) { hex in
+                            Button { color = Color(hex: hex) } label: {
+                                Circle().fill(Color(hex: hex)).frame(width: 24, height: 24)
+                                    .overlay(Circle().strokeBorder(color.hexString?.lowercased() == hex ? AnyShapeStyle(Palette.textPrimary) : AnyShapeStyle(Color.clear), lineWidth: 2))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    ColorPicker("Custom color", selection: $color, supportsOpacity: false)
+                }
                 Toggle("Track weeks", isOn: $trackWeeks)
                 if let error { Text(error).foregroundStyle(Palette.danger) }
                 if let id = block?["id"]?.string {
@@ -319,10 +331,18 @@ struct DayFormSheet: View {
                     }
                 }
                 Section("Weekdays") {
+                    let siblings = (model.syncedProgram(programId)?["days"]?.array ?? [])
+                        .filter { $0["id"]?.string != day?["id"]?.string }
                     ForEach(ProgramCalendarModel.weekdayNames, id: \.self) { name in
-                        check(name, on: values.weekdays.contains(name)) {
-                            if values.weekdays.contains(name) { values.weekdays.removeAll { $0 == name } } else { values.weekdays.append(name) }
-                            values.dates = []
+                        let takenBy = siblings.first { ($0["weekdays"]?.array ?? []).compactMap(\.string).contains(name) }?["name"]?.string
+                        HStack {
+                            check(name, on: values.weekdays.contains(name)) {
+                                if values.weekdays.contains(name) { values.weekdays.removeAll { $0 == name } } else { values.weekdays.append(name) }
+                                values.dates = []
+                            }
+                            if let takenBy {
+                                Text("Taken by \(takenBy)").font(Metric.font(size: 11)).foregroundStyle(Palette.warning)
+                            }
                         }
                     }
                     if !values.weekdays.isEmpty {
@@ -330,10 +350,18 @@ struct DayFormSheet: View {
                     }
                 }
                 if values.weekdays.isEmpty {
+                    let siblings = (model.syncedProgram(programId)?["days"]?.array ?? [])
+                        .filter { $0["id"]?.string != day?["id"]?.string }
                     Section("Specific dates") {
                         ForEach(values.dates, id: \.self) { date in
+                            let takenBy = siblings.first { ($0["dates"]?.array ?? []).compactMap(\.string).contains(date) }?["name"]?.string
                             HStack {
-                                Text(model.longDate(date))
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(model.longDate(date))
+                                    if let takenBy {
+                                        Text("Taken by \(takenBy)").font(Metric.font(size: 11)).foregroundStyle(Palette.warning)
+                                    }
+                                }
                                 Spacer()
                                 Button(role: .destructive) { values.dates.removeAll { $0 == date } } label: { Image(systemName: "minus.circle") }
                                     .accessibilityLabel("Remove \(date)")

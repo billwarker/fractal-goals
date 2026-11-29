@@ -179,8 +179,17 @@ struct TemplateBuilderSheet: View {
     @State private var draft = TemplateDraft()
     @State private var sectionEditor: SectionEditor?
     @State private var addingTo: Int?
+    @State private var editingPlan: PlanTarget?
+    @State private var creatingCircuitForSection: Int?
     @State private var error: String?
     @State private var working = false
+    @Environment(AppModel.self) private var app
+
+    struct PlanTarget: Identifiable {
+        let section: Int
+        let item: Int
+        var id: String { "\(section):\(item)" }
+    }
 
     struct SectionEditor: Identifiable {
         var index: Int?
@@ -228,6 +237,25 @@ struct TemplateBuilderSheet: View {
         }
         .onAppear { if let seed { draft = TemplateDraft(seed, copy: copy) } }
         .sheet(item: $sectionEditor) { editor in sectionSheet(editor) }
+        .sheet(item: $editingPlan) { target in
+            TemplateItemPlanSheet(
+                name: itemName(draft.sections[target.section].items[target.item]),
+                initial: draft.sections[target.section].items[target.item]["prescription"]
+            ) { updated in
+                var obj = draft.sections[target.section].items[target.item].object ?? [:]
+                obj["prescription"] = updated
+                draft.sections[target.section].items[target.item] = .object(obj)
+                editingPlan = nil
+            }
+        }
+        .sheet(isPresented: Binding(get: { creatingCircuitForSection != nil }, set: { if !$0 { creatingCircuitForSection = nil } })) {
+            let actModel = ActivitiesModel(app: app, rootId: model.rootId)
+            CircuitBuilderSheet(model: actModel, circuit: nil, copy: false, onCreated: {
+                creatingCircuitForSection = nil
+                Task { await model.circuits.load() }
+            })
+            .task { await actModel.observe() }
+        }
         .overlay {
             if let index = addingTo {
                 ActivityPicker(activities: model.activities + model.circuitList.map(Self.circuitEntry), groups: model.groups, initial: [],
@@ -277,7 +305,10 @@ struct TemplateBuilderSheet: View {
             ForEach(Array(section.items.enumerated()), id: \.offset) { itemIndex, item in
                 itemRow(item, section: index, at: itemIndex, count: section.items.count)
             }
-            Button("+ Add Activity") { addingTo = index }.buttonStyle(SmallButtonStyle())
+            HStack(spacing: 8) {
+                Button("+ Add Activity") { addingTo = index }.buttonStyle(SmallButtonStyle())
+                Button("+ Create Circuit") { creatingCircuitForSection = index }.buttonStyle(SmallButtonStyle())
+            }
         }
         .padding(10)
         .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
@@ -302,6 +333,8 @@ struct TemplateBuilderSheet: View {
                 if let plan { Text("Plan: \(Prescription.summary(plan))").font(Metric.font("xs")).foregroundStyle(Palette.textSecondary) }
             }
             Spacer()
+            Button("Plan") { editingPlan = PlanTarget(section: index, item: itemIndex) }
+                .font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.brand).buttonStyle(.plain)
             Button("↑") { draft.moveItem(section: index, item: itemIndex, up: true) }.font(Metric.font("sm")).buttonStyle(.plain)
                 .disabled(itemIndex == 0).accessibilityLabel("Move up")
             Button("↓") { draft.moveItem(section: index, item: itemIndex, up: false) }.font(Metric.font("sm")).buttonStyle(.plain)
@@ -387,4 +420,42 @@ struct SectionEditorSheet: View {
 
 extension Array {
     subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
+}
+
+/// TemplateItemPlanEditor: edit an item's default planned sets/rounds and plan note in the template builder.
+private struct TemplateItemPlanSheet: View {
+    let name: String
+    let initial: JSONValue?
+    let save: (JSONValue) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var notes = ""
+    @State private var setsCount = 3
+
+    var body: some View {
+        WebModal(title: "Plan: \(name)", primary: "Save Plan", primaryAction: {
+            var obj = initial?.object ?? [:]
+            let trimmed = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+            obj["notes"] = trimmed.isEmpty ? .null : .string(trimmed)
+            var sets = obj["sets"]?.array ?? []
+            if sets.count < setsCount {
+                while sets.count < setsCount { sets.append(["metrics": .array([])]) }
+            } else if sets.count > setsCount {
+                sets = Array(sets.prefix(setsCount))
+            }
+            obj["sets"] = .array(sets)
+            save(.object(obj))
+        }) {
+            VStack(alignment: .leading, spacing: 14) {
+                Stepper("Planned sets: \(setsCount)", value: $setsCount, in: 1...20)
+                    .font(Metric.font("sm", weight: .semibold))
+                ModalField(label: "Plan note", hint: "Shown at the top of the activity card during the session") {
+                    WebTextField(placeholder: "e.g. Focus on tempo, pause 2s at bottom", text: $notes, multiline: true)
+                }
+            }
+        }
+        .onAppear {
+            notes = initial?["notes"]?.string ?? ""
+            setsCount = max(1, initial?["sets"]?.array?.count ?? 3)
+        }
+    }
 }

@@ -57,6 +57,10 @@ struct SessionDetailsPane: View {
     @State private var confirmingDelete = false
     @State private var naming = false
     @State private var templateName = ""
+    @State private var adjustingScope = false
+    @State private var addingSubGoalFor: String?
+    @State private var subGoalName = ""
+    @Environment(AppModel.self) private var app
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -252,19 +256,60 @@ struct SessionDetailsPane: View {
             HStack {
                 Text("SESSION GOALS").font(Metric.font(size: 12, weight: .bold)).tracking(0.6).foregroundStyle(Palette.textSecondary)
                 Spacer()
+                if !model.completed {
+                    Button("Adjust scope") { adjustingScope = true }
+                        .font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.brand)
+                        .buttonStyle(.plain)
+                }
             }
             if model.goalsViewStale { Text("Showing what this phone kept. Connect to refresh.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted) }
             if let view = model.goalsView, let tree = view["goal_tree"].present {
                 let shown = Set(["automatic_goal_ids", "manual_goal_ids", "session_goal_ids"].flatMap { view[$0]?.array?.compactMap(\.string) ?? [] })
                 let rows = Self.rows(tree, shown: shown)
-                GoalHierarchyRows(rows: rows, levels: model.levels, edgeState: Self.edgeStates(rows, view: view, model: model)) { id in
-                    path.append(.goal(rootId: model.rootId, goalId: id))
-                }
+                GoalHierarchyRows(rows: rows, levels: model.levels, edgeState: Self.edgeStates(rows, view: view, model: model),
+                                  open: { id in path.append(.goal(rootId: model.rootId, goalId: id)) },
+                                  addSubGoal: model.completed ? nil : { id in subGoalName = ""; addingSubGoalFor = id })
             } else {
                 Text("Goals need a connection the first time.")
                     .font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
             }
         }
+        .sheet(isPresented: $adjustingScope) {
+            let currentIds = model.goalsView?["manual_goal_ids"]?.array?.compactMap(\.string)
+                ?? model.session?["attributes"]?["goal_ids"]?.array?.compactMap(\.string) ?? []
+            let tree = model.goalsView?["goal_tree"]
+            let allRows = tree.map { Self.allTreeOptions($0) } ?? []
+            GoalPicker(options: allRows, levels: model.levels, initial: currentIds, apply: { chosen in
+                run {
+                    _ = try await OnlineAction.send(app, "PUT", "\(model.rootId)/sessions/\(model.sessionId)",
+                                                    body: ["goal_ids": .array(chosen.map(JSONValue.string))])
+                    await app.syncNow()
+                }
+            }, close: { adjustingScope = false })
+        }
+        .alert("Add Sub-goal", isPresented: Binding(get: { addingSubGoalFor != nil }, set: { if !$0 { addingSubGoalFor = nil } })) {
+            TextField("Sub-goal name", text: $subGoalName)
+            Button("Create") {
+                guard let parentId = addingSubGoalFor else { return }
+                let trimmed = subGoalName.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !trimmed.isEmpty else { return }
+                addingSubGoalFor = nil
+                run {
+                    _ = try await OnlineAction.send(app, "POST", "\(model.rootId)/goals",
+                                                    body: ["name": .string(trimmed), "parent_id": .string(parentId)])
+                    await app.syncNow()
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+
+    static func allTreeOptions(_ node: JSONValue, depth: Int = 0) -> [(goal: JSONValue, depth: Int)] {
+        var result: [(goal: JSONValue, depth: Int)] = [(node, depth)]
+        for child in node["children"]?.array ?? [] {
+            result.append(contentsOf: allTreeOptions(child, depth: depth + 1))
+        }
+        return result
     }
 
     /// useGoalHierarchyHighlights' getGoalConnectorEdgeState, by child goal: "selected" along the chosen
@@ -329,6 +374,7 @@ struct GoalHierarchyRows: View {
     let levels: GoalLevels
     let edgeState: [String: Edge]
     let open: (String) -> Void
+    var addSubGoal: ((String) -> Void)? = nil
     @Environment(\.colorScheme) private var scheme
 
     struct IconAnchors: PreferenceKey {
@@ -355,6 +401,14 @@ struct GoalHierarchyRows: View {
                     Text(row.goal["name"]?.string ?? "").font(Metric.font(size: 15, weight: edgeState[id] == .selected ? .semibold : .regular))
                         .foregroundStyle(Palette.textPrimary).lineHeight(15, 18)
                         .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 4)
+                    if let addSubGoal, !done, GoalTree.childTypeName(for: row.goal["type"]?.string) != nil {
+                        Button { addSubGoal(id) } label: {
+                            Image(systemName: "plus.circle").font(.system(size: 14)).foregroundStyle(Palette.textMuted)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Add sub-goal")
+                    }
                 }
                 .padding(.leading, CGFloat(row.depth) * 24)
                 .padding(.vertical, 6)
@@ -439,6 +493,7 @@ struct SessionProgressPane: View {
     @Binding var path: [Route]
     @State private var timeline: CachedRead?
     @State private var showCompare = true
+    @State private var pickingSpecificTags = false
 
     private var instance: JSONValue? {
         model.selectedInstanceId.flatMap(model.instance) ?? model.orderedInstances.first
@@ -513,6 +568,32 @@ struct SessionProgressPane: View {
                                value: Binding(get: { mode }, set: { next in
                                    run { try await model.setComparison(instance, mode: next, sameTemplate: sameTemplate, sameProgramDay: sameDay) }
                                }))
+                    if mode == "tags" {
+                        let chosenTags = (context["tag_ids"]?.array ?? []).compactMap(\.string)
+                        Button { pickingSpecificTags = true } label: {
+                            HStack {
+                                Image(systemName: "tag").font(.system(size: 12))
+                                Text(chosenTags.isEmpty ? "Choose specific tags…" : "\(chosenTags.count) tag\(chosenTags.count == 1 ? "" : "s") selected")
+                                    .font(Metric.font(size: 12, weight: .semibold))
+                                Spacer()
+                                Image(systemName: "chevron.right").font(.system(size: 10))
+                            }
+                            .foregroundStyle(Palette.brand)
+                            .padding(.horizontal, 10).padding(.vertical, 7)
+                            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 4))
+                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border))
+                        }
+                        .buttonStyle(.plain)
+                        .sheet(isPresented: $pickingSpecificTags) {
+                            SpecificTagsPickerSheet(model: model, initial: Set(chosenTags)) { selectedIds in
+                                pickingSpecificTags = false
+                                run {
+                                    try await model.setComparison(instance, mode: "tags", tagIds: selectedIds,
+                                                                  sameTemplate: sameTemplate, sameProgramDay: sameDay)
+                                }
+                            }
+                        }
+                    }
                     Text(mode == "all" ? "Every past session of this activity"
                          : mode == "tags" ? "Past sessions with the chosen tags" : (instance["tags"]?.array ?? []).isEmpty
                             ? "Past sessions with no tags on this activity" : "Past sessions with the same tags")
@@ -610,36 +691,98 @@ struct SessionProgressPane: View {
     }
 }
 
-/// ProgressChartView: the chosen activity's past sessions as the web's chart draws them, this one
-/// standing out.
+/// ProgressChartView: the chosen activity's past sessions as the web's chart draws them, with chart
+/// settings (instance.progress-chart), goal threshold lines, and an expanded modal view.
 struct ProgressChartCard: View {
     let model: SessionDetailModel
     let instance: JSONValue
+    var height: CGFloat = 200
+    var expandable = true
     @State private var read: CachedRead?
+    @State private var showSettings = false
+    @State private var showGoalLines = true
+    @State private var forcedKind: String = "auto"
+    @State private var expanded = false
+
+    private var goalThresholds: [(label: String, value: Double)] {
+        guard showGoalLines, let actId = instance["activity_definition_id"]?.string,
+              let tree = model.goalsView?["goal_tree"] else { return [] }
+        var lines: [(String, Double)] = []
+        func visit(_ node: JSONValue) {
+            if let cond = node["condition"] ?? node["attributes"]?["condition"],
+               cond["activity_definition_id"]?.string == actId {
+                if let val = cond["target_value"]?.number {
+                    lines.append((node["name"]?.string ?? "Goal", val))
+                } else if let ruleVal = cond["rules"]?.array?.first?["value"]?.number {
+                    lines.append((node["name"]?.string ?? "Goal", ruleVal))
+                }
+            }
+            for child in node["children"]?.array ?? [] { visit(child) }
+        }
+        visit(tree)
+        return lines
+    }
 
     var body: some View {
         let series = read?.value.map(ProgressSeries.init)
+        let drawTrend = forcedKind == "trend" || (forcedKind == "auto" && series?.kind == .trend)
         VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Text("Progress Chart").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textSecondary)
+                Spacer()
+                Button { showSettings.toggle() } label: {
+                    Image(systemName: "slider.horizontal.3").font(.system(size: 12)).foregroundStyle(Palette.textSecondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Chart settings")
+                if expandable {
+                    Button { expanded = true } label: {
+                        Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 12)).foregroundStyle(Palette.textSecondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Expand chart")
+                }
+            }
+            if showSettings {
+                VStack(alignment: .leading, spacing: 8) {
+                    ToggleTabs(items: [("auto", "Auto"), ("trend", "Trend"), ("scatter", "Scatter")], value: $forcedKind, compact: true)
+                    Toggle("Show goal threshold lines", isOn: $showGoalLines)
+                        .toggleStyle(CheckboxStyle())
+                        .font(Metric.font(size: 12))
+                }
+                .padding(8)
+                .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 4))
+            }
             if let series, series.kind != .none, !series.points.isEmpty {
-                Chart(series.points) { point in
-                    if series.kind == .trend {
-                        LineMark(x: .value("Session", Date(timeIntervalSince1970: point.x)), y: .value(series.yLabel, point.y))
-                            .foregroundStyle(Palette.brand.color(dark: false).opacity(0.6))
-                        PointMark(x: .value("Session", Date(timeIntervalSince1970: point.x)), y: .value(series.yLabel, point.y))
-                            .foregroundStyle(point.current ? Palette.success.color(dark: false) : Palette.brand.color(dark: false))
-                            .symbolSize(point.current ? 90 : 30)
-                    } else {
-                        PointMark(x: .value(series.xLabel, point.x), y: .value(series.yLabel, point.y))
-                            .foregroundStyle(point.current ? Palette.success.color(dark: false) : Palette.brand.color(dark: false).opacity(0.7))
-                            .symbolSize(point.current ? 90 : 36)
+                Chart {
+                    ForEach(series.points) { point in
+                        if drawTrend {
+                            LineMark(x: .value("Session", Date(timeIntervalSince1970: point.x)), y: .value(series.yLabel, point.y))
+                                .foregroundStyle(Palette.brand.color(dark: false).opacity(0.6))
+                            PointMark(x: .value("Session", Date(timeIntervalSince1970: point.x)), y: .value(series.yLabel, point.y))
+                                .foregroundStyle(point.current ? Palette.success.color(dark: false) : Palette.brand.color(dark: false))
+                                .symbolSize(point.current ? 90 : 30)
+                        } else {
+                            PointMark(x: .value(series.xLabel, point.x), y: .value(series.yLabel, point.y))
+                                .foregroundStyle(point.current ? Palette.success.color(dark: false) : Palette.brand.color(dark: false).opacity(0.7))
+                                .symbolSize(point.current ? 90 : 36)
+                        }
+                    }
+                    ForEach(Array(goalThresholds.enumerated()), id: \.offset) { _, line in
+                        RuleMark(y: .value(line.label, line.value))
+                            .foregroundStyle(Palette.success.color(dark: false))
+                            .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                            .annotation(position: .top, alignment: .leading) {
+                                Text(line.label).font(Metric.font(size: 10, weight: .semibold)).foregroundStyle(Palette.success)
+                            }
                     }
                 }
                 // Chart.js scales to the data rather than from zero.
                 .chartYScale(domain: .automatic(includesZero: false))
-                .modifier(ScatterXScale(scatter: series.kind == .scatter))
-                .chartXAxisLabel(series.kind == .scatter ? series.xLabel : "")
+                .modifier(ScatterXScale(scatter: !drawTrend))
+                .chartXAxisLabel(!drawTrend ? series.xLabel : "")
                 .chartYAxisLabel(series.yLabel)
-                .frame(height: 200)
+                .frame(height: height)
                 .accessibilityLabel("\(series.yLabel) over past sessions")
             } else if read?.value == nil {
                 Text(read?.failure == nil ? "Loading chart…" : "The chart needs a connection the first time.")
@@ -655,6 +798,53 @@ struct ProgressChartCard: View {
             guard let next = model.makeProgressSeries(instance) else { return }
             read = next
             await next.load()
+        }
+        .sheet(isPresented: $expanded) {
+            WebModal(title: instance["name"]?.string ?? "Progress Chart") {
+                ProgressChartCard(model: model, instance: instance, height: 340, expandable: false)
+            }
+        }
+    }
+}
+
+private struct SpecificTagsPickerSheet: View {
+    let model: SessionDetailModel
+    let initial: Set<String>
+    let apply: ([String]) -> Void
+    @State private var selected: Set<String> = []
+    @State private var catalog: CachedRead?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        let tags = (catalog?.value?.array ?? catalog?.value?["tags"]?.array ?? [])
+            .filter { $0["archived_at"].present == nil }
+        WebModal(title: "Specific Tags", primary: "Apply", primaryAction: { apply(Array(selected)) }) {
+            VStack(alignment: .leading, spacing: 8) {
+                if tags.isEmpty {
+                    Text("No tags yet.").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+                }
+                ForEach(tags, id: \.self) { tag in
+                    let tid = tag["id"]?.string ?? ""
+                    let on = selected.contains(tid)
+                    Button {
+                        if on { selected.remove(tid) } else { selected.insert(tid) }
+                    } label: {
+                        HStack(spacing: 8) {
+                            PickerCheck(checked: on)
+                            Text(tag["name"]?.string ?? "").font(Metric.font(size: 14)).foregroundStyle(Palette.textPrimary)
+                            Spacer()
+                        }
+                        .padding(.vertical, 4)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .onAppear { selected = initial }
+        .task {
+            let read = model.makeTagCatalog()
+            catalog = read
+            await read.load()
         }
     }
 }

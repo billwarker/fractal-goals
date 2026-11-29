@@ -16,6 +16,7 @@ struct NoteCardView: View {
     @State private var draft = ""
     @State private var deleting = false
     @FocusState private var focused: Bool
+    @Environment(AppModel.self) private var app
 
     private var note: JSONValue { content.note }
 
@@ -117,11 +118,16 @@ struct NoteCardView: View {
     }
 
     @ViewBuilder private var text: some View {
-        if let review = content.review {
-            ReviewBody(review: review)
-        } else {
-            NoteMarkdown(text: note["content"]?.string ?? "")
-                .italic(note["isCarried"]?.bool == true)
+        VStack(alignment: .leading, spacing: 6) {
+            if let review = content.review {
+                ReviewBody(review: review)
+            } else {
+                NoteMarkdown(text: note["content"]?.string ?? "")
+                    .italic(note["isCarried"]?.bool == true)
+            }
+            let attachments = note["attachments"]?.array ?? []
+            MediaAttachmentsView(app: app, rootId: model.rootId, attachments: attachments,
+                                 textForEmbeds: note["content"]?.string ?? "")
         }
     }
 
@@ -171,7 +177,8 @@ struct NoteCardView: View {
                 }
             } else if let goal = note["goal_id"]?.string {
                 // A guided review is edited in its goal's review form.
-                Button("Edit") { path.append(.page("/\(model.rootId)/goals?goal=\(goal)")) }
+                let reviewQuery = note["id"]?.string.map { "&review=\($0)" } ?? ""
+                Button("Edit") { path.append(.page("/\(model.rootId)/goals?goal=\(goal)\(reviewQuery)")) }
             }
             if let carry = content.carryAction {
                 Button(carry) { Task { try? await model.setCarryForward(note, on: note["carry_forward"]?.string != "pending") } }

@@ -71,6 +71,23 @@ public final class SelectionModel {
     public var welcomeName: String { app.user?["username"]?.string ?? "" }
     public var isAdmin: Bool { app.user?["is_admin"]?.bool ?? false }
 
+    /// Creating a new fractal root goal (POST /fractals, online as on the web).
+    public func createFractal(name: String, description: String, startedAt: String, deadline: String) async throws -> String? {
+        var body: [String: JSONValue] = [
+            "name": .string(name.trimmingCharacters(in: .whitespacesAndNewlines)),
+            "type": .string("UltimateGoal"),
+        ]
+        let desc = description.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !desc.isEmpty { body["description"] = .string(desc) }
+        if !startedAt.isEmpty { body["started_at"] = .string(startedAt) }
+        if !deadline.isEmpty { body["deadline"] = .string(deadline) }
+        let created = try await OnlineAction.send(app, "POST", "fractals", body: .object(body))
+        await app.syncNow()
+        let id = created?["id"]?.string
+        if let id, let recentKey { defaults.set(id, forKey: recentKey); recentRootId = id }
+        return id
+    }
+
     /// Deleting needs signal: it removes everything under the fractal, which another device may be adding to.
     public func delete(_ fractal: Fractal) async -> Bool {
         guard let account = app.account else { return false }

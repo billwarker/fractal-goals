@@ -24,10 +24,12 @@ public final class SessionsModel {
     public var query = SessionQuery() {
         didSet {
             guard query != oldValue else { return }
+            Self.savedQueries[rootId] = query
             shown = Self.pageSize
             rebuild()
         }
     }
+    private static var savedQueries: [String: SessionQuery] = [:]
     public private(set) var heatmap: SessionQuery.Heatmap?
     public private(set) var goals: [String: JSONValue] = [:]
     let app: AppModel
@@ -37,6 +39,7 @@ public final class SessionsModel {
     public init(app: AppModel, rootId: String) {
         self.app = app
         self.rootId = rootId
+        if let saved = Self.savedQueries[rootId] { query = saved }
     }
 
     public var cards: [SessionCardContent] { Array(all.prefix(shown)) }

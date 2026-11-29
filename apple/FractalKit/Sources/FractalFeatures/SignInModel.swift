@@ -126,6 +126,15 @@ public final class SignInModel {
 
     public func clearNotice() { notice = nil }
 
+    public func setNotice(_ message: String) { notice = message }
+
+    public func applyInvite(key: String, email: String?) {
+        mode = .signUp
+        inviteKey = key
+        if let email, !email.isEmpty { self.email = email }
+        generalError = nil
+    }
+
     /// The web form's wording for each kind of failure.
     static func message(for error: APIError) -> String {
         if error.timedOut { return "The server took too long to respond. Please try again in a moment." }
@@ -169,5 +178,76 @@ public struct LegalVersions: Sendable, Equatable {
         guard let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
         return text.split(separator: "\n").prefix(6).first { $0.hasPrefix("version:") }
             .map { $0.dropFirst("version:".count).trimmingCharacters(in: .whitespaces) }
+    }
+}
+
+/// Incoming invite or password-reset links (Universal Links or `fractalgoals://`).
+public enum SignInDeepLink: Equatable, Sendable {
+    case invite(key: String, email: String?)
+    case resetPassword(token: String)
+
+    public static func parse(_ url: URL) -> SignInDeepLink? {
+        guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+        let items = components.queryItems ?? []
+        let value = { (name: String) in items.first { $0.name == name }?.value?.trimmingCharacters(in: .whitespacesAndNewlines) }
+        let path = components.path.lowercased()
+        let host = components.host?.lowercased() ?? ""
+        if path.hasSuffix("/reset-password") || host == "reset-password" {
+            return .resetPassword(token: value("token") ?? "")
+        }
+        if let key = value("invite_key"), !key.isEmpty {
+            return .invite(key: key, email: value("email"))
+        }
+        return nil
+    }
+}
+
+/// pages/ResetPassword.jsx: choose a new password from an emailed `/reset-password?token=…` link.
+@MainActor
+@Observable
+public final class ResetPasswordModel {
+    public let token: String
+    public var password = ""
+    public var confirmPassword = ""
+    public private(set) var error: String?
+    public private(set) var isSubmitting = false
+    public private(set) var succeeded = false
+    let app: AppModel
+
+    public init(app: AppModel, token: String) {
+        self.app = app
+        self.token = token
+    }
+
+    public func submit() async -> Bool {
+        error = nil
+        if token.isEmpty {
+            error = "This reset link is missing its token."
+            return false
+        }
+        let hasUpper = password.range(of: "[A-Z]", options: .regularExpression) != nil
+        let hasDigit = password.range(of: "[0-9]", options: .regularExpression) != nil
+        if password.count < 8 || !hasUpper || !hasDigit {
+            error = "Password must be at least 8 characters long, contain an uppercase letter, and a number."
+            return false
+        }
+        if password != confirmPassword {
+            error = "Passwords do not match."
+            return false
+        }
+        isSubmitting = true
+        defer { isSubmitting = false }
+        do {
+            let body: JSONValue = ["token": .string(token), "new_password": .string(password)]
+            _ = try await app.api.request("POST", "auth/password/reset", body: try body.data())
+            succeeded = true
+            return true
+        } catch let apiError as APIError {
+            error = SignInModel.message(for: apiError)
+            return false
+        } catch {
+            self.error = error.localizedDescription
+            return false
+        }
     }
 }

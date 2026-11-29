@@ -12,6 +12,8 @@ struct CreateSessionView: View {
     @Environment(AppModel.self) private var app
     @State private var pickingGoals = false
     @State private var addingActivity = false
+    @State private var scopeGoalsToProgram = false
+    @State private var planDate = ""
     @State private var message: String?
     @State private var failure: String?
 
@@ -164,9 +166,21 @@ struct CreateSessionView: View {
     private var templateStep: some View {
         step(2, "Select a Template") {
             if model.templates.isEmpty {
-                Text("No session templates yet. Create one in Manage Session Templates, or log a quick session.")
-                    .font(Metric.font(size: 14)).foregroundStyle(Palette.textSecondary)
-                HeaderButton(title: "Manage Session Templates") { path.append(.templates(rootId: model.rootId)) }
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("No session templates yet").font(Metric.font(size: 16, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                    Text("Create a reusable session template (or start with a quick session) so your workouts and practice blocks are one tap away.")
+                        .font(Metric.font(size: 14)).foregroundStyle(Palette.textSecondary)
+                    HStack(spacing: 10) {
+                        HeaderButton(title: "+ Create Starter Template", variant: .primary) {
+                            path.append(.templates(rootId: model.rootId))
+                        }
+                        HeaderButton(title: "Quick Session") { model.choose(source: .quick) }
+                    }
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
             }
             ForEach(model.templates, id: \.self) { template in templateCard(template) }
         }
@@ -245,6 +259,47 @@ struct CreateSessionView: View {
                     templateCard(template, badge: done ? "Done today" : session["is_required"]?.bool == false ? "Optional" : "Required")
                         .simultaneousGesture(TapGesture().onEnded { model.choose(daySession: session) })
                 }
+            }
+            let previousDays = (model.dayOptions.value?["previous_days"]?.array ?? []).filter {
+                $0["program_id"]?.string == model.programId
+            }
+            if !previousDays.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("PREVIOUS DAYS").font(Metric.font(size: 11, weight: .bold)).tracking(0.5).foregroundStyle(Palette.textMuted)
+                    ForEach(previousDays, id: \.self) { day in
+                        let selected = model.selectedDay?["day_id"] == day["day_id"] && model.selectedDay?["date"] == day["date"]
+                        selectable(selected, action: { model.choose(day: day) }) {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(day["day_name"]?.string ?? "Program day").font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                                    if let d = day["date"]?.string { Text(d).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted) }
+                                }
+                                Spacer()
+                                if selected { Text("✓").foregroundStyle(Palette.success) }
+                            }
+                        }
+                    }
+                }
+                .padding(.top, 6)
+            }
+            if model.selectedDay != nil {
+                VStack(alignment: .leading, spacing: 8) {
+                    Toggle("Scope session goals to this program", isOn: $scopeGoalsToProgram)
+                        .toggleStyle(CheckboxStyle())
+                        .font(Metric.font(size: 13))
+                        .onChange(of: scopeGoalsToProgram) { _, on in
+                            if on, let pid = model.programId,
+                               let prog = model.programs.first(where: { $0["id"]?.string == pid }) {
+                                let pGoals = (prog["goal_ids"]?.array ?? []).compactMap(\.string)
+                                if !pGoals.isEmpty { model.goalIds = pGoals }
+                            }
+                        }
+                    HStack(spacing: 8) {
+                        Text("Dated plan:").font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                        DateField(day: $planDate)
+                    }
+                }
+                .padding(.top, 6)
             }
         }
     }

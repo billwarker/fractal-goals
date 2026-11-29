@@ -10,6 +10,7 @@ struct SelectionView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.colorScheme) private var scheme
     @State private var deleting: SelectionModel.Fractal?
+    @State private var creatingFractal = false
     /// Off for snapshots, which can't draw inside a scroll view.
     var scrolls = true
 
@@ -49,6 +50,12 @@ struct SelectionView: View {
                 await model.delete(fractal)
             }
         }
+        .sheet(isPresented: $creatingFractal) {
+            NewFractalSheet(model: model) { createdId in
+                creatingFractal = false
+                if let createdId { path.append(.goals(rootId: createdId)) }
+            }
+        }
         .alert(model.deleteError ?? "", isPresented: Binding(get: { model.deleteError != nil },
                                                              set: { if !$0 { model.deleteError = nil } })) {
             Button("OK") { model.deleteError = nil }
@@ -67,7 +74,8 @@ struct SelectionView: View {
         return VStack(spacing: Metric.spacing("lg")) {
             ZStack {
                 GoalIcon(shape: levels.icon(for: goal), color: Color(hex: primary),
-                         secondaryColor: Color(hex: levels.secondaryColor(for: goal, dark: dark)), isSmart: smart, size: 200)
+                         secondaryColor: Color(hex: levels.secondaryColor(for: goal, dark: dark)),
+                         isSmart: smart, size: 200, animated: app.animatedIcons)
                 Text("FRACTAL GOALS")
                     .font(Metric.font(size: 22, weight: .heavy))
                     .tracking(1)
@@ -137,8 +145,7 @@ struct SelectionView: View {
     }
 
     private var newFractalCard: some View {
-        // Creating a fractal uses the goal form, which is still the web's (apple/PARITY.md).
-        Button { path.append(.page("/")) } label: {
+        Button { creatingFractal = true } label: {
             VStack(spacing: Metric.spacing("sm")) {
                 Text("+").font(Metric.font(size: 48, weight: .light)).foregroundStyle(Palette.textMuted)
                 Text("New Fractal").font(Metric.font(size: 18, weight: .semibold)).foregroundStyle(Palette.textPrimary)
@@ -148,6 +155,57 @@ struct SelectionView: View {
             .overlay(RoundedRectangle(cornerRadius: Metric.radius("lg")).stroke(Palette.border, style: StrokeStyle(lineWidth: 2, dash: [6, 4])))
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// Native New Fractal modal (pages/Selection.jsx -> GoalModal in UltimateGoal create mode).
+private struct NewFractalSheet: View {
+    let model: SelectionModel
+    let onCreated: (String?) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var description = ""
+    @State private var startedAt = ""
+    @State private var deadline = ""
+    @State private var saving = false
+    @State private var error: String?
+
+    var body: some View {
+        WebModal(title: "New Fractal", primary: saving ? "Creating..." : "Create Fractal",
+                 primaryDisabled: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                 working: saving, error: error, primaryAction: {
+                     let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                     guard !trimmed.isEmpty else { error = "Name is required"; return }
+                     saving = true; error = nil
+                     Task {
+                         do {
+                             let id = try await model.createFractal(name: trimmed, description: description, startedAt: startedAt, deadline: deadline)
+                             onCreated(id)
+                         } catch {
+                             self.error = error.localizedDescription
+                         }
+                         saving = false
+                     }
+                 }) {
+            VStack(alignment: .leading, spacing: 14) {
+                FormField(label: "Name", text: $name, placeholder: "Ultimate Goal name")
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Description").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textPrimary)
+                    TextField("Describe your ultimate goal...", text: $description, axis: .vertical)
+                        .inputFont(14).lineLimit(3, reservesSpace: true).padding(.vertical, 8).inputBox()
+                }
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Start date").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textPrimary)
+                        DateField(day: $startedAt, latest: deadline)
+                    }
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Deadline").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textPrimary)
+                        DateField(day: $deadline, earliest: startedAt)
+                    }
+                }
+            }
+        }
     }
 }
 

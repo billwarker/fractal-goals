@@ -33,6 +33,8 @@ public final class AnalyticsModel {
     public let goals: CachedRead
     public let rollup: CachedRead
     public let tagCatalog: CachedRead
+    private let initialViewId: String?
+    private var openedInitialView = false
     let app: AppModel
 
     public static let emptyViewName = "Empty Analytics View"
@@ -72,9 +74,10 @@ public final class AnalyticsModel {
         ],
     ]
 
-    public init(app: AppModel, rootId: String) {
+    public init(app: AppModel, rootId: String, initialViewId: String? = nil) {
         self.app = app
         self.rootId = rootId
+        self.initialViewId = initialViewId
         goals = CachedRead(app: app, path: "\(rootId)/goals/analytics")
         rollup = CachedRead(app: app, path: "\(rootId)/goals/analytics", query: ["rollup": "true", "duration_mode": "activity"])
         tagCatalog = CachedRead(app: app, path: "\(rootId)/activity-tags")
@@ -90,6 +93,11 @@ public final class AnalyticsModel {
         async let views: Void = observe("dashboard") { all in
             self.views = all.filter { $0["kind"]?.string == "view" && $0["deleted_at"]?.string == nil }
                 .sorted { ($0["updated_at"]?.string ?? "") > ($1["updated_at"]?.string ?? "") }
+            if !self.openedInitialView, let target = self.initialViewId,
+               let match = self.views.first(where: { $0["id"]?.string == target }) {
+                self.openedInitialView = true
+                self.open(view: match)
+            }
         }
         async let templates: Void = observe("template") { self.templates = $0.filter { $0["deleted_at"]?.string == nil } }
         async let programs: Void = observe("program") { self.programs = $0 }

@@ -11,6 +11,7 @@ struct NotesView: View {
     @State var model: NotesModel
     @Binding var path: [Route]
     @Environment(AppModel.self) private var app
+    @Environment(\.viewport) private var viewport
     var scrolls = true
     @State private var filtersOpen = false
     @State private var picker: Picker?
@@ -23,6 +24,8 @@ struct NotesView: View {
         case edit(JSONValue)
     }
 
+    private var isWide: Bool { viewport.width >= 768 }
+
     var body: some View {
         VStack(spacing: 0) {
             AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: .notes, path: $path)
@@ -34,18 +37,38 @@ struct NotesView: View {
                 .accessibilityElement()
                 .accessibilityLabel("Notes, \(model.total) note\(model.total == 1 ? "" : "s")")
                 .accessibilityAddTraits(.isHeader)
-            Group {
-                if scrolls { ScrollView { timeline } } else { timeline.frame(maxHeight: .infinity, alignment: .top) }
+            if isWide {
+                HStack(alignment: .top, spacing: 0) {
+                    ScrollView {
+                        NotesFilterPane(model: model, hide: {}, picker: $picker, editing: $editing)
+                    }
+                    .frame(width: 310)
+                    .background(Palette.card)
+                    .overlay(alignment: .trailing) { Rectangle().fill(Palette.border).frame(width: 1) }
+                    Group {
+                        if scrolls { ScrollView { timeline } } else { timeline.frame(maxHeight: .infinity, alignment: .top) }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .gridPaper(spacing: 16)
+                }
+            } else {
+                Group {
+                    if scrolls { ScrollView { timeline } } else { timeline.frame(maxHeight: .infinity, alignment: .top) }
+                }
+                .gridPaper(spacing: 16)
             }
-            .gridPaper(spacing: 16)
         }
         .background(Palette.appBackground)
         .overlay(alignment: .bottom) {
-            MobilePageFooter(label: filtersOpen ? "Hide Filters" : "Show Filters", expanded: filtersOpen) { filtersOpen.toggle() }
+            if !isWide {
+                MobilePageFooter(label: filtersOpen ? "Hide Filters" : "Show Filters", expanded: filtersOpen) { filtersOpen.toggle() }
+            }
         }
         .overlay {
-            BottomSheet(isPresented: $filtersOpen) {
-                NotesFilterPane(model: model, hide: { filtersOpen = false }, picker: $picker, editing: $editing)
+            if !isWide {
+                BottomSheet(isPresented: $filtersOpen) {
+                    NotesFilterPane(model: model, hide: { filtersOpen = false }, picker: $picker, editing: $editing)
+                }
             }
         }
         .overlay {

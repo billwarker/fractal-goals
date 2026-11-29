@@ -9,6 +9,7 @@ struct SessionsView: View {
     @State var model: SessionsModel
     @Binding var path: [Route]
     @Environment(AppModel.self) private var app
+    @Environment(\.viewport) private var viewport
     /// Off for snapshots: the list is drawn in full, without scrolling.
     var scrolls = true
     @State private var deleting: SessionCardContent?
@@ -18,24 +19,46 @@ struct SessionsView: View {
 
     enum Picker { case activities, goals }
 
+    private var isWide: Bool { viewport.width >= 768 }
+
     var body: some View {
         VStack(spacing: 0) {
             AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: .sessions, path: $path)
             actions
-            Group {
-                if scrolls { ScrollView { list } } else { list.frame(maxHeight: .infinity, alignment: .top) }
+            if isWide {
+                HStack(alignment: .top, spacing: 0) {
+                    ScrollView {
+                        SessionsFilterPane(model: model, hide: {}, picker: $picker)
+                    }
+                    .frame(width: 310)
+                    .background(Palette.card)
+                    .overlay(alignment: .trailing) { Rectangle().fill(Palette.border).frame(width: 1) }
+                    Group {
+                        if scrolls { ScrollView { list } } else { list.frame(maxHeight: .infinity, alignment: .top) }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .gridPaper(spacing: 16)
+                }
+            } else {
+                Group {
+                    if scrolls { ScrollView { list } } else { list.frame(maxHeight: .infinity, alignment: .top) }
+                }
+                .gridPaper(spacing: 16)
             }
-            .gridPaper(spacing: 16)
         }
         .background(Palette.appBackground)
         .overlay(alignment: .bottom) {
-            MobilePageFooter(label: filtersOpen ? "Hide Filters" : "Show Filters", expanded: filtersOpen) {
-                filtersOpen.toggle()
+            if !isWide {
+                MobilePageFooter(label: filtersOpen ? "Hide Filters" : "Show Filters", expanded: filtersOpen) {
+                    filtersOpen.toggle()
+                }
             }
         }
         .overlay {
-            BottomSheet(isPresented: $filtersOpen) {
-                SessionsFilterPane(model: model, hide: { filtersOpen = false }, picker: $picker)
+            if !isWide {
+                BottomSheet(isPresented: $filtersOpen) {
+                    SessionsFilterPane(model: model, hide: { filtersOpen = false }, picker: $picker)
+                }
             }
         }
         .overlay {
@@ -141,6 +164,7 @@ struct SessionCardView: View {
     let delete: () -> Void
     @Environment(AppModel.self) private var app
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.viewport) private var viewport
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -303,12 +327,22 @@ struct SessionCardView: View {
                 }
             case .sections(let sections, let notes):
                 VStack(alignment: .leading, spacing: 0) {
-                    VStack(spacing: 12) {
-                        ForEach(Array(sections.enumerated()), id: \.offset) { _, section in
-                            SectionColumnView(section: section, card: card, model: model, instances: instances)
+                    if viewport.width >= 768 && sections.count > 1 {
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12, alignment: .top),
+                                            GridItem(.flexible(), spacing: 12, alignment: .top)], spacing: 12) {
+                            ForEach(Array(sections.enumerated()), id: \.offset) { _, section in
+                                SectionColumnView(section: section, card: card, model: model, instances: instances)
+                            }
                         }
+                        .padding(.bottom, 4 + 12)
+                    } else {
+                        VStack(spacing: 12) {
+                            ForEach(Array(sections.enumerated()), id: \.offset) { _, section in
+                                SectionColumnView(section: section, card: card, model: model, instances: instances)
+                            }
+                        }
+                        .padding(.bottom, 4 + 12)
                     }
-                    .padding(.bottom, 4 + 12)
                     if let notes {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Session Notes:").font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted)

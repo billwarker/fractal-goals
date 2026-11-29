@@ -16,6 +16,7 @@ public final class HeaderModel {
     public let rootId: String
     public private(set) var fractals: [SelectionModel.Fractal] = []
     public private(set) var activeSession: ActiveSession?
+    public private(set) var isAiEnabled = false
     let app: AppModel
 
     public init(app: AppModel, rootId: String) {
@@ -30,7 +31,19 @@ public final class HeaderModel {
     public func observe() async {
         async let goals: Void = observeFractals()
         async let sessions: Void = observeSessions()
-        _ = await (goals, sessions)
+        async let ai: Void = loadAiStatus()
+        _ = await (goals, sessions, ai)
+    }
+
+    private func loadAiStatus() async {
+        if let pref = app.user?["preferences"]?["ai_enabled"]?.bool { isAiEnabled = pref }
+        guard let api = app.account?.api else { return }
+        if let res = try? await api.get("ai/connections", as: JSONValue.self) {
+            let list = res["connections"]?.array ?? res.array ?? []
+            if list.contains(where: { ($0["enabled"]?.bool ?? true) && ($0["has_key"]?.bool ?? true) }) {
+                isAiEnabled = true
+            }
+        }
     }
 
     private func observeFractals() async {
