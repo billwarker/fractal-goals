@@ -104,8 +104,8 @@ public enum GoalCondition {
         draft.name = condition["name"]?.string ?? ""
         draft.kind = condition["kind"]?.string ?? "single_session"
         draft.measure = condition["measure"]?.string ?? "sets"
-        draft.minSets = text(condition["min_sets"].flatMap { $0.isNull ? nil : $0 } ?? .number(1))
-        draft.requiredCount = text(condition["required_count"].flatMap { $0.isNull ? nil : $0 } ?? .number(3))
+        draft.minSets = text(condition["min_sets"].nonNull ?? .number(1))
+        draft.requiredCount = text(condition["required_count"].nonNull ?? .number(3))
         draft.metricId = condition["metric_definition_id"]?.string ?? ""
         draft.op = condition["operator"]?.string ?? ">="
         draft.targetValue = text(condition["target_value"])

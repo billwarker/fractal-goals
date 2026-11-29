@@ -197,8 +197,8 @@ public struct GoalTimelineEntry: Sendable {
         } else {
             activityInstance = nil
         }
-        activityDefinition = payload["activity_definition"].flatMap { $0.isNull ? nil : $0 }
-        progressRecord = payload["progress_comparison"].flatMap { $0.isNull ? nil : $0 }
+        activityDefinition = payload["activity_definition"].nonNull
+        progressRecord = payload["progress_comparison"].nonNull
         goalType = isGoalEntry ? payload["type"]?.string : nil
         levelBadge = isGoalEntry && !isLifecycle ? levelName : nil
         completedGoal = type == "goal.completed"

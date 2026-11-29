@@ -106,3 +106,12 @@ extension JSONValue: ExpressibleByStringLiteral, ExpressibleByIntegerLiteral, Ex
     }
     public init(nilLiteral: ()) { self = .null }
 }
+
+extension Optional where Wrapped == JSONValue {
+    /// The value unless it's missing or JSON null. (A closure returning `nil` for JSONValue makes
+    /// `.null`, since JSONValue is ExpressibleByNilLiteral, so `?? fallback` would never apply.)
+    public var nonNull: JSONValue? {
+        guard case .some(let value) = self, !value.isNull else { return Optional<JSONValue>.none }
+        return value
+    }
+}

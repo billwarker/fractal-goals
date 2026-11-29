@@ -12,6 +12,8 @@ struct RouteTests {
         #expect(Route.page("/r/goals") == .goals(rootId: "r"))
         #expect(Route.page("/r/analytics") == .analytics(rootId: "r"))
         #expect(Route.page("/r/manage-activities") == .activities(rootId: "r"))
+        #expect(Route.page("/r/create-session") == .createSession(rootId: "r"))
+        #expect(Route.page("/r/create-session?source=quick") == .createSession(rootId: "r", source: "quick"))
         #expect(Route.page("/r/manage-session-templates") == .templates(rootId: "r"))
         #expect(Route.page("/r/goals?settings=account") == .settings(rootId: "r", section: "account"))
         #expect(Route.page("/?settings=general") == .settings(rootId: nil, section: "general"))

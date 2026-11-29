@@ -74,7 +74,7 @@ public enum SessionOps {
     /// applySessionCompletion: a paused session ends at its pause, else at its recorded end or now; quick
     /// sessions carry no end or duration.
     static func completion(_ session: JSONValue, completed: Bool, at: String) -> [String: JSONValue] {
-        let field = { (key: String) in session[key].flatMap { $0.isNull ? nil : $0 } ?? session["attributes"]?[key] ?? .null }
+        let field = { (key: String) in session[key].nonNull ?? session["attributes"]?[key] ?? .null }
         var fields: [String: JSONValue] = ["completed": .bool(completed), "completed_at": completed ? .string(at) : .null]
         if !completed {
             fields.merge(["session_end": .null, "total_duration_seconds": .null, "is_paused": false, "last_paused_at": .null]) { $1 }
@@ -242,7 +242,7 @@ public enum SessionOps {
     static func instanceBase(_ instance: JSONValue, updates: [String: JSONValue], replaced: JSONValue?) -> [String: JSONValue] {
         let metric = { (row: JSONValue) -> JSONValue in
             ["metric_id": row["metric_id"] ?? row["metric_definition_id"] ?? .null,
-             "split_id": row["split_id"].flatMap { $0.isNull ? nil : $0 } ?? .null, "value": row["value"] ?? .null]
+             "split_id": row["split_id"].nonNull ?? .null, "value": row["value"] ?? .null]
         }
         if updates["metrics"] != nil {
             if let before = replaced?["base_metrics"] { return ["base_metrics": before] }
@@ -276,7 +276,7 @@ public enum SessionOps {
         if let sets = updates["sets"]?.array {
             updates["sets"] = .array(sets.map { set in
                 var row = set.object ?? [:]
-                if row["id"]?.string == nil { row["id"] = row["instance_id"].flatMap { $0.isNull ? nil : $0 } ?? .string(RecordOps.newId()) }
+                if row["id"]?.string == nil { row["id"] = row["instance_id"].nonNull ?? .string(RecordOps.newId()) }
                 return .object(row)
             })
         }

@@ -88,6 +88,9 @@ struct MainView: View {
                     case .program(let rootId, let programId):
                         ProgramsView(model: ProgramCalendarModel(app: model, rootId: rootId, focusProgramId: programId), path: $path)
                     case .settings(let rootId, let section): SettingsView(model: SettingsModel(app: model, rootId: rootId), open: section, path: $path)
+                    case .createSession(let rootId, let source):
+                        CreateSessionView(model: CreateSessionModel(app: model, rootId: rootId,
+                                                                    source: source.flatMap(CreateSessionModel.Source.init(rawValue:))), path: $path)
                     case .activities(let rootId): ActivitiesView(model: ActivitiesModel(app: model, rootId: rootId), path: $path)
                     case .templates(let rootId): TemplatesView(model: TemplatesModel(app: model, rootId: rootId), path: $path)
                     case .analytics(let rootId): AnalyticsView(model: AnalyticsModel(app: model, rootId: rootId), path: $path)

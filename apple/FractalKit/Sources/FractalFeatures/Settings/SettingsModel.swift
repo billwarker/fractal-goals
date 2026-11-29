@@ -54,7 +54,7 @@ public final class SettingsModel {
     public func loadGeneral() async {
         guard let rootId, let mirror = app.account?.mirror else { return }
         let root = try? await mirror.entity("goal", id: rootId)?.data
-        progressSettings = (root?["attributes"]?["progress_settings"] ?? root?["progress_settings"]).flatMap { $0.isNull ? nil : $0 }
+        progressSettings = (root?["attributes"]?["progress_settings"] ?? root?["progress_settings"]).nonNull
     }
 
     /// normalizeActiveGoalWindowDays (useFlowTreeMetrics.js): whole days from 1 to 90, 7 when unreadable.

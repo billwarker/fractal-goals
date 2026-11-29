@@ -231,6 +231,45 @@ final class ParityCaptureTests: XCTestCase {
         save("extras-days", to: directory)
     }
 
+    /// Create Session (with no session running): the sources, a template chosen, a quick session with an activity.
+    func testCaptureCreateSession() throws {
+        guard let directory = ProcessInfo.processInfo.environment["PARITY_DIR"] else {
+            throw XCTSkip("Set TEST_RUNNER_PARITY_DIR to capture")
+        }
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing"]
+        app.launchEnvironment["FRACTAL_API_URL"] = "http://127.0.0.1:8012"
+        app.launch()
+        let field = app.textFields["Username or Email"]
+        if field.waitForExistence(timeout: 10) {
+            field.tap()
+            field.typeText("sweep_admin")
+            let password = app.secureTextFields["Password"]
+            password.tap()
+            password.typeText("SweepAdmin123!")
+            app.buttons["LOG IN"].tap()
+        }
+        let fractal = app.staticTexts["Play jazz guitar at a jam session"].firstMatch
+        XCTAssertTrue(fractal.waitForExistence(timeout: 60))
+        fractal.tap()
+        sleep(2)
+        app.buttons["+ ADD SESSION"].firstMatch.tap()
+        sleep(3)
+        save("cs-start", to: directory)
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "sections")).firstMatch.tap()
+        sleep(1)
+        save("cs-template", to: directory)
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Quick Session")).firstMatch.tap()
+        sleep(1)
+        save("cs-quick", to: directory)
+        app.buttons["+ Add activity"].firstMatch.tap()
+        sleep(1)
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Scale practice")).firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Apply'")).firstMatch.tap()
+        sleep(1)
+        save("cs-quick-activity", to: directory)
+    }
+
     /// Manage Activities (and its builder), Manage Session Templates (and its builder), and Analytics.
     func testCaptureCatalogue() throws {
         guard let directory = ProcessInfo.processInfo.environment["PARITY_DIR"] else {
@@ -294,6 +333,23 @@ final class ParityCaptureTests: XCTestCase {
             sleep(3)
             save(name, to: directory)
         }
+        let home = app.buttons["Analytics home"].firstMatch
+        if home.exists { home.tap(); sleep(1) }
+        app.buttons["Sessions"].firstMatch.tap()
+        sleep(1)
+        app.buttons["Session Trends"].firstMatch.tap()
+        sleep(2)
+        app.buttons["Show Sidebar"].firstMatch.tap()
+        sleep(2)
+        save("an-sidebar", to: directory)
+        app.buttons["Session template"].firstMatch.tap()
+        sleep(1)
+        app.buttons["Daily practice"].firstMatch.tap()
+        sleep(1)
+        save("an-sidebar-filter", to: directory)
+        app.buttons["Hide filters panel"].firstMatch.tap()
+        sleep(2)
+        save("an-filtered", to: directory)
         app.buttons["Saved Analytics"].firstMatch.tap()
         sleep(2)
         save("an-saved", to: directory)

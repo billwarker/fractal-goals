@@ -118,9 +118,10 @@ public enum CircuitOps {
     /// buildPlaceholderRun: the run the server creates from a circuit definition, with the ids it
     /// derives from this run's id, inserted into the section (insertCircuitItem), with the activity
     /// instances its set-based slots and non-set members use.
-    public static func create(rootId: String, session: JSONValue, definition: JSONValue, sectionIndex: Int, itemIndex: Int? = nil,
-                              runId: String = RecordOps.newId(), at: String = SessionOps.now()) -> OpDraft {
-        let sessionId = session["id"]?.string ?? ""
+    /// buildPlaceholderRun with placeholderCircuitInstances: a run of `definition` made on this device, with
+    /// `rounds` rounds, the instances its slots and members need, and every id it creates.
+    public static func placeholderRun(rootId: String, sessionId: String, definition: JSONValue, runId: String, rounds count: Int = 1,
+                                      prescription: JSONValue? = nil, at: String) -> (run: JSONValue, instances: [JSONValue], creates: [String]) {
         let sources = (definition["slots"]?.array ?? []).sorted { ($0["sort_order"]?.number ?? 0) < ($1["sort_order"]?.number ?? 0) }
         let slots: [JSONValue] = sources.map { source in
             let activity = source["activity"] ?? [:]
@@ -137,14 +138,16 @@ public enum CircuitOps {
                                         "metric_definitions": activity["metric_definitions"] ?? [],
                                         "split_definitions": activity["split_definitions"] ?? []]]
         }
-        let first = round(slots: slots, roundId: CircuitIds.initialRoundId(run: runId, roundNumber: 1), number: 1, tags: [])
+        let rounds = (1...max(1, count)).map { number in
+            round(slots: slots, roundId: CircuitIds.initialRoundId(run: runId, roundNumber: number), number: number, tags: [])
+        }
         let run: JSONValue = [
             "id": .string(runId), "root_id": .string(rootId), "session_id": .string(sessionId),
             "circuit_definition_id": definition["id"] ?? .null, "source_version": definition["version"] ?? .null,
-            "name": definition["name"] ?? "Circuit", "description": definition["description"] ?? "", "round_count": 1,
-            "prescription": .null, "status": "planned", "time_start": .null, "time_stop": .null, "duration_seconds": .null,
+            "name": definition["name"] ?? "Circuit", "description": definition["description"] ?? "", "round_count": .number(Double(rounds.count)),
+            "prescription": prescription ?? .null, "status": "planned", "time_start": .null, "time_stop": .null, "duration_seconds": .null,
             "is_paused": false, "last_paused_at": .null, "total_paused_seconds": 0, "completed_at": .null,
-            "created_at": .string(at), "updated_at": .string(at), "tags": [], "slots": .array(slots), "rounds": [first],
+            "created_at": .string(at), "updated_at": .string(at), "tags": [], "slots": .array(slots), "rounds": .array(rounds),
         ]
         let instance = { (id: String, slot: JSONValue?) in
             SessionOps.placeholder(id: id, sessionId: sessionId,
@@ -153,15 +156,25 @@ public enum CircuitOps {
                                    groupName: nil, at: at)
         }
         let instances = slots.compactMap { slot in slot["activity_instance_id"]?.string.map { instance($0, slot) } }
-            + (first["members"]?.array ?? []).compactMap { member -> JSONValue? in
-                guard member["activity_set_id"]?.isNull != false, let id = member["activity_instance_id"]?.string else { return nil }
-                return instance(id, slots.first { $0["id"] == member["circuit_run_slot_id"] })
+            + rounds.flatMap { round in
+                (round["members"]?.array ?? []).compactMap { member -> JSONValue? in
+                    guard member["activity_set_id"]?.isNull != false, let id = member["activity_instance_id"]?.string else { return nil }
+                    return instance(id, slots.first { $0["id"] == member["circuit_run_slot_id"] })
+                }
             }
+        let creates = [runId] + slots.flatMap { [$0["id"]?.string, $0["activity_instance_id"]?.string].compactMap { $0 } }
+            + rounds.flatMap(roundIds)
+        return (run, instances, creates)
+    }
+
+    public static func create(rootId: String, session: JSONValue, definition: JSONValue, sectionIndex: Int, itemIndex: Int? = nil,
+                              runId: String = RecordOps.newId(), at: String = SessionOps.now()) -> OpDraft {
+        let sessionId = session["id"]?.string ?? ""
+        let (run, instances, creates) = placeholderRun(rootId: rootId, sessionId: sessionId, definition: definition, runId: runId, at: at)
         let items = SessionOps.sessionData + [.key("sections"), .index(sectionIndex), .key("items")]
         var body: [String: JSONValue] = ["id": .string(runId), "circuit_definition_id": definition["id"] ?? .null,
                                          "section_index": .number(Double(sectionIndex))]
         if let itemIndex { body["item_index"] = .number(Double(itemIndex)) }
-        let creates = [runId] + slots.flatMap { [$0["id"]?.string, $0["activity_instance_id"]?.string].compactMap { $0 } } + roundIds(first)
         return OpDraft(scope: sessionId, kind: "session.circuit.create", method: "POST", path: "\(rootId)/sessions/\(sessionId)/circuit-runs",
                        body: .object(body),
                        effects: [SessionOps.effect(session, instances.map { .upsert([.key("activity_instances")], $0) } + [
@@ -185,7 +198,7 @@ public enum CircuitOps {
         if tags.contains(where: matches) { return tags }
         let key = data["definition_id"]?.string ?? normalized(data["name"]?.string)
         return tags + [["id": .string("pending-\(key)"), "definition_id": data["definition_id"] ?? .null, "name": data["name"] ?? "",
-                        "color": data["color"].flatMap { $0.isNull ? nil : $0 } ?? .null, "sort_order": .number(Double(tags.count))]]
+                        "color": data["color"].nonNull ?? .null, "sort_order": .number(Double(tags.count))]]
     }
 
     /// Tags a whole run, or one round.
@@ -254,7 +267,7 @@ public enum CircuitOps {
     }
 
     static func metricKey(_ metric: JSONValue) -> String {
-        "\((metric["metric_definition_id"] ?? metric["metric_id"])?.string ?? "")|\((metric["split_id"].flatMap { $0.isNull ? nil : $0 } ?? metric["split_definition_id"])?.string ?? "")"
+        "\((metric["metric_definition_id"] ?? metric["metric_id"])?.string ?? "")|\((metric["split_id"].nonNull ?? metric["split_definition_id"])?.string ?? "")"
     }
 
     /// cascadeMemberMetric: this member's value into the same slot's empty entry in every later round.

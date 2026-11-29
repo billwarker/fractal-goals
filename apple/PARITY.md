@@ -28,7 +28,7 @@ the signed-in phone app, or admin).
 | `/:rootId/notes` | in progress | Notes |
 | `/:rootId/logs` | web only | Logs (admin) |
 | `/:rootId/session/:sessionId` | in progress | Session Detail |
-| `/:rootId/create-session` | web | Create Session |
+| `/:rootId/create-session` | in progress | Create Session |
 | `/:rootId/manage-session-templates` | in progress | Templates |
 | `/:rootId/manage-activities` | in progress | Activities |
 
@@ -49,9 +49,9 @@ the signed-in phone app, or admin).
 | `sessions` | in progress | Sessions |
 | `quick-session-modal` | in progress | Session Detail |
 | `session-detail` | in progress | Session Detail |
-| `create-session` | web | Create Session |
-| `create-session-quick` | web | Create Session |
-| `create-session-quick-selector` | web | Create Session |
+| `create-session` | in progress | Create Session |
+| `create-session-quick` | in progress | Create Session |
+| `create-session-quick-selector` | in progress | Create Session |
 | `programs` | in progress | Programs |
 | `program-calendar` | in progress | Programs |
 | `analytics` | in progress | Analytics |
@@ -235,7 +235,8 @@ and tags modals at phone width.
 - [x] Groups: create, edit (parent, linked goals), delete, move top-level groups up and down
 - [x] Circuits: the list, the builder (activities in order), duplicate, delete
 - [x] Manage Metrics (create, copy, edit, delete) and Manage Tags (tags by family; create, rename, recolour, archive, restore; families)
-- [ ] Dragging an activity between groups (the group field in the builder moves it); tag merges, reordering and impact; metric input types
+- [x] Moving an activity to another group (the web drags it; here the card's press-and-hold menu, or the builder's group field)
+- [ ] Tag merges, reordering and impact; metric input types
 - [ ] Captures in dark and at 440 pt
 
 ### Templates
@@ -256,11 +257,25 @@ From `pages/Analytics.jsx` and `components/analytics/` at phone width: one chart
 - [x] Looks like mobile web: the view name, Save and Saved Analytics, the window with home and back, category and chart cards, Session Summary matching the web's figures side by side (390 pt light)
 - [x] Every chart in the registry: Goals (summary, completion timeline, time per goal, completion rate, aging, momentum, stale goals), Sessions (summary, trends, section time, streaks, start and end times, duration histogram), Activities (scatter, activity trends, metric trends, metric progress, group mix), each computed as the web computes it (calendar buckets checked against `chart_grain_cases.json`)
 - [x] Saved views: open, save, save as, duplicate, delete; a saved view on a goal opens here
-- [ ] The filters sidebar (date range, goals, activities, tags), splitting the window, annotations and setting goals from a chart, grouping trends by template or program day, the query console
+- [x] The filters sheet behind Show Sidebar: time range, goals (with sub-goals and inherited activities), activities, tags (Activities charts), session template and program day, resolved as analyticsGlobalFilters.js resolves them (`analytics_filter_cases.json`) and saved with the view; Reset Filters; the open chart's settings (measure, bucket size, group by, markers, buckets, metric) there as on the web
+- [x] Session Trends grouped by session template or program day
+- [ ] Splitting the window into several charts (dashboards) and each chart's own filters; annotations and setting goals from a chart; the query console
 - [ ] Captures in dark and at 440 pt
 
 ### Shared checks
 
 - [x] Shared fixtures the ports run against: `prescription_cases.json`, `goal_condition_series_cases.json`, `goal_timeline_entry_cases.json`, `program_duplication_cases.json` (written by `client/scripts/export-shared-model-cases.mjs`), with `chart_grain_cases.json` and the earlier ones
-- [x] XCUITest journeys against the test server (`apple/App/UITests/JourneyTests.swift`): complete and uncomplete a goal; add a child goal offline, then reconnect; run a session offline, then reconnect; mark a program day complete
+- [x] XCUITest journeys against the test server (`apple/App/UITests/JourneyTests.swift`): complete and uncomplete a goal; add a child goal offline, then reconnect; run a session offline, then reconnect; mark a program day complete; start a session from a template; start one offline, then reconnect; log a quick session offline, then reconnect
+
+### Create Session
+
+From `pages/CreateSession.jsx` and `components/createSession/` at phone width.
+
+- [x] Looks like mobile web: Session Goals, the numbered steps, source cards with the chosen one ticked, template cards (badge, Active Program, sections, average, last used, ✓ Selected), the footer (390 pt light)
+- [x] The source shown first as the web chooses it; a program's days for today (`day-options`) and a day's sessions (Required, Optional, Done today); any template
+- [x] Starting online creates the session on the server; offline it starts on this phone with every id chosen as the server would (sessionStart.js) and syncs on reconnecting; the payload checked against `create_session_cases.json`
+- [x] Quick sessions: add activities (up to 20), values per metric and per set, notes, reorder, remove; completed through the queue (`session.quick.complete`), offline too; recent quick sessions, one per set of activities, repeated with last time's values
+- [x] A session already running opens instead, as the web redirects; Session Goals chosen by goal
+- [ ] A program's previous days, the dated plan chooser (SessionPlanChooser), the program's goal scope toggle, the starter-template empty state, `?activities=` from a program day
+- [ ] Captures in dark and at 440 pt
 

@@ -14,13 +14,17 @@ struct AnalyticsView: View {
     @State private var naming = false
     @State private var name = ""
     @State private var failure: String?
+    @State private var filtersOpen = false
+    @State private var picker: Picker?
+
+    enum Picker { case goals, activities, tags }
 
     var body: some View {
         VStack(spacing: 0) {
             AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: .analytics, path: $path)
             header
             ScrollView {
-                window.padding(.horizontal, 16).padding(.vertical, 16)
+                window.padding(.horizontal, 16).padding(.top, 16).padding(.bottom, MobilePageFooter.height + 16)
             }
             .gridPaper(spacing: 16)
             .refreshable { await model.refresh() }
@@ -30,6 +34,27 @@ struct AnalyticsView: View {
         .toolbar(.hidden, for: .navigationBar)
         #endif
         .task { await model.observe() }
+        .overlay(alignment: .bottom) {
+            MobilePageFooter(label: filtersOpen ? "Hide Sidebar" : "Show Sidebar", expanded: filtersOpen) { filtersOpen.toggle() }
+        }
+        .overlay {
+            BottomSheet(isPresented: $filtersOpen) {
+                AnalyticsFiltersPane(model: model, hide: { filtersOpen = false }, picker: $picker)
+            }
+        }
+        .overlay {
+            switch picker {
+            case .goals:
+                GoalPicker(options: GoalTree(rootId: model.rootId, goals: goalRecords, levels: app.goalLevels(rootId: model.rootId)).nodes
+                    .map { ($0.goal, $0.depth) }, levels: app.goalLevels(rootId: model.rootId), initial: model.filters.goalIds,
+                           apply: { model.filters.goalIds = $0 }, close: { picker = nil })
+            case .activities:
+                ActivityPicker(activities: model.activities, groups: model.groups, initial: model.filters.activityIds,
+                               apply: { model.filters.activityIds = $0.sorted() }, close: { picker = nil })
+            case .tags, nil:
+                EmptyView()
+            }
+        }
         .sheet(isPresented: $savedOpen) { SavedAnalyticsSheet(model: model) }
         .alert("Save view", isPresented: $naming) {
             TextField("View name", text: $name)
@@ -37,6 +62,13 @@ struct AnalyticsView: View {
             Button("Cancel", role: .cancel) {}
         } message: { Text("Name this analytics view.") }
     }
+
+    /// The fractal's goals as records, for the goal filter's tree.
+    private var goalRecords: [JSONValue] { model.allGoalRows.map { row in
+        var object = row.object ?? [:]
+        object["attributes"] = ["parent_id": row["parent_id"] ?? .null, "type": row["type"] ?? .null]
+        return .object(object)
+    } }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -149,7 +181,7 @@ struct AnalyticsChart: View {
     let visualization: AnalyticsModel.Visualization
     @Environment(\.colorScheme) private var scheme
 
-    private var sessions: [JSONValue] { model.evidence.sessions }
+    private var sessions: [JSONValue] { model.scopedEvidence.sessions }
     private var goals: [JSONValue] { model.goalRows }
 
     var body: some View {
@@ -181,7 +213,7 @@ struct AnalyticsChart: View {
         case ("sessions", "startDistribution"): startDistribution
         case ("sessions", "durationHistogram"): durationHistogram
         case ("activities", "groupMix"):
-            bars(AnalyticsCharts.groupMix(activities: model.activities, groups: model.groups, instances: model.evidence.instances), unit: nil,
+            bars(AnalyticsCharts.groupMix(activities: model.activities, groups: model.groups, instances: model.scopedEvidence.instances), unit: nil,
                  empty: "The group mix appears once activities have been done in this scope.")
         case ("activities", "activityTrends"): activityTrends
         case ("activities", "metricProgress"): metricProgress
@@ -295,33 +327,55 @@ struct AnalyticsChart: View {
         }
     }
 
-    private var grainControl: some View {
-        ToggleTabs(items: [("auto", "Auto"), ("day", "Day"), ("week", "Week"), ("month", "Month")], value: binding("grain", "auto"))
+    private func groupNames(_ groupBy: String) -> [String: String] {
+        if groupBy == "template" {
+            return Dictionary(model.templates.compactMap { t in t["id"]?.string.map { ($0, t["name"]?.string ?? "Template") } },
+                              uniquingKeysWith: { first, _ in first })
+        }
+        return Dictionary(model.programDayChoices.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    private func groupedChart(_ result: (grain: String, rows: [AnalyticsCharts.GroupedRow]), byTime: Bool) -> some View {
+        Group {
+            if result.rows.isEmpty {
+                empty("Sessions appear once there's history in this scope.")
+            } else {
+                Chart(result.rows) { row in
+                    BarMark(x: .value("Date", ChartGrain.dateFor(row.key), unit: result.grain == "month" ? .month : result.grain == "week" ? .weekOfYear : .day),
+                            y: .value("Sessions", byTime ? row.seconds / 3600 : Double(row.count)))
+                        .foregroundStyle(by: .value("Group", row.group))
+                }
+                .chartYAxisLabel(byTime ? "Hours" : "Sessions")
+                .frame(height: 240)
+            }
+        }
     }
 
     private var sessionTrends: some View {
         let measure = model.state["measure"]?.string ?? "sessions"
         return VStack(alignment: .leading, spacing: 12) {
-            ToggleTabs(items: [("sessions", "Sessions"), ("duration", "Duration")], value: binding("measure", "sessions"))
-            grainControl
-            bucketChart(AnalyticsCharts.sessionTrends(sessions, grain: model.state["grain"]?.string, timeZone: model.timeZone),
-                        byTime: measure == "duration", label: "Sessions")
+            if let groupBy = model.state["groupBy"]?.string, groupBy == "template" || groupBy == "programDay" {
+                groupedChart(AnalyticsCharts.groupedSessionTrends(sessions, groupBy: groupBy, grain: model.state["grain"]?.string,
+                                                                  timeZone: model.timeZone, names: groupNames(groupBy)),
+                             byTime: measure == "duration")
+            } else {
+                bucketChart(AnalyticsCharts.sessionTrends(sessions, grain: model.state["grain"]?.string, timeZone: model.timeZone),
+                            byTime: measure == "duration", label: "Sessions")
+            }
         }
     }
 
     private var activityTrends: some View {
         let measure = model.state["measure"]?.string ?? "count"
         return VStack(alignment: .leading, spacing: 12) {
-            ToggleTabs(items: [("count", "Activities"), ("duration", "Duration")], value: binding("measure", "count"))
-            grainControl
-            bucketChart(AnalyticsCharts.activityTrends(model.evidence.instances, activityId: model.activityId,
+            bucketChart(AnalyticsCharts.activityTrends(model.scopedEvidence.instances, activityId: model.activityId,
                                                        grain: model.state["grain"]?.string, timeZone: model.timeZone),
                         byTime: measure == "duration", label: "Activities")
         }
     }
 
     private var sectionTime: some View {
-        let rows = AnalyticsCharts.sectionTime(sessions, instances: model.evidence.instances)
+        let rows = AnalyticsCharts.sectionTime(sessions, instances: model.scopedEvidence.instances)
         return VStack(alignment: .leading, spacing: 12) {
             if rows.isEmpty {
                 empty("Section time appears after activities have tracked time inside session sections.")
@@ -366,15 +420,6 @@ struct AnalyticsChart: View {
         let markers = model.state["markers"]?.array?.compactMap(\.string) ?? ["start"]
         let series = markers.map { marker in (marker == "end" ? "Session End" : "Session Start", AnalyticsCharts.hours(sessions, field: marker, timeZone: model.timeZone)) }
         return VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 14) {
-                ForEach([("start", "Session Start"), ("end", "Session End")], id: \.0) { marker in
-                    WebCheckbox(label: marker.1, isOn: Binding(get: { markers.contains(marker.0) }, set: { on in
-                        var next = markers.filter { $0 != marker.0 }
-                        if on { next.append(marker.0) }
-                        if !next.isEmpty { model.state["markers"] = .array(next.map(JSONValue.string)) }
-                    }))
-                }
-            }
             Chart {
                 ForEach(series, id: \.0) { name, counts in
                     ForEach(Array(counts.enumerated()), id: \.offset) { hour, count in
@@ -391,8 +436,6 @@ struct AnalyticsChart: View {
     private var durationHistogram: some View {
         let count = Int(model.state["bucketCount"]?.number ?? 5)
         return VStack(alignment: .leading, spacing: 12) {
-            Stepper("Buckets: \(count)", value: Binding(get: { count }, set: { model.state["bucketCount"] = .number(Double($0)) }), in: 1...30)
-                .font(Metric.font(size: 13))
             bars(AnalyticsCharts.durationHistogram(sessions, count: count), unit: nil, empty: "Session lengths appear once sessions are recorded.")
         }
     }
@@ -489,15 +532,11 @@ struct AnalyticsChart: View {
     private var metricProgress: some View {
         let metrics = selectedActivity?["metric_definitions"]?.array ?? []
         let metricId = model.state["metric"]?.string ?? metrics.first { $0["track_progress"]?.bool != false }?["id"]?.string
-        let rows = AnalyticsCharts.metricProgress(model.evidence.instances[model.activityId ?? ""] ?? [], metricId: metricId)
+        let rows = AnalyticsCharts.metricProgress(model.scopedEvidence.instances[model.activityId ?? ""] ?? [], metricId: metricId)
         return VStack(alignment: .leading, spacing: 12) {
             if model.activityId == nil {
                 empty("Choose an activity to see its progress.")
             } else {
-                if !metrics.isEmpty {
-                    SettingsSelect(options: metrics.compactMap { metric in metric["id"]?.string.map { ($0, metric["name"]?.string ?? "") } },
-                                   value: Binding(get: { metricId ?? "" }, set: { model.state["metric"] = .string($0) }))
-                }
                 if rows.isEmpty {
                     empty("Metric progress appears once two included activity instances can be compared.")
                 } else {

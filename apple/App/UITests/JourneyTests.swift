@@ -62,6 +62,7 @@ final class JourneyTests: XCTestCase {
 
     /// A session run offline (an activity's timer started) is saved on reconnecting.
     func testRunASessionOfflineThenReconnect() async throws {
+        try await setCircuitPractice(open: true)
         let session = try await sessionInProgress()
         let sessionId = try XCTUnwrap(session["id"] as? String)
         let instanceIds = ((session["activity_instances"] as? [[String: Any]]) ?? []).compactMap { $0["id"] as? String }
@@ -113,7 +114,69 @@ final class JourneyTests: XCTestCase {
         try await waitFor("the day back on automatic") { try await self.manualStatus(on: key) == nil }
     }
 
+    /// Create Session: a template started online opens the new session.
+    func testStartASessionFromATemplate() async throws {
+        try await setCircuitPractice(open: false)
+        let before = try await sessionIds()
+        openFractal()
+        tap("+ ADD SESSION")
+        chooseTemplate()
+        tap("Create Session")
+        XCTAssertTrue(app.buttons["Details"].firstMatch.waitForExistence(timeout: 20), "the new session opens")
+        try await waitFor("the session on the server") { try await self.sessionIds().subtracting(before).count == 1 }
+        try await cleanUp(sessionsNotIn: before)
+    }
+
+    /// Create Session offline: the template's session starts on the phone and reaches the server on reconnecting.
+    func testStartASessionOfflineThenReconnect() async throws {
+        try await setCircuitPractice(open: false)
+        let before = try await sessionIds()
+        openFractal()
+        tap("+ ADD SESSION")
+        chooseTemplate()
+        setNetwork(offline: true)
+        tap("Create Session")
+        XCTAssertTrue(app.buttons["Details"].firstMatch.waitForExistence(timeout: 20), "the session opens offline")
+        let early = try await sessionIds().subtracting(before)
+        XCTAssertTrue(early.isEmpty, "nothing should reach the server while offline")
+        setNetwork(offline: false)
+        try await waitFor("the started session to sync") { try await self.sessionIds().subtracting(before).count == 1 }
+        try await cleanUp(sessionsNotIn: before)
+    }
+
+    /// A quick session completed offline is kept on the phone and saved on reconnecting.
+    func testLogAQuickSessionOfflineThenReconnect() async throws {
+        try await setCircuitPractice(open: false)
+        let before = try await sessionIds()
+        openFractal()
+        tap("+ ADD SESSION")
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Quick Session")).firstMatch.tap()
+        tap("+ Add activity")
+        XCTAssertTrue(app.staticTexts["Add activities"].firstMatch.waitForExistence(timeout: 5), "the activity picker")
+        app.buttons["Transcription"].firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Apply'")).firstMatch.tap()
+        setNetwork(offline: true)
+        tap("Complete Session")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Quick session saved on this device'")).firstMatch
+            .waitForExistence(timeout: 10))
+        let early = try await sessionIds().subtracting(before)
+        XCTAssertTrue(early.isEmpty, "nothing should reach the server while offline")
+        setNetwork(offline: false)
+        try await waitFor("the quick session to sync") { try await self.sessionIds().subtracting(before).count == 1 }
+        try await cleanUp(sessionsNotIn: before)
+    }
+
     // MARK: App steps
+
+    private func chooseTemplate() {
+        let card = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "sections")).firstMatch
+        if !card.waitForExistence(timeout: 5) {
+            app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "From Template")).firstMatch.tap()
+        }
+        XCTAssertTrue(card.waitForExistence(timeout: 10))
+        card.tap()
+        sleep(1)
+    }
 
     private func openFractal() {
         app.launchArguments = ["--ui-testing"]
@@ -216,6 +279,25 @@ final class JourneyTests: XCTestCase {
             as? [String: Any]
         let days = (feed?["program_days"] as? [[String: Any]]) ?? []
         return days.first { $0["date"] as? String == day }?["manual_status"] as? String
+    }
+
+    func sessionIds() async throws -> Set<String> {
+        let list = try await request("GET", "\(Self.root)/sessions?limit=200") as? [String: Any]
+        return Set(((list?["sessions"] as? [[String: Any]]) ?? []).compactMap { $0["id"] as? String })
+    }
+
+    /// Deletes the sessions a journey made, then reopens the seeded session in progress.
+    func cleanUp(sessionsNotIn before: Set<String>) async throws {
+        for id in try await sessionIds().subtracting(before) { try await request("DELETE", "\(Self.root)/sessions/\(id)") }
+        try await setCircuitPractice(open: true)
+    }
+
+    /// parity-extras.mjs's "Circuit practice", left running for the captures; closed while a journey creates sessions.
+    func setCircuitPractice(open: Bool) async throws {
+        let list = try await request("GET", "\(Self.root)/sessions?limit=200") as? [String: Any]
+        guard let id = ((list?["sessions"] as? [[String: Any]]) ?? []).first(where: { $0["name"] as? String == "Circuit practice" })?["id"] as? String
+        else { return }
+        try await request("PUT", "\(Self.root)/sessions/\(id)", ["completed": !open])
     }
 
     func sessionInProgress() async throws -> [String: Any] {

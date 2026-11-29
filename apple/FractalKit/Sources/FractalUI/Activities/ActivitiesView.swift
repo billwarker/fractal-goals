@@ -228,6 +228,19 @@ struct ActivitiesView: View {
         }
         .onTapGesture { sheet = .activity(activity, copy: false) }
         .accessibilityAddTraits(.isButton)
+        .contextMenu { moveMenu(activity) }
+    }
+
+    /// Dragging a card onto a group, on the web: here, the card's menu (press and hold) names the groups.
+    @ViewBuilder private func moveMenu(_ activity: JSONValue) -> some View {
+        let current = activity["group_id"]?.string
+        let id = activity["id"]?.string ?? ""
+        Section("Move to group") {
+            if current != nil { Button("Ungrouped") { run { try await model.move(activity: id, toGroup: nil) } } }
+            ForEach(model.groupChoices.filter { $0.id != current }, id: \.id) { choice in
+                Button(choice.label) { run { try await model.move(activity: id, toGroup: choice.id) } }
+            }
+        }
     }
 
     /// CircuitDefinitionCard: name, description, usage, Circuit and its activities in order; Duplicate and Delete.

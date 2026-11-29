@@ -14,6 +14,8 @@ public enum Route: Hashable {
     case programs(rootId: String)
     /// Settings (components/modals/SettingsModal.jsx), inside a fractal or not.
     case settings(rootId: String?, section: String? = nil)
+    /// Create Session (`/create-session`, `?source=` program, template or quick).
+    case createSession(rootId: String, source: String? = nil)
     /// Manage Activities (`/manage-activities`).
     case activities(rootId: String)
     /// Manage Session Templates (`/manage-session-templates`).
@@ -50,6 +52,7 @@ public enum Route: Hashable {
             if let goal = value("goal") { return .goal(rootId: segments[0], goalId: goal) }
             return .goals(rootId: segments[0])
         }
+        if segments.count == 2, segments[1] == "create-session" { return .createSession(rootId: segments[0], source: value("source")) }
         if segments.count == 2, segments[1] == "manage-activities" { return .activities(rootId: segments[0]) }
         if segments.count == 2, segments[1] == "manage-session-templates" { return .templates(rootId: segments[0]) }
         if segments.count == 2, segments[1] == "analytics" { return .analytics(rootId: segments[0]) }

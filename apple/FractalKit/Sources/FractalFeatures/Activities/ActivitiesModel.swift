@@ -223,6 +223,11 @@ public final class ActivitiesModel {
         await summary.load()
     }
 
+    /// Dropping an activity on a group (ManageActivities handleDrop): only its group changes.
+    public func move(activity id: String, toGroup groupId: String?) async throws {
+        _ = try await OnlineAction.send(app, "PUT", "\(rootId)/activities/\(id)", body: ["group_id": groupId.map(JSONValue.string) ?? .null])
+    }
+
     public func delete(activity id: String) async throws {
         _ = try await OnlineAction.send(app, "DELETE", "\(rootId)/activities/\(id)")
     }

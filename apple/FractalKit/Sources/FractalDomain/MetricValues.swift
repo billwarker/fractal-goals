@@ -121,7 +121,7 @@ public enum MetricValues {
 
     static func metricId(_ metric: JSONValue) -> String? { (metric["metric_id"] ?? metric["metric_definition_id"])?.string }
     static func splitId(_ metric: JSONValue) -> String? {
-        (metric["split_id"].flatMap { $0.isNull ? nil : $0 } ?? metric["split_definition_id"])?.string
+        (metric["split_id"].nonNull ?? metric["split_definition_id"])?.string
     }
 
     /// The value of a metric (in a split) among a set's or an instance's metrics.

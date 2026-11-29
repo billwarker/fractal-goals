@@ -138,3 +138,46 @@ struct TemplateDraftTests {
         }
     }
 }
+
+@Suite("Analytics filters, as analyticsGlobalFilters.js resolves them")
+struct AnalyticsFilterTests {
+    static let cases = SharedModelCaseTests.load("analytics_filter_cases.json")
+
+    @Test func goalActivityAndGroupFiltersKeepWhatTheWebKeeps() {
+        let instances = (Self.cases["activity_instances"]?.object ?? [:]).mapValues { $0.array ?? [] }
+        for item in Self.cases["resolve"]?.array ?? [] {
+            let resolved = AnalyticsFilters(item["filters"]).resolve(goals: Self.cases["goals"]?.array ?? [],
+                                                                    activities: Self.cases["activities"]?.array ?? [],
+                                                                    groups: Self.cases["activity_groups"]?.array ?? [], instances: instances)
+            let name = item["name"]?.string ?? ""
+            #expect(resolved.goalIds.sorted() == (item["goal_ids"]?.array ?? []).compactMap(\.string), "\(name) goals")
+            #expect(resolved.activityIds?.sorted() == item["activity_ids"]?.array?.compactMap(\.string), "\(name) activities")
+            #expect(resolved.sessionIds.sorted() == (item["session_ids"]?.array ?? []).compactMap(\.string), "\(name) sessions")
+        }
+    }
+
+    @Test func sessionAndTagScopesKeepWhatTheWebKeeps() {
+        let sessions = Self.cases["sessions"]?.array ?? []
+        let filters = Dictionary((Self.cases["resolve"]?.array ?? []).map { ($0["name"]?.string ?? "", $0["filters"]) }, uniquingKeysWith: { a, _ in a })
+        for item in Self.cases["session_scope"]?.array ?? [] {
+            let scope = AnalyticsFilters(filters[item["name"]?.string ?? ""] ?? nil)
+            #expect(sessions.filter(scope.keeps(session:)).compactMap { $0["id"]?.string } == (item["kept"]?.array ?? []).compactMap(\.string))
+        }
+        let instances = (Self.cases["activity_instances"]?.object ?? [:]).sorted { $0.key < $1.key }.flatMap { $0.value.array ?? [] }
+        for item in Self.cases["instance_scope"]?.array ?? [] {
+            let scope = AnalyticsFilters(item["filters"])
+            #expect(instances.filter { scope.keeps(instance: $0, session: [:]) }.compactMap { $0["id"]?.string }
+                    == (item["kept"]?.array ?? []).compactMap(\.string), "\(item["filters"] ?? .null)")
+        }
+    }
+
+    @Test func filtersSaveWithTheViewAndCountWhatsActive() {
+        var filters = AnalyticsFilters()
+        #expect(!filters.isActive && filters.activeCount == 0)
+        filters.goalIds = ["g"]
+        filters.tagIds = []
+        filters.start = "2026-11-01"
+        #expect(filters.activeCount == 3)
+        #expect(AnalyticsFilters(filters.json).goalIds == ["g"] && AnalyticsFilters(filters.json).tagIds == [])
+    }
+}

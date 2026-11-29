@@ -1,0 +1,323 @@
+{
+  "goals": [
+    {
+      "id": "root",
+      "parent_id": null
+    },
+    {
+      "id": "long",
+      "parent_id": "root"
+    },
+    {
+      "id": "mid",
+      "parent_id": "long"
+    },
+    {
+      "id": "other",
+      "parent_id": "root"
+    }
+  ],
+  "activity_groups": [
+    {
+      "id": "g1",
+      "parent_id": null,
+      "associated_goal_ids": [
+        "mid"
+      ]
+    },
+    {
+      "id": "g2",
+      "parent_id": "g1"
+    },
+    {
+      "id": "g3",
+      "parent_id": null
+    }
+  ],
+  "activities": [
+    {
+      "id": "a1",
+      "associated_goal_ids": [
+        "mid"
+      ],
+      "group_id": null
+    },
+    {
+      "id": "a2",
+      "associated_goal_ids": [],
+      "group_id": "g2"
+    },
+    {
+      "id": "a3",
+      "associated_goal_ids": [
+        "root"
+      ],
+      "group_id": "g3"
+    },
+    {
+      "id": "a4",
+      "associated_goal_ids": [
+        "other"
+      ],
+      "group_id": null
+    }
+  ],
+  "activity_instances": {
+    "a1": [
+      {
+        "id": "i1",
+        "session_id": "s1",
+        "tags": [
+          {
+            "id": "t1"
+          }
+        ]
+      }
+    ],
+    "a2": [
+      {
+        "id": "i2",
+        "session_id": "s2",
+        "tags": [
+          {
+            "id": "t1"
+          },
+          {
+            "id": "t2"
+          }
+        ]
+      }
+    ],
+    "a3": [
+      {
+        "id": "i3",
+        "session_id": "s3",
+        "tags": []
+      }
+    ],
+    "a4": [
+      {
+        "id": "i4",
+        "session_id": "s4"
+      }
+    ]
+  },
+  "resolve": [
+    {
+      "name": "nothing",
+      "filters": {},
+      "goal_ids": [],
+      "activity_ids": null,
+      "session_ids": []
+    },
+    {
+      "name": "a goal with its descendants and inherited activities",
+      "filters": {
+        "goals": {
+          "goalIds": [
+            "long"
+          ]
+        }
+      },
+      "goal_ids": [
+        "long",
+        "mid"
+      ],
+      "activity_ids": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "session_ids": [
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    {
+      "name": "a goal alone, nothing inherited",
+      "filters": {
+        "goals": {
+          "goalIds": [
+            "long"
+          ],
+          "includeDescendants": false,
+          "includeInheritedActivities": false
+        }
+      },
+      "goal_ids": [
+        "long"
+      ],
+      "activity_ids": [],
+      "session_ids": []
+    },
+    {
+      "name": "an activity group and its subgroups",
+      "filters": {
+        "activities": {
+          "groupIds": [
+            "g1"
+          ]
+        }
+      },
+      "goal_ids": [],
+      "activity_ids": [
+        "a2"
+      ],
+      "session_ids": [
+        "s2"
+      ]
+    },
+    {
+      "name": "a goal narrowed to an activity",
+      "filters": {
+        "goals": {
+          "goalIds": [
+            "root"
+          ]
+        },
+        "activities": {
+          "activityIds": [
+            "a3",
+            "a4"
+          ]
+        }
+      },
+      "goal_ids": [
+        "long",
+        "mid",
+        "other",
+        "root"
+      ],
+      "activity_ids": [
+        "a3",
+        "a4"
+      ],
+      "session_ids": [
+        "s3",
+        "s4"
+      ]
+    },
+    {
+      "name": "templates and program days",
+      "filters": {
+        "sessions": {
+          "templateIds": [
+            "t1"
+          ],
+          "programDayIds": [
+            "d1"
+          ]
+        }
+      },
+      "goal_ids": [],
+      "activity_ids": null,
+      "session_ids": []
+    }
+  ],
+  "sessions": [
+    {
+      "id": "s1",
+      "template_id": "t1",
+      "program_day_id": "d1"
+    },
+    {
+      "id": "s2",
+      "template_id": "t1",
+      "program_day_id": null
+    },
+    {
+      "id": "s3",
+      "template_id": "t2"
+    }
+  ],
+  "session_scope": [
+    {
+      "name": "nothing",
+      "kept": [
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    {
+      "name": "a goal with its descendants and inherited activities",
+      "kept": [
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    {
+      "name": "a goal alone, nothing inherited",
+      "kept": [
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    {
+      "name": "an activity group and its subgroups",
+      "kept": [
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    {
+      "name": "a goal narrowed to an activity",
+      "kept": [
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    {
+      "name": "templates and program days",
+      "kept": [
+        "s1"
+      ]
+    }
+  ],
+  "instance_scope": [
+    {
+      "filters": {
+        "tags": {
+          "tagIds": [
+            "t1"
+          ],
+          "match": "all"
+        }
+      },
+      "kept": [
+        "i1",
+        "i2"
+      ]
+    },
+    {
+      "filters": {
+        "tags": {
+          "tagIds": [
+            "t1"
+          ],
+          "match": "exact"
+        }
+      },
+      "kept": [
+        "i1"
+      ]
+    },
+    {
+      "filters": {
+        "tags": {
+          "tagIds": [],
+          "match": "exact"
+        }
+      },
+      "kept": [
+        "i3",
+        "i4"
+      ]
+    }
+  ]
+}

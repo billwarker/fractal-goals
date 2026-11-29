@@ -6,6 +6,8 @@
  *   tests/fixtures/goal_condition_series_cases.json (src/utils/goalConditionSeries.js)
  *   tests/fixtures/goal_timeline_entry_cases.json   (normalizeTimelineEntry in goalTimelineViewModel.js)
  *   tests/fixtures/program_duplication_cases.json   (src/utils/programDuplication.js)
+ *   tests/fixtures/create_session_cases.json        (createSessionPayload.js, createSessionQuickDraft.js, quickSessionSummary.js)
+ *   tests/fixtures/analytics_filter_cases.json      (components/analytics/analyticsGlobalFilters.js)
  *
  * The helpers import without file extensions, so bundle first (packages stay external; the API client
  * is stubbed for duplication); from client/, after changing them:
@@ -30,6 +32,10 @@ import { buildConditionSeries } from '../src/utils/goalConditionSeries.js';
 import { normalizeTimelineEntry } from '../src/components/goalDetail/goalTimelineViewModel.js';
 import { fractalApi } from '../src/utils/api.js';
 import { duplicateProgramStructure } from '../src/utils/programDuplication.js';
+import { buildTemplateSessionPayload } from '../src/utils/createSessionPayload.js';
+import { buildQuickSessionPayload, recordedValues } from '../src/utils/createSessionQuickDraft.js';
+import { distinctQuickSessions } from '../src/utils/quickSessionSummary.js';
+import { instanceMatchesScope, resolveAnalyticsGlobalFilters, sessionMatchesScope } from '../src/components/analytics/analyticsGlobalFilters.js';
 
 // Run from client/.
 const root = resolve(process.cwd(), '..');
@@ -169,4 +175,103 @@ const source = {
 await duplicateProgramStructure({ rootId: 'root-1', programId: 'new-1', source, startDate: '2026-04-06', programGoalIds: ['g1'] });
 write('program_duplication_cases.json', { source, start_date: '2026-04-06', program_goal_ids: ['g1'], requests });
 
-console.log('Wrote prescription, goal condition series, goal timeline entry and program duplication cases.');
+// Create Session: the session a template (or a program day's template) starts, and quick sessions.
+const template = {
+    id: 't1', name: 'Daily practice', description: 'Warm up first', template_color: null,
+    template_data: {
+        template_color: '#123456', total_duration_minutes: 45,
+        sections: [
+            { name: 'Warm-up', duration_minutes: 10, items: [{ type: 'activity', activity_definition_id: 'a1', name: 'Scales', item_key: 'k1' },
+                { type: 'circuit', circuit_definition_id: 'c1', item_key: 'k2', name: 'ignored' }] },
+            { name: 'Legacy', estimated_duration_minutes: 20, activities: [{ activity_id: 'a2', name: 'Old' }, { id: 'a3' }, 'a4', { name: 'no id' }] },
+            { name: 'Exercises', exercises: [{ activity: { id: 'a5' } }] },
+        ],
+    },
+};
+const programDay = {
+    program_id: 'p1', program_name: 'Winter', program_color: '#ff0000', block_id: 'b1', block_name: 'Base', block_color: null,
+    day_id: 'd1', day_name: 'Heavy', day_number: 3, day_date: '2026-11-30',
+};
+const fixed = (payload) => ({ ...payload, session_start: '2026-11-30T10:00:00.000Z' });
+const quickDraft = {
+    startedAt: '2026-11-30T09:00:00.000Z',
+    items: [
+        { activity_definition_id: 'a1', has_sets: false, value: { metrics: [{ metric_id: 'm1', value: ' 12 ' }, { metric_id: 'm2', value: '' }, { metric_id: 'm3', split_id: 's1', value: 'fast' }], notes: 'good' } },
+        { activity_definition_id: 'a2', has_sets: true, value: { sets: [{ metrics: [{ metric_id: 'm1', value: 5 }], notes: null }, { metrics: [], notes: '  ' }, { metrics: [], notes: 'felt easy' }] } },
+        { activity_definition_id: 'a3', has_sets: false, value: null },
+    ],
+};
+const quickSessions = [
+    { id: 'q3', activity_instances: [{ id: 'i1', activity_definition_id: 'a2' }, { id: 'i2', activity_definition_id: 'a1' }] },
+    { id: 'q2', activity_instances: [{ id: 'i3', activity_definition_id: 'a1' }, { id: 'i4', activity_definition_id: 'a2' }, { id: 'i5', activity_definition_id: 'a1' }] },
+    { id: 'q1', activity_instances: [{ id: 'i6', activity_definition_id: 'a3' }] },
+    { id: 'q0', activity_instances: [] },
+];
+const recorded = [
+    { metrics: [{ metric_definition_id: 'm1', value: '7' }], notes: '  ' },
+    { metric_values: [{ metric_id: 'm1', value: null }] },
+    { sets: [{ metrics: [{ metric_id: 'm1', value: 3 }], notes: null }, { metrics: [], notes: 'x' }], notes: 'all good' },
+];
+write('create_session_cases.json', {
+    template,
+    program_day: programDay,
+    goal_ids: ['g1', 'g2'],
+    template_payload: fixed(buildTemplateSessionPayload(template, null, [])),
+    program_payload: fixed(buildTemplateSessionPayload(template, programDay, ['g1', 'g2'])),
+    quick_draft: quickDraft,
+    quick_payload: buildQuickSessionPayload(quickDraft),
+    quick_sessions: quickSessions,
+    distinct: distinctQuickSessions(quickSessions, 5).map((session) => session.id),
+    recorded: recorded.map((instance) => ({ instance, output: recordedValues(instance) })),
+});
+
+// Analytics filters: which activities and sessions a goal, activity, tag or session filter keeps.
+const analyticsGoals = [
+    { id: 'root', parent_id: null }, { id: 'long', parent_id: 'root' }, { id: 'mid', parent_id: 'long' }, { id: 'other', parent_id: 'root' },
+];
+const analyticsGroups = [{ id: 'g1', parent_id: null, associated_goal_ids: ['mid'] }, { id: 'g2', parent_id: 'g1' }, { id: 'g3', parent_id: null }];
+const analyticsActivities = [
+    { id: 'a1', associated_goal_ids: ['mid'], group_id: null },
+    { id: 'a2', associated_goal_ids: [], group_id: 'g2' },
+    { id: 'a3', associated_goal_ids: ['root'], group_id: 'g3' },
+    { id: 'a4', associated_goal_ids: ['other'], group_id: null },
+];
+const analyticsInstances = {
+    a1: [{ id: 'i1', session_id: 's1', tags: [{ id: 't1' }] }], a2: [{ id: 'i2', session_id: 's2', tags: [{ id: 't1' }, { id: 't2' }] }],
+    a3: [{ id: 'i3', session_id: 's3', tags: [] }], a4: [{ id: 'i4', session_id: 's4' }],
+};
+const filterCases = [
+    ['nothing', {}],
+    ['a goal with its descendants and inherited activities', { goals: { goalIds: ['long'] } }],
+    ['a goal alone, nothing inherited', { goals: { goalIds: ['long'], includeDescendants: false, includeInheritedActivities: false } }],
+    ['an activity group and its subgroups', { activities: { groupIds: ['g1'] } }],
+    ['a goal narrowed to an activity', { goals: { goalIds: ['root'] }, activities: { activityIds: ['a3', 'a4'] } }],
+    ['templates and program days', { sessions: { templateIds: ['t1'], programDayIds: ['d1'] } }],
+];
+const scopeSessions = [
+    { id: 's1', template_id: 't1', program_day_id: 'd1' }, { id: 's2', template_id: 't1', program_day_id: null }, { id: 's3', template_id: 't2' },
+];
+const tagFilters = [{ tags: { tagIds: ['t1'], match: 'all' } }, { tags: { tagIds: ['t1'], match: 'exact' } }, { tags: { tagIds: [], match: 'exact' } }];
+write('analytics_filter_cases.json', {
+    goals: analyticsGoals, activity_groups: analyticsGroups, activities: analyticsActivities, activity_instances: analyticsInstances,
+    resolve: filterCases.map(([name, filters]) => {
+        const resolved = resolveAnalyticsGlobalFilters({
+            filters, goalAnalytics: { goals: analyticsGoals }, activities: analyticsActivities, activityGroups: analyticsGroups,
+            activityInstances: analyticsInstances,
+        });
+        return {
+            name, filters,
+            goal_ids: [...resolved.goalIds].sort(),
+            activity_ids: resolved.activityIds ? [...resolved.activityIds].sort() : null,
+            session_ids: [...resolved.sessionIds].sort(),
+        };
+    }),
+    sessions: scopeSessions,
+    session_scope: filterCases.map(([name, filters]) => ({ name, kept: scopeSessions.filter((session) => sessionMatchesScope(session, filters)).map((session) => session.id) })),
+    instance_scope: tagFilters.map((filters) => ({
+        filters,
+        kept: Object.values(analyticsInstances).flat().filter((instance) => instanceMatchesScope(instance, {}, filters)).map((instance) => instance.id),
+    })),
+});
+
+console.log('Wrote prescription, goal condition series, goal timeline entry, program duplication, create session and analytics filter cases.');

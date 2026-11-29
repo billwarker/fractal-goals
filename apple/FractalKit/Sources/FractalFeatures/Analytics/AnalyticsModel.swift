@@ -17,15 +17,22 @@ public final class AnalyticsModel {
     public var state: [String: JSONValue] = [:]
     public private(set) var viewId: String?
     public var viewName = AnalyticsModel.emptyViewName
+    /// The filters every chart reads (AnalyticsFiltersSidebar), saved with the view.
+    public var filters = AnalyticsFilters() { didSet { if filters != oldValue { rescope() } } }
     public private(set) var savedSignature = ""
-    public private(set) var activities: [JSONValue] = []
-    public private(set) var groups: [JSONValue] = []
+    public private(set) var activities: [JSONValue] = [] { didSet { rescope() } }
+    public private(set) var groups: [JSONValue] = [] { didSet { rescope() } }
     public private(set) var views: [JSONValue] = []
-    public private(set) var evidence = Evidence(sessions: [], instances: [:])
+    public private(set) var templates: [JSONValue] = []
+    public private(set) var programs: [JSONValue] = []
+    public private(set) var evidence = Evidence(sessions: [], instances: [:]) { didSet { rescope() } }
+    /// The evidence the filters leave, kept up to date as they and the data change.
+    public private(set) var scopedEvidence = Evidence(sessions: [], instances: [:])
     public private(set) var evidenceLoading = false
     public private(set) var evidenceStale = false
     public let goals: CachedRead
     public let rollup: CachedRead
+    public let tagCatalog: CachedRead
     let app: AppModel
 
     public static let emptyViewName = "Empty Analytics View"
@@ -70,6 +77,7 @@ public final class AnalyticsModel {
         self.rootId = rootId
         goals = CachedRead(app: app, path: "\(rootId)/goals/analytics")
         rollup = CachedRead(app: app, path: "\(rootId)/goals/analytics", query: ["rollup": "true", "duration_mode": "activity"])
+        tagCatalog = CachedRead(app: app, path: "\(rootId)/activity-tags")
         savedSignature = signature
     }
 
@@ -83,7 +91,9 @@ public final class AnalyticsModel {
             self.views = all.filter { $0["kind"]?.string == "view" && $0["deleted_at"]?.string == nil }
                 .sorted { ($0["updated_at"]?.string ?? "") > ($1["updated_at"]?.string ?? "") }
         }
-        _ = await (reads, activities, groups, views)
+        async let templates: Void = observe("template") { self.templates = $0.filter { $0["deleted_at"]?.string == nil } }
+        async let programs: Void = observe("program") { self.programs = $0 }
+        _ = await (reads, activities, groups, views, templates, programs)
     }
 
     private func observe(_ type: String, _ assign: @escaping @MainActor ([JSONValue]) -> Void) async {
@@ -97,7 +107,9 @@ public final class AnalyticsModel {
         async let goals: Void = goals.load()
         async let rollup: Void = rollup.load()
         async let evidence: Void = loadEvidence()
-        _ = await (goals, rollup, evidence)
+        async let tags: Void = tagCatalog.load()
+        _ = await (goals, rollup, evidence, tags)
+        rescope()
     }
 
     // MARK: Evidence (useSessionEvidenceHistory)
@@ -148,7 +160,51 @@ public final class AnalyticsModel {
         CachedRead(app: app, path: "\(rootId)/activities/\(activityId)/analytics-evidence")
     }
 
-    public var goalRows: [JSONValue] { goals.value?["goals"]?.array ?? [] }
+    public var allGoalRows: [JSONValue] { goals.value?["goals"]?.array ?? [] }
+
+    /// What the filters leave (useVisualizationContext): sessions in the date range and session scope (and,
+    /// with a goal or activity filter, those where its activities were done); their instances; the goals.
+    public var resolved: AnalyticsFilters.Resolved {
+        filters.resolve(goals: allGoalRows, activities: activities, groups: groups, instances: evidence.instances)
+    }
+
+    func inRange(_ text: String?) -> Bool {
+        guard filters.start != nil || filters.end != nil else { return true }
+        guard let day = AnalyticsCharts.day(text, timeZone) else { return false }
+        return (filters.start.map { day >= $0 } ?? true) && (filters.end.map { day <= $0 } ?? true)
+    }
+
+    func rescope() {
+        let resolved = self.resolved
+        let sessions = evidence.sessions.filter { session in
+            inRange(session["session_start"]?.string ?? session["created_at"]?.string) && filters.keeps(session: session)
+                && (resolved.activityIds == nil || resolved.sessionIds.contains(session["id"]?.string ?? ""))
+        }
+        let byId = Dictionary(evidence.sessions.compactMap { s in s["id"]?.string.map { ($0, s) } }, uniquingKeysWith: { first, _ in first })
+        var instances: [String: [JSONValue]] = [:]
+        for (activity, rows) in evidence.instances where resolved.activityIds?.contains(activity) ?? true {
+            let kept = rows.filter { row in
+                inRange(row["session_date"]?.string ?? row["created_at"]?.string)
+                    && filters.keeps(instance: row, session: byId[row["session_id"]?.string ?? ""] ?? [:])
+            }
+            if !kept.isEmpty { instances[activity] = kept }
+        }
+        scopedEvidence = Evidence(sessions: sessions, instances: instances)
+    }
+
+    /// Every program's days, named "Program · Day", for the program-day filter.
+    public var programDayChoices: [(id: String, name: String)] {
+        programs.flatMap { program in
+            (program["days"]?.array ?? []).compactMap { day in
+                day["id"]?.string.map { ($0, "\(program["name"]?.string ?? "Program") · \(day["name"]?.string ?? "Day")") }
+            }
+        }
+    }
+
+    public var goalRows: [JSONValue] {
+        let scope = resolved.goalIds
+        return scope.isEmpty ? allGoalRows : allGoalRows.filter { scope.contains($0["id"]?.string ?? "") }
+    }
     public var goalSummary: JSONValue { goals.value?["summary"] ?? [:] }
 
     // MARK: Choosing
@@ -182,7 +238,7 @@ public final class AnalyticsModel {
         if let category, let visualization, !state.isEmpty {
             profile["visualizationStateByKey"] = .object(["\(category):\(visualization)": .object(state)])
         }
-        return ["type": "analytics_view", "version": 1, "profile": .object(profile)]
+        return ["type": "analytics_view", "version": 1, "profile": .object(profile), "global_filters": filters.json]
     }
 
     var signature: String {
@@ -201,6 +257,7 @@ public final class AnalyticsModel {
         visualization = window["selectedVisualization"]?.string.map { chart.category == "activities" ? (SavedViewChart.aliases[$0] ?? $0) : $0 }
         activityId = chart.activityId
         state = chart.state
+        filters = AnalyticsFilters(view["layout"]?["global_filters"])
         viewId = view["id"]?.string
         viewName = view["name"]?.string ?? Self.emptyViewName
         savedSignature = signature
@@ -212,6 +269,7 @@ public final class AnalyticsModel {
         visualization = nil
         activityId = nil
         state = [:]
+        filters = AnalyticsFilters()
         viewId = nil
         viewName = Self.emptyViewName
         savedSignature = signature
@@ -477,6 +535,35 @@ public enum AnalyticsCharts {
         ChartGrain.rows(sessions.compactMap { session in
             day(session["session_start"]?.string ?? session["created_at"]?.string, timeZone).map { ($0, session["total_duration_seconds"]?.number ?? 0) }
         }, grain: grain)
+    }
+
+    public struct GroupedRow: Equatable, Sendable, Identifiable {
+        public let group: String
+        public let key: String
+        public let count: Int
+        public let seconds: Double
+        public var id: String { "\(group)|\(key)" }
+    }
+
+    /// groupedBucketRows for Session Trends grouped by template or program day: each group's sessions per
+    /// bucket over the same buckets; sessions with neither are "None".
+    public static func groupedSessionTrends(_ sessions: [JSONValue], groupBy: String, grain: String?, timeZone: TimeZone,
+                                            names: [String: String]) -> (grain: String, rows: [GroupedRow]) {
+        let field = groupBy == "template" ? "template_id" : "program_day_id"
+        let dated = sessions.compactMap { session -> (day: String, seconds: Double, group: String)? in
+            guard let day = day(session["session_start"]?.string ?? session["created_at"]?.string, timeZone) else { return nil }
+            let id = session[field]?.string
+            let group = id.map { names[$0] ?? session[groupBy == "template" ? "template_name" : "program_day_name"]?.string ?? $0 } ?? "None"
+            return (day, session["total_duration_seconds"]?.number ?? 0, group)
+        }
+        let all = ChartGrain.rows(dated.map { ($0.day, $0.seconds) }, grain: grain)
+        var rows: [GroupedRow] = []
+        for group in Array(NSOrderedSet(array: dated.map(\.group))) as? [String] ?? [] {
+            let mine = ChartGrain.rows(dated.filter { $0.group == group }.map { ($0.day, $0.seconds) }, grain: all.grain)
+            let byKey = Dictionary(mine.rows.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
+            rows += all.rows.compactMap { bucket in byKey[bucket.key].flatMap { $0.count > 0 ? GroupedRow(group: group, key: bucket.key, count: $0.count, seconds: $0.seconds) : nil } }
+        }
+        return (all.grain, rows)
     }
 
     /// SessionSectionPie: tracked activity time per section name.

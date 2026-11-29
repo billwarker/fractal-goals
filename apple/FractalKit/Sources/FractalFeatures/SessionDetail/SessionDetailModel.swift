@@ -131,7 +131,7 @@ public final class SessionDetailModel {
 
     static func field(_ session: JSONValue?, _ key: String) -> JSONValue? {
         guard let session else { return nil }
-        let value = session[key].flatMap { $0.isNull ? nil : $0 } ?? session["attributes"]?[key]
+        let value = session[key].nonNull ?? session["attributes"]?[key]
         return value?.isNull == true ? nil : value
     }
 
@@ -621,7 +621,7 @@ extension SessionDetailModel {
               let stored = MetricValues.storage(metric, typed) else { return false }
         var rows: [JSONValue] = (member["metrics"]?.array ?? []).map { row in
             var value: [String: JSONValue] = ["metric_id": row["metric_id"] ?? row["metric_definition_id"] ?? .null, "value": row["value"] ?? .null]
-            if let split = (row["split_id"].flatMap { $0.isNull ? nil : $0 })?.string { value["split_id"] = .string(split) }
+            if let split = (row["split_id"].nonNull)?.string { value["split_id"] = .string(split) }
             return .object(value)
         }
         let matches = { (row: JSONValue) in row["metric_id"]?.string == metricId && row["split_id"]?.string == split }

@@ -294,7 +294,7 @@ struct TemplateBuilderSheet: View {
 
     private func itemRow(_ item: JSONValue, section index: Int, at itemIndex: Int, count: Int) -> some View {
         let name = itemName(item)
-        let plan: JSONValue? = item["prescription"].flatMap { $0.isNull ? nil : $0 }
+        let plan: JSONValue? = item["prescription"].nonNull
         return HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(name).font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)

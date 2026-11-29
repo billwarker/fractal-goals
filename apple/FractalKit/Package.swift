@@ -25,7 +25,7 @@ let package = Package(
             swiftSettings: strict
         ),
         // Pure rules ported from the server and web, each tested over its tests/fixtures case file.
-        .target(name: "FractalDomain", swiftSettings: strict),
+        .target(name: "FractalDomain", dependencies: ["FractalAPI"], swiftSettings: strict),
         // Sign-in, the record mirror, the feed puller and the queue of unsent changes.
         .target(
             name: "FractalSync",
