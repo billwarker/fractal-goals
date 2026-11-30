@@ -145,8 +145,8 @@ export const SPECIMENS = [
     ...['sm', 'md', 'lg'].map((padding) => ({
         id: `card.${padding}`, component: 'atoms/Card', render: () => <Card padding={padding}>Card content</Card>,
     })),
-    { id: 'smartBadge.all', component: 'atoms/SmartBadge', render: () => <SmartBadge color="#4f9cf9" /> },
-    { id: 'smartBadge.partial', component: 'atoms/SmartBadge', render: () => <SmartBadge color="#4f9cf9" status={{ specific: true, measurable: true, achievable: false, reviewed: false, timeBound: true }} /> },
+    { id: 'smartBadge.all', component: 'atoms/SmartBadge', parts: { letter: ':scope > :first-child' }, render: () => <SmartBadge color="#4f9cf9" /> },
+    { id: 'smartBadge.partial', component: 'atoms/SmartBadge', parts: { met: ':scope > :first-child', unmet: ':scope > :nth-child(3)' }, render: () => <SmartBadge color="#4f9cf9" status={{ specific: true, measurable: true, achievable: false, reviewed: false, timeBound: true }} /> },
 
     ...['secondary', 'primary', 'tertiary', 'danger'].map((variant) => ({
         id: `headerButton.${variant}`, component: 'layout/HeaderButton', render: () => <HeaderButton variant={variant}>Options</HeaderButton>,
@@ -155,7 +155,8 @@ export const SPECIMENS = [
         id: `sidePaneHeaderButton.${variant}`, component: 'common/SidePaneHeaderButton', render: () => <SidePaneHeaderButton variant={variant}>Done</SidePaneHeaderButton>,
     })),
     {
-        id: 'sidePaneHeader', component: 'common/SidePaneHeader', parts: { title: 'h2, h3, [class*="title"]' },
+        id: 'sidePaneHeader', component: 'common/SidePaneHeader',
+        parts: { title: '[class*="title"]', subtitle: '[class*="subtitle"]', actions: '[class*="actions"]' },
         render: () => <SidePaneHeader title="Filters" subtitle="12 sessions" actions={<SidePaneHeaderButton>Done</SidePaneHeaderButton>} />,
     },
     ...['fill', 'header', 'compact'].map((size) => ({
@@ -209,13 +210,13 @@ export const SPECIMENS = [
         render: () => <ModalFooter align={align}><Button variant="secondary">Cancel</Button><Button>Save</Button></ModalFooter>,
     })),
     ...['info', 'success', 'error'].map((tone) => ({
-        id: `actionToast.${tone}`, component: 'atoms/ActionToast', parts: { action: 'button' },
+        id: `actionToast.${tone}`, component: 'atoms/ActionToast', parts: { message: 'p', action: '[class*="action"]', close: '[aria-label="Dismiss"]' },
         render: () => <ActionToast toastId={`gallery-${tone}`} message="Session saved" actionLabel="Undo" onAction={noop} onDismiss={noop} tone={tone} />,
     })),
     ...['page', 'section', 'inline'].map((variant) => ({
         id: `loadingState.${variant}`, component: 'common/LoadingState', render: () => <LoadingState variant={variant} delayMs={0} />,
     })),
-    { id: 'goalNameBadge', component: 'common/GoalNameBadge', render: () => <GoalNameBadge label="Play a full piece" color="#4f9cf9" shape="circle" /> },
+    { id: 'goalNameBadge', component: 'common/GoalNameBadge', parts: { icon: 'svg', name: '[class*="name"]' }, render: () => <GoalNameBadge label="Play a full piece" color="#4f9cf9" shape="circle" /> },
     ...['quick', 'normal'].map((sessionType) => ({
         id: `templateTypePill.${sessionType}`, component: 'common/SessionTemplateTypePill', render: () => <SessionTemplateTypePill sessionType={sessionType} />,
     })),
@@ -223,13 +224,13 @@ export const SPECIMENS = [
         id: 'tagChipPicker', component: 'common/TagChipPicker', parts: { selected: '[aria-pressed="true"]', chip: '[aria-pressed="false"]' },
         render: () => <TagChipPicker catalog={TAG_CATALOG} selectedIds={['tag-a']} onChange={noop} />,
     },
-    { id: 'filterPickerField', component: 'common/FilterPickerField', parts: { choose: 'button' }, render: () => <FilterPickerField title="Activities" chooseLabel="Choose" count={2} selectedNames={['Scales', 'Arpeggios']} onChoose={noop} /> },
+    { id: 'filterPickerField', component: 'common/FilterPickerField', parts: { title: 'h4', count: '[class*="header"] > span', choose: '[class*="chooseButton"]' }, render: () => <FilterPickerField title="Activities" chooseLabel="Choose" count={2} selectedNames={['Scales', 'Arpeggios']} onChoose={noop} /> },
     {
         id: 'mobilePageFooter', component: 'layout/MobilePageFooter', target: 'footer[aria-label="Gallery footer"]', parts: { button: 'button' },
         render: () => <MobilePageFooter ariaLabel="Gallery footer" label="Options" expanded={false} onToggle={noop} />,
     },
     {
-        id: 'pageHeader', component: 'layout/PageHeader', parts: { title: 'h1, h2' },
+        id: 'pageHeader', component: 'layout/PageHeader', parts: { title: 'h1', subtitle: 'p', actions: '[class*="headerActions"]' },
         render: () => <PageHeader title="Sessions" subtitle="12 this week" hideTitleOnMobile={false} actions={<HeaderButton>Filter</HeaderButton>} />,
     },
     { id: 'sheetHandle', component: 'layout/SheetHandle', parts: { bar: ':scope > *' }, render: () => <SheetHandle onDismiss={noop} /> },

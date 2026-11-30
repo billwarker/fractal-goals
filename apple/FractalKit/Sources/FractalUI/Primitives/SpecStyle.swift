@@ -77,6 +77,7 @@ private struct SpecText: ViewModifier {
         // below; tighter than the font's own, the box shrinks.
         content
             .font(box.font)
+            .tracking(box.letterSpacing ?? 0)
             .foregroundStyle(box.foreground)
             .lineSpacing(box.lineSpacing)
             .padding(.vertical, box.leading / 2)
@@ -96,7 +97,7 @@ extension View {
 
     /// Type and colour only, for a one-line control whose height the box sets.
     func specLabel(_ box: SpecBox) -> some View {
-        font(box.font).foregroundStyle(box.foreground)
+        font(box.font).tracking(box.letterSpacing ?? 0).foregroundStyle(box.foreground)
     }
 }
 
@@ -109,6 +110,7 @@ struct BareButtonStyle: ButtonStyle {
 }
 
 /// One of the web's line icons (WebIcons), drawn from its own path data in the current foreground style.
+/// @web atoms/AppIcons
 /// @web atoms/CheckIcon
 /// @web atoms/ChevronIcon
 /// @web atoms/CloseIcon

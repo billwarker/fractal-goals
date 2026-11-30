@@ -133,7 +133,8 @@ function measure() {
         const parts = {};
         for (const [name, selector] of Object.entries(JSON.parse(holder.dataset.galleryParts || '{}'))) {
             const element = root.matches(selector) && !selector.startsWith(':scope') ? root : root.querySelector(selector);
-            if (element) parts[name] = metrics(element, root.getBoundingClientRect());
+            // A part the phone layout hides (a page header's subtitle) isn't part of the spec.
+            if (element && element.checkVisibility() && element.getBoundingClientRect().width) parts[name] = metrics(element, root.getBoundingClientRect());
         }
         return { id: holder.dataset.galleryId, component: holder.dataset.galleryComponent, root: metrics(root), parts };
     });

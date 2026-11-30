@@ -161,9 +161,79 @@
             "dark": "#4f9cf9ff"
           },
           "shadow": null
+        },
+        "close": {
+          "x": 328.19,
+          "y": 16.5,
+          "width": 16.81,
+          "height": 16,
+          "fontFamily": "DM Sans",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "lineHeight": 16,
+          "letterSpacing": null,
+          "padding": [
+            0,
+            4,
+            0,
+            4
+          ],
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
+          "minHeight": null,
+          "gap": null,
+          "opacity": 1,
+          "background": {
+            "token": "clear",
+            "light": "#00000000",
+            "dark": "#00000000"
+          },
+          "foreground": {
+            "token": "color-text-secondary",
+            "light": "#3a3a3aff",
+            "dark": "#bcc9d8ff"
+          },
+          "border": null,
+          "shadow": null
+        },
+        "message": {
+          "x": 13,
+          "y": 15.05,
+          "width": 235.42,
+          "height": 18.89,
+          "fontFamily": "DM Sans",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "lineHeight": 18.9,
+          "letterSpacing": null,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
+          "minHeight": 0,
+          "gap": null,
+          "opacity": 1,
+          "background": {
+            "token": "clear",
+            "light": "#00000000",
+            "dark": "#00000000"
+          },
+          "foreground": {
+            "token": "color-text-primary",
+            "light": "#0a0a0aff",
+            "dark": "#e6edf5ff"
+          },
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "2ba079a06d17"
+      "specHash": "c4507b14478a"
     },
     "actionToast.info": {
       "component": "atoms/ActionToast",
@@ -253,9 +323,79 @@
             "dark": "#4f9cf9ff"
           },
           "shadow": null
+        },
+        "close": {
+          "x": 328.19,
+          "y": 16.5,
+          "width": 16.81,
+          "height": 16,
+          "fontFamily": "DM Sans",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "lineHeight": 16,
+          "letterSpacing": null,
+          "padding": [
+            0,
+            4,
+            0,
+            4
+          ],
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
+          "minHeight": null,
+          "gap": null,
+          "opacity": 1,
+          "background": {
+            "token": "clear",
+            "light": "#00000000",
+            "dark": "#00000000"
+          },
+          "foreground": {
+            "token": "color-text-secondary",
+            "light": "#3a3a3aff",
+            "dark": "#bcc9d8ff"
+          },
+          "border": null,
+          "shadow": null
+        },
+        "message": {
+          "x": 13,
+          "y": 15.05,
+          "width": 235.42,
+          "height": 18.89,
+          "fontFamily": "DM Sans",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "lineHeight": 18.9,
+          "letterSpacing": null,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
+          "minHeight": 0,
+          "gap": null,
+          "opacity": 1,
+          "background": {
+            "token": "clear",
+            "light": "#00000000",
+            "dark": "#00000000"
+          },
+          "foreground": {
+            "token": "color-text-primary",
+            "light": "#0a0a0aff",
+            "dark": "#e6edf5ff"
+          },
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "2ba079a06d17"
+      "specHash": "c4507b14478a"
     },
     "actionToast.success": {
       "component": "atoms/ActionToast",
@@ -345,9 +485,79 @@
             "dark": "#4f9cf9ff"
           },
           "shadow": null
+        },
+        "close": {
+          "x": 328.19,
+          "y": 16.5,
+          "width": 16.81,
+          "height": 16,
+          "fontFamily": "DM Sans",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "lineHeight": 16,
+          "letterSpacing": null,
+          "padding": [
+            0,
+            4,
+            0,
+            4
+          ],
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
+          "minHeight": null,
+          "gap": null,
+          "opacity": 1,
+          "background": {
+            "token": "clear",
+            "light": "#00000000",
+            "dark": "#00000000"
+          },
+          "foreground": {
+            "token": "color-text-secondary",
+            "light": "#3a3a3aff",
+            "dark": "#bcc9d8ff"
+          },
+          "border": null,
+          "shadow": null
+        },
+        "message": {
+          "x": 13,
+          "y": 15.05,
+          "width": 235.42,
+          "height": 18.89,
+          "fontFamily": "DM Sans",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "lineHeight": 18.9,
+          "letterSpacing": null,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
+          "minHeight": 0,
+          "gap": null,
+          "opacity": 1,
+          "background": {
+            "token": "clear",
+            "light": "#00000000",
+            "dark": "#00000000"
+          },
+          "foreground": {
+            "token": "color-text-primary",
+            "light": "#0a0a0aff",
+            "dark": "#e6edf5ff"
+          },
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "2ba079a06d17"
+      "specHash": "c4507b14478a"
     },
     "activityTagBadges": {
       "component": "common/ActivityTagBadges",
@@ -2925,14 +3135,53 @@
       },
       "parts": {
         "choose": {
-          "x": 63.52,
-          "y": 0,
-          "width": 44,
-          "height": 44,
+          "x": 0,
+          "y": 56,
+          "width": 358,
+          "height": 38,
           "fontFamily": "DM Sans",
-          "fontSize": 13.33,
+          "fontSize": 12,
+          "fontWeight": 600,
+          "lineHeight": null,
+          "letterSpacing": null,
+          "padding": [
+            10,
+            12,
+            10,
+            12
+          ],
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "radius": 4,
+          "minHeight": 0,
+          "gap": null,
+          "opacity": 1,
+          "background": {
+            "token": "color-bg-card",
+            "light": "#fafaf9ff",
+            "dark": "#1c242eff"
+          },
+          "foreground": {
+            "token": "color-text-primary",
+            "light": "#0a0a0aff",
+            "dark": "#e6edf5ff"
+          },
+          "border": {
+            "token": "color-border",
+            "light": "#c4c2bdff",
+            "dark": "#304052ff"
+          },
+          "shadow": null
+        },
+        "count": {
+          "x": 304.58,
+          "y": 13.47,
+          "width": 53.42,
+          "height": 17.05,
+          "fontFamily": "DM Sans",
+          "fontSize": 11,
           "fontWeight": 400,
-          "lineHeight": 13.33,
+          "lineHeight": 17.05,
           "letterSpacing": null,
           "padding": [
             0,
@@ -2940,9 +3189,9 @@
             0,
             0
           ],
-          "borderWidth": 1,
-          "borderStyle": "solid",
-          "radius": 4,
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
           "minHeight": null,
           "gap": null,
           "opacity": 1,
@@ -2952,19 +3201,50 @@
             "dark": "#00000000"
           },
           "foreground": {
-            "token": "color-text-secondary",
-            "light": "#3a3a3aff",
-            "dark": "#bcc9d8ff"
+            "token": "color-text-muted",
+            "light": "#5b5b5bff",
+            "dark": "#8ea0b7ff"
           },
-          "border": {
+          "border": null,
+          "shadow": null
+        },
+        "title": {
+          "x": 0,
+          "y": 14.53,
+          "width": 59.52,
+          "height": 14.94,
+          "fontFamily": "DM Sans",
+          "fontSize": 13,
+          "fontWeight": 600,
+          "lineHeight": 14.95,
+          "letterSpacing": null,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
+          "minHeight": null,
+          "gap": null,
+          "opacity": 1,
+          "background": {
             "token": "clear",
             "light": "#00000000",
             "dark": "#00000000"
           },
+          "foreground": {
+            "token": "color-text-primary",
+            "light": "#0a0a0aff",
+            "dark": "#e6edf5ff"
+          },
+          "border": null,
           "shadow": null
         }
       },
-      "specHash": "14bf4f056ece"
+      "specHash": "821f8cb5f299"
     },
     "goalIcon.check": {
       "component": "atoms/GoalIcon",
@@ -3338,7 +3618,79 @@
         },
         "shadow": null
       },
-      "specHash": "926ea868a6ba"
+      "parts": {
+        "icon": {
+          "x": 9,
+          "y": 7,
+          "width": 14,
+          "height": 14,
+          "fontFamily": "DM Sans",
+          "fontSize": 12,
+          "fontWeight": 500,
+          "lineHeight": 15.6,
+          "letterSpacing": null,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
+          "minHeight": null,
+          "gap": null,
+          "opacity": 1,
+          "background": {
+            "token": "clear",
+            "light": "#00000000",
+            "dark": "#00000000"
+          },
+          "foreground": {
+            "token": "color-text-primary",
+            "light": "#0a0a0aff",
+            "dark": "#e6edf5ff"
+          },
+          "border": null,
+          "shadow": null
+        },
+        "name": {
+          "x": 31,
+          "y": 6,
+          "width": 87.98,
+          "height": 15.59,
+          "fontFamily": "DM Sans",
+          "fontSize": 12,
+          "fontWeight": 500,
+          "lineHeight": 15.6,
+          "letterSpacing": null,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
+          "minHeight": null,
+          "gap": null,
+          "opacity": 1,
+          "background": {
+            "token": "clear",
+            "light": "#00000000",
+            "dark": "#00000000"
+          },
+          "foreground": {
+            "token": "color-text-primary",
+            "light": "#0a0a0aff",
+            "dark": "#e6edf5ff"
+          },
+          "border": null,
+          "shadow": null
+        }
+      },
+      "specHash": "af6c1bd8340d"
     },
     "headerButton.danger": {
       "component": "layout/HeaderButton",
@@ -5557,7 +5909,7 @@
     "mobilePageFooter": {
       "component": "layout/MobilePageFooter",
       "root": {
-        "width": 607,
+        "width": 390,
         "height": 68,
         "fontFamily": "DM Sans",
         "fontSize": 16,
@@ -5607,7 +5959,7 @@
         "button": {
           "x": 12,
           "y": 9,
-          "width": 583,
+          "width": 366,
           "height": 47,
           "fontFamily": "DM Sans",
           "fontSize": 12,
@@ -5644,7 +5996,7 @@
           "shadow": null
         }
       },
-      "specHash": "719471af1e30"
+      "specHash": "27a3449a6dbb"
     },
     "modalBody": {
       "component": "atoms/ModalBody",
@@ -5842,6 +6194,41 @@
         "shadow": null
       },
       "parts": {
+        "actions": {
+          "x": 12,
+          "y": 44.19,
+          "width": 334,
+          "height": 46,
+          "fontFamily": "DM Sans",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "lineHeight": 24.8,
+          "letterSpacing": null,
+          "padding": [
+            0,
+            0,
+            2,
+            0
+          ],
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
+          "minHeight": null,
+          "gap": 12,
+          "opacity": 1,
+          "background": {
+            "token": "clear",
+            "light": "#00000000",
+            "dark": "#00000000"
+          },
+          "foreground": {
+            "token": "color-text-primary",
+            "light": "#0a0a0aff",
+            "dark": "#e6edf5ff"
+          },
+          "border": null,
+          "shadow": null
+        },
         "title": {
           "x": 12,
           "y": 12,
@@ -5878,7 +6265,7 @@
           "shadow": null
         }
       },
-      "specHash": "f6f51023fc88"
+      "specHash": "1a852894c09a"
     },
     "panningText": {
       "component": "atoms/PanningText",
@@ -6520,6 +6907,76 @@
         "shadow": null
       },
       "parts": {
+        "actions": {
+          "x": 279.72,
+          "y": 24,
+          "width": 62.28,
+          "height": 44,
+          "fontFamily": "DM Sans",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "lineHeight": 24.8,
+          "letterSpacing": null,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
+          "minHeight": null,
+          "gap": 8,
+          "opacity": 1,
+          "background": {
+            "token": "clear",
+            "light": "#00000000",
+            "dark": "#00000000"
+          },
+          "foreground": {
+            "token": "color-text-primary",
+            "light": "#0a0a0aff",
+            "dark": "#e6edf5ff"
+          },
+          "border": null,
+          "shadow": null
+        },
+        "subtitle": {
+          "x": 16,
+          "y": 47.19,
+          "width": 62.05,
+          "height": 16.19,
+          "fontFamily": "DM Sans",
+          "fontSize": 12,
+          "fontWeight": 400,
+          "lineHeight": 16.2,
+          "letterSpacing": null,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
+          "minHeight": null,
+          "gap": null,
+          "opacity": 1,
+          "background": {
+            "token": "clear",
+            "light": "#00000000",
+            "dark": "#00000000"
+          },
+          "foreground": {
+            "token": "color-text-muted",
+            "light": "#5b5b5bff",
+            "dark": "#8ea0b7ff"
+          },
+          "border": null,
+          "shadow": null
+        },
         "title": {
           "x": 16,
           "y": 24,
@@ -6556,7 +7013,7 @@
           "shadow": null
         }
       },
-      "specHash": "0b0d2e953b44"
+      "specHash": "888b2d069085"
     },
     "sidePaneHeaderButton.primary": {
       "component": "common/SidePaneHeaderButton",
@@ -6680,7 +7137,45 @@
         },
         "shadow": null
       },
-      "specHash": "e0e48ba06e61"
+      "parts": {
+        "letter": {
+          "x": 9,
+          "y": 5,
+          "width": 7.72,
+          "height": 12,
+          "fontFamily": "DM Sans",
+          "fontSize": 12,
+          "fontWeight": 600,
+          "fontWeightDeclared": 700,
+          "lineHeight": 12,
+          "letterSpacing": 0.5,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
+          "minHeight": null,
+          "gap": null,
+          "opacity": 1,
+          "background": {
+            "token": "clear",
+            "light": "#00000000",
+            "dark": "#00000000"
+          },
+          "foreground": {
+            "token": null,
+            "light": "#4f9cf9ff",
+            "dark": "#4f9cf9ff"
+          },
+          "border": null,
+          "shadow": null
+        }
+      },
+      "specHash": "913616713a7d"
     },
     "smartBadge.partial": {
       "component": "atoms/SmartBadge",
@@ -6722,7 +7217,81 @@
         },
         "shadow": null
       },
-      "specHash": "9fcec645ac11"
+      "parts": {
+        "met": {
+          "x": 9,
+          "y": 5,
+          "width": 7.72,
+          "height": 12,
+          "fontFamily": "DM Sans",
+          "fontSize": 12,
+          "fontWeight": 600,
+          "fontWeightDeclared": 700,
+          "lineHeight": 12,
+          "letterSpacing": 0.5,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
+          "minHeight": null,
+          "gap": null,
+          "opacity": 1,
+          "background": {
+            "token": "clear",
+            "light": "#00000000",
+            "dark": "#00000000"
+          },
+          "foreground": {
+            "token": null,
+            "light": "#4f9cf9ff",
+            "dark": "#4f9cf9ff"
+          },
+          "border": null,
+          "shadow": null
+        },
+        "unmet": {
+          "x": 29.64,
+          "y": 5,
+          "width": 8.88,
+          "height": 12,
+          "fontFamily": "DM Sans",
+          "fontSize": 12,
+          "fontWeight": 600,
+          "fontWeightDeclared": 700,
+          "lineHeight": 12,
+          "letterSpacing": 0.5,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
+          "minHeight": null,
+          "gap": null,
+          "opacity": 1,
+          "background": {
+            "token": "clear",
+            "light": "#00000000",
+            "dark": "#00000000"
+          },
+          "foreground": {
+            "token": "color-text-secondary",
+            "light": "#3a3a3aff",
+            "dark": "#bcc9d8ff"
+          },
+          "border": null,
+          "shadow": null
+        }
+      },
+      "specHash": "9213926c438a"
     },
     "spinner.lg": {
       "component": "atoms/Spinner",

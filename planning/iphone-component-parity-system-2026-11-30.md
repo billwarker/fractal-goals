@@ -465,3 +465,28 @@ Each step ends with the report published (private Artifact) for your review.
   wider than the gallery), PageHeader, ActionToast, SmartBadge, GoalNameBadge, ProgramName, Linkify,
   PanningText, TagChipPicker, FilterPickerField, Radio, BrandMark, StorageProviderIcon and the info icon.
 - **Journeys:** as before, all pass except the two that already failed.
+
+### Step C: third batch (2026-11-30)
+
+- **New primitives:** SidePaneHeader, PageHeader (phones hide its subtitle, as the web does),
+  MobilePageFooter, SheetHandle, ActionToast, SmartBadge, GoalNameBadge, TagChipPicker, Radio, Linkify,
+  ProgramName and PanningText (the web's pan timing; still when motion is reduced).
+- **Existing views now drawn through them:** the filter pane's header, FilterPickerField, the page footer,
+  the bottom sheet's handle, and Goal Detail's SMART badge.
+- **Icons:** the generator now exports `atoms/AppIcons.jsx` too, converting circles and rectangles to paths.
+  That's 34 web icons in `WebIcons`.
+- **Fixes found by measuring:**
+  - Letter spacing was never applied. It is now, so the headings' tighter tracking and the SMART badge's
+    0.5 pt spacing match.
+  - Inline text (links, program names) is as tall as its text, not the line.
+  - The radio is Chrome's own drawing: ring, gap and dot, in Chrome's form-control colours, since no token
+    sets them.
+  - A sheet handle's wide touch area made the web gallery wider than the phone. The gallery now clips
+    sideways overflow.
+  - Parts the phone layout hides aren't recorded.
+- **Result:** 158 of 161 iPhone specimens match. 59 components are verified `matched`; backlog 200 gaps.
+- **Left without a native specimen:** BrandMark, StorageProviderIcon (bitmap logos), the up/down inheritance
+  arrow, and CompletionInProgressIcon on its own (it's measured inside CompletionCheckBadge). Each is used at
+  most once.
+- **Primitives, apart from the overlays:** all but those four have an iPhone version. Next is step D: the
+  overlays and their surface recipes.

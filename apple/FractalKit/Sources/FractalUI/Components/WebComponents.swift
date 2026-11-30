@@ -59,6 +59,7 @@ struct CompletionCheckBadge: View {
         }
     }
 
+    /// @web atoms/CompletionPauseIcon
     struct PauseMark: Shape {
         func path(in rect: CGRect) -> Path {
             let scale = rect.width / 24
@@ -119,15 +120,7 @@ struct MobilePageFooter: View {
     static let height: CGFloat = 68
 
     var body: some View {
-        HeaderButton(title: label, fill: true, action: action)
-            .accessibilityValue(expanded ? "Expanded" : "Collapsed")
-            .padding(.top, 8)
-            .padding(.horizontal, Metric.spacing("md"))
-            .padding(.bottom, Metric.spacing("md"))
-            .frame(height: Self.height, alignment: .top)
-            .frame(maxWidth: .infinity)
-            .background(Rectangle().fill(Palette.elevated).ignoresSafeArea(edges: .bottom))
-            .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
+        FGMobilePageFooter(label: label, expanded: expanded, action: action)
     }
 }
 

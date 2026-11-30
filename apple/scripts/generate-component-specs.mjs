@@ -58,20 +58,52 @@ const declarations = ids.map((id) => {
     ].join('\n');
 });
 
-// The web's line icons (client/src/components/atoms/*Icon.jsx): 24×24 stroked paths. Icons whose paths
-// depend on props (InheritanceArrowIcon) are left to their own views.
+// The web's line icons: atoms/*Icon.jsx and the named icons in atoms/AppIcons.jsx, 24×24 stroked shapes,
+// circles and rectangles converted to path data. Icons whose shapes depend on props (InheritanceArrowIcon)
+// or that fill (CompletionPauseIcon) are left to their own views.
 const ICON_DIR = 'client/src/components/atoms';
+const n = (value) => Number(value);
+/** One SVG element as path data. */
+function pathData(tag, attributes) {
+    const a = Object.fromEntries([...attributes.matchAll(/(\w+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
+    if (tag === 'path') return a.d;
+    if (tag === 'line') return `M${a.x1} ${a.y1}L${a.x2} ${a.y2}`;
+    if (tag === 'polyline') return `M${a.points.trim().replace(/\s+/g, ' ')}`;
+    if (tag === 'circle') {
+        const [cx, cy, r] = [n(a.cx), n(a.cy), n(a.r)];
+        return `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+    }
+    if (tag === 'rect') {
+        const [x, y, w, h, r] = [n(a.x ?? 0), n(a.y ?? 0), n(a.width), n(a.height), n(a.rx ?? 0)];
+        return r
+            ? `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}Z`
+            : `M${x} ${y}h${w}v${h}h${-w}Z`;
+    }
+    return null;
+}
+const shapes = (markup) => [...markup.matchAll(/<(path|line|polyline|circle|rect)\b([^>]*?)\/>/g)].map(([, tag, attributes]) => ({
+    d: pathData(tag, attributes),
+    width: /strokeWidth="([\d.]+)"/.exec(attributes)?.[1] ? Number(/strokeWidth="([\d.]+)"/.exec(attributes)[1]) : null,
+    filled: /fill="(?!none)/.test(attributes),
+}));
+const lowerFirst = (name) => name[0].toLowerCase() + name.slice(1);
 const icons = fs.readdirSync(path.join(root, ICON_DIR)).filter((file) => /^\w+Icon\.jsx$/.test(file)).sort().flatMap((file) => {
     const source = fs.readFileSync(path.join(root, ICON_DIR, file), 'utf8');
-    if (!source.includes('viewBox="0 0 24 24"') || /<(rect|circle|line|polyline|polygon)\b/.test(source) || /\? \(|isDown/.test(source)) return [];
-    const paths = [...source.matchAll(/<path\s+d="([^"]+)"(?:\s+strokeWidth="([\d.]+)")?/g)].map(([, d, width]) => ({ d, width: width ? Number(width) : null }));
-    if (!paths.length) return [];
+    if (!source.includes('viewBox="0 0 24 24"') || /\? \(|isDown/.test(source)) return [];
+    const paths = shapes(source);
+    if (!paths.length || paths.some((shape) => !shape.d || shape.filled)) return [];
     const stroke = Number(/strokeWidth = ([\d.]+)/.exec(source)?.[1] ?? /strokeWidth="([\d.]+)"/.exec(source)?.[1] ?? 2);
     const size = Number(/size = (\d+)/.exec(source)?.[1] ?? 16);
-    const round = !/strokeLinecap="square"/.test(source);
-    const name = file.replace(/Icon\.jsx$/, '');
-    return [{ name: name[0].toLowerCase() + name.slice(1), web: `atoms/${file.replace('.jsx', '')}`, size, stroke, round, paths }];
+    return [{ name: lowerFirst(file.replace(/Icon\.jsx$/, '')), web: `atoms/${file.replace('.jsx', '')}`, size, stroke, round: !/strokeLinecap="square"/.test(source), paths }];
 });
+const appIcons = fs.readFileSync(path.join(root, ICON_DIR, 'AppIcons.jsx'), 'utf8');
+for (const [, name, body] of appIcons.matchAll(/export function (\w+)Icon\(props\) \{([\s\S]*?)\n\}/g)) {
+    const paths = shapes(body);
+    if (!paths.length || paths.some((shape) => !shape.d || shape.filled) || icons.some((icon) => icon.name === lowerFirst(name))) continue;
+    const stroke = Number(/strokeWidth=\{([\d.]+)\}/.exec(body)?.[1] ?? 2);
+    icons.push({ name: lowerFirst(name), web: `atoms/AppIcons#${name}Icon`, size: 16, stroke, round: true, paths });
+}
+icons.sort((a, b) => a.name.localeCompare(b.name));
 const iconDeclarations = icons.map((icon) => [
     `    /// ${icon.web}`,
     `    public static let ${icon.name} = LineIcon(size: ${icon.size}, strokeWidth: ${icon.stroke}, round: ${icon.round}, paths: [`,

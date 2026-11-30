@@ -85,16 +85,17 @@ struct FGHeaderButtonStyle: ButtonStyle {
 /// @web atoms/AddItemButton
 /// @web common/SidePaneHeaderButton
 struct FGSpecButtonStyle: ButtonStyle {
-    let spec: ComponentSpec
+    /// The measured button: a specimen's root, or a part of a larger one (a page footer's button).
+    let box: SpecBox
     var fullWidth = false
+    var alignment: Alignment = .center
     @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
-        let box = spec.root
         configuration.label
             .specLabel(box)
             .lineLimit(1)
-            .frame(maxWidth: fullWidth ? .infinity : nil)
+            .frame(maxWidth: fullWidth ? .infinity : nil, alignment: alignment)
             .specFrame(box, .control)
             .contentShape(Rectangle())
             .offset(y: configuration.isPressed ? 1 : 0)
@@ -119,13 +120,13 @@ struct FGCornerActionStyle: ButtonStyle {
 
 extension ButtonStyle where Self == FGSpecButtonStyle {
     /// The web's DeleteButton: muted, outlined, small.
-    static var fgDelete: FGSpecButtonStyle { FGSpecButtonStyle(spec: ComponentSpecs.deleteButton) }
+    static var fgDelete: FGSpecButtonStyle { FGSpecButtonStyle(box: ComponentSpecs.deleteButton.root) }
     /// The web's AddItemButton: a full-width tinted "+ Add …" row.
-    static var fgAddItem: FGSpecButtonStyle { FGSpecButtonStyle(spec: ComponentSpecs.addItemButton, fullWidth: true) }
+    static var fgAddItem: FGSpecButtonStyle { FGSpecButtonStyle(box: ComponentSpecs.addItemButton.root, fullWidth: true) }
 
     /// The web's SidePaneHeaderButton.
     static func fgSidePane(primary: Bool = false) -> FGSpecButtonStyle {
-        FGSpecButtonStyle(spec: primary ? ComponentSpecs.sidePaneHeaderButtonPrimary : ComponentSpecs.sidePaneHeaderButtonSecondary)
+        FGSpecButtonStyle(box: (primary ? ComponentSpecs.sidePaneHeaderButtonPrimary : ComponentSpecs.sidePaneHeaderButtonSecondary).root)
     }
 }
 

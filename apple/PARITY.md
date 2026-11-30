@@ -40,7 +40,9 @@ and what the iPhone last matched (planning/iphone-component-parity-system-2026-1
   `FGCheckboxStyle`, `FGTextField`, `FGToggleTabs`, `FGCard`, `FGSelectableCard`, `FGEmptyState`, `FGText`,
   `FGHeading`, `FGIcon` (the web's own icon paths, `WebIcons`), `FGSpinner`, `FGLoadingState`,
   `FGStatusState`, `FGSelect`, `FGModalBody`, `FGModalFooter`, `FGStepContainer`, `FGMetaField`,
-  `FGSectionHeader`, and `FGSpecButtonStyle` (`.fgDelete`, `.fgAddItem`, `.fgSidePane`). `specFrame` and
+  `FGSectionHeader`, `FGSidePaneHeader`, `FGPageHeader`, `FGMobilePageFooter`, `FGSheetHandle`,
+  `FGActionToast`, `FGSmartBadge`, `FGGoalNameBadge`, `FGTagChipPicker`, `FGRadioStyle`, `FGLinkText`,
+  `FGProgramName`, `FGPanningText`, and `FGSpecButtonStyle` (`.fgDelete`, `.fgAddItem`, `.fgSidePane`). `specFrame` and
   `specText` apply a measured box: border-box insets, the web's line height, opacity composited as one layer.
   Space parts by where the web put them (`SpecBox.space(to:)`), never by subtracting heights. Text weights are
   as rendered: the app loads DM Sans at 400–600, so a declared 700 draws at 600.

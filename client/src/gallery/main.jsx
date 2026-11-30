@@ -26,7 +26,8 @@ class Guard extends Component {
 
 function Gallery() {
     return (
-        <main style={{ padding: 16, display: 'grid', gap: 16, background: 'var(--color-bg-app)' }}>
+        // Sideways overflow (a sheet handle's wide touch area) is clipped so the page stays the phone's width.
+        <main style={{ padding: 16, display: 'grid', gap: 16, background: 'var(--color-bg-app)', overflowX: 'clip' }}>
             {SPECIMENS.map(({ id, component, parts, target, render }) => (
                 <section key={id}>
                     {/* A whole-point height keeps every specimen on whole pixels, so captures line up with the iPhone's. */}

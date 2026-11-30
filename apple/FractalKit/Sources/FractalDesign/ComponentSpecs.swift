@@ -29,8 +29,28 @@ public enum ComponentSpecs {
                 foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
                 border: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF)
             ),
+            "close": SpecBox(
+                width: 16.81, height: 16, x: 328.19, y: 16.5,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 16, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
+                border: nil
+            ),
+            "message": SpecBox(
+                width: 235.42, height: 18.89, x: 13, y: 15.05,
+                fontFamily: "DM Sans", fontSize: 14, fontWeight: 400,
+                lineHeight: 18.9, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
         ],
-        specHash: "2ba079a06d17"
+        specHash: "c4507b14478a"
     )
 
     /// atoms/ActionToast
@@ -58,8 +78,28 @@ public enum ComponentSpecs {
                 foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
                 border: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF)
             ),
+            "close": SpecBox(
+                width: 16.81, height: 16, x: 328.19, y: 16.5,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 16, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
+                border: nil
+            ),
+            "message": SpecBox(
+                width: 235.42, height: 18.89, x: 13, y: 15.05,
+                fontFamily: "DM Sans", fontSize: 14, fontWeight: 400,
+                lineHeight: 18.9, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
         ],
-        specHash: "2ba079a06d17"
+        specHash: "c4507b14478a"
     )
 
     /// atoms/ActionToast
@@ -87,8 +127,28 @@ public enum ComponentSpecs {
                 foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
                 border: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF)
             ),
+            "close": SpecBox(
+                width: 16.81, height: 16, x: 328.19, y: 16.5,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 16, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
+                border: nil
+            ),
+            "message": SpecBox(
+                width: 235.42, height: 18.89, x: 13, y: 15.05,
+                fontFamily: "DM Sans", fontSize: 14, fontWeight: 400,
+                lineHeight: 18.9, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
         ],
-        specHash: "2ba079a06d17"
+        specHash: "c4507b14478a"
     )
 
     /// common/ActivityTagBadges
@@ -1063,17 +1123,37 @@ public enum ComponentSpecs {
         ),
         parts: [
             "choose": SpecBox(
-                width: 44, height: 44, x: 63.52, y: 0,
-                fontFamily: "DM Sans", fontSize: 13.33, fontWeight: 400,
-                lineHeight: 13.33, letterSpacing: nil,
+                width: 358, height: 38, x: 0, y: 56,
+                fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
+                lineHeight: nil, letterSpacing: nil,
+                padding: EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12),
+                borderWidth: 1, radius: 4, minHeight: 0, gap: nil, opacity: 1,
+                background: SpecColor(token: "color-bg-card", light: 0xFAFAF9FF, dark: 0x1C242EFF),
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
+            ),
+            "count": SpecBox(
+                width: 53.42, height: 17.05, x: 304.58, y: 13.47,
+                fontFamily: "DM Sans", fontSize: 11, fontWeight: 400,
+                lineHeight: 17.05, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                borderWidth: 1, radius: 4, minHeight: nil, gap: nil, opacity: 1,
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
                 background: .clear,
-                foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
-                border: .clear
+                foreground: SpecColor(token: "color-text-muted", light: 0x5B5B5BFF, dark: 0x8EA0B7FF),
+                border: nil
+            ),
+            "title": SpecBox(
+                width: 59.52, height: 14.94, x: 0, y: 14.53,
+                fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
+                lineHeight: 14.95, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
             ),
         ],
-        specHash: "14bf4f056ece"
+        specHash: "821f8cb5f299"
     )
 
     /// atoms/GoalIcon
@@ -1233,7 +1313,29 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: nil, light: 0x8FB1D8FF, dark: 0x3E699DFF)
         ),
-        specHash: "926ea868a6ba"
+        parts: [
+            "icon": SpecBox(
+                width: 14, height: 14, x: 9, y: 7,
+                fontFamily: "DM Sans", fontSize: 12, fontWeight: 500,
+                lineHeight: 15.6, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+            "name": SpecBox(
+                width: 87.98, height: 15.59, x: 31, y: 6,
+                fontFamily: "DM Sans", fontSize: 12, fontWeight: 500,
+                lineHeight: 15.6, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+        ],
+        specHash: "af6c1bd8340d"
     )
 
     /// layout/HeaderButton
@@ -2108,7 +2210,7 @@ public enum ComponentSpecs {
     public static let mobilePageFooter = ComponentSpec(
         id: "mobilePageFooter", component: "layout/MobilePageFooter",
         root: SpecBox(
-            width: 607, height: 68,
+            width: 390, height: 68,
             fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
             lineHeight: 24.8, letterSpacing: nil,
             padding: EdgeInsets(top: 8, leading: 12, bottom: 12, trailing: 12),
@@ -2120,7 +2222,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "button": SpecBox(
-                width: 583, height: 47, x: 12, y: 9,
+                width: 366, height: 47, x: 12, y: 9,
                 fontFamily: "DM Sans", fontSize: 12, fontWeight: 500,
                 lineHeight: 14.4, letterSpacing: nil,
                 padding: EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12),
@@ -2130,7 +2232,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
             ),
         ],
-        specHash: "719471af1e30"
+        specHash: "27a3449a6dbb"
     )
 
     /// atoms/ModalBody
@@ -2211,6 +2313,16 @@ public enum ComponentSpecs {
             border: nil
         ),
         parts: [
+            "actions": SpecBox(
+                width: 334, height: 46, x: 12, y: 44.19,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 24.8, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 2, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: 12, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
             "title": SpecBox(
                 width: 89.28, height: 24.19, x: 12, y: 12,
                 fontFamily: "DM Sans", fontSize: 22, fontWeight: 600,
@@ -2222,7 +2334,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "f6f51023fc88"
+        specHash: "1a852894c09a"
     )
 
     /// atoms/PanningText
@@ -2467,6 +2579,26 @@ public enum ComponentSpecs {
             border: nil
         ),
         parts: [
+            "actions": SpecBox(
+                width: 62.28, height: 44, x: 279.72, y: 24,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 24.8, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: 8, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+            "subtitle": SpecBox(
+                width: 62.05, height: 16.19, x: 16, y: 47.19,
+                fontFamily: "DM Sans", fontSize: 12, fontWeight: 400,
+                lineHeight: 16.2, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-muted", light: 0x5B5B5BFF, dark: 0x8EA0B7FF),
+                border: nil
+            ),
             "title": SpecBox(
                 width: 62.05, height: 19.19, x: 16, y: 24,
                 fontFamily: "DM Sans", fontSize: 16, fontWeight: 600,
@@ -2478,7 +2610,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "0b0d2e953b44"
+        specHash: "888b2d069085"
     )
 
     /// common/SidePaneHeaderButton
@@ -2526,7 +2658,19 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: nil, light: 0x4F9CF9FF, dark: 0x4F9CF9FF)
         ),
-        specHash: "e0e48ba06e61"
+        parts: [
+            "letter": SpecBox(
+                width: 7.72, height: 12, x: 9, y: 5,
+                fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
+                lineHeight: 12, letterSpacing: 0.5,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: nil, light: 0x4F9CF9FF, dark: 0x4F9CF9FF),
+                border: nil
+            ),
+        ],
+        specHash: "913616713a7d"
     )
 
     /// atoms/SmartBadge
@@ -2542,7 +2686,29 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "9fcec645ac11"
+        parts: [
+            "met": SpecBox(
+                width: 7.72, height: 12, x: 9, y: 5,
+                fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
+                lineHeight: 12, letterSpacing: 0.5,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: nil, light: 0x4F9CF9FF, dark: 0x4F9CF9FF),
+                border: nil
+            ),
+            "unmet": SpecBox(
+                width: 8.88, height: 12, x: 29.64, y: 5,
+                fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
+                lineHeight: 12, letterSpacing: 0.5,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
+                border: nil
+            ),
+        ],
+        specHash: "9213926c438a"
     )
 
     /// atoms/Spinner
@@ -3408,6 +3574,24 @@ public enum ComponentSpecs {
 
 /// The web's line icons, path for path.
 public enum WebIcons {
+    /// atoms/AppIcons#AlertTriangleIcon
+    public static let alertTriangle = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M10.3 4.4 2.9 17.2A2 2 0 0 0 4.6 20h14.8a2 2 0 0 0 1.7-2.8L13.7 4.4a2 2 0 0 0-3.4 0Z"),
+        LineIcon.Stroke("M12 9v4"),
+        LineIcon.Stroke("M12 17h.01"),
+    ])
+
+    /// atoms/AppIcons#CalendarIcon
+    public static let calendar = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M7 5h10a3 3 0 0 1 3 3v9a3 3 0 0 1 -3 3h-10a3 3 0 0 1 -3 -3v-9a3 3 0 0 1 3 -3Z"),
+        LineIcon.Stroke("M8 3.5v3"),
+        LineIcon.Stroke("M16 3.5v3"),
+        LineIcon.Stroke("M4 9h16"),
+        LineIcon.Stroke("M8 13h2"),
+        LineIcon.Stroke("M14 13h2"),
+        LineIcon.Stroke("M8 17h2"),
+    ])
+
     /// atoms/CheckIcon
     public static let check = LineIcon(size: 16, strokeWidth: 2.4, round: true, paths: [
         LineIcon.Stroke("M5 12.5 9.5 17 19 7"),
@@ -3416,6 +3600,35 @@ public enum WebIcons {
     /// atoms/ChevronIcon
     public static let chevron = LineIcon(size: 16, strokeWidth: 2.2, round: true, paths: [
         LineIcon.Stroke("m6 9 6 6 6-6"),
+    ])
+
+    /// atoms/AppIcons#ChevronDownIcon
+    public static let chevronDown = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("m6 9 6 6 6-6"),
+    ])
+
+    /// atoms/AppIcons#ChevronRightIcon
+    public static let chevronRight = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("m9 6 6 6-6 6"),
+    ])
+
+    /// atoms/AppIcons#ChevronUpIcon
+    public static let chevronUp = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("m6 15 6-6 6 6"),
+    ])
+
+    /// atoms/AppIcons#ClipboardIcon
+    public static let clipboard = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M8 4.5h8a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2Z"),
+        LineIcon.Stroke("M9.5 4h5L15 6.5H9l.5-2.5Z"),
+        LineIcon.Stroke("M9 11h6"),
+        LineIcon.Stroke("M9 15h5"),
+    ])
+
+    /// atoms/AppIcons#ClockIcon
+    public static let clock = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0Z"),
+        LineIcon.Stroke("M12 7.5V12l3 2"),
     ])
 
     /// atoms/CloseIcon
@@ -3443,9 +3656,67 @@ public enum WebIcons {
         LineIcon.Stroke("M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"),
     ])
 
+    /// atoms/AppIcons#EditPencilIcon
+    public static let editPencil = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M4 20h4l11-11a2.8 2.8 0 0 0-4-4L4 16v4Z"),
+        LineIcon.Stroke("m13.5 6.5 4 4"),
+    ])
+
     /// atoms/ExpandIcon
     public static let expand = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
         LineIcon.Stroke("M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"),
+    ])
+
+    /// atoms/AppIcons#FilterIcon
+    public static let filter = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M3 5h18l-7 8.5V19l-4 2v-7.5L3 5Z"),
+    ])
+
+    /// atoms/AppIcons#FilterPlusIcon
+    public static let filterPlus = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M3 5h13l-5 6.5V18l-3 1.5v-8L3 5Z"),
+        LineIcon.Stroke("M18 13v6"),
+        LineIcon.Stroke("M15 16h6"),
+    ])
+
+    /// atoms/AppIcons#FolderIcon
+    public static let folder = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M3.5 7.5A2.5 2.5 0 0 1 6 5h4l2 2h6a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9Z"),
+        LineIcon.Stroke("M3.5 9h17"),
+    ])
+
+    /// atoms/AppIcons#ImageIcon
+    public static let image = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z"),
+        LineIcon.Stroke("M7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"),
+        LineIcon.Stroke("m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"),
+    ])
+
+    /// atoms/AppIcons#InboxIcon
+    public static let inbox = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M4 13 6.8 5.5A2.3 2.3 0 0 1 9 4h6a2.3 2.3 0 0 1 2.2 1.5L20 13v4a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-4Z"),
+        LineIcon.Stroke("M4 13h5l1.5 2h3L15 13h5"),
+        LineIcon.Stroke("M12 4v6"),
+        LineIcon.Stroke("m9.5 7.5 2.5 2.5 2.5-2.5"),
+    ])
+
+    /// atoms/AppIcons#InfoIcon
+    public static let info = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z"),
+        LineIcon.Stroke("M12 11v5"),
+        LineIcon.Stroke("M12 7.5h.01"),
+    ])
+
+    /// atoms/AppIcons#LightbulbIcon
+    public static let lightbulb = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M9 18h6"),
+        LineIcon.Stroke("M10 21h4"),
+        LineIcon.Stroke("M8.5 14.5A6 6 0 1 1 15.5 14c-.9.7-1.5 1.8-1.5 3h-4c0-1-.5-1.9-1.5-2.5Z"),
+    ])
+
+    /// atoms/AppIcons#LightningIcon
+    public static let lightning = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"),
     ])
 
     /// atoms/LinkIcon
@@ -3454,10 +3725,52 @@ public enum WebIcons {
         LineIcon.Stroke("M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"),
     ])
 
+    /// atoms/AppIcons#MusicIcon
+    public static let music = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M9 18V5l12-2v13"),
+        LineIcon.Stroke("M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"),
+        LineIcon.Stroke("M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"),
+    ])
+
+    /// atoms/AppIcons#NoteIcon
+    public static let note = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M6 3.5h8l4 4V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"),
+        LineIcon.Stroke("M14 3.5V8h4"),
+        LineIcon.Stroke("M8 12h8"),
+        LineIcon.Stroke("M8 16h6"),
+    ])
+
+    /// atoms/AppIcons#PaperclipIcon
+    public static let paperclip = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("m21 11.5-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"),
+    ])
+
+    /// atoms/AppIcons#PinIcon
+    public static let pin = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("m14.5 4.5 5 5-3 3 1 3-2 2-4-4-5.5 5.5"),
+        LineIcon.Stroke("m9 6 9 9"),
+    ])
+
+    /// atoms/AppIcons#PlayIcon
+    public static let play = LineIcon(size: 16, strokeWidth: 0, round: true, paths: [
+        LineIcon.Stroke("M8 5.5v13l10-6.5-10-6.5Z"),
+    ])
+
     /// atoms/PlusIcon
     public static let plus = LineIcon(size: 16, strokeWidth: 2.4, round: true, paths: [
         LineIcon.Stroke("M12 5v14"),
         LineIcon.Stroke("M5 12h14"),
+    ])
+
+    /// atoms/AppIcons#SparkleIcon
+    public static let sparkle = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M12 3.5 13.8 9 19 10.8 13.8 12.6 12 18l-1.8-5.4L5 10.8 10.2 9 12 3.5Z"),
+        LineIcon.Stroke("m18.5 3.5.7 2 .8.8-.8.8-.7 2-.7-2-.8-.8.8-.8.7-2Z"),
+    ])
+
+    /// atoms/AppIcons#StarIcon
+    public static let star = LineIcon(size: 16, strokeWidth: 0, round: true, paths: [
+        LineIcon.Stroke("m12 3.8 2.4 5 5.5.8-4 3.9.9 5.5-4.8-2.6L7.2 19l.9-5.5-4-3.9 5.5-.8L12 3.8Z"),
     ])
 
     /// atoms/TrashIcon
@@ -3467,5 +3780,11 @@ public enum WebIcons {
         LineIcon.Stroke("m6 6 1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"),
         LineIcon.Stroke("M10 11v6"),
         LineIcon.Stroke("M14 11v6"),
+    ])
+
+    /// atoms/AppIcons#VideoIcon
+    public static let video = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z"),
+        LineIcon.Stroke("m16 10 6-3.5v11L16 14"),
     ])
 }

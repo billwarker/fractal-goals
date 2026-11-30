@@ -335,18 +335,7 @@ struct GoalDetailView: View {
 
     /// SmartBadge: S M A R T, each met letter in the goal's colour, the border too once all are met.
     private func smartBadge(color: String) -> some View {
-        let letters = model.smart
-        let all = letters.allSatisfy(\.met)
-        return HStack(spacing: 1) {
-            ForEach(letters, id: \.letter) { item in
-                Text(item.letter).foregroundStyle(item.met ? AnyShapeStyle(Color(hex: color)) : AnyShapeStyle(Palette.textSecondary))
-            }
-        }
-        .font(Metric.font(size: 12, weight: .bold)).tracking(0.5)
-        .frame(width: 76, height: 19)
-        .background(ColorMix("color-bg-card", 72, "transparent"), in: Capsule())
-        .overlay(Capsule().strokeBorder(all ? AnyShapeStyle(Color(hex: color)) : AnyShapeStyle(Palette.border), lineWidth: 1))
-        .accessibilityLabel("SMART: \(letters.filter(\.met).map(\.letter).joined())")
+        FGSmartBadge(met: model.smart.map(\.met), color: color)
     }
 
     private var statusBadge: some View {

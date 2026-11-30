@@ -26,7 +26,7 @@ struct BottomSheet<Content: View>: View {
                         .transition(.opacity)
                         .accessibilityHidden(true)
                     VStack(spacing: 0) {
-                        Capsule().fill(ThemeColor("color-border-hover")).frame(width: 44, height: 5)
+                        FGSheetHandle()
                             .padding(.top, 10)
                             .frame(maxWidth: .infinity, minHeight: 15, alignment: .top)
                             // The strip above the header takes the drag, as the handle's ::before does.
@@ -76,35 +76,11 @@ struct SidePaneHeader: View {
     let hide: () -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(Metric.font(size: 16, weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                Text(subtitle).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: 8) {
-                paneButton("Reset Filters", fill: Palette.card, text: Palette.textPrimary, action: reset)
-                    .disabled(!canReset).opacity(canReset ? 1 : 0.5)
-                paneButton("Hide", fill: nil, text: Palette.textMuted, action: hide)
-                    .accessibilityLabel("Hide filters panel")
-            }
+        FGSidePaneHeader(title: title, subtitle: subtitle) {
+            Button("Reset Filters", action: reset).buttonStyle(.fgSidePane(primary: true)).disabled(!canReset)
+            Button("Hide", action: hide).buttonStyle(.fgSidePane()).accessibilityLabel("Hide filters panel")
         }
-        .padding(.top, 24)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 14)
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
-    }
-
-    private func paneButton(_ title: String, fill: ThemeColor?, text: ThemeColor, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title).font(Metric.font(size: 13)).foregroundStyle(text).lineLimit(1)
-                .padding(.horizontal, 15)
-                .frame(minHeight: 44)
-                .background(fill.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 4))
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
-        }
-        .buttonStyle(.plain)
     }
 }
 
@@ -189,28 +165,27 @@ struct FilterPickerField: View {
     let choose: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                Text(title).font(Metric.font(size: 13, weight: .bold)).foregroundStyle(Palette.textPrimary)
+        let spec = ComponentSpecs.filterPickerField
+        let titleBox = spec[part: "title"] ?? spec.root
+        let countBox = spec[part: "count"] ?? spec.root
+        let chooseBox = spec[part: "choose"] ?? spec.root
+        // With a selection the header holds the web's 44 pt filter button, so its row is that tall.
+        let trigger = ComponentSpecs.iconButtonGhostSm.root
+        VStack(alignment: .leading, spacing: chooseBox.y - trigger.height) {
+            HStack(spacing: 4) {
+                Text(title).specText(titleBox)
                 if count > 0 {
-                    Image(systemName: "line.3.horizontal.decrease").font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(Palette.brand).accessibilityHidden(true)
+                    FGIcon(WebIcons.filter).foregroundStyle(trigger.foreground)
+                        .frame(width: trigger.width, height: trigger.height)
+                        .accessibilityHidden(true)
                 }
                 Spacer(minLength: 0)
-                Text("\(count) selected").font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted)
+                Text("\(count) selected").specText(countBox)
             }
-            .padding(.bottom, 12)
-            Button(action: choose) {
-                Text(count > 0 ? "\(chooseLabel) (\(count))" : chooseLabel)
-                    .font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 11).padding(.horizontal, 13)
-                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 4))
-                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
-            }
-            .buttonStyle(.plain)
-            .disabled(disabled)
-            .opacity(disabled ? 0.55 : 1)
+            .frame(minHeight: count > 0 ? trigger.height : 0)
+            Button(count > 0 ? "\(chooseLabel) (\(count))" : chooseLabel, action: choose)
+                .buttonStyle(FGSpecButtonStyle(box: chooseBox, fullWidth: true, alignment: .leading))
+                .disabled(disabled)
         }
     }
 }

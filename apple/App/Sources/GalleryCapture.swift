@@ -22,7 +22,7 @@ enum GalleryCapture {
                 // Laid out at the top of a tall column the web gallery's width: a block fills the width, an
                 // inline control keeps its own, and SwiftUI reports the size it actually laid out.
                 let probe = SizeProbe()
-                let column = CGSize(width: ComponentGallery.width, height: 2000)
+                let column = CGSize(width: specimen.width, height: 2000)
                 let host = UIHostingController(rootView: specimen.view
                     .onGeometryChange(for: CGSize.self, of: { $0.size }, action: { probe.size = $0 })
                     .frame(width: column.width, height: column.height, alignment: .topLeading))

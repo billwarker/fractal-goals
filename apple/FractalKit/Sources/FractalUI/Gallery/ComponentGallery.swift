@@ -11,10 +11,12 @@ public enum ComponentGallery {
     public struct Specimen: Identifiable {
         public let id: String
         public let view: AnyView
+        /// The width it's laid out in: the gallery column, or the whole screen for a bar fixed to its edge.
+        public var width: CGFloat = ComponentGallery.width
     }
 
     /// The width the web lays specimens out in: a 390pt phone less the gallery's 16pt margins.
-    public static let width: CGFloat = 358
+    public nonisolated static let width: CGFloat = 358
 
     /// The web gallery's page colour, behind each specimen.
     public static func background(dark: Bool) -> Color { Palette.appBackground.color(dark: dark) }
@@ -22,9 +24,10 @@ public enum ComponentGallery {
     public static var specimens: [Specimen] {
         var list: [Specimen] = []
         // Held still, as the web's gallery is captured with animations off.
-        func add(_ id: String, @ViewBuilder _ view: () -> some View) {
+        func add(_ id: String, width: CGFloat = ComponentGallery.width, @ViewBuilder _ view: () -> some View) {
             // At its own height, as a web block's height follows its content.
-            list.append(Specimen(id: id, view: AnyView(view().fixedSize(horizontal: false, vertical: true).environment(\.fgStill, true))))
+            list.append(Specimen(id: id, view: AnyView(view().fixedSize(horizontal: false, vertical: true).environment(\.fgStill, true)),
+                                 width: width))
         }
 
         for variant in FGButtonStyle.Variant.allCases {
@@ -137,6 +140,33 @@ public enum ComponentGallery {
         for size in TemplateNameBadge.Size.allCases {
             add("templateNameBadge.\(size.rawValue)") { TemplateNameBadge(name: "Morning practice", color: "#4f9cf9", size: size) }
         }
+        add("icon.info") { FGIcon(WebIcons.info).foregroundStyle(Palette.textPrimary) }
+        add("animatedGoalIcon") { GallerySampleGoalIcon(shape: "circle") }
+        add("sidePaneHeader") { FGSidePaneHeader(title: "Filters", subtitle: "12 sessions") { Button("Done") {}.buttonStyle(.fgSidePane()) } }
+        add("pageHeader") { FGPageHeader(title: "Sessions") { Button("Filter") {}.buttonStyle(.fgHeader()) } }
+        add("mobilePageFooter", width: 390) { FGMobilePageFooter(label: "Options", expanded: false, action: {}) }
+        add("sheetHandle") { FGSheetHandle() }
+        for tone in ["info", "success", "error"] {
+            add("actionToast.\(tone)") { FGActionToast(message: "Session saved", actionLabel: "Undo", action: {}, dismiss: {}) }
+        }
+        add("smartBadge.all") { FGSmartBadge(met: [true, true, true, true, true], color: "#4f9cf9") }
+        add("smartBadge.partial") { FGSmartBadge(met: [true, true, false, false, true], color: "#4f9cf9") }
+        add("goalNameBadge") { FGGoalNameBadge(name: "Play a full piece", color: "#4f9cf9", shape: "circle") }
+        add("tagChipPicker") {
+            FGTagChipPicker(tags: [.init(id: "tag-b", name: "Speed"), .init(id: "tag-a", name: "Technique", color: "#4f9cf9")],
+                            selection: .constant(["tag-a"]))
+        }
+        add("radio.checked") { Toggle("Daily", isOn: .constant(true)).toggleStyle(.fgRadio) }
+        add("radio.unchecked") { Toggle("Weekly", isOn: .constant(false)).toggleStyle(.fgRadio) }
+        add("linkify") { FGLinkText("See https://fractalgoals.com for more") }
+        add("programName") { FGProgramName(name: "Spring program", color: "#4f9cf9") }
+        add("filterPickerField") { FilterPickerField(title: "Activities", chooseLabel: "Choose", count: 2, choose: {}) }
+        add("panningText") { FGPanningText("Morning practice: scales and arpeggios") }
+        add("icon.completionPause") {
+            CompletionCheckBadge.PauseMark().fill(Palette.textPrimary)
+                .frame(width: ComponentSpecs.iconCompletionPause.root.width, height: ComponentSpecs.iconCompletionPause.root.height)
+        }
+        add("animatedGoalIcon.illusion") { GallerySampleGoalIcon(shape: "penrose-triangle") }
         add("activityTagBadges") {
             TagBadges(tags: [["id": "tag-a", "name": "Technique", "color": "#4f9cf9"], ["id": "tag-b", "name": "Speed"]])
         }

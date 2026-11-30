@@ -1,6 +1,42 @@
 {
   "about": "iPhone gallery scores against the web (client/scripts/component-diff.mjs). A ratchet: they may only improve.",
   "specimens": {
+    "actionToast.error": {
+      "light": {
+        "score": 0.997,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.997,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "actionToast.info": {
+      "light": {
+        "score": 0.997,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.997,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "actionToast.success": {
+      "light": {
+        "score": 0.997,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.997,
+        "dw": 0,
+        "dh": 0
+      }
+    },
     "activityTagBadges": {
       "light": {
         "score": 0.988,
@@ -21,6 +57,30 @@
       },
       "dark": {
         "score": 0.981,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "animatedGoalIcon": {
+      "light": {
+        "score": 0.971,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.97,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "animatedGoalIcon.illusion": {
+      "light": {
+        "score": 0.962,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.962,
         "dw": 0,
         "dh": 0
       }
@@ -567,26 +627,38 @@
     },
     "emptyState": {
       "light": {
-        "score": 0.993,
+        "score": 0.996,
         "dw": 0,
         "dh": 0.35
       },
       "dark": {
-        "score": 0.993,
+        "score": 0.996,
         "dw": 0,
         "dh": 0.35
       }
     },
     "emptyState.compact": {
       "light": {
-        "score": 0.996,
+        "score": 0.998,
         "dw": 0,
         "dh": 0.24
       },
       "dark": {
-        "score": 0.996,
+        "score": 0.998,
         "dw": 0,
         "dh": 0.24
+      }
+    },
+    "filterPickerField": {
+      "light": {
+        "score": 0.995,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.995,
+        "dw": 0,
+        "dh": 0
       }
     },
     "goalIcon.check": {
@@ -697,6 +769,18 @@
         "dh": 0
       }
     },
+    "goalNameBadge": {
+      "light": {
+        "score": 0.942,
+        "dw": -0.31,
+        "dh": 0.05
+      },
+      "dark": {
+        "score": 0.942,
+        "dw": -0.31,
+        "dh": 0.05
+      }
+    },
     "headerButton.danger": {
       "light": {
         "score": 0.998,
@@ -747,36 +831,36 @@
     },
     "heading.h1": {
       "light": {
-        "score": 0.942,
+        "score": 0.96,
         "dw": 0,
         "dh": 0.27
       },
       "dark": {
-        "score": 0.942,
+        "score": 0.96,
         "dw": 0,
         "dh": 0.27
       }
     },
     "heading.h2": {
       "light": {
-        "score": 0.956,
+        "score": 0.974,
         "dw": 0,
         "dh": 0.02
       },
       "dark": {
-        "score": 0.956,
+        "score": 0.974,
         "dw": 0,
         "dh": 0.02
       }
     },
     "heading.h3": {
       "light": {
-        "score": 0.993,
+        "score": 0.994,
         "dw": 0,
         "dh": 0.24
       },
       "dark": {
-        "score": 0.993,
+        "score": 0.994,
         "dw": 0,
         "dh": 0.24
       }
@@ -865,6 +949,18 @@
         "dh": 0
       }
     },
+    "icon.completionPause": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
     "icon.createNote": {
       "light": {
         "score": 1,
@@ -890,6 +986,18 @@
       }
     },
     "icon.expand": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "icon.info": {
       "light": {
         "score": 1,
         "dw": 0,
@@ -1129,6 +1237,18 @@
         "dh": 0.05
       }
     },
+    "linkify": {
+      "light": {
+        "score": 0.971,
+        "dw": 0.5,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.971,
+        "dw": 0.5,
+        "dh": 0
+      }
+    },
     "loadingState.inline": {
       "light": {
         "score": 0.986,
@@ -1177,6 +1297,18 @@
         "dh": 0.14
       }
     },
+    "mobilePageFooter": {
+      "light": {
+        "score": 0.999,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.999,
+        "dw": 0,
+        "dh": 0
+      }
+    },
     "modalBody": {
       "light": {
         "score": 0.992,
@@ -1223,6 +1355,66 @@
         "score": 0.997,
         "dw": 0,
         "dh": 0
+      }
+    },
+    "pageHeader": {
+      "light": {
+        "score": 0.978,
+        "dw": 0,
+        "dh": -0.97
+      },
+      "dark": {
+        "score": 0.979,
+        "dw": 0,
+        "dh": -0.97
+      }
+    },
+    "panningText": {
+      "light": {
+        "score": 0.953,
+        "dw": 0,
+        "dh": 0.17
+      },
+      "dark": {
+        "score": 0.954,
+        "dw": 0,
+        "dh": 0.17
+      }
+    },
+    "programName": {
+      "light": {
+        "score": 0.997,
+        "dw": 0.42,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.997,
+        "dw": 0.42,
+        "dh": 0
+      }
+    },
+    "radio.checked": {
+      "light": {
+        "score": 0.939,
+        "dw": 0.1,
+        "dh": 0.08
+      },
+      "dark": {
+        "score": 0.938,
+        "dw": 0.1,
+        "dh": 0.08
+      }
+    },
+    "radio.unchecked": {
+      "light": {
+        "score": 0.942,
+        "dw": 0.28,
+        "dh": 0.08
+      },
+      "dark": {
+        "score": 0.942,
+        "dw": 0.28,
+        "dh": 0.08
       }
     },
     "removeButton.sm": {
@@ -1285,6 +1477,30 @@
         "dh": 0
       }
     },
+    "sheetHandle": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "sidePaneHeader": {
+      "light": {
+        "score": 0.984,
+        "dw": 0,
+        "dh": -1
+      },
+      "dark": {
+        "score": 0.985,
+        "dw": 0,
+        "dh": -1
+      }
+    },
     "sidePaneHeaderButton.primary": {
       "light": {
         "score": 0.965,
@@ -1306,6 +1522,30 @@
       "dark": {
         "score": 0.965,
         "dw": -0.61,
+        "dh": 0
+      }
+    },
+    "smartBadge.all": {
+      "light": {
+        "score": 0.987,
+        "dw": 0.25,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.986,
+        "dw": 0.25,
+        "dh": 0
+      }
+    },
+    "smartBadge.partial": {
+      "light": {
+        "score": 0.988,
+        "dw": 0.25,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.987,
+        "dw": 0.25,
         "dh": 0
       }
     },
@@ -1347,12 +1587,12 @@
     },
     "statusState": {
       "light": {
-        "score": 0.992,
+        "score": 0.993,
         "dw": 0,
         "dh": 0.16
       },
       "dark": {
-        "score": 0.992,
+        "score": 0.994,
         "dw": 0,
         "dh": 0.16
       }
@@ -1396,6 +1636,18 @@
     "switch.on": {
       "light": {
         "score": 0.999,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.999,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "tagChipPicker": {
+      "light": {
+        "score": 0.998,
         "dw": 0,
         "dh": 0
       },
