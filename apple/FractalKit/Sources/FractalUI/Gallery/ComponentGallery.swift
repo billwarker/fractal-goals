@@ -1,0 +1,107 @@
+import FractalDesign
+import SwiftUI
+
+/// The iPhone half of the component gallery: the web's specimens (client/src/gallery/specimens.jsx) by the
+/// same ids and sample content, drawn with the primitives. The app shows it, and captures each specimen for
+/// apple/scripts/component-diff.mjs, when launched with `--gallery` (apple/scripts/gallery-capture.sh).
+/// A web specimen with no entry here is one the iPhone hasn't built yet.
+@MainActor
+public enum ComponentGallery {
+    public struct Specimen: Identifiable {
+        public let id: String
+        public let view: AnyView
+    }
+
+    /// The width the web lays specimens out in: a 390pt phone less the gallery's 16pt margins.
+    public static let width: CGFloat = 358
+
+    /// The web gallery's page colour, behind each specimen.
+    public static func background(dark: Bool) -> Color { Palette.appBackground.color(dark: dark) }
+
+    public static var specimens: [Specimen] {
+        var list: [Specimen] = []
+        func add(_ id: String, @ViewBuilder _ view: () -> some View) { list.append(Specimen(id: id, view: AnyView(view()))) }
+
+        for variant in FGButtonStyle.Variant.allCases {
+            for size in FGButtonStyle.Size.allCases {
+                add("button.\(variant.rawValue).\(size.rawValue)") { Button("Save") {}.buttonStyle(.fg(variant, size: size)) }
+            }
+        }
+        add("button.primary.md.disabled") { Button("Save") {}.buttonStyle(.fg()).disabled(true) }
+        add("button.secondary.md.fullWidth") { Button("Save") {}.buttonStyle(.fg(.secondary, fullWidth: true)) }
+
+        for variant in FGBadge.Variant.allCases {
+            for size in FGBadge.Size.allCases { add("badge.\(variant.rawValue).\(size.rawValue)") { FGBadge("Label", variant: variant, size: size) } }
+        }
+        add("badge.neutral.md.square") { FGBadge("Label", pill: false) }
+
+        for variant in FGIconButtonStyle.Variant.allCases {
+            for size in FGIconButtonStyle.Size.allCases {
+                add("iconButton.\(variant.rawValue).\(size.rawValue)") {
+                    Button {} label: { FGIcon(WebIcons.close) }.buttonStyle(.fgIcon(variant, size: size)).accessibilityLabel("Close")
+                }
+            }
+        }
+        add("closeButton.md") { Button {} label: { FGIcon(WebIcons.close, size: 18) }.buttonStyle(.fgIcon(.danger)).accessibilityLabel("Close") }
+        add("removeButton.sm") { Button {} label: { FGIcon(WebIcons.close, size: 14) }.buttonStyle(.fgIcon(.danger, size: .sm)).accessibilityLabel("Remove") }
+
+        for variant in FGHeaderButtonStyle.Variant.allCases {
+            add("headerButton.\(variant.rawValue)") { Button("Options") {}.buttonStyle(.fgHeader(variant)) }
+        }
+
+        add("switch.on") { Toggle("On", isOn: .constant(true)).toggleStyle(.fgSwitch).labelsHidden() }
+        add("switch.off") { Toggle("Off", isOn: .constant(false)).toggleStyle(.fgSwitch).labelsHidden() }
+        add("switch.disabled") { Toggle("Disabled", isOn: .constant(true)).toggleStyle(.fgSwitch).labelsHidden().disabled(true) }
+        add("checkbox.checked") { Toggle("Completed", isOn: .constant(true)).toggleStyle(.fgCheckbox).frame(maxWidth: .infinity, alignment: .leading) }
+        add("checkbox.unchecked") { Toggle("Completed", isOn: .constant(false)).toggleStyle(.fgCheckbox).frame(maxWidth: .infinity, alignment: .leading) }
+        add("checkbox.disabled") { Toggle("Completed", isOn: .constant(true)).toggleStyle(.fgCheckbox).disabled(true).frame(maxWidth: .infinity, alignment: .leading) }
+
+        add("input.default") { FGTextField("Name", text: .constant("Scales")) }
+        add("input.placeholder") { FGTextField("Name", text: .constant(""), placeholder: "Goal name") }
+        add("input.error") { FGTextField("Name", text: .constant(""), error: "A name is required") }
+        add("input.disabled") { FGTextField("Name", text: .constant("Scales")).disabled(true) }
+
+        let tabs: [(value: String, label: String)] = [("goals", "Goals"), ("sessions", "Sessions"), ("notes", "Notes")]
+        for size in FGToggleTabs<String>.Size.allCases {
+            add("toggleTabs.\(size.rawValue)") { FGToggleTabs(items: tabs, selection: .constant("goals"), size: size) }
+        }
+
+        for level in 1...6 { add("heading.h\(level)") { FGHeading("Heading", level: level).frame(maxWidth: .infinity, alignment: .leading) } }
+        for size in FGText.Size.allCases { add("text.\(size.rawValue)") { FGText("Body text", size: size).frame(maxWidth: .infinity, alignment: .leading) } }
+        for tone in FGText.Tone.allCases where tone != .primary {
+            add("text.md.\(tone.rawValue)") { FGText("Body text", tone: tone).frame(maxWidth: .infinity, alignment: .leading) }
+        }
+        for weight in FGText.Weight.allCases where weight != .normal {
+            add("text.md.\(weight.rawValue)") { FGText("Body text", weight: weight).frame(maxWidth: .infinity, alignment: .leading) }
+        }
+
+        for padding in FGCard<EmptyView>.Padding.allCases {
+            add("card.\(padding.rawValue)") { FGCard(padding: padding) { Text("Card content").specText(ComponentSpecs.cardMd.root) } }
+        }
+        add("selectableCard.selected") { FGSelectableCard(selected: true, action: {}) { Text("Morning practice") } }
+        add("selectableCard.unselected") { FGSelectableCard(selected: false, action: {}) { Text("Morning practice") } }
+        add("emptyState") { FGEmptyState(title: "No sessions yet", description: "Start one to see it here.", actionLabel: "Start session", action: {}) }
+        add("emptyState.compact") { FGEmptyState(title: "No notes", compact: true) }
+        return list
+    }
+}
+
+/// Every native specimen, for looking through by eye.
+public struct ComponentGalleryView: View {
+    public init() {}
+
+    public var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                ForEach(ComponentGallery.specimens) { specimen in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(specimen.id).font(.system(size: 11, design: .monospaced)).foregroundStyle(Palette.textMuted)
+                        specimen.view.frame(width: ComponentGallery.width, alignment: .leading)
+                    }
+                }
+            }
+            .padding(16)
+        }
+        .background(Palette.appBackground)
+    }
+}

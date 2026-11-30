@@ -391,3 +391,45 @@ Each step ends with the report published (private Artifact) for your review.
   - Five remain: Modal, ModalBackdrop, DropdownMenu, Tooltip and ResponsiveSidePane. They appear only on
     interaction and are captured by step D's recipes.
 - `npm run parity:specs` runs extraction, codegen and the catalogue update together.
+
+### Step C: primitives, native gallery, diff and tier 1 (first batch, 2026-11-30)
+
+- **Primitives** in `FractalUI/Primitives`, every size and colour from `ComponentSpecs`:
+  - Button, IconButton (with CloseButton and RemoveButton), HeaderButton (with SidePaneHeaderButton), Badge,
+    Switch, Checkbox, Input/TextArea, ViewToggleTabs, Card, SelectableCard, EmptyState, Typography.
+  - Line icons are drawn from the web's own SVG paths, generated as `WebIcons`.
+- **Parity rules learned, now in `specFrame` and `specText`:**
+  - Borders take space (border-box).
+  - The web's line height is applied as half-leading, negative when it's tighter than the font's own.
+  - Single-line controls take their height from the spec.
+  - Opacity is applied to a composited group, as CSS does.
+  - Buttons use a bare style, because `.plain` dims disabled content a second time.
+- **Native gallery:** `FractalUI/Gallery` and `App/Sources/GalleryCapture.swift`.
+  - Changed from the plan: a Debug build launched with `--gallery` renders each specimen itself, at 3× in
+    sRGB in both themes, so no XCUITest is needed. `apple/scripts/gallery-capture.sh` takes about 10 s
+    after the build.
+  - The capture must be sRGB: the default Display P3 shifted every colour.
+- **Diff:** `client/scripts/component-diff.mjs` (pixelmatch and pngjs; in `client/` because pixelmatch is
+  ESM-only).
+  - Geometry passes within 1 pt; pixels pass at 0.93 or above.
+  - Scores ratchet in `apple/component-scores.json`. Verified: adding 2 pt of padding to buttons fails it.
+- **Web capture fixes:** specimens are captured on whole pixels (a fixed-height id label, inline controls as
+  flex items), one at a time.
+- **Result:** all 86 iPhone specimens match.
+  - 14 components are verified as `matched`, and 24 backlog gaps closed (258 remain).
+  - Lowest score 0.938 (small badges, from text anti-aliasing); median 0.989.
+- **Consolidation:** existing screens now draw through the primitives.
+  - `AppButtonStyle`, `SmallButtonStyle`, `HeaderButton`, `SettingsSwitch`, `ToggleTabs` and `FormField` are
+    thin wrappers.
+  - Program Calendar and Manage Activities use the header tabs; Appearance uses the compact tabs, as on the
+    web.
+  - `GhostButtonStyle`, `GroupButtonStyle` and `ChipStyle` remain, for step E.
+- **Tier 1:** Apple CI's `iphone-app` job.
+  - It reuses its test build (`-derivedDataPath`), captures both galleries and runs the diff (about 1–2 min).
+  - On failure it uploads the diff strips.
+- **Report:** `npm run parity:report`, published as a private page.
+- **Still open in C:** 76 web specimens with no iPhone primitive yet, for example LoadingState, icons as
+  their own specimens, GoalIcon, Spinner, ActionToast, SectionHeader, MetaField, PageHeader and
+  MobilePageFooter.
+- **Journeys:** `testRunASessionOfflineThenReconnect` and `testMarkAProgramDayComplete` fail. They fail the
+  same way on the last commit without these changes; the other UI tests pass.

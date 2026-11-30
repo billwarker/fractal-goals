@@ -71,7 +71,6 @@ struct ActivitiesView: View {
             HStack(spacing: 12) {
                 ToggleTabs(items: [("activities", "Activities"), ("circuits", "Activity Circuits")],
                            value: Binding(get: { view }, set: { view = $0; search = "" }), compact: true)
-                    .frame(height: 44)
                 HStack(spacing: 8) {
                     Text("Search").font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
                     TextField(circuitsView ? "Groups or activity circuits" : "Groups or activities", text: $search)

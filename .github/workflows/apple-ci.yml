@@ -105,11 +105,26 @@ jobs:
         run: |
           set -o pipefail
           DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['name'] for r, ds in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in ds if d['name'].startswith('iPhone')))")
+          echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
+          # The gallery capture below reuses this build.
           xcodebuild test -project FractalGoals.xcodeproj -scheme FractalGoals \
-            -destination "platform=iOS Simulator,name=$DEVICE" \
+            -destination "platform=iOS Simulator,name=$DEVICE" -derivedDataPath ../.build/gallery/derived \
             CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} | tail -200
+      # Tier 1 (planning/iphone-component-parity-system-2026-11-30.md): the iPhone primitives against the
+      # web's, specimen by specimen. Scores may only rise (apple/component-scores.json).
+      - name: Components match the web (gallery diff)
+        run: |
+          (cd client && npx playwright install --with-deps chromium)
+          node client/scripts/extract-component-specs.mjs --check --shots apple/.build/gallery/web
+          GALLERY_DEVICE="$DEVICE" apple/scripts/gallery-capture.sh
+          node client/scripts/component-diff.mjs
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: iphone-app-server-log
           path: browser-server.log
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: component-gallery-diff
+          path: apple/.build/gallery/diff

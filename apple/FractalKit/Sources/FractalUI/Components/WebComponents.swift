@@ -104,18 +104,7 @@ struct HeaderButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(Metric.font(size: 12, weight: variant == .primary ? .semibold : .medium))
-                .foregroundStyle(Palette.textPrimary)
-                .lineLimit(1)
-                .padding(.horizontal, 13)
-                .frame(maxWidth: fill ? .infinity : nil, minHeight: 44)
-                .background(variant == .primary ? Palette.card : Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+        Button(title, action: action).buttonStyle(.fgHeader(variant == .primary ? .primary : .secondary, fullWidth: fill))
     }
 }
 

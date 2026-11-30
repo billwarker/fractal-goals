@@ -15,7 +15,8 @@ public enum ComponentSpecs {
             borderWidth: 1, radius: 8, minHeight: 0, gap: 12, opacity: 1,
             background: SpecColor(token: "color-bg-card", light: 0xFAFAF9FF, dark: 0x1C242EFF),
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
-            border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
+            border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF),
+            shadow: SpecShadow(color: SpecColor(token: nil, light: 0x0000002E, dark: 0x0000002E), x: 0, y: 6, blur: 20, spread: 0)
         ),
         parts: [
             "action": SpecBox(
@@ -29,7 +30,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF)
             ),
         ],
-        specHash: "eb1c7d0b86c0"
+        specHash: "ce7064477d9a"
     )
 
     /// atoms/ActionToast
@@ -43,7 +44,8 @@ public enum ComponentSpecs {
             borderWidth: 1, radius: 8, minHeight: 0, gap: 12, opacity: 1,
             background: SpecColor(token: "color-bg-card", light: 0xFAFAF9FF, dark: 0x1C242EFF),
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
-            border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
+            border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF),
+            shadow: SpecShadow(color: SpecColor(token: nil, light: 0x0000002E, dark: 0x0000002E), x: 0, y: 6, blur: 20, spread: 0)
         ),
         parts: [
             "action": SpecBox(
@@ -57,7 +59,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF)
             ),
         ],
-        specHash: "eb1c7d0b86c0"
+        specHash: "ce7064477d9a"
     )
 
     /// atoms/ActionToast
@@ -71,7 +73,8 @@ public enum ComponentSpecs {
             borderWidth: 1, radius: 8, minHeight: 0, gap: 12, opacity: 1,
             background: SpecColor(token: "color-bg-card", light: 0xFAFAF9FF, dark: 0x1C242EFF),
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
-            border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
+            border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF),
+            shadow: SpecShadow(color: SpecColor(token: nil, light: 0x0000002E, dark: 0x0000002E), x: 0, y: 6, blur: 20, spread: 0)
         ),
         parts: [
             "action": SpecBox(
@@ -85,7 +88,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF)
             ),
         ],
-        specHash: "eb1c7d0b86c0"
+        specHash: "ce7064477d9a"
     )
 
     /// common/ActivityTagBadges
@@ -113,7 +116,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: nil, light: 0x77A9E5FF, dark: 0x447DC0FF)
             ),
         ],
-        specHash: "32631508dc5f"
+        specHash: "70e618f8dd2c"
     )
 
     /// atoms/AddItemButton
@@ -129,7 +132,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF),
             border: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF)
         ),
-        specHash: "b34bde780e00"
+        specHash: "caa37f9969ee"
     )
 
     /// atoms/AnimatedGoalIcon
@@ -145,7 +148,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "505fc24b6422"
+        specHash: "ed11e93db909"
     )
 
     /// atoms/goalIcons/IllusionIconBody
@@ -161,7 +164,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "9c7c46fa4639"
+        specHash: "2f085344c486"
     )
 
     /// atoms/Badge
@@ -177,7 +180,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-mode-splits", light: 0x6A2FB8FF, dark: 0x8B6FFFFF),
             border: SpecColor(token: "color-brand-accent-muted", light: 0x6A2FB842, dark: 0x8B6FFF42)
         ),
-        specHash: "7b3cec73f1f5"
+        specHash: "1c663f293104"
     )
 
     /// atoms/Badge
@@ -193,7 +196,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-mode-splits", light: 0x6A2FB8FF, dark: 0x8B6FFFFF),
             border: SpecColor(token: "color-brand-accent-muted", light: 0x6A2FB842, dark: 0x8B6FFF42)
         ),
-        specHash: "2de5cfb40dca"
+        specHash: "009db02a95af"
     )
 
     /// atoms/Badge
@@ -209,7 +212,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-error", light: 0xC5060BFF, dark: 0xEF6A6AFF),
             border: SpecColor(token: "color-brand-danger-muted", light: 0xC5060B42, dark: 0xEF6A6A42)
         ),
-        specHash: "9d70962d8bf5"
+        specHash: "ce1e87b49bd9"
     )
 
     /// atoms/Badge
@@ -225,7 +228,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-error", light: 0xC5060BFF, dark: 0xEF6A6AFF),
             border: SpecColor(token: "color-brand-danger-muted", light: 0xC5060B42, dark: 0xEF6A6A42)
         ),
-        specHash: "be82028626a2"
+        specHash: "28c738ec3e92"
     )
 
     /// atoms/Badge
@@ -241,7 +244,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-link", light: 0x0058D6FF, dark: 0x4F9CF9FF),
             border: SpecColor(token: "color-brand-primary-muted", light: 0x0058D642, dark: 0x4F9CF942)
         ),
-        specHash: "8be5803acd7f"
+        specHash: "f0e8f94bda5b"
     )
 
     /// atoms/Badge
@@ -257,7 +260,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-link", light: 0x0058D6FF, dark: 0x4F9CF9FF),
             border: SpecColor(token: "color-brand-primary-muted", light: 0x0058D642, dark: 0x4F9CF942)
         ),
-        specHash: "faf14aab918c"
+        specHash: "c00c4a62ca74"
     )
 
     /// atoms/Badge
@@ -273,7 +276,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "909bacd60948"
+        specHash: "259d19a003c2"
     )
 
     /// atoms/Badge
@@ -289,7 +292,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "b0b7194ee597"
+        specHash: "4eed41e31f4d"
     )
 
     /// atoms/Badge
@@ -305,7 +308,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "87116398ef7a"
+        specHash: "75f0cbf87e84"
     )
 
     /// atoms/Badge
@@ -321,7 +324,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-success", light: 0x13802BFF, dark: 0x3BC57CFF),
             border: SpecColor(token: "color-brand-success-muted", light: 0x13802B42, dark: 0x3BC57C42)
         ),
-        specHash: "54193dd3ea92"
+        specHash: "557d24ee7323"
     )
 
     /// atoms/Badge
@@ -337,7 +340,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-success", light: 0x13802BFF, dark: 0x3BC57CFF),
             border: SpecColor(token: "color-brand-success-muted", light: 0x13802B42, dark: 0x3BC57C42)
         ),
-        specHash: "292ec3b46b4a"
+        specHash: "7f6d18d5583d"
     )
 
     /// atoms/Badge
@@ -353,7 +356,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-warning", light: 0xB85600FF, dark: 0xF59F4DFF),
             border: SpecColor(token: "color-brand-warning-muted", light: 0xB8560042, dark: 0xF59F4D42)
         ),
-        specHash: "1aad0f2c4336"
+        specHash: "eebda691e954"
     )
 
     /// atoms/Badge
@@ -369,7 +372,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-warning", light: 0xB85600FF, dark: 0xF59F4DFF),
             border: SpecColor(token: "color-brand-warning-muted", light: 0xB8560042, dark: 0xF59F4D42)
         ),
-        specHash: "30ca43737a40"
+        specHash: "a72df255f01c"
     )
 
     /// atoms/BrandMark
@@ -385,7 +388,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "de4577eed7de"
+        specHash: "61712ee6a4da"
     )
 
     /// atoms/Button
@@ -401,7 +404,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: nil, light: 0xFFFFFFFF, dark: 0xFFFFFFFF),
             border: .clear
         ),
-        specHash: "7ddeee114b2b"
+        specHash: "10ea67f421e3"
     )
 
     /// atoms/Button
@@ -417,7 +420,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: nil, light: 0xFFFFFFFF, dark: 0xFFFFFFFF),
             border: .clear
         ),
-        specHash: "f5393f5bbb84"
+        specHash: "15a74c3124e6"
     )
 
     /// atoms/Button
@@ -433,7 +436,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: nil, light: 0xFFFFFFFF, dark: 0xFFFFFFFF),
             border: .clear
         ),
-        specHash: "4faf15827a0f"
+        specHash: "bd33ebf7611f"
     )
 
     /// atoms/Button
@@ -449,7 +452,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: .clear
         ),
-        specHash: "7d86017a060e"
+        specHash: "fdd638f1e5ec"
     )
 
     /// atoms/Button
@@ -465,7 +468,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: .clear
         ),
-        specHash: "e8bef03f5f65"
+        specHash: "43d77137b06d"
     )
 
     /// atoms/Button
@@ -481,7 +484,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: .clear
         ),
-        specHash: "fe00ae805881"
+        specHash: "b479b2fab7d0"
     )
 
     /// atoms/Button
@@ -497,7 +500,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-inverse", light: 0xFFFFFFFF, dark: 0x101820FF),
             border: .clear
         ),
-        specHash: "2e01c8eecdb5"
+        specHash: "dc240fcb66d5"
     )
 
     /// atoms/Button
@@ -513,7 +516,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-inverse", light: 0xFFFFFFFF, dark: 0x101820FF),
             border: .clear
         ),
-        specHash: "834e3dbf3999"
+        specHash: "3ab4b4570faf"
     )
 
     /// atoms/Button
@@ -529,7 +532,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-inverse", light: 0xFFFFFFFF, dark: 0x101820FF),
             border: .clear
         ),
-        specHash: "86286813c403"
+        specHash: "1e3c4fc7ad3e"
     )
 
     /// atoms/Button
@@ -545,7 +548,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-inverse", light: 0xFFFFFFFF, dark: 0x101820FF),
             border: .clear
         ),
-        specHash: "2dc363f1b168"
+        specHash: "e20869ecf6e9"
     )
 
     /// atoms/Button
@@ -561,7 +564,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "304dc648dd07"
+        specHash: "880445634ad0"
     )
 
     /// atoms/Button
@@ -577,7 +580,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "f39a470b022d"
+        specHash: "b3f6ca595100"
     )
 
     /// atoms/Button
@@ -593,7 +596,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "47fbd122bb2e"
+        specHash: "fcddce58d993"
     )
 
     /// atoms/Button
@@ -609,7 +612,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "89a2e703c199"
+        specHash: "c1727fa84266"
     )
 
     /// atoms/Button
@@ -625,7 +628,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: nil, light: 0xFFFFFFFF, dark: 0xFFFFFFFF),
             border: .clear
         ),
-        specHash: "0c242f7c172b"
+        specHash: "d4b53b42a258"
     )
 
     /// atoms/Button
@@ -641,7 +644,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: nil, light: 0xFFFFFFFF, dark: 0xFFFFFFFF),
             border: .clear
         ),
-        specHash: "8c8679bcab00"
+        specHash: "929ec6d77612"
     )
 
     /// atoms/Button
@@ -657,7 +660,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: nil, light: 0xFFFFFFFF, dark: 0xFFFFFFFF),
             border: .clear
         ),
-        specHash: "bc9389d3254d"
+        specHash: "94c51341ba14"
     )
 
     /// atoms/Card
@@ -671,9 +674,10 @@ public enum ComponentSpecs {
             borderWidth: 1, radius: 8, minHeight: 0, gap: nil, opacity: 1,
             background: SpecColor(token: "color-bg-card", light: 0xFAFAF9FF, dark: 0x1C242EFF),
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
-            border: SpecColor(token: "color-border-card", light: 0xD0CEC9FF, dark: 0x304052FF)
+            border: SpecColor(token: "color-border-card", light: 0xD0CEC9FF, dark: 0x304052FF),
+            shadow: SpecShadow(color: SpecColor(token: nil, light: 0x0000001F, dark: 0x0000002E), x: 0, y: 4, blur: 10, spread: 0)
         ),
-        specHash: "4173d02361a0"
+        specHash: "5e3abaaaa5b5"
     )
 
     /// atoms/Card
@@ -687,9 +691,10 @@ public enum ComponentSpecs {
             borderWidth: 1, radius: 8, minHeight: 0, gap: nil, opacity: 1,
             background: SpecColor(token: "color-bg-card", light: 0xFAFAF9FF, dark: 0x1C242EFF),
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
-            border: SpecColor(token: "color-border-card", light: 0xD0CEC9FF, dark: 0x304052FF)
+            border: SpecColor(token: "color-border-card", light: 0xD0CEC9FF, dark: 0x304052FF),
+            shadow: SpecShadow(color: SpecColor(token: nil, light: 0x0000001F, dark: 0x0000002E), x: 0, y: 4, blur: 10, spread: 0)
         ),
-        specHash: "d0ebe2cd0221"
+        specHash: "633f90074d2c"
     )
 
     /// atoms/Card
@@ -703,9 +708,10 @@ public enum ComponentSpecs {
             borderWidth: 1, radius: 8, minHeight: 0, gap: nil, opacity: 1,
             background: SpecColor(token: "color-bg-card", light: 0xFAFAF9FF, dark: 0x1C242EFF),
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
-            border: SpecColor(token: "color-border-card", light: 0xD0CEC9FF, dark: 0x304052FF)
+            border: SpecColor(token: "color-border-card", light: 0xD0CEC9FF, dark: 0x304052FF),
+            shadow: SpecShadow(color: SpecColor(token: nil, light: 0x0000001F, dark: 0x0000002E), x: 0, y: 4, blur: 10, spread: 0)
         ),
-        specHash: "10f1afaeba7a"
+        specHash: "8083a43dddd3"
     )
 
     /// common/CardCornerActionButton
@@ -721,7 +727,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: nil
         ),
-        specHash: "f76ce20b7178"
+        specHash: "426906552083"
     )
 
     /// atoms/Checkbox
@@ -759,7 +765,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "c25d3edf2c93"
+        specHash: "d4b5b1a0fabd"
     )
 
     /// atoms/Checkbox
@@ -797,7 +803,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "a5cd14404c65"
+        specHash: "1088f8fb5f8d"
     )
 
     /// atoms/Checkbox
@@ -835,7 +841,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "1f46b408a5cb"
+        specHash: "b6f80fa0c025"
     )
 
     /// atoms/CloseButton
@@ -851,7 +857,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: .clear
         ),
-        specHash: "9f8627ff51de"
+        specHash: "dd5cba72d8dc"
     )
 
     /// common/CompletionCheckBadge
@@ -867,7 +873,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-brand-success", light: 0x13802BFF, dark: 0x3BC57CFF),
             border: SpecColor(token: nil, light: 0x13802B8C, dark: 0x3BC57C8C)
         ),
-        specHash: "d19af7efa7d6"
+        specHash: "5989c02fce04"
     )
 
     /// common/CompletionCheckBadge
@@ -883,7 +889,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-muted", light: 0x5B5B5BFF, dark: 0x8EA0B7FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "1e6bf70f3755"
+        specHash: "4bcf40088cbf"
     )
 
     /// common/CompletionCheckBadge
@@ -899,7 +905,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF),
             border: SpecColor(token: nil, light: 0x0058D694, dark: 0x4F9CF994)
         ),
-        specHash: "5e4243f376b8"
+        specHash: "46c8eae48d65"
     )
 
     /// common/CompletionCheckBadge
@@ -915,7 +921,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-warning", light: 0xB85600FF, dark: 0xF59F4DFF),
             border: SpecColor(token: nil, light: 0xB856009E, dark: 0xF59F4D9E)
         ),
-        specHash: "3960cebd061c"
+        specHash: "df133888f280"
     )
 
     /// atoms/DeleteButton
@@ -931,7 +937,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-muted", light: 0x5B5B5BFF, dark: 0x8EA0B7FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "ce98e6014288"
+        specHash: "d22e563fbb0c"
     )
 
     /// atoms/DisclosureButton
@@ -947,7 +953,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: .clear
         ),
-        specHash: "b569e57e3770"
+        specHash: "81d368e5a284"
     )
 
     /// atoms/DisclosureButton
@@ -963,7 +969,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: .clear
         ),
-        specHash: "b569e57e3770"
+        specHash: "81d368e5a284"
     )
 
     /// common/EmptyState
@@ -980,6 +986,26 @@ public enum ComponentSpecs {
             border: nil
         ),
         parts: [
+            "action": SpecBox(
+                width: 119.98, height: 38,
+                fontFamily: "DM Sans", fontSize: 14, fontWeight: 500,
+                lineHeight: nil, letterSpacing: nil,
+                padding: EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16),
+                borderWidth: 1, radius: 8, minHeight: nil, gap: nil, opacity: 1,
+                background: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF),
+                foreground: SpecColor(token: "color-text-inverse", light: 0xFFFFFFFF, dark: 0x101820FF),
+                border: .clear
+            ),
+            "description": SpecBox(
+                width: 151.81, height: 21,
+                fontFamily: "DM Sans", fontSize: 14, fontWeight: 400,
+                lineHeight: 21, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-muted", light: 0x5B5B5BFF, dark: 0x8EA0B7FF),
+                border: nil
+            ),
             "title": SpecBox(
                 width: 132.42, height: 20.69,
                 fontFamily: "DM Sans", fontSize: 18, fontWeight: 600,
@@ -991,7 +1017,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "b7a7bd7f35bc"
+        specHash: "c2153868439d"
     )
 
     /// common/EmptyState
@@ -1007,7 +1033,19 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-muted", light: 0x5B5B5BFF, dark: 0x8EA0B7FF),
             border: nil
         ),
-        specHash: "2c979f5efefc"
+        parts: [
+            "title": SpecBox(
+                width: 75.47, height: 20.69,
+                fontFamily: "DM Sans", fontSize: 18, fontWeight: 600,
+                lineHeight: 20.7, letterSpacing: -0.18,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+        ],
+        specHash: "2954f018cc1a"
     )
 
     /// common/FilterPickerField
@@ -1035,7 +1073,7 @@ public enum ComponentSpecs {
                 border: .clear
             ),
         ],
-        specHash: "52dfdcd9f372"
+        specHash: "eac5c274f59c"
     )
 
     /// atoms/GoalIcon
@@ -1051,7 +1089,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "aaaa58a8eb57"
+        specHash: "ae7827519399"
     )
 
     /// atoms/GoalIcon
@@ -1067,7 +1105,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "aaaa58a8eb57"
+        specHash: "ae7827519399"
     )
 
     /// atoms/GoalIcon
@@ -1083,7 +1121,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "aaaa58a8eb57"
+        specHash: "ae7827519399"
     )
 
     /// atoms/GoalIcon
@@ -1099,7 +1137,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "aaaa58a8eb57"
+        specHash: "ae7827519399"
     )
 
     /// atoms/GoalIcon
@@ -1115,7 +1153,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "aaaa58a8eb57"
+        specHash: "ae7827519399"
     )
 
     /// atoms/GoalIcon
@@ -1131,7 +1169,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "aaaa58a8eb57"
+        specHash: "ae7827519399"
     )
 
     /// atoms/GoalIcon
@@ -1147,7 +1185,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "aaaa58a8eb57"
+        specHash: "ae7827519399"
     )
 
     /// atoms/GoalIcon
@@ -1163,7 +1201,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "aaaa58a8eb57"
+        specHash: "ae7827519399"
     )
 
     /// atoms/GoalIcon
@@ -1179,7 +1217,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "aaaa58a8eb57"
+        specHash: "ae7827519399"
     )
 
     /// common/GoalNameBadge
@@ -1195,7 +1233,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: nil, light: 0x8FB1D8FF, dark: 0x3E699DFF)
         ),
-        specHash: "9bc73194ce85"
+        specHash: "926ea868a6ba"
     )
 
     /// layout/HeaderButton
@@ -1211,7 +1249,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-inverse", light: 0xFFFFFFFF, dark: 0x101820FF),
             border: SpecColor(token: "color-brand-danger", light: 0xC5060BFF, dark: 0xEF6A6AFF)
         ),
-        specHash: "4ef340df2c1c"
+        specHash: "927c1bd592f3"
     )
 
     /// layout/HeaderButton
@@ -1227,7 +1265,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "45e6594b706b"
+        specHash: "985ee8589686"
     )
 
     /// layout/HeaderButton
@@ -1243,7 +1281,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "07f8e10a5aa2"
+        specHash: "a9b21248a832"
     )
 
     /// layout/HeaderButton
@@ -1259,7 +1297,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-muted", light: 0x5B5B5BFF, dark: 0x8EA0B7FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "598e85bbcf6a"
+        specHash: "042613baec03"
     )
 
     /// atoms/Typography
@@ -1275,7 +1313,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "73cdeacaf5ab"
+        specHash: "2aca3f351aa4"
     )
 
     /// atoms/Typography
@@ -1291,7 +1329,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "285afa52c250"
+        specHash: "82e17417a288"
     )
 
     /// atoms/Typography
@@ -1307,7 +1345,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "c28ae1478cd9"
+        specHash: "e5339f2cc570"
     )
 
     /// atoms/Typography
@@ -1323,7 +1361,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "b5ddde2dc133"
+        specHash: "3e4c9eee5dbc"
     )
 
     /// atoms/Typography
@@ -1339,7 +1377,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "cad3c7d6fd89"
+        specHash: "13ce360b59f1"
     )
 
     /// atoms/Typography
@@ -1355,7 +1393,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "f1abd85665f7"
+        specHash: "bb30b6f36d36"
     )
 
     /// atoms/CheckIcon
@@ -1371,7 +1409,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "5bb3a93a2c74"
+        specHash: "7f926738ddbc"
     )
 
     /// atoms/ChevronIcon
@@ -1387,7 +1425,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "b6574714aaae"
+        specHash: "1f0325178d22"
     )
 
     /// atoms/CloseIcon
@@ -1403,7 +1441,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "9c489481e07b"
+        specHash: "f6eabcf3b104"
     )
 
     /// atoms/CompletionCheckIcon
@@ -1419,7 +1457,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "10b2beb61d33"
+        specHash: "a27f82d2d329"
     )
 
     /// atoms/CompletionInProgressIcon
@@ -1435,7 +1473,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF),
             border: nil
         ),
-        specHash: "bd6b08b042d5"
+        specHash: "fd78f3f4d9dc"
     )
 
     /// atoms/CompletionPauseIcon
@@ -1451,7 +1489,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "c10d90f18890"
+        specHash: "c51b7a104419"
     )
 
     /// atoms/CreateNoteIcon
@@ -1467,7 +1505,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "7df62a592dc9"
+        specHash: "dd79144a252d"
     )
 
     /// atoms/EditIcon
@@ -1483,7 +1521,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "33e9c149b6e5"
+        specHash: "b80649adfacd"
     )
 
     /// atoms/ExpandIcon
@@ -1499,7 +1537,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "68c92782cbef"
+        specHash: "3553cb39b421"
     )
 
     /// atoms/AppIcons
@@ -1515,7 +1553,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "6c34a751b77d"
+        specHash: "f49d5d44e2e9"
     )
 
     /// atoms/InheritanceArrowIcon
@@ -1531,7 +1569,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "764150a21f78"
+        specHash: "10e972cb635a"
     )
 
     /// atoms/LinkIcon
@@ -1547,7 +1585,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "c78c12ead873"
+        specHash: "3a9391ba2650"
     )
 
     /// atoms/PlusIcon
@@ -1563,7 +1601,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "1b5ad5131219"
+        specHash: "dc5d6e60cac3"
     )
 
     /// atoms/StorageProviderIcon
@@ -1579,7 +1617,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "443b1e96c2ea"
+        specHash: "00f78a11a2e3"
     )
 
     /// atoms/TrashIcon
@@ -1595,7 +1633,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "977c549ac400"
+        specHash: "3dcbf974e502"
     )
 
     /// atoms/IconButton
@@ -1611,7 +1649,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: .clear
         ),
-        specHash: "9cf4e62b11f4"
+        specHash: "fe836e0ac8b8"
     )
 
     /// atoms/IconButton
@@ -1627,7 +1665,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: .clear
         ),
-        specHash: "cdb1b4b9ec32"
+        specHash: "35f72107132b"
     )
 
     /// atoms/IconButton
@@ -1643,7 +1681,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: .clear
         ),
-        specHash: "cdb1b4b9ec32"
+        specHash: "35f72107132b"
     )
 
     /// atoms/IconButton
@@ -1659,7 +1697,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: .clear
         ),
-        specHash: "9cf4e62b11f4"
+        specHash: "fe836e0ac8b8"
     )
 
     /// atoms/IconButton
@@ -1675,7 +1713,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: .clear
         ),
-        specHash: "cdb1b4b9ec32"
+        specHash: "35f72107132b"
     )
 
     /// atoms/IconButton
@@ -1691,7 +1729,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: .clear
         ),
-        specHash: "cdb1b4b9ec32"
+        specHash: "35f72107132b"
     )
 
     /// atoms/IconButton
@@ -1707,7 +1745,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: .clear
         ),
-        specHash: "9cf4e62b11f4"
+        specHash: "fe836e0ac8b8"
     )
 
     /// atoms/IconButton
@@ -1723,7 +1761,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: .clear
         ),
-        specHash: "cdb1b4b9ec32"
+        specHash: "35f72107132b"
     )
 
     /// atoms/IconButton
@@ -1739,7 +1777,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: .clear
         ),
-        specHash: "cdb1b4b9ec32"
+        specHash: "35f72107132b"
     )
 
     /// atoms/IconButton
@@ -1755,7 +1793,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "1b8c488c04ea"
+        specHash: "c877da7f39f2"
     )
 
     /// atoms/IconButton
@@ -1771,7 +1809,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "4476b6539a44"
+        specHash: "1e5b8ba2e917"
     )
 
     /// atoms/IconButton
@@ -1787,7 +1825,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "4476b6539a44"
+        specHash: "1e5b8ba2e917"
     )
 
     /// atoms/Input
@@ -1825,7 +1863,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "0fe04cf56f11"
+        specHash: "ea5d5f0f9c73"
     )
 
     /// atoms/Input
@@ -1863,7 +1901,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "1712f6deb07c"
+        specHash: "a10a2db0b219"
     )
 
     /// atoms/Input
@@ -1911,7 +1949,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "964ce1fe7bd7"
+        specHash: "e94f82ea6399"
     )
 
     /// atoms/Input
@@ -1949,7 +1987,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "0fe04cf56f11"
+        specHash: "ea5d5f0f9c73"
     )
 
     /// atoms/Linkify
@@ -1977,7 +2015,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "f575909734fb"
+        specHash: "bebbb2680c28"
     )
 
     /// common/LoadingState
@@ -1993,7 +2031,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: nil
         ),
-        specHash: "b7d56cfc7283"
+        specHash: "9fbd6e36985b"
     )
 
     /// common/LoadingState
@@ -2009,7 +2047,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: nil
         ),
-        specHash: "397cc65b4287"
+        specHash: "69ab7877f3eb"
     )
 
     /// common/LoadingState
@@ -2025,7 +2063,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: nil
         ),
-        specHash: "5980ee42cc27"
+        specHash: "8886677db7a1"
     )
 
     /// common/MetaField
@@ -2063,7 +2101,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "da2c38ed5d8b"
+        specHash: "5dda8cb0cdd9"
     )
 
     /// layout/MobilePageFooter
@@ -2077,7 +2115,8 @@ public enum ComponentSpecs {
             borderWidth: 1, radius: 0, minHeight: 0, gap: nil, opacity: 1,
             background: SpecColor(token: "color-bg-elevated", light: 0xF5F5F4FF, dark: 0x171D24FF),
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
-            border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
+            border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF),
+            shadow: SpecShadow(color: SpecColor(token: nil, light: 0xEDEDEC73, dark: 0x12141973), x: 0, y: -8, blur: 24, spread: 0)
         ),
         parts: [
             "button": SpecBox(
@@ -2091,7 +2130,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
             ),
         ],
-        specHash: "876da35b58cb"
+        specHash: "0ea79b574abb"
     )
 
     /// atoms/ModalBody
@@ -2107,7 +2146,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "fb698858a8a5"
+        specHash: "2b45b9724807"
     )
 
     /// atoms/ModalFooter
@@ -2123,7 +2162,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: "color-border-card", light: 0xD0CEC9FF, dark: 0x304052FF)
         ),
-        specHash: "7a3e011f1cc5"
+        specHash: "641faf8c87a6"
     )
 
     /// atoms/ModalFooter
@@ -2139,7 +2178,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: "color-border-card", light: 0xD0CEC9FF, dark: 0x304052FF)
         ),
-        specHash: "7a3e011f1cc5"
+        specHash: "641faf8c87a6"
     )
 
     /// atoms/ModalFooter
@@ -2155,7 +2194,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: "color-border-card", light: 0xD0CEC9FF, dark: 0x304052FF)
         ),
-        specHash: "7a3e011f1cc5"
+        specHash: "641faf8c87a6"
     )
 
     /// layout/PageHeader
@@ -2183,7 +2222,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "47af912efc4a"
+        specHash: "aae96cb672fc"
     )
 
     /// atoms/PanningText
@@ -2199,7 +2238,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "08781b8f8d7f"
+        specHash: "25db38af3afd"
     )
 
     /// atoms/ProgramName
@@ -2215,7 +2254,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: nil, light: 0x4F9CF9FF, dark: 0x4F9CF9FF),
             border: nil
         ),
-        specHash: "90fb29d9b925"
+        specHash: "c6fbc5b3e9e0"
     )
 
     /// atoms/Radio
@@ -2243,7 +2282,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "483475795147"
+        specHash: "4735ceea403b"
     )
 
     /// atoms/Radio
@@ -2271,7 +2310,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "d903e123abe0"
+        specHash: "f9188be49f38"
     )
 
     /// atoms/RemoveButton
@@ -2287,7 +2326,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: .clear
         ),
-        specHash: "6b61e70b3bfd"
+        specHash: "e0069d49bd68"
     )
 
     /// common/SectionHeader
@@ -2315,7 +2354,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "20f68e2ba75f"
+        specHash: "5b762cdb2cde"
     )
 
     /// atoms/Select
@@ -2353,7 +2392,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "bdbdf4136912"
+        specHash: "6d95bfe35277"
     )
 
     /// common/SelectableCard
@@ -2369,7 +2408,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: "color-brand-success", light: 0x13802BFF, dark: 0x3BC57CFF)
         ),
-        specHash: "27baa2f4f6a4"
+        specHash: "cede62b764ca"
     )
 
     /// common/SelectableCard
@@ -2385,7 +2424,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "3c2d3f56a55f"
+        specHash: "df4a10c60f86"
     )
 
     /// layout/SheetHandle
@@ -2401,7 +2440,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "556ea7a7e26b"
+        specHash: "35f3a4d0e7dc"
     )
 
     /// common/SidePaneHeader
@@ -2429,7 +2468,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "1d97bb2f9803"
+        specHash: "734c024d3a10"
     )
 
     /// common/SidePaneHeaderButton
@@ -2445,7 +2484,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-muted", light: 0x5B5B5BFF, dark: 0x8EA0B7FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "bdeb31a67f5d"
+        specHash: "4cb4f9d9320d"
     )
 
     /// common/SidePaneHeaderButton
@@ -2461,7 +2500,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-muted", light: 0x5B5B5BFF, dark: 0x8EA0B7FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "bdeb31a67f5d"
+        specHash: "4cb4f9d9320d"
     )
 
     /// atoms/SmartBadge
@@ -2477,7 +2516,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: nil, light: 0x4F9CF9FF, dark: 0x4F9CF9FF)
         ),
-        specHash: "64c7575102ec"
+        specHash: "d97ecbf31a71"
     )
 
     /// atoms/SmartBadge
@@ -2493,7 +2532,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "0443d3967b87"
+        specHash: "9961ab07f7c6"
     )
 
     /// atoms/Spinner
@@ -2509,7 +2548,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: "color-text", light: 0x0A0A0AFF, dark: 0xE6EDF5FF)
         ),
-        specHash: "ce225855bcd4"
+        specHash: "6f70a090aa8a"
     )
 
     /// atoms/Spinner
@@ -2525,7 +2564,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: "color-text", light: 0x0A0A0AFF, dark: 0xE6EDF5FF)
         ),
-        specHash: "5b44a095d800"
+        specHash: "a202f608d231"
     )
 
     /// atoms/Spinner
@@ -2541,7 +2580,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: "color-text", light: 0x0A0A0AFF, dark: 0xE6EDF5FF)
         ),
-        specHash: "c1bf8675e083"
+        specHash: "bfb420a88ccd"
     )
 
     /// common/StatusState
@@ -2555,9 +2594,10 @@ public enum ComponentSpecs {
             borderWidth: 1, radius: 12, minHeight: 0, gap: 12, opacity: 1,
             background: .clear,
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
-            border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
+            border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF),
+            shadow: SpecShadow(color: SpecColor(token: nil, light: 0x0000001F, dark: 0x0000002E), x: 0, y: 4, blur: 10, spread: 0)
         ),
-        specHash: "016382300985"
+        specHash: "276b7579948c"
     )
 
     /// common/StepContainer
@@ -2573,7 +2613,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "616154fac645"
+        specHash: "4ba3e8d9a9af"
     )
 
     /// atoms/Switch
@@ -2601,7 +2641,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "86f32d04b039"
+        specHash: "b6f12a1475bb"
     )
 
     /// atoms/Switch
@@ -2629,7 +2669,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "666ed0805b13"
+        specHash: "0c944c65d3c3"
     )
 
     /// atoms/Switch
@@ -2657,7 +2697,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "58c36cec3505"
+        specHash: "83eb22fafc24"
     )
 
     /// common/TagChipPicker
@@ -2695,7 +2735,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: nil, light: 0x4F9CF9FF, dark: 0x4F9CF9FF)
             ),
         ],
-        specHash: "92a19c9b9830"
+        specHash: "14add8b6f0e2"
     )
 
     /// common/SessionTemplateNameBadge
@@ -2711,7 +2751,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: nil, light: 0x4F9CF9FF, dark: 0x4F9CF9FF),
             border: SpecColor(token: nil, light: 0x4F9CF9FF, dark: 0x4F9CF9FF)
         ),
-        specHash: "bee8c1df16cf"
+        specHash: "f4ca540e8754"
     )
 
     /// common/SessionTemplateNameBadge
@@ -2727,7 +2767,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: nil, light: 0x4F9CF9FF, dark: 0x4F9CF9FF),
             border: SpecColor(token: nil, light: 0x4F9CF9FF, dark: 0x4F9CF9FF)
         ),
-        specHash: "b4d8d7b4accb"
+        specHash: "69da8d441f47"
     )
 
     /// common/SessionTemplateTypePill
@@ -2743,7 +2783,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "98aec5a7b554"
+        specHash: "631bcf442068"
     )
 
     /// common/SessionTemplateTypePill
@@ -2759,7 +2799,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "246bccca8f00"
+        specHash: "1ab17c3197a9"
     )
 
     /// atoms/Typography
@@ -2775,7 +2815,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "56052d5de520"
+        specHash: "f016f493cb00"
     )
 
     /// atoms/Typography
@@ -2791,7 +2831,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "4c052c552b53"
+        specHash: "e72bb934d7c2"
     )
 
     /// atoms/Typography
@@ -2807,7 +2847,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "6076300b93b1"
+        specHash: "e86acfa1230d"
     )
 
     /// atoms/Typography
@@ -2823,7 +2863,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF),
             border: nil
         ),
-        specHash: "01dba6b1817f"
+        specHash: "644484c87a7e"
     )
 
     /// atoms/Typography
@@ -2839,7 +2879,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-brand-danger", light: 0xC5060BFF, dark: 0xEF6A6AFF),
             border: nil
         ),
-        specHash: "8851176595d6"
+        specHash: "8b10ca0aa41a"
     )
 
     /// atoms/Typography
@@ -2855,7 +2895,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "4cb11f99be10"
+        specHash: "c41c4827064a"
     )
 
     /// atoms/Typography
@@ -2871,7 +2911,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-muted", light: 0x5B5B5BFF, dark: 0x8EA0B7FF),
             border: nil
         ),
-        specHash: "8e3190b24fb2"
+        specHash: "94f9de471425"
     )
 
     /// atoms/Typography
@@ -2887,7 +2927,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: nil
         ),
-        specHash: "56dda9aa8cb5"
+        specHash: "980c4ab2edb2"
     )
 
     /// atoms/Typography
@@ -2903,7 +2943,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-brand-success", light: 0x13802BFF, dark: 0x3BC57CFF),
             border: nil
         ),
-        specHash: "fc5f1ac181c9"
+        specHash: "504fac2f371d"
     )
 
     /// atoms/Typography
@@ -2919,7 +2959,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "83e48bb459df"
+        specHash: "419bab57cd2a"
     )
 
     /// atoms/Typography
@@ -2935,7 +2975,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "fb0496505b8f"
+        specHash: "846c5442dbf0"
     )
 
     /// atoms/Typography
@@ -2951,7 +2991,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "995bcc83d663"
+        specHash: "b57888bb0e50"
     )
 
     /// atoms/TextArea
@@ -2989,7 +3029,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "77febcae4063"
+        specHash: "aeda24f342ed"
     )
 
     /// common/ViewToggleTabs
@@ -3027,7 +3067,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "0b2cadcd6fc3"
+        specHash: "768a80deabce"
     )
 
     /// common/ViewToggleTabs
@@ -3065,7 +3105,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "fb650c02f129"
+        specHash: "59a4464b213f"
     )
 
     /// common/ViewToggleTabs
@@ -3103,7 +3143,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "23fe288d99d3"
+        specHash: "714137bc31ea"
     )
 
     /// Every specimen by gallery id.
@@ -3271,4 +3311,68 @@ public enum ComponentSpecs {
         "toggleTabs.fill": toggleTabsFill,
         "toggleTabs.header": toggleTabsHeader,
     ]
+}
+
+/// The web's line icons, path for path.
+public enum WebIcons {
+    /// atoms/CheckIcon
+    public static let check = LineIcon(size: 16, strokeWidth: 2.4, round: true, paths: [
+        LineIcon.Stroke("M5 12.5 9.5 17 19 7"),
+    ])
+
+    /// atoms/ChevronIcon
+    public static let chevron = LineIcon(size: 16, strokeWidth: 2.2, round: true, paths: [
+        LineIcon.Stroke("m6 9 6 6 6-6"),
+    ])
+
+    /// atoms/CloseIcon
+    public static let close = LineIcon(size: 16, strokeWidth: 2.4, round: true, paths: [
+        LineIcon.Stroke("M6 6l12 12"),
+        LineIcon.Stroke("M18 6 6 18"),
+    ])
+
+    /// atoms/CompletionCheckIcon
+    public static let completionCheck = LineIcon(size: 18, strokeWidth: 2.4, round: false, paths: [
+        LineIcon.Stroke("M5.5 12.25 10 16.75 18.75 7.25"),
+    ])
+
+    /// atoms/CreateNoteIcon
+    public static let createNote = LineIcon(size: 20, strokeWidth: 2, round: false, paths: [
+        LineIcon.Stroke("M6 3h8l5 5v10.5A2.5 2.5 0 0 1 16.5 21h-10A2.5 2.5 0 0 1 4 18.5v-13A2.5 2.5 0 0 1 6.5 3Z", width: 1.55),
+        LineIcon.Stroke("M14 3v5h5", width: 1.55),
+        LineIcon.Stroke("M8 15.5 14.5 9l2 2L10 17.5l-2.5.5.5-2.5Z", width: 1.9),
+        LineIcon.Stroke("M13.5 10 15.5 12", width: 1.9),
+    ])
+
+    /// atoms/EditIcon
+    public static let edit = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"),
+        LineIcon.Stroke("M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"),
+    ])
+
+    /// atoms/ExpandIcon
+    public static let expand = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"),
+    ])
+
+    /// atoms/LinkIcon
+    public static let link = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5"),
+        LineIcon.Stroke("M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"),
+    ])
+
+    /// atoms/PlusIcon
+    public static let plus = LineIcon(size: 16, strokeWidth: 2.4, round: true, paths: [
+        LineIcon.Stroke("M12 5v14"),
+        LineIcon.Stroke("M5 12h14"),
+    ])
+
+    /// atoms/TrashIcon
+    public static let trash = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M3 6h18"),
+        LineIcon.Stroke("M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"),
+        LineIcon.Stroke("m6 6 1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"),
+        LineIcon.Stroke("M10 11v6"),
+        LineIcon.Stroke("M14 11v6"),
+    ])
 }

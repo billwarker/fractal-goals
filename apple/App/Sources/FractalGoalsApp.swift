@@ -28,8 +28,17 @@ struct FractalGoalsApp: App {
 
     var body: some Scene {
         WindowGroup {
+            #if DEBUG
+            if GalleryCapture.requested {
+                ComponentGalleryView().task { await GalleryCapture.run() }
+            } else {
+                RootView(legal: Self.legal)
+                    .environment(model)
+            }
+            #else
             RootView(legal: Self.legal)
                 .environment(model)
+            #endif
 
         }
     }

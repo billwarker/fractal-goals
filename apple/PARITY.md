@@ -35,6 +35,17 @@ and what the iPhone last matched (planning/iphone-component-parity-system-2026-1
   `ComponentSpecs.buttonSecondarySm.root.padding`), and refreshes the catalogue's `gallery` lists. Add
   `--shots <dir>` to `extract-component-specs.mjs` for each specimen's screenshot. The check warns when a web change
   leaves the specs stale; Apple CI (`--strict`) fails.
+- **Primitives:** `FractalUI/Primitives` draws each web primitive from its spec: `FGButtonStyle` (`.fg`),
+  `FGIconButtonStyle` (`.fgIcon`), `FGHeaderButtonStyle` (`.fgHeader`), `FGBadge`, `FGSwitchStyle`,
+  `FGCheckboxStyle`, `FGTextField`, `FGToggleTabs`, `FGCard`, `FGSelectableCard`, `FGEmptyState`, `FGText`,
+  `FGHeading` and `FGIcon` (the web's own icon paths, `WebIcons`). `specFrame` and `specText` apply a measured
+  box: border-box insets, the web's line height, opacity composited as one layer.
+- **Measured against the web:** `npm run parity:diff` captures the web gallery and the iPhone's
+  (`FractalUI/Gallery`, the app launched with `--gallery`), then `component-diff.mjs` compares each specimen:
+  size within 1pt and at least 93% of pixels the same, in light and dark. Scores are a ratchet
+  (`apple/component-scores.json`, Apple CI fails on a drop); `-- --update` records them and stamps components
+  whose specimens all pass as `matched` and verified. `npm run parity:report` writes the side-by-side page
+  (`apple/.build/gallery/report.html`).
 
 Before building or changing an iPhone screen or overlay:
 
@@ -43,7 +54,9 @@ Before building or changing an iPhone screen or overlay:
    and takes its sizes and colours from `ComponentSpecs`, not literals.
 2. Mark each iPhone view with the web component it matches: `/// @web atoms/Button` (or the existing
    `/// components/….jsx` doc comment); set the entry's `native` and `status`.
-3. Check it side by side (`apple/scripts/parity-capture.sh`), then run `check-components` and `check-parity`.
+3. For a primitive, add its specimen to the iPhone gallery and run `npm run parity:diff`; no score may drop.
+   For a screen, check it side by side (`apple/scripts/parity-capture.sh`). Then run `check-components` and
+   `check-parity`.
 4. iPhone-only improvements come after the baseline matches: declare them in the entry's `enhancements`
    (`affordance` freely, `deviation` only approved).
 

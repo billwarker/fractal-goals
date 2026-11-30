@@ -15,8 +15,13 @@ struct FormField: View {
     enum TextContentKind { case plain, username, email, password, newPassword }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-            Text(label).font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.textSecondary)
+        // Drawn from the measured Input atom, as FGTextField is; this adds secure entry and content types.
+        let spec = error == nil ? ComponentSpecs.inputDefault : ComponentSpecs.inputError
+        let labelBox = spec[part: "label"] ?? spec.root
+        let field = spec[part: "field"] ?? spec.root
+        let line = field.height - field.padding.top - field.padding.bottom - 2 * field.borderWidth
+        VStack(alignment: .leading, spacing: ComponentSpecs.inputDefault.root.height - labelBox.height - field.height) {
+            Text(label).specText(labelBox)
             Group {
                 if secure {
                     SecureField(placeholder, text: $text)
@@ -26,14 +31,13 @@ struct FormField: View {
             }
             .focused($focused)
             .modifier(TextKind(kind: content))
-            .padding(.horizontal, Metric.spacing("md"))
-            .padding(.vertical, Metric.spacing("sm") + 2)
-            .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
-            .overlay(RoundedRectangle(cornerRadius: Metric.radius("md"))
-                .stroke(error == nil ? AnyShapeStyle(Palette.border) : AnyShapeStyle(Palette.danger)))
+            .font(field.font)
+            .foregroundStyle(field.foreground)
+            .frame(maxWidth: .infinity, minHeight: line, maxHeight: line, alignment: .leading)
+            .specFrame(field)
             .accessibilityLabel(label)
-            if let error {
-                Text(error).font(Metric.font("xs")).foregroundStyle(Palette.danger)
+            if let error, let errorBox = spec[part: "error"] {
+                Text(error).specText(errorBox)
             }
         }
         .onChange(of: focused) { _, now in if !now { onLeave() } }
@@ -60,22 +64,12 @@ private struct TextKind: ViewModifier {
     }
 }
 
-/// The web's primary and secondary buttons.
-/// @web atoms/Button
+/// Full-width primary and secondary buttons: FGButtonStyle (the measured Button atom), filling the row.
 struct AppButtonStyle: ButtonStyle {
     enum Variant { case primary, secondary }
     var variant: Variant = .primary
-    @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(Metric.font("md", weight: variant == .primary ? .bold : .medium))
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, Metric.spacing("md"))
-            .foregroundStyle(variant == .primary ? AnyShapeStyle(Color.white) : AnyShapeStyle(Palette.textPrimary))
-            .background(variant == .primary ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.elevated),
-                        in: RoundedRectangle(cornerRadius: Metric.radius("md")))
-            .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).stroke(Palette.border, lineWidth: variant == .secondary ? 1 : 0))
-            .opacity(enabled ? (configuration.isPressed ? 0.8 : 1) : 0.5)
+        FGButtonStyle(variant: variant == .primary ? .primary : .secondary, size: .md, fullWidth: true).makeBody(configuration: configuration)
     }
 }

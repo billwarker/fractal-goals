@@ -51,7 +51,8 @@ public struct SpecBox: Sendable {
 
     public init(width: Double, height: Double, fontFamily: String, fontSize: Double?, fontWeight: Double, lineHeight: Double?,
                 letterSpacing: Double?, padding: EdgeInsets, borderWidth: Double, radius: Double, minHeight: Double?,
-                gap: Double?, opacity: Double, background: SpecColor, foreground: SpecColor, border: SpecColor?) {
+                gap: Double?, opacity: Double, background: SpecColor, foreground: SpecColor, border: SpecColor?,
+                shadow: SpecShadow? = nil) {
         self.width = width
         self.height = height
         self.fontFamily = fontFamily
@@ -68,6 +69,7 @@ public struct SpecBox: Sendable {
         self.background = background
         self.foreground = foreground
         self.border = border
+        self.shadow = shadow
     }
 
     /// The web's type: DM Sans at its size and weight, growing with Dynamic Type.
@@ -85,14 +87,20 @@ public struct SpecBox: Sendable {
         }
     }
 
-    /// Extra space between lines, as SwiftUI's `lineSpacing` takes it: the web's line height less the
-    /// typeface's own at this size.
-    public var lineSpacing: CGFloat {
+    /// The web's line height less the typeface's own at this size: positive when the web spaces lines
+    /// out, negative when it sets them tighter than the font does.
+    public var leading: CGFloat {
         guard let lineHeight, let fontSize else { return 0 }
         _ = Typeface.register
         let font = CTFontCreateWithName(Typeface.family as CFString, fontSize, nil)
-        return max(0, lineHeight - (CTFontGetAscent(font) + CTFontGetDescent(font) + CTFontGetLeading(font)))
+        return lineHeight - (CTFontGetAscent(font) + CTFontGetDescent(font) + CTFontGetLeading(font))
     }
+
+    /// Extra space between lines, as SwiftUI's `lineSpacing` takes it.
+    public var lineSpacing: CGFloat { max(0, leading) }
+
+    /// The web's box-shadow, when it has one.
+    public let shadow: SpecShadow?
 }
 
 /// A measured colour in each theme, named by the token the web's CSS declares where it uses one.
@@ -121,5 +129,51 @@ public struct SpecColor: ShapeStyle, Sendable, Equatable {
         let value = dark ? self.dark : light
         let channel = { (shift: UInt32) in Double((value >> shift) & 0xFF) / 255 }
         return Color(.sRGB, red: channel(24), green: channel(16), blue: channel(8), opacity: channel(0))
+    }
+}
+
+/// One of the web's line icons (client/src/components/atoms/*Icon.jsx): stroked paths in a 24×24 box.
+public struct LineIcon: Sendable {
+    public struct Stroke: Sendable {
+        /// SVG path data.
+        public let d: String
+        /// When this path's stroke differs from the icon's.
+        public let width: Double?
+
+        public init(_ d: String, width: Double? = nil) {
+            self.d = d
+            self.width = width
+        }
+    }
+
+    /// The web's default size in points.
+    public let size: Double
+    public let strokeWidth: Double
+    /// Round caps and joins, else square caps and mitred joins.
+    public let round: Bool
+    public let paths: [Stroke]
+
+    public init(size: Double, strokeWidth: Double, round: Bool, paths: [Stroke]) {
+        self.size = size
+        self.strokeWidth = strokeWidth
+        self.round = round
+        self.paths = paths
+    }
+}
+
+/// A measured box-shadow: offset, blur and spread in points.
+public struct SpecShadow: Sendable {
+    public let color: SpecColor
+    public let x: Double
+    public let y: Double
+    public let blur: Double
+    public let spread: Double
+
+    public init(color: SpecColor, x: Double, y: Double, blur: Double, spread: Double) {
+        self.color = color
+        self.x = x
+        self.y = y
+        self.blur = blur
+        self.spread = spread
     }
 }

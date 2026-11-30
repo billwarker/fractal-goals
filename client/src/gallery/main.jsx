@@ -28,7 +28,8 @@ function Gallery() {
         <main style={{ padding: 16, display: 'grid', gap: 16, background: 'var(--color-bg-app)' }}>
             {SPECIMENS.map(({ id, component, parts, target, render }) => (
                 <section key={id}>
-                    <div style={{ font: '11px monospace', color: 'var(--color-text-muted)', marginBottom: 4 }}>{id}</div>
+                    {/* A whole-point height keeps every specimen on whole pixels, so captures line up with the iPhone's. */}
+                    <div style={{ font: '11px/16px monospace', height: 16, color: 'var(--color-text-muted)', marginBottom: 4 }}>{id}</div>
                     <div
                         data-gallery-id={id}
                         data-gallery-component={component}

@@ -169,8 +169,8 @@ export const SPECIMENS = [
     { id: 'selectableCard.selected', component: 'common/SelectableCard', render: () => <SelectableCard isSelected onClick={noop}>Morning practice</SelectableCard> },
     { id: 'selectableCard.unselected', component: 'common/SelectableCard', render: () => <SelectableCard onClick={noop}>Morning practice</SelectableCard> },
     { id: 'metaField', component: 'common/MetaField', parts: { label: ':scope > :first-child', value: ':scope > :last-child' }, render: () => <MetaField label="Started" value="9:30 AM" /> },
-    { id: 'emptyState', component: 'common/EmptyState', parts: { title: ':scope > :first-child' }, render: () => <EmptyState title="No sessions yet" description="Start one to see it here." actionLabel="Start session" onAction={noop} /> },
-    { id: 'emptyState.compact', component: 'common/EmptyState', render: () => <EmptyState compact title="No notes" /> },
+    { id: 'emptyState', component: 'common/EmptyState', parts: { title: 'h3', description: 'p', action: 'button' }, render: () => <EmptyState title="No sessions yet" description="Start one to see it here." actionLabel="Start session" onAction={noop} /> },
+    { id: 'emptyState.compact', component: 'common/EmptyState', parts: { title: 'h3' }, render: () => <EmptyState compact title="No notes" /> },
     { id: 'statusState', component: 'common/StatusState', render: () => <StatusState title="Offline" description="Changes will sync later." actionLabel="Retry" onAction={noop} /> },
     { id: 'stepContainer', component: 'common/StepContainer', render: () => <StepContainer>Step content</StepContainer> },
     ...[['done', { checked: true }], ['inProgress', { checked: false, inProgress: true }], ['paused', { checked: false, paused: true }], ['empty', { checked: false }]].map(([state, props]) => ({

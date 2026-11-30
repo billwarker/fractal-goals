@@ -109,6 +109,17 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
+        },
+        "shadow": {
+          "color": {
+            "token": null,
+            "light": "#0000002e",
+            "dark": "#0000002e"
+          },
+          "x": 0,
+          "y": 6,
+          "blur": 20,
+          "spread": 0
         }
       },
       "parts": {
@@ -146,10 +157,11 @@
             "token": "color-brand-primary",
             "light": "#0058d6ff",
             "dark": "#4f9cf9ff"
-          }
+          },
+          "shadow": null
         }
       },
-      "specHash": "eb1c7d0b86c0"
+      "specHash": "ce7064477d9a"
     },
     "actionToast.info": {
       "component": "atoms/ActionToast",
@@ -187,6 +199,17 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
+        },
+        "shadow": {
+          "color": {
+            "token": null,
+            "light": "#0000002e",
+            "dark": "#0000002e"
+          },
+          "x": 0,
+          "y": 6,
+          "blur": 20,
+          "spread": 0
         }
       },
       "parts": {
@@ -224,10 +247,11 @@
             "token": "color-brand-primary",
             "light": "#0058d6ff",
             "dark": "#4f9cf9ff"
-          }
+          },
+          "shadow": null
         }
       },
-      "specHash": "eb1c7d0b86c0"
+      "specHash": "ce7064477d9a"
     },
     "actionToast.success": {
       "component": "atoms/ActionToast",
@@ -265,6 +289,17 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
+        },
+        "shadow": {
+          "color": {
+            "token": null,
+            "light": "#0000002e",
+            "dark": "#0000002e"
+          },
+          "x": 0,
+          "y": 6,
+          "blur": 20,
+          "spread": 0
         }
       },
       "parts": {
@@ -302,10 +337,11 @@
             "token": "color-brand-primary",
             "light": "#0058d6ff",
             "dark": "#4f9cf9ff"
-          }
+          },
+          "shadow": null
         }
       },
-      "specHash": "eb1c7d0b86c0"
+      "specHash": "ce7064477d9a"
     },
     "activityTagBadges": {
       "component": "common/ActivityTagBadges",
@@ -339,7 +375,8 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
       "parts": {
         "tag": {
@@ -376,10 +413,11 @@
             "token": null,
             "light": "#77a9e5ff",
             "dark": "#447dc0ff"
-          }
+          },
+          "shadow": null
         }
       },
-      "specHash": "32631508dc5f"
+      "specHash": "70e618f8dd2c"
     },
     "addItemButton": {
       "component": "atoms/AddItemButton",
@@ -417,9 +455,10 @@
           "token": "color-brand-primary",
           "light": "#0058d6ff",
           "dark": "#4f9cf9ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "b34bde780e00"
+      "specHash": "caa37f9969ee"
     },
     "animatedGoalIcon": {
       "component": "atoms/AnimatedGoalIcon",
@@ -453,9 +492,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "505fc24b6422"
+      "specHash": "ed11e93db909"
     },
     "animatedGoalIcon.illusion": {
       "component": "atoms/goalIcons/IllusionIconBody",
@@ -489,9 +529,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "9c7c46fa4639"
+      "specHash": "2f085344c486"
     },
     "badge.accent.md": {
       "component": "atoms/Badge",
@@ -529,9 +570,10 @@
           "token": "color-brand-accent-muted",
           "light": "#6a2fb842",
           "dark": "#8b6fff42"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "7b3cec73f1f5"
+      "specHash": "1c663f293104"
     },
     "badge.accent.sm": {
       "component": "atoms/Badge",
@@ -569,9 +611,10 @@
           "token": "color-brand-accent-muted",
           "light": "#6a2fb842",
           "dark": "#8b6fff42"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "2de5cfb40dca"
+      "specHash": "009db02a95af"
     },
     "badge.danger.md": {
       "component": "atoms/Badge",
@@ -609,9 +652,10 @@
           "token": "color-brand-danger-muted",
           "light": "#c5060b42",
           "dark": "#ef6a6a42"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "9d70962d8bf5"
+      "specHash": "ce1e87b49bd9"
     },
     "badge.danger.sm": {
       "component": "atoms/Badge",
@@ -649,9 +693,10 @@
           "token": "color-brand-danger-muted",
           "light": "#c5060b42",
           "dark": "#ef6a6a42"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "be82028626a2"
+      "specHash": "28c738ec3e92"
     },
     "badge.info.md": {
       "component": "atoms/Badge",
@@ -689,9 +734,10 @@
           "token": "color-brand-primary-muted",
           "light": "#0058d642",
           "dark": "#4f9cf942"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "8be5803acd7f"
+      "specHash": "f0e8f94bda5b"
     },
     "badge.info.sm": {
       "component": "atoms/Badge",
@@ -729,9 +775,10 @@
           "token": "color-brand-primary-muted",
           "light": "#0058d642",
           "dark": "#4f9cf942"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "faf14aab918c"
+      "specHash": "c00c4a62ca74"
     },
     "badge.neutral.md": {
       "component": "atoms/Badge",
@@ -769,9 +816,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "909bacd60948"
+      "specHash": "259d19a003c2"
     },
     "badge.neutral.md.square": {
       "component": "atoms/Badge",
@@ -809,9 +857,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "b0b7194ee597"
+      "specHash": "4eed41e31f4d"
     },
     "badge.neutral.sm": {
       "component": "atoms/Badge",
@@ -849,9 +898,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "87116398ef7a"
+      "specHash": "75f0cbf87e84"
     },
     "badge.success.md": {
       "component": "atoms/Badge",
@@ -889,9 +939,10 @@
           "token": "color-brand-success-muted",
           "light": "#13802b42",
           "dark": "#3bc57c42"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "54193dd3ea92"
+      "specHash": "557d24ee7323"
     },
     "badge.success.sm": {
       "component": "atoms/Badge",
@@ -929,9 +980,10 @@
           "token": "color-brand-success-muted",
           "light": "#13802b42",
           "dark": "#3bc57c42"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "292ec3b46b4a"
+      "specHash": "7f6d18d5583d"
     },
     "badge.warning.md": {
       "component": "atoms/Badge",
@@ -969,9 +1021,10 @@
           "token": "color-brand-warning-muted",
           "light": "#b8560042",
           "dark": "#f59f4d42"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "1aad0f2c4336"
+      "specHash": "eebda691e954"
     },
     "badge.warning.sm": {
       "component": "atoms/Badge",
@@ -1009,9 +1062,10 @@
           "token": "color-brand-warning-muted",
           "light": "#b8560042",
           "dark": "#f59f4d42"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "30ca43737a40"
+      "specHash": "a72df255f01c"
     },
     "brandMark": {
       "component": "atoms/BrandMark",
@@ -1045,9 +1099,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "de4577eed7de"
+      "specHash": "61712ee6a4da"
     },
     "button.danger.lg": {
       "component": "atoms/Button",
@@ -1085,9 +1140,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "7ddeee114b2b"
+      "specHash": "10ea67f421e3"
     },
     "button.danger.md": {
       "component": "atoms/Button",
@@ -1125,9 +1181,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "f5393f5bbb84"
+      "specHash": "15a74c3124e6"
     },
     "button.danger.sm": {
       "component": "atoms/Button",
@@ -1165,9 +1222,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "4faf15827a0f"
+      "specHash": "bd33ebf7611f"
     },
     "button.ghost.lg": {
       "component": "atoms/Button",
@@ -1205,9 +1263,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "7d86017a060e"
+      "specHash": "fdd638f1e5ec"
     },
     "button.ghost.md": {
       "component": "atoms/Button",
@@ -1245,9 +1304,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "e8bef03f5f65"
+      "specHash": "43d77137b06d"
     },
     "button.ghost.sm": {
       "component": "atoms/Button",
@@ -1285,9 +1345,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "fe00ae805881"
+      "specHash": "b479b2fab7d0"
     },
     "button.primary.lg": {
       "component": "atoms/Button",
@@ -1325,9 +1386,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "2e01c8eecdb5"
+      "specHash": "dc240fcb66d5"
     },
     "button.primary.md": {
       "component": "atoms/Button",
@@ -1365,9 +1427,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "834e3dbf3999"
+      "specHash": "3ab4b4570faf"
     },
     "button.primary.md.disabled": {
       "component": "atoms/Button",
@@ -1405,9 +1468,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "86286813c403"
+      "specHash": "1e3c4fc7ad3e"
     },
     "button.primary.sm": {
       "component": "atoms/Button",
@@ -1445,9 +1509,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "2dc363f1b168"
+      "specHash": "e20869ecf6e9"
     },
     "button.secondary.lg": {
       "component": "atoms/Button",
@@ -1485,9 +1550,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "304dc648dd07"
+      "specHash": "880445634ad0"
     },
     "button.secondary.md": {
       "component": "atoms/Button",
@@ -1525,9 +1591,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "f39a470b022d"
+      "specHash": "b3f6ca595100"
     },
     "button.secondary.md.fullWidth": {
       "component": "atoms/Button",
@@ -1565,9 +1632,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "47fbd122bb2e"
+      "specHash": "fcddce58d993"
     },
     "button.secondary.sm": {
       "component": "atoms/Button",
@@ -1605,9 +1673,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "89a2e703c199"
+      "specHash": "c1727fa84266"
     },
     "button.success.lg": {
       "component": "atoms/Button",
@@ -1645,9 +1714,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "0c242f7c172b"
+      "specHash": "d4b53b42a258"
     },
     "button.success.md": {
       "component": "atoms/Button",
@@ -1685,9 +1755,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "8c8679bcab00"
+      "specHash": "929ec6d77612"
     },
     "button.success.sm": {
       "component": "atoms/Button",
@@ -1725,9 +1796,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "bc9389d3254d"
+      "specHash": "94c51341ba14"
     },
     "card.lg": {
       "component": "atoms/Card",
@@ -1765,9 +1837,20 @@
           "token": "color-border-card",
           "light": "#d0cec9ff",
           "dark": "#304052ff"
+        },
+        "shadow": {
+          "color": {
+            "token": null,
+            "light": "#0000001f",
+            "dark": "#0000002e"
+          },
+          "x": 0,
+          "y": 4,
+          "blur": 10,
+          "spread": 0
         }
       },
-      "specHash": "4173d02361a0"
+      "specHash": "5e3abaaaa5b5"
     },
     "card.md": {
       "component": "atoms/Card",
@@ -1805,9 +1888,20 @@
           "token": "color-border-card",
           "light": "#d0cec9ff",
           "dark": "#304052ff"
+        },
+        "shadow": {
+          "color": {
+            "token": null,
+            "light": "#0000001f",
+            "dark": "#0000002e"
+          },
+          "x": 0,
+          "y": 4,
+          "blur": 10,
+          "spread": 0
         }
       },
-      "specHash": "d0ebe2cd0221"
+      "specHash": "633f90074d2c"
     },
     "card.sm": {
       "component": "atoms/Card",
@@ -1845,9 +1939,20 @@
           "token": "color-border-card",
           "light": "#d0cec9ff",
           "dark": "#304052ff"
+        },
+        "shadow": {
+          "color": {
+            "token": null,
+            "light": "#0000001f",
+            "dark": "#0000002e"
+          },
+          "x": 0,
+          "y": 4,
+          "blur": 10,
+          "spread": 0
         }
       },
-      "specHash": "10f1afaeba7a"
+      "specHash": "8083a43dddd3"
     },
     "cardCornerAction": {
       "component": "common/CardCornerActionButton",
@@ -1881,9 +1986,10 @@
           "light": "#3a3a3aff",
           "dark": "#bcc9d8ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "f76ce20b7178"
+      "specHash": "426906552083"
     },
     "checkbox.checked": {
       "component": "atoms/Checkbox",
@@ -1917,7 +2023,8 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
       "parts": {
         "box": {
@@ -1954,7 +2061,8 @@
             "token": "color-brand-primary",
             "light": "#0058d6ff",
             "dark": "#4f9cf9ff"
-          }
+          },
+          "shadow": null
         },
         "label": {
           "width": 72.47,
@@ -1986,10 +2094,11 @@
             "light": "#0a0a0aff",
             "dark": "#e6edf5ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "c25d3edf2c93"
+      "specHash": "d4b5b1a0fabd"
     },
     "checkbox.disabled": {
       "component": "atoms/Checkbox",
@@ -2023,7 +2132,8 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
       "parts": {
         "box": {
@@ -2060,7 +2170,8 @@
             "token": "color-brand-primary",
             "light": "#0058d6ff",
             "dark": "#4f9cf9ff"
-          }
+          },
+          "shadow": null
         },
         "label": {
           "width": 72.47,
@@ -2092,10 +2203,11 @@
             "light": "#0a0a0aff",
             "dark": "#e6edf5ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "a5cd14404c65"
+      "specHash": "1088f8fb5f8d"
     },
     "checkbox.unchecked": {
       "component": "atoms/Checkbox",
@@ -2129,7 +2241,8 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
       "parts": {
         "box": {
@@ -2166,7 +2279,8 @@
             "token": "color-border",
             "light": "#c4c2bdff",
             "dark": "#304052ff"
-          }
+          },
+          "shadow": null
         },
         "label": {
           "width": 72.47,
@@ -2198,10 +2312,11 @@
             "light": "#0a0a0aff",
             "dark": "#e6edf5ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "1f46b408a5cb"
+      "specHash": "b6f80fa0c025"
     },
     "closeButton.md": {
       "component": "atoms/CloseButton",
@@ -2239,9 +2354,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "9f8627ff51de"
+      "specHash": "dd5cba72d8dc"
     },
     "completionCheck.done": {
       "component": "common/CompletionCheckBadge",
@@ -2279,9 +2395,10 @@
           "token": null,
           "light": "#13802b8c",
           "dark": "#3bc57c8c"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "d19af7efa7d6"
+      "specHash": "5989c02fce04"
     },
     "completionCheck.empty": {
       "component": "common/CompletionCheckBadge",
@@ -2319,9 +2436,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "1e6bf70f3755"
+      "specHash": "4bcf40088cbf"
     },
     "completionCheck.inProgress": {
       "component": "common/CompletionCheckBadge",
@@ -2359,9 +2477,10 @@
           "token": null,
           "light": "#0058d694",
           "dark": "#4f9cf994"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "5e4243f376b8"
+      "specHash": "46c8eae48d65"
     },
     "completionCheck.paused": {
       "component": "common/CompletionCheckBadge",
@@ -2399,9 +2518,10 @@
           "token": null,
           "light": "#b856009e",
           "dark": "#f59f4d9e"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "3960cebd061c"
+      "specHash": "df133888f280"
     },
     "deleteButton": {
       "component": "atoms/DeleteButton",
@@ -2439,9 +2559,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "ce98e6014288"
+      "specHash": "d22e563fbb0c"
     },
     "disclosureButton.collapsed": {
       "component": "atoms/DisclosureButton",
@@ -2479,9 +2600,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "b569e57e3770"
+      "specHash": "81d368e5a284"
     },
     "disclosureButton.expanded": {
       "component": "atoms/DisclosureButton",
@@ -2519,9 +2641,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "b569e57e3770"
+      "specHash": "81d368e5a284"
     },
     "emptyState": {
       "component": "common/EmptyState",
@@ -2555,9 +2678,80 @@
           "light": "#5b5b5bff",
           "dark": "#8ea0b7ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
       "parts": {
+        "action": {
+          "width": 119.98,
+          "height": 38,
+          "fontFamily": "DM Sans",
+          "fontSize": 14,
+          "fontWeight": 500,
+          "lineHeight": null,
+          "letterSpacing": null,
+          "padding": [
+            10,
+            16,
+            10,
+            16
+          ],
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "radius": 8,
+          "minHeight": null,
+          "gap": null,
+          "opacity": 1,
+          "background": {
+            "token": "color-brand-primary",
+            "light": "#0058d6ff",
+            "dark": "#4f9cf9ff"
+          },
+          "foreground": {
+            "token": "color-text-inverse",
+            "light": "#ffffffff",
+            "dark": "#101820ff"
+          },
+          "border": {
+            "token": "clear",
+            "light": "#00000000",
+            "dark": "#00000000"
+          },
+          "shadow": null
+        },
+        "description": {
+          "width": 151.81,
+          "height": 21,
+          "fontFamily": "DM Sans",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "lineHeight": 21,
+          "letterSpacing": null,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
+          "minHeight": null,
+          "gap": null,
+          "opacity": 1,
+          "background": {
+            "token": "clear",
+            "light": "#00000000",
+            "dark": "#00000000"
+          },
+          "foreground": {
+            "token": "color-text-muted",
+            "light": "#5b5b5bff",
+            "dark": "#8ea0b7ff"
+          },
+          "border": null,
+          "shadow": null
+        },
         "title": {
           "width": 132.42,
           "height": 20.69,
@@ -2588,10 +2782,11 @@
             "light": "#0a0a0aff",
             "dark": "#e6edf5ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "b7a7bd7f35bc"
+      "specHash": "c2153868439d"
     },
     "emptyState.compact": {
       "component": "common/EmptyState",
@@ -2625,9 +2820,45 @@
           "light": "#5b5b5bff",
           "dark": "#8ea0b7ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "2c979f5efefc"
+      "parts": {
+        "title": {
+          "width": 75.47,
+          "height": 20.69,
+          "fontFamily": "DM Sans",
+          "fontSize": 18,
+          "fontWeight": 600,
+          "lineHeight": 20.7,
+          "letterSpacing": -0.18,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
+          "minHeight": null,
+          "gap": null,
+          "opacity": 1,
+          "background": {
+            "token": "clear",
+            "light": "#00000000",
+            "dark": "#00000000"
+          },
+          "foreground": {
+            "token": "color-text-primary",
+            "light": "#0a0a0aff",
+            "dark": "#e6edf5ff"
+          },
+          "border": null,
+          "shadow": null
+        }
+      },
+      "specHash": "2954f018cc1a"
     },
     "filterPickerField": {
       "component": "common/FilterPickerField",
@@ -2661,7 +2892,8 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
       "parts": {
         "choose": {
@@ -2698,10 +2930,11 @@
             "token": "clear",
             "light": "#00000000",
             "dark": "#00000000"
-          }
+          },
+          "shadow": null
         }
       },
-      "specHash": "52dfdcd9f372"
+      "specHash": "eac5c274f59c"
     },
     "goalIcon.check": {
       "component": "atoms/GoalIcon",
@@ -2735,9 +2968,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "aaaa58a8eb57"
+      "specHash": "ae7827519399"
     },
     "goalIcon.circle": {
       "component": "atoms/GoalIcon",
@@ -2771,9 +3005,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "aaaa58a8eb57"
+      "specHash": "ae7827519399"
     },
     "goalIcon.diamond": {
       "component": "atoms/GoalIcon",
@@ -2807,9 +3042,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "aaaa58a8eb57"
+      "specHash": "ae7827519399"
     },
     "goalIcon.hexagon": {
       "component": "atoms/GoalIcon",
@@ -2843,9 +3079,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "aaaa58a8eb57"
+      "specHash": "ae7827519399"
     },
     "goalIcon.smart": {
       "component": "atoms/GoalIcon",
@@ -2879,9 +3116,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "aaaa58a8eb57"
+      "specHash": "ae7827519399"
     },
     "goalIcon.square": {
       "component": "atoms/GoalIcon",
@@ -2915,9 +3153,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "aaaa58a8eb57"
+      "specHash": "ae7827519399"
     },
     "goalIcon.star": {
       "component": "atoms/GoalIcon",
@@ -2951,9 +3190,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "aaaa58a8eb57"
+      "specHash": "ae7827519399"
     },
     "goalIcon.triangle": {
       "component": "atoms/GoalIcon",
@@ -2987,9 +3227,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "aaaa58a8eb57"
+      "specHash": "ae7827519399"
     },
     "goalIcon.twelve-point-star": {
       "component": "atoms/GoalIcon",
@@ -3023,9 +3264,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "aaaa58a8eb57"
+      "specHash": "ae7827519399"
     },
     "goalNameBadge": {
       "component": "common/GoalNameBadge",
@@ -3063,9 +3305,10 @@
           "token": null,
           "light": "#8fb1d8ff",
           "dark": "#3e699dff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "9bc73194ce85"
+      "specHash": "926ea868a6ba"
     },
     "headerButton.danger": {
       "component": "layout/HeaderButton",
@@ -3103,9 +3346,10 @@
           "token": "color-brand-danger",
           "light": "#c5060bff",
           "dark": "#ef6a6aff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "4ef340df2c1c"
+      "specHash": "927c1bd592f3"
     },
     "headerButton.primary": {
       "component": "layout/HeaderButton",
@@ -3143,9 +3387,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "45e6594b706b"
+      "specHash": "985ee8589686"
     },
     "headerButton.secondary": {
       "component": "layout/HeaderButton",
@@ -3183,9 +3428,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "07f8e10a5aa2"
+      "specHash": "a9b21248a832"
     },
     "headerButton.tertiary": {
       "component": "layout/HeaderButton",
@@ -3223,9 +3469,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "598e85bbcf6a"
+      "specHash": "042613baec03"
     },
     "heading.h1": {
       "component": "atoms/Typography",
@@ -3259,9 +3506,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "73cdeacaf5ab"
+      "specHash": "2aca3f351aa4"
     },
     "heading.h2": {
       "component": "atoms/Typography",
@@ -3295,9 +3543,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "285afa52c250"
+      "specHash": "82e17417a288"
     },
     "heading.h3": {
       "component": "atoms/Typography",
@@ -3331,9 +3580,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "c28ae1478cd9"
+      "specHash": "e5339f2cc570"
     },
     "heading.h4": {
       "component": "atoms/Typography",
@@ -3367,9 +3617,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "b5ddde2dc133"
+      "specHash": "3e4c9eee5dbc"
     },
     "heading.h5": {
       "component": "atoms/Typography",
@@ -3403,9 +3654,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "cad3c7d6fd89"
+      "specHash": "13ce360b59f1"
     },
     "heading.h6": {
       "component": "atoms/Typography",
@@ -3439,9 +3691,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "f1abd85665f7"
+      "specHash": "bb30b6f36d36"
     },
     "icon.check": {
       "component": "atoms/CheckIcon",
@@ -3475,9 +3728,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "5bb3a93a2c74"
+      "specHash": "7f926738ddbc"
     },
     "icon.chevron": {
       "component": "atoms/ChevronIcon",
@@ -3511,9 +3765,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "b6574714aaae"
+      "specHash": "1f0325178d22"
     },
     "icon.close": {
       "component": "atoms/CloseIcon",
@@ -3547,9 +3802,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "9c489481e07b"
+      "specHash": "f6eabcf3b104"
     },
     "icon.completionCheck": {
       "component": "atoms/CompletionCheckIcon",
@@ -3583,9 +3839,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "10b2beb61d33"
+      "specHash": "a27f82d2d329"
     },
     "icon.completionInProgress": {
       "component": "atoms/CompletionInProgressIcon",
@@ -3619,9 +3876,10 @@
           "light": "#0058d6ff",
           "dark": "#4f9cf9ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "bd6b08b042d5"
+      "specHash": "fd78f3f4d9dc"
     },
     "icon.completionPause": {
       "component": "atoms/CompletionPauseIcon",
@@ -3655,9 +3913,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "c10d90f18890"
+      "specHash": "c51b7a104419"
     },
     "icon.createNote": {
       "component": "atoms/CreateNoteIcon",
@@ -3691,9 +3950,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "7df62a592dc9"
+      "specHash": "dd79144a252d"
     },
     "icon.edit": {
       "component": "atoms/EditIcon",
@@ -3727,9 +3987,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "33e9c149b6e5"
+      "specHash": "b80649adfacd"
     },
     "icon.expand": {
       "component": "atoms/ExpandIcon",
@@ -3763,9 +4024,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "68c92782cbef"
+      "specHash": "3553cb39b421"
     },
     "icon.info": {
       "component": "atoms/AppIcons",
@@ -3799,9 +4061,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "6c34a751b77d"
+      "specHash": "f49d5d44e2e9"
     },
     "icon.inheritanceArrow": {
       "component": "atoms/InheritanceArrowIcon",
@@ -3835,9 +4098,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "764150a21f78"
+      "specHash": "10e972cb635a"
     },
     "icon.link": {
       "component": "atoms/LinkIcon",
@@ -3871,9 +4135,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "c78c12ead873"
+      "specHash": "3a9391ba2650"
     },
     "icon.plus": {
       "component": "atoms/PlusIcon",
@@ -3907,9 +4172,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "1b5ad5131219"
+      "specHash": "dc5d6e60cac3"
     },
     "icon.storageProvider": {
       "component": "atoms/StorageProviderIcon",
@@ -3943,9 +4209,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "443b1e96c2ea"
+      "specHash": "00f78a11a2e3"
     },
     "icon.trash": {
       "component": "atoms/TrashIcon",
@@ -3979,9 +4246,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "977c549ac400"
+      "specHash": "3dcbf974e502"
     },
     "iconButton.danger.lg": {
       "component": "atoms/IconButton",
@@ -4019,9 +4287,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "9cf4e62b11f4"
+      "specHash": "fe836e0ac8b8"
     },
     "iconButton.danger.md": {
       "component": "atoms/IconButton",
@@ -4059,9 +4328,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "cdb1b4b9ec32"
+      "specHash": "35f72107132b"
     },
     "iconButton.danger.sm": {
       "component": "atoms/IconButton",
@@ -4099,9 +4369,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "cdb1b4b9ec32"
+      "specHash": "35f72107132b"
     },
     "iconButton.ghost.lg": {
       "component": "atoms/IconButton",
@@ -4139,9 +4410,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "9cf4e62b11f4"
+      "specHash": "fe836e0ac8b8"
     },
     "iconButton.ghost.md": {
       "component": "atoms/IconButton",
@@ -4179,9 +4451,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "cdb1b4b9ec32"
+      "specHash": "35f72107132b"
     },
     "iconButton.ghost.sm": {
       "component": "atoms/IconButton",
@@ -4219,9 +4492,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "cdb1b4b9ec32"
+      "specHash": "35f72107132b"
     },
     "iconButton.plain.lg": {
       "component": "atoms/IconButton",
@@ -4259,9 +4533,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "9cf4e62b11f4"
+      "specHash": "fe836e0ac8b8"
     },
     "iconButton.plain.md": {
       "component": "atoms/IconButton",
@@ -4299,9 +4574,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "cdb1b4b9ec32"
+      "specHash": "35f72107132b"
     },
     "iconButton.plain.sm": {
       "component": "atoms/IconButton",
@@ -4339,9 +4615,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "cdb1b4b9ec32"
+      "specHash": "35f72107132b"
     },
     "iconButton.subtle.lg": {
       "component": "atoms/IconButton",
@@ -4379,9 +4656,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "1b8c488c04ea"
+      "specHash": "c877da7f39f2"
     },
     "iconButton.subtle.md": {
       "component": "atoms/IconButton",
@@ -4419,9 +4697,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "4476b6539a44"
+      "specHash": "1e5b8ba2e917"
     },
     "iconButton.subtle.sm": {
       "component": "atoms/IconButton",
@@ -4459,9 +4738,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "4476b6539a44"
+      "specHash": "1e5b8ba2e917"
     },
     "input.default": {
       "component": "atoms/Input",
@@ -4495,7 +4775,8 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
       "parts": {
         "field": {
@@ -4532,7 +4813,8 @@
             "token": "color-border",
             "light": "#c4c2bdff",
             "dark": "#304052ff"
-          }
+          },
+          "shadow": null
         },
         "label": {
           "width": 358,
@@ -4564,10 +4846,11 @@
             "light": "#3a3a3aff",
             "dark": "#bcc9d8ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "0fe04cf56f11"
+      "specHash": "ea5d5f0f9c73"
     },
     "input.disabled": {
       "component": "atoms/Input",
@@ -4601,7 +4884,8 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
       "parts": {
         "field": {
@@ -4638,7 +4922,8 @@
             "token": "color-border",
             "light": "#c4c2bdff",
             "dark": "#304052ff"
-          }
+          },
+          "shadow": null
         },
         "label": {
           "width": 358,
@@ -4670,10 +4955,11 @@
             "light": "#3a3a3aff",
             "dark": "#bcc9d8ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "1712f6deb07c"
+      "specHash": "a10a2db0b219"
     },
     "input.error": {
       "component": "atoms/Input",
@@ -4707,7 +4993,8 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
       "parts": {
         "error": {
@@ -4740,7 +5027,8 @@
             "light": "#c5060bff",
             "dark": "#ef6a6aff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         },
         "field": {
           "width": 358,
@@ -4776,7 +5064,8 @@
             "token": "color-brand-danger",
             "light": "#c5060bff",
             "dark": "#ef6a6aff"
-          }
+          },
+          "shadow": null
         },
         "label": {
           "width": 358,
@@ -4808,10 +5097,11 @@
             "light": "#3a3a3aff",
             "dark": "#bcc9d8ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "964ce1fe7bd7"
+      "specHash": "e94f82ea6399"
     },
     "input.placeholder": {
       "component": "atoms/Input",
@@ -4845,7 +5135,8 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
       "parts": {
         "field": {
@@ -4882,7 +5173,8 @@
             "token": "color-border",
             "light": "#c4c2bdff",
             "dark": "#304052ff"
-          }
+          },
+          "shadow": null
         },
         "label": {
           "width": 358,
@@ -4914,10 +5206,11 @@
             "light": "#3a3a3aff",
             "dark": "#bcc9d8ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "0fe04cf56f11"
+      "specHash": "ea5d5f0f9c73"
     },
     "linkify": {
       "component": "atoms/Linkify",
@@ -4951,7 +5244,8 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
       "parts": {
         "link": {
@@ -4984,10 +5278,11 @@
             "light": "#0058d6ff",
             "dark": "#4f9cf9ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "f575909734fb"
+      "specHash": "bebbb2680c28"
     },
     "loadingState.inline": {
       "component": "common/LoadingState",
@@ -5021,9 +5316,10 @@
           "light": "#3a3a3aff",
           "dark": "#bcc9d8ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "b7d56cfc7283"
+      "specHash": "9fbd6e36985b"
     },
     "loadingState.page": {
       "component": "common/LoadingState",
@@ -5057,9 +5353,10 @@
           "light": "#3a3a3aff",
           "dark": "#bcc9d8ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "397cc65b4287"
+      "specHash": "69ab7877f3eb"
     },
     "loadingState.section": {
       "component": "common/LoadingState",
@@ -5093,9 +5390,10 @@
           "light": "#3a3a3aff",
           "dark": "#bcc9d8ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "5980ee42cc27"
+      "specHash": "8886677db7a1"
     },
     "metaField": {
       "component": "common/MetaField",
@@ -5129,7 +5427,8 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
       "parts": {
         "label": {
@@ -5162,7 +5461,8 @@
             "light": "#5b5b5bff",
             "dark": "#8ea0b7ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         },
         "value": {
           "width": 358,
@@ -5194,10 +5494,11 @@
             "light": "#0a0a0aff",
             "dark": "#e6edf5ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "da2c38ed5d8b"
+      "specHash": "5dda8cb0cdd9"
     },
     "mobilePageFooter": {
       "component": "layout/MobilePageFooter",
@@ -5235,6 +5536,17 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
+        },
+        "shadow": {
+          "color": {
+            "token": null,
+            "light": "#ededec73",
+            "dark": "#12141973"
+          },
+          "x": 0,
+          "y": -8,
+          "blur": 24,
+          "spread": 0
         }
       },
       "parts": {
@@ -5272,10 +5584,11 @@
             "token": "color-border",
             "light": "#c4c2bdff",
             "dark": "#304052ff"
-          }
+          },
+          "shadow": null
         }
       },
-      "specHash": "876da35b58cb"
+      "specHash": "0ea79b574abb"
     },
     "modalBody": {
       "component": "atoms/ModalBody",
@@ -5309,9 +5622,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "fb698858a8a5"
+      "specHash": "2b45b9724807"
     },
     "modalFooter.between": {
       "component": "atoms/ModalFooter",
@@ -5349,9 +5663,10 @@
           "token": "color-border-card",
           "light": "#d0cec9ff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "7a3e011f1cc5"
+      "specHash": "641faf8c87a6"
     },
     "modalFooter.left": {
       "component": "atoms/ModalFooter",
@@ -5389,9 +5704,10 @@
           "token": "color-border-card",
           "light": "#d0cec9ff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "7a3e011f1cc5"
+      "specHash": "641faf8c87a6"
     },
     "modalFooter.right": {
       "component": "atoms/ModalFooter",
@@ -5429,9 +5745,10 @@
           "token": "color-border-card",
           "light": "#d0cec9ff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "7a3e011f1cc5"
+      "specHash": "641faf8c87a6"
     },
     "pageHeader": {
       "component": "layout/PageHeader",
@@ -5465,7 +5782,8 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
       "parts": {
         "title": {
@@ -5498,10 +5816,11 @@
             "light": "#0a0a0aff",
             "dark": "#e6edf5ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "47af912efc4a"
+      "specHash": "aae96cb672fc"
     },
     "panningText": {
       "component": "atoms/PanningText",
@@ -5535,9 +5854,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "08781b8f8d7f"
+      "specHash": "25db38af3afd"
     },
     "programName": {
       "component": "atoms/ProgramName",
@@ -5571,9 +5891,10 @@
           "light": "#4f9cf9ff",
           "dark": "#4f9cf9ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "90fb29d9b925"
+      "specHash": "c6fbc5b3e9e0"
     },
     "radio.checked": {
       "component": "atoms/Radio",
@@ -5607,7 +5928,8 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
       "parts": {
         "control": {
@@ -5640,10 +5962,11 @@
             "light": "#000000ff",
             "dark": "#ffffffff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "483475795147"
+      "specHash": "4735ceea403b"
     },
     "radio.unchecked": {
       "component": "atoms/Radio",
@@ -5677,7 +6000,8 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
       "parts": {
         "control": {
@@ -5710,10 +6034,11 @@
             "light": "#000000ff",
             "dark": "#ffffffff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "d903e123abe0"
+      "specHash": "f9188be49f38"
     },
     "removeButton.sm": {
       "component": "atoms/RemoveButton",
@@ -5751,9 +6076,10 @@
           "token": "clear",
           "light": "#00000000",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "6b61e70b3bfd"
+      "specHash": "e0069d49bd68"
     },
     "sectionHeader": {
       "component": "common/SectionHeader",
@@ -5787,7 +6113,8 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
       "parts": {
         "title": {
@@ -5820,10 +6147,11 @@
             "light": "#0a0a0aff",
             "dark": "#e6edf5ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "20f68e2ba75f"
+      "specHash": "5b762cdb2cde"
     },
     "select.default": {
       "component": "atoms/Select",
@@ -5857,7 +6185,8 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
       "parts": {
         "field": {
@@ -5894,7 +6223,8 @@
             "token": "color-border",
             "light": "#c4c2bdff",
             "dark": "#304052ff"
-          }
+          },
+          "shadow": null
         },
         "label": {
           "width": 358,
@@ -5926,10 +6256,11 @@
             "light": "#3a3a3aff",
             "dark": "#bcc9d8ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "bdbdf4136912"
+      "specHash": "6d95bfe35277"
     },
     "selectableCard.selected": {
       "component": "common/SelectableCard",
@@ -5967,9 +6298,10 @@
           "token": "color-brand-success",
           "light": "#13802bff",
           "dark": "#3bc57cff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "27baa2f4f6a4"
+      "specHash": "cede62b764ca"
     },
     "selectableCard.unselected": {
       "component": "common/SelectableCard",
@@ -6007,9 +6339,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "3c2d3f56a55f"
+      "specHash": "df4a10c60f86"
     },
     "sheetHandle": {
       "component": "layout/SheetHandle",
@@ -6043,9 +6376,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "556ea7a7e26b"
+      "specHash": "35f3a4d0e7dc"
     },
     "sidePaneHeader": {
       "component": "common/SidePaneHeader",
@@ -6079,7 +6413,8 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
       "parts": {
         "title": {
@@ -6112,10 +6447,11 @@
             "light": "#0a0a0aff",
             "dark": "#e6edf5ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "1d97bb2f9803"
+      "specHash": "734c024d3a10"
     },
     "sidePaneHeaderButton.primary": {
       "component": "common/SidePaneHeaderButton",
@@ -6153,9 +6489,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "bdeb31a67f5d"
+      "specHash": "4cb4f9d9320d"
     },
     "sidePaneHeaderButton.secondary": {
       "component": "common/SidePaneHeaderButton",
@@ -6193,9 +6530,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "bdeb31a67f5d"
+      "specHash": "4cb4f9d9320d"
     },
     "smartBadge.all": {
       "component": "atoms/SmartBadge",
@@ -6233,9 +6571,10 @@
           "token": null,
           "light": "#4f9cf9ff",
           "dark": "#4f9cf9ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "64c7575102ec"
+      "specHash": "d97ecbf31a71"
     },
     "smartBadge.partial": {
       "component": "atoms/SmartBadge",
@@ -6273,9 +6612,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "0443d3967b87"
+      "specHash": "9961ab07f7c6"
     },
     "spinner.lg": {
       "component": "atoms/Spinner",
@@ -6313,9 +6653,10 @@
           "token": "color-text",
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "ce225855bcd4"
+      "specHash": "6f70a090aa8a"
     },
     "spinner.md": {
       "component": "atoms/Spinner",
@@ -6353,9 +6694,10 @@
           "token": "color-text",
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "5b44a095d800"
+      "specHash": "a202f608d231"
     },
     "spinner.sm": {
       "component": "atoms/Spinner",
@@ -6393,9 +6735,10 @@
           "token": "color-text",
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "c1bf8675e083"
+      "specHash": "bfb420a88ccd"
     },
     "statusState": {
       "component": "common/StatusState",
@@ -6433,9 +6776,20 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
+        },
+        "shadow": {
+          "color": {
+            "token": null,
+            "light": "#0000001f",
+            "dark": "#0000002e"
+          },
+          "x": 0,
+          "y": 4,
+          "blur": 10,
+          "spread": 0
         }
       },
-      "specHash": "016382300985"
+      "specHash": "276b7579948c"
     },
     "stepContainer": {
       "component": "common/StepContainer",
@@ -6473,9 +6827,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "616154fac645"
+      "specHash": "4ba3e8d9a9af"
     },
     "switch.disabled": {
       "component": "atoms/Switch",
@@ -6513,7 +6868,8 @@
           "token": "color-brand-primary",
           "light": "#0058d6ff",
           "dark": "#4f9cf9ff"
-        }
+        },
+        "shadow": null
       },
       "parts": {
         "thumb": {
@@ -6546,10 +6902,11 @@
             "light": "#1010104d",
             "dark": "#ffffff4d"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "86f32d04b039"
+      "specHash": "b6f12a1475bb"
     },
     "switch.off": {
       "component": "atoms/Switch",
@@ -6587,7 +6944,8 @@
           "token": "color-border-btn",
           "light": "#8a867eff",
           "dark": "#00000000"
-        }
+        },
+        "shadow": null
       },
       "parts": {
         "thumb": {
@@ -6620,10 +6978,11 @@
             "light": "#000000ff",
             "dark": "#ffffffff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "666ed0805b13"
+      "specHash": "0c944c65d3c3"
     },
     "switch.on": {
       "component": "atoms/Switch",
@@ -6661,7 +7020,8 @@
           "token": "color-brand-primary",
           "light": "#0058d6ff",
           "dark": "#4f9cf9ff"
-        }
+        },
+        "shadow": null
       },
       "parts": {
         "thumb": {
@@ -6694,10 +7054,11 @@
             "light": "#000000ff",
             "dark": "#ffffffff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "58c36cec3505"
+      "specHash": "83eb22fafc24"
     },
     "tagChipPicker": {
       "component": "common/TagChipPicker",
@@ -6731,7 +7092,8 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
       "parts": {
         "chip": {
@@ -6768,7 +7130,8 @@
             "token": "color-border",
             "light": "#c4c2bdff",
             "dark": "#304052ff"
-          }
+          },
+          "shadow": null
         },
         "selected": {
           "width": 82.16,
@@ -6804,10 +7167,11 @@
             "token": null,
             "light": "#4f9cf9ff",
             "dark": "#4f9cf9ff"
-          }
+          },
+          "shadow": null
         }
       },
-      "specHash": "92a19c9b9830"
+      "specHash": "14add8b6f0e2"
     },
     "templateNameBadge.md": {
       "component": "common/SessionTemplateNameBadge",
@@ -6845,9 +7209,10 @@
           "token": null,
           "light": "#4f9cf9ff",
           "dark": "#4f9cf9ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "bee8c1df16cf"
+      "specHash": "f4ca540e8754"
     },
     "templateNameBadge.sm": {
       "component": "common/SessionTemplateNameBadge",
@@ -6885,9 +7250,10 @@
           "token": null,
           "light": "#4f9cf9ff",
           "dark": "#4f9cf9ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "b4d8d7b4accb"
+      "specHash": "69da8d441f47"
     },
     "templateTypePill.normal": {
       "component": "common/SessionTemplateTypePill",
@@ -6925,9 +7291,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "98aec5a7b554"
+      "specHash": "631bcf442068"
     },
     "templateTypePill.quick": {
       "component": "common/SessionTemplateTypePill",
@@ -6965,9 +7332,10 @@
           "token": "color-border",
           "light": "#c4c2bdff",
           "dark": "#304052ff"
-        }
+        },
+        "shadow": null
       },
-      "specHash": "246bccca8f00"
+      "specHash": "1ab17c3197a9"
     },
     "text.lg": {
       "component": "atoms/Typography",
@@ -7001,9 +7369,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "56052d5de520"
+      "specHash": "f016f493cb00"
     },
     "text.md": {
       "component": "atoms/Typography",
@@ -7037,9 +7406,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "4c052c552b53"
+      "specHash": "e72bb934d7c2"
     },
     "text.md.bold": {
       "component": "atoms/Typography",
@@ -7073,9 +7443,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "6076300b93b1"
+      "specHash": "e86acfa1230d"
     },
     "text.md.brand": {
       "component": "atoms/Typography",
@@ -7109,9 +7480,10 @@
           "light": "#0058d6ff",
           "dark": "#4f9cf9ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "01dba6b1817f"
+      "specHash": "644484c87a7e"
     },
     "text.md.danger": {
       "component": "atoms/Typography",
@@ -7145,9 +7517,10 @@
           "light": "#c5060bff",
           "dark": "#ef6a6aff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "8851176595d6"
+      "specHash": "8b10ca0aa41a"
     },
     "text.md.medium": {
       "component": "atoms/Typography",
@@ -7181,9 +7554,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "4cb11f99be10"
+      "specHash": "c41c4827064a"
     },
     "text.md.muted": {
       "component": "atoms/Typography",
@@ -7217,9 +7591,10 @@
           "light": "#5b5b5bff",
           "dark": "#8ea0b7ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "8e3190b24fb2"
+      "specHash": "94f9de471425"
     },
     "text.md.secondary": {
       "component": "atoms/Typography",
@@ -7253,9 +7628,10 @@
           "light": "#3a3a3aff",
           "dark": "#bcc9d8ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "56dda9aa8cb5"
+      "specHash": "980c4ab2edb2"
     },
     "text.md.success": {
       "component": "atoms/Typography",
@@ -7289,9 +7665,10 @@
           "light": "#13802bff",
           "dark": "#3bc57cff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "fc5f1ac181c9"
+      "specHash": "504fac2f371d"
     },
     "text.sm": {
       "component": "atoms/Typography",
@@ -7325,9 +7702,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "83e48bb459df"
+      "specHash": "419bab57cd2a"
     },
     "text.xl": {
       "component": "atoms/Typography",
@@ -7361,9 +7739,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "fb0496505b8f"
+      "specHash": "846c5442dbf0"
     },
     "text.xs": {
       "component": "atoms/Typography",
@@ -7397,9 +7776,10 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
-      "specHash": "995bcc83d663"
+      "specHash": "b57888bb0e50"
     },
     "textArea.default": {
       "component": "atoms/TextArea",
@@ -7433,7 +7813,8 @@
           "light": "#0a0a0aff",
           "dark": "#e6edf5ff"
         },
-        "border": null
+        "border": null,
+        "shadow": null
       },
       "parts": {
         "field": {
@@ -7470,7 +7851,8 @@
             "token": "color-border",
             "light": "#c4c2bdff",
             "dark": "#304052ff"
-          }
+          },
+          "shadow": null
         },
         "label": {
           "width": 358,
@@ -7502,10 +7884,11 @@
             "light": "#3a3a3aff",
             "dark": "#bcc9d8ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "77febcae4063"
+      "specHash": "aeda24f342ed"
     },
     "toggleTabs.compact": {
       "component": "common/ViewToggleTabs",
@@ -7543,7 +7926,8 @@
           "token": "color-toggle-track-border",
           "light": "#d0cec9ff",
           "dark": "#30405273"
-        }
+        },
+        "shadow": null
       },
       "parts": {
         "selected": {
@@ -7576,7 +7960,8 @@
             "light": "#0a0a0aff",
             "dark": "#e6edf5ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         },
         "tab": {
           "width": 126.63,
@@ -7608,10 +7993,11 @@
             "light": "#3a3a3aff",
             "dark": "#bcc9d8ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "0b2cadcd6fc3"
+      "specHash": "768a80deabce"
     },
     "toggleTabs.fill": {
       "component": "common/ViewToggleTabs",
@@ -7649,7 +8035,8 @@
           "token": "color-toggle-track-border",
           "light": "#d0cec9ff",
           "dark": "#30405273"
-        }
+        },
+        "shadow": null
       },
       "parts": {
         "selected": {
@@ -7682,7 +8069,8 @@
             "light": "#0a0a0aff",
             "dark": "#e6edf5ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         },
         "tab": {
           "width": 114,
@@ -7714,10 +8102,11 @@
             "light": "#3a3a3aff",
             "dark": "#bcc9d8ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "fb650c02f129"
+      "specHash": "59a4464b213f"
     },
     "toggleTabs.header": {
       "component": "common/ViewToggleTabs",
@@ -7755,7 +8144,8 @@
           "token": "color-toggle-track-border",
           "light": "#d0cec9ff",
           "dark": "#30405273"
-        }
+        },
+        "shadow": null
       },
       "parts": {
         "selected": {
@@ -7788,7 +8178,8 @@
             "light": "#0a0a0aff",
             "dark": "#e6edf5ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         },
         "tab": {
           "width": 75.34,
@@ -7820,10 +8211,11 @@
             "light": "#3a3a3aff",
             "dark": "#bcc9d8ff"
           },
-          "border": null
+          "border": null,
+          "shadow": null
         }
       },
-      "specHash": "23fe288d99d3"
+      "specHash": "714137bc31ea"
     }
   }
 }

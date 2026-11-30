@@ -73,6 +73,15 @@ function measure() {
         return [...new Set(names.reverse())];
     };
     const px = (value) => (value === 'normal' || value === 'none' || value === 'auto' ? null : Math.round(parseFloat(value) * 100) / 100);
+    // The first outer box-shadow, as Chrome writes it: "rgba(…) 0px 1px 2px 0px".
+    const shadowOf = (value) => {
+        if (!value || value === 'none') return null;
+        const first = value.split(/,(?![^(]*\))/)[0].trim();
+        if (first.includes('inset')) return null;
+        const color = /^(rgba?\([^)]*\)|color\([^)]*\)|#\w+)/.exec(first)?.[1];
+        const [x = 0, y = 0, blur = 0, spread = 0] = first.replace(color ?? '', '').trim().split(/\s+/).map((part) => parseFloat(part));
+        return { color: hex(color), x, y, blur, spread };
+    };
     const metrics = (element) => {
         const style = getComputedStyle(element);
         const box = element.getBoundingClientRect();
@@ -94,6 +103,7 @@ function measure() {
             background: hex(style.backgroundColor),
             foreground: hex(style.color),
             border: hex(style.borderTopColor),
+            shadow: shadowOf(style.boxShadow),
             declared: Object.fromEntries(Object.keys(PROPERTIES).map((kind) => [kind, declared(element, kind)])),
         };
     };
@@ -129,6 +139,12 @@ function merge(byTheme) {
     const spec = {};
     for (const key of Object.keys(dark)) {
         if (key === 'declared') continue;
+        if (key === 'shadow') {
+            spec.shadow = dark.shadow && light.shadow
+                ? { ...dark.shadow, color: { token: tokenFor(light.shadow.color, dark.shadow.color, []), light: light.shadow.color, dark: dark.shadow.color } }
+                : null;
+            continue;
+        }
         if (key === 'border' && !dark.borderWidth && !light.borderWidth) {
             spec[key] = null;
         } else if (COLORS.includes(key)) {
@@ -174,7 +190,14 @@ try {
                 const target = await page.evaluate((only) => {
                     for (const holder of document.querySelectorAll('[data-gallery-id]')) holder.parentElement.hidden = holder.dataset.galleryId !== only;
                     window.scrollTo(0, 0);
-                    return document.querySelector(`[data-gallery-id="${only}"]`).dataset.galleryTarget ?? null;
+                    // An inline control sits on a text baseline, at a fraction of a pixel: as a flex item it
+                    // starts on a whole one, like the iPhone's. (Measured already, so the specs don't change.)
+                    const holder = document.querySelector(`[data-gallery-id="${only}"]`);
+                    if (holder.firstElementChild && getComputedStyle(holder.firstElementChild).display.startsWith('inline')) {
+                        holder.style.display = 'flex';
+                        holder.style.alignItems = 'flex-start';
+                    }
+                    return holder.dataset.galleryTarget ?? null;
                 }, id);
                 const element = page.locator(target ?? `[data-gallery-id="${id}"] > :first-child`);
                 await element.screenshot({ path: path.join(shots, theme, `${id}.png`), animations: 'disabled' });

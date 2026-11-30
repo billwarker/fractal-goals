@@ -16,8 +16,9 @@
       "partial": 4
     },
     "primitive": {
-      "missing": 56,
-      "partial": 14
+      "missing": 47,
+      "matched": 14,
+      "partial": 9
     },
     "screen": {
       "web-only": 4,
@@ -1992,8 +1993,8 @@
       "usedBy": 13,
       "imports": [],
       "webHash": "6c1573dad120528f",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGControls.swift#FGBadge",
+      "status": "matched",
       "gallery": [
         "badge.accent.md",
         "badge.accent.sm",
@@ -2009,7 +2010,13 @@
         "badge.warning.md",
         "badge.warning.sm"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "6c1573dad120528f",
+        "commit": "18ebd973",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.938
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2038,8 +2045,8 @@
         "atoms/Spinner"
       ],
       "webHash": "8631722eef72978c",
-      "native": "FractalUI/Components/FormField.swift#AppButtonStyle",
-      "status": "partial",
+      "native": "FractalUI/Primitives/FGButton.swift#FGButtonStyle",
+      "status": "matched",
       "gallery": [
         "button.danger.lg",
         "button.danger.md",
@@ -2061,9 +2068,10 @@
       ],
       "verified": {
         "webHash": "8631722eef72978c",
-        "commit": "8c3e4b69ad6d",
-        "method": "mapped",
-        "date": "2026-11-30"
+        "commit": "18ebd973",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.986
       },
       "enhancements": [],
       "deviations": [],
@@ -2075,14 +2083,20 @@
       "usedBy": 1,
       "imports": [],
       "webHash": "ab36880bbbdd4728",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGContainers.swift#FGCard",
+      "status": "matched",
       "gallery": [
         "card.lg",
         "card.md",
         "card.sm"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "ab36880bbbdd4728",
+        "commit": "18ebd973",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.992
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2109,14 +2123,20 @@
       "usedBy": 8,
       "imports": [],
       "webHash": "ca54530ba70b2bcf",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGControls.swift#FGCheckboxStyle",
+      "status": "matched",
       "gallery": [
         "checkbox.checked",
         "checkbox.disabled",
         "checkbox.unchecked"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "ca54530ba70b2bcf",
+        "commit": "18ebd973",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.969
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2146,12 +2166,18 @@
         "atoms/IconButton"
       ],
       "webHash": "5c1351373880f118",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGButton.swift#FGIconButtonStyle",
+      "status": "matched",
       "gallery": [
         "closeButton.md"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "5c1351373880f118",
+        "commit": "18ebd973",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 1
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2351,8 +2377,8 @@
       "usedBy": 16,
       "imports": [],
       "webHash": "91d33d12a275e462",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGButton.swift#FGIconButtonStyle",
+      "status": "matched",
       "gallery": [
         "iconButton.danger.lg",
         "iconButton.danger.md",
@@ -2367,7 +2393,13 @@
         "iconButton.subtle.md",
         "iconButton.subtle.sm"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "91d33d12a275e462",
+        "commit": "18ebd973",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 1
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2394,8 +2426,8 @@
       "usedBy": 24,
       "imports": [],
       "webHash": "f7f48f2a54f3a6e7",
-      "native": "FractalUI/Components/FormField.swift#FormField",
-      "status": "partial",
+      "native": "FractalUI/Primitives/FGControls.swift#FGTextField",
+      "status": "matched",
       "gallery": [
         "input.default",
         "input.disabled",
@@ -2404,9 +2436,10 @@
       ],
       "verified": {
         "webHash": "f7f48f2a54f3a6e7",
-        "commit": "8c3e4b69ad6d",
-        "method": "mapped",
-        "date": "2026-11-30"
+        "commit": "18ebd973",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.978
       },
       "enhancements": [],
       "deviations": [],
@@ -2589,12 +2622,18 @@
         "atoms/IconButton"
       ],
       "webHash": "a13c59fc713e1245",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGButton.swift#FGIconButtonStyle",
+      "status": "matched",
       "gallery": [
         "removeButton.sm"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "a13c59fc713e1245",
+        "commit": "18ebd973",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 1
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2672,8 +2711,8 @@
       "usedBy": 7,
       "imports": [],
       "webHash": "3e9cc4d9645cf70f",
-      "native": "FractalUI/Settings/SettingsView.swift#SettingsSwitch",
-      "status": "partial",
+      "native": "FractalUI/Primitives/FGControls.swift#FGSwitchStyle",
+      "status": "matched",
       "gallery": [
         "switch.disabled",
         "switch.off",
@@ -2681,9 +2720,10 @@
       ],
       "verified": {
         "webHash": "3e9cc4d9645cf70f",
-        "commit": "8c3e4b69ad6d",
-        "method": "mapped",
-        "date": "2026-11-30"
+        "commit": "18ebd973",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.999
       },
       "enhancements": [],
       "deviations": [],
@@ -2695,12 +2735,17 @@
       "usedBy": 4,
       "imports": [],
       "webHash": "a71475578f94961b",
-      "native": null,
+      "native": "FractalUI/Primitives/FGControls.swift#FGTextField",
       "status": "missing",
       "gallery": [
         "textArea.default"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "a71475578f94961b",
+        "commit": "18ebd973268c",
+        "method": "mapped",
+        "date": "2026-11-30"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2740,8 +2785,8 @@
       "usedBy": 13,
       "imports": [],
       "webHash": "c99dbd863c3b6f9f",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGContainers.swift#FGText",
+      "status": "matched",
       "gallery": [
         "heading.h1",
         "heading.h2",
@@ -2762,7 +2807,13 @@
         "text.xl",
         "text.xs"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "c99dbd863c3b6f9f",
+        "commit": "18ebd973",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.94
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -3212,13 +3263,19 @@
         "atoms/Button"
       ],
       "webHash": "945eff2f579f77a8",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGContainers.swift#FGEmptyState",
+      "status": "matched",
       "gallery": [
         "emptyState",
         "emptyState.compact"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "945eff2f579f77a8",
+        "commit": "18ebd973",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.992
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -3471,13 +3528,19 @@
       "usedBy": 3,
       "imports": [],
       "webHash": "d99b00a5bed25d18",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGContainers.swift#FGSelectableCard",
+      "status": "matched",
       "gallery": [
         "selectableCard.selected",
         "selectableCard.unselected"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "d99b00a5bed25d18",
+        "commit": "18ebd973",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.99
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -3565,13 +3628,18 @@
       "usedBy": 5,
       "imports": [],
       "webHash": "5a739a29a6c15317",
-      "native": null,
+      "native": "FractalUI/Primitives/FGButton.swift#FGHeaderButtonStyle",
       "status": "missing",
       "gallery": [
         "sidePaneHeaderButton.primary",
         "sidePaneHeaderButton.secondary"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "5a739a29a6c15317",
+        "commit": "18ebd973268c",
+        "method": "mapped",
+        "date": "2026-11-30"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -3679,8 +3747,8 @@
       "usedBy": 11,
       "imports": [],
       "webHash": "ab7aaebaa8b3e3d4",
-      "native": "FractalUI/Goals/GoalFormView.swift#ToggleTabs",
-      "status": "partial",
+      "native": "FractalUI/Primitives/FGControls.swift#FGToggleTabs",
+      "status": "matched",
       "gallery": [
         "toggleTabs.compact",
         "toggleTabs.fill",
@@ -3688,9 +3756,10 @@
       ],
       "verified": {
         "webHash": "ab7aaebaa8b3e3d4",
-        "commit": "8c3e4b69ad6d",
-        "method": "mapped",
-        "date": "2026-11-30"
+        "commit": "18ebd973",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.978
       },
       "enhancements": [],
       "deviations": [],
@@ -4954,8 +5023,8 @@
       "usedBy": 11,
       "imports": [],
       "webHash": "93ba6d33937e037d",
-      "native": "FractalUI/Components/WebComponents.swift#HeaderButton",
-      "status": "partial",
+      "native": "FractalUI/Primitives/FGButton.swift#FGHeaderButtonStyle",
+      "status": "matched",
       "gallery": [
         "headerButton.danger",
         "headerButton.primary",
@@ -4964,9 +5033,10 @@
       ],
       "verified": {
         "webHash": "93ba6d33937e037d",
-        "commit": "8c3e4b69ad6d",
-        "method": "mapped",
-        "date": "2026-11-30"
+        "commit": "18ebd973",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.976
       },
       "enhancements": [],
       "deviations": [],

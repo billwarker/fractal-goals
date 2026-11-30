@@ -4,37 +4,17 @@ import FractalDomain
 import FractalFeatures
 import SwiftUI
 
-/// components/common/ViewToggleTabs.jsx: options on a track, the chosen one raised.
+/// The segmented tabs used across forms and panes: now FGToggleTabs, the measured ViewToggleTabs.
+/// `compact` hugs its labels instead of filling the row.
 struct ToggleTabs: View {
     let items: [(value: String, label: String)]
     @Binding var value: String
     var compact = false
+    var size: FGToggleTabs<String>.Size = .fill
 
     var body: some View {
-        HStack(spacing: 4) {
-            ForEach(items, id: \.value) { item in
-                let active = value == item.value
-                Button { value = item.value } label: {
-                    Text(item.label).font(Metric.font(size: compact ? 12 : 13, weight: .semibold))
-                        .foregroundStyle(active ? Palette.textPrimary : Palette.textSecondary)
-                        .multilineTextAlignment(.center)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, compact ? 14 : 8)
-                        .padding(.vertical, 2)
-                        .frame(maxWidth: compact ? nil : .infinity, minHeight: compact ? 28 : 32)
-                        .background(active ? AnyShapeStyle(Palette.card) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 4))
-                        .shadow(color: active ? .black.opacity(0.16) : .clear, radius: 1)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(active ? .isSelected : [])
-            }
-        }
-        .padding(3)
-        .background(ThemeColor("color-toggle-track"), in: RoundedRectangle(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(ThemeColor("color-toggle-track-border"), lineWidth: 1))
-        .fixedSize(horizontal: compact, vertical: false)
+        FGToggleTabs(items: items, selection: $value, size: compact ? .compact : size)
+            .fixedSize(horizontal: compact, vertical: false)
     }
 }
 

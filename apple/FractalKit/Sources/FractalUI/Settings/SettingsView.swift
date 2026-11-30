@@ -188,7 +188,7 @@ struct SettingsSwitch: View {
     var label: String
 
     var body: some View {
-        Toggle(label, isOn: $isOn).labelsHidden().tint(Palette.brand)
+        Toggle(label, isOn: $isOn).toggleStyle(.fgSwitch)
     }
 }
 
@@ -273,7 +273,7 @@ struct GeneralSettingsPage: View {
                                                       var next = model.theme
                                                       next.mode = ThemePreference.Mode(rawValue: raw) ?? .system
                                                       model.theme = next
-                                                  }))
+                                                  }), size: .compact)
                         if model.theme.mode == .schedule {
                             HStack(spacing: Metric.spacing("md")) {
                                 timeField("Dark from", \.darkFrom)
@@ -554,21 +554,18 @@ struct AccountSettingsPage: View {
     }
 }
 
+/// The small Button atom: FGButtonStyle at size sm.
 struct SmallButtonStyle: ButtonStyle {
     enum Variant { case primary, secondary, danger }
     var variant: Variant = .secondary
-    @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(Metric.font("sm", weight: .medium))
-            .foregroundStyle(variant == .secondary ? AnyShapeStyle(Palette.textPrimary) : AnyShapeStyle(Color.white))
-            .padding(.horizontal, Metric.spacing("md"))
-            .frame(minHeight: 32)
-            .background(variant == .primary ? AnyShapeStyle(Palette.brand) : variant == .danger ? AnyShapeStyle(Palette.danger) : AnyShapeStyle(Palette.elevated),
-                        in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: variant == .secondary ? 1 : 0))
-            .opacity(enabled ? (configuration.isPressed ? 0.8 : 1) : 0.5)
+        let fg: FGButtonStyle.Variant = switch variant {
+        case .primary: .primary
+        case .secondary: .secondary
+        case .danger: .danger
+        }
+        FGButtonStyle(variant: fg, size: .sm).makeBody(configuration: configuration)
     }
 }
 

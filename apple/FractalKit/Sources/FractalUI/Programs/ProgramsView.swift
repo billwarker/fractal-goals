@@ -129,7 +129,7 @@ struct ProgramsView: View {
     private var toolbar: some View {
         HStack(spacing: 12) {
             ToggleTabs(items: [("calendar", "Calendar"), ("days", "Days")],
-                       value: Binding(get: { model.showingDays ? "days" : "calendar" }, set: { model.showingDays = $0 == "days" }))
+                       value: Binding(get: { model.showingDays ? "days" : "calendar" }, set: { model.showingDays = $0 == "days" }), size: .header)
             Button { sheet = .options } label: {
                 Text("Program Options").font(Metric.font(size: 14, weight: .medium)).foregroundStyle(Palette.textPrimary)
                     .lineLimit(1)
