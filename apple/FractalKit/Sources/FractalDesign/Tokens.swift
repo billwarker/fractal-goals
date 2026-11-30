@@ -16,6 +16,22 @@ public struct DesignTokens: Sendable, Decodable {
     public let fontSize: [String: Double]
     public let lineHeight: [String: Double]
     public let fontWeight: [String: Double]
+    public let shadows: Shadows
+
+    /// `--shadow-*` in each theme: one or more layers.
+    public struct Shadows: Sendable, Decodable {
+        public let dark: [String: [Layer]]
+        public let light: [String: [Layer]]
+    }
+
+    public struct Layer: Sendable, Decodable {
+        public let x: Double
+        public let y: Double
+        public let blur: Double
+        public let spread: Double
+        /// "#rrggbbaa".
+        public let color: String
+    }
 
     public static let shared: DesignTokens = {
         guard let url = Bundle.module.url(forResource: "Tokens", withExtension: "json"),
@@ -117,4 +133,23 @@ public enum Typeface {
         guard let url = Bundle.module.url(forResource: "DMSans", withExtension: "ttf", subdirectory: "Fonts") else { return }
         CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
     }()
+}
+
+/// A `--shadow-*` token in whichever theme is showing, every layer. CSS blur is twice SwiftUI's radius;
+/// spread has no SwiftUI equivalent.
+public struct TokenShadow: ViewModifier {
+    let name: String
+    @Environment(\.colorScheme) private var scheme
+
+    public init(_ name: String) { self.name = name }
+
+    public func body(content: Content) -> some View {
+        let layers = (scheme == .dark ? DesignTokens.shared.shadows.dark : DesignTokens.shared.shadows.light)[name] ?? []
+        layers.reduce(AnyView(content)) { view, layer in
+            let value = UInt32(layer.color.dropFirst(), radix: 16) ?? 0
+            let channel = { (shift: UInt32) in Double((value >> shift) & 0xFF) / 255 }
+            return AnyView(view.shadow(color: Color(.sRGB, red: channel(24), green: channel(16), blue: channel(8), opacity: channel(0)),
+                                       radius: layer.blur / 2, x: layer.x, y: layer.y))
+        }
+    }
 }

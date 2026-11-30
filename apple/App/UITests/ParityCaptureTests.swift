@@ -184,6 +184,47 @@ final class ParityCaptureTests: XCTestCase {
         save("programs-day-detail", to: directory)
     }
 
+    /// The dropdowns: the fractal switcher, and today's day status on Programs (FGDropdown).
+    func testCaptureTheDropdowns() throws {
+        guard let directory = ProcessInfo.processInfo.environment["PARITY_DIR"] else {
+            throw XCTSkip("Set TEST_RUNNER_PARITY_DIR to capture")
+        }
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing"]
+        app.launchEnvironment["FRACTAL_API_URL"] = "http://127.0.0.1:8012"
+        app.launch()
+        let field = app.textFields["Username or Email"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("sweep_admin")
+        let password = app.secureTextFields["Password"]
+        password.tap()
+        password.typeText("SweepAdmin123!")
+        app.buttons["LOG IN"].tap()
+        let fractal = app.staticTexts["Play jazz guitar at a jam session"].firstMatch
+        XCTAssertTrue(fractal.waitForExistence(timeout: 60))
+        fractal.tap()
+        sleep(2)
+        app.buttons["Switch fractal"].firstMatch.tap()
+        sleep(1)
+        save("dropdown-switcher", to: directory)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
+        sleep(1)
+        let header = app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.09))
+        header.press(forDuration: 0.05, thenDragTo: header.withOffset(CGVector(dx: -250, dy: 0)), withVelocity: 400, thenHoldForDuration: 0.2)
+        app.buttons["PROGRAMS"].firstMatch.tap()
+        sleep(3)
+        let formatter = DateFormatter()
+        formatter.dateFormat = "EEEE, MMMM d"
+        let today = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", formatter.string(from: Date()))).firstMatch
+        XCTAssertTrue(today.waitForExistence(timeout: 10))
+        today.tap()
+        sleep(2)
+        app.buttons["Change status"].firstMatch.tap()
+        sleep(1)
+        save("dropdown-day-status", to: directory)
+    }
+
     /// The data apple/scripts/parity-extras.mjs adds: a session in progress with a circuit, a goal's saved
     /// chart, and a planned program day.
     func testCaptureExtras() throws {

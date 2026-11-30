@@ -6851,9 +6851,14 @@
       "usedBy": 7,
       "imports": [],
       "webHash": "085d71a09a538fff",
-      "native": null,
+      "native": "FractalUI/Programs/ProgramsView.swift#ProgramStatusMark",
       "status": "missing",
-      "verified": null,
+      "verified": {
+        "webHash": "085d71a09a538fff",
+        "commit": "00b21bdea19b",
+        "method": "mapped",
+        "date": "2026-11-30"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []

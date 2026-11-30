@@ -490,3 +490,18 @@ Each step ends with the report published (private Artifact) for your review.
   most once.
 - **Primitives, apart from the overlays:** all but those four have an iPhone version. Next is step D: the
   overlays and their surface recipes.
+
+### Dropdowns and program-day marks (2026-11-30)
+
+- **`FGDropdown`:** an anchored panel with the web's placement (the trigger's left edge, just below it,
+  above when there isn't room, kept inside the screen; a tap outside closes it). SwiftUI's popover draws an
+  arrow callout the web doesn't have.
+- **Rebuilt on it, with the web's measurements:** the fractal switcher (rows with no dividers, 13pt uppercase
+  names) and the program day status menu ("Manual complete" wording, 44pt options).
+- **ProgramStatusMark** redrawn as ProgramDayStatusMark: system-font ✓/✗, the web's rest moon paths,
+  scheduled ring, sizes sm 14 / md 21.
+- **Tokens:** shadow tokens (`--shadow-sm` to `--shadow-xl`, both themes) exported to Tokens.json;
+  `TokenShadow` applies them.
+- **Journeys:** both long-failing journeys pass.
+  - The day status trigger and the header's session button now have the web's accessible names.
+  - The program-day journey checks the day's status as the web shows it.

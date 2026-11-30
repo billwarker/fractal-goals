@@ -208,7 +208,7 @@ struct ProgramsView: View {
     private func bulkButton(_ title: String, _ status: ProgramCalendarModel.Status?, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 4) {
-                if let status { ProgramStatusMark(status: status).scaleEffect(0.8) }
+                if let status { ProgramStatusMark(status: status, size: .sm) }
                 Text(title).font(Metric.font(size: 13, weight: .medium)).foregroundStyle(Palette.textPrimary)
             }
             .frame(maxWidth: .infinity, minHeight: 40)
@@ -304,7 +304,7 @@ struct ProgramMonthGrid: View {
                 }
                 VStack(spacing: 3) {
                     if let status {
-                        ProgramStatusMark(status: status)
+                        ProgramStatusMark(status: status, size: .sm)
                             .frame(maxWidth: .infinity, minHeight: 22)
                             .background(ColorMix("color-text-muted", 8, "transparent"), in: RoundedRectangle(cornerRadius: 4))
                     }
@@ -392,15 +392,46 @@ struct ProgramMonthGrid: View {
 }
 
 /// ProgramDayStatusMark: ✓ met, ✗ missed, a moon for rest, a blue circle while scheduled.
+/// ProgramDayStatusMark: a check when met, an X when missed, a moon for rest, a blue ring while scheduled.
+/// The web sets the check and X in `system-ui`, which on an iPhone is the system font.
+/// @web programs/ProgramDayStatusMark
 struct ProgramStatusMark: View {
+    enum Size { case sm, md }
+
     let status: ProgramCalendarModel.Status
+    var size: Size = .md
 
     var body: some View {
-        switch status {
-        case .complete: Text("✓").font(Metric.font(size: 14, weight: .bold)).foregroundStyle(Palette.success)
-        case .missed: CloseGlyph().stroke(Palette.danger, style: StrokeStyle(lineWidth: 2, lineCap: .round)).frame(width: 15, height: 15)
-        case .rest: Image(systemName: "moon.zzz.fill").font(.system(size: 11)).foregroundStyle(Palette.textMuted)
-        case .scheduled: Circle().strokeBorder(Palette.brand, lineWidth: 1.2).frame(width: 11, height: 11)
+        // ProgramDayStatusMark.module.css: sm 14pt in 13pt type, md 21pt in 20pt type.
+        let side: CGFloat = size == .sm ? 14 : 21
+        Group {
+            switch status {
+            case .complete: Text("✓").font(.system(size: side - 1, weight: .semibold)).foregroundStyle(Palette.success)
+            case .missed: Text("✗").font(.system(size: side - 1, weight: .semibold)).foregroundStyle(Palette.danger)
+            case .rest: RestMoon().foregroundStyle(Self.restColor)
+            case .scheduled:
+                Circle().strokeBorder(Self.scheduledColor, lineWidth: size == .sm ? 1.5 : 2).frame(width: side * 0.81, height: side * 0.81)
+            }
+        }
+        .frame(width: side, height: side)
+        .accessibilityHidden(true)
+    }
+
+    /// The web's rest lavender, mixed toward the secondary text colour, and its scheduled blue.
+    static let restColor = ColorMix(.hex("#a99cff"), 78, "color-text-secondary")
+    static let scheduledColor = Color(hex: "#69a9ff")
+
+    /// RestMoon: a filled crescent and two stroked z's in a 24-unit box.
+    private struct RestMoon: View {
+        var body: some View {
+            GeometryReader { box in
+                let scale = CGAffineTransform(scaleX: box.size.width / 24, y: box.size.height / 24)
+                ZStack {
+                    SVGPath.parse("M10.92 5.12A8.5 8.5 0 1 0 17.78 15.41A6.2 6.2 0 0 1 10.92 5.12Z").applying(scale).fill()
+                    SVGPath.parse("M14 8.5h3.5l-3.5 4h3.5M19 3.5h2.5l-2.5 3h2.5").applying(scale)
+                        .stroke(style: StrokeStyle(lineWidth: 1.8 * box.size.width / 24, lineCap: .round, lineJoin: .round))
+                }
+            }
         }
     }
 }
@@ -484,87 +515,60 @@ struct ProgramDaySheet: View {
         .task(id: date) { await reload() }
     }
 
-    private func dayStatusPopover(manual: String?) -> some View {
-        let subtitle: String = switch manual {
-        case "complete": "Manually marked complete"
-        case "rest": "Manually marked rest"
-        default: "Automatic from completed sessions"
-        }
-        return VStack(alignment: .leading, spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Day status")
-                    .font(Metric.font(size: 13, weight: .bold))
-                    .foregroundStyle(Palette.textPrimary)
-                Text(subtitle)
-                    .font(Metric.font(size: 11))
-                    .foregroundStyle(Palette.textMuted)
+    /// ProgramDayStatusMenu's dropdown: the day's status, then a button for each status.
+    private func dayStatusMenu(manual: String?, occurrences: Int) -> some View {
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+            // `<strong>` at 13pt (the 700 renders as DM Sans 600, the heaviest the app loads).
+            Text("Day status").font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+            Text(manual.map { "Manual \($0)" } ?? "Automatic from completed sessions")
+                .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
+            if occurrences > 1 {
+                Text("This status applies to every scheduled definition on this date.")
+                    .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
             }
-            VStack(spacing: 6) {
-                Button {
-                    showingStatusPopover = false
-                    run { try await model.setStatus("complete", on: [date]); await reload() }
-                } label: {
-                    HStack(spacing: 10) {
-                        Text("✓").font(Metric.font(size: 14, weight: .bold)).foregroundStyle(Palette.success)
-                            .frame(width: 18)
-                        Text("Mark complete")
-                            .font(Metric.font(size: 13, weight: .medium))
-                            .foregroundStyle(date > model.today ? Palette.textMuted : Palette.textPrimary)
-                        Spacer()
-                    }
-                    .padding(.horizontal, 12).frame(minHeight: 38)
-                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
-                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
-                }
-                .buttonStyle(.plain)
-                .disabled(date > model.today)
-
-                Button {
-                    showingStatusPopover = false
-                    run { try await model.setStatus("rest", on: [date]); await reload() }
-                } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: "moon.zzz.fill")
-                            .font(.system(size: 13))
-                            .foregroundStyle(Color(hex: "#8b7cc8"))
-                            .frame(width: 18)
-                        Text("Mark rest")
-                            .font(Metric.font(size: 13, weight: .medium))
-                            .foregroundStyle(Palette.textPrimary)
-                        Spacer()
-                    }
-                    .padding(.horizontal, 12).frame(minHeight: 38)
-                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
-                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
-                }
-                .buttonStyle(.plain)
-
-                if manual != nil {
-                    Button {
-                        showingStatusPopover = false
-                        run { try await model.setStatus("automatic", on: [date]); await reload() }
-                    } label: {
-                        HStack(spacing: 10) {
-                            Image(systemName: "arrow.uturn.backward")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(Palette.textSecondary)
-                                .frame(width: 18)
-                            Text("Use automatic status")
-                                .font(Metric.font(size: 13, weight: .medium))
-                                .foregroundStyle(Palette.textPrimary)
-                            Spacer()
-                        }
-                        .padding(.horizontal, 12).frame(minHeight: 38)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
-                    }
-                    .buttonStyle(.plain)
+            statusOption("Mark complete", mark: .complete, pressed: manual == "complete", disabled: date > model.today) {
+                run { try await model.setStatus("complete", on: [date]); await reload() }
+            }
+            statusOption("Mark rest", mark: .rest, pressed: manual == "rest") {
+                run { try await model.setStatus("rest", on: [date]); await reload() }
+            }
+            if manual != nil {
+                statusOption("Use automatic status", mark: .scheduled, pressed: false) {
+                    run { try await model.setStatus("automatic", on: [date]); await reload() }
                 }
             }
         }
-        .padding(12)
-        .frame(minWidth: 230)
-        .background(Palette.card)
+        .padding(Metric.spacing("md"))
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
+        .modifier(TokenShadow("shadow-lg"))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Day status options")
+    }
+
+    /// One `.dayStatusDropdown button`: the status's mark and its name, 44pt tall on phones.
+    private func statusOption(_ title: String, mark: ProgramCalendarModel.Status, pressed: Bool, disabled: Bool = false,
+                              action: @escaping () -> Void) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Metric.radius("sm"))
+        return Button {
+            showingStatusPopover = false
+            action()
+        } label: {
+            HStack(spacing: 10) {
+                ProgramStatusMark(status: mark)
+                Text(title).font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, Metric.spacing("md") + 1)
+            .frame(minHeight: 44)
+            .background(pressed ? AnyShapeStyle(ThemeColor("color-brand-primary-soft")) : AnyShapeStyle(Palette.input), in: shape)
+            .overlay(shape.strokeBorder(pressed ? Palette.brand : Palette.border, lineWidth: 1))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(BareButtonStyle())
+        .disabled(disabled)
+        .opacity(disabled ? 0.5 : 1)
+        .accessibilityAddTraits(pressed ? .isSelected : [])
     }
 
     private func reload() async {
@@ -690,18 +694,20 @@ struct ProgramDaySheet: View {
                         .font(Metric.font(size: 16, weight: .bold))
                         .foregroundStyle(Palette.textPrimary)
                     if index == 0, let status {
+                        // ProgramSidePane.module.css .dayStatusTrigger: 44pt on phones, tinted while open.
                         Button { showingStatusPopover.toggle() } label: {
                             ProgramStatusMark(status: status)
-                                .frame(width: 28, height: 28)
-                                .background(showingStatusPopover ? AnyShapeStyle(ColorMix("color-brand-primary", 12, "color-bg-card")) : AnyShapeStyle(.clear),
-                                            in: RoundedRectangle(cornerRadius: 6))
+                                .frame(width: 44, height: 44)
+                                .background(showingStatusPopover ? AnyShapeStyle(ColorMix("color-brand-primary", 10, "transparent")) : AnyShapeStyle(.clear),
+                                            in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                                 .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Day status")
-                        .popover(isPresented: $showingStatusPopover, arrowEdge: .top) {
-                            dayStatusPopover(manual: manual)
-                                .presentationCompactAdaptation(.popover)
+                        .buttonStyle(BareButtonStyle())
+                        // The web's trigger: "Change status for <day> on <date>: <status>".
+                        .accessibilityLabel("Change status")
+                        .accessibilityValue(manual.map { "Manual \($0)" } ?? "Automatic from completed sessions")
+                        .fgDropdown(isPresented: $showingStatusPopover, width: 300) {
+                            dayStatusMenu(manual: manual, occurrences: model.programDays(on: date).count)
                         }
                     }
                     Spacer()
@@ -1508,7 +1514,7 @@ struct ProgramDaysMain: View {
                                             .font(Metric.font(size: 12, weight: selected ? .semibold : .regular))
                                             .foregroundStyle(Palette.textPrimary)
                                         if let status = model.status(on: date) {
-                                            ProgramStatusMark(status: status).scaleEffect(0.75)
+                                            ProgramStatusMark(status: status, size: .sm)
                                         }
                                     }
                                     .padding(.horizontal, 10)
@@ -1592,7 +1598,7 @@ struct ProgramDaysNavigator: View {
                                         HStack(spacing: 10) {
                                             ForEach([ProgramCalendarModel.Status.complete, .missed, .rest, .scheduled], id: \.self) { status in
                                                 if let count = counts[status] {
-                                                    HStack(spacing: 3) { ProgramStatusMark(status: status).scaleEffect(0.8); Text("\(count)") }
+                                                    HStack(spacing: 3) { ProgramStatusMark(status: status, size: .sm); Text("\(count)") }
                                                         .font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
                                                 }
                                             }

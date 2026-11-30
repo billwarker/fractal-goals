@@ -62,8 +62,8 @@ struct AppHeader: View {
 
     private var dark: Bool { scheme == .dark }
 
-    /// The fractal's icon with a chevron; tapping opens a web-style popover listing the other root
-    /// fractals with their GoalIcons and uppercase names.
+    /// FractalSwitcher: the fractal's icon with a chevron, tinted while open; tapping drops down the other
+    /// root fractals with their GoalIcons and uppercase names (AppRouter.module.css .fractalSwitcher*).
     private var switcher: some View {
         Button { switcherOpen.toggle() } label: {
             HStack(spacing: 3) {
@@ -76,48 +76,64 @@ struct AppHeader: View {
                 Text("▾").font(Metric.font(size: 9)).foregroundStyle(Palette.textMuted)
             }
             .frame(width: viewport.atMost(360) ? 46 : 52, height: 48)
+            .background(switcherOpen ? AnyShapeStyle(ColorMix("color-brand-primary", 12, "transparent")) : AnyShapeStyle(.clear),
+                        in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
+                .strokeBorder(switcherOpen ? AnyShapeStyle(ColorMix("color-brand-primary", 48, "transparent")) : AnyShapeStyle(.clear), lineWidth: 1))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(BareButtonStyle())
         .accessibilityLabel("Switch fractal")
-        .popover(isPresented: $switcherOpen, attachmentAnchor: .rect(.bounds), arrowEdge: .top) {
-            VStack(alignment: .leading, spacing: 0) {
-                if model.otherFractals.isEmpty {
-                    Text("No other fractals available")
-                        .font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
-                        .padding(14)
-                } else {
-                    ForEach(Array(model.otherFractals.enumerated()), id: \.element.id) { idx, fractal in
-                        let levels = app.goalLevels(rootId: fractal.id)
-                        if idx > 0 { Rectangle().fill(Palette.border).frame(height: 1) }
-                        Button {
-                            switcherOpen = false
-                            model.remember(fractal.id)
-                            path = [(current ?? .goals).route(fractal.id)]
-                        } label: {
-                            HStack(spacing: 10) {
-                                GoalIcon(shape: levels.icon(for: fractal.goal),
-                                         color: Color(hex: levels.color(for: fractal.goal, dark: dark)),
-                                         secondaryColor: Color(hex: levels.secondaryColor(for: fractal.goal, dark: dark)),
-                                         isSmart: fractal.isSmart, size: 18)
-                                Text(fractal.name.uppercased())
-                                    .font(Metric.font(size: 12, weight: .bold))
-                                    .tracking(0.4)
-                                    .foregroundStyle(Palette.textPrimary)
-                                    .multilineTextAlignment(.leading)
-                                Spacer(minLength: 0)
-                            }
-                            .padding(.horizontal, 14).padding(.vertical, 12)
-                            .contentShape(Rectangle())
+        .fgDropdown(isPresented: $switcherOpen, margin: 12, offset: 8) { switcherMenu }
+    }
+
+    /// .fractalSwitcherMenu: the screen's width less 12pt each side, rows with no rules between them.
+    private var switcherMenu: some View {
+        let shape = RoundedRectangle(cornerRadius: Metric.radius("sm"))
+        return VStack(alignment: .leading, spacing: 0) {
+            if model.otherFractals.isEmpty {
+                Text("NO OTHER FRACTALS AVAILABLE")
+                    .font(Metric.font("2xs", weight: .semibold)).tracking(11 * 0.04).foregroundStyle(Palette.textMuted)
+                    .frame(minHeight: 22)
+                    .padding(.horizontal, Metric.spacing("sm") + 1)
+            } else {
+                ForEach(model.otherFractals, id: \.id) { fractal in
+                    let levels = app.goalLevels(rootId: fractal.id)
+                    Button {
+                        switcherOpen = false
+                        model.remember(fractal.id)
+                        path = [(current ?? .goals).route(fractal.id)]
+                    } label: {
+                        HStack(spacing: Metric.spacing("sm")) {
+                            GoalIcon(shape: levels.icon(for: fractal.goal),
+                                     color: Color(hex: levels.color(for: fractal.goal, dark: dark)),
+                                     secondaryColor: Color(hex: levels.secondaryColor(for: fractal.goal, dark: dark)),
+                                     isSmart: fractal.isSmart, size: 22)
+                            // .fractal-title: 13pt semibold, uppercase, 0.08em apart, on a 22pt line.
+                            Text(fractal.name.uppercased())
+                                .font(Metric.font("sm", weight: .semibold))
+                                .tracking(13 * 0.08)
+                                .foregroundStyle(Palette.textPrimary)
+                                .lineLimit(1)
+                                .frame(minHeight: 22)
+                            Spacer(minLength: 0)
                         }
-                        .buttonStyle(.plain)
+                        .padding(.horizontal, Metric.spacing("sm") + 1)
+                        .padding(.vertical, Metric.spacing("xs") + 1)
+                        .frame(minHeight: 40)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(BareButtonStyle())
                 }
             }
-            .frame(minWidth: 260, maxWidth: 340, alignment: .leading)
-            .background(Palette.card)
-            .presentationCompactAdaptation(.popover)
         }
+        .padding(.vertical, 5 + 1)
+        .background(Palette.header, in: shape)
+        .overlay(shape.strokeBorder(ColorMix("color-brand-primary", 34, "color-border"), lineWidth: 1))
+        // The web sets this shadow directly, not from a --shadow token.
+        .shadow(color: .black.opacity(0.32), radius: 20, x: 0, y: 18)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Available fractals")
     }
 
     /// NavigationSessionAction.jsx: adds a session, or opens the one in progress.
@@ -149,6 +165,8 @@ struct AppHeader: View {
             }
         }
         .buttonStyle(.plain)
+        // The web's button reads as its text; the status ring beside it is decorative.
+        .accessibilityLabel(label)
     }
 
     private func tab(_ section: Section) -> some View {

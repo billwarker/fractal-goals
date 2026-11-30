@@ -1,0 +1,85 @@
+import FractalDesign
+import SwiftUI
+
+/// A panel anchored to its trigger as the web's portal dropdowns are (ProgramDayStatusMenu, the fractal
+/// switcher): no arrow, at the trigger's left edge just below it (above when there isn't room), kept inside
+/// the screen; a tap anywhere else closes it. SwiftUI's own popover draws an arrow, which the web doesn't.
+private struct FGDropdown<Panel: View>: ViewModifier {
+    @Binding var isPresented: Bool
+    /// The panel's width; nil fills the screen less the margins.
+    let width: CGFloat?
+    /// The closest the panel comes to the screen's edges.
+    let margin: CGFloat
+    /// The space between trigger and panel.
+    let offset: CGFloat
+    let panel: () -> Panel
+    @State private var anchor: CGRect = .zero
+    @State private var shown = false
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }) { anchor = $0 }
+            // In place at once, as the web's are, not sliding up as a cover would.
+            .onChange(of: isPresented, initial: true) { _, now in
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) { shown = now }
+            }
+            .modifier(Cover(isPresented: $shown, onDismiss: { isPresented = false }) {
+                DropdownLayer(anchor: anchor, width: width, margin: margin, offset: offset, close: { isPresented = false }, panel: panel)
+                    .presentationBackground(.clear)
+            })
+    }
+}
+
+/// A clear cover over the whole screen on iPhone (a sheet on the Mac, where the package's tests build).
+private struct Cover<Layer: View>: ViewModifier {
+    @Binding var isPresented: Bool
+    let onDismiss: () -> Void
+    @ViewBuilder let layer: () -> Layer
+
+    func body(content: Content) -> some View {
+        #if os(iOS)
+        content.fullScreenCover(isPresented: $isPresented, onDismiss: onDismiss, content: layer)
+        #else
+        content.sheet(isPresented: $isPresented, onDismiss: onDismiss, content: layer)
+        #endif
+    }
+}
+
+private struct DropdownLayer<Panel: View>: View {
+    let anchor: CGRect
+    let width: CGFloat?
+    let margin: CGFloat
+    let offset: CGFloat
+    let close: () -> Void
+    let panel: () -> Panel
+    @State private var size: CGSize = .zero
+
+    var body: some View {
+        GeometryReader { screen in
+            let full = screen.size
+            let panelWidth = min(width ?? .infinity, full.width - 2 * margin)
+            let x = min(max(anchor.minX, margin), full.width - panelWidth - margin)
+            let fitsBelow = full.height - anchor.maxY - margin >= size.height
+            let y = fitsBelow ? anchor.maxY + offset : max(margin, anchor.minY - size.height - offset)
+            ZStack(alignment: .topLeading) {
+                Color.clear.contentShape(Rectangle()).onTapGesture(perform: close).accessibilityHidden(true)
+                panel()
+                    .frame(width: panelWidth, alignment: .leading)
+                    .onGeometryChange(for: CGSize.self, of: { $0.size }) { size = $0 }
+                    .offset(x: x, y: y)
+            }
+        }
+        .ignoresSafeArea()
+        .accessibilityAction(.escape, close)
+    }
+}
+
+extension View {
+    /// Shows `panel` anchored under this view, the web's way (see FGDropdown).
+    func fgDropdown(isPresented: Binding<Bool>, width: CGFloat? = nil, margin: CGFloat = 12, offset: CGFloat = 6,
+                    @ViewBuilder panel: @escaping () -> some View) -> some View {
+        modifier(FGDropdown(isPresented: isPresented, width: width, margin: margin, offset: offset, panel: panel))
+    }
+}

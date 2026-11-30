@@ -31,6 +31,20 @@ function points(prefix) {
     }));
 }
 
+/** Box shadows in both themes: each layer's offset, blur and spread in points, and its colour. */
+function shadows(theme) {
+    return sorted(Object.keys(themes[theme]).filter((token) => /^--shadow-(sm|md|lg|xl)$/.test(token)).map((token) => {
+        const value = resolve(themes[theme], themes[theme][token]);
+        const layers = value.split(/,(?![^(]*\))/).map((layer) => {
+            const color = /(rgba?\([^)]*\)|#[0-9a-f]+)/i.exec(layer)?.[1] ?? 'rgba(0,0,0,0)';
+            const [x = 0, y = 0, blur = 0, spread = 0] = layer.replace(color, '').trim().split(/\s+/).map((part) => parseFloat(part));
+            const [r, g, b, alpha] = parseColor(color);
+            return { x, y, blur, spread, color: `${toHex([r, g, b])}${Math.round(alpha * 255).toString(16).padStart(2, '0')}` };
+        });
+        return [name(token), layers];
+    }));
+}
+
 const tokens = {
     source: 'client/src/design-tokens.css (npm run export:tokens)',
     colors: { dark: colors('dark'), light: colors('light') },
@@ -39,6 +53,7 @@ const tokens = {
     fontSize: points('--font-size-'),
     lineHeight: points('--line-height-'),
     fontWeight: points('--font-weight-'),
+    shadows: { dark: shadows('dark'), light: shadows('light') },
 };
 const text = `${JSON.stringify(tokens, null, 2)}\n`;
 

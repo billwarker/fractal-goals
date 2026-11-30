@@ -107,7 +107,10 @@ final class JourneyTests: XCTestCase {
         day.dateFormat = "yyyy-MM-dd"
         let key = day.string(from: Date())
         try await waitFor("the server to record the day complete") { try await self.manualStatus(on: key) == "complete" }
-        XCTAssertTrue(app.staticTexts["Complete"].firstMatch.waitForExistence(timeout: 10), "the sheet shows Complete")
+        // As on the web, the day's status trigger says it's manually complete (and shows the check).
+        let trigger = app.buttons["Change status"].firstMatch
+        XCTAssertTrue(trigger.waitForExistence(timeout: 10))
+        XCTAssertEqual(trigger.value as? String, "Manual complete", "the day shows as manually complete")
         // Back to automatic, so the seed is as it was.
         tap("Change status")
         tap("Use automatic status")
