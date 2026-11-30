@@ -159,7 +159,7 @@ struct SessionDetailsPane: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 if let template = model.templateName {
-                    TemplateNameBadge(name: template, color: model.templateColor, fontSize: 18)
+                    TemplateNameBadge(name: template, color: model.templateColor, size: .xl)
                 } else {
                     Text(model.name).font(Metric.font(size: 20, weight: .semibold)).foregroundStyle(Palette.textPrimary)
                 }

@@ -3,6 +3,7 @@ import SwiftUI
 
 /// The web's Badge atom: a pill (or squared) label in six tones and two sizes.
 /// @web atoms/Badge
+/// @web common/SessionTemplateTypePill
 struct FGBadge: View {
     enum Variant: String, CaseIterable { case neutral, info, success, warning, danger, accent }
     enum Size: String, CaseIterable { case sm, md }
@@ -115,33 +116,45 @@ struct FGTextField: View {
     var placeholder = ""
     var error: String?
     var axis: Axis = .horizontal
+    /// A TextArea's visible rows (its `rows`), when `axis` is vertical.
+    var rows = 3
     @Environment(\.isEnabled) private var enabled
 
-    init(_ label: String? = nil, text: Binding<String>, placeholder: String = "", error: String? = nil, axis: Axis = .horizontal) {
+    init(_ label: String? = nil, text: Binding<String>, placeholder: String = "", error: String? = nil, axis: Axis = .horizontal,
+         rows: Int = 3) {
         self.label = label
         _text = text
         self.placeholder = placeholder
         self.error = error
         self.axis = axis
+        self.rows = rows
     }
 
     var body: some View {
         let spec = error != nil ? ComponentSpecs.inputError : enabled ? ComponentSpecs.inputDefault : ComponentSpecs.inputDisabled
         let labelBox = spec[part: "label"] ?? spec.root
-        let field = spec[part: "field"] ?? spec.root
+        // A TextArea's three rows set its field's height; its colours follow the Input's state.
+        let state = spec[part: "field"] ?? spec.root
+        let area = ComponentSpecs.textAreaDefault[part: "field"] ?? state
+        let field = axis == .vertical ? area : state
         let errorBox = ComponentSpecs.inputError[part: "error"] ?? spec.root
-        // The space the web leaves between label, field and error.
-        let gap = ComponentSpecs.inputDefault.root.height - labelBox.height - field.height
-        VStack(alignment: .leading, spacing: gap) {
-            if let label { Text(label).specText(labelBox) }
+
+        // The space the web leaves between label, field and error, from where it places them.
+        let errorSpec = ComponentSpecs.inputError
+        let errorGap = (errorSpec[part: "field"] ?? state).space(to: errorBox)
+        VStack(alignment: .leading, spacing: 0) {
+            if let label { Text(label).specText(labelBox).padding(.bottom, labelBox.space(to: state)) }
             // The web's line box inside the field, whatever height the text field would take itself.
             let line = field.height - field.padding.top - field.padding.bottom - 2 * field.borderWidth
             TextField(text: $text, prompt: Text(placeholder).foregroundStyle(Palette.textMuted), axis: axis) { Text(label ?? placeholder) }
                 .font(field.font)
                 .foregroundStyle(field.foreground)
-                .frame(maxWidth: .infinity, minHeight: line, maxHeight: axis == .horizontal ? line : nil, alignment: .leading)
-                .specFrame(field)
-            if let error { Text(error).specText(errorBox).accessibilityLabel("Error: \(error)") }
+                .lineLimit(axis == .vertical ? rows : 1, reservesSpace: axis == .vertical)
+                // Exactly the web's rows: a vertical text field reports one row as its ideal height, so a
+                // minimum alone lets it overflow its frame.
+                .frame(maxWidth: .infinity, minHeight: line, maxHeight: line, alignment: axis == .horizontal ? .leading : .topLeading)
+                .specFrame(state.colors(on: field))
+            if let error { Text(error).specText(errorBox).padding(.top, errorGap).accessibilityLabel("Error: \(error)") }
         }
     }
 }
@@ -182,5 +195,52 @@ struct FGToggleTabs<Value: Hashable>: View {
         .frame(width: size == .header ? track.width : nil)
         .background(track.background, in: RoundedRectangle(cornerRadius: track.radius))
         .overlay { if let border = track.border { RoundedRectangle(cornerRadius: track.radius).strokeBorder(border, lineWidth: track.borderWidth) } }
+    }
+}
+
+extension SpecBox {
+    /// This state's colours and opacity on another box's geometry: a TextArea in the Input's error state.
+    func colors(on geometry: SpecBox) -> SpecBox {
+        SpecBox(width: geometry.width, height: geometry.height, fontFamily: geometry.fontFamily, fontSize: geometry.fontSize,
+                fontWeight: geometry.fontWeight, lineHeight: geometry.lineHeight, letterSpacing: geometry.letterSpacing,
+                padding: geometry.padding, borderWidth: geometry.borderWidth, radius: geometry.radius, minHeight: geometry.minHeight,
+                gap: geometry.gap, opacity: opacity, background: background, foreground: foreground, border: border, shadow: shadow)
+    }
+}
+
+/// The web's Select atom: a label above a field showing the chosen option, with a chevron; the options
+/// open in a menu.
+/// @web atoms/Select
+struct FGSelect<Value: Hashable>: View {
+    let label: String?
+    let options: [(value: Value, label: String)]
+    @Binding var selection: Value
+
+    var body: some View {
+        let spec = ComponentSpecs.selectDefault
+        let labelBox = spec[part: "label"] ?? spec.root
+        let field = spec[part: "field"] ?? spec.root
+        let line = field.height - field.padding.top - field.padding.bottom - 2 * field.borderWidth
+        VStack(alignment: .leading, spacing: 0) {
+            if let label { Text(label).specText(labelBox).padding(.bottom, labelBox.space(to: field)) }
+            Menu {
+                Picker(label ?? "", selection: $selection) {
+                    ForEach(options, id: \.value) { option in Text(option.label).tag(option.value) }
+                }
+            } label: {
+                Text(options.first { $0.value == selection }?.label ?? "")
+                    .font(field.font)
+                    .foregroundStyle(field.foreground)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, minHeight: line, maxHeight: line, alignment: .leading)
+                    .specFrame(field)
+                    // The chevron sits in the field's wide right padding, as the web's background image does.
+                    .overlay(alignment: .trailing) {
+                        FGIcon(WebIcons.chevron).foregroundStyle(Palette.textSecondary)
+                            .padding(.trailing, field.padding.leading + field.borderWidth)
+                    }
+            }
+            .accessibilityLabel(label ?? "")
+        }
     }
 }

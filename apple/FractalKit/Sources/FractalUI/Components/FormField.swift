@@ -20,8 +20,8 @@ struct FormField: View {
         let labelBox = spec[part: "label"] ?? spec.root
         let field = spec[part: "field"] ?? spec.root
         let line = field.height - field.padding.top - field.padding.bottom - 2 * field.borderWidth
-        VStack(alignment: .leading, spacing: ComponentSpecs.inputDefault.root.height - labelBox.height - field.height) {
-            Text(label).specText(labelBox)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(label).specText(labelBox).padding(.bottom, labelBox.space(to: field))
             Group {
                 if secure {
                     SecureField(placeholder, text: $text)
@@ -37,7 +37,7 @@ struct FormField: View {
             .specFrame(field)
             .accessibilityLabel(label)
             if let error, let errorBox = spec[part: "error"] {
-                Text(error).specText(errorBox)
+                Text(error).specText(errorBox).padding(.top, field.space(to: errorBox))
             }
         }
         .onChange(of: focused) { _, now in if !now { onLeave() } }

@@ -1,6 +1,30 @@
 {
   "about": "iPhone gallery scores against the web (client/scripts/component-diff.mjs). A ratchet: they may only improve.",
   "specimens": {
+    "activityTagBadges": {
+      "light": {
+        "score": 0.988,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.987,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "addItemButton": {
+      "light": {
+        "score": 0.981,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.981,
+        "dw": 0,
+        "dh": 0
+      }
+    },
     "badge.accent.md": {
       "light": {
         "score": 0.966,
@@ -15,14 +39,14 @@
     },
     "badge.accent.sm": {
       "light": {
-        "score": 0.957,
+        "score": 0.966,
         "dw": 0.2,
-        "dh": 0.28
+        "dh": 0
       },
       "dark": {
-        "score": 0.956,
+        "score": 0.966,
         "dw": 0.2,
-        "dh": 0.28
+        "dh": 0
       }
     },
     "badge.danger.md": {
@@ -39,14 +63,14 @@
     },
     "badge.danger.sm": {
       "light": {
-        "score": 0.938,
+        "score": 0.957,
         "dw": 0.2,
-        "dh": 0.28
+        "dh": 0
       },
       "dark": {
-        "score": 0.955,
+        "score": 0.965,
         "dw": 0.2,
-        "dh": 0.28
+        "dh": 0
       }
     },
     "badge.info.md": {
@@ -63,14 +87,14 @@
     },
     "badge.info.sm": {
       "light": {
-        "score": 0.938,
+        "score": 0.957,
         "dw": 0.2,
-        "dh": 0.28
+        "dh": 0
       },
       "dark": {
-        "score": 0.956,
+        "score": 0.966,
         "dw": 0.2,
-        "dh": 0.28
+        "dh": 0
       }
     },
     "badge.neutral.md": {
@@ -99,14 +123,14 @@
     },
     "badge.neutral.sm": {
       "light": {
-        "score": 0.939,
-        "dw": 0.2,
-        "dh": 0.28
-      },
-      "dark": {
         "score": 0.957,
         "dw": 0.2,
-        "dh": 0.28
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.966,
+        "dw": 0.2,
+        "dh": 0
       }
     },
     "badge.success.md": {
@@ -123,14 +147,14 @@
     },
     "badge.success.sm": {
       "light": {
-        "score": 0.956,
+        "score": 0.966,
         "dw": 0.2,
-        "dh": 0.28
+        "dh": 0
       },
       "dark": {
-        "score": 0.955,
+        "score": 0.965,
         "dw": 0.2,
-        "dh": 0.28
+        "dh": 0
       }
     },
     "badge.warning.md": {
@@ -147,14 +171,14 @@
     },
     "badge.warning.sm": {
       "light": {
-        "score": 0.957,
+        "score": 0.966,
         "dw": 0.2,
-        "dh": 0.28
+        "dh": 0
       },
       "dark": {
-        "score": 0.955,
+        "score": 0.965,
         "dw": 0.2,
-        "dh": 0.28
+        "dh": 0
       }
     },
     "button.danger.lg": {
@@ -365,72 +389,84 @@
       "light": {
         "score": 0.994,
         "dw": 0,
-        "dh": 0.2
+        "dh": 0.17
       },
       "dark": {
         "score": 0.994,
         "dw": 0,
-        "dh": 0.2
+        "dh": 0.17
       }
     },
     "card.md": {
       "light": {
         "score": 0.993,
         "dw": 0,
-        "dh": 0.2
+        "dh": 0.17
       },
       "dark": {
         "score": 0.993,
         "dw": 0,
-        "dh": 0.2
+        "dh": 0.17
       }
     },
     "card.sm": {
       "light": {
         "score": 0.992,
         "dw": 0,
-        "dh": 0.2
+        "dh": 0.17
       },
       "dark": {
         "score": 0.992,
         "dw": 0,
-        "dh": 0.2
+        "dh": 0.17
+      }
+    },
+    "cardCornerAction": {
+      "light": {
+        "score": 0.98,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.98,
+        "dw": 0,
+        "dh": 0
       }
     },
     "checkbox.checked": {
       "light": {
-        "score": 0.971,
+        "score": 0.972,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       },
       "dark": {
-        "score": 0.97,
+        "score": 0.971,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       }
     },
     "checkbox.disabled": {
       "light": {
-        "score": 0.971,
+        "score": 0.972,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       },
       "dark": {
-        "score": 0.97,
+        "score": 0.971,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       }
     },
     "checkbox.unchecked": {
       "light": {
-        "score": 0.969,
+        "score": 0.97,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       },
       "dark": {
-        "score": 0.972,
+        "score": 0.973,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       }
     },
     "closeButton.md": {
@@ -445,28 +481,220 @@
         "dh": 0
       }
     },
-    "emptyState": {
+    "completionCheck.done": {
       "light": {
-        "score": 0.992,
+        "score": 1,
         "dw": 0,
-        "dh": 0.64
+        "dh": 0
       },
       "dark": {
-        "score": 0.992,
+        "score": 1,
         "dw": 0,
-        "dh": 0.64
+        "dh": 0
+      }
+    },
+    "completionCheck.empty": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "completionCheck.inProgress": {
+      "light": {
+        "score": 0.998,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.999,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "completionCheck.paused": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "deleteButton": {
+      "light": {
+        "score": 0.989,
+        "dw": 0.17,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.989,
+        "dw": 0.17,
+        "dh": 0
+      }
+    },
+    "disclosureButton.collapsed": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "disclosureButton.expanded": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "emptyState": {
+      "light": {
+        "score": 0.993,
+        "dw": 0,
+        "dh": 0.35
+      },
+      "dark": {
+        "score": 0.993,
+        "dw": 0,
+        "dh": 0.35
       }
     },
     "emptyState.compact": {
       "light": {
         "score": 0.996,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.24
       },
       "dark": {
         "score": 0.996,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.24
+      }
+    },
+    "goalIcon.check": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "goalIcon.circle": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "goalIcon.diamond": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "goalIcon.hexagon": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "goalIcon.smart": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "goalIcon.square": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "goalIcon.star": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "goalIcon.triangle": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "goalIcon.twelve-point-star": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
       }
     },
     "headerButton.danger": {
@@ -519,74 +747,194 @@
     },
     "heading.h1": {
       "light": {
-        "score": 0.94,
+        "score": 0.942,
         "dw": 0,
-        "dh": 0.5
+        "dh": 0.27
       },
       "dark": {
-        "score": 0.94,
+        "score": 0.942,
         "dw": 0,
-        "dh": 0.5
+        "dh": 0.27
       }
     },
     "heading.h2": {
       "light": {
         "score": 0.956,
         "dw": 0,
-        "dh": 0.03
+        "dh": 0.02
       },
       "dark": {
         "score": 0.956,
         "dw": 0,
-        "dh": 0.03
+        "dh": 0.02
       }
     },
     "heading.h3": {
       "light": {
         "score": 0.993,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.24
       },
       "dark": {
         "score": 0.993,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.24
       }
     },
     "heading.h4": {
       "light": {
         "score": 0.994,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.24
       },
       "dark": {
         "score": 0.994,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.24
       }
     },
     "heading.h5": {
       "light": {
         "score": 0.975,
         "dw": 0,
-        "dh": 0.28
+        "dh": 0.18
       },
       "dark": {
         "score": 0.975,
         "dw": 0,
-        "dh": 0.28
+        "dh": 0.18
       }
     },
     "heading.h6": {
       "light": {
         "score": 0.945,
         "dw": 0,
-        "dh": 0.39
+        "dh": 0.08
       },
       "dark": {
         "score": 0.945,
         "dw": 0,
-        "dh": 0.39
+        "dh": 0.08
+      }
+    },
+    "icon.check": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "icon.chevron": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "icon.close": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "icon.completionCheck": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "icon.createNote": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "icon.edit": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "icon.expand": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "icon.link": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "icon.plus": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "icon.trash": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
       }
     },
     "iconButton.danger.lg": {
@@ -737,48 +1085,144 @@
       "light": {
         "score": 0.979,
         "dw": 0,
-        "dh": 0.08
+        "dh": 0.05
       },
       "dark": {
         "score": 0.989,
         "dw": 0,
-        "dh": 0.08
+        "dh": 0.05
       }
     },
     "input.disabled": {
       "light": {
         "score": 0.994,
         "dw": 0,
-        "dh": 0.08
+        "dh": 0.05
       },
       "dark": {
         "score": 0.994,
         "dw": 0,
-        "dh": 0.08
+        "dh": 0.05
       }
     },
     "input.error": {
       "light": {
-        "score": 0.983,
+        "score": 0.984,
         "dw": 0,
-        "dh": 0.36
+        "dh": 0.06
       },
       "dark": {
-        "score": 0.983,
+        "score": 0.984,
         "dw": 0,
-        "dh": 0.36
+        "dh": 0.06
       }
     },
     "input.placeholder": {
       "light": {
         "score": 0.978,
         "dw": 0,
-        "dh": 0.08
+        "dh": 0.05
       },
       "dark": {
         "score": 0.983,
         "dw": 0,
-        "dh": 0.08
+        "dh": 0.05
+      }
+    },
+    "loadingState.inline": {
+      "light": {
+        "score": 0.986,
+        "dw": 0,
+        "dh": 0.05
+      },
+      "dark": {
+        "score": 0.986,
+        "dw": 0,
+        "dh": 0.05
+      }
+    },
+    "loadingState.page": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "loadingState.section": {
+      "light": {
+        "score": 0.999,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.999,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "metaField": {
+      "light": {
+        "score": 0.996,
+        "dw": 0,
+        "dh": 0.14
+      },
+      "dark": {
+        "score": 0.996,
+        "dw": 0,
+        "dh": 0.14
+      }
+    },
+    "modalBody": {
+      "light": {
+        "score": 0.992,
+        "dw": 0,
+        "dh": 0.17
+      },
+      "dark": {
+        "score": 0.991,
+        "dw": 0,
+        "dh": 0.17
+      }
+    },
+    "modalFooter.between": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.999,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "modalFooter.left": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "modalFooter.right": {
+      "light": {
+        "score": 0.997,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.997,
+        "dw": 0,
+        "dh": 0
       }
     },
     "removeButton.sm": {
@@ -791,6 +1235,30 @@
         "score": 1,
         "dw": 0,
         "dh": 0
+      }
+    },
+    "sectionHeader": {
+      "light": {
+        "score": 0.988,
+        "dw": 0,
+        "dh": 0.35
+      },
+      "dark": {
+        "score": 0.989,
+        "dw": 0,
+        "dh": 0.35
+      }
+    },
+    "select.default": {
+      "light": {
+        "score": 0.907,
+        "dw": 0,
+        "dh": 0.05
+      },
+      "dark": {
+        "score": 0.928,
+        "dw": 0,
+        "dh": 0.05
       }
     },
     "selectableCard.selected": {
@@ -815,6 +1283,90 @@
         "score": 0.99,
         "dw": 0,
         "dh": 0
+      }
+    },
+    "sidePaneHeaderButton.primary": {
+      "light": {
+        "score": 0.965,
+        "dw": -0.61,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.965,
+        "dw": -0.61,
+        "dh": 0
+      }
+    },
+    "sidePaneHeaderButton.secondary": {
+      "light": {
+        "score": 0.965,
+        "dw": -0.61,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.965,
+        "dw": -0.61,
+        "dh": 0
+      }
+    },
+    "spinner.lg": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "spinner.md": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "spinner.sm": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "statusState": {
+      "light": {
+        "score": 0.992,
+        "dw": 0,
+        "dh": 0.16
+      },
+      "dark": {
+        "score": 0.992,
+        "dw": 0,
+        "dh": 0.16
+      }
+    },
+    "stepContainer": {
+      "light": {
+        "score": 0.993,
+        "dw": 0,
+        "dh": 0.17
+      },
+      "dark": {
+        "score": 0.993,
+        "dw": 0,
+        "dh": 0.17
       }
     },
     "switch.disabled": {
@@ -853,148 +1405,244 @@
         "dh": 0
       }
     },
+    "templateNameBadge.feed": {
+      "light": {
+        "score": 0.912,
+        "dw": -0.48,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.911,
+        "dw": -0.48,
+        "dh": 0
+      }
+    },
+    "templateNameBadge.lg": {
+      "light": {
+        "score": 0.996,
+        "dw": 0.11,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.996,
+        "dw": 0.11,
+        "dh": 0
+      }
+    },
+    "templateNameBadge.md": {
+      "light": {
+        "score": 0.924,
+        "dw": -0.23,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.924,
+        "dw": -0.23,
+        "dh": 0
+      }
+    },
+    "templateNameBadge.sm": {
+      "light": {
+        "score": 0.979,
+        "dw": -0.48,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.978,
+        "dw": -0.48,
+        "dh": 0
+      }
+    },
+    "templateNameBadge.xl": {
+      "light": {
+        "score": 0.944,
+        "dw": 0.34,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.944,
+        "dw": 0.34,
+        "dh": 0
+      }
+    },
+    "templateTypePill.normal": {
+      "light": {
+        "score": 0.976,
+        "dw": -0.1,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.976,
+        "dw": -0.1,
+        "dh": 0
+      }
+    },
+    "templateTypePill.quick": {
+      "light": {
+        "score": 0.979,
+        "dw": 0.11,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.979,
+        "dw": 0.11,
+        "dh": 0
+      }
+    },
     "text.lg": {
       "light": {
         "score": 0.989,
         "dw": 0,
-        "dh": 0.2
+        "dh": 0.17
       },
       "dark": {
         "score": 0.989,
         "dw": 0,
-        "dh": 0.2
+        "dh": 0.17
       }
     },
     "text.md": {
       "light": {
-        "score": 0.989,
+        "score": 0.994,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       },
       "dark": {
-        "score": 0.989,
+        "score": 0.994,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       }
     },
     "text.md.bold": {
       "light": {
-        "score": 0.989,
+        "score": 0.994,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       },
       "dark": {
-        "score": 0.989,
+        "score": 0.994,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       }
     },
     "text.md.brand": {
       "light": {
-        "score": 0.984,
+        "score": 0.987,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       },
       "dark": {
-        "score": 0.983,
+        "score": 0.987,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       }
     },
     "text.md.danger": {
       "light": {
-        "score": 0.983,
+        "score": 0.987,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       },
       "dark": {
-        "score": 0.983,
+        "score": 0.987,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       }
     },
     "text.md.medium": {
       "light": {
-        "score": 0.989,
+        "score": 0.994,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       },
       "dark": {
-        "score": 0.989,
+        "score": 0.994,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       }
     },
     "text.md.muted": {
       "light": {
-        "score": 0.983,
+        "score": 0.987,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       },
       "dark": {
-        "score": 0.983,
+        "score": 0.987,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       }
     },
     "text.md.secondary": {
       "light": {
-        "score": 0.983,
+        "score": 0.987,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       },
       "dark": {
-        "score": 0.989,
+        "score": 0.994,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       }
     },
     "text.md.success": {
       "light": {
-        "score": 0.983,
+        "score": 0.987,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       },
       "dark": {
-        "score": 0.983,
+        "score": 0.987,
         "dw": 0,
-        "dh": 0.31
+        "dh": 0.12
       }
     },
     "text.sm": {
       "light": {
         "score": 0.98,
         "dw": 0,
-        "dh": 0.08
+        "dh": 0.05
       },
       "dark": {
         "score": 0.98,
         "dw": 0,
-        "dh": 0.08
+        "dh": 0.05
       }
     },
     "text.xl": {
       "light": {
         "score": 0.972,
         "dw": 0,
-        "dh": 0.44
+        "dh": 0.24
       },
       "dark": {
         "score": 0.972,
         "dw": 0,
-        "dh": 0.44
+        "dh": 0.24
       }
     },
     "text.xs": {
       "light": {
-        "score": 0.955,
+        "score": 0.959,
         "dw": 0,
-        "dh": 0.28
+        "dh": 0.01
       },
       "dark": {
-        "score": 0.955,
+        "score": 0.959,
         "dw": 0,
-        "dh": 0.28
+        "dh": 0.01
+      }
+    },
+    "textArea.default": {
+      "light": {
+        "score": 0.987,
+        "dw": 0,
+        "dh": 0.05
+      },
+      "dark": {
+        "score": 0.993,
+        "dw": 0,
+        "dh": 0.05
       }
     },
     "toggleTabs.compact": {

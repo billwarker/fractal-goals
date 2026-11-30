@@ -73,6 +73,7 @@ struct CompletionCheckBadge: View {
     struct ProgressRing: View {
         @State private var turning = false
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.fgStill) private var still
         @Environment(\.colorScheme) private var scheme
 
         var body: some View {
@@ -84,10 +85,11 @@ struct CompletionCheckBadge: View {
                                                       .init(color: color, location: 318 / 360),
                                                       .init(color: color, location: 1)],
                                               center: .center, angle: .degrees(-90)), lineWidth: 2.5)
-                .frame(width: 14, height: 14)
+                // The icon's own size (its inline style outweighs the badge's 14px rule).
+                .frame(width: ComponentSpecs.iconCompletionInProgress.root.width, height: ComponentSpecs.iconCompletionInProgress.root.height)
                 .rotationEffect(.degrees(turning ? 360 : 0))
                 .onAppear {
-                    guard !reduceMotion else { return }
+                    guard !reduceMotion, !still else { return }
                     withAnimation(.linear(duration: 1.25).repeatForever(autoreverses: false)) { turning = true }
                 }
         }
@@ -132,25 +134,27 @@ struct MobilePageFooter: View {
 /// components/common/SessionTemplateNameBadge.jsx: the template's name on a tint of its colour, made
 /// legible in the theme (useReadableColor's mark and tinted-text roles).
 struct TemplateNameBadge: View {
+    /// SessionTemplateNameBadge's sizes; its geometry and type come from the measured specs.
+    enum Size: String, CaseIterable { case sm, feed, md, lg, xl }
+
     let name: String
     let color: String
-    var fontSize: CGFloat = 14
+    var size: Size = .lg
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let dark = scheme == .dark
         let mark = ThemeColors.adapt(color, dark: dark)
         let text = ThemeColors.adapt(color, dark: dark, minContrast: 5.5)
+        let box = ComponentSpecs.named("templateNameBadge.\(size.rawValue)").root
         Text(name)
-            .font(Metric.font(size: fontSize, weight: .bold))
+            .font(box.font)
             .foregroundStyle(Color(hex: text))
-            .lineHeight(fontSize, fontSize * 1.3)
-            // The label's 1 pt, the badge's 2 pt and its border.
-            .padding(.vertical, 4)
-            .padding(.horizontal, 13)
-            .frame(minHeight: 28)
-            .background(ColorMix(.hex(mark), 10, "color-bg-card"), in: RoundedRectangle(cornerRadius: 4))
-            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color(hex: mark), lineWidth: 1))
+            .lineLimit(1)
+            .padding(.horizontal, box.padding.leading + box.borderWidth)
+            .frame(minHeight: box.height)
+            .background(ColorMix(.hex(mark), 10, "color-bg-card"), in: RoundedRectangle(cornerRadius: box.radius))
+            .overlay(RoundedRectangle(cornerRadius: box.radius).strokeBorder(Color(hex: mark), lineWidth: box.borderWidth))
     }
 }
 
@@ -159,23 +163,25 @@ struct TagBadges: View {
     let tags: [JSONValue]
 
     var body: some View {
-        FlowLayout(spacing: 4, lineSpacing: 4) {
+        let spec = ComponentSpecs.activityTagBadges
+        let box = spec[part: "tag"] ?? spec.root
+        FlowLayout(spacing: spec.root.gap ?? 0, lineSpacing: spec.root.gap ?? 0) {
             ForEach(Array(tags.enumerated()), id: \.offset) { _, tag in
                 let color: ColorMix.Source = tag["color"]?.string.map { .hex($0) } ?? "color-brand-primary"
                 let border: ColorMix.Source = tag["color"]?.string.map { .hex($0) } ?? "color-border"
                 let archived = tag["archived"]?.bool ?? false
+                let shape = RoundedRectangle(cornerRadius: box.radius)
                 Text(tag["name"]?.string ?? "")
-                    .font(Metric.font(size: 10, weight: .semibold))
-                    .foregroundStyle(Palette.textSecondary)
+                    .font(box.font)
+                    .foregroundStyle(box.foreground)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .frame(maxWidth: 180, minHeight: 20)
+                    .padding(.horizontal, box.padding.leading + box.borderWidth)
+                    .frame(maxWidth: 180, minHeight: box.height)
                     .fixedSize(horizontal: true, vertical: false)
-                    .background(ColorMix(color, 14, "transparent"), in: RoundedRectangle(cornerRadius: 4))
-                    .overlay(RoundedRectangle(cornerRadius: 4)
-                        .strokeBorder(ColorMix(border, 66, "color-border"), style: StrokeStyle(lineWidth: 1, dash: archived ? [3, 2] : [])))
+                    .background(ColorMix(color, 14, "transparent"), in: shape)
+                    .overlay(shape.strokeBorder(ColorMix(border, 66, "color-border"),
+                                                style: StrokeStyle(lineWidth: box.borderWidth, dash: archived ? [3, 2] : [])))
                     .opacity(archived ? 0.72 : 1)
             }
         }

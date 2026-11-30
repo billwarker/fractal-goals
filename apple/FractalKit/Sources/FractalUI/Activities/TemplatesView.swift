@@ -98,7 +98,7 @@ struct TemplatesView: View {
         let average = samples > 1 ? CatalogueFormat.averageDuration(stats?["average_duration_seconds"]?.number) : nil
         let archived = template["is_archived"]?.bool == true
         return VStack(alignment: .leading, spacing: 10) {
-            TemplateNameBadge(name: template["name"]?.string ?? "", color: data?["template_color"]?.string ?? TemplateDraft.defaultColor)
+            TemplateNameBadge(name: template["name"]?.string ?? "", color: data?["template_color"]?.string ?? TemplateDraft.defaultColor, size: .md)
             if archived || template["is_used_in_active_program"]?.bool == true {
                 HStack(spacing: 6) {
                     if archived { pill("Archived", color: Palette.textMuted) }
@@ -219,7 +219,7 @@ struct TemplateBuilderSheet: View {
                 }
             }
             ModalField(label: "Preview") {
-                TemplateNameBadge(name: draft.name.isEmpty ? "Template Name" : draft.name, color: draft.color)
+                TemplateNameBadge(name: draft.name.isEmpty ? "Template Name" : draft.name, color: draft.color, size: .md)
             }
             HStack {
                 Text("Total Duration: ").font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)

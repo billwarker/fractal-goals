@@ -38,8 +38,12 @@ and what the iPhone last matched (planning/iphone-component-parity-system-2026-1
 - **Primitives:** `FractalUI/Primitives` draws each web primitive from its spec: `FGButtonStyle` (`.fg`),
   `FGIconButtonStyle` (`.fgIcon`), `FGHeaderButtonStyle` (`.fgHeader`), `FGBadge`, `FGSwitchStyle`,
   `FGCheckboxStyle`, `FGTextField`, `FGToggleTabs`, `FGCard`, `FGSelectableCard`, `FGEmptyState`, `FGText`,
-  `FGHeading` and `FGIcon` (the web's own icon paths, `WebIcons`). `specFrame` and `specText` apply a measured
-  box: border-box insets, the web's line height, opacity composited as one layer.
+  `FGHeading`, `FGIcon` (the web's own icon paths, `WebIcons`), `FGSpinner`, `FGLoadingState`,
+  `FGStatusState`, `FGSelect`, `FGModalBody`, `FGModalFooter`, `FGStepContainer`, `FGMetaField`,
+  `FGSectionHeader`, and `FGSpecButtonStyle` (`.fgDelete`, `.fgAddItem`, `.fgSidePane`). `specFrame` and
+  `specText` apply a measured box: border-box insets, the web's line height, opacity composited as one layer.
+  Space parts by where the web put them (`SpecBox.space(to:)`), never by subtracting heights. Text weights are
+  as rendered: the app loads DM Sans at 400–600, so a declared 700 draws at 600.
 - **Measured against the web:** `npm run parity:diff` captures the web gallery and the iPhone's
   (`FractalUI/Gallery`, the app launched with `--gallery`), then `component-diff.mjs` compares each specimen:
   size within 1pt and at least 93% of pixels the same, in light and dark. Scores are a ratchet

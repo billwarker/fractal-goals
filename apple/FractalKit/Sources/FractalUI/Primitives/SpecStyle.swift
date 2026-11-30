@@ -109,6 +109,16 @@ struct BareButtonStyle: ButtonStyle {
 }
 
 /// One of the web's line icons (WebIcons), drawn from its own path data in the current foreground style.
+/// @web atoms/CheckIcon
+/// @web atoms/ChevronIcon
+/// @web atoms/CloseIcon
+/// @web atoms/CompletionCheckIcon
+/// @web atoms/CreateNoteIcon
+/// @web atoms/EditIcon
+/// @web atoms/ExpandIcon
+/// @web atoms/LinkIcon
+/// @web atoms/PlusIcon
+/// @web atoms/TrashIcon
 struct FGIcon: View {
     let icon: LineIcon
     var size: Double?

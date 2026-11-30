@@ -16,9 +16,9 @@
       "partial": 4
     },
     "primitive": {
-      "missing": 47,
-      "matched": 14,
-      "partial": 9
+      "missing": 20,
+      "matched": 42,
+      "partial": 8
     },
     "screen": {
       "web-only": 4,
@@ -1943,12 +1943,18 @@
       "usedBy": 2,
       "imports": [],
       "webHash": "0153d69e30c5a3f4",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGButton.swift#FGSpecButtonStyle",
+      "status": "matched",
       "gallery": [
         "addItemButton"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "0153d69e30c5a3f4",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.981
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2012,10 +2018,10 @@
       ],
       "verified": {
         "webHash": "6c1573dad120528f",
-        "commit": "18ebd973",
+        "commit": "0e532b40",
         "method": "diff",
         "date": "2026-11-30",
-        "score": 0.938
+        "score": 0.957
       },
       "enhancements": [],
       "deviations": [],
@@ -2068,7 +2074,7 @@
       ],
       "verified": {
         "webHash": "8631722eef72978c",
-        "commit": "18ebd973",
+        "commit": "0e532b40",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.986
@@ -2092,7 +2098,7 @@
       ],
       "verified": {
         "webHash": "ab36880bbbdd4728",
-        "commit": "18ebd973",
+        "commit": "0e532b40",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.992
@@ -2107,12 +2113,18 @@
       "usedBy": 3,
       "imports": [],
       "webHash": "1bbc9b43810c363c",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
+      "status": "matched",
       "gallery": [
         "icon.check"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "1bbc9b43810c363c",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 1
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2132,10 +2144,10 @@
       ],
       "verified": {
         "webHash": "ca54530ba70b2bcf",
-        "commit": "18ebd973",
+        "commit": "0e532b40",
         "method": "diff",
         "date": "2026-11-30",
-        "score": 0.969
+        "score": 0.97
       },
       "enhancements": [],
       "deviations": [],
@@ -2147,12 +2159,18 @@
       "usedBy": 7,
       "imports": [],
       "webHash": "546854df13ff5af8",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
+      "status": "matched",
       "gallery": [
         "icon.chevron"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "546854df13ff5af8",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 1
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2173,7 +2191,7 @@
       ],
       "verified": {
         "webHash": "5c1351373880f118",
-        "commit": "18ebd973",
+        "commit": "0e532b40",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2188,12 +2206,18 @@
       "usedBy": 16,
       "imports": [],
       "webHash": "6d75e568889ea9fc",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
+      "status": "matched",
       "gallery": [
         "icon.close"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "6d75e568889ea9fc",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 1
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2204,12 +2228,18 @@
       "usedBy": 1,
       "imports": [],
       "webHash": "1a21dcf925876472",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
+      "status": "matched",
       "gallery": [
         "icon.completionCheck"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "1a21dcf925876472",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 1
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2252,12 +2282,18 @@
       "usedBy": 3,
       "imports": [],
       "webHash": "296cd182027ffd0e",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
+      "status": "matched",
       "gallery": [
         "icon.createNote"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "296cd182027ffd0e",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 1
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2270,12 +2306,18 @@
         "atoms/Button"
       ],
       "webHash": "654641bf980b1b1d",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGButton.swift#FGSpecButtonStyle",
+      "status": "matched",
       "gallery": [
         "deleteButton"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "654641bf980b1b1d",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.989
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2289,13 +2331,19 @@
         "atoms/IconButton"
       ],
       "webHash": "a4f78e82314778f3",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGButton.swift#FGIconButtonStyle",
+      "status": "matched",
       "gallery": [
         "disclosureButton.collapsed",
         "disclosureButton.expanded"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "a4f78e82314778f3",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 1
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2319,12 +2367,18 @@
       "usedBy": 4,
       "imports": [],
       "webHash": "edb64e1eaf408153",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
+      "status": "matched",
       "gallery": [
         "icon.edit"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "edb64e1eaf408153",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 1
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2335,12 +2389,18 @@
       "usedBy": 1,
       "imports": [],
       "webHash": "01b5f9718ad67cd5",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
+      "status": "matched",
       "gallery": [
         "icon.expand"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "01b5f9718ad67cd5",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 1
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2353,8 +2413,8 @@
         "atoms/goalIcons/IllusionIconBody"
       ],
       "webHash": "eb8a2af7b483d552",
-      "native": null,
-      "status": "missing",
+      "native": "FractalDesign/GoalIcon.swift#GoalIcon",
+      "status": "matched",
       "gallery": [
         "goalIcon.check",
         "goalIcon.circle",
@@ -2366,7 +2426,13 @@
         "goalIcon.triangle",
         "goalIcon.twelve-point-star"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "eb8a2af7b483d552",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 1
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2395,7 +2461,7 @@
       ],
       "verified": {
         "webHash": "91d33d12a275e462",
-        "commit": "18ebd973",
+        "commit": "0e532b40",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2436,7 +2502,7 @@
       ],
       "verified": {
         "webHash": "f7f48f2a54f3a6e7",
-        "commit": "18ebd973",
+        "commit": "0e532b40",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.978
@@ -2451,12 +2517,18 @@
       "usedBy": 0,
       "imports": [],
       "webHash": "8a90fcc5673148c7",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
+      "status": "matched",
       "gallery": [
         "icon.link"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "8a90fcc5673148c7",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 1
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2520,12 +2592,18 @@
       "usedBy": 27,
       "imports": [],
       "webHash": "68499a1f430cbf27",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGLayout.swift#FGModalBody",
+      "status": "matched",
       "gallery": [
         "modalBody"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "68499a1f430cbf27",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.991
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2536,14 +2614,20 @@
       "usedBy": 24,
       "imports": [],
       "webHash": "0514c0d871dc1d10",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGLayout.swift#FGModalFooter",
+      "status": "matched",
       "gallery": [
         "modalFooter.between",
         "modalFooter.left",
         "modalFooter.right"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "0514c0d871dc1d10",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.997
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2570,12 +2654,18 @@
       "usedBy": 0,
       "imports": [],
       "webHash": "aa85ed0174ef1210",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
+      "status": "matched",
       "gallery": [
         "icon.plus"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "aa85ed0174ef1210",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 1
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2629,7 +2719,7 @@
       ],
       "verified": {
         "webHash": "a13c59fc713e1245",
-        "commit": "18ebd973",
+        "commit": "0e532b40",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2644,12 +2734,17 @@
       "usedBy": 8,
       "imports": [],
       "webHash": "ed11fd99a16e1612",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGControls.swift#FGSelect",
+      "status": "partial",
       "gallery": [
         "select.default"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "ed11fd99a16e1612",
+        "commit": "0e532b4043e6",
+        "method": "mapped",
+        "date": "2026-11-30"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2677,14 +2772,20 @@
       "usedBy": 3,
       "imports": [],
       "webHash": "99cfc4d1116defcb",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGFeedback.swift#FGSpinner",
+      "status": "matched",
       "gallery": [
         "spinner.lg",
         "spinner.md",
         "spinner.sm"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "99cfc4d1116defcb",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 1
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2720,7 +2821,7 @@
       ],
       "verified": {
         "webHash": "3e9cc4d9645cf70f",
-        "commit": "18ebd973",
+        "commit": "0e532b40",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.999
@@ -2736,15 +2837,16 @@
       "imports": [],
       "webHash": "a71475578f94961b",
       "native": "FractalUI/Primitives/FGControls.swift#FGTextField",
-      "status": "missing",
+      "status": "matched",
       "gallery": [
         "textArea.default"
       ],
       "verified": {
         "webHash": "a71475578f94961b",
-        "commit": "18ebd973268c",
-        "method": "mapped",
-        "date": "2026-11-30"
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.987
       },
       "enhancements": [],
       "deviations": [],
@@ -2769,12 +2871,18 @@
       "usedBy": 1,
       "imports": [],
       "webHash": "bc3189eeb9275826",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
+      "status": "matched",
       "gallery": [
         "icon.trash"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "bc3189eeb9275826",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 1
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2809,10 +2917,10 @@
       ],
       "verified": {
         "webHash": "c99dbd863c3b6f9f",
-        "commit": "18ebd973",
+        "commit": "0e532b40",
         "method": "diff",
         "date": "2026-11-30",
-        "score": 0.94
+        "score": 0.942
       },
       "enhancements": [],
       "deviations": [],
@@ -3110,15 +3218,16 @@
       ],
       "webHash": "f45356e0270f5a46",
       "native": "FractalUI/Components/WebComponents.swift#TagBadges",
-      "status": "partial",
+      "status": "matched",
       "gallery": [
         "activityTagBadges"
       ],
       "verified": {
         "webHash": "f45356e0270f5a46",
-        "commit": "8c3e4b69ad6d",
-        "method": "mapped",
-        "date": "2026-11-30"
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.987
       },
       "enhancements": [],
       "deviations": [],
@@ -3188,12 +3297,18 @@
         "atoms/CloseIcon"
       ],
       "webHash": "30080ea6b10477fc",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGButton.swift#FGCornerActionStyle",
+      "status": "matched",
       "gallery": [
         "cardCornerAction"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "30080ea6b10477fc",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.98
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -3225,7 +3340,7 @@
       ],
       "webHash": "afb3244b505d408c",
       "native": "FractalUI/Components/WebComponents.swift#CompletionCheckBadge",
-      "status": "partial",
+      "status": "matched",
       "gallery": [
         "completionCheck.done",
         "completionCheck.empty",
@@ -3234,9 +3349,10 @@
       ],
       "verified": {
         "webHash": "afb3244b505d408c",
-        "commit": "8c3e4b69ad6d",
-        "method": "mapped",
-        "date": "2026-11-30"
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.998
       },
       "enhancements": [],
       "deviations": [],
@@ -3271,10 +3387,10 @@
       ],
       "verified": {
         "webHash": "945eff2f579f77a8",
-        "commit": "18ebd973",
+        "commit": "0e532b40",
         "method": "diff",
         "date": "2026-11-30",
-        "score": 0.992
+        "score": 0.993
       },
       "enhancements": [],
       "deviations": [],
@@ -3401,14 +3517,20 @@
         "atoms/Spinner"
       ],
       "webHash": "2e25beb25c314ebf",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGFeedback.swift#FGLoadingState",
+      "status": "matched",
       "gallery": [
         "loadingState.inline",
         "loadingState.page",
         "loadingState.section"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "2e25beb25c314ebf",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.986
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -3432,12 +3554,18 @@
       "usedBy": 3,
       "imports": [],
       "webHash": "afa6907762f2d183",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGLayout.swift#FGMetaField",
+      "status": "matched",
       "gallery": [
         "metaField"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "afa6907762f2d183",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.996
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -3512,12 +3640,18 @@
       "usedBy": 2,
       "imports": [],
       "webHash": "1d130248b99e5663",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGLayout.swift#FGSectionHeader",
+      "status": "matched",
       "gallery": [
         "sectionHeader"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "1d130248b99e5663",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.988
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -3536,7 +3670,7 @@
       ],
       "verified": {
         "webHash": "d99b00a5bed25d18",
-        "commit": "18ebd973",
+        "commit": "0e532b40",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.99
@@ -3569,8 +3703,11 @@
       "native": "FractalUI/Components/WebComponents.swift#TemplateNameBadge",
       "status": "partial",
       "gallery": [
+        "templateNameBadge.feed",
+        "templateNameBadge.lg",
         "templateNameBadge.md",
-        "templateNameBadge.sm"
+        "templateNameBadge.sm",
+        "templateNameBadge.xl"
       ],
       "verified": {
         "webHash": "100a18b605694416",
@@ -3590,13 +3727,19 @@
         "atoms/Badge"
       ],
       "webHash": "773c27310194c6db",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGControls.swift#FGBadge",
+      "status": "matched",
       "gallery": [
         "templateTypePill.normal",
         "templateTypePill.quick"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "773c27310194c6db",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.976
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -3629,16 +3772,17 @@
       "imports": [],
       "webHash": "5a739a29a6c15317",
       "native": "FractalUI/Primitives/FGButton.swift#FGHeaderButtonStyle",
-      "status": "missing",
+      "status": "matched",
       "gallery": [
         "sidePaneHeaderButton.primary",
         "sidePaneHeaderButton.secondary"
       ],
       "verified": {
         "webHash": "5a739a29a6c15317",
-        "commit": "18ebd973268c",
-        "method": "mapped",
-        "date": "2026-11-30"
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.965
       },
       "enhancements": [],
       "deviations": [],
@@ -3671,12 +3815,18 @@
         "atoms/Button"
       ],
       "webHash": "b873a9d0f42a75c7",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGFeedback.swift#FGStatusState",
+      "status": "matched",
       "gallery": [
         "statusState"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "b873a9d0f42a75c7",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.992
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -3687,12 +3837,18 @@
       "usedBy": 8,
       "imports": [],
       "webHash": "77e76399c821c62a",
-      "native": null,
-      "status": "missing",
+      "native": "FractalUI/Primitives/FGLayout.swift#FGStepContainer",
+      "status": "matched",
       "gallery": [
         "stepContainer"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "77e76399c821c62a",
+        "commit": "0e532b40",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.993
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -3756,7 +3912,7 @@
       ],
       "verified": {
         "webHash": "ab7aaebaa8b3e3d4",
-        "commit": "18ebd973",
+        "commit": "0e532b40",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.978
@@ -5033,7 +5189,7 @@
       ],
       "verified": {
         "webHash": "93ba6d33937e037d",
-        "commit": "18ebd973",
+        "commit": "0e532b40",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.976

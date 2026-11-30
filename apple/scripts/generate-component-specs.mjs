@@ -28,7 +28,7 @@ const box = (spec, indent) => {
     const pad = `${indent}    `;
     return [
         'SpecBox(',
-        `${pad}width: ${number(spec.width)}, height: ${number(spec.height)},`,
+        `${pad}width: ${number(spec.width)}, height: ${number(spec.height)},${spec.x === undefined ? '' : ` x: ${spec.x}, y: ${spec.y},`}`,
         `${pad}fontFamily: ${string(spec.fontFamily)}, fontSize: ${number(spec.fontSize)}, fontWeight: ${number(spec.fontWeight)},`,
         `${pad}lineHeight: ${number(spec.lineHeight)}, letterSpacing: ${number(spec.letterSpacing)},`,
         `${pad}padding: EdgeInsets(top: ${top}, leading: ${left}, bottom: ${bottom}, trailing: ${right}),`,

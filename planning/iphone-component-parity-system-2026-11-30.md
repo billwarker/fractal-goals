@@ -433,3 +433,35 @@ Each step ends with the report published (private Artifact) for your review.
   MobilePageFooter.
 - **Journeys:** `testRunASessionOfflineThenReconnect` and `testMarkAProgramDayComplete` fail. They fail the
   same way on the last commit without these changes; the other UI tests pass.
+
+### Step C: second batch (2026-11-30)
+
+- **New primitives:** Spinner, LoadingState (with the web's 200 ms delay and 4 s "Still loading…"),
+  StatusState, Select, TextArea, ModalBody, ModalFooter, StepContainer, MetaField, SectionHeader, and
+  DeleteButton, AddItemButton and SidePaneHeaderButton through `FGSpecButtonStyle`. Also CardCornerAction.
+- **Gallery coverage:** the line icons (`FGIcon`), GoalIcon, DisclosureButton and the template type pill.
+- **Existing views now in the gallery and drawn from specs:**
+  - CompletionCheckBadge: the in-progress ring is the web's 18 pt and holds still in captures.
+  - TemplateNameBadge: the web's five sizes (`sm`, `feed`, `md`, `lg`, `xl`); Templates uses `md` as on the
+    web.
+  - TagBadges: pill radius and the web's padding.
+- **Measurement fixes:**
+  - **Rendered weights:** the extractor records the weight that draws (CSS font matching over the loaded
+    faces). The app loads DM Sans at 400–600, so the template and SMART badges' declared 700 renders at 600.
+    Recorded as `fontWeightDeclared`, as web debt.
+  - **Part positions:** parts carry their x/y within the specimen, and layouts use `space(to:)`. Subtracting
+    heights had put a TextArea's label under its field.
+  - **Theme context:** the web gallery renders inside ThemeProvider, so contrast-adapted colours match the
+    app.
+  - **Inline specimens** are top-aligned for capture rather than made flex items, which changed a select's
+    layout.
+  - **Native capture:** SwiftUI reports each specimen's laid-out size; the gallery measures at natural
+    height.
+- **Result:** 137 of 140 iPhone specimens match. 42 components are verified `matched`, and the backlog is down
+  to 214 gaps.
+- **Near misses** (0.91–0.93): Select, and TemplateNameBadge at `feed` and `md`. In each, small text sits
+  about a pixel differently.
+- **Still to build:** SidePaneHeader (the native one has a different API), MobilePageFooter (a fixed bar,
+  wider than the gallery), PageHeader, ActionToast, SmartBadge, GoalNameBadge, ProgramName, Linkify,
+  PanningText, TagChipPicker, FilterPickerField, Radio, BrandMark, StorageProviderIcon and the info icon.
+- **Journeys:** as before, all pass except the two that already failed.

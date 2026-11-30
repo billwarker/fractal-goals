@@ -477,7 +477,7 @@ struct CreateSessionView: View {
                             .font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
                             .lineLimit(1).fixedSize()
                         TemplateNameBadge(name: template["name"]?.string ?? "", color: template["template_data"]?["template_color"]?.string
-                                          ?? template["template_color"]?.string ?? TemplateDraft.defaultColor, fontSize: 11)
+                                          ?? template["template_color"]?.string ?? TemplateDraft.defaultColor, size: .sm)
                             .lineLimit(1)
                     }
                 }

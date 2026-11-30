@@ -1,3 +1,4 @@
+import FractalAPI
 import FractalDesign
 import SwiftUI
 
@@ -20,7 +21,11 @@ public enum ComponentGallery {
 
     public static var specimens: [Specimen] {
         var list: [Specimen] = []
-        func add(_ id: String, @ViewBuilder _ view: () -> some View) { list.append(Specimen(id: id, view: AnyView(view()))) }
+        // Held still, as the web's gallery is captured with animations off.
+        func add(_ id: String, @ViewBuilder _ view: () -> some View) {
+            // At its own height, as a web block's height follows its content.
+            list.append(Specimen(id: id, view: AnyView(view().fixedSize(horizontal: false, vertical: true).environment(\.fgStill, true))))
+        }
 
         for variant in FGButtonStyle.Variant.allCases {
             for size in FGButtonStyle.Size.allCases {
@@ -82,7 +87,71 @@ public enum ComponentGallery {
         add("selectableCard.unselected") { FGSelectableCard(selected: false, action: {}) { Text("Morning practice") } }
         add("emptyState") { FGEmptyState(title: "No sessions yet", description: "Start one to see it here.", actionLabel: "Start session", action: {}) }
         add("emptyState.compact") { FGEmptyState(title: "No notes", compact: true) }
+
+        let icons: [(String, LineIcon)] = [("check", WebIcons.check), ("chevron", WebIcons.chevron), ("close", WebIcons.close),
+                                           ("createNote", WebIcons.createNote), ("edit", WebIcons.edit), ("expand", WebIcons.expand),
+                                           ("link", WebIcons.link), ("plus", WebIcons.plus), ("trash", WebIcons.trash),
+                                           ("completionCheck", WebIcons.completionCheck)]
+        for (name, icon) in icons { add("icon.\(name)") { FGIcon(icon).foregroundStyle(Palette.textPrimary) } }
+        for shape in ["circle", "square", "triangle", "diamond", "hexagon", "star", "twelve-point-star", "check"] {
+            add("goalIcon.\(shape)") { GallerySampleGoalIcon(shape: shape) }
+        }
+        add("goalIcon.smart") { GallerySampleGoalIcon(shape: "circle", smart: true) }
+
+        for size in FGSpinner.Size.allCases { add("spinner.\(size.rawValue)") { FGSpinner(size: size).foregroundStyle(Palette.textPrimary) } }
+        for variant in FGLoadingState.Variant.allCases { add("loadingState.\(variant.rawValue)") { FGLoadingState(variant: variant, delay: .zero) } }
+        add("statusState") { FGStatusState(title: "Offline", description: "Changes will sync later.", actionLabel: "Retry", action: {}) }
+        add("modalBody") { FGModalBody { Text("Modal body content") } }
+        for alignment in FGModalFooter<EmptyView>.Alignment.allCases {
+            add("modalFooter.\(alignment.rawValue)") {
+                FGModalFooter(alignment: alignment) {
+                    Button("Cancel") {}.buttonStyle(.fg(.secondary))
+                    Button("Save") {}.buttonStyle(.fg())
+                }
+            }
+        }
+        add("stepContainer") { FGStepContainer { Text("Step content") } }
+        add("metaField") { FGMetaField(label: "Started", value: "9:30 AM") }
+        add("sectionHeader") { FGSectionHeader(title: "Activities", meta: "4 items") { Button("Edit") {}.buttonStyle(.fgHeader()) } }
+        add("select.default") { FGSelect(label: "Level", options: [("a", "Short term goal")], selection: .constant("a")) }
+        add("textArea.default") { FGTextField("Notes", text: .constant("Practise slowly."), axis: .vertical) }
+
+        add("deleteButton") { Button("Delete") {}.buttonStyle(.fgDelete) }
+        add("addItemButton") { Button("+ Add activity") {}.buttonStyle(.fgAddItem) }
+        add("cardCornerAction") { Button {} label: { FGIcon(WebIcons.close, size: 14) }.buttonStyle(.fgCornerAction).accessibilityLabel("Remove") }
+        add("sidePaneHeaderButton.secondary") { Button("Done") {}.buttonStyle(.fgSidePane()) }
+        add("sidePaneHeaderButton.primary") { Button("Done") {}.buttonStyle(.fgSidePane(primary: true)) }
+        for expanded in [false, true] {
+            add("disclosureButton.\(expanded ? "expanded" : "collapsed")") {
+                Button {} label: { FGIcon(WebIcons.chevron, rotation: .degrees(expanded ? 180 : 0)) }
+                    .buttonStyle(.fgIcon(.ghost, size: .sm)).accessibilityLabel("Details")
+            }
+        }
+        add("templateTypePill.quick") { FGBadge("Quick Session") }
+        add("templateTypePill.normal") { FGBadge("Normal Session") }
+
+        add("completionCheck.done") { CompletionCheckBadge(checked: true) }
+        add("completionCheck.empty") { CompletionCheckBadge(checked: false) }
+        add("completionCheck.inProgress") { CompletionCheckBadge(checked: false, inProgress: true) }
+        add("completionCheck.paused") { CompletionCheckBadge(checked: false, paused: true) }
+        for size in TemplateNameBadge.Size.allCases {
+            add("templateNameBadge.\(size.rawValue)") { TemplateNameBadge(name: "Morning practice", color: "#4f9cf9", size: size) }
+        }
+        add("activityTagBadges") {
+            TagBadges(tags: [["id": "tag-a", "name": "Technique", "color": "#4f9cf9"], ["id": "tag-b", "name": "Speed"]])
+        }
         return list
+    }
+}
+
+/// The gallery's goal icon: the web specimen's blue on the card colour.
+private struct GallerySampleGoalIcon: View {
+    let shape: String
+    var smart = false
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        GoalIcon(shape: shape, color: Color(hex: "#4f9cf9"), secondaryColor: Palette.card.color(dark: scheme == .dark), isSmart: smart, size: 24)
     }
 }
 

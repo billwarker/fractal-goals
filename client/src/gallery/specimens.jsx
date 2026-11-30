@@ -163,7 +163,7 @@ export const SPECIMENS = [
         render: () => <ViewToggleTabs items={TABS} value="goals" onChange={noop} ariaLabel="View" size={size} idPrefix={`gallery-${size}`} />,
     })),
     {
-        id: 'sectionHeader', component: 'common/SectionHeader', parts: { title: 'h2, h3, [class*="title"]' },
+        id: 'sectionHeader', component: 'common/SectionHeader', parts: { title: '[class*="title"]', meta: '[class*="meta"]' },
         render: () => <SectionHeader title="Activities" meta="4 items" actions={<HeaderButton>Edit</HeaderButton>} />,
     },
     { id: 'selectableCard.selected', component: 'common/SelectableCard', render: () => <SelectableCard isSelected onClick={noop}>Morning practice</SelectableCard> },
@@ -171,12 +171,12 @@ export const SPECIMENS = [
     { id: 'metaField', component: 'common/MetaField', parts: { label: ':scope > :first-child', value: ':scope > :last-child' }, render: () => <MetaField label="Started" value="9:30 AM" /> },
     { id: 'emptyState', component: 'common/EmptyState', parts: { title: 'h3', description: 'p', action: 'button' }, render: () => <EmptyState title="No sessions yet" description="Start one to see it here." actionLabel="Start session" onAction={noop} /> },
     { id: 'emptyState.compact', component: 'common/EmptyState', parts: { title: 'h3' }, render: () => <EmptyState compact title="No notes" /> },
-    { id: 'statusState', component: 'common/StatusState', render: () => <StatusState title="Offline" description="Changes will sync later." actionLabel="Retry" onAction={noop} /> },
+    { id: 'statusState', component: 'common/StatusState', parts: { title: 'h2', description: 'p', action: 'button' }, render: () => <StatusState title="Offline" description="Changes will sync later." actionLabel="Retry" onAction={noop} /> },
     { id: 'stepContainer', component: 'common/StepContainer', render: () => <StepContainer>Step content</StepContainer> },
     ...[['done', { checked: true }], ['inProgress', { checked: false, inProgress: true }], ['paused', { checked: false, paused: true }], ['empty', { checked: false }]].map(([state, props]) => ({
         id: `completionCheck.${state}`, component: 'common/CompletionCheckBadge', render: () => <CompletionCheckBadge {...props} label="Completion" />,
     })),
-    ...['sm', 'md'].map((size) => ({
+    ...['sm', 'feed', 'md', 'lg', 'xl'].map((size) => ({
         id: `templateNameBadge.${size}`, component: 'common/SessionTemplateNameBadge', render: () => <SessionTemplateNameBadge name="Morning practice" color="#4f9cf9" size={size} />,
     })),
     { id: 'activityTagBadges', component: 'common/ActivityTagBadges', parts: { tag: ':scope > *' }, render: () => <ActivityTagBadges tags={TAGS} /> },

@@ -20,7 +20,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "action": SpecBox(
-                width: 55.77, height: 27,
+                width: 55.77, height: 27, x: 260.42, y: 11,
                 fontFamily: "DM Sans", fontSize: 13.33, fontWeight: 600,
                 lineHeight: nil, letterSpacing: nil,
                 padding: EdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 10),
@@ -30,7 +30,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF)
             ),
         ],
-        specHash: "ce7064477d9a"
+        specHash: "2ba079a06d17"
     )
 
     /// atoms/ActionToast
@@ -49,7 +49,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "action": SpecBox(
-                width: 55.77, height: 27,
+                width: 55.77, height: 27, x: 260.42, y: 11,
                 fontFamily: "DM Sans", fontSize: 13.33, fontWeight: 600,
                 lineHeight: nil, letterSpacing: nil,
                 padding: EdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 10),
@@ -59,7 +59,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF)
             ),
         ],
-        specHash: "ce7064477d9a"
+        specHash: "2ba079a06d17"
     )
 
     /// atoms/ActionToast
@@ -78,7 +78,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "action": SpecBox(
-                width: 55.77, height: 27,
+                width: 55.77, height: 27, x: 260.42, y: 11,
                 fontFamily: "DM Sans", fontSize: 13.33, fontWeight: 600,
                 lineHeight: nil, letterSpacing: nil,
                 padding: EdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 10),
@@ -88,7 +88,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF)
             ),
         ],
-        specHash: "ce7064477d9a"
+        specHash: "2ba079a06d17"
     )
 
     /// common/ActivityTagBadges
@@ -106,7 +106,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "tag": SpecBox(
-                width: 66.27, height: 20,
+                width: 66.27, height: 20, x: 0, y: 0,
                 fontFamily: "DM Sans", fontSize: 10, fontWeight: 600,
                 lineHeight: 12, letterSpacing: nil,
                 padding: EdgeInsets(top: 2, leading: 7, bottom: 2, trailing: 7),
@@ -116,7 +116,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: nil, light: 0x77A9E5FF, dark: 0x447DC0FF)
             ),
         ],
-        specHash: "70e618f8dd2c"
+        specHash: "df74dd8f2036"
     )
 
     /// atoms/AddItemButton
@@ -745,7 +745,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "box": SpecBox(
-                width: 20, height: 20,
+                width: 20, height: 20, x: 0, y: 0,
                 fontFamily: "DM Sans", fontSize: 14, fontWeight: 400,
                 lineHeight: 21.7, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -755,7 +755,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF)
             ),
             "label": SpecBox(
-                width: 72.47, height: 21.69,
+                width: 72.47, height: 21.69, x: 32, y: 0,
                 fontFamily: "DM Sans", fontSize: 14, fontWeight: 400,
                 lineHeight: 21.7, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -765,7 +765,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "d4b5b1a0fabd"
+        specHash: "96d3fa2287f2"
     )
 
     /// atoms/Checkbox
@@ -783,7 +783,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "box": SpecBox(
-                width: 20, height: 20,
+                width: 20, height: 20, x: 0, y: 0,
                 fontFamily: "DM Sans", fontSize: 14, fontWeight: 400,
                 lineHeight: 21.7, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -793,7 +793,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF)
             ),
             "label": SpecBox(
-                width: 72.47, height: 21.69,
+                width: 72.47, height: 21.69, x: 32, y: 0,
                 fontFamily: "DM Sans", fontSize: 14, fontWeight: 400,
                 lineHeight: 21.7, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -803,7 +803,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "1088f8fb5f8d"
+        specHash: "1230c2a146e7"
     )
 
     /// atoms/Checkbox
@@ -821,7 +821,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "box": SpecBox(
-                width: 20, height: 20,
+                width: 20, height: 20, x: 0, y: 0,
                 fontFamily: "DM Sans", fontSize: 14, fontWeight: 400,
                 lineHeight: 21.7, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -831,7 +831,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
             ),
             "label": SpecBox(
-                width: 72.47, height: 21.69,
+                width: 72.47, height: 21.69, x: 32, y: 0,
                 fontFamily: "DM Sans", fontSize: 14, fontWeight: 400,
                 lineHeight: 21.7, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -841,7 +841,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "b6f80fa0c025"
+        specHash: "46ca88ae4c32"
     )
 
     /// atoms/CloseButton
@@ -987,7 +987,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "action": SpecBox(
-                width: 119.98, height: 38,
+                width: 119.98, height: 38, x: 119, y: 89.69,
                 fontFamily: "DM Sans", fontSize: 14, fontWeight: 500,
                 lineHeight: nil, letterSpacing: nil,
                 padding: EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16),
@@ -997,7 +997,7 @@ public enum ComponentSpecs {
                 border: .clear
             ),
             "description": SpecBox(
-                width: 151.81, height: 21,
+                width: 151.81, height: 21, x: 103.09, y: 56.69,
                 fontFamily: "DM Sans", fontSize: 14, fontWeight: 400,
                 lineHeight: 21, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -1007,7 +1007,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
             "title": SpecBox(
-                width: 132.42, height: 20.69,
+                width: 132.42, height: 20.69, x: 112.78, y: 24,
                 fontFamily: "DM Sans", fontSize: 18, fontWeight: 600,
                 lineHeight: 20.7, letterSpacing: -0.18,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -1017,7 +1017,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "c2153868439d"
+        specHash: "5a3dba4fc418"
     )
 
     /// common/EmptyState
@@ -1035,7 +1035,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "title": SpecBox(
-                width: 75.47, height: 20.69,
+                width: 75.47, height: 20.69, x: 141.27, y: 16,
                 fontFamily: "DM Sans", fontSize: 18, fontWeight: 600,
                 lineHeight: 20.7, letterSpacing: -0.18,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -1045,7 +1045,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "2954f018cc1a"
+        specHash: "2f9280c977c1"
     )
 
     /// common/FilterPickerField
@@ -1063,7 +1063,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "choose": SpecBox(
-                width: 44, height: 44,
+                width: 44, height: 44, x: 63.52, y: 0,
                 fontFamily: "DM Sans", fontSize: 13.33, fontWeight: 400,
                 lineHeight: 13.33, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -1073,7 +1073,7 @@ public enum ComponentSpecs {
                 border: .clear
             ),
         ],
-        specHash: "eac5c274f59c"
+        specHash: "14bf4f056ece"
     )
 
     /// atoms/GoalIcon
@@ -1843,7 +1843,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "field": SpecBox(
-                width: 358, height: 39,
+                width: 358, height: 39, x: 0, y: 22.59,
                 fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
                 lineHeight: nil, letterSpacing: nil,
                 padding: EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12),
@@ -1853,7 +1853,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
             ),
             "label": SpecBox(
-                width: 358, height: 18.59,
+                width: 358, height: 18.59, x: 0, y: 0,
                 fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
                 lineHeight: 18.6, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -1863,7 +1863,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "ea5d5f0f9c73"
+        specHash: "3c697a2e4aea"
     )
 
     /// atoms/Input
@@ -1881,7 +1881,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "field": SpecBox(
-                width: 358, height: 39,
+                width: 358, height: 39, x: 0, y: 22.59,
                 fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
                 lineHeight: nil, letterSpacing: nil,
                 padding: EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12),
@@ -1891,7 +1891,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
             ),
             "label": SpecBox(
-                width: 358, height: 18.59,
+                width: 358, height: 18.59, x: 0, y: 0,
                 fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
                 lineHeight: 18.6, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -1901,7 +1901,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "a10a2db0b219"
+        specHash: "755f28f3f279"
     )
 
     /// atoms/Input
@@ -1919,7 +1919,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "error": SpecBox(
-                width: 358, height: 17.05,
+                width: 358, height: 17.05, x: 0, y: 65.59,
                 fontFamily: "DM Sans", fontSize: 11, fontWeight: 400,
                 lineHeight: 17.05, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -1929,7 +1929,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
             "field": SpecBox(
-                width: 358, height: 39,
+                width: 358, height: 39, x: 0, y: 22.59,
                 fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
                 lineHeight: nil, letterSpacing: nil,
                 padding: EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12),
@@ -1939,7 +1939,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: "color-brand-danger", light: 0xC5060BFF, dark: 0xEF6A6AFF)
             ),
             "label": SpecBox(
-                width: 358, height: 18.59,
+                width: 358, height: 18.59, x: 0, y: 0,
                 fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
                 lineHeight: 18.6, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -1949,7 +1949,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "e94f82ea6399"
+        specHash: "66bbdf74920f"
     )
 
     /// atoms/Input
@@ -1967,7 +1967,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "field": SpecBox(
-                width: 358, height: 39,
+                width: 358, height: 39, x: 0, y: 22.59,
                 fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
                 lineHeight: nil, letterSpacing: nil,
                 padding: EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12),
@@ -1977,7 +1977,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
             ),
             "label": SpecBox(
-                width: 358, height: 18.59,
+                width: 358, height: 18.59, x: 0, y: 0,
                 fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
                 lineHeight: 18.6, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -1987,7 +1987,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "ea5d5f0f9c73"
+        specHash: "3c697a2e4aea"
     )
 
     /// atoms/Linkify
@@ -2005,7 +2005,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "link": SpecBox(
-                width: 180.02, height: 21,
+                width: 180.02, height: 21, x: 31.72, y: 0,
                 fontFamily: "DM Sans", fontSize: 16, fontWeight: 500,
                 lineHeight: 24.8, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -2015,7 +2015,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "bebbb2680c28"
+        specHash: "ee272d328159"
     )
 
     /// common/LoadingState
@@ -2081,7 +2081,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "label": SpecBox(
-                width: 358, height: 17.05,
+                width: 358, height: 17.05, x: 0, y: 0,
                 fontFamily: "DM Sans", fontSize: 11, fontWeight: 400,
                 lineHeight: 17.05, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -2091,7 +2091,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
             "value": SpecBox(
-                width: 358, height: 21.69,
+                width: 358, height: 21.69, x: 0, y: 19.05,
                 fontFamily: "DM Sans", fontSize: 14, fontWeight: 400,
                 lineHeight: 21.7, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -2101,7 +2101,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "5dda8cb0cdd9"
+        specHash: "ae8c5870f066"
     )
 
     /// layout/MobilePageFooter
@@ -2120,7 +2120,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "button": SpecBox(
-                width: 583, height: 47,
+                width: 583, height: 47, x: 12, y: 9,
                 fontFamily: "DM Sans", fontSize: 12, fontWeight: 500,
                 lineHeight: 14.4, letterSpacing: nil,
                 padding: EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12),
@@ -2130,7 +2130,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
             ),
         ],
-        specHash: "0ea79b574abb"
+        specHash: "719471af1e30"
     )
 
     /// atoms/ModalBody
@@ -2212,7 +2212,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "title": SpecBox(
-                width: 89.28, height: 24.19,
+                width: 89.28, height: 24.19, x: 12, y: 12,
                 fontFamily: "DM Sans", fontSize: 22, fontWeight: 600,
                 lineHeight: 24.2, letterSpacing: -0.44,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -2222,7 +2222,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "aae96cb672fc"
+        specHash: "f6f51023fc88"
     )
 
     /// atoms/PanningText
@@ -2272,7 +2272,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "control": SpecBox(
-                width: 16, height: 16,
+                width: 16, height: 16, x: 0, y: 2.06,
                 fontFamily: "DM Sans", fontSize: 13.33, fontWeight: 400,
                 lineHeight: nil, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -2282,7 +2282,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "4735ceea403b"
+        specHash: "872b97b91b33"
     )
 
     /// atoms/Radio
@@ -2300,7 +2300,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "control": SpecBox(
-                width: 16, height: 16,
+                width: 16, height: 16, x: 0, y: 2.06,
                 fontFamily: "DM Sans", fontSize: 13.33, fontWeight: 400,
                 lineHeight: nil, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -2310,7 +2310,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "f9188be49f38"
+        specHash: "9ec041dcac40"
     )
 
     /// atoms/RemoveButton
@@ -2343,8 +2343,18 @@ public enum ComponentSpecs {
             border: nil
         ),
         parts: [
+            "meta": SpecBox(
+                width: 297.56, height: 24.8, x: 0, y: 24.8,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 24.8, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
             "title": SpecBox(
-                width: 297.56, height: 24.8,
+                width: 297.56, height: 24.8, x: 0, y: 0,
                 fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
                 lineHeight: 24.8, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -2354,7 +2364,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "5b762cdb2cde"
+        specHash: "8ba3f3605345"
     )
 
     /// atoms/Select
@@ -2372,7 +2382,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "field": SpecBox(
-                width: 358, height: 36,
+                width: 358, height: 36, x: 0, y: 22.59,
                 fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
                 lineHeight: nil, letterSpacing: nil,
                 padding: EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 38),
@@ -2382,7 +2392,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
             ),
             "label": SpecBox(
-                width: 358, height: 18.59,
+                width: 358, height: 18.59, x: 0, y: 0,
                 fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
                 lineHeight: 18.6, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -2392,7 +2402,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "6d95bfe35277"
+        specHash: "c3ff05dc788d"
     )
 
     /// common/SelectableCard
@@ -2458,7 +2468,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "title": SpecBox(
-                width: 62.05, height: 19.19,
+                width: 62.05, height: 19.19, x: 16, y: 24,
                 fontFamily: "DM Sans", fontSize: 16, fontWeight: 600,
                 lineHeight: 19.2, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -2468,7 +2478,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "734c024d3a10"
+        specHash: "0b0d2e953b44"
     )
 
     /// common/SidePaneHeaderButton
@@ -2508,7 +2518,7 @@ public enum ComponentSpecs {
         id: "smartBadge.all", component: "atoms/SmartBadge",
         root: SpecBox(
             width: 65.08, height: 22,
-            fontFamily: "DM Sans", fontSize: 12, fontWeight: 700,
+            fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
             lineHeight: 12, letterSpacing: 0.5,
             padding: EdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8),
             borderWidth: 1, radius: 999, minHeight: 22, gap: 1, opacity: 1,
@@ -2516,7 +2526,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: nil, light: 0x4F9CF9FF, dark: 0x4F9CF9FF)
         ),
-        specHash: "d97ecbf31a71"
+        specHash: "e0e48ba06e61"
     )
 
     /// atoms/SmartBadge
@@ -2524,7 +2534,7 @@ public enum ComponentSpecs {
         id: "smartBadge.partial", component: "atoms/SmartBadge",
         root: SpecBox(
             width: 65.08, height: 22,
-            fontFamily: "DM Sans", fontSize: 12, fontWeight: 700,
+            fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
             lineHeight: 12, letterSpacing: 0.5,
             padding: EdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8),
             borderWidth: 1, radius: 999, minHeight: 22, gap: 1, opacity: 1,
@@ -2532,7 +2542,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "9961ab07f7c6"
+        specHash: "9fcec645ac11"
     )
 
     /// atoms/Spinner
@@ -2597,7 +2607,39 @@ public enum ComponentSpecs {
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF),
             shadow: SpecShadow(color: SpecColor(token: nil, light: 0x0000001F, dark: 0x0000002E), x: 0, y: 4, blur: 10, spread: 0)
         ),
-        specHash: "276b7579948c"
+        parts: [
+            "action": SpecBox(
+                width: 68.98, height: 38, x: 144.5, y: 129.55,
+                fontFamily: "DM Sans", fontSize: 14, fontWeight: 500,
+                lineHeight: nil, letterSpacing: nil,
+                padding: EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16),
+                borderWidth: 1, radius: 8, minHeight: nil, gap: nil, opacity: 1,
+                background: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF),
+                foreground: SpecColor(token: "color-text-inverse", light: 0xFFFFFFFF, dark: 0x101820FF),
+                border: .clear
+            ),
+            "description": SpecBox(
+                width: 160.05, height: 23.25, x: 98.97, y: 86.3,
+                fontFamily: "DM Sans", fontSize: 15, fontWeight: 400,
+                lineHeight: 23.25, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
+                border: nil
+            ),
+            "title": SpecBox(
+                width: 68.31, height: 25.3, x: 144.84, y: 49,
+                fontFamily: "DM Sans", fontSize: 22, fontWeight: 600,
+                lineHeight: 25.3, letterSpacing: -0.33,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+        ],
+        specHash: "28719d2608e0"
     )
 
     /// common/StepContainer
@@ -2631,7 +2673,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "thumb": SpecBox(
-                width: 20, height: 20,
+                width: 20, height: 20, x: 24, y: 4,
                 fontFamily: "DM Sans", fontSize: 13.33, fontWeight: 400,
                 lineHeight: nil, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -2641,7 +2683,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "b6f12a1475bb"
+        specHash: "bb069e22cb25"
     )
 
     /// atoms/Switch
@@ -2659,7 +2701,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "thumb": SpecBox(
-                width: 20, height: 20,
+                width: 20, height: 20, x: 4, y: 4,
                 fontFamily: "DM Sans", fontSize: 13.33, fontWeight: 400,
                 lineHeight: nil, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -2669,7 +2711,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "0c944c65d3c3"
+        specHash: "8d2f813d1f47"
     )
 
     /// atoms/Switch
@@ -2687,7 +2729,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "thumb": SpecBox(
-                width: 20, height: 20,
+                width: 20, height: 20, x: 24, y: 4,
                 fontFamily: "DM Sans", fontSize: 13.33, fontWeight: 400,
                 lineHeight: nil, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -2697,7 +2739,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "83eb22fafc24"
+        specHash: "6fb80638ac5d"
     )
 
     /// common/TagChipPicker
@@ -2715,7 +2757,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "chip": SpecBox(
-                width: 58.89, height: 26,
+                width: 58.89, height: 26, x: 0, y: 0,
                 fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
                 lineHeight: nil, letterSpacing: nil,
                 padding: EdgeInsets(top: 2, leading: 10, bottom: 2, trailing: 10),
@@ -2725,7 +2767,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
             ),
             "selected": SpecBox(
-                width: 82.16, height: 26,
+                width: 82.16, height: 26, x: 64.89, y: 0,
                 fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
                 lineHeight: nil, letterSpacing: nil,
                 padding: EdgeInsets(top: 2, leading: 10, bottom: 2, trailing: 10),
@@ -2735,7 +2777,39 @@ public enum ComponentSpecs {
                 border: SpecColor(token: nil, light: 0x4F9CF9FF, dark: 0x4F9CF9FF)
             ),
         ],
-        specHash: "14add8b6f0e2"
+        specHash: "4beb583d3518"
+    )
+
+    /// common/SessionTemplateNameBadge
+    public static let templateNameBadgeFeed = ComponentSpec(
+        id: "templateNameBadge.feed", component: "common/SessionTemplateNameBadge",
+        root: SpecBox(
+            width: 107.48, height: 18.3,
+            fontFamily: "DM Sans", fontSize: 11, fontWeight: 600,
+            lineHeight: 14.3, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 7, bottom: 0, trailing: 7),
+            borderWidth: 1, radius: 4, minHeight: 18, gap: nil, opacity: 1,
+            background: SpecColor(token: nil, light: 0xE8F0F8FF, dark: 0x213042FF),
+            foreground: SpecColor(token: nil, light: 0x005BB1FF, dark: 0x4F9CF9FF),
+            border: SpecColor(token: nil, light: 0x4592EFFF, dark: 0x4F9CF9FF)
+        ),
+        specHash: "087147a079cd"
+    )
+
+    /// common/SessionTemplateNameBadge
+    public static let templateNameBadgeLg = ComponentSpec(
+        id: "templateNameBadge.lg", component: "common/SessionTemplateNameBadge",
+        root: SpecBox(
+            width: 141.56, height: 28,
+            fontFamily: "DM Sans", fontSize: 14, fontWeight: 600,
+            lineHeight: 18.2, letterSpacing: nil,
+            padding: EdgeInsets(top: 2, leading: 12, bottom: 2, trailing: 12),
+            borderWidth: 1, radius: 4, minHeight: 28, gap: nil, opacity: 1,
+            background: SpecColor(token: nil, light: 0xE8F0F8FF, dark: 0x213042FF),
+            foreground: SpecColor(token: nil, light: 0x005BB1FF, dark: 0x4F9CF9FF),
+            border: SpecColor(token: nil, light: 0x4592EFFF, dark: 0x4F9CF9FF)
+        ),
+        specHash: "915f182213c4"
     )
 
     /// common/SessionTemplateNameBadge
@@ -2743,15 +2817,15 @@ public enum ComponentSpecs {
         id: "templateNameBadge.md", component: "common/SessionTemplateNameBadge",
         root: SpecBox(
             width: 121.56, height: 24,
-            fontFamily: "DM Sans", fontSize: 12, fontWeight: 700,
+            fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
             lineHeight: 15.6, letterSpacing: nil,
             padding: EdgeInsets(top: 1, leading: 10, bottom: 1, trailing: 10),
             borderWidth: 1, radius: 4, minHeight: 24, gap: nil, opacity: 1,
-            background: SpecColor(token: nil, light: 0xE9F1F9FF, dark: 0x213042FF),
-            foreground: SpecColor(token: nil, light: 0x4F9CF9FF, dark: 0x4F9CF9FF),
-            border: SpecColor(token: nil, light: 0x4F9CF9FF, dark: 0x4F9CF9FF)
+            background: SpecColor(token: nil, light: 0xE8F0F8FF, dark: 0x213042FF),
+            foreground: SpecColor(token: nil, light: 0x005BB1FF, dark: 0x4F9CF9FF),
+            border: SpecColor(token: nil, light: 0x4592EFFF, dark: 0x4F9CF9FF)
         ),
-        specHash: "f4ca540e8754"
+        specHash: "8bfc6f1531ac"
     )
 
     /// common/SessionTemplateNameBadge
@@ -2759,15 +2833,31 @@ public enum ComponentSpecs {
         id: "templateNameBadge.sm", component: "common/SessionTemplateNameBadge",
         root: SpecBox(
             width: 109.48, height: 20,
-            fontFamily: "DM Sans", fontSize: 11, fontWeight: 700,
+            fontFamily: "DM Sans", fontSize: 11, fontWeight: 600,
             lineHeight: 14.3, letterSpacing: nil,
             padding: EdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8),
             borderWidth: 1, radius: 4, minHeight: 20, gap: nil, opacity: 1,
-            background: SpecColor(token: nil, light: 0xE9F1F9FF, dark: 0x213042FF),
-            foreground: SpecColor(token: nil, light: 0x4F9CF9FF, dark: 0x4F9CF9FF),
-            border: SpecColor(token: nil, light: 0x4F9CF9FF, dark: 0x4F9CF9FF)
+            background: SpecColor(token: nil, light: 0xE8F0F8FF, dark: 0x213042FF),
+            foreground: SpecColor(token: nil, light: 0x005BB1FF, dark: 0x4F9CF9FF),
+            border: SpecColor(token: nil, light: 0x4592EFFF, dark: 0x4F9CF9FF)
         ),
-        specHash: "69da8d441f47"
+        specHash: "5aa1db61a82a"
+    )
+
+    /// common/SessionTemplateNameBadge
+    public static let templateNameBadgeXl = ComponentSpec(
+        id: "templateNameBadge.xl", component: "common/SessionTemplateNameBadge",
+        root: SpecBox(
+            width: 174.33, height: 34,
+            fontFamily: "DM Sans", fontSize: 18, fontWeight: 600,
+            lineHeight: 23.4, letterSpacing: nil,
+            padding: EdgeInsets(top: 2, leading: 12, bottom: 2, trailing: 12),
+            borderWidth: 1, radius: 4, minHeight: 34, gap: nil, opacity: 1,
+            background: SpecColor(token: nil, light: 0xE8F0F8FF, dark: 0x213042FF),
+            foreground: SpecColor(token: nil, light: 0x005BB1FF, dark: 0x4F9CF9FF),
+            border: SpecColor(token: nil, light: 0x4592EFFF, dark: 0x4F9CF9FF)
+        ),
+        specHash: "ff623f97a9b7"
     )
 
     /// common/SessionTemplateTypePill
@@ -3009,7 +3099,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "field": SpecBox(
-                width: 358, height: 81,
+                width: 358, height: 81, x: 0, y: 22.59,
                 fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
                 lineHeight: nil, letterSpacing: nil,
                 padding: EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12),
@@ -3019,7 +3109,7 @@ public enum ComponentSpecs {
                 border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
             ),
             "label": SpecBox(
-                width: 358, height: 18.59,
+                width: 358, height: 18.59, x: 0, y: 0,
                 fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
                 lineHeight: 18.6, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -3029,7 +3119,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "aeda24f342ed"
+        specHash: "6344d2a49304"
     )
 
     /// common/ViewToggleTabs
@@ -3047,7 +3137,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "selected": SpecBox(
-                width: 107.05, height: 40,
+                width: 107.05, height: 40, x: 4, y: 4,
                 fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
                 lineHeight: 15.6, letterSpacing: nil,
                 padding: EdgeInsets(top: 4, leading: 6, bottom: 4, trailing: 6),
@@ -3057,7 +3147,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
             "tab": SpecBox(
-                width: 126.63, height: 40,
+                width: 126.63, height: 40, x: 115.05, y: 4,
                 fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
                 lineHeight: 15.6, letterSpacing: nil,
                 padding: EdgeInsets(top: 4, leading: 6, bottom: 4, trailing: 6),
@@ -3067,7 +3157,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "768a80deabce"
+        specHash: "fa4c767488d1"
     )
 
     /// common/ViewToggleTabs
@@ -3085,7 +3175,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "selected": SpecBox(
-                width: 114, height: 32,
+                width: 114, height: 32, x: 4, y: 4,
                 fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
                 lineHeight: 15.6, letterSpacing: nil,
                 padding: EdgeInsets(top: 5, leading: 10, bottom: 5, trailing: 10),
@@ -3095,7 +3185,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
             "tab": SpecBox(
-                width: 114, height: 32,
+                width: 114, height: 32, x: 122, y: 4,
                 fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
                 lineHeight: 15.6, letterSpacing: nil,
                 padding: EdgeInsets(top: 5, leading: 10, bottom: 5, trailing: 10),
@@ -3105,7 +3195,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "59a4464b213f"
+        specHash: "cf0d7ec00b2a"
     )
 
     /// common/ViewToggleTabs
@@ -3123,7 +3213,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "selected": SpecBox(
-                width: 75.33, height: 38,
+                width: 75.33, height: 38, x: 3, y: 3,
                 fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
                 lineHeight: 15.6, letterSpacing: nil,
                 padding: EdgeInsets(top: 2, leading: 10, bottom: 2, trailing: 10),
@@ -3133,7 +3223,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
             "tab": SpecBox(
-                width: 75.34, height: 38,
+                width: 75.34, height: 38, x: 82.33, y: 3,
                 fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
                 lineHeight: 15.6, letterSpacing: nil,
                 padding: EdgeInsets(top: 2, leading: 10, bottom: 2, trailing: 10),
@@ -3143,7 +3233,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "714137bc31ea"
+        specHash: "1408b9fa58ce"
     )
 
     /// Every specimen by gallery id.
@@ -3290,8 +3380,11 @@ public enum ComponentSpecs {
         "switch.off": switchOff,
         "switch.on": switchOn,
         "tagChipPicker": tagChipPicker,
+        "templateNameBadge.feed": templateNameBadgeFeed,
+        "templateNameBadge.lg": templateNameBadgeLg,
         "templateNameBadge.md": templateNameBadgeMd,
         "templateNameBadge.sm": templateNameBadgeSm,
+        "templateNameBadge.xl": templateNameBadgeXl,
         "templateTypePill.normal": templateTypePillNormal,
         "templateTypePill.quick": templateTypePillQuick,
         "text.lg": textLg,

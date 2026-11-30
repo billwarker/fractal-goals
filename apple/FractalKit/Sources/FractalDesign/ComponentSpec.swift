@@ -31,6 +31,9 @@ public struct ComponentSpec: Sendable {
 public struct SpecBox: Sendable {
     public let width: Double
     public let height: Double
+    /// A part's position within its specimen's root, from the top-left corner (0 for the root).
+    public let x: Double
+    public let y: Double
     public let fontFamily: String
     public let fontSize: Double?
     public let fontWeight: Double
@@ -49,12 +52,14 @@ public struct SpecBox: Sendable {
     /// nil when the element has no border.
     public let border: SpecColor?
 
-    public init(width: Double, height: Double, fontFamily: String, fontSize: Double?, fontWeight: Double, lineHeight: Double?,
+    public init(width: Double, height: Double, x: Double = 0, y: Double = 0, fontFamily: String, fontSize: Double?, fontWeight: Double, lineHeight: Double?,
                 letterSpacing: Double?, padding: EdgeInsets, borderWidth: Double, radius: Double, minHeight: Double?,
                 gap: Double?, opacity: Double, background: SpecColor, foreground: SpecColor, border: SpecColor?,
                 shadow: SpecShadow? = nil) {
         self.width = width
         self.height = height
+        self.x = x
+        self.y = y
         self.fontFamily = fontFamily
         self.fontSize = fontSize
         self.fontWeight = fontWeight
@@ -71,6 +76,9 @@ public struct SpecBox: Sendable {
         self.border = border
         self.shadow = shadow
     }
+
+    /// The space from this part's bottom to another's top: the web's margins between them.
+    public func space(to next: SpecBox) -> Double { next.y - (y + height) }
 
     /// The web's type: DM Sans at its size and weight, growing with Dynamic Type.
     public var font: Font { Metric.font(size: fontSize ?? 16, weight: weight) }

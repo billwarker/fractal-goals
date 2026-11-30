@@ -82,15 +82,33 @@ function measure() {
         const [x = 0, y = 0, blur = 0, spread = 0] = first.replace(color ?? '', '').trim().split(/\s+/).map((part) => parseFloat(part));
         return { color: hex(color), x, y, blur, spread };
     };
-    const metrics = (element) => {
+    // The weight that renders: CSS font matching over the faces that loaded (the app loads DM Sans at 400,
+    // 500 and 600, so a declared 700 draws at 600).
+    const loaded = (family) => [...document.fonts].filter((face) => face.status === 'loaded' && face.family.replace(/["']/g, '') === family && face.style === 'normal')
+        .map((face) => Number(face.weight)).filter(Number.isFinite).sort((a, b) => a - b);
+    const rendered = (family, wanted) => {
+        const weights = loaded(family);
+        if (!weights.length || weights.includes(wanted)) return wanted;
+        const above = weights.filter((w) => w > wanted);
+        const below = weights.filter((w) => w < wanted).reverse();
+        if (wanted > 500) return above[0] ?? below[0];
+        if (wanted < 400) return below[0] ?? above[0];
+        return weights.find((w) => w > wanted && w <= 500) ?? below[0] ?? above[0];
+    };
+    const metrics = (element, origin) => {
         const style = getComputedStyle(element);
         const box = element.getBoundingClientRect();
+        const family = style.fontFamily.split(',')[0].replace(/["']/g, '').trim();
+        const declaredWeight = Number(style.fontWeight);
+        const weight = rendered(family, declaredWeight);
         return {
+            ...(origin ? { x: Math.round((box.x - origin.x) * 100) / 100, y: Math.round((box.y - origin.y) * 100) / 100 } : {}),
             width: Math.round(box.width * 100) / 100,
             height: Math.round(box.height * 100) / 100,
-            fontFamily: style.fontFamily.split(',')[0].replace(/["']/g, '').trim(),
+            fontFamily: family,
             fontSize: px(style.fontSize),
-            fontWeight: Number(style.fontWeight),
+            fontWeight: weight,
+            ...(weight !== declaredWeight ? { fontWeightDeclared: declaredWeight } : {}),
             lineHeight: px(style.lineHeight),
             letterSpacing: px(style.letterSpacing),
             padding: ['Top', 'Right', 'Bottom', 'Left'].map((side) => px(style[`padding${side}`])),
@@ -115,7 +133,7 @@ function measure() {
         const parts = {};
         for (const [name, selector] of Object.entries(JSON.parse(holder.dataset.galleryParts || '{}'))) {
             const element = root.matches(selector) && !selector.startsWith(':scope') ? root : root.querySelector(selector);
-            if (element) parts[name] = metrics(element);
+            if (element) parts[name] = metrics(element, root.getBoundingClientRect());
         }
         return { id: holder.dataset.galleryId, component: holder.dataset.galleryComponent, root: metrics(root), parts };
     });
@@ -190,12 +208,11 @@ try {
                 const target = await page.evaluate((only) => {
                     for (const holder of document.querySelectorAll('[data-gallery-id]')) holder.parentElement.hidden = holder.dataset.galleryId !== only;
                     window.scrollTo(0, 0);
-                    // An inline control sits on a text baseline, at a fraction of a pixel: as a flex item it
-                    // starts on a whole one, like the iPhone's. (Measured already, so the specs don't change.)
+                    // An inline control sits on a text baseline, at a fraction of a pixel: aligned to the top
+                    // of its line it starts on a whole one, like the iPhone's, with its own layout unchanged.
                     const holder = document.querySelector(`[data-gallery-id="${only}"]`);
                     if (holder.firstElementChild && getComputedStyle(holder.firstElementChild).display.startsWith('inline')) {
-                        holder.style.display = 'flex';
-                        holder.style.alignItems = 'flex-start';
+                        holder.firstElementChild.style.verticalAlign = 'top';
                     }
                     return holder.dataset.galleryTarget ?? null;
                 }, id);

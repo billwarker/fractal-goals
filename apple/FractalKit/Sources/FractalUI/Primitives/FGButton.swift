@@ -31,6 +31,7 @@ struct FGButtonStyle: ButtonStyle {
 /// @web atoms/IconButton
 /// @web atoms/CloseButton
 /// @web atoms/RemoveButton
+/// @web atoms/DisclosureButton
 struct FGIconButtonStyle: ButtonStyle {
     enum Variant: String, CaseIterable { case ghost, plain, subtle, danger }
     enum Size: String, CaseIterable { case sm, md, lg }
@@ -58,7 +59,6 @@ struct FGIconButtonStyle: ButtonStyle {
 
 /// The web's HeaderButton: the compact buttons in page headers and footers.
 /// @web layout/HeaderButton
-/// @web common/SidePaneHeaderButton
 struct FGHeaderButtonStyle: ButtonStyle {
     enum Variant: String, CaseIterable { case secondary, primary, tertiary, danger }
 
@@ -77,6 +77,60 @@ struct FGHeaderButtonStyle: ButtonStyle {
             .compositingGroup()
             .opacity(enabled ? (configuration.isPressed ? 0.8 : 1) : ComponentSpecs.buttonPrimaryMdDisabled.root.opacity)
     }
+}
+
+/// A one-line button drawn from a single measured specimen: the web's smaller button components, each
+/// with its own CSS.
+/// @web atoms/DeleteButton
+/// @web atoms/AddItemButton
+/// @web common/SidePaneHeaderButton
+struct FGSpecButtonStyle: ButtonStyle {
+    let spec: ComponentSpec
+    var fullWidth = false
+    @Environment(\.isEnabled) private var enabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        let box = spec.root
+        configuration.label
+            .specLabel(box)
+            .lineLimit(1)
+            .frame(maxWidth: fullWidth ? .infinity : nil)
+            .specFrame(box, .control)
+            .contentShape(Rectangle())
+            .offset(y: configuration.isPressed ? 1 : 0)
+            .compositingGroup()
+            .opacity(enabled ? 1 : ComponentSpecs.buttonPrimaryMdDisabled.root.opacity)
+    }
+}
+
+/// The web's CardCornerActionButton: a small round icon button in a card's corner.
+/// @web common/CardCornerActionButton
+struct FGCornerActionStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        let box = ComponentSpecs.cardCornerAction.root
+        configuration.label
+            .foregroundStyle(box.foreground)
+            .frame(width: box.width, height: box.height)
+            .background(box.background, in: Circle())
+            .contentShape(Circle())
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+extension ButtonStyle where Self == FGSpecButtonStyle {
+    /// The web's DeleteButton: muted, outlined, small.
+    static var fgDelete: FGSpecButtonStyle { FGSpecButtonStyle(spec: ComponentSpecs.deleteButton) }
+    /// The web's AddItemButton: a full-width tinted "+ Add …" row.
+    static var fgAddItem: FGSpecButtonStyle { FGSpecButtonStyle(spec: ComponentSpecs.addItemButton, fullWidth: true) }
+
+    /// The web's SidePaneHeaderButton.
+    static func fgSidePane(primary: Bool = false) -> FGSpecButtonStyle {
+        FGSpecButtonStyle(spec: primary ? ComponentSpecs.sidePaneHeaderButtonPrimary : ComponentSpecs.sidePaneHeaderButtonSecondary)
+    }
+}
+
+extension ButtonStyle where Self == FGCornerActionStyle {
+    static var fgCornerAction: FGCornerActionStyle { FGCornerActionStyle() }
 }
 
 extension ButtonStyle where Self == FGButtonStyle {

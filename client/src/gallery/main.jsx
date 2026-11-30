@@ -4,6 +4,7 @@ import React, { Component } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import '../index.css';
+import { ThemeProvider } from '../contexts/ThemeContext';
 import { SPECIMENS } from './specimens';
 
 const theme = new URLSearchParams(window.location.search).get('theme') === 'light' ? 'light' : 'dark';
@@ -45,4 +46,5 @@ function Gallery() {
     );
 }
 
-createRoot(document.getElementById('root')).render(<Gallery />);
+// The app's theme context: components that adapt colours for contrast do it here as they do in the app.
+createRoot(document.getElementById('root')).render(<ThemeProvider><Gallery /></ThemeProvider>);
