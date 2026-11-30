@@ -61,6 +61,7 @@ private struct TextKind: ViewModifier {
 }
 
 /// The web's primary and secondary buttons.
+/// @web atoms/Button
 struct AppButtonStyle: ButtonStyle {
     enum Variant { case primary, secondary }
     var variant: Variant = .primary

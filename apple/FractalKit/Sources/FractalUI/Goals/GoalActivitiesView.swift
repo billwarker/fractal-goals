@@ -54,6 +54,7 @@ struct GoalActivitiesCounts: View {
 
 /// ActivityAssociator.jsx (embedded): the goal's activities in their group containers, each group's
 /// link switch, removing a direct association, and the picker from the footer's "+ Associate Activities".
+/// @web goalDetail/ActivityAssociator
 struct GoalActivitiesView: View {
     let model: GoalActivitiesModel
     let goalModel: GoalDetailModel

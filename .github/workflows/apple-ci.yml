@@ -36,6 +36,7 @@ jobs:
       - name: Parity with mobile web, design tokens and the API contract are current
         run: |
           node apple/scripts/check-parity.mjs
+          node apple/scripts/check-components.mjs --strict
           node client/scripts/export-design-tokens.mjs --check
           node client/scripts/export-goal-icons.mjs --check
           apple/scripts/generate-api.sh --check

@@ -4,6 +4,7 @@ import SwiftUI
 
 /// pages/Selection.jsx at phone width: the header logo in the top fractal's level, the welcome and
 /// profile actions, and one card per fractal.
+/// @web pages/Selection
 struct SelectionView: View {
     @State var model: SelectionModel
     @Binding var path: [Route]

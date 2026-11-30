@@ -128,6 +128,7 @@ struct TreeCanvas: View {
 
 /// FlowTreeNode.jsx in tree layout at phone width: the 30 pt icon at the layout's corner, then beside it
 /// the name, "Age | Due" and "+ Add …", or the completed date.
+/// @web flowTree/FlowTreeNode
 struct FlowTreeNode: View {
     let node: GoalTree.Node
     let model: GoalsModel

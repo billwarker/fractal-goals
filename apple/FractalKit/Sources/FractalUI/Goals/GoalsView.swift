@@ -83,6 +83,7 @@ struct GoalsView: View {
 /// FlowTreeOptionsPane.jsx at phone width (pages/FractalGoals.css): "HIERARCHY VIEW" / "TREE VIEW",
 /// Hierarchy and Tree toggles, and the native expand/collapse panel with view options, program scoping,
 /// and saved surface layouts.
+/// @web flowTree/FlowTreeOptionsPane
 struct GoalsOptionsBar: View {
     let width: CGFloat
     @Bindable var model: GoalsModel

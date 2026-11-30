@@ -16,6 +16,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Enough history for the parity step to find where this branch left its base.
+          fetch-depth: 200
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -32,6 +35,18 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      # iPhone parity, tier 0 (planning/iphone-component-parity-system-2026-11-30.md): every web component
+      # catalogued with its iPhone equivalent, no new gaps, and a note of what this change puts behind.
+      # Node only, a few seconds; never blocks web-first work beyond keeping the catalogue current.
+      - name: iPhone parity catalogue
+        run: |
+          node ../apple/scripts/check-components.mjs
+          node ../apple/scripts/check-parity.mjs
+          if [ -n "${{ github.base_ref }}" ]; then
+            git fetch --no-tags --depth=200 origin "${{ github.base_ref }}"
+            node scripts/parity-behind.mjs --since "origin/${{ github.base_ref }}" --markdown || true
+          fi
 
       - name: Type check
         run: npm run typecheck

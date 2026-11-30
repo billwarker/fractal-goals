@@ -1,0 +1,224 @@
+#!/usr/bin/env node
+// Measures every component gallery specimen (src/gallery/specimens.jsx) as the web renders it on a phone
+// (390pt, 3×, touch), in both themes, and writes tests/fixtures/component_specs.json: the contract the
+// iPhone primitives are built from (planning/iphone-component-parity-system-2026-11-30.md §2).
+// Then run `node ../apple/scripts/generate-component-specs.mjs` for ComponentSpecs.swift.
+//
+//   node scripts/extract-component-specs.mjs            # write the fixture
+//   node scripts/extract-component-specs.mjs --check    # fail if the fixture is stale
+//   node scripts/extract-component-specs.mjs --shots <dir>   # also save each specimen's screenshot
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { chromium } from '@playwright/test';
+import { createServer } from 'vite';
+
+import { buildCatalog, specSourceHash } from './catalog-components.mjs';
+
+const clientRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const target = path.join(clientRoot, '..', 'tests/fixtures/component_specs.json');
+const tokens = JSON.parse(fs.readFileSync(path.join(clientRoot, '..', 'apple/FractalKit/Sources/FractalDesign/Tokens.json'), 'utf8'));
+const args = process.argv.slice(2);
+const shots = args.includes('--shots') ? path.resolve(args[args.indexOf('--shots') + 1]) : null;
+const THEMES = ['light', 'dark'];
+const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true };
+
+/** Runs in the page: the metrics an iPhone view needs, per element. Colours as #rrggbbaa. */
+function measure() {
+    const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const hex = (value) => {
+        if (!value || value === 'transparent') return '#00000000';
+        const channels = /rgba?\(([^)]+)\)/.exec(value)?.[1].split(/[\s,/]+/).filter(Boolean).map(Number)
+            ?? /color\(srgb ([^)]+)\)/.exec(value)?.[1].split(/[\s/]+/).filter(Boolean).map((part, index) => (index < 3 ? Number(part) * 255 : Number(part)));
+        let [r, g, b, a = 1] = channels ?? [];
+        if (channels === undefined || channels.some(Number.isNaN)) {
+            canvas.clearRect(0, 0, 1, 1);
+            canvas.fillStyle = value;
+            canvas.fillRect(0, 0, 1, 1);
+            [r, g, b, a] = canvas.getImageData(0, 0, 1, 1).data;
+            a /= 255;
+        }
+        return `#${[r, g, b, Math.round(a * 255)].map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`;
+    };
+    // The custom properties each colour is declared with, from the rules that match: they name the token
+    // when several share a value. Colour inherits, so the foreground looks up the ancestors too.
+    const rules = [];
+    const collect = (list) => {
+        for (const rule of list) {
+            if (rule.media && !matchMedia(rule.media.mediaText).matches) continue;
+            if (rule.cssRules && !rule.selectorText) collect(rule.cssRules);
+            else if (rule.selectorText) rules.push(rule);
+        }
+    };
+    for (const sheet of document.styleSheets) {
+        try { collect(sheet.cssRules); } catch { /* cross-origin (web fonts) */ }
+    }
+    const PROPERTIES = {
+        background: ['background-color', 'background'],
+        foreground: ['color'],
+        border: ['border-color', 'border-top-color', 'border', 'border-top'],
+    };
+    const declared = (element, kind) => {
+        const names = [];
+        for (let node = element; node && names.length === 0; node = kind === 'foreground' ? node.parentElement : null) {
+            for (const rule of rules) {
+                if (!node.matches(rule.selectorText)) continue;
+                for (const property of PROPERTIES[kind]) {
+                    for (const [, name] of rule.style.getPropertyValue(property).matchAll(/var\(--([\w-]+)/g)) names.push(name);
+                }
+            }
+        }
+        return [...new Set(names.reverse())];
+    };
+    const px = (value) => (value === 'normal' || value === 'none' || value === 'auto' ? null : Math.round(parseFloat(value) * 100) / 100);
+    const metrics = (element) => {
+        const style = getComputedStyle(element);
+        const box = element.getBoundingClientRect();
+        return {
+            width: Math.round(box.width * 100) / 100,
+            height: Math.round(box.height * 100) / 100,
+            fontFamily: style.fontFamily.split(',')[0].replace(/["']/g, '').trim(),
+            fontSize: px(style.fontSize),
+            fontWeight: Number(style.fontWeight),
+            lineHeight: px(style.lineHeight),
+            letterSpacing: px(style.letterSpacing),
+            padding: ['Top', 'Right', 'Bottom', 'Left'].map((side) => px(style[`padding${side}`])),
+            borderWidth: px(style.borderTopWidth),
+            borderStyle: style.borderTopStyle,
+            radius: px(style.borderTopLeftRadius),
+            minHeight: px(style.minHeight),
+            gap: px(style.columnGap),
+            opacity: Number(style.opacity),
+            background: hex(style.backgroundColor),
+            foreground: hex(style.color),
+            border: hex(style.borderTopColor),
+            declared: Object.fromEntries(Object.keys(PROPERTIES).map((kind) => [kind, declared(element, kind)])),
+        };
+    };
+    return [...document.querySelectorAll('[data-gallery-id]')].map((holder) => {
+        const error = holder.querySelector('[data-gallery-error]');
+        const root = holder.dataset.galleryTarget ? document.querySelector(holder.dataset.galleryTarget) : holder.firstElementChild;
+        if (error || !root) return { id: holder.dataset.galleryId, error: error?.dataset.galleryError || 'Rendered nothing' };
+        if (!root.checkVisibility() || !root.getBoundingClientRect().width) return { id: holder.dataset.galleryId, error: 'Rendered nothing visible' };
+        const parts = {};
+        for (const [name, selector] of Object.entries(JSON.parse(holder.dataset.galleryParts || '{}'))) {
+            const element = root.matches(selector) && !selector.startsWith(':scope') ? root : root.querySelector(selector);
+            if (element) parts[name] = metrics(element);
+        }
+        return { id: holder.dataset.galleryId, component: holder.dataset.galleryComponent, root: metrics(root), parts };
+    });
+}
+
+/**
+ * The token whose value this colour has in both themes, when there is one: the one the CSS declares
+ * (latest rule first), else the shortest name with that value.
+ */
+function tokenFor(light, dark, declared) {
+    if (light === '#00000000' && dark === '#00000000') return 'clear';
+    const matches = (name) => tokens.colors.light[name] === light && tokens.colors.dark[name] === dark;
+    return declared.find(matches)
+        ?? Object.keys(tokens.colors.light).filter(matches).sort((a, b) => a.length - b.length || a.localeCompare(b))[0]
+        ?? null;
+}
+
+const COLORS = ['background', 'foreground', 'border'];
+function merge(byTheme) {
+    const [light, dark] = THEMES.map((theme) => byTheme[theme]);
+    const spec = {};
+    for (const key of Object.keys(dark)) {
+        if (key === 'declared') continue;
+        if (key === 'border' && !dark.borderWidth && !light.borderWidth) {
+            spec[key] = null;
+        } else if (COLORS.includes(key)) {
+            spec[key] = { token: tokenFor(light[key], dark[key], dark.declared[key]), light: light[key], dark: dark[key] };
+        } else {
+            spec[key] = dark[key];
+            if (JSON.stringify(light[key]) !== JSON.stringify(dark[key])) spec[`${key}Light`] = light[key];
+        }
+    }
+    return spec;
+}
+
+const server = await createServer({ root: clientRoot, logLevel: 'error', server: { port: 0, host: '127.0.0.1' } });
+await server.listen();
+const base = server.resolvedUrls.local[0];
+const browser = await chromium.launch();
+const measured = {};
+const failures = [];
+try {
+    for (const theme of THEMES) {
+        const context = await browser.newContext({ ...PHONE, colorScheme: theme });
+        const page = await context.newPage();
+        page.on('pageerror', (error) => failures.push(`${theme}: ${error.message}`));
+        // A fixed, paused clock: time-driven states (LoadingState's "still loading" escalation) hold
+        // still, so the specs and screenshots don't depend on how long the run takes.
+        const start = new Date('2026-01-05T10:00:00Z');
+        await page.clock.install({ time: start });
+        await page.clock.pauseAt(start);
+        await page.goto(`${base}gallery.html?theme=${theme}`, { waitUntil: 'networkidle' });
+        await page.clock.runFor(1000);
+        await page.waitForSelector('[data-gallery-id]');
+        // Measure at rest: a spinning spinner's box changes from one frame to the next.
+        await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
+        await page.evaluate(() => document.fonts.ready);
+        for (const item of await page.evaluate(measure)) {
+            if (item.error) failures.push(`${item.id}: ${item.error}`);
+            else (measured[item.id] ??= {})[theme] = item;
+        }
+        if (shots) {
+            fs.mkdirSync(path.join(shots, theme), { recursive: true });
+            // One specimen showing at a time: the whole gallery at 3× is taller than Chromium captures.
+            for (const id of Object.keys(measured)) {
+                const target = await page.evaluate((only) => {
+                    for (const holder of document.querySelectorAll('[data-gallery-id]')) holder.parentElement.hidden = holder.dataset.galleryId !== only;
+                    window.scrollTo(0, 0);
+                    return document.querySelector(`[data-gallery-id="${only}"]`).dataset.galleryTarget ?? null;
+                }, id);
+                const element = page.locator(target ?? `[data-gallery-id="${id}"] > :first-child`);
+                await element.screenshot({ path: path.join(shots, theme, `${id}.png`), animations: 'disabled' });
+            }
+        }
+        await context.close();
+    }
+} finally {
+    await browser.close();
+    await server.close();
+}
+
+const specimens = {};
+for (const id of Object.keys(measured).sort()) {
+    const { light, dark } = measured[id];
+    const parts = {};
+    for (const name of Object.keys(dark.parts).sort()) parts[name] = merge({ light: light.parts[name], dark: dark.parts[name] });
+    const spec = { component: dark.component, root: merge({ light: light.root, dark: dark.root }), ...(Object.keys(parts).length ? { parts } : {}) };
+    spec.specHash = createHash('sha1').update(JSON.stringify(spec)).digest('hex').slice(0, 12);
+    specimens[id] = spec;
+}
+// What each component's specs were measured from: check-components flags them stale when it changes.
+const { components } = buildCatalog();
+const sources = Object.fromEntries([...new Set(Object.values(specimens).map(({ component }) => component))].sort()
+    .map((id) => [id, specSourceHash(id, components)]));
+const text = `${JSON.stringify({
+    source: 'client/src/gallery/specimens.jsx, measured by client/scripts/extract-component-specs.mjs',
+    device: { width: PHONE.viewport.width, scale: PHONE.deviceScaleFactor, pointer: 'coarse' },
+    sources,
+    specimens,
+}, null, 2)}\n`;
+
+if (failures.length) {
+    console.error(failures.map((failure) => `✗ ${failure}`).join('\n'));
+    process.exit(1);
+}
+if (args.includes('--check')) {
+    const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
+    if (current !== text) {
+        console.error('tests/fixtures/component_specs.json is stale: run node scripts/extract-component-specs.mjs');
+        process.exit(1);
+    }
+    console.log(`Component specs are current (${Object.keys(specimens).length} specimens).`);
+} else {
+    fs.writeFileSync(target, text);
+    console.log(`Wrote tests/fixtures/component_specs.json: ${Object.keys(specimens).length} specimens in light and dark.`);
+}

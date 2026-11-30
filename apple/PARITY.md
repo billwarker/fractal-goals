@@ -15,6 +15,38 @@ Statuses: **native** (every feature below is ticked), **in progress** (native, s
 embedded or missing), **web** (the embedded mobile web, for now), **web only** (stays the web: not part of
 the signed-in phone app, or admin).
 
+## Components and the process for parity work
+
+Screens are tracked below; **components** are tracked in `apple/components.catalog.json`: every web component
+file, its layer (primitive, composite, feature, overlay, screen), the iPhone type that matches it, its status
+and what the iPhone last matched (planning/iphone-component-parity-system-2026-11-30.md).
+
+- `npm run parity:catalog` (in `client/`) updates the catalogue after web components change; review new entries.
+- `node apple/scripts/check-components.mjs` (CI) fails on an uncatalogued component, a broken native
+  reference, or a new gap not in `apple/parity-backlog.json` (which only shrinks: `--update-backlog`).
+- `npm run parity:behind` lists where the iPhone is behind: web changes since it matched, and what's missing.
+  `-- --since origin/main` shows what one branch puts behind.
+- `node client/scripts/catalog-components.mjs --screen /:rootId/goals` prints a screen's component tree.
+- **Specs, measured from the web:** `client/src/gallery/specimens.jsx` lists every primitive in each
+  variant, size and state. `npm run parity:specs` (in `client/`) opens that gallery (`client/gallery.html`,
+  dev server only, never in production builds) at 390pt, 3× and touch, in light and dark. It records each
+  specimen's computed size, padding, type, radius and colours (by token name) in
+  `tests/fixtures/component_specs.json`, generates `FractalDesign/ComponentSpecs.swift` from it (e.g.
+  `ComponentSpecs.buttonSecondarySm.root.padding`), and refreshes the catalogue's `gallery` lists. Add
+  `--shots <dir>` to `extract-component-specs.mjs` for each specimen's screenshot. The check warns when a web change
+  leaves the specs stale; Apple CI (`--strict`) fails.
+
+Before building or changing an iPhone screen or overlay:
+
+1. Print its component tree, and build from the iPhone equivalents the catalogue names. A missing primitive
+   is added first, as its own reusable view, never drawn inline in a screen. It gets a gallery specimen,
+   and takes its sizes and colours from `ComponentSpecs`, not literals.
+2. Mark each iPhone view with the web component it matches: `/// @web atoms/Button` (or the existing
+   `/// components/….jsx` doc comment); set the entry's `native` and `status`.
+3. Check it side by side (`apple/scripts/parity-capture.sh`), then run `check-components` and `check-parity`.
+4. iPhone-only improvements come after the baseline matches: declare them in the entry's `enhancements`
+   (`affordance` freely, `deviation` only approved).
+
 ## Routes
 
 | Route | Status | Screen |

@@ -7,6 +7,7 @@ import SwiftUI
 /// pages/Notes.jsx at phone width: the page header (its title and count kept for VoiceOver only), then
 /// NoteTimeline.jsx's timeline: one rail through the days, sessions' notes on a bracket in the session's
 /// colour, other notes on their goal's or activity's node. Show Filters is fixed along the bottom.
+/// @web pages/Notes
 struct NotesView: View {
     @State var model: NotesModel
     @Binding var path: [Route]
