@@ -8,18 +8,7 @@ final class ParityCaptureTests: XCTestCase {
         guard let directory = ProcessInfo.processInfo.environment["PARITY_DIR"] else {
             throw XCTSkip("Set TEST_RUNNER_PARITY_DIR to capture")
         }
-        let app = XCUIApplication()
-        app.launchArguments = ["--ui-testing"]
-        app.launchEnvironment["FRACTAL_API_URL"] = "http://127.0.0.1:8012"
-        app.launch()
-        let field = app.textFields["Username or Email"]
-        XCTAssertTrue(field.waitForExistence(timeout: 10))
-        field.tap()
-        field.typeText("sweep_admin")
-        let password = app.secureTextFields["Password"]
-        password.tap()
-        password.typeText("SweepAdmin123!")
-        app.buttons["LOG IN"].tap()
+        let app = XCUIApplication.showcase()
 
         let fractal = app.staticTexts["Play jazz guitar at a jam session"].firstMatch
         XCTAssertTrue(fractal.waitForExistence(timeout: 60))
@@ -106,19 +95,7 @@ final class ParityCaptureTests: XCTestCase {
         guard let directory = ProcessInfo.processInfo.environment["PARITY_DIR"] else {
             throw XCTSkip("Set TEST_RUNNER_PARITY_DIR to capture")
         }
-        let app = XCUIApplication()
-        app.launchArguments = ["--ui-testing"]
-        app.launchEnvironment["FRACTAL_API_URL"] = "http://127.0.0.1:8012"
-        app.launch()
-        let field = app.textFields["Username or Email"]
-        if field.waitForExistence(timeout: 10) {
-            field.tap()
-            field.typeText("sweep_admin")
-            let password = app.secureTextFields["Password"]
-            password.tap()
-            password.typeText("SweepAdmin123!")
-            app.buttons["LOG IN"].tap()
-        }
+        let app = XCUIApplication.showcase()
         let fractal = app.staticTexts["Play jazz guitar at a jam session"].firstMatch
         XCTAssertTrue(fractal.waitForExistence(timeout: 60))
         fractal.tap()
@@ -189,18 +166,7 @@ final class ParityCaptureTests: XCTestCase {
         guard let directory = ProcessInfo.processInfo.environment["PARITY_DIR"] else {
             throw XCTSkip("Set TEST_RUNNER_PARITY_DIR to capture")
         }
-        let app = XCUIApplication()
-        app.launchArguments = ["--ui-testing"]
-        app.launchEnvironment["FRACTAL_API_URL"] = "http://127.0.0.1:8012"
-        app.launch()
-        let field = app.textFields["Username or Email"]
-        XCTAssertTrue(field.waitForExistence(timeout: 10))
-        field.tap()
-        field.typeText("sweep_admin")
-        let password = app.secureTextFields["Password"]
-        password.tap()
-        password.typeText("SweepAdmin123!")
-        app.buttons["LOG IN"].tap()
+        let app = XCUIApplication.showcase()
         let fractal = app.staticTexts["Play jazz guitar at a jam session"].firstMatch
         XCTAssertTrue(fractal.waitForExistence(timeout: 60))
         fractal.tap()
@@ -231,19 +197,7 @@ final class ParityCaptureTests: XCTestCase {
         guard let directory = ProcessInfo.processInfo.environment["PARITY_DIR"] else {
             throw XCTSkip("Set TEST_RUNNER_PARITY_DIR to capture")
         }
-        let app = XCUIApplication()
-        app.launchArguments = ["--ui-testing"]
-        app.launchEnvironment["FRACTAL_API_URL"] = "http://127.0.0.1:8012"
-        app.launch()
-        let field = app.textFields["Username or Email"]
-        if field.waitForExistence(timeout: 10) {
-            field.tap()
-            field.typeText("sweep_admin")
-            let password = app.secureTextFields["Password"]
-            password.tap()
-            password.typeText("SweepAdmin123!")
-            app.buttons["LOG IN"].tap()
-        }
+        let app = XCUIApplication.showcase()
         let fractal = app.staticTexts["Play jazz guitar at a jam session"].firstMatch
         XCTAssertTrue(fractal.waitForExistence(timeout: 60))
         fractal.tap()
@@ -277,19 +231,7 @@ final class ParityCaptureTests: XCTestCase {
         guard let directory = ProcessInfo.processInfo.environment["PARITY_DIR"] else {
             throw XCTSkip("Set TEST_RUNNER_PARITY_DIR to capture")
         }
-        let app = XCUIApplication()
-        app.launchArguments = ["--ui-testing"]
-        app.launchEnvironment["FRACTAL_API_URL"] = "http://127.0.0.1:8012"
-        app.launch()
-        let field = app.textFields["Username or Email"]
-        if field.waitForExistence(timeout: 10) {
-            field.tap()
-            field.typeText("sweep_admin")
-            let password = app.secureTextFields["Password"]
-            password.tap()
-            password.typeText("SweepAdmin123!")
-            app.buttons["LOG IN"].tap()
-        }
+        let app = XCUIApplication.showcase()
         let fractal = app.staticTexts["Play jazz guitar at a jam session"].firstMatch
         XCTAssertTrue(fractal.waitForExistence(timeout: 60))
         fractal.tap()
@@ -316,19 +258,7 @@ final class ParityCaptureTests: XCTestCase {
         guard let directory = ProcessInfo.processInfo.environment["PARITY_DIR"] else {
             throw XCTSkip("Set TEST_RUNNER_PARITY_DIR to capture")
         }
-        let app = XCUIApplication()
-        app.launchArguments = ["--ui-testing"]
-        app.launchEnvironment["FRACTAL_API_URL"] = "http://127.0.0.1:8012"
-        app.launch()
-        let field = app.textFields["Username or Email"]
-        if field.waitForExistence(timeout: 10) {
-            field.tap()
-            field.typeText("sweep_admin")
-            let password = app.secureTextFields["Password"]
-            password.tap()
-            password.typeText("SweepAdmin123!")
-            app.buttons["LOG IN"].tap()
-        }
+        let app = XCUIApplication.showcase()
         let fractal = app.staticTexts["Play jazz guitar at a jam session"].firstMatch
         XCTAssertTrue(fractal.waitForExistence(timeout: 60))
         fractal.tap()
@@ -404,19 +334,7 @@ final class ParityCaptureTests: XCTestCase {
         guard let directory = ProcessInfo.processInfo.environment["PARITY_DIR"] else {
             throw XCTSkip("Set TEST_RUNNER_PARITY_DIR to capture")
         }
-        let app = XCUIApplication()
-        app.launchArguments = ["--ui-testing"]
-        app.launchEnvironment["FRACTAL_API_URL"] = "http://127.0.0.1:8012"
-        app.launch()
-        let field = app.textFields["Username or Email"]
-        if field.waitForExistence(timeout: 10) {
-            field.tap()
-            field.typeText("sweep_admin")
-            let password = app.secureTextFields["Password"]
-            password.tap()
-            password.typeText("SweepAdmin123!")
-            app.buttons["LOG IN"].tap()
-        }
+        let app = XCUIApplication.showcase()
         let fractal = app.staticTexts["Play jazz guitar at a jam session"].firstMatch
         XCTAssertTrue(fractal.waitForExistence(timeout: 60))
         fractal.tap()

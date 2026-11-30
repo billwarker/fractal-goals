@@ -23,6 +23,7 @@
     "parity:catalog": "node scripts/catalog-components.mjs",
     "parity:behind": "node scripts/parity-behind.mjs",
     "parity:diff": "node scripts/extract-component-specs.mjs --check --shots ../apple/.build/gallery/web && ../apple/scripts/gallery-capture.sh && node scripts/component-diff.mjs",
+    "parity:surfaces": "node scripts/surface-recipes.mjs && ../apple/scripts/surface-capture.sh && node scripts/surface-diff.mjs",
     "parity:report": "node scripts/parity-report.mjs",
     "parity:specs": "node scripts/extract-component-specs.mjs && node ../apple/scripts/generate-component-specs.mjs && node scripts/catalog-components.mjs",
     "sweep": "node scripts/run-sweep.mjs",

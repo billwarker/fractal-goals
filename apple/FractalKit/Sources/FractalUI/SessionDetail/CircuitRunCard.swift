@@ -26,24 +26,24 @@ struct CircuitRunCard: View {
     private var disabled: Bool { model.completed }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            header.padding(.horizontal, 8)
-            timer.padding(.horizontal, 8)
-            VStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+            header.padding(.horizontal, Metric.spacing("sm"))
+            timer.padding(.horizontal, Metric.spacing("sm"))
+            VStack(spacing: Metric.spacing("sm")) {
                 ForEach(Array(rounds.enumerated()), id: \.offset) { _, round in roundCard(round) }
             }
             if !disabled {
                 Button { run_ { try await model.addRound(id) } } label: {
-                    Text("+ Add Round").font(Metric.font(size: 12, weight: .medium)).foregroundStyle(Palette.textSecondary)
+                    Text("+ Add Round").font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textSecondary)
                         .padding(.horizontal, 13).frame(minHeight: 44)
-                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
                 }
                 .buttonStyle(.plain)
-                .padding(.horizontal, 8)
+                .padding(.horizontal, Metric.spacing("sm"))
             }
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, Metric.spacing("md"))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.cardAlt)
         .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
@@ -57,11 +57,11 @@ struct CircuitRunCard: View {
                     Button("Edit circuit definition") { editingDefinition = true }
                     Button("Delete circuit", role: .destructive) { run_ { try await model.deleteCircuit(id) } }
                 } label: {
-                    Text("···").font(Metric.font(size: 16, weight: .bold)).foregroundStyle(Palette.textSecondary)
+                    Text("···").font(Metric.font("lg", weight: .bold)).foregroundStyle(Palette.textSecondary)
                         .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
                 .accessibilityLabel("Circuit options for \(run["name"]?.string ?? "")")
-                .padding(.top, -3).padding(.trailing, 8)
+                .padding(.top, -3).padding(.trailing, Metric.spacing("sm"))
             }
         }
         .sheet(isPresented: $editingDefinition) {
@@ -74,24 +74,24 @@ struct CircuitRunCard: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(spacing: 2) {
+        HStack(alignment: .top, spacing: Metric.spacing("md")) {
+            VStack(spacing: Metric.spacing("2xs")) {
                 rail(up: true, enabled: itemIndex > 0)
                 rail(up: false, enabled: itemIndex < itemCount - 1)
-                Text("#\(position ?? 0)").font(Metric.font(size: 11, weight: .bold)).foregroundStyle(Palette.textMuted).padding(.top, 4)
+                Text("#\(position ?? 0)").font(Metric.font("2xs", weight: .bold)).foregroundStyle(Palette.textMuted).padding(.top, Metric.spacing("xs"))
             }
             .frame(width: 36)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(run["name"]?.string ?? "Circuit").font(Metric.font(size: 16, weight: .bold)).foregroundStyle(Palette.success)
+            VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                Text(run["name"]?.string ?? "Circuit").font(Metric.font("lg", weight: .bold)).foregroundStyle(Palette.success)
                 HStack(spacing: 6) {
                     Text("Circuit"); Text("•"); Text("\(rounds.count) \(rounds.count == 1 ? "round" : "rounds")")
                 }
-                .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                 if let description = run["description"]?.string, !description.isEmpty {
-                    Text(description).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                    Text(description).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                 }
                 CircuitTagRow(model: model, runId: id, tags: run["tags"]?.array ?? [], editable: !disabled, run: run_)
-                    .padding(.top, 4)
+                    .padding(.top, Metric.spacing("xs"))
             }
             Spacer(minLength: 0)
         }
@@ -113,12 +113,12 @@ struct CircuitRunCard: View {
 
     /// CircuitRunTimerControls: Start, Stop and Duration (read only; Start and Complete set them).
     private var timer: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+            HStack(spacing: Metric.spacing("sm")) {
                 field("Start", time(run["time_start"]?.string))
                 field("Stop", time(run["time_stop"]?.string))
             }
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                 label("Duration")
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     Text(SessionTime.clock(model.seconds(run: run, at: context.date)))
@@ -130,17 +130,17 @@ struct CircuitRunCard: View {
                 }
             }
             if !disabled {
-                HStack(spacing: 8) {
+                HStack(spacing: Metric.spacing("sm")) {
                     if status == "planned" {
                         Button { run_ { try await model.circuit(id, .start) } } label: {
-                            HStack(spacing: 4) { Image(systemName: "play.fill").font(.system(size: 11)); Text("Start") }
-                                .font(Metric.font(size: 14)).foregroundStyle(.white)
-                                .frame(maxWidth: .infinity, minHeight: 36).background(Palette.brand, in: RoundedRectangle(cornerRadius: 4))
+                            HStack(spacing: Metric.spacing("xs")) { Image(systemName: "play.fill").font(.system(size: 11)); Text("Start") }
+                                .font(Metric.font("md")).foregroundStyle(.white)
+                                .frame(maxWidth: .infinity, minHeight: 36).background(Palette.brand, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                         }
                         .buttonStyle(.plain)
                     } else {
                         Button { run_ { try await model.circuit(id, .reset) } } label: {
-                            Text("↺ Reset").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+                            Text("↺ Reset").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
                                 .frame(maxWidth: .infinity, minHeight: 36)
                                 .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.textMuted, lineWidth: 1))
                                 .contentShape(Rectangle())
@@ -148,12 +148,12 @@ struct CircuitRunCard: View {
                         .buttonStyle(.plain)
                     }
                     if status == "completed" {
-                        Text("Completed").font(Metric.font(size: 13, weight: .medium)).foregroundStyle(Palette.success)
+                        Text("Completed").font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.success)
                             .frame(maxWidth: .infinity, minHeight: 36)
                             .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.success, lineWidth: 1))
                     } else {
                         Button { run_ { try await model.circuit(id, .complete) } } label: {
-                            Text("✓ Complete").font(Metric.font(size: 13, weight: .medium)).foregroundStyle(.white)
+                            Text("✓ Complete").font(Metric.font("sm", weight: .medium)).foregroundStyle(.white)
                                 .frame(maxWidth: .infinity, minHeight: 36).background(Palette.success, in: RoundedRectangle(cornerRadius: 3))
                         }
                         .buttonStyle(.plain)
@@ -169,7 +169,7 @@ struct CircuitRunCard: View {
     }
 
     private func field(_ title: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
             label(title)
             Text(value.isEmpty ? "—" : value).font(.system(size: 12, design: .monospaced)).foregroundStyle(Palette.textPrimary)
                 .lineLimit(1).minimumScaleFactor(0.8)
@@ -191,10 +191,10 @@ struct CircuitRunCard: View {
     private func roundCard(_ round: JSONValue) -> some View {
         let number = Int(round["round_number"]?.number ?? 0)
         let laterRounds = rounds.filter { ($0["round_number"]?.number ?? 0) > Double(number) }
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             HStack {
-                Text("#\(number)").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textMuted)
-                Text("Round \(number)").font(Metric.font(size: 14, weight: .bold)).foregroundStyle(Palette.textPrimary)
+                Text("#\(number)").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textMuted)
+                Text("Round \(number)").font(Metric.font("md", weight: .bold)).foregroundStyle(Palette.textPrimary)
                 Spacer()
                 if !disabled {
                     Button { run_ { try await model.removeRound(id, roundId: round["id"]?.string ?? "") } } label: {
@@ -217,9 +217,9 @@ struct CircuitRunCard: View {
                         set: { roundNoteDrafts[roundId] = $0 }
                     ))
                     .inputFont(12)
-                    .padding(.horizontal, 8).padding(.vertical, 6)
-                    .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border))
+                    .padding(.horizontal, Metric.spacing("sm")).padding(.vertical, 6)
+                    .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border))
                     Button("Save") {
                         let text = (roundNoteDrafts[roundId] ?? roundNote).trimmingCharacters(in: .whitespacesAndNewlines)
                         guard !text.isEmpty else { return }
@@ -227,27 +227,27 @@ struct CircuitRunCard: View {
                         roundNoteDrafts[roundId] = ""
                         expandedRoundNotes.remove(roundId)
                     }
-                    .font(Metric.font(size: 11, weight: .bold)).foregroundStyle(Palette.brand)
+                    .font(Metric.font("2xs", weight: .bold)).foregroundStyle(Palette.brand)
                 }
             } else if !disabled {
                 Button("+ Round note") { expandedRoundNotes.insert(roundId) }
-                    .font(Metric.font(size: 11, weight: .medium)).foregroundStyle(Palette.textMuted)
+                    .font(Metric.font("2xs", weight: .medium)).foregroundStyle(Palette.textMuted)
                     .buttonStyle(.plain)
             }
             ForEach(Array((round["members"]?.array ?? []).enumerated()), id: \.offset) { index, member in
                 let slot = slots.first { $0["id"] == member["circuit_run_slot_id"] }
                 let metrics = model.slotMetrics(slot)
                 let memberTags = member["tags"]?.array ?? []
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                     HStack {
                         Text("\(number).\(index + 1)  \(slot?["activity_name"]?.string ?? "Activity")")
-                            .font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.success)
+                            .font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.success)
                         Spacer()
                         if !memberTags.isEmpty {
-                            HStack(spacing: 4) {
+                            HStack(spacing: Metric.spacing("xs")) {
                                 ForEach(memberTags, id: \.self) { tag in
                                     Text(tag["name"]?.string ?? "").font(Metric.font(size: 10))
-                                        .padding(.horizontal, 5).padding(.vertical, 2)
+                                        .padding(.horizontal, 5).padding(.vertical, Metric.spacing("2xs"))
                                         .background(Palette.cardAlt, in: Capsule())
                                 }
                             }
@@ -256,37 +256,37 @@ struct CircuitRunCard: View {
                     ForEach(metrics, id: \.self) { metric in
                         let metricId = metric["id"]?.string ?? ""
                         let value = MetricValues.value(member["metrics"]?.array ?? [], metricId: metricId, splitId: nil)
-                        HStack(spacing: 8) {
-                            Text(metric["name"]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary)
+                        HStack(spacing: Metric.spacing("sm")) {
+                            Text(metric["name"]?.string ?? "").font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
                                 .frame(width: 80, alignment: .leading)
                             MetricField(definition: metric, value: value, commit: { typed in
                                 run_ { try await model.setMemberMetric(id, member: member, metric: metric, split: nil, typed: typed) }
                             }, focus: {})
-                            Text(metric["unit"]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted).fixedSize()
+                            Text(metric["unit"]?.string ?? "").font(Metric.font("sm")).foregroundStyle(Palette.textMuted).fixedSize()
                         }
                         if let value, !MetricValues.isEmpty(value), !disabled, !laterRounds.isEmpty {
                             Button {
                                 run_ { try await model.cascadeMember(id, memberId: member["id"]?.string ?? "", metricId: metricId, split: nil) }
                             } label: {
                                 Text("↓ \(MetricValues.inputText(metric, value)) \(metric["unit"]?.string ?? "") to later rounds")
-                                    .font(Metric.font(size: 11)).foregroundStyle(Palette.textSecondary)
-                                    .padding(.horizontal, 8).frame(minHeight: 28)
-                                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                                    .font(Metric.font("2xs")).foregroundStyle(Palette.textSecondary)
+                                    .padding(.horizontal, Metric.spacing("sm")).frame(minHeight: 28)
+                                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                             }
                             .buttonStyle(.plain)
                         }
                     }
                     if metrics.isEmpty {
-                        Text("Done when the circuit is.").font(Metric.font(size: 12)).italic().foregroundStyle(Palette.textMuted)
+                        Text("Done when the circuit is.").font(Metric.font("xs")).italic().foregroundStyle(Palette.textMuted)
                     }
                 }
-                .padding(8)
+                .padding(Metric.spacing("sm"))
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.card, in: RoundedRectangle(cornerRadius: 4))
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
             }
         }
-        .padding(8)
+        .padding(Metric.spacing("sm"))
         .background(Palette.input)
         .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
     }
@@ -304,13 +304,13 @@ struct CircuitTagRow: View {
 
     var body: some View {
         if editable || !tags.isEmpty {
-            FlowLayout(spacing: 4, lineSpacing: 4) {
+            FlowLayout(spacing: Metric.spacing("xs"), lineSpacing: 4) {
                 if editable {
                     Button { picking = true } label: {
-                        Text("+ Tag").font(Metric.font(size: 11, weight: .medium)).foregroundStyle(Palette.textSecondary)
+                        Text("+ Tag").font(Metric.font("2xs", weight: .medium)).foregroundStyle(Palette.textSecondary)
                             .padding(.horizontal, 7).frame(minHeight: 22)
-                            .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                            .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                             .frame(minHeight: 44).contentShape(Rectangle()).padding(.vertical, -11)
                     }
                     .buttonStyle(.plain)

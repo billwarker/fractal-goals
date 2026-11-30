@@ -95,30 +95,30 @@ struct GoalsOptionsBar: View {
     static let bottom: CGFloat = 20 + 40 * 0.94
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             if let scoped = model.scopedProgram {
                 Text(scoped.name)
-                    .font(Metric.font(size: 11, weight: .bold))
+                    .font(Metric.font("2xs", weight: .bold))
                     .foregroundStyle(Color(hex: scoped.color))
-                    .padding(.horizontal, 8).padding(.vertical, 3)
-                    .background(Color(hex: scoped.color).opacity(0.14), in: RoundedRectangle(cornerRadius: 4))
-                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color(hex: scoped.color).opacity(0.45), lineWidth: 1))
+                    .padding(.horizontal, Metric.spacing("sm")).padding(.vertical, 3)
+                    .background(Color(hex: scoped.color).opacity(0.14), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Color(hex: scoped.color).opacity(0.45), lineWidth: 1))
             }
             HStack(alignment: .bottom, spacing: 20) {
                 Text(model.mode == .hierarchy ? "HIERARCHY VIEW" : "TREE VIEW")
-                    .font(Metric.font(size: 11, weight: .bold))
+                    .font(Metric.font("2xs", weight: .bold))
                     .tracking(0.88)
                     .foregroundStyle(Palette.textPrimary.opacity(0.78))
                     .frame(minWidth: 100, maxWidth: .infinity, alignment: .leading)
                     .frame(height: 20)
                 HStack(alignment: .bottom, spacing: 20) {
-                    HStack(alignment: .bottom, spacing: 8) {
+                    HStack(alignment: .bottom, spacing: Metric.spacing("sm")) {
                         toggle(ViewModeIcon.hierarchy, label: "Hierarchy", active: model.mode == .hierarchy) { model.mode = .hierarchy }
                         toggle(ViewModeIcon.tree, label: "Tree", active: model.mode == .tree) { model.mode = .tree }
                     }
                     Button { withAnimation(.easeInOut(duration: 0.18)) { expanded.toggle() } } label: {
                         Text(expanded ? "−" : "+")
-                            .font(Metric.font(size: 13))
+                            .font(Metric.font("sm"))
                             .foregroundStyle(Palette.textPrimary.opacity(0.72))
                             .frame(width: 32, height: 32, alignment: .bottom)
                             .overlay(alignment: .bottom) { Rectangle().fill(Palette.textPrimary.opacity(0.58)).frame(height: 1) }
@@ -129,7 +129,7 @@ struct GoalsOptionsBar: View {
                 }
             }
             if expanded {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                     Toggle("Fade inactive branches", isOn: $model.settings.fadeInactiveBranches)
                         .toggleStyle(CheckboxStyle())
                     Toggle("Hide inactive goals", isOn: $model.settings.hideInactiveGoals)
@@ -142,7 +142,7 @@ struct GoalsOptionsBar: View {
                             let isScoped = model.scopedProgramId == program.id
                             Toggle(isOn: Binding(get: { isScoped }, set: { model.scopedProgramId = $0 ? program.id : nil })) {
                                 Text("Scope to \(program.name)")
-                                    .font(Metric.font(size: 12, weight: .semibold))
+                                    .font(Metric.font("xs", weight: .semibold))
                                     .foregroundStyle(Color(hex: program.color))
                             }
                             .toggleStyle(CheckboxStyle())
@@ -150,7 +150,7 @@ struct GoalsOptionsBar: View {
                     }
                     Divider().overlay(Palette.border)
                     VStack(alignment: .leading, spacing: 6) {
-                        HStack(spacing: 8) {
+                        HStack(spacing: Metric.spacing("sm")) {
                             Menu {
                                 Button("Default") { model.selectSurface(nil) }
                                 ForEach(model.surfaces) { surface in
@@ -159,18 +159,18 @@ struct GoalsOptionsBar: View {
                                     }
                                 }
                             } label: {
-                                HStack(spacing: 4) {
+                                HStack(spacing: Metric.spacing("xs")) {
                                     Text(model.surfaces.first { $0.id == model.activeSurfaceId }?.name ?? "Default layout")
-                                        .font(Metric.font(size: 12, weight: .medium))
+                                        .font(Metric.font("xs", weight: .medium))
                                         .foregroundStyle(Palette.textPrimary)
                                     Image(systemName: "chevron.up.chevron.down").font(.system(size: 10)).foregroundStyle(Palette.textMuted)
                                 }
-                                .padding(.horizontal, 8).padding(.vertical, 5)
-                                .background(Palette.appBackground, in: RoundedRectangle(cornerRadius: 4))
-                                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border))
+                                .padding(.horizontal, Metric.spacing("sm")).padding(.vertical, 5)
+                                .background(Palette.appBackground, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border))
                             }
                             Button("Save layout") { namingSurface.toggle() }
-                                .font(Metric.font(size: 11, weight: .semibold))
+                                .font(Metric.font("2xs", weight: .semibold))
                                 .foregroundStyle(Palette.brand)
                             if let active = model.activeSurfaceId {
                                 Button {
@@ -185,10 +185,10 @@ struct GoalsOptionsBar: View {
                         if namingSurface {
                             HStack(spacing: 6) {
                                 TextField("Layout name", text: $surfaceName)
-                                    .font(Metric.font(size: 12))
-                                    .padding(.horizontal, 8).padding(.vertical, 5)
-                                    .background(Palette.appBackground, in: RoundedRectangle(cornerRadius: 4))
-                                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border))
+                                    .font(Metric.font("xs"))
+                                    .padding(.horizontal, Metric.spacing("sm")).padding(.vertical, 5)
+                                    .background(Palette.appBackground, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border))
                                 Button("Save") {
                                     let trimmed = surfaceName.trimmingCharacters(in: .whitespacesAndNewlines)
                                     guard !trimmed.isEmpty else { return }
@@ -201,17 +201,17 @@ struct GoalsOptionsBar: View {
                                         }
                                     }
                                 }
-                                .font(Metric.font(size: 11, weight: .bold))
+                                .font(Metric.font("2xs", weight: .bold))
                                 .foregroundStyle(Palette.brand)
                             }
                         }
                         if let surfaceError {
-                            Text(surfaceError).font(Metric.font(size: 11)).foregroundStyle(Palette.danger)
+                            Text(surfaceError).font(Metric.font("2xs")).foregroundStyle(Palette.danger)
                         }
                     }
                 }
-                .font(Metric.font(size: 12))
-                .padding(12)
+                .font(Metric.font("xs"))
+                .padding(Metric.spacing("md"))
                 .background(Palette.card.opacity(0.96), in: RoundedRectangle(cornerRadius: 6))
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border))
             }
@@ -403,14 +403,14 @@ struct HierarchyNode: View {
         let secondary = node.completed ? levels.completedSecondaryColor(dark: dark) : levels.secondaryColor(for: node.goal, dark: dark)
         let mobile = viewport.isMobile
         let ultimate = node.type == "UltimateGoal"
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: Metric.spacing("sm")) {
             GoalIcon(shape: levels.icon(for: node.goal), color: Color(hex: color), secondaryColor: Color(hex: secondary),
                      isSmart: node.isSmart, size: GoalTree.HierarchyLayout.iconSize)
                 .shadow(color: node.completed ? Color(hex: color).opacity(0.6) : .clear, radius: 3)
                 .frame(width: 22, height: 22)
                 .overlay(alignment: .leading) { stepNumber }
                 .onTapGesture(perform: open)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                 Text(node.name)
                     .font(Metric.font(size: mobile ? (ultimate ? 13 : 12) : 13, weight: .bold))
                     .lineSpacing(mobile ? 2.4 : 2.9)
@@ -421,7 +421,7 @@ struct HierarchyNode: View {
                 meta(color: color)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Metric.spacing("xs"))
         // .nodeContainerHierarchy: min(72vw, 270px) on phones, min(58vw, 340px) wider.
         .frame(width: mobile ? min(viewport.vw(72), 270) : min(viewport.vw(58), 340), alignment: .topLeading)
         .fixedSize(horizontal: false, vertical: true)
@@ -448,7 +448,7 @@ struct HierarchyNode: View {
     @ViewBuilder private func meta(color: String) -> some View {
         let meta = model.meta(node)
         if let completed = meta.completed {
-            Text(completed).font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Color(hex: color))
+            Text(completed).font(Metric.font("xs", weight: .bold)).foregroundStyle(Color(hex: color))
         } else {
             HStack(spacing: 5) {
                 HStack(spacing: 0) {

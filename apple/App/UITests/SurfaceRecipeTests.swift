@@ -1,0 +1,95 @@
+import XCTest
+
+/// Runs tests/fixtures/surface_recipes.json in the app, as client/scripts/surface-recipes.mjs runs it on
+/// mobile web: each recipe opens its page, takes its steps by accessible name, and records the surface that
+/// opens (the element marked `parity.<surface>`) with screenshots. Each recipe launches the app at its page,
+/// signed in from the session the UI tests keep (UITestSession.swift). Runs only when `TEST_RUNNER_RECIPES_DIR`
+/// names a folder; apple/scripts/surface-capture.sh drives it, once per theme.
+final class SurfaceRecipeTests: XCTestCase {
+    struct Recipe: Decodable {
+        struct Step: Decodable {
+            struct Tap: Decodable {
+                let button: String?
+                let text: String?
+                let day: String?
+            }
+
+            let tap: Tap
+        }
+
+        let id: String
+        let open: String
+        let steps: [Step]
+        let surface: String
+    }
+
+    func testRunTheSurfaceRecipes() throws {
+        let environment = ProcessInfo.processInfo.environment
+        guard let directory = environment["RECIPES_DIR"] else { throw XCTSkip("Set TEST_RUNNER_RECIPES_DIR to run") }
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let file = try Data(contentsOf: root.appending(path: "tests/fixtures/surface_recipes.json"))
+        let recipes = try JSONDecoder().decode([String: [Recipe]].self, from: Self.recipesOnly(file))["recipes"] ?? []
+        let only = environment["RECIPES_ONLY"].flatMap { $0.isEmpty ? nil : Set($0.split(separator: ",").map(String.init)) }
+        let theme = environment["RECIPES_THEME"] ?? "light"
+        let folder = URL(fileURLWithPath: directory).appending(path: theme)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        // A run of some recipes (RECIPES_ONLY) updates theirs and keeps the rest.
+        let resultsFile = folder.appending(path: "results.json")
+        var results = (try? Data(contentsOf: resultsFile)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
+        for recipe in recipes where only?.contains(recipe.id) ?? true {
+            // Straight at the recipe's page, signed in from the saved session: no sign-in, no fractal list.
+            let app = XCUIApplication.showcase(theme: theme, start: "/sweep-showcase-root/\(recipe.open)")
+            do {
+                for step in recipe.steps { try tap(step.tap, in: app) }
+                let surface = app.descendants(matching: .any)["parity.\(recipe.surface)"].firstMatch
+                guard surface.waitForExistence(timeout: 5) else { throw Failure("no \(recipe.surface) opened") }
+                sleep(1)
+                // The panel's layout frame, which the marker reports as its value (SpecStyle.swift ParitySurface).
+                let parts = (surface.value as? String)?.split(separator: ",").compactMap { Double($0) } ?? []
+                let frame = parts.count == 4 ? CGRect(x: parts[0], y: parts[1], width: parts[2], height: parts[3]) : surface.frame
+                let screen = app.frame
+                results[recipe.id] = ["x": frame.minX, "y": frame.minY, "width": frame.width, "height": frame.height,
+                                      "screenWidth": screen.width, "screenHeight": screen.height]
+                try XCUIScreen.main.screenshot().pngRepresentation.write(to: folder.appending(path: "\(recipe.id).screen.png"))
+                try surface.screenshot().pngRepresentation.write(to: folder.appending(path: "\(recipe.id).png"))
+            } catch {
+                results[recipe.id] = ["error": "\(error)"]
+            }
+            app.terminate()
+        }
+        let data = try JSONSerialization.data(withJSONObject: results, options: [.prettyPrinted, .sortedKeys])
+        try data.write(to: resultsFile)
+    }
+
+    /// The file's `recipes`, without its prose.
+    static func recipesOnly(_ data: Data) throws -> Data {
+        let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+        return try JSONSerialization.data(withJSONObject: ["recipes": object["recipes"] ?? []])
+    }
+
+    struct Failure: Error, CustomStringConvertible {
+        let description: String
+        init(_ description: String) { self.description = description }
+    }
+
+    private func tap(_ tap: Recipe.Step.Tap, in app: XCUIApplication) throws {
+        let element: XCUIElement
+        if let name = tap.button {
+            element = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+        } else if let name = tap.text {
+            element = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+        } else if tap.day == "today" {
+            let formatter = DateFormatter()
+            formatter.dateFormat = "EEEE, MMMM d"
+            element = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", formatter.string(from: Date()))).firstMatch
+        } else {
+            throw Failure("unknown step")
+        }
+        guard element.waitForExistence(timeout: 10) else { throw Failure("nothing to tap for \(tap)") }
+        // At its centre, as a finger would: an element.tap() that finds it "not hittable" (under a sheet
+        // still settling) ends the whole run instead of this recipe.
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(1)
+    }
+}

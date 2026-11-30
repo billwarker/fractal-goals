@@ -27,34 +27,34 @@ struct GoalFormView: View {
     @Binding var errors: [String: String]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
             field("Name") {
                 TextField("", text: $values.name).inputFont(15).inputBox(height: 40)
                 if let error = errors["name"] { errorText(error) }
             }
             field("Description") {
                 TextField("Write your goal's description here.", text: $values.description, axis: .vertical)
-                    .inputFont(14).lineLimit(3, reservesSpace: true).padding(.vertical, 8).inputBox()
+                    .inputFont(14).lineLimit(3, reservesSpace: true).padding(.vertical, Metric.spacing("sm")).inputBox()
             }
             if creating == nil, model.usesReviews {
                 field("Review (SMART)") { ReviewCadenceEditor(values: $values, levelCadence: model.levelCadence) }
             }
-            HStack(alignment: .top, spacing: 16) {
+            HStack(alignment: .top, spacing: Metric.spacing("lg")) {
                 field("Start date") { DateField(day: $values.startedAt, latest: values.deadline) }
                 field("Deadline") { DateField(day: $values.deadline, earliest: values.startedAt) }
             }
             Text("Activity before the start date and after the deadline doesn’t count toward completion.")
-                .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted).padding(.top, -8)
+                .font(Metric.font("xs")).foregroundStyle(Palette.textMuted).padding(.top, -8)
             let warnings = model.deadlineWarnings(values, creatingType: creating)
             if !warnings.isEmpty {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                     ForEach(warnings, id: \.self) { Text("•  \($0)") }
                 }
-                .font(Metric.font(size: 12)).foregroundStyle(Palette.textPrimary)
+                .font(Metric.font("xs")).foregroundStyle(Palette.textPrimary)
                 .padding(.vertical, 6).padding(.horizontal, 10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(ThemeColor("color-brand-warning-soft"), in: RoundedRectangle(cornerRadius: 4))
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(ColorMix("color-brand-warning", 55, "color-border"), lineWidth: 1))
+                .background(ThemeColor("color-brand-warning-soft"), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(ColorMix("color-brand-warning", 55, "color-border"), lineWidth: 1))
             }
             field("How does this goal complete?") {
                 CompletionConditionEditor(values: $values, model: model, creatingType: creating, errors: errors)
@@ -63,15 +63,15 @@ struct GoalFormView: View {
     }
 
     private func field<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(label).font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textPrimary)
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+            Text(label).font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textPrimary)
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func errorText(_ text: String) -> some View {
-        Text(text).font(Metric.font(size: 12)).foregroundStyle(Palette.danger)
+        Text(text).font(Metric.font("xs")).foregroundStyle(Palette.danger)
     }
 }
 
@@ -94,7 +94,7 @@ struct DateField: View {
                     .buttonStyle(.plain).accessibilityLabel("Clear date")
             } else {
                 Button("Set date") { day = CalendarHeatmapView.format(Date()) }
-                    .font(Metric.font(size: 14)).foregroundStyle(Palette.textSecondary)
+                    .font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
                 Spacer(minLength: 0)
             }
         }
@@ -110,20 +110,20 @@ struct ReviewCadenceEditor: View {
 
     var body: some View {
         let shown = values.reviewCadence ?? levelCadence ?? GoalReview.Cadence(value: 1, unit: "months")
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             Button { values.reviewsOn.toggle() } label: {
-                HStack(spacing: 8) {
+                HStack(spacing: Metric.spacing("sm")) {
                     PickerCheck(checked: values.reviewsOn).scaleEffect(0.8).frame(width: 16, height: 16)
-                    Text("Review this goal").font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                    Text("Review this goal").font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
                 }
             }
             .buttonStyle(.plain)
             if values.reviewsOn {
-                HStack(spacing: 8) {
-                    Text("every").font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary)
+                HStack(spacing: Metric.spacing("sm")) {
+                    Text("every").font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
                     Stepper(value: Binding(get: { shown.value }, set: { set(GoalReview.Cadence(value: max(1, min($0, 999)), unit: shown.unit)) }),
                             in: 1...999) {
-                        Text("\(shown.value)").font(Metric.font(size: 14)).monospacedDigit()
+                        Text("\(shown.value)").font(Metric.font("md")).monospacedDigit()
                     }
                     .fixedSize()
                     Picker("Unit", selection: Binding(get: { shown.unit }, set: { set(GoalReview.Cadence(value: shown.value, unit: $0)) })) {
@@ -131,7 +131,7 @@ struct ReviewCadenceEditor: View {
                     }
                     .labelsHidden()
                     if values.reviewCadence == nil {
-                        Text("(level default)").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                        Text("(level default)").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                     }
                 }
             }
@@ -171,10 +171,10 @@ struct CompletionConditionEditor: View {
             ToggleTabs(items: options.map { ($0, GoalCondition.completionLabels[$0] ?? $0) },
                        value: Binding(get: { values.completionCondition }, set: { choose($0, choices: choices) }))
             Text((Self.hints[values.completionCondition] ?? "") + (values.completionCondition != "manual" ? " You can always complete it yourself." : ""))
-                .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             if values.completionCondition == "activity_threshold" {
                 if choices.isEmpty {
-                    Text("Link an activity to this goal to complete it on a threshold.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                    Text("Link an activity to this goal to complete it on a threshold.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                 } else if let draft = values.conditionDraft {
                     threshold(draft, choices: choices)
                 }
@@ -220,7 +220,7 @@ struct CompletionConditionEditor: View {
                            value: Binding(get: { current.kind }, set: { kind in
                                values.conditionDraft = GoalCondition.changeKind(current, to: kind, activity: activity)
                            }))
-                Text(Self.kindHints[current.kind] ?? "").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                Text(Self.kindHints[current.kind] ?? "").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                 if measures.count > 1 {
                     ForEach(measures, id: \.self) { measure in
                         Button {
@@ -229,10 +229,10 @@ struct CompletionConditionEditor: View {
                             if measure == "sets", next.rules.isEmpty { next.rules = GoalCondition.createDraft(activity, kind: current.kind).rules }
                             values.conditionDraft = next
                         } label: {
-                            HStack(spacing: 8) {
+                            HStack(spacing: Metric.spacing("sm")) {
                                 Image(systemName: current.measure == measure ? "largecircle.fill.circle" : "circle")
                                     .foregroundStyle(current.measure == measure ? Palette.brand : Palette.textMuted)
-                                Text(labels[measure] ?? measure).font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                                Text(labels[measure] ?? measure).font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
                             }
                         }
                         .buttonStyle(.plain)
@@ -245,14 +245,14 @@ struct CompletionConditionEditor: View {
                     total(current, metrics: metrics)
                 }
                 Text(GoalCondition.describe(previewCondition(current), activity: activity))
-                    .font(Metric.font(size: 13, weight: .medium)).foregroundStyle(Palette.textPrimary)
+                    .font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.textPrimary)
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(ColorMix(.hex(model.levels.color(for: model.goal ?? [:], dark: false)), 8, "color-bg-card"),
                                 in: RoundedRectangle(cornerRadius: 6))
             }
         }
-        .padding(12)
+        .padding(Metric.spacing("md"))
         .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 6))
         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
     }
@@ -270,7 +270,7 @@ struct CompletionConditionEditor: View {
 
     @ViewBuilder private func rules(_ current: GoalCondition.Draft, activity: JSONValue?, metrics: [JSONValue], sets: Bool) -> some View {
         let used = Set(current.rules.map(\.metricId))
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             FlowLayout(spacing: 6, lineSpacing: 6) {
                 if current.kind == "single_session" && !sets {
                     Text("In one session, where")
@@ -288,20 +288,20 @@ struct CompletionConditionEditor: View {
                     }
                 }
             }
-            .font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+            .font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
             if sets, !current.rules.isEmpty {
                 Text(current.setAggregate == "average" ? "The average across every counted set must meet each rule."
-                     : "Each of those sets must meet every rule.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                     : "Each of those sets must meet every rule.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             }
             if current.kind == "consistency" {
                 Button { draft.consecutive.wrappedValue.toggle() } label: {
-                    HStack(alignment: .top, spacing: 8) {
+                    HStack(alignment: .top, spacing: Metric.spacing("sm")) {
                         PickerCheck(checked: current.consecutive).scaleEffect(0.8).frame(width: 16, height: 16)
                         (Text("In a row").foregroundStyle(Palette.textPrimary)
                             + Text(!current.rules.isEmpty || !current.tagIds.isEmpty
                                    ? " — a logged session that misses resets the count"
                                    : " — every logged session counts, so this only matters with rules or tags").foregroundStyle(Palette.textMuted))
-                            .font(Metric.font(size: 13)).multilineTextAlignment(.leading)
+                            .font(Metric.font("sm")).multilineTextAlignment(.leading)
                     }
                 }
                 .buttonStyle(.plain)
@@ -317,11 +317,11 @@ struct CompletionConditionEditor: View {
                 Button("+ Add a metric rule") {
                     draft.rules.wrappedValue.append(.init(metricId: next["id"]?.string ?? "", op: GoalCondition.inferOperator(next), value: ""))
                 }
-                .font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(Palette.brand)
+                .font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.brand)
             }
             if metrics.isEmpty, current.kind != "consistency" {
                 Text("\(activity?["name"]?.string ?? "This activity") tracks no metrics; use Consistency to count sessions.")
-                    .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                    .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             }
         }
     }
@@ -345,22 +345,22 @@ struct CompletionConditionEditor: View {
             }
             .pickerStyle(.menu)
             TextField("", text: binding.value).inputFont(14).numberKeyboard().inputBox(height: 36).frame(maxWidth: 90)
-            if !unit.isEmpty { Text(unit).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted) }
+            if !unit.isEmpty { Text(unit).font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
             if canRemove {
-                Button { draft.wrappedValue.rules.remove(at: index) } label: { Text("×").font(Metric.font(size: 18)).foregroundStyle(Palette.textMuted) }
+                Button { draft.wrappedValue.rules.remove(at: index) } label: { Text("×").font(Metric.font("xl")).foregroundStyle(Palette.textMuted) }
                     .buttonStyle(.plain).accessibilityLabel("Remove rule \(index + 1)")
             }
         }
     }
 
     @ViewBuilder private func total(_ current: GoalCondition.Draft, metrics: [JSONValue]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             if current.measure == "set_yield" {
                 FlowLayout(spacing: 6, lineSpacing: 6) {
                     Text("At least"); countField(draft.minSets, label: "Sets")
                     Text(current.minSets == "1" ? "set where" : "sets where"); aggregateToggle(current); Text("is")
                 }
-                .font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                .font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
             }
             HStack(spacing: 6) {
                 if current.measure == "metric" {
@@ -374,7 +374,7 @@ struct CompletionConditionEditor: View {
                     }
                     .pickerStyle(.menu)
                 } else {
-                    Text(current.measure == "set_yield" ? "Yield" : "Total yield").font(Metric.font(size: 13, weight: .semibold))
+                    Text(current.measure == "set_yield" ? "Yield" : "Total yield").font(Metric.font("sm", weight: .semibold))
                 }
                 Picker("Total comparison", selection: draft.op) {
                     ForEach(GoalCondition.totalOperators, id: \.self) { Text(GoalCondition.symbols[$0] ?? $0).tag($0) }
@@ -398,13 +398,13 @@ struct CompletionConditionEditor: View {
 
     private func labelled<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(label).font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+            Text(label).font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textSecondary)
             content()
         }
     }
 
     private func errorLine(_ text: String) -> some View {
-        Text(text).font(Metric.font(size: 12)).foregroundStyle(Palette.danger)
+        Text(text).font(Metric.font("xs")).foregroundStyle(Palette.danger)
     }
 }
 
@@ -418,10 +418,10 @@ struct GoalLevelPicker: View {
 
     var body: some View {
         let dark = scheme == .dark
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             (Text("What level of goal do you want to create under ")
                 + Text(model.name).foregroundStyle(Color(hex: model.levels.color(for: model.goal ?? [:], dark: dark))).bold() + Text("?"))
-                .font(Metric.font(size: 14)).foregroundStyle(Palette.textPrimary)
+                .font(Metric.font("md")).foregroundStyle(Palette.textPrimary)
             ForEach(model.childTypes, id: \.self) { type in
                 let goal: JSONValue = ["type": .string(type)]
                 let color = model.levels.color(for: goal, dark: dark)
@@ -429,16 +429,16 @@ struct GoalLevelPicker: View {
                     HStack(spacing: 10) {
                         GoalIcon(shape: model.levels.icon(for: goal), color: Color(hex: color),
                                  secondaryColor: Color(hex: model.levels.secondaryColor(for: goal, dark: dark)), isSmart: false, size: 20)
-                        Text(typeDisplayName(type)).font(Metric.font(size: 15, weight: .semibold)).foregroundStyle(Color(hex: color))
+                        Text(typeDisplayName(type)).font(Metric.font("base", weight: .semibold)).foregroundStyle(Color(hex: color))
                         Spacer()
                     }
-                    .padding(.vertical, 12).padding(.horizontal, 14)
+                    .padding(.vertical, Metric.spacing("md")).padding(.horizontal, 14)
                     .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(hex: color), lineWidth: 2))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
-            Button("← Back", action: back).font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+            Button("← Back", action: back).font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
         }
     }
 }

@@ -7,6 +7,8 @@ struct RouteTests {
         #expect(Route.page("/r/session/s1?activityInstanceId=i1") == .session(rootId: "r", sessionId: "s1", instanceId: "i1"))
         #expect(Route.page("/r/sessions?quickSessionId=q") == .session(rootId: "r", sessionId: "q"))
         #expect(Route.page("/r/programs") == .programs(rootId: "r"))
+        #expect(Route.page("/r/sessions") == .sessions(rootId: "r"))
+        #expect(Route.page("/r/notes") == .notes(rootId: "r"))
         #expect(Route.page("/r/programs/p1") == .program(rootId: "r", programId: "p1"))
         #expect(Route.page("/r/goals?goal=g1") == .goal(rootId: "r", goalId: "g1"))
         #expect(Route.page("/r/goals?goal=g1&review=n1") == .goal(rootId: "r", goalId: "g1", reviewNoteId: "n1"))

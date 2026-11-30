@@ -505,3 +505,42 @@ Each step ends with the report published (private Artifact) for your review.
 - **Journeys:** both long-failing journeys pass.
   - The day status trigger and the header's session button now have the web's accessible names.
   - The program-day journey checks the day's status as the web shows it.
+
+### Steps D, E and F: first pass (2026-11-30)
+
+**D: overlays**
+- **Specs:** gallery specimens for the open Modal (card, sheet, fullscreen), ModalBackdrop, DropdownMenu and
+  the ResponsiveSidePane sheet. Only Tooltip is left (it needs focus to show).
+- **Native shells, from the specs:**
+  - `.fgModal` with `FGModalPanel`, `FGModalBackdrop` and `FittingScroll`. About 20 `WebModal` forms moved
+    off iOS sheets onto it.
+  - `WebModal` itself is rebuilt from the measured chrome. `DeleteConfirmView` is now a `WebModal`, as the web's
+    DeleteConfirmModal is.
+  - `FGDropdownMenu`, and `FGSheetPanel` for the bottom sheet.
+- **Surface recipes:** `surface_recipes.json` (8 recipes), the web runner, `SurfaceRecipeTests`, and
+  `surface-diff.mjs`.
+  - Web overlays carry `data-parity-surface`.
+  - 12 of 16 recipe × theme surfaces sit and size as on the web.
+  - Left: the day status menu's y offset (the day sheet's own layout), and Saved Analytics' contents.
+- **Findings:**
+  - Sessions and Notes links opened the embedded web; they now route to the native screens.
+  - The web has no Query Console on phones, but the app shows one.
+  - The app's "+ Split" is "Split panel" on the web.
+  - The web's Programs sidebar is a second bottom-sheet implementation beside ResponsiveSidePane (web debt).
+
+**E: hand-set sizes**
+- `check-native-literals.mjs` ratchet in both CIs.
+- Literals that equal a design token were replaced by the token, with no visual change: 3,031 → 1,529.
+- The rest (off-scale values) go as screens move onto primitives.
+
+**F: composites**
+- Specimens for ProgramDayStatusMark, SettingsSection, StepHeader (now `FGStepHeader`, used by Create Session),
+  ChartLoading, ChartError, ChartTitle, CompletionButton, ActivitySummaryRail (compact as on activity cards)
+  and MarkdownNoteContent.
+- SettingsSection and SettingsRow are drawn from the spec.
+- 173 of 178 iPhone specimens match. 65 components are verified; backlog 186 gaps.
+
+**Audits sign in once**
+- The browser runs and the sweep's setup share the saved session.
+- UI tests keep theirs between launches, and the recipes open straight at their page.
+- The sign-in journey uses an unsaved session.

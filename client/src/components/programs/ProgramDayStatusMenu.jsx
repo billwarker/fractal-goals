@@ -80,7 +80,7 @@ export default function ProgramDayStatusMenu({
                 onClick={() => setOpen((current) => !current)}
             ><ProgramDayStatusMark status={iconState} decorative /></button>
             {open ? createPortal(
-                <div id={menuId} ref={dropdownRef} className={styles.dayStatusDropdown} role="group" aria-label="Day status options">
+                <div id={menuId} ref={dropdownRef} className={styles.dayStatusDropdown} role="group" aria-label="Day status options" data-parity-surface="dropdown">
                     <strong>Day status</strong>
                     <span role="status">{statusLabel}</span>
                     {periodName && !manualStatus ? (

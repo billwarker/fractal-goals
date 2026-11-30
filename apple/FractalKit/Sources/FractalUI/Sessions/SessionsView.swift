@@ -37,13 +37,13 @@ struct SessionsView: View {
                         if scrolls { ScrollView { list } } else { list.frame(maxHeight: .infinity, alignment: .top) }
                     }
                     .frame(maxWidth: .infinity)
-                    .gridPaper(spacing: 16)
+                    .gridPaper(spacing: Metric.spacing("lg"))
                 }
             } else {
                 Group {
                     if scrolls { ScrollView { list } } else { list.frame(maxHeight: .infinity, alignment: .top) }
                 }
-                .gridPaper(spacing: 16)
+                .gridPaper(spacing: Metric.spacing("lg"))
             }
         }
         .background(Palette.appBackground)
@@ -98,19 +98,19 @@ struct SessionsView: View {
     /// PageHeader with its title hidden at phone width: the actions in a row that scrolls sideways.
     private var actions: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 12) {
+            HStack(spacing: Metric.spacing("md")) {
                 HeaderButton(title: "Manage Session Templates", variant: .primary) {
                     path.append(.page("/\(model.rootId)/manage-session-templates"))
                 }
                 HeaderButton(title: "Manage Activities") { path.append(.page("/\(model.rootId)/manage-activities")) }
             }
-            .padding(.horizontal, 12)
-            .padding(.bottom, 2)
+            .padding(.horizontal, Metric.spacing("md"))
+            .padding(.bottom, Metric.spacing("2xs"))
         }
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         // A sideways scroll view takes any height offered: the list below would squeeze it.
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.vertical, 12)
+        .padding(.vertical, Metric.spacing("md"))
         .background(Palette.appBackground)
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
         .accessibilityElement(children: .contain)
@@ -120,13 +120,13 @@ struct SessionsView: View {
     @ViewBuilder private var list: some View {
         VStack(spacing: 20) {
             if !model.loaded {
-                Text("Loading session data...").font(Metric.font(size: 14)).foregroundStyle(Palette.textMuted)
+                Text("Loading session data...").font(Metric.font("md")).foregroundStyle(Palette.textMuted)
                     .padding(40)
             } else if model.cards.isEmpty {
                 Text(model.query.hasActiveFilters
                      ? "No sessions match the current filters. Clear a filter or widen the dates."
                      : "Sessions are where you record practice against your goals. Start one with + Add Session at the top.")
-                    .font(Metric.font(size: 14)).foregroundStyle(Palette.textMuted).multilineTextAlignment(.center)
+                    .font(Metric.font("md")).foregroundStyle(Palette.textMuted).multilineTextAlignment(.center)
                     .padding(40)
             }
             ForEach(model.cards) { card in
@@ -134,14 +134,14 @@ struct SessionsView: View {
                                 delete: { deleting = card })
             }
             if model.hasMore {
-                VStack(spacing: 8) {
-                    Text(model.showingLabel).font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+                VStack(spacing: Metric.spacing("sm")) {
+                    Text(model.showingLabel).font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
                     Button(action: model.loadMore) {
                         Text(model.loadMoreLabel)
-                            .font(Metric.font(size: 14, weight: .medium))
+                            .font(Metric.font("md", weight: .medium))
                             .foregroundStyle(.white)
                             .padding(.vertical, 10)
-                            .padding(.horizontal, 24)
+                            .padding(.horizontal, Metric.spacing("xl"))
                             .background(Palette.brand, in: RoundedRectangle(cornerRadius: 6))
                     }
                     .buttonStyle(.plain)
@@ -150,7 +150,7 @@ struct SessionsView: View {
                 .padding(.top, 10)
             }
         }
-        .padding(12)
+        .padding(Metric.spacing("md"))
         .padding(.bottom, 20 + MobilePageFooter.height - 12)
     }
 }
@@ -175,8 +175,8 @@ struct SessionCardView: View {
         .padding(1)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(selected ? ThemeColor("color-bg-card-hover") : Palette.card)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8)
+        .clipShape(RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md"))
             .strokeBorder(selected ? Palette.brand : ThemeColor("color-border-card"), lineWidth: 1))
         .overlay(alignment: .topTrailing) {
             Button(action: delete) {
@@ -186,7 +186,7 @@ struct SessionCardView: View {
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .padding(8)
+            .padding(Metric.spacing("sm"))
             .accessibilityLabel("Delete session \(card.name)")
         }
         .contentShape(Rectangle())
@@ -198,14 +198,14 @@ struct SessionCardView: View {
     }
 
     private var top: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+            VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                HStack(spacing: Metric.spacing("sm")) {
                     Button { path.append(.page(openPath)) } label: {
                         if let _ = card.templateName {
                             TemplateNameBadge(name: card.name, color: card.templateColor)
                         } else {
-                            Text(card.name).font(Metric.font(size: 16, weight: .medium)).foregroundStyle(Palette.textPrimary)
+                            Text(card.name).font(Metric.font("lg", weight: .medium)).foregroundStyle(Palette.textPrimary)
                                 .lineHeight(16, 24.8)
                         }
                     }
@@ -214,10 +214,10 @@ struct SessionCardView: View {
                                          label: card.status)
                 }
                 if let description = card.description {
-                    Text(description).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                    Text(description).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                 }
             }
-            .padding(.trailing, 12)
+            .padding(.trailing, Metric.spacing("md"))
             Grid(alignment: .topLeading, horizontalSpacing: 8, verticalSpacing: 8) {
                 GridRow {
                     program
@@ -233,35 +233,35 @@ struct SessionCardView: View {
                 }
             }
         }
-        .padding(12)
+        .padding(Metric.spacing("md"))
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
     }
 
     /// MetaField: the label, then the value, muted and smaller when there is none.
     private func field(_ label: String, _ value: String?, emphasize: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted).lineHeight(11, 17.05)
+        VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+            Text(label).font(Metric.font("2xs")).foregroundStyle(Palette.textMuted).lineHeight(11, 17.05)
             if let value, !value.isEmpty {
-                Text(value).font(Metric.font(size: 14, weight: emphasize ? .medium : .regular))
+                Text(value).font(Metric.font("md", weight: emphasize ? .medium : .regular))
                     .foregroundStyle(Palette.textPrimary).lineHeight(14, 21.7)
             } else {
-                Text("-").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted).lineHeight(12, 18.6)
+                Text("-").font(Metric.font("xs")).foregroundStyle(Palette.textMuted).lineHeight(12, 18.6)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var program: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("Program").font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted).lineHeight(11, 17.05)
+        VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+            Text("Program").font(Metric.font("2xs")).foregroundStyle(Palette.textMuted).lineHeight(11, 17.05)
             if let program = card.program {
                 let dark = scheme == .dark
                 let color = program.programColor.map { ThemeColors.adapt($0, dark: dark, minContrast: ThemeColors.textContrast) }
                 Button {
                     if let id = program.programId { path.append(.page("/\(model.rootId)/programs/\(id)")) }
                 } label: {
-                    Text(program.programName).font(Metric.font(size: 13, weight: .medium))
+                    Text(program.programName).font(Metric.font("sm", weight: .medium))
                         .foregroundStyle(color.map { AnyShapeStyle(Color(hex: $0)) } ?? AnyShapeStyle(Palette.brand))
                 }
                 .buttonStyle(.plain)
@@ -270,10 +270,10 @@ struct SessionCardView: View {
                         Color(hex: ThemeColors.adapt($0, dark: dark, minContrast: ThemeColors.textContrast))
                     } ?? Palette.brand.color(dark: dark))
                     + Text(" • ").foregroundStyle(Palette.textMuted) + Text(program.dayName).foregroundStyle(Palette.textMuted))
-                    .font(Metric.font(size: 11))
+                    .font(Metric.font("2xs"))
             } else {
                 // An inline span in the card's 16/24.8 line, unlike MetaField's own block.
-                Text("-").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted).lineHeight(12, 24.8)
+                Text("-").font(Metric.font("xs")).foregroundStyle(Palette.textMuted).lineHeight(12, 24.8)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -283,19 +283,19 @@ struct SessionCardView: View {
     private var accomplishments: some View {
         let levels = app.goalLevels(rootId: model.rootId)
         let dark = scheme == .dark
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             Text("COMPLETED IN SESSION").font(Metric.font(size: 10)).tracking(0.3).foregroundStyle(Palette.textMuted)
-            FlowLayout(spacing: 8, lineSpacing: 8, alignment: .top) {
+            FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: 8, alignment: .top) {
                 ForEach(Array(card.completedGoals.enumerated()), id: \.offset) { _, goal in
                     Button {
                         if let id = goal["id"]?.string { path.append(.page("/\(model.rootId)/goals?goal=\(id)")) }
                     } label: {
-                        HStack(alignment: .top, spacing: 8) {
+                        HStack(alignment: .top, spacing: Metric.spacing("sm")) {
                             GoalIcon(shape: levels.icon(for: goal), color: Color(hex: levels.completedColor(dark: dark)),
                                      secondaryColor: Color(hex: levels.completedSecondaryColor(dark: dark)),
                                      isSmart: goal["is_smart"]?.bool ?? false, size: 16)
                                 .padding(.top, 1)
-                            Text(goal["name"]?.string ?? "").font(Metric.font(size: 13, weight: .medium))
+                            Text(goal["name"]?.string ?? "").font(Metric.font("sm", weight: .medium))
                                 .foregroundStyle(Palette.textPrimary).multilineTextAlignment(.leading)
                         }
                         .padding(.vertical, 6)
@@ -309,7 +309,7 @@ struct SessionCardView: View {
             }
         }
         .padding(.vertical, 10)
-        .padding(.horizontal, 12)
+        .padding(.horizontal, Metric.spacing("md"))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.cardAlt)
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
@@ -320,7 +320,7 @@ struct SessionCardView: View {
         Group {
             switch card.body {
             case .quick(let activities):
-                VStack(spacing: 12) {
+                VStack(spacing: Metric.spacing("md")) {
                     ForEach(Array(activities.enumerated()), id: \.offset) { _, activity in
                         ActivityCardView(content: model.content(for: activity, in: card))
                     }
@@ -328,15 +328,15 @@ struct SessionCardView: View {
             case .sections(let sections, let notes):
                 VStack(alignment: .leading, spacing: 0) {
                     if viewport.width >= 768 && sections.count > 1 {
-                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12, alignment: .top),
-                                            GridItem(.flexible(), spacing: 12, alignment: .top)], spacing: 12) {
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: Metric.spacing("md"), alignment: .top),
+                                            GridItem(.flexible(), spacing: Metric.spacing("md"), alignment: .top)], spacing: Metric.spacing("md")) {
                             ForEach(Array(sections.enumerated()), id: \.offset) { _, section in
                                 SectionColumnView(section: section, card: card, model: model, instances: instances)
                             }
                         }
                         .padding(.bottom, 4 + 12)
                     } else {
-                        VStack(spacing: 12) {
+                        VStack(spacing: Metric.spacing("md")) {
                             ForEach(Array(sections.enumerated()), id: \.offset) { _, section in
                                 SectionColumnView(section: section, card: card, model: model, instances: instances)
                             }
@@ -344,9 +344,9 @@ struct SessionCardView: View {
                         .padding(.bottom, 4 + 12)
                     }
                     if let notes {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Session Notes:").font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted)
-                            Text(notes).font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                        VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                            Text("Session Notes:").font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
+                            Text(notes).font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
                         }
                         .padding(10)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -356,11 +356,11 @@ struct SessionCardView: View {
                     }
                 }
             case .empty(let message):
-                Text(message).font(Metric.font(size: 16)).foregroundStyle(Palette.textMuted)
+                Text(message).font(Metric.font("lg")).foregroundStyle(Palette.textMuted)
                     .multilineTextAlignment(.center).padding(20).frame(maxWidth: .infinity)
             }
         }
-        .padding(12)
+        .padding(Metric.spacing("md"))
     }
 
     struct CloseMark: Shape {
@@ -387,17 +387,17 @@ struct SectionColumnView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(section.name)
-                .font(Metric.font(size: 14, weight: .semibold))
+                .font(Metric.font("md", weight: .semibold))
                 .foregroundStyle(Palette.textPrimary)
                 .lineHeight(14, 21.7)
-                .padding(.bottom, 8)
+                .padding(.bottom, Metric.spacing("sm"))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
-                .padding(.bottom, 4)
-            Text(section.duration).font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted).lineHeight(11, 17.05)
-                .padding(.bottom, 12)
+                .padding(.bottom, Metric.spacing("xs"))
+            Text(section.duration).font(Metric.font("2xs")).foregroundStyle(Palette.textMuted).lineHeight(11, 17.05)
+                .padding(.bottom, Metric.spacing("md"))
             if !section.items.isEmpty {
-                VStack(spacing: 8) {
+                VStack(spacing: Metric.spacing("sm")) {
                     ForEach(Array(section.items.enumerated()), id: \.offset) { _, item in
                         switch item {
                         case .activity(let activity):

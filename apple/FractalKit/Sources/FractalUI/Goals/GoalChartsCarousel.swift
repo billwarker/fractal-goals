@@ -26,14 +26,14 @@ struct GoalChartsCarousel: View {
 
     var body: some View {
         let items = model.chartItems(charts?.value)
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Text("Analytics").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textPrimary)
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+            HStack(spacing: Metric.spacing("sm")) {
+                Text("Analytics").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textPrimary)
                 Spacer()
                 if items.count > 1 {
                     Button { index = (index - 1 + items.count) % items.count } label: { Image(systemName: "chevron.left").frame(width: 32, height: 32) }
                         .accessibilityLabel("Previous chart")
-                    HStack(spacing: 4) {
+                    HStack(spacing: Metric.spacing("xs")) {
                         ForEach(items.indices, id: \.self) { i in
                             Circle().fill(i == index ? Palette.brand : Palette.border).frame(width: 6, height: 6)
                         }
@@ -43,16 +43,16 @@ struct GoalChartsCarousel: View {
                         .accessibilityLabel("Next chart")
                 }
                 Button("+ Add chart") { adding = true }
-                    .font(Metric.font(size: 12, weight: .medium)).foregroundStyle(Palette.textSecondary)
+                    .font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textSecondary)
                     .frame(minHeight: 44)
             }
             .buttonStyle(.plain)
             if items.isEmpty {
-                Text("Track this goal with a saved analytics chart.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                Text("Track this goal with a saved analytics chart.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             } else {
                 let item = items[min(index, items.count - 1)]
-                HStack(spacing: 8) {
-                    Text(item.name).font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(Palette.textPrimary).lineLimit(1)
+                HStack(spacing: Metric.spacing("sm")) {
+                    Text(item.name).font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary).lineLimit(1)
                     Spacer()
                     Button {
                         expandedItem = ExpandedChartItem(id: item.key, name: item.name, dashboardId: item.dashboardId, layout: item.layout)
@@ -66,7 +66,7 @@ struct GoalChartsCarousel: View {
                         Button("Remove this chart") {
                             run { try await model.detachChart(id); index = 0; await charts?.load() }
                         }
-                        .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                        .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                     }
                 }
                 if item.dashboardId == nil {
@@ -77,7 +77,7 @@ struct GoalChartsCarousel: View {
                 } else {
                     Button { path.append(.analytics(rootId: model.rootId, viewId: item.dashboardId)) } label: {
                         Label("Open this view in Analytics", systemImage: "chart.xyaxis.line")
-                            .font(Metric.font(size: 13, weight: .medium)).foregroundStyle(Palette.brand)
+                            .font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.brand)
                             .frame(maxWidth: .infinity, minHeight: 120)
                             .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 6))
                     }
@@ -91,7 +91,7 @@ struct GoalChartsCarousel: View {
             await read.load()
         }
         .sheet(isPresented: $adding) { addSheet(attached: Set(items.compactMap(\.dashboardId))) }
-        .sheet(item: $expandedItem) { item in
+        .fgModal(item: $expandedItem) { item in
             ExpandedGoalChartSheet(item: item, model: model, run: run, path: $path)
         }
     }
@@ -113,9 +113,9 @@ struct GoalChartsCarousel: View {
                         adding = false
                         run { try await model.attachChart(id); await charts?.load() }
                     } label: {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                             Text(view["name"]?.string ?? "").foregroundStyle(problem == nil ? Palette.textPrimary : Palette.textMuted)
-                            if let problem { Text(problem).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted) }
+                            if let problem { Text(problem).font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
                         }
                     }
                     .disabled(problem != nil)
@@ -149,9 +149,9 @@ struct ConditionChart: View {
         let palette = [Color(hex: "#3b82f6"), Color(hex: "#22c55e")]
         Group {
             if payload == nil {
-                Text(read?.failure == nil ? "Loading chart…" : "This chart couldn’t load.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                Text(read?.failure == nil ? "Loading chart…" : "This chart couldn’t load.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             } else if payload?["condition"].present == nil {
-                Text("This goal has no threshold to chart.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                Text("This goal has no threshold to chart.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             } else {
                 Chart {
                     ForEach(Array(built.series.enumerated()), id: \.offset) { index, series in
@@ -202,7 +202,7 @@ struct ExpandedGoalChartSheet: View {
     var body: some View {
         let saved = SavedViewChart(layout: item.layout)
         WebModal(title: item.name) {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
                 if item.dashboardId == nil {
                     ConditionChart(model: model, height: 300)
                 } else if saved.drawsNatively {
@@ -213,9 +213,9 @@ struct ExpandedGoalChartSheet: View {
                         path.append(.analytics(rootId: model.rootId, viewId: item.dashboardId))
                     } label: {
                         Label("Open full view in Analytics", systemImage: "chart.xyaxis.line")
-                            .font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.brand)
+                            .font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.brand)
                             .frame(maxWidth: .infinity, minHeight: 160)
-                            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 8))
+                            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
                     }
                     .buttonStyle(.plain)
                 }
@@ -229,14 +229,14 @@ struct ExpandedGoalChartSheet: View {
                         .buttonStyle(AppButtonStyle(variant: .secondary))
                     } else {
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("Create child goal from chart").font(Metric.font(size: 13, weight: .bold)).foregroundStyle(Palette.textPrimary)
+                            Text("Create child goal from chart").font(Metric.font("sm", weight: .bold)).foregroundStyle(Palette.textPrimary)
                             FormField(label: "Goal name", text: $goalName, placeholder: "Target goal")
                             FormField(label: "Target value (optional)", text: $targetValue, placeholder: "e.g. 100")
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("Deadline").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textPrimary)
+                            VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                                Text("Deadline").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textPrimary)
                                 DateField(day: $deadline)
                             }
-                            HStack(spacing: 8) {
+                            HStack(spacing: Metric.spacing("sm")) {
                                 Button("Cancel") { settingGoal = false }.buttonStyle(AppButtonStyle(variant: .secondary))
                                 Button("Create Goal") {
                                     var values = GoalFormValues()
@@ -281,9 +281,9 @@ struct SavedViewChartView: View {
         let lines = read?.value.map(view.series) ?? []
         Group {
             if read?.value == nil {
-                Text(read?.failure == nil ? "Loading chart…" : "This chart couldn’t load.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                Text(read?.failure == nil ? "Loading chart…" : "This chart couldn’t load.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             } else if lines.allSatisfy({ $0.series.points.isEmpty }) {
-                Text("Nothing to chart yet.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                Text("Nothing to chart yet.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             } else if let scatter = lines.first?.series, scatter.kind == .scatter {
                 ScatterChart(series: scatter, color: palette[0]).frame(height: height)
             } else {

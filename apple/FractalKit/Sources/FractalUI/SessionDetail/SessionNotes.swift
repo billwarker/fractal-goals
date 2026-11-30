@@ -18,35 +18,35 @@ struct SessionNoteRow: View {
     var body: some View {
         let id = note["id"]?.string ?? ""
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .top, spacing: 8) {
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .top, spacing: Metric.spacing("sm")) {
+                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                     if carried {
-                        Text("From an earlier session").font(Metric.font(size: 11, weight: .semibold)).foregroundStyle(Palette.brand)
+                        Text("From an earlier session").font(Metric.font("2xs", weight: .semibold)).foregroundStyle(Palette.brand)
                     }
                     if let index = note["set_index"]?.number {
-                        Text("Set #\(Int(index) + 1)").font(Metric.font(size: 11, weight: .bold)).foregroundStyle(Palette.textMuted)
+                        Text("Set #\(Int(index) + 1)").font(Metric.font("2xs", weight: .bold)).foregroundStyle(Palette.textMuted)
                     }
                     if editing {
                         VStack(alignment: .trailing, spacing: 6) {
                             TextField("Edit note...", text: $draft, axis: .vertical)
                                 .inputFont(13)
                                 .padding(6)
-                                .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.brand, lineWidth: 1))
-                            HStack(spacing: 8) {
+                                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.brand, lineWidth: 1))
+                            HStack(spacing: Metric.spacing("sm")) {
                                 Button("Cancel") { editing = false }
-                                    .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                                    .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                                 Button("Save") {
                                     let updated = draft.trimmingCharacters(in: .whitespacesAndNewlines)
                                     guard !updated.isEmpty else { return }
                                     editing = false
                                     run { try await model.updateNote(id, content: updated) }
                                 }
-                                .font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.brand)
+                                .font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.brand)
                             }
                         }
                     } else if let text = note["content"]?.string, !text.isEmpty {
-                        Text(text).font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary).fixedSize(horizontal: false, vertical: true)
+                        Text(text).font(Metric.font("sm")).foregroundStyle(Palette.textPrimary).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 0)
@@ -68,7 +68,7 @@ struct SessionNoteRow: View {
                         Button("Delete", role: .destructive) { run { try await model.deleteNote(id) } }
                     }
                 } label: {
-                    Text("···").font(Metric.font(size: 14, weight: .bold)).foregroundStyle(Palette.textMuted)
+                    Text("···").font(Metric.font("md", weight: .bold)).foregroundStyle(Palette.textMuted)
                         .frame(width: 44, height: 30).contentShape(Rectangle())
                 }
                 .accessibilityLabel("Note options")
@@ -76,10 +76,10 @@ struct SessionNoteRow: View {
             let attachments = note["attachments"]?.array ?? []
             if !attachments.isEmpty { AttachmentStrip(model: model, attachments: attachments) }
             if let label = SessionDetailModel.carryLabel(note) {
-                Label(label, systemImage: "pin.fill").font(Metric.font(size: 11, weight: .medium)).foregroundStyle(Palette.brand)
+                Label(label, systemImage: "pin.fill").font(Metric.font("2xs", weight: .medium)).foregroundStyle(Palette.brand)
             }
         }
-        .padding(8)
+        .padding(Metric.spacing("sm"))
         .background(carried ? AnyShapeStyle(ColorMix("color-brand-primary", 6, "color-bg-card")) : AnyShapeStyle(Palette.card),
                     in: RoundedRectangle(cornerRadius: 6))
         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(carried ? AnyShapeStyle(ColorMix("color-brand-primary", 40, "color-border")) : AnyShapeStyle(Palette.border),
@@ -159,7 +159,7 @@ struct SessionNoteComposer: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
                         ForEach(uploads) { upload in
-                            HStack(spacing: 4) {
+                            HStack(spacing: Metric.spacing("xs")) {
                                 if upload.asset != nil { Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.success) }
                                 else if upload.failure != nil { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.danger) }
                                 else { ProgressView(value: upload.progress).frame(width: 30) }
@@ -167,16 +167,16 @@ struct SessionNoteComposer: View {
                                 Button { uploads.removeAll { $0.id == upload.id } } label: { Image(systemName: "xmark") }
                                     .buttonStyle(.plain).accessibilityLabel("Remove \(upload.name)")
                             }
-                            .font(Metric.font(size: 11)).foregroundStyle(Palette.textSecondary)
-                            .padding(.horizontal, 8).frame(minHeight: 28)
+                            .font(Metric.font("2xs")).foregroundStyle(Palette.textSecondary)
+                            .padding(.horizontal, Metric.spacing("sm")).frame(minHeight: 28)
                             .background(Palette.card, in: Capsule())
                             .overlay(Capsule().strokeBorder(Palette.border, lineWidth: 1))
                         }
                     }
                 }
             }
-            if let notice { Text(notice).font(Metric.font(size: 11)).foregroundStyle(Palette.danger) }
-            HStack(spacing: 8) {
+            if let notice { Text(notice).font(Metric.font("2xs")).foregroundStyle(Palette.danger) }
+            HStack(spacing: Metric.spacing("sm")) {
                 TextField(placeholder, text: $text, axis: .vertical)
                     .inputFont(14).lineLimit(1...4)
                     .padding(.horizontal, 13).padding(.vertical, 11)

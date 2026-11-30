@@ -41,8 +41,8 @@ struct NotesFilterPane: View {
                         }
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 24)
+                .padding(.horizontal, Metric.spacing("lg"))
+                .padding(.bottom, Metric.spacing("xl"))
             }
             .scrollDismissesKeyboard(.interactively)
         }
@@ -68,13 +68,13 @@ struct NotesFilterPane: View {
             .padding(.bottom, -2)
             VStack(alignment: .leading, spacing: 10) {
                 if let day = model.query.day {
-                    Text("Showing \(NoteCardContent.literalDate(day))").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                    Text("Showing \(NoteCardContent.literalDate(day))").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                 }
                 if let heatmap = model.heatmap {
                     Text(heatmap.totalSessions > 0
                          ? "\(heatmap.totalSessions) note\(heatmap.totalSessions == 1 ? "" : "s") since \(heatmap.rangeStart)"
                          : "No matching notes yet.")
-                        .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                        .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                     if heatmap.totalSessions > 0 {
                         let byDate = Dictionary(heatmap.days.map { ($0.date, $0) }, uniquingKeysWith: { first, _ in first })
                         CalendarHeatmapView(
@@ -143,11 +143,11 @@ struct NotesFilterPane: View {
                                 } catch { self.error = (error as? APIError)?.message ?? "Something went wrong. Try again." }
                             }
                         }
-                        .font(Metric.font(size: 12, weight: .semibold))
-                        Button("Cancel") { confirmDelete = nil }.font(Metric.font(size: 12))
+                        .font(Metric.font("xs", weight: .semibold))
+                        Button("Cancel") { confirmDelete = nil }.font(Metric.font("xs"))
                     }
                 }
-                if let error { Text(error).font(Metric.font(size: 12)).foregroundStyle(Palette.danger) }
+                if let error { Text(error).font(Metric.font("xs")).foregroundStyle(Palette.danger) }
             }
         }
     }
@@ -159,9 +159,9 @@ struct NotesFilterPane: View {
             Button {
                 if active { model.query.savedFilterIds.removeAll { $0 == id } } else { model.query.savedFilterIds.append(id) }
             } label: {
-                Text(filter["name"]?.string ?? "").font(Metric.font(size: 12, weight: active ? .semibold : .regular))
+                Text(filter["name"]?.string ?? "").font(Metric.font("xs", weight: active ? .semibold : .regular))
                     .foregroundStyle(active ? Palette.textPrimary : Palette.textSecondary).lineLimit(1)
-                    .padding(.leading, 10).padding(.trailing, 2).frame(minHeight: 26)
+                    .padding(.leading, 10).padding(.trailing, Metric.spacing("2xs")).frame(minHeight: 26)
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(active ? .isSelected : [])
@@ -169,8 +169,8 @@ struct NotesFilterPane: View {
                 Button("Edit") { editing = .edit(filter) }
                 Button("Delete", role: .destructive) { confirmDelete = filter }
             } label: {
-                Text("···").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted).frame(minWidth: 22, minHeight: 22)
-                    .padding(.trailing, 2)
+                Text("···").font(Metric.font("xs")).foregroundStyle(Palette.textMuted).frame(minWidth: 22, minHeight: 22)
+                    .padding(.trailing, Metric.spacing("2xs"))
             }
             .accessibilityLabel("\(filter["name"]?.string ?? "") options")
         }
@@ -183,7 +183,7 @@ struct NotesFilterPane: View {
         PaneSection {
             PaneSectionHeader(title: "Categories") {
                 if model.query.categories.isEmpty {
-                    Text("Any").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                    Text("Any").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                 } else {
                     Button("Clear") { model.query.categories = [] }
                         .font(Metric.font(size: 12.5, weight: .semibold)).foregroundStyle(Palette.brand).frame(minHeight: 28)
@@ -208,7 +208,7 @@ struct CategoryPicker: View {
                     if selected { value.removeAll { $0 == category.value } } else { value.append(category.value) }
                 } label: {
                     HStack(spacing: 6) {
-                        Text(selected ? "✓" : "").font(Metric.font(size: 11, weight: .bold)).foregroundStyle(Palette.brand)
+                        Text(selected ? "✓" : "").font(Metric.font("2xs", weight: .bold)).foregroundStyle(Palette.brand)
                             .frame(width: 14, height: 14)
                             .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(selected ? Palette.brand : Palette.border, lineWidth: 1))
                         icon(category.value).frame(width: 13, height: 13)
@@ -299,7 +299,7 @@ struct SavedFilterDialog: View {
             Color.black.opacity(0.5).ignoresSafeArea().onTapGesture(perform: close).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text(filter == nil ? "Create filter" : "Edit filter").font(Metric.font(size: 18, weight: .semibold))
+                    Text(filter == nil ? "Create filter" : "Edit filter").font(Metric.font("xl", weight: .semibold))
                         .foregroundStyle(Palette.textPrimary).accessibilityAddTraits(.isHeader)
                     Spacer()
                     Button(action: close) {
@@ -307,10 +307,10 @@ struct SavedFilterDialog: View {
                     }
                     .buttonStyle(.plain).accessibilityLabel("Close")
                 }
-                .padding(.horizontal, 16).padding(.vertical, 12)
+                .padding(.horizontal, Metric.spacing("lg")).padding(.vertical, Metric.spacing("md"))
                 .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
                         field("Name") {
                             TextField("e.g. Form cues", text: $name).inputFont(14).inputBox()
                                 .onChange(of: name) { _, text in if text.count > 60 { name = String(text.prefix(60)) } }
@@ -323,8 +323,8 @@ struct SavedFilterDialog: View {
                                             Button("contains") { row.op = "contains" }
                                             Button("equals") { row.op = "equals" }
                                         } label: {
-                                            Text(row.op).font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
-                                                .padding(.horizontal, 8).frame(minHeight: 34)
+                                            Text(row.op).font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
+                                                .padding(.horizontal, Metric.spacing("sm")).frame(minHeight: 34)
                                                 .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
                                                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
                                         }
@@ -332,7 +332,7 @@ struct SavedFilterDialog: View {
                                             .inputFont(13).inputBox(height: 34)
                                         if rows.count > 1 {
                                             Button { rows.removeAll { $0.id == row.id } } label: {
-                                                Text("×").font(Metric.font(size: 18)).foregroundStyle(Palette.textMuted).frame(width: 34, height: 34)
+                                                Text("×").font(Metric.font("xl")).foregroundStyle(Palette.textMuted).frame(width: 34, height: 34)
                                             }
                                             .buttonStyle(.plain)
                                             .accessibilityLabel("Remove condition")
@@ -356,10 +356,10 @@ struct SavedFilterDialog: View {
                         field("Categories (none selected means any)") { CategoryPicker(value: $categories, levels: levels) }
                         if hasLinks {
                             Button { includeLinks.toggle() } label: {
-                                HStack(spacing: 8) {
+                                HStack(spacing: Metric.spacing("sm")) {
                                     PickerCheck(checked: includeLinks).scaleEffect(0.8).frame(width: 16, height: 16)
                                     Text(filter == nil ? "Also match the current \(linkLabel)" : "Keep its \(linkLabel) filter")
-                                        .font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary)
+                                        .font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
                                 }
                             }
                             .buttonStyle(.plain)
@@ -367,9 +367,9 @@ struct SavedFilterDialog: View {
                         if spec.isEmpty {
                             Text("Add some text or choose a category to save a filter.").font(Metric.font(size: 11.5)).foregroundStyle(Palette.textMuted)
                         }
-                        if let error { Text(error).font(Metric.font(size: 12)).foregroundStyle(Palette.danger) }
+                        if let error { Text(error).font(Metric.font("xs")).foregroundStyle(Palette.danger) }
                     }
-                    .padding(16)
+                    .padding(Metric.spacing("lg"))
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 10) {
@@ -378,39 +378,39 @@ struct SavedFilterDialog: View {
                     Button(filter == nil ? "Create filter" : "Save changes", action: save).buttonStyle(AppButtonStyle())
                         .disabled(busy || name.trimmingCharacters(in: .whitespaces).isEmpty || spec.isEmpty)
                 }
-                .padding(16)
+                .padding(Metric.spacing("lg"))
                 .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
             }
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 1))
-            .padding(12)
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
+            .padding(Metric.spacing("md"))
             .accessibilityAddTraits(.isModal)
         }
         .onAppear(perform: start)
     }
 
     private var segments: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: Metric.spacing("2xs")) {
             ForEach([(false, "Match all (AND)"), (true, "Match any (OR)")], id: \.0) { value, label in
                 Button { matchAny = value } label: {
                     Text(label).font(Metric.font(size: 12.5, weight: matchAny == value ? .semibold : .regular))
                         .foregroundStyle(matchAny == value ? Palette.textPrimary : Palette.textSecondary)
                         .padding(.horizontal, 10).frame(minHeight: 30)
                         .background(matchAny == value ? AnyShapeStyle(ThemeColor("color-bg-surface")) : AnyShapeStyle(.clear),
-                                    in: RoundedRectangle(cornerRadius: 4))
+                                    in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(matchAny == value ? .isSelected : [])
             }
         }
-        .padding(2)
+        .padding(Metric.spacing("2xs"))
         .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
     }
 
     private func field<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(label).font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary)
+            Text(label).font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
             content()
         }
     }

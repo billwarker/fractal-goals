@@ -23,7 +23,7 @@ struct NoteCardView: View {
     var body: some View {
         Group {
             if deleting {
-                Text("Deleting…").font(Metric.font(size: 14)).italic().foregroundStyle(Palette.textMuted)
+                Text("Deleting…").font(Metric.font("md")).italic().foregroundStyle(Palette.textMuted)
                     .padding(.vertical, 10).opacity(0.5)
             } else {
                 card
@@ -49,13 +49,13 @@ struct NoteCardView: View {
                     }
                     .padding(.top, 1)
                 }
-                .padding(.bottom, 4)
+                .padding(.bottom, Metric.spacing("xs"))
             }
             NoteContextLineView(content: content, path: $path)
             Text(model.time(note))
                 .font(Metric.font(size: 10)).foregroundStyle(Palette.textSecondary)
                 .frame(minHeight: 18, alignment: .leading)
-                .padding(.bottom, 4)
+                .padding(.bottom, Metric.spacing("xs"))
             if editing { editor } else { text }
         }
         .padding(.top, 13)
@@ -77,11 +77,11 @@ struct NoteCardView: View {
         switch content.heading {
         case .goal(let name, let prefix, let status):
             FlowLayout(spacing: 6, lineSpacing: 4) {
-                if let prefix { Text("\(prefix):").font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(Palette.textPrimary) }
+                if let prefix { Text("\(prefix):").font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary) }
                 Button {
                     if let goal = note["goal_id"]?.string { path.append(.page("/\(model.rootId)/goals?goal=\(goal)")) }
                 } label: {
-                    Text(name).font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                    Text(name).font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                         .multilineTextAlignment(.leading)
                 }
                 .buttonStyle(.plain)
@@ -94,19 +94,19 @@ struct NoteCardView: View {
                 if let programId { path.append(.page("/\(model.rootId)/programs/\(programId)")) }
             }
         case .text(let label):
-            Text(label).font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(Palette.textPrimary).lineLimit(1)
+            Text(label).font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary).lineLimit(1)
         case .none:
             EmptyView()
         }
     }
 
     private var badges: some View {
-        FlowLayout(spacing: 4, lineSpacing: 4) {
+        FlowLayout(spacing: Metric.spacing("xs"), lineSpacing: 4) {
             ForEach(Array(content.badges.enumerated()), id: \.offset) { _, badge in
                 switch badge {
                 case .text(let label):
                     Text(label).font(Metric.font(size: 10)).foregroundStyle(Palette.textSecondary).lineLimit(1)
-                        .padding(.vertical, 2).padding(.horizontal, 7)
+                        .padding(.vertical, Metric.spacing("2xs")).padding(.horizontal, 7)
                         .frame(maxWidth: 180)
                         .fixedSize()
                         .background(Palette.input, in: RoundedRectangle(cornerRadius: 10))
@@ -138,9 +138,9 @@ struct NoteCardView: View {
                 .foregroundStyle(Palette.textPrimary)
                 .focused($focused)
                 .padding(.vertical, 6)
-                .padding(.horizontal, 8)
-                .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(focused ? Palette.brand : Palette.border, lineWidth: 1))
+                .padding(.horizontal, Metric.spacing("sm"))
+                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(focused ? Palette.brand : Palette.border, lineWidth: 1))
                 .onSubmit(save)
             HStack(spacing: 6) {
                 editButton(systemImage: "checkmark", label: "Save note", action: save)
@@ -152,8 +152,8 @@ struct NoteCardView: View {
     private func editButton(systemImage: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage).font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.textSecondary)
-                .padding(.vertical, 4).padding(.horizontal, 9)
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                .padding(.vertical, Metric.spacing("xs")).padding(.horizontal, 9)
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -190,7 +190,7 @@ struct NoteCardView: View {
                 }
             }
         } label: {
-            Text("···").font(Metric.font(size: 16)).tracking(1).foregroundStyle(Palette.textMuted).opacity(0.72)
+            Text("···").font(Metric.font("lg")).tracking(1).foregroundStyle(Palette.textMuted).opacity(0.72)
                 .frame(width: 36, height: 36)
                 .contentShape(Rectangle())
         }
@@ -210,16 +210,16 @@ struct NoteContextLineView: View {
         if line || activity {
             VStack(alignment: .leading, spacing: 6) {
                 if line {
-                    FlowLayout(spacing: 12, lineSpacing: 4, alignment: .bottom) {
+                    FlowLayout(spacing: Metric.spacing("md"), lineSpacing: 4, alignment: .bottom) {
                         if let goalPath = content.goalPath {
-                            Text(goalPath).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted).lineHeight(12, 18.6)
+                            Text(goalPath).font(Metric.font("xs")).foregroundStyle(Palette.textMuted).lineHeight(12, 18.6)
                         }
                         if let values = content.setValues {
-                            Text(values).font(Metric.font(size: 12, weight: .semibold).monospacedDigit()).foregroundStyle(Palette.textSecondary)
+                            Text(values).font(Metric.font("xs", weight: .semibold).monospacedDigit()).foregroundStyle(Palette.textSecondary)
                         }
                         if let link = content.link {
                             Button { path.append(.page(link.path)) } label: {
-                                Text(link.label).font(Metric.font(size: 12, weight: .semibold)).underline()
+                                Text(link.label).font(Metric.font("xs", weight: .semibold)).underline()
                                     .foregroundStyle(Palette.textSecondary)
                             }
                             .buttonStyle(.plain)
@@ -229,30 +229,30 @@ struct NoteContextLineView: View {
                 if activity {
                     VStack(alignment: .leading, spacing: 6) {
                         if !content.instanceSets.isEmpty {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                                 ForEach(Array(content.instanceSets.enumerated()), id: \.offset) { _, set in
                                     HStack(spacing: 10) {
                                         Text(set.label).foregroundStyle(Palette.textMuted).frame(minWidth: 44, alignment: .leading)
                                         Text(set.values).foregroundStyle(set.current ? Palette.textPrimary : Palette.textSecondary)
                                     }
                                     .fontWeight(set.current ? .semibold : .regular)
-                                    .padding(.vertical, 2).padding(.horizontal, 6)
+                                    .padding(.vertical, Metric.spacing("2xs")).padding(.horizontal, 6)
                                     .background(set.current ? AnyShapeStyle(ColorMix("color-brand-primary", 14, "transparent")) : AnyShapeStyle(.clear),
-                                                in: RoundedRectangle(cornerRadius: 4))
+                                                in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                                 }
                             }
-                            .font(Metric.font(size: 12).monospacedDigit())
+                            .font(Metric.font("xs").monospacedDigit())
                         } else if let values = content.instanceValues {
-                            Text(values).font(Metric.font(size: 12, weight: .semibold).monospacedDigit()).foregroundStyle(Palette.textSecondary)
+                            Text(values).font(Metric.font("xs", weight: .semibold).monospacedDigit()).foregroundStyle(Palette.textSecondary)
                         }
                         if let plan = content.planNote {
-                            Text("Plan: \(plan)").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                            Text("Plan: \(plan)").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                         }
                     }
                     .padding(.vertical, 9)
                     .padding(.horizontal, 11)
-                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 4))
-                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                 }
             }
             .padding(.bottom, 6)
@@ -265,15 +265,15 @@ struct PinBadge: View {
     let label: String
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Metric.spacing("xs")) {
             PinIcon().stroke(Palette.brand, style: StrokeStyle(lineWidth: 2.25 / 2, lineCap: .round, lineJoin: .round))
                 .frame(width: 12, height: 12)
-            Text(label).font(Metric.font(size: 11, weight: .semibold)).foregroundStyle(Palette.brand).lineLimit(1)
+            Text(label).font(Metric.font("2xs", weight: .semibold)).foregroundStyle(Palette.brand).lineLimit(1)
         }
         .frame(minHeight: 18)
         .padding(.vertical, 1)
         .padding(.leading, 6)
-        .padding(.trailing, 8)
+        .padding(.trailing, Metric.spacing("sm"))
         .background(ColorMix("color-brand-primary", 14, "transparent"), in: Capsule())
     }
 }
@@ -297,7 +297,7 @@ struct ProgramHeading: View {
             (Text(name).foregroundStyle(tint(color))
                 + Text(date.map { _ in " · " } ?? "").foregroundStyle(Palette.textPrimary.color(dark: dark))
                 + Text(date ?? "").foregroundStyle(tint(dateColor)))
-                .font(Metric.font(size: 13, weight: .semibold))
+                .font(Metric.font("sm", weight: .semibold))
                 .lineLimit(1)
         }
         .buttonStyle(.plain)
@@ -311,8 +311,8 @@ struct ReviewStatusBadge: View {
     var body: some View {
         if let label = GoalReview.statuses.first(where: { $0.value == status })?.label {
             let token = status == "on_track" ? "color-brand-success" : status == "at_risk" ? "color-brand-warning" : "color-brand-danger"
-            Text(label).font(Metric.font(size: 11, weight: .bold)).foregroundStyle(ThemeColor(token))
-                .padding(.vertical, 1).padding(.horizontal, 8)
+            Text(label).font(Metric.font("2xs", weight: .bold)).foregroundStyle(ThemeColor(token))
+                .padding(.vertical, 1).padding(.horizontal, Metric.spacing("sm"))
                 .background(ColorMix(.token(token), 14, "transparent"), in: Capsule())
         }
     }
@@ -327,8 +327,8 @@ struct ReviewBody: View {
         VStack(alignment: .leading, spacing: 6) {
             ForEach(answers, id: \.key) { prompt in
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(prompt.heading).font(Metric.font(size: 11, weight: .bold)).foregroundStyle(Palette.textMuted)
-                    Text(review[prompt.key]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                    Text(prompt.heading).font(Metric.font("2xs", weight: .bold)).foregroundStyle(Palette.textMuted)
+                    Text(review[prompt.key]?.string ?? "").font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
                         .lineHeight(13, 13 * 1.45)
                 }
             }
@@ -351,7 +351,7 @@ struct NoteMarkdown: View {
                         .foregroundStyle(Palette.textPrimary)
                 } else {
                     Text(Self.inline(block))
-                        .font(Metric.font(size: 14))
+                        .font(Metric.font("md"))
                         .foregroundStyle(Palette.textPrimary)
                         .lineHeight(14, 21)
                         .tint(Palette.brand)

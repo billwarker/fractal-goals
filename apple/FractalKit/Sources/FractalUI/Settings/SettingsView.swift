@@ -73,7 +73,7 @@ struct SettingsView: View {
                         }
                     } label: {
                         HStack(spacing: Metric.spacing("md")) {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                                 Text(section.label).font(Metric.font("lg", weight: .medium)).foregroundStyle(Palette.textPrimary)
                                 Text(section.summary).font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
                             }
@@ -102,7 +102,7 @@ struct SettingsView: View {
         VStack(spacing: 0) {
             HStack(spacing: Metric.spacing("sm")) {
                 Button { open = nil } label: {
-                    HStack(spacing: 2) {
+                    HStack(spacing: Metric.spacing("2xs")) {
                         Image(systemName: "chevron.left").font(.system(size: 14, weight: .semibold))
                         Text("All settings").font(Metric.font("md"))
                     }
@@ -126,6 +126,7 @@ struct SettingsDivider: View {
 }
 
 /// A titled group of rows: the rule right under the title, a description below it.
+/// @web settings/SettingsSection
 struct SettingsSection<Content: View>: View {
     let title: String
     var description: String?
@@ -133,15 +134,23 @@ struct SettingsSection<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
+        // SettingsSection's measured title, description and rows (ComponentSpecs.settingsSection).
+        let spec = ComponentSpecs.settingsSection
+        let titleBox = spec[part: "title"] ?? spec.root
+        let descriptionBox = spec[part: "description"] ?? spec.root
+        let rowBox = spec[part: "row"] ?? spec.root
         VStack(alignment: .leading, spacing: 0) {
-            Text(title).font(Metric.font("base", weight: .semibold)).foregroundStyle(danger ? Palette.danger : Palette.textPrimary)
-                .padding(.bottom, 6)
+            Text(title).specText(titleBox).foregroundStyle(danger ? Palette.danger : Palette.textPrimary)
+                .padding(.bottom, titleBox.padding.bottom)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                // The rule under the title takes its own height, as the web's border does.
+                .padding(.bottom, 1)
                 .overlay(alignment: .bottom) { Rectangle().fill(danger ? AnyShapeStyle(Palette.danger.opacity(0.4)) : AnyShapeStyle(Palette.border)).frame(height: 1) }
             if let description {
-                Text(description).font(Metric.font("sm")).foregroundStyle(Palette.textSecondary).lineSpacing(3).padding(.top, 10)
+                Text(description).specText(descriptionBox).padding(.top, titleBox.space(to: descriptionBox))
             }
-            VStack(alignment: .leading, spacing: 0) { content }.padding(.top, Metric.spacing("xs"))
+            VStack(alignment: .leading, spacing: 0) { content }
+                .padding(.top, description == nil ? rowBox.y - titleBox.height : descriptionBox.space(to: rowBox))
         }
         .padding(danger ? Metric.spacing("md") : 0)
         .background(danger ? AnyShapeStyle(Palette.danger.opacity(0.05)) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
@@ -162,11 +171,13 @@ struct SettingsRow<Control: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             if !first { SettingsDivider() }
-            let text = VStack(alignment: .leading, spacing: 2) {
-                Text(label).font(Metric.font("md", weight: .medium)).foregroundStyle(Palette.textPrimary)
+            let spec = ComponentSpecs.settingsSection
+            let labelBox = spec[part: "label"] ?? spec.root
+            let helpBox = spec[part: "help"] ?? spec.root
+            let text = VStack(alignment: .leading, spacing: labelBox.space(to: helpBox)) {
+                Text(label).specText(labelBox)
                 if let description {
-                    Text(description).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary).lineSpacing(2)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Text(description).specText(helpBox).fixedSize(horizontal: false, vertical: true)
                 }
             }
             Group {
@@ -330,7 +341,7 @@ struct GeneralSettingsPage: View {
     private func timeField(_ title: String, _ key: WritableKeyPath<ThemePreference, String>) -> some View {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
-        return VStack(alignment: .leading, spacing: 4) {
+        return VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
             Text(title).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
             DatePicker(title, selection: Binding(
                 get: { formatter.date(from: model.theme[keyPath: key]) ?? Date() },
@@ -390,14 +401,14 @@ struct AccountSettingsPage: View {
                 let fractals = model.fractals
                 if !fractals.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Count from").font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                        Text("Count from").font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textSecondary)
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 6) {
                                 Button {
                                     model.usageRootIds = []
                                     Task { await model.reloadUsage() }
                                 } label: {
-                                    Text("All fractals").font(Metric.font(size: 12, weight: .medium))
+                                    Text("All fractals").font(Metric.font("xs", weight: .medium))
                                         .foregroundStyle(model.usageRootIds.isEmpty ? Palette.brand : Palette.textPrimary)
                                         .padding(.horizontal, 10).padding(.vertical, 5)
                                         .background(model.usageRootIds.isEmpty ? AnyShapeStyle(ColorMix("color-brand-primary", 14, "color-bg-card")) : AnyShapeStyle(Palette.cardAlt), in: Capsule())
@@ -410,7 +421,7 @@ struct AccountSettingsPage: View {
                                         if on { model.usageRootIds.remove(f.id) } else { model.usageRootIds.insert(f.id) }
                                         Task { await model.reloadUsage() }
                                     } label: {
-                                        Text(f.name).font(Metric.font(size: 12, weight: .medium))
+                                        Text(f.name).font(Metric.font("xs", weight: .medium))
                                             .foregroundStyle(on ? Palette.brand : Palette.textPrimary)
                                             .padding(.horizontal, 10).padding(.vertical, 5)
                                             .background(on ? AnyShapeStyle(ColorMix("color-brand-primary", 14, "color-bg-card")) : AnyShapeStyle(Palette.cardAlt), in: Capsule())
@@ -421,7 +432,7 @@ struct AccountSettingsPage: View {
                             }
                         }
                     }
-                    .padding(.vertical, 4)
+                    .padding(.vertical, Metric.spacing("xs"))
                 }
                 if model.usage == nil {
                     ProgressView().padding(.vertical, Metric.spacing("sm"))
@@ -516,7 +527,7 @@ struct AccountSettingsPage: View {
     }
 
     private func usage(_ row: SettingsModel.QuotaRow) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
             HStack {
                 Text(row.label.prefix(1).uppercased() + row.label.dropFirst()).font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
                 Spacer()
@@ -625,10 +636,10 @@ struct StorageSettingsPage: View {
                 SettingsSection(title: "Limits") {
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(limitLines(limits), id: \.self) { line in
-                            HStack(alignment: .firstTextBaseline, spacing: 8) { Text("•"); Text(line).fixedSize(horizontal: false, vertical: true) }
+                            HStack(alignment: .firstTextBaseline, spacing: Metric.spacing("sm")) { Text("•"); Text(line).fixedSize(horizontal: false, vertical: true) }
                         }
                         Text("Disconnecting or deleting a note never deletes files from your storage.")
-                            .foregroundStyle(Palette.textSecondary).padding(.top, 4)
+                            .foregroundStyle(Palette.textSecondary).padding(.top, Metric.spacing("xs"))
                     }
                     .font(Metric.font("sm")).foregroundStyle(Palette.textPrimary).padding(.top, Metric.spacing("sm"))
                 }
@@ -688,7 +699,7 @@ struct GoalCharacteristicsPage: View {
         VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
             if let message { Text(message).font(Metric.font("sm")).foregroundStyle(Palette.brand) }
             SettingsSection(title: "Goal Levels", description: "Customise each level’s icon, colour, child sorting and reviews.") {
-                VStack(spacing: 12) {
+                VStack(spacing: Metric.spacing("md")) {
                     ForEach(levels, id: \.self) { level in
                         let id = level["id"]?.string ?? ""
                         let name = level["name"]?.string ?? "Level"
@@ -697,7 +708,7 @@ struct GoalCharacteristicsPage: View {
                         let secondary = level["secondary_color"]?.string ?? "#1e293b"
                         let sort = level["sort_children_by"]?.string ?? "manual"
                         let reviews = level["uses_reviews"]?.bool ?? false
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                             HStack(spacing: 10) {
                                 GoalIcon(shape: icon, color: Color(hex: primary), secondaryColor: Color(hex: secondary), isSmart: true, size: 28)
                                 Text(name).font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
@@ -708,17 +719,17 @@ struct GoalCharacteristicsPage: View {
                                     }
                                 } label: {
                                     Text(icon).font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.brand)
-                                        .padding(.horizontal, 8).padding(.vertical, 4)
-                                        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 4))
+                                        .padding(.horizontal, Metric.spacing("sm")).padding(.vertical, Metric.spacing("xs"))
+                                        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                                 }
                             }
-                            HStack(spacing: 12) {
+                            HStack(spacing: Metric.spacing("md")) {
                                 Menu {
                                     ForEach(Self.sortOptions, id: \.id) { opt in
                                         Button(opt.label) { save(id, ["sort_children_by": .string(opt.id)]) }
                                     }
                                 } label: {
-                                    HStack(spacing: 4) {
+                                    HStack(spacing: Metric.spacing("xs")) {
                                         Text("Sort: \(Self.sortOptions.first { $0.id == sort }?.label ?? sort)")
                                             .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                                         Image(systemName: "chevron.down").font(.system(size: 9)).foregroundStyle(Palette.textMuted)
@@ -730,7 +741,7 @@ struct GoalCharacteristicsPage: View {
                                     .font(Metric.font("xs"))
                             }
                         }
-                        .padding(12)
+                        .padding(Metric.spacing("md"))
                         .background(Palette.appBackground, in: RoundedRectangle(cornerRadius: 6))
                         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border))
                     }
@@ -764,10 +775,10 @@ struct AIConnectionsPage: View {
                     Text("No AI connections configured yet.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
                         .padding(.vertical, 6)
                 } else {
-                    VStack(spacing: 8) {
+                    VStack(spacing: Metric.spacing("sm")) {
                         ForEach(model.aiConnections, id: \.self) { conn in
                             HStack {
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                                     Text(conn["name"]?.string ?? conn["provider"]?.string ?? "Connection")
                                         .font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                                     Text(conn["provider"]?.string ?? "").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
@@ -831,13 +842,13 @@ struct GettingStartedPage: View {
                     Text("You’re all set up! Create goals, log sessions, and track progress in Analytics.")
                         .font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
                 } else {
-                    VStack(spacing: 8) {
+                    VStack(spacing: Metric.spacing("sm")) {
                         ForEach(steps, id: \.self) { step in
                             let done = step["completed"]?.bool == true
                             HStack(spacing: 10) {
                                 Image(systemName: done ? "checkmark.circle.fill" : "circle")
                                     .foregroundStyle(done ? Palette.success : Palette.textMuted)
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                                     Text(step["title"]?.string ?? step["label"]?.string ?? "Step")
                                         .font(Metric.font("md", weight: .medium)).foregroundStyle(Palette.textPrimary)
                                     if let desc = step["description"]?.string, !desc.isEmpty {
@@ -859,7 +870,7 @@ struct GettingStartedPage: View {
                     }
                 }
                 .buttonStyle(AppButtonStyle(variant: .secondary))
-                .padding(.top, 8)
+                .padding(.top, Metric.spacing("sm"))
             }
         }
         .task { await model.loadOnboarding() }

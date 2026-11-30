@@ -46,6 +46,21 @@ and what the iPhone last matched (planning/iphone-component-parity-system-2026-1
   `specText` apply a measured box: border-box insets, the web's line height, opacity composited as one layer.
   Space parts by where the web put them (`SpecBox.space(to:)`), never by subtracting heights. Text weights are
   as rendered: the app loads DM Sans at 400–600, so a declared 700 draws at 600.
+- **Overlays:** `.fgModal` presents `WebModal` as the web's Modal on a phone (a card 8pt from the edges over
+  the backdrop by default, sized to its content; `widthShare`/`maxHeightShare` for modals whose CSS sizes
+  them). `.fgDropdown` anchors a menu like the web's portal dropdowns (no arrow). Bottom sheets use the
+  measured ResponsiveSidePane panel.
+- **Surface recipes:** `tests/fixtures/surface_recipes.json` opens each overlay by role and accessible name, so
+  both platforms must share those names. `npm run parity:surfaces` runs them on mobile web
+  (`surface-recipes.mjs`, at the iPhone's safe area) and in the app (`apple/scripts/surface-capture.sh`,
+  `SurfaceRecipeTests`), then `surface-diff.mjs` compares each panel's frame (within 2pt). Web overlays mark
+  their root `data-parity-surface="modal|sheet|dropdown"`; native ones `.paritySurface(...)`, in UI tests only.
+- **Hand-set sizes:** `apple/scripts/check-native-literals.mjs` (CI) counts literal font sizes, paddings,
+  spacings, radii, frames and colours per FractalUI screen file; budgets (`apple/literal-budget.json`) only
+  fall. Use a primitive, ComponentSpecs or a token instead.
+- **Signed in once:** audits reuse one session. Browser runs share the sweep's saved state
+  (`client/scripts/lib/showcaseSession.mjs`); UI tests keep theirs in a file (`FileCredentialStore`) and can
+  open straight at a page (`XCUIApplication.showcase(start: "/<root>/programs")`, `FRACTAL_UI_START`).
 - **Measured against the web:** `npm run parity:diff` captures the web gallery and the iPhone's
   (`FractalUI/Gallery`, the app launched with `--gallery`), then `component-diff.mjs` compares each specimen:
   size within 1pt and at least 93% of pixels the same, in light and dark. Scores are a ratchet
@@ -61,6 +76,9 @@ Before building or changing an iPhone screen or overlay:
 2. Mark each iPhone view with the web component it matches: `/// @web atoms/Button` (or the existing
    `/// components/….jsx` doc comment); set the entry's `native` and `status`.
 3. For a primitive, add its specimen to the iPhone gallery and run `npm run parity:diff`; no score may drop.
+   For an overlay (modal, sheet, dropdown), add a recipe to `tests/fixtures/surface_recipes.json` and run
+   `npm run parity:surfaces`. Present modals with `.fgModal` (card, sheet or fullscreen, as the web's
+   `mobilePresentation`), never `.sheet`; anchored menus with `.fgDropdown`, never `.popover`.
    For a screen, check it side by side (`apple/scripts/parity-capture.sh`). Then run `check-components` and
    `check-parity`.
 4. iPhone-only improvements come after the baseline matches: declare them in the entry's `enhancements`

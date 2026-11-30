@@ -20,13 +20,13 @@ struct SelectionView: View {
             header
                 .padding(.top, 20)
                 .padding(.bottom, 30)
-            VStack(spacing: 12) {
+            VStack(spacing: Metric.spacing("md")) {
                 ForEach(model.fractals) { fractal in card(fractal) }
                 newFractalCard
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, Metric.spacing("md"))
         }
-        .padding(.bottom, 16)
+        .padding(.bottom, Metric.spacing("lg"))
     }
 
     var body: some View {
@@ -45,13 +45,13 @@ struct SelectionView: View {
             }
         }
         .task { await model.observe() }
-        .sheet(item: $deleting) { fractal in
+        .fgModal(item: $deleting) { fractal in
             DeleteConfirmView(title: "Delete Fractal Tree?", message: "Are you sure you want to delete \"\(fractal.name)\"?",
                               requiredText: "delete") {
                 await model.delete(fractal)
             }
         }
-        .sheet(isPresented: $creatingFractal) {
+        .fgModal(isPresented: $creatingFractal) {
             NewFractalSheet(model: model) { createdId in
                 creatingFractal = false
                 if let createdId { path.append(.goals(rootId: createdId)) }
@@ -78,7 +78,7 @@ struct SelectionView: View {
                          secondaryColor: Color(hex: levels.secondaryColor(for: goal, dark: dark)),
                          isSmart: smart, size: 200, animated: app.animatedIcons)
                 Text("FRACTAL GOALS")
-                    .font(Metric.font(size: 22, weight: .heavy))
+                    .font(Metric.font("2xl", weight: .heavy))
                     .tracking(1)
                     .foregroundStyle(Color(hex: text))
                     .shadow(color: text == "#1a1a1a" ? .clear : .black.opacity(0.8), radius: 5, y: 2)
@@ -112,11 +112,11 @@ struct SelectionView: View {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(spacing: Metric.spacing("sm")) {
                     Text(fractal.name)
-                        .font(Metric.font(size: 18, weight: .semibold))
+                        .font(Metric.font("xl", weight: .semibold))
                         .foregroundStyle(Palette.textPrimary)
                         .multilineTextAlignment(.center)
                     Text(typeDisplayName(fractal.type))
-                        .font(Metric.font(size: 12, weight: .bold))
+                        .font(Metric.font("xs", weight: .bold))
                         .foregroundStyle(Palette.textSecondary)
                     GoalIcon(shape: levels.icon(for: fractal.goal),
                              color: Color(hex: levels.color(for: fractal.goal, dark: dark)),
@@ -126,7 +126,7 @@ struct SelectionView: View {
                 .frame(maxWidth: .infinity)
                 Spacer(minLength: Metric.spacing("md"))
                 Text(SelectionModel.createdLabel(fractal.createdAt))
-                    .font(Metric.font(size: 11))
+                    .font(Metric.font("2xs"))
                     .foregroundStyle(Palette.textSecondary)
             }
             .padding(20)
@@ -149,7 +149,7 @@ struct SelectionView: View {
         Button { creatingFractal = true } label: {
             VStack(spacing: Metric.spacing("sm")) {
                 Text("+").font(Metric.font(size: 48, weight: .light)).foregroundStyle(Palette.textMuted)
-                Text("New Fractal").font(Metric.font(size: 18, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                Text("New Fractal").font(Metric.font("xl", weight: .semibold)).foregroundStyle(Palette.textPrimary)
             }
             .frame(maxWidth: .infinity, minHeight: 144)
             .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("lg")))
@@ -191,17 +191,17 @@ private struct NewFractalSheet: View {
             VStack(alignment: .leading, spacing: 14) {
                 FormField(label: "Name", text: $name, placeholder: "Ultimate Goal name")
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Description").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textPrimary)
+                    Text("Description").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textPrimary)
                     TextField("Describe your ultimate goal...", text: $description, axis: .vertical)
-                        .inputFont(14).lineLimit(3, reservesSpace: true).padding(.vertical, 8).inputBox()
+                        .inputFont(14).lineLimit(3, reservesSpace: true).padding(.vertical, Metric.spacing("sm")).inputBox()
                 }
-                HStack(alignment: .top, spacing: 12) {
+                HStack(alignment: .top, spacing: Metric.spacing("md")) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Start date").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textPrimary)
+                        Text("Start date").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textPrimary)
                         DateField(day: $startedAt, latest: deadline)
                     }
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Deadline").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textPrimary)
+                        Text("Deadline").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textPrimary)
                         DateField(day: $deadline, earliest: startedAt)
                     }
                 }
@@ -215,34 +215,41 @@ struct DeleteConfirmView: View {
     let title: String
     let message: String
     var requiredText: String?
+    var confirmText = "Delete"
     let confirm: () async -> Bool
     @Environment(\.dismiss) private var dismiss
     @State private var typed = ""
     @State private var working = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
-            Text(title).font(Metric.font("xl", weight: .bold)).foregroundStyle(Palette.textPrimary)
-            Text(message).font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
+        let mismatch = requiredText.map { typed.trimmingCharacters(in: .whitespaces).lowercased() != $0 } ?? false
+        WebModal(title: title, primary: working ? "Deleting..." : confirmText, primaryDisabled: mismatch, working: working, danger: true,
+                 primaryAction: {
+                     working = true
+                     Task {
+                         if await confirm() { dismiss() }
+                         working = false
+                     }
+                 }) {
+            FGText(message, tone: .secondary)
             if let requiredText {
-                FormField(label: "Type \"\(requiredText)\" to confirm", text: $typed, placeholder: requiredText)
-            }
-            HStack(spacing: Metric.spacing("md")) {
-                Button("Cancel") { dismiss() }.buttonStyle(AppButtonStyle(variant: .secondary))
-                Button(working ? "Deleting..." : "Delete") {
-                    working = true
-                    Task {
-                        if await confirm() { dismiss() }
-                        working = false
-                    }
+                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                    Text("TYPE \"\(requiredText.uppercased())\" TO CONFIRM")
+                        .font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.danger)
+                    FGTextField(text: $typed, placeholder: "Type \"\(requiredText)\"")
                 }
-                .buttonStyle(AppButtonStyle())
-                .tint(Palette.danger.color(dark: true))
-                .disabled(working || (requiredText.map { typed.trimmingCharacters(in: .whitespaces).lowercased() != $0 } ?? false))
             }
+            // The web's warning strip.
+            HStack(spacing: 6) {
+                FGIcon(WebIcons.alertTriangle, size: 14)
+                Text("This action cannot be undone.").font(Metric.font("xs"))
+            }
+            .foregroundStyle(Palette.danger)
+            .frame(maxWidth: .infinity)
+            .padding(Metric.spacing("sm"))
+            .background(Color(.sRGB, red: 1, green: 82 / 255, blue: 82 / 255, opacity: 0.1), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
+                .strokeBorder(Color(.sRGB, red: 1, green: 82 / 255, blue: 82 / 255, opacity: 0.2), lineWidth: 1))
         }
-        .padding(Metric.spacing("xl"))
-        .presentationDetents([.medium])
-        .background(Palette.elevated)
     }
 }

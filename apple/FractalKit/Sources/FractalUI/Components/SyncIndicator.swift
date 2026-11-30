@@ -15,9 +15,9 @@ struct SyncIndicator: View {
             if let line = model.line {
                 HStack(spacing: 6) {
                     Circle().fill(color(line.tone)).frame(width: 7, height: 7)
-                    Text(line.label).font(Metric.font(size: 12, weight: .medium)).foregroundStyle(Palette.textPrimary)
+                    Text(line.label).font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textPrimary)
                     if let detail = line.detail {
-                        Text("· \(detail)").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted).lineLimit(1)
+                        Text("· \(detail)").font(Metric.font("xs")).foregroundStyle(Palette.textMuted).lineLimit(1)
                     }
                     Spacer(minLength: 4)
                     if let session = line.finishSession {
@@ -50,19 +50,19 @@ struct SyncIndicator: View {
     }
 
     private func action(_ title: String, _ perform: @escaping () -> Void) -> some View {
-        Button(title, action: perform).font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.brand).frame(minHeight: 32)
+        Button(title, action: perform).font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.brand).frame(minHeight: 32)
     }
 
     private var review: some View {
         NavigationStack {
             List {
                 Text("The server didn't accept these. Retry if something has changed, or discard to keep the server's version.")
-                    .font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary)
+                    .font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
                 ForEach(model.refused) { change in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(change.title).font(Metric.font(size: 14, weight: .semibold))
-                        Text(change.reason).font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
-                        Text(change.expiry).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                        Text(change.title).font(Metric.font("md", weight: .semibold))
+                        Text(change.reason).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
+                        Text(change.expiry).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                         HStack {
                             Button("Retry") { Task { await model.retry(change.id) } }
                             Button("Discard", role: .destructive) { Task { await model.discard(change.id) } }

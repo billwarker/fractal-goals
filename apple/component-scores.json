@@ -37,6 +37,18 @@
         "dh": 0
       }
     },
+    "activitySummaryRail.compact": {
+      "light": {
+        "score": 0.921,
+        "dw": 0,
+        "dh": 1.01
+      },
+      "dark": {
+        "score": 0.921,
+        "dw": 0,
+        "dh": 1.01
+      }
+    },
     "activityTagBadges": {
       "light": {
         "score": 0.988,
@@ -623,6 +635,18 @@
         "score": 1,
         "dw": 0,
         "dh": 0
+      }
+    },
+    "dropdownMenu": {
+      "light": {
+        "score": 0.99,
+        "dw": 0,
+        "dh": 0.22
+      },
+      "dark": {
+        "score": 0.993,
+        "dw": 0,
+        "dh": 0.22
       }
     },
     "emptyState": {
@@ -1309,6 +1333,54 @@
         "dh": 0
       }
     },
+    "modal.card": {
+      "light": {
+        "score": 0.978,
+        "dw": 0,
+        "dh": 0.17
+      },
+      "dark": {
+        "score": 0.99,
+        "dw": 0,
+        "dh": 0.17
+      }
+    },
+    "modal.fullscreen": {
+      "light": {
+        "score": 0.982,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.978,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "modal.sheet": {
+      "light": {
+        "score": 0.997,
+        "dw": 0,
+        "dh": 0.17
+      },
+      "dark": {
+        "score": 0.997,
+        "dw": 0,
+        "dh": 0.17
+      }
+    },
+    "modalBackdrop": {
+      "light": {
+        "score": 0.994,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.998,
+        "dw": 0,
+        "dh": 0
+      }
+    },
     "modalBody": {
       "light": {
         "score": 0.992,
@@ -1381,6 +1453,102 @@
         "dh": 0.17
       }
     },
+    "programDayStatusMark.complete.md": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "programDayStatusMark.complete.sm": {
+      "light": {
+        "score": 0.999,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.999,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "programDayStatusMark.missed.md": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "programDayStatusMark.missed.sm": {
+      "light": {
+        "score": 0.999,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.999,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "programDayStatusMark.rest.md": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "programDayStatusMark.rest.sm": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "programDayStatusMark.scheduled.md": {
+      "light": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "programDayStatusMark.scheduled.sm": {
+      "light": {
+        "score": 0.9,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.895,
+        "dw": 0,
+        "dh": 0
+      }
+    },
     "programName": {
       "light": {
         "score": 0.997,
@@ -1425,6 +1593,18 @@
       },
       "dark": {
         "score": 1,
+        "dw": 0,
+        "dh": 0
+      }
+    },
+    "responsiveSidePane": {
+      "light": {
+        "score": 0.997,
+        "dw": 0,
+        "dh": 0
+      },
+      "dark": {
+        "score": 0.998,
         "dw": 0,
         "dh": 0
       }
@@ -1475,6 +1655,18 @@
         "score": 0.99,
         "dw": 0,
         "dh": 0
+      }
+    },
+    "settingsSection": {
+      "light": {
+        "score": 0.973,
+        "dw": 0,
+        "dh": 0.38
+      },
+      "dark": {
+        "score": 0.973,
+        "dw": 0,
+        "dh": 0.38
       }
     },
     "sheetHandle": {
@@ -1607,6 +1799,18 @@
         "score": 0.993,
         "dw": 0,
         "dh": 0.17
+      }
+    },
+    "stepHeader": {
+      "light": {
+        "score": 0.974,
+        "dw": 0,
+        "dh": 0.08
+      },
+      "dark": {
+        "score": 0.974,
+        "dw": 0,
+        "dh": 0.08
       }
     },
     "switch.disabled": {

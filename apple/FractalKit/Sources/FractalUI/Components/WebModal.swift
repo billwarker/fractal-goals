@@ -1,8 +1,9 @@
 import FractalDesign
 import SwiftUI
 
-/// components/atoms/Modal.jsx at phone width, for forms presented as sheets: the title and a red ×,
-/// the body scrolling under a rule, then the footer's Cancel and the primary action.
+/// components/atoms/Modal.jsx's contents at phone width, as its forms use it: the title and a close button
+/// over a rule, then the body (a ModalBody inside the modal's own padding) with its ModalFooter of Cancel and
+/// the primary action. Present it with `.fgModal`, which draws the panel and backdrop.
 struct WebModal<Content: View>: View {
     let title: String
     var primary: String?
@@ -15,44 +16,50 @@ struct WebModal<Content: View>: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        let spec = ComponentSpecs.modalCard
+        let header = spec[part: "header"] ?? spec.root
+        let titleBox = spec[part: "title"] ?? spec.root
+        let close = spec[part: "close"] ?? spec.root
+        let body = spec[part: "body"] ?? spec.root
+        let panel = spec[part: "panel"] ?? spec.root
+        let modalBody = ComponentSpecs.modalBody.root.padding
         VStack(spacing: 0) {
             HStack(alignment: .center) {
-                Text(title).font(Metric.font("xl", weight: .bold)).foregroundStyle(Palette.textPrimary).lineLimit(2)
-                Spacer()
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark").font(.system(size: 18, weight: .medium)).foregroundStyle(Palette.danger)
-                        .frame(width: 44, height: 44).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Close")
+                Text(title).specText(titleBox).lineLimit(2).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                Button { dismiss() } label: { FGIcon(WebIcons.close, size: 18) }
+                    .buttonStyle(.fgIcon(.danger))
+                    .foregroundStyle(close.foreground)
+                    .accessibilityLabel("Close")
             }
-            .padding(.leading, Metric.spacing("lg")).padding(.trailing, Metric.spacing("sm")).padding(.vertical, Metric.spacing("sm"))
-            Rectangle().fill(Palette.border).frame(height: 1)
-            ScrollView {
-                VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-                    if let error {
-                        Text(error).font(Metric.font("sm")).foregroundStyle(Palette.danger)
-                            .padding(Metric.spacing("sm")).frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Palette.danger.opacity(0.08), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+            .padding(EdgeInsets(top: header.padding.top, leading: header.padding.leading,
+                                bottom: header.padding.bottom, trailing: header.padding.trailing))
+            Rectangle().fill(panel.border ?? .clear).frame(height: panel.borderWidth)
+            FittingScroll {
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+                        if let error {
+                            Text(error).font(Metric.font("sm")).foregroundStyle(Palette.danger)
+                                .padding(Metric.spacing("sm")).frame(maxWidth: .infinity, alignment: .leading)
+                                .background(Palette.danger.opacity(0.08), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        }
+                        content
                     }
-                    content
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(modalBody)
+                    if let primary {
+                        FGModalFooter {
+                            Button("Cancel") { dismiss() }.buttonStyle(.fg(.secondary))
+                            Button(working ? "Saving…" : primary, action: primaryAction)
+                                .buttonStyle(.fg(danger ? .danger : .primary))
+                                .disabled(primaryDisabled || working)
+                        }
+                    }
                 }
-                .padding(Metric.spacing("lg"))
-            }
-            if let primary {
-                Rectangle().fill(Palette.border).frame(height: 1)
-                HStack(spacing: Metric.spacing("md")) {
-                    Button("Cancel") { dismiss() }.buttonStyle(AppButtonStyle(variant: .secondary))
-                    Button(working ? "Saving…" : primary, action: primaryAction)
-                        .buttonStyle(AppButtonStyle())
-                        .tint(danger ? Palette.danger.color(dark: true) : nil)
-                        .disabled(primaryDisabled || working)
-                }
-                .padding(Metric.spacing("lg"))
+                .padding(EdgeInsets(top: body.padding.top, leading: body.padding.leading,
+                                    bottom: body.padding.bottom, trailing: body.padding.trailing))
             }
         }
-        .background(Palette.card)
-        .presentationDragIndicator(.hidden)
     }
 }
 
@@ -78,7 +85,7 @@ struct WebCheckbox: View {
 
     var body: some View {
         Button { isOn.toggle() } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: Metric.spacing("sm")) {
                 Image(systemName: isOn ? "checkmark.square.fill" : "square")
                     .font(.system(size: 18)).foregroundStyle(isOn ? Palette.brand : Palette.textSecondary)
                 Text(label).font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
@@ -99,7 +106,7 @@ struct WebTextField: View {
     var body: some View {
         Group {
             if multiline {
-                TextField(placeholder, text: $text, axis: .vertical).lineLimit(3, reservesSpace: true).padding(.vertical, 8)
+                TextField(placeholder, text: $text, axis: .vertical).lineLimit(3, reservesSpace: true).padding(.vertical, Metric.spacing("sm"))
             } else {
                 TextField(placeholder, text: $text)
             }

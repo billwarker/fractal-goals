@@ -12,13 +12,14 @@
     },
     "composite": {
       "web-only": 2,
-      "missing": 40,
-      "partial": 4
+      "missing": 37,
+      "partial": 5,
+      "matched": 2
     },
     "primitive": {
-      "matched": 59,
-      "missing": 7,
-      "partial": 4
+      "matched": 63,
+      "missing": 5,
+      "partial": 2
     },
     "screen": {
       "web-only": 4,
@@ -357,6 +358,9 @@
       "webHash": "9ac3026f6e4558ee",
       "native": "FractalUI/Activities/ActivitySheets.swift#ActivityBuilderSheet",
       "status": "partial",
+      "recipes": [
+        "activities.edit"
+      ],
       "verified": {
         "webHash": "9ac3026f6e4558ee",
         "commit": "8c3e4b69ad6d",
@@ -1115,6 +1119,9 @@
       "webHash": "f396987062efa89a",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "analytics.saved"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -1195,6 +1202,10 @@
       "webHash": "9ce8514c00e5491e",
       "native": null,
       "status": "missing",
+      "gallery": [
+        "chartError",
+        "chartLoading"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -1208,6 +1219,9 @@
       "webHash": "27f419ffaee649e7",
       "native": null,
       "status": "missing",
+      "gallery": [
+        "chartTitle"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -1934,7 +1948,7 @@
       ],
       "verified": {
         "webHash": "7dde41779ae3b3a2",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.997
@@ -1956,7 +1970,7 @@
       ],
       "verified": {
         "webHash": "0153d69e30c5a3f4",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.981
@@ -1980,7 +1994,7 @@
       ],
       "verified": {
         "webHash": "4c52b0af4cc61f56",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.97
@@ -2002,7 +2016,7 @@
       ],
       "verified": {
         "webHash": "3090c2dedfb523c8",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2036,7 +2050,7 @@
       ],
       "verified": {
         "webHash": "6c1573dad120528f",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.957
@@ -2092,7 +2106,7 @@
       ],
       "verified": {
         "webHash": "8631722eef72978c",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.986
@@ -2116,7 +2130,7 @@
       ],
       "verified": {
         "webHash": "ab36880bbbdd4728",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.992
@@ -2138,7 +2152,7 @@
       ],
       "verified": {
         "webHash": "1bbc9b43810c363c",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2162,7 +2176,7 @@
       ],
       "verified": {
         "webHash": "ca54530ba70b2bcf",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.97
@@ -2184,7 +2198,7 @@
       ],
       "verified": {
         "webHash": "546854df13ff5af8",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2209,7 +2223,7 @@
       ],
       "verified": {
         "webHash": "5c1351373880f118",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2231,7 +2245,7 @@
       ],
       "verified": {
         "webHash": "6d75e568889ea9fc",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2253,7 +2267,7 @@
       ],
       "verified": {
         "webHash": "1a21dcf925876472",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2291,7 +2305,7 @@
       ],
       "verified": {
         "webHash": "4c416200c45a5d77",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2313,7 +2327,7 @@
       ],
       "verified": {
         "webHash": "296cd182027ffd0e",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2337,7 +2351,7 @@
       ],
       "verified": {
         "webHash": "654641bf980b1b1d",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.989
@@ -2363,7 +2377,7 @@
       ],
       "verified": {
         "webHash": "a4f78e82314778f3",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2377,10 +2391,19 @@
       "layer": "primitive",
       "usedBy": 6,
       "imports": [],
-      "webHash": "bb92c0e84b5ce26c",
-      "native": null,
-      "status": "missing",
-      "verified": null,
+      "webHash": "9e1b3dac335d065c",
+      "native": "FractalUI/Primitives/FGModal.swift#FGDropdownMenu",
+      "status": "matched",
+      "gallery": [
+        "dropdownMenu"
+      ],
+      "verified": {
+        "webHash": "9e1b3dac335d065c",
+        "commit": "68039c64",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.99
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2398,7 +2421,7 @@
       ],
       "verified": {
         "webHash": "edb64e1eaf408153",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2420,7 +2443,7 @@
       ],
       "verified": {
         "webHash": "01b5f9718ad67cd5",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2452,7 +2475,7 @@
       ],
       "verified": {
         "webHash": "eb8a2af7b483d552",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2485,7 +2508,7 @@
       ],
       "verified": {
         "webHash": "91d33d12a275e462",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2526,7 +2549,7 @@
       ],
       "verified": {
         "webHash": "f7f48f2a54f3a6e7",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.978
@@ -2548,7 +2571,7 @@
       ],
       "verified": {
         "webHash": "8a90fcc5673148c7",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2570,7 +2593,7 @@
       ],
       "verified": {
         "webHash": "039845f48e585315",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.971
@@ -2590,14 +2613,20 @@
         "atoms/Typography",
         "layout/SheetHandle"
       ],
-      "webHash": "55993c8b0268811a",
+      "webHash": "02aefa3e734c8c7d",
       "native": "FractalUI/Components/WebModal.swift#WebModal",
-      "status": "partial",
+      "status": "matched",
+      "gallery": [
+        "modal.card",
+        "modal.fullscreen",
+        "modal.sheet"
+      ],
       "verified": {
-        "webHash": "55993c8b0268811a",
-        "commit": "8c3e4b69ad6d",
-        "method": "mapped",
-        "date": "2026-11-30"
+        "webHash": "02aefa3e734c8c7d",
+        "commit": "68039c64",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.978
       },
       "enhancements": [],
       "deviations": [],
@@ -2609,9 +2638,18 @@
       "usedBy": 15,
       "imports": [],
       "webHash": "72dfca5ec7a851ef",
-      "native": null,
-      "status": "missing",
-      "verified": null,
+      "native": "FractalUI/Primitives/FGModal.swift#FGModalBackdrop",
+      "status": "matched",
+      "gallery": [
+        "modalBackdrop"
+      ],
+      "verified": {
+        "webHash": "72dfca5ec7a851ef",
+        "commit": "68039c64",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.994
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -2629,7 +2667,7 @@
       ],
       "verified": {
         "webHash": "68499a1f430cbf27",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.991
@@ -2653,7 +2691,7 @@
       ],
       "verified": {
         "webHash": "0514c0d871dc1d10",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.997
@@ -2675,7 +2713,7 @@
       ],
       "verified": {
         "webHash": "d72cf5fc02450ebf",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.953
@@ -2697,7 +2735,7 @@
       ],
       "verified": {
         "webHash": "aa85ed0174ef1210",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2719,7 +2757,7 @@
       ],
       "verified": {
         "webHash": "660b8858e25868b9",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.997
@@ -2742,7 +2780,7 @@
       ],
       "verified": {
         "webHash": "54085c01f965042d",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.938
@@ -2767,7 +2805,7 @@
       ],
       "verified": {
         "webHash": "a13c59fc713e1245",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2811,7 +2849,7 @@
       ],
       "verified": {
         "webHash": "343a0cd1b8969437",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.986
@@ -2835,7 +2873,7 @@
       ],
       "verified": {
         "webHash": "99cfc4d1116defcb",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2875,7 +2913,7 @@
       ],
       "verified": {
         "webHash": "3e9cc4d9645cf70f",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.999
@@ -2897,7 +2935,7 @@
       ],
       "verified": {
         "webHash": "a71475578f94961b",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.987
@@ -2932,7 +2970,7 @@
       ],
       "verified": {
         "webHash": "bc3189eeb9275826",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -2971,7 +3009,7 @@
       ],
       "verified": {
         "webHash": "c99dbd863c3b6f9f",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.945
@@ -2993,7 +3031,7 @@
       ],
       "verified": {
         "webHash": "8bb5aa3e629bd6f3",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.962
@@ -3259,6 +3297,10 @@
       "webHash": "26da7248730c16ae",
       "native": "FractalUI/Sessions/ActivityCardView.swift#SummaryRail",
       "status": "partial",
+      "gallery": [
+        "activitySummaryRail",
+        "activitySummaryRail.compact"
+      ],
       "verified": {
         "webHash": "26da7248730c16ae",
         "commit": "8c3e4b69ad6d",
@@ -3284,7 +3326,7 @@
       ],
       "verified": {
         "webHash": "f45356e0270f5a46",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.987
@@ -3364,7 +3406,7 @@
       ],
       "verified": {
         "webHash": "30080ea6b10477fc",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.98
@@ -3384,6 +3426,10 @@
       "webHash": "8d8eaefa67a9648f",
       "native": null,
       "status": "missing",
+      "gallery": [
+        "completionButton.done",
+        "completionButton.pending"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -3409,7 +3455,7 @@
       ],
       "verified": {
         "webHash": "afb3244b505d408c",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.998
@@ -3447,7 +3493,7 @@
       ],
       "verified": {
         "webHash": "945eff2f579f77a8",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.996
@@ -3487,7 +3533,7 @@
       ],
       "verified": {
         "webHash": "5d1a1f01dda0c153",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.995
@@ -3550,7 +3596,7 @@
       ],
       "verified": {
         "webHash": "8e977ba62eac7ca0",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.942
@@ -3593,7 +3639,7 @@
       ],
       "verified": {
         "webHash": "2e25beb25c314ebf",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.986
@@ -3628,7 +3674,7 @@
       ],
       "verified": {
         "webHash": "afa6907762f2d183",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.996
@@ -3714,7 +3760,7 @@
       ],
       "verified": {
         "webHash": "1d130248b99e5663",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.988
@@ -3737,7 +3783,7 @@
       ],
       "verified": {
         "webHash": "d99b00a5bed25d18",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.99
@@ -3802,7 +3848,7 @@
       ],
       "verified": {
         "webHash": "773c27310194c6db",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.976
@@ -3824,7 +3870,7 @@
       ],
       "verified": {
         "webHash": "ccbdc174850b0932",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.984
@@ -3847,7 +3893,7 @@
       ],
       "verified": {
         "webHash": "5a739a29a6c15317",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.965
@@ -3890,7 +3936,7 @@
       ],
       "verified": {
         "webHash": "b873a9d0f42a75c7",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.993
@@ -3912,7 +3958,7 @@
       ],
       "verified": {
         "webHash": "77e76399c821c62a",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.993
@@ -3934,7 +3980,7 @@
       ],
       "verified": {
         "webHash": "057127be42793fbe",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.998
@@ -3986,7 +4032,7 @@
       ],
       "verified": {
         "webHash": "ab7aaebaa8b3e3d4",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.978
@@ -4194,9 +4240,18 @@
       "usedBy": 8,
       "imports": [],
       "webHash": "bf2bc0ec6d7da055",
-      "native": null,
-      "status": "missing",
-      "verified": null,
+      "native": "FractalUI/Primitives/FGComposites.swift#FGStepHeader",
+      "status": "matched",
+      "gallery": [
+        "stepHeader"
+      ],
+      "verified": {
+        "webHash": "bf2bc0ec6d7da055",
+        "commit": "68039c64",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.974
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -5263,7 +5318,7 @@
       ],
       "verified": {
         "webHash": "93ba6d33937e037d",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.976
@@ -5287,7 +5342,7 @@
       ],
       "verified": {
         "webHash": "e3f93ebe8e54f5a4",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.999
@@ -5308,9 +5363,12 @@
         "contexts/HeaderContext",
         "layout/NavigationSessionAction"
       ],
-      "webHash": "564e2446acc42960",
+      "webHash": "c3f814e1c5482b30",
       "native": "FractalUI/Root/AppHeader.swift#AppHeader",
       "status": "partial",
+      "recipes": [
+        "header.fractal-switcher"
+      ],
       "verified": {
         "webHash": "564e2446acc42960",
         "commit": "8c3e4b69ad6d",
@@ -5349,7 +5407,7 @@
       ],
       "verified": {
         "webHash": "6751968024469c86",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 0.978
@@ -5367,14 +5425,22 @@
         "layout/BodyPortal",
         "layout/SheetHandle"
       ],
-      "webHash": "9c620a4a01eb431f",
+      "webHash": "317a3dcfa07c61a1",
       "native": "FractalUI/Components/FilterPane.swift#BottomSheet",
-      "status": "partial",
+      "status": "matched",
+      "recipes": [
+        "programs.sidebar",
+        "sessions.filters"
+      ],
+      "gallery": [
+        "responsiveSidePane"
+      ],
       "verified": {
-        "webHash": "9c620a4a01eb431f",
-        "commit": "8c3e4b69ad6d",
-        "method": "mapped",
-        "date": "2026-11-30"
+        "webHash": "317a3dcfa07c61a1",
+        "commit": "68039c64",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.997
       },
       "enhancements": [],
       "deviations": [],
@@ -5393,7 +5459,7 @@
       ],
       "verified": {
         "webHash": "be21a229dfbad9c6",
-        "commit": "30ce9a8c",
+        "commit": "68039c64",
         "method": "diff",
         "date": "2026-11-30",
         "score": 1
@@ -5945,6 +6011,10 @@
       "webHash": "f57c0788a56f4e95",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "templates.edit",
+        "templates.create"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -6057,6 +6127,9 @@
       "webHash": "23383522c824c4c3",
       "native": null,
       "status": "missing",
+      "gallery": [
+        "markdownNote"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -6852,7 +6925,17 @@
       "imports": [],
       "webHash": "085d71a09a538fff",
       "native": "FractalUI/Programs/ProgramsView.swift#ProgramStatusMark",
-      "status": "missing",
+      "status": "partial",
+      "gallery": [
+        "programDayStatusMark.complete.md",
+        "programDayStatusMark.complete.sm",
+        "programDayStatusMark.missed.md",
+        "programDayStatusMark.missed.sm",
+        "programDayStatusMark.rest.md",
+        "programDayStatusMark.rest.sm",
+        "programDayStatusMark.scheduled.md",
+        "programDayStatusMark.scheduled.sm"
+      ],
       "verified": {
         "webHash": "085d71a09a538fff",
         "commit": "00b21bdea19b",
@@ -6870,9 +6953,12 @@
       "imports": [
         "programs/ProgramDayStatusMark"
       ],
-      "webHash": "572c6812be63e4a5",
+      "webHash": "f192f4e9c224d77e",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "programs.day-status"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -6886,7 +6972,7 @@
         "atoms/ModalBackdrop",
         "layout/SheetHandle"
       ],
-      "webHash": "5b89bcf04ca6172b",
+      "webHash": "839a385d440df22e",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -8291,9 +8377,18 @@
       "usedBy": 13,
       "imports": [],
       "webHash": "7ca26604bc7e4008",
-      "native": null,
-      "status": "missing",
-      "verified": null,
+      "native": "FractalUI/Settings/SettingsView.swift#SettingsSection",
+      "status": "matched",
+      "gallery": [
+        "settingsSection"
+      ],
+      "verified": {
+        "webHash": "7ca26604bc7e4008",
+        "commit": "68039c64",
+        "method": "diff",
+        "date": "2026-11-30",
+        "score": 0.973
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []

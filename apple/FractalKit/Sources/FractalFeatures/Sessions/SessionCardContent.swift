@@ -310,6 +310,13 @@ public struct ActivityCardContent: Equatable, Sendable {
         public let value: String
         public let delta: String?
         public let improved: Bool
+
+        public init(label: String, value: String, delta: String? = nil, improved: Bool = false) {
+            self.label = label
+            self.value = value
+            self.delta = delta
+            self.improved = improved
+        }
     }
 
     public let name: String

@@ -37,7 +37,7 @@ struct GoalActivitiesCounts: View {
                         .accessibilityAddTraits(inherits ? .isSelected : [])
                     }
                 }
-                .font(Metric.font(size: 11, weight: .bold))
+                .font(Metric.font("2xs", weight: .bold))
                 .frame(minHeight: 20)
                 .padding(.leading, index == 0 ? 0 : 12)
                 .padding(.trailing, index == items.count - 1 ? 0 : 12)
@@ -68,31 +68,31 @@ struct GoalActivitiesView: View {
     var body: some View {
         let groups = goalModel.groups
         let tree = model.tree(groups: groups)
-        VStack(alignment: .leading, spacing: 8) {
-            if let stale = model.stale ? "Showing what this phone kept. Connect to refresh." : nil { Text(stale).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted) }
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+            if let stale = model.stale ? "Showing what this phone kept. Connect to refresh." : nil { Text(stale).font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
             if let notice = model.notice {
-                Text(notice).font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                Text(notice).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                     .transition(.opacity)
             }
             if !model.loaded {
                 EmptyView()
             } else if tree.roots.isEmpty && tree.ungrouped.isEmpty {
                 Text("No activities associated yet. Click below to browse and add activities.")
-                    .font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted).multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity).padding(24)
-                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                    .font(Metric.font("sm")).foregroundStyle(Palette.textMuted).multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity).padding(Metric.spacing("xl"))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
             } else {
                 ForEach(tree.roots) { node in groupContainer(node, groups: groups, nested: false, linkedAncestor: false) }
                 if !tree.ungrouped.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("UNGROUPED").font(Metric.font(size: 13, weight: .medium)).tracking(0.5).foregroundStyle(Palette.textMuted)
+                        Text("UNGROUPED").font(Metric.font("sm", weight: .medium)).tracking(0.5).foregroundStyle(Palette.textMuted)
                         grid(tree.ungrouped, groups: groups)
                     }
                     .padding(.vertical, 15).padding(.horizontal, 17)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 8))
-                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 1))
-                    .padding(.bottom, 8)
+                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
+                    .padding(.bottom, Metric.spacing("sm"))
                 }
             }
         }
@@ -119,12 +119,12 @@ struct GoalActivitiesView: View {
         let isCollapsed = collapsed.contains(node.id)
         let linked = model.isLinked(node.id)
         return AnyView(VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Text(isCollapsed ? "+" : "−").font(Metric.font(size: 14)).foregroundStyle(Palette.textSecondary)
+            HStack(spacing: Metric.spacing("sm")) {
+                Text(isCollapsed ? "+" : "−").font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
                     .frame(width: 22, height: 22)
-                    .background(ThemeColor("color-bg-hover"), in: RoundedRectangle(cornerRadius: 4))
-                Text(node.name).font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                Text("(\(node.totalCount))").font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted)
+                    .background(ThemeColor("color-bg-hover"), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                Text(node.name).font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                Text("(\(node.totalCount))").font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
                 Spacer(minLength: 6)
                 if linked || !linkedAncestor {
                     HStack(spacing: 6) {
@@ -152,27 +152,27 @@ struct GoalActivitiesView: View {
             .accessibilityAddTraits(.isButton)
             if !isCollapsed {
                 if !node.children.isEmpty {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                         ForEach(node.children) { child in
                             groupContainer(child, groups: groups, nested: true, linkedAncestor: linked || linkedAncestor)
                         }
                     }
-                    .padding(.leading, 8)
+                    .padding(.leading, Metric.spacing("sm"))
                 }
                 if !node.activities.isEmpty { grid(node.activities, groups: groups) }
             }
         }
         .padding(.vertical, 15).padding(.horizontal, 17)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 1))
+        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
         .padding(.bottom, nested ? 0 : 8))
     }
 
     /// .activityGrid: one column on phones (≤480), else cards at least 180 wide.
     @ViewBuilder private func grid(_ activities: [JSONValue], groups: [JSONValue]) -> some View {
-        let columns = viewport.atMost(480) ? [GridItem(.flexible(), spacing: 8)] : [GridItem(.adaptive(minimum: 180), spacing: 8)]
-        LazyVGrid(columns: columns, alignment: .leading, spacing: 8) {
+        let columns = viewport.atMost(480) ? [GridItem(.flexible(), spacing: Metric.spacing("sm"))] : [GridItem(.adaptive(minimum: 180), spacing: Metric.spacing("sm"))]
+        LazyVGrid(columns: columns, alignment: .leading, spacing: Metric.spacing("sm")) {
             ForEach(activities, id: \.self) { activity in miniCard(activity, groups: groups) }
         }
     }
@@ -195,7 +195,7 @@ struct GoalActivitiesView: View {
                         Image(systemName: fromParent ? "arrow.down" : "arrow.up").font(.system(size: 10, weight: .bold))
                             .foregroundStyle(Palette.textSecondary).opacity(0.7)
                     }
-                    Text(activity["name"]?.string ?? "").font(Metric.font(size: 13, weight: .semibold))
+                    Text(activity["name"]?.string ?? "").font(Metric.font("sm", weight: .semibold))
                         .foregroundStyle(inheritedOnly ? Palette.textSecondary : Palette.textPrimary)
                         .lineHeight(13, 16.9).lineLimit(1).truncationMode(.tail)
                 }
@@ -210,7 +210,7 @@ struct GoalActivitiesView: View {
                         }
                     } label: {
                         SessionCardView.CloseMark().stroke(Palette.textMuted, style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
-                            .frame(width: 10, height: 10).padding(2)
+                            .frame(width: 10, height: 10).padding(Metric.spacing("2xs"))
                             .contentShape(Rectangle().inset(by: -15))
                     }
                     .buttonStyle(.plain)
@@ -258,21 +258,21 @@ struct GoalActivitiesPicker: View {
             return !model.isLinked(id)
         }
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                HStack(spacing: Metric.spacing("sm")) {
                     Button("+ Create Activity") { creatingActivity = true }
-                        .font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.brand)
+                        .font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.brand)
                     Button("+ New Group") { creatingGroup.toggle() }
-                        .font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                        .font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textSecondary)
                     Spacer()
                 }
                 if creatingGroup {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Metric.spacing("sm")) {
                         TextField("New group name", text: $newGroupName)
-                            .font(Metric.font(size: 13))
-                            .padding(.horizontal, 8).padding(.vertical, 6)
-                            .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border))
+                            .font(Metric.font("sm"))
+                            .padding(.horizontal, Metric.spacing("sm")).padding(.vertical, 6)
+                            .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border))
                         Button("Create") {
                             let trimmed = newGroupName.trimmingCharacters(in: .whitespacesAndNewlines)
                             guard !trimmed.isEmpty else { return }
@@ -284,7 +284,7 @@ struct GoalActivitiesPicker: View {
                                 await app.syncNow()
                             }
                         }
-                        .font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.brand)
+                        .font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.brand)
                     }
                 }
                 if !unlinkedGroups.isEmpty {
@@ -296,10 +296,10 @@ struct GoalActivitiesPicker: View {
                                 Button {
                                     if picked { selectedGroups.remove(gid) } else { selectedGroups.insert(gid) }
                                 } label: {
-                                    HStack(spacing: 4) {
+                                    HStack(spacing: Metric.spacing("xs")) {
                                         Image(systemName: picked ? "checkmark.circle.fill" : "folder")
                                             .font(.system(size: 11))
-                                        Text(group["name"]?.string ?? "").font(Metric.font(size: 12, weight: .medium))
+                                        Text(group["name"]?.string ?? "").font(Metric.font("xs", weight: .medium))
                                     }
                                     .foregroundStyle(picked ? Palette.brand : Palette.textPrimary)
                                     .padding(.horizontal, 10).padding(.vertical, 5)
@@ -313,7 +313,7 @@ struct GoalActivitiesPicker: View {
                     }
                 }
             }
-            .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 6)
+            .padding(.horizontal, Metric.spacing("lg")).padding(.top, 10).padding(.bottom, 6)
             .background(Palette.card)
             ActivityPicker(activities: goalModel.activities.values.filter { !associated.contains($0["id"]?.string ?? "") },
                            groups: goalModel.groups, initial: [],
@@ -329,7 +329,7 @@ struct GoalActivitiesPicker: View {
                            },
                            close: close, title: "Available Activities & Groups")
         }
-        .sheet(isPresented: $creatingActivity) {
+        .fgModal(isPresented: $creatingActivity) {
             let actModel = ActivitiesModel(app: app, rootId: goalModel.rootId)
             ActivityBuilderSheet(model: actModel, editing: nil, seed: nil, copy: false)
                 .task { await actModel.observe() }
@@ -349,7 +349,7 @@ private struct GroupSwitch: View {
             Capsule().fill(on ? AnyShapeStyle(color) : AnyShapeStyle(ThemeColor("color-toggle-track")))
                 .overlay(Capsule().strokeBorder(on ? AnyShapeStyle(color) : AnyShapeStyle(Palette.textMuted), lineWidth: 1))
                 .overlay(alignment: on ? .trailing : .leading) {
-                    Circle().fill(on ? AnyShapeStyle(thumb) : AnyShapeStyle(Palette.textSecondary)).frame(width: 20, height: 20).padding(4)
+                    Circle().fill(on ? AnyShapeStyle(thumb) : AnyShapeStyle(Palette.textSecondary)).frame(width: 20, height: 20).padding(Metric.spacing("xs"))
                 }
                 .frame(width: 48, height: 28)
                 .animation(.easeOut(duration: 0.16), value: on)

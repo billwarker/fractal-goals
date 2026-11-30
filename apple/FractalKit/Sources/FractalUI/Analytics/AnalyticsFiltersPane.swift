@@ -26,7 +26,7 @@ struct AnalyticsFiltersPane: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     group("FILTERS", open: $filtersOpen) {
-                        FlowLayout(spacing: 8, lineSpacing: 8) {
+                        FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: 8) {
                             ForEach(Self.sections.filter { $0.id != "tags" || model.category == "activities" }, id: \.id) { section in
                                 let on = shown.contains(section.id) || isSet(section.id)
                                 Button(section.label) { if on { clear(section.id) } else { shown.insert(section.id) } }
@@ -40,24 +40,24 @@ struct AnalyticsFiltersPane: View {
                     if let current = model.current {
                         Rectangle().fill(Palette.border).frame(height: 1)
                         group("CHART", open: $chartOpen) {
-                            Text(current.name).font(Metric.font(size: 16, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                            Text(current.name).font(Metric.font("lg", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                             AnalyticsChartControls(model: model, visualization: current)
                         }
                     }
                 }
-                .padding(16)
+                .padding(Metric.spacing("lg"))
             }
         }
         .onAppear { shown = Set(Self.sections.map(\.id).filter(isSet)) }
     }
 
     private func group<Content: View>(_ title: String, open: Binding<Bool>, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             HStack {
-                Text(title).font(Metric.font(size: 12, weight: .bold)).tracking(1).foregroundStyle(Palette.textSecondary)
+                Text(title).font(Metric.font("xs", weight: .bold)).tracking(1).foregroundStyle(Palette.textSecondary)
                 Spacer()
                 Button(open.wrappedValue ? "Hide" : "Show") { open.wrappedValue.toggle() }
-                    .font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(Palette.textSecondary).buttonStyle(.plain)
+                    .font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textSecondary).buttonStyle(.plain)
             }
             if open.wrappedValue { content() }
         }
@@ -88,11 +88,11 @@ struct AnalyticsFiltersPane: View {
     }
 
     @ViewBuilder private func filterSection(_ id: String, _ label: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             HStack {
-                Text(label).font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                Text(label).font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                 Spacer()
-                Button("Remove") { clear(id) }.font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary).buttonStyle(.plain)
+                Button("Remove") { clear(id) }.font(Metric.font("xs")).foregroundStyle(Palette.textSecondary).buttonStyle(.plain)
                     .accessibilityLabel("Remove \(label.lowercased()) filter")
             }
             switch id {
@@ -116,16 +116,16 @@ struct AnalyticsFiltersPane: View {
                 checklist(model.programDayChoices.map { ($0.id, $0.name) }, $model.filters.programDayIds)
             }
         }
-        .padding(12)
-        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 1))
+        .padding(Metric.spacing("md"))
+        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
     }
 
     private var timeRange: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             dayField("From", value: $model.filters.start)
             dayField("To", value: $model.filters.end)
-            HStack(spacing: 8) {
+            HStack(spacing: Metric.spacing("sm")) {
                 ForEach([(7, "7 days"), (30, "30 days"), (90, "90 days")], id: \.0) { days, label in
                     Button(label) {
                         let today = Date()
@@ -140,7 +140,7 @@ struct AnalyticsFiltersPane: View {
 
     private func dayField(_ title: String, value: Binding<String?>) -> some View {
         HStack {
-            Text(title).font(Metric.font(size: 14)).foregroundStyle(Palette.textPrimary)
+            Text(title).font(Metric.font("md")).foregroundStyle(Palette.textPrimary)
             Spacer()
             if value.wrappedValue == nil {
                 Button("Any") { value.wrappedValue = ChartGrain.dayKey(Date(), timeZone: model.timeZone) }.buttonStyle(SmallButtonStyle())
@@ -169,7 +169,7 @@ struct AnalyticsFiltersPane: View {
 
     private func checklist(_ options: [(String, String)], _ selection: Binding<[String]>) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            if options.isEmpty { Text("None yet.").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted) }
+            if options.isEmpty { Text("None yet.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted) }
             ForEach(options, id: \.0) { id, name in
                 WebCheckbox(label: name, isOn: Binding(get: { selection.wrappedValue.contains(id) }, set: { on in
                     selection.wrappedValue = on ? selection.wrappedValue + [id] : selection.wrappedValue.filter { $0 != id }
@@ -184,10 +184,10 @@ struct ChipStyle: ButtonStyle {
     var on: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(Metric.font(size: 14)).foregroundStyle(on ? AnyShapeStyle(Color.white) : AnyShapeStyle(Palette.textPrimary))
-            .padding(.horizontal, 12).frame(minHeight: 36)
-            .background(on ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.card), in: RoundedRectangle(cornerRadius: 4))
-            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(on ? Palette.brand : Palette.border, lineWidth: 1))
+        configuration.label.font(Metric.font("md")).foregroundStyle(on ? AnyShapeStyle(Color.white) : AnyShapeStyle(Palette.textPrimary))
+            .padding(.horizontal, Metric.spacing("md")).frame(minHeight: 36)
+            .background(on ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.card), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(on ? Palette.brand : Palette.border, lineWidth: 1))
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
@@ -203,11 +203,11 @@ struct AnalyticsChartControls: View {
     }
 
     private func label(_ text: String) -> some View {
-        Text(text).font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary)
+        Text(text).font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             switch (model.category ?? "", visualization.id) {
             case ("sessions", "sessionTrends"):
                 label("Measure")
@@ -233,7 +233,7 @@ struct AnalyticsChartControls: View {
             case ("sessions", "durationHistogram"):
                 let count = Int(model.state["bucketCount"]?.number ?? 5)
                 Stepper("Buckets: \(count)", value: Binding(get: { count }, set: { model.state["bucketCount"] = .number(Double($0)) }), in: 1...30)
-                    .font(Metric.font(size: 14))
+                    .font(Metric.font("md"))
             case ("activities", "metricProgress"):
                 let metrics = model.activities.first { $0["id"]?.string == model.activityId }?["metric_definitions"]?.array ?? []
                 if metrics.isEmpty {

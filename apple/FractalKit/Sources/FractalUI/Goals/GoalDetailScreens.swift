@@ -21,7 +21,7 @@ struct GoalCompletionScreen: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
             if completing {
                 section("Will be marked as completed:") {
                     infoBox { Image(systemName: "calendar"); Text(Self.webDate(Date(), seconds: true)) }
@@ -32,7 +32,7 @@ struct GoalCompletionScreen: View {
                               text: $note, axis: .vertical)
                         .inputFont(14).lineLimit(4, reservesSpace: true).padding(.vertical, 10).inputBox()
                     Text("Paste a YouTube, Instagram, Google Drive, or direct video link on its own line to embed it as evidence.")
-                        .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                        .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                 }
             } else if let completedAt = model.goal?["completed_at"]?.string.flatMap(SessionCardContent.parseDate) {
                 section("Was completed on:") {
@@ -41,7 +41,7 @@ struct GoalCompletionScreen: View {
             }
             if !completing, let completionNote = model.completionNote {
                 section("Goal completion note:") {
-                    Text(completionNote["content"]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                    Text(completionNote["content"]?.string ?? "").font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
                 }
             }
             section(completing ? "Programs that will log this completion:" : "Programs that will remove this completion:") {
@@ -49,35 +49,35 @@ struct GoalCompletionScreen: View {
                 if programs.isEmpty {
                     Text(completing ? "No active programs will log this completion"
                          : "No programs have this completion in their date window")
-                        .font(Metric.font(size: 12)).italic().foregroundStyle(Palette.textMuted)
+                        .font(Metric.font("xs")).italic().foregroundStyle(Palette.textMuted)
                 } else {
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(Array(programs.enumerated()), id: \.offset) { _, program in
                             let accent = program["color"]?.string.map { ThemeColors.adapt($0, dark: scheme == .dark) } ?? color
-                            HStack(spacing: 8) {
+                            HStack(spacing: Metric.spacing("sm")) {
                                 Image(systemName: "folder").foregroundStyle(Color(hex: accent))
-                                Text(program["name"]?.string ?? "").font(Metric.font(size: 13, weight: .medium))
+                                Text(program["name"]?.string ?? "").font(Metric.font("sm", weight: .medium))
                                     .foregroundStyle(ColorMix(.hex(accent), 82, "color-text-primary"))
                             }
-                            .padding(.vertical, 10).padding(.horizontal, 12)
+                            .padding(.vertical, 10).padding(.horizontal, Metric.spacing("md"))
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(ThemeColor("color-bg-surface"), in: RoundedRectangle(cornerRadius: 4))
-                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(ThemeColor("color-border-card"), lineWidth: 1))
+                            .background(ThemeColor("color-bg-surface"), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(ThemeColor("color-border-card"), lineWidth: 1))
                         }
                     }
                 }
             }
             if let step = sequenceStep {
                 Button { sequenceChoice.toggle() } label: {
-                    HStack(alignment: .top, spacing: 8) {
-                        PickerCheck(checked: sequenceChoice).scaleEffect(0.8).frame(width: 16, height: 16).padding(.top, 2)
+                    HStack(alignment: .top, spacing: Metric.spacing("sm")) {
+                        PickerCheck(checked: sequenceChoice).scaleEffect(0.8).frame(width: 16, height: 16).padding(.top, Metric.spacing("2xs"))
                         (Text(completing ? "Begin next goal in sequence: " : "Pause next goal in sequence: ")
                             + Text(step["name"]?.string ?? "").bold() + Text(completing ? "" : " again"))
-                            .font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary).multilineTextAlignment(.leading)
+                            .font(Metric.font("sm")).foregroundStyle(Palette.textPrimary).multilineTextAlignment(.leading)
                     }
-                    .padding(.vertical, 8).padding(.horizontal, 10)
+                    .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, 10)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }
@@ -85,7 +85,7 @@ struct GoalCompletionScreen: View {
                 infoBox { Text(model.completionMethod) }
                 if model.completesOnItsOwn, completing {
                     Text("If its condition isn’t met yet, this is recorded as a manual override.")
-                        .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted).padding(.top, 6)
+                        .font(Metric.font("xs")).foregroundStyle(Palette.textMuted).padding(.top, 6)
                 }
             }
         }
@@ -100,7 +100,7 @@ struct GoalCompletionScreen: View {
     }
 
     private func sectionLabel(_ text: String) -> some View {
-        Text(text).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+        Text(text).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
     }
 
     private func section<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {
@@ -111,12 +111,12 @@ struct GoalCompletionScreen: View {
     }
 
     private func infoBox<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        HStack(spacing: 8) { content() }
-            .font(Metric.font(size: 14)).foregroundStyle(Palette.textPrimary)
-            .padding(12)
+        HStack(spacing: Metric.spacing("sm")) { content() }
+            .font(Metric.font("md")).foregroundStyle(Palette.textPrimary)
+            .padding(Metric.spacing("md"))
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(ThemeColor("color-bg-surface"), in: RoundedRectangle(cornerRadius: 4))
-            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+            .background(ThemeColor("color-bg-surface"), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
     }
 }
 
@@ -132,7 +132,7 @@ struct GoalOptionsScreen: View {
         let convert = model.convertibleLevels
         let position = GoalDetailModel.field(model.goal, "sequence_position")?.number
         let siblings = model.sequenceCandidates.count - 1
-        VStack(spacing: 12) {
+        VStack(spacing: Metric.spacing("md")) {
             option("Copy Goal", "Duplicate the current goal and open the copy in edit mode.", tint: .hex(color)) {
                 run { if let id = try await model.copy() { openCopy(id) } }
             }
@@ -171,18 +171,18 @@ struct OptionCard: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(Metric.font(size: 13, weight: .bold))
+            VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                Text(title).font(Metric.font("sm", weight: .bold))
                     .foregroundStyle(tint.map { AnyShapeStyle(ColorMix($0, 100, "transparent")) } ?? AnyShapeStyle(Palette.textPrimary))
                 if let description {
-                    Text(description).font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary).lineHeight(12, 12 * 1.45)
+                    Text(description).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary).lineHeight(12, 12 * 1.45)
                         .multilineTextAlignment(.leading)
                 }
             }
-            .padding(.vertical, 12).padding(.horizontal, 14)
+            .padding(.vertical, Metric.spacing("md")).padding(.horizontal, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8)
+            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("md"))
                 .strokeBorder(tint.map { AnyShapeStyle(ColorMix($0, 100, "transparent")) } ?? AnyShapeStyle(Palette.border), lineWidth: 1))
         }
         .buttonStyle(.plain)
@@ -196,11 +196,11 @@ struct OptionsHeading: View {
     let back: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Button("← Back", action: back).font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted).padding(.vertical, 4)
-            Text(title).font(Metric.font(size: 15, weight: .bold)).foregroundStyle(Palette.textPrimary).accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+            Button("← Back", action: back).font(Metric.font("sm")).foregroundStyle(Palette.textMuted).padding(.vertical, Metric.spacing("xs"))
+            Text(title).font(Metric.font("base", weight: .bold)).foregroundStyle(Palette.textPrimary).accessibilityAddTraits(.isHeader)
             if let hint {
-                Text(hint).font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary).lineHeight(12, 12 * 1.45)
+                Text(hint).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary).lineHeight(12, 12 * 1.45)
             }
         }
     }
@@ -219,22 +219,22 @@ struct GoalMoveScreen: View {
     var body: some View {
         let levels = model.levels
         let current = GoalDetailModel.field(model.goal, "parent_id")?.string
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             OptionsHeading(title: "Move Goal", hint: "Choose any eligible parent from the hierarchy.", back: back)
             TextField("Search eligible parents...", text: $search).inputFont(14).inputBox(height: 40)
             if let parents {
                 if parents.isEmpty {
-                    Text("No eligible parents found.").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+                    Text("No eligible parents found.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
                 }
                 ForEach(Array(parents.enumerated()), id: \.offset) { _, parent in
                     let id = parent["id"]?.string ?? ""
                     let chosen = id == selected || id == current
                     Button { if id != current { selected = id } } label: {
-                        HStack(spacing: 8) {
+                        HStack(spacing: Metric.spacing("sm")) {
                             GoalIcon(shape: levels.icon(for: parent), color: Color(hex: levels.color(for: parent, dark: scheme == .dark)),
                                      secondaryColor: Color(hex: levels.secondaryColor(for: parent, dark: scheme == .dark)),
                                      isSmart: parent["is_smart"]?.bool ?? false, size: 18)
-                            Text(parent["name"]?.string ?? "").font(Metric.font(size: 14, weight: .semibold))
+                            Text(parent["name"]?.string ?? "").font(Metric.font("md", weight: .semibold))
                                 .foregroundStyle(Palette.textPrimary).underline(chosen)
                             Spacer()
                         }
@@ -245,15 +245,15 @@ struct GoalMoveScreen: View {
                     .disabled(id == current)
                 }
             } else {
-                ProgressView("Loading eligible parents…").font(Metric.font(size: 13))
+                ProgressView("Loading eligible parents…").font(Metric.font("sm"))
             }
             if let selected {
                 Button { run { try await model.move(to: selected); back() } } label: {
-                    Text("Confirm Move").font(Metric.font(size: 14, weight: .bold)).foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: 40).background(Palette.brand, in: RoundedRectangle(cornerRadius: 4))
+                    Text("Confirm Move").font(Metric.font("md", weight: .bold)).foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 40).background(Palette.brand, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                 }
                 .buttonStyle(.plain)
-                .padding(.top, 8)
+                .padding(.top, Metric.spacing("sm"))
             }
         }
         .task(id: search) {
@@ -273,22 +273,22 @@ struct GoalConvertScreen: View {
 
     var body: some View {
         let levels = model.convertibleLevels.levels
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             if let pending {
                 OptionsHeading(title: "Confirm Conversion",
                                hint: "This will change the goal's level. Any children will remain at their current levels.") { self.pending = nil }
                 levelChip(pending)
                 Button { run { try await model.convert(to: pending["id"]?.string ?? ""); back() } } label: {
-                    Text("Confirm Convert").font(Metric.font(size: 14, weight: .bold)).foregroundStyle(.white)
+                    Text("Confirm Convert").font(Metric.font("md", weight: .bold)).foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 40)
                         .background(Color(hex: model.levels.color(for: ["level_id": pending["id"] ?? .null, "type": .string(type(pending))],
-                                                                  dark: scheme == .dark)), in: RoundedRectangle(cornerRadius: 4))
+                                                                  dark: scheme == .dark)), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                 }
                 .buttonStyle(.plain)
             } else {
                 OptionsHeading(title: "Convert Level", hint: "Compatible levels only. The fractal root tier is excluded.", back: back)
                 if levels.isEmpty {
-                    Text("No compatible level conversions are available right now.").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+                    Text("No compatible level conversions are available right now.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
                 }
                 ForEach(Array(levels.enumerated()), id: \.offset) { _, level in
                     Button { pending = level } label: { levelChip(level) }.buttonStyle(.plain)
@@ -302,12 +302,12 @@ struct GoalConvertScreen: View {
     private func levelChip(_ level: JSONValue) -> some View {
         let goal: JSONValue = ["type": .string(type(level))]
         let color = model.levels.color(for: goal, dark: scheme == .dark)
-        return HStack(spacing: 8) {
+        return HStack(spacing: Metric.spacing("sm")) {
             GoalIcon(shape: level["icon"]?.string ?? model.levels.icon(for: goal), color: Color(hex: color),
                      secondaryColor: Color(hex: model.levels.secondaryColor(for: goal, dark: scheme == .dark)), isSmart: false, size: 20)
-            Text(level["name"]?.string ?? "").font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Color(hex: color))
+            Text(level["name"]?.string ?? "").font(Metric.font("md", weight: .semibold)).foregroundStyle(Color(hex: color))
         }
-        .padding(.vertical, 10).padding(.horizontal, 12)
+        .padding(.vertical, 10).padding(.horizontal, Metric.spacing("md"))
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(hex: color), lineWidth: 1))
     }
@@ -327,24 +327,24 @@ struct GoalDeleteScreen: View {
     var body: some View {
         let children = model.childCount
         let notes = noteCount.map { $0 > 0 ? " Its \(NoteCategories.notesPhrase($0)) will be deleted too." : "" } ?? ""
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             OptionsHeading(title: "Delete goal?",
                            hint: children > 0
                                ? "“\(model.name)” and its \(children) child \(children == 1 ? "goal" : "goals") (and their descendants) will be deleted.\(notes)"
                                : "“\(model.name)” will be deleted.\(notes)", back: back)
             if let step = nextStep {
                 Button { beginNext.toggle() } label: {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Metric.spacing("sm")) {
                         PickerCheck(checked: beginNext).scaleEffect(0.8).frame(width: 16, height: 16)
                         (Text("Begin next goal in sequence: ") + Text(step["name"]?.string ?? "").bold())
-                            .font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                            .font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
                     }
                 }
                 .buttonStyle(.plain)
             }
             if children > 0 {
                 VStack(alignment: .leading, spacing: 6) {
-                    (Text("Type ") + Text("delete").bold() + Text(" to confirm")).font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                    (Text("Type ") + Text("delete").bold() + Text(" to confirm")).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                     TextField("", text: $typed).inputFont(14).inputBox(height: 40).accessibilityLabel("Type delete to confirm")
                         .autocorrectionDisabled()
                         #if os(iOS)
@@ -384,29 +384,29 @@ struct GoalSequenceScreen: View {
         let unsequenced = candidates.filter { goal in
             GoalDetailModel.field(goal, "sequence_track_id")?.string == nil && !steps.contains(goal["id"]?.string ?? "")
         }
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             OptionsHeading(title: "Sequence", hint: "Each goal begins when the one before it completes. Later goals wait, paused, until then.",
                            back: back)
             ForEach(Array(steps.enumerated()), id: \.element) { index, id in
                 let goal = byId[id]
                 let done = goal?["completed"]?.bool ?? false
                 HStack(spacing: 10) {
-                    Text("\(index + 1)").font(Metric.font(size: 13, weight: .bold)).monospacedDigit().frame(width: 20)
-                    Text(goal?["name"]?.string ?? "Goal").font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                    Text("\(index + 1)").font(Metric.font("sm", weight: .bold)).monospacedDigit().frame(width: 20)
+                    Text(goal?["name"]?.string ?? "Goal").font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(done ? "Done" : id == active ? "Active" : "Waits").font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted)
+                    Text(done ? "Done" : id == active ? "Active" : "Waits").font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
                     Button("↑") { move(index, -1, steps) }.disabled(index == 0).accessibilityLabel("Move \(goal?["name"]?.string ?? "") earlier")
                     Button("↓") { move(index, 1, steps) }.disabled(index == steps.count - 1).accessibilityLabel("Move later")
                     Button("×") { draft = steps.filter { $0 != id } }.disabled(track == nil && id == model.goalId)
                         .accessibilityLabel("Remove from the sequence")
                 }
-                .font(Metric.font(size: 15))
-                .padding(.vertical, 8).padding(.horizontal, 10)
-                .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(id == model.goalId ? Palette.brand : Palette.border, lineWidth: 1))
+                .font(Metric.font("base"))
+                .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, 10)
+                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(id == model.goalId ? Palette.brand : Palette.border, lineWidth: 1))
             }
             if !unsequenced.isEmpty {
-                Text("Add a sibling at the same level:").font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                Text("Add a sibling at the same level:").font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                 ForEach(Array(unsequenced.enumerated()), id: \.offset) { _, goal in
                     let done = goal["completed"]?.bool ?? false
                     OptionCard(title: goal["name"]?.string ?? "", description: done ? "+ Add (done)" : "+ Add") {
@@ -475,13 +475,13 @@ struct GoalCompletionSummary: View {
         let accent = Color(hex: color)
         // A threshold's progress is the carousel's "Progress toward …" chart; only the prompt stays here.
         let chartShowsProgress = GoalDetailModel.field(model.goal, "completion_condition")?.string == "activity_threshold"
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             if !chartShowsProgress {
             HStack {
-                Text("Completion").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textPrimary)
+                Text("Completion").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textPrimary)
                 Spacer()
                 if let source = model.completionSource {
-                    Text(source).font(Metric.font(size: 12)).foregroundStyle(Color(hex: ThemeColors.adapt(color, dark: scheme == .dark,
+                    Text(source).font(Metric.font("xs")).foregroundStyle(Color(hex: ThemeColors.adapt(color, dark: scheme == .dark,
                                                                                                          minContrast: ThemeColors.textContrast)))
                 }
             }
@@ -489,8 +489,8 @@ struct GoalCompletionSummary: View {
                 childIcons(children)
             } else {
                 (model.conditionName.map { Text($0).bold() + Text(" · ") } ?? Text(""))
-                    .font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
-                    + Text(model.completionHeadline).font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                    .font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
+                    + Text(model.completionHeadline).font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
                 if model.tracksProgress, let progress {
                     let fraction = model.completed ? 1 : max(0, min(1, progress["progress"]?.number ?? 0))
                     let met = model.completed || progress["met"]?.bool == true
@@ -507,7 +507,7 @@ struct GoalCompletionSummary: View {
                         .accessibilityLabel(label.isEmpty ? "Progress" : "Progress: \(label)")
                         .accessibilityValue("\(Int((fraction * 100).rounded())) percent")
                         if !label.isEmpty {
-                            Text(label).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted).monospacedDigit().lineLimit(1)
+                            Text(label).font(Metric.font("xs")).foregroundStyle(Palette.textMuted).monospacedDigit().lineLimit(1)
                         }
                     }
                 }
@@ -515,15 +515,15 @@ struct GoalCompletionSummary: View {
             }
             if !model.completed && !model.paused && progress?["met"]?.bool == true {
                 HStack {
-                    Text("Your logged activity already meets this.").font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                    Text("Your logged activity already meets this.").font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
                     Spacer(minLength: 8)
                     Button("Mark complete", action: completeNow)
-                        .font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                        .font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                         .padding(.horizontal, 10).frame(minHeight: 32)
-                        .background(accent.opacity(0.28), in: RoundedRectangle(cornerRadius: 4))
-                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(accent, lineWidth: 1))
+                        .background(accent.opacity(0.28), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(accent, lineWidth: 1))
                 }
-                .padding(.vertical, 8).padding(.horizontal, 10)
+                .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, 10)
                 .background(accent.opacity(0.14), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
             }
         }
@@ -541,14 +541,14 @@ struct GoalCompletionSummary: View {
         let dark = scheme == .dark
         let levels = model.levels
         let done = children.filter { $0["completed"]?.bool == true }.count
-        return FlowLayout(spacing: 8, lineSpacing: 8) {
+        return FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: 8) {
             ForEach(children, id: \.self) { child in
                 let completed = child["completed"]?.bool == true
                 let step = GoalDetailModel.field(child, "sequence_track_id") != nil
                     ? GoalDetailModel.field(child, "sequence_position")?.number.map { Int($0) } : nil
                 let name = child["name"]?.string ?? ""
                 Button { if let id = child["id"]?.string { openGoal(id) } } label: {
-                    VStack(spacing: 2) {
+                    VStack(spacing: Metric.spacing("2xs")) {
                         if let step {
                             Text("\(step)").font(Metric.font(size: 10, weight: .bold)).foregroundStyle(Palette.textSecondary)
                                 .frame(minWidth: 16, minHeight: 16)
@@ -580,28 +580,28 @@ struct GoalReviewPrompt: View {
 
     var body: some View {
         if model.reviewsOff {
-            HStack(spacing: 8) {
-                Text("Reviews are off for this goal.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+            HStack(spacing: Metric.spacing("sm")) {
+                Text("Reviews are off for this goal.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                 Button("Turn on") { run { try await model.setReviewsOn(true) } }
-                    .font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.brand)
+                    .font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.brand)
                     .frame(minHeight: 44)
             }
         } else if model.reviewDue {
             HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Review due").font(Metric.font(size: 13, weight: .bold)).foregroundStyle(Palette.textPrimary)
+                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                    Text("Review due").font(Metric.font("sm", weight: .bold)).foregroundStyle(Palette.textPrimary)
                     Text("Reviewed \(model.reviewCadence). Look back at the goal and what’s changed.")
-                        .font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                        .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                 }
                 Spacer(minLength: 0)
                 Button(action: review) {
-                    Text("Review").font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(ThemeColor("color-text-inverse"))
-                        .padding(.horizontal, 12).frame(minHeight: 36)
-                        .background(Palette.brand, in: RoundedRectangle(cornerRadius: 4))
+                    Text("Review").font(Metric.font("sm", weight: .semibold)).foregroundStyle(ThemeColor("color-text-inverse"))
+                        .padding(.horizontal, Metric.spacing("md")).frame(minHeight: 36)
+                        .background(Palette.brand, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                 }
                 .buttonStyle(.plain)
             }
-            .padding(.vertical, 10).padding(.horizontal, 12)
+            .padding(.vertical, 10).padding(.horizontal, Metric.spacing("md"))
             .background(ColorMix("color-brand-warning", 10, "color-bg-card"), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
             .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(ColorMix("color-brand-warning", 45, "color-border"), lineWidth: 1))
             .accessibilityElement(children: .contain)
@@ -617,22 +617,22 @@ struct GoalReviewScreen: View {
     @Binding var answers: [String: String]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(model.description.isEmpty ? "No description yet." : model.description)
-                    .font(Metric.font(size: 13)).foregroundStyle(model.description.isEmpty ? Palette.textMuted : Palette.textSecondary)
+                    .font(Metric.font("sm")).foregroundStyle(model.description.isEmpty ? Palette.textMuted : Palette.textSecondary)
             }
-            VStack(alignment: .leading, spacing: 8) {
-                Text("How is this goal going?").font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                Text("How is this goal going?").font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                 HStack(spacing: 6) {
                     ForEach(GoalReview.statuses, id: \.value) { option in
                         let on = status == option.value
                         Button { status = on ? nil : option.value } label: {
-                            Text(option.label).font(Metric.font(size: 13, weight: .medium))
+                            Text(option.label).font(Metric.font("sm", weight: .medium))
                                 .foregroundStyle(on ? ThemeColor("color-text-inverse") : Palette.textPrimary)
                                 .frame(maxWidth: .infinity, minHeight: 40)
-                                .background(on ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.card), in: RoundedRectangle(cornerRadius: 4))
-                                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(on ? Palette.brand : Palette.border, lineWidth: 1))
+                                .background(on ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.card), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(on ? Palette.brand : Palette.border, lineWidth: 1))
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(on ? .isSelected : [])
@@ -641,7 +641,7 @@ struct GoalReviewScreen: View {
             }
             ForEach(GoalReview.prompts, id: \.key) { prompt in
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(prompt.label).font(Metric.font(size: 13, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                    Text(prompt.label).font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                     TextField("", text: Binding(get: { answers[prompt.key] ?? "" }, set: { answers[prompt.key] = String($0.prefix(2000)) }),
                               axis: .vertical)
                         .inputFont(13).lineLimit(3...8)

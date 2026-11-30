@@ -154,6 +154,7 @@ function FractalSwitcher({
                     id={menuId}
                     ref={menuRef}
                     role="menu"
+                    data-parity-surface="dropdown"
                     aria-label="Available fractals"
                     style={menuPosition}
                 >

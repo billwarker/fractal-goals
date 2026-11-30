@@ -18,10 +18,10 @@ struct MediaAttachmentsView: View {
     var body: some View {
         let embeds = Self.videoEmbeds(in: textForEmbeds)
         if !attachments.isEmpty || !embeds.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                 if !attachments.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
+                        HStack(spacing: Metric.spacing("sm")) {
                             ForEach(Array(attachments.enumerated()), id: \.offset) { _, item in
                                 let assetId = (item["id"] ?? item["asset_id"])?.string ?? ""
                                 let mime = item["mime_type"]?.string ?? ""
@@ -31,7 +31,7 @@ struct MediaAttachmentsView: View {
                                         openURL(url)
                                     }
                                 } label: {
-                                    VStack(spacing: 4) {
+                                    VStack(spacing: Metric.spacing("xs")) {
                                         Group {
                                             if mime.hasPrefix("audio") {
                                                 Image(systemName: "waveform").font(.system(size: 22)).foregroundStyle(Palette.textSecondary)
@@ -70,9 +70,9 @@ struct MediaAttachmentsView: View {
                             Image(systemName: "play.rectangle.fill")
                                 .font(.system(size: 22))
                                 .foregroundStyle(Palette.brand)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(embed.provider).font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                                Text(embed.url.absoluteString).font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted).lineLimit(1)
+                            VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                                Text(embed.provider).font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                                Text(embed.url.absoluteString).font(Metric.font("2xs")).foregroundStyle(Palette.textMuted).lineLimit(1)
                             }
                             Spacer(minLength: 0)
                             Image(systemName: "arrow.up.right.square").font(.system(size: 12)).foregroundStyle(Palette.textMuted)
@@ -126,23 +126,23 @@ struct MediaUploadButton: View {
 
     var body: some View {
         let isUploading = uploading
-        HStack(spacing: 8) {
+        HStack(spacing: Metric.spacing("sm")) {
             PhotosPicker(selection: $photoItem, matching: .any(of: [.images, .videos])) {
                 Label(isUploading ? "Uploading…" : "Photo / Video", systemImage: "photo.on.rectangle")
-                    .font(Metric.font(size: 12, weight: .medium))
+                    .font(Metric.font("xs", weight: .medium))
                     .foregroundStyle(Palette.textSecondary)
             }
             .buttonStyle(.plain)
             .disabled(uploading || attachments.count >= Media.maxAttachments)
             Button { pickingFile = true } label: {
                 Label("Audio / File", systemImage: "paperclip")
-                    .font(Metric.font(size: 12, weight: .medium))
+                    .font(Metric.font("xs", weight: .medium))
                     .foregroundStyle(Palette.textSecondary)
             }
             .buttonStyle(.plain)
             .disabled(uploading || attachments.count >= Media.maxAttachments)
             if let error {
-                Text(error).font(Metric.font(size: 11)).foregroundStyle(Palette.danger).lineLimit(1)
+                Text(error).font(Metric.font("2xs")).foregroundStyle(Palette.danger).lineLimit(1)
             }
         }
         .onChange(of: photoItem) { _, item in

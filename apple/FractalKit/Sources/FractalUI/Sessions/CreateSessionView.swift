@@ -24,7 +24,7 @@ struct CreateSessionView: View {
             ScrollView {
                 VStack(spacing: 14) {
                     if let message {
-                        Text(message).font(Metric.font(size: 13)).foregroundStyle(Palette.success).frame(maxWidth: .infinity, alignment: .leading)
+                        Text(message).font(Metric.font("sm")).foregroundStyle(Palette.success).frame(maxWidth: .infinity, alignment: .leading)
                     }
                     sourceStep
                     switch model.source {
@@ -34,9 +34,9 @@ struct CreateSessionView: View {
                     case nil: EmptyView()
                     }
                 }
-                .padding(.horizontal, 12).padding(.top, 12).padding(.bottom, 120)
+                .padding(.horizontal, Metric.spacing("md")).padding(.top, Metric.spacing("md")).padding(.bottom, 120)
             }
-            .gridPaper(spacing: 16)
+            .gridPaper(spacing: Metric.spacing("lg"))
         }
         .background(Palette.appBackground)
         .overlay(alignment: .bottom) { footer }
@@ -82,7 +82,7 @@ struct CreateSessionView: View {
     private var goalsBar: some View {
         HStack {
             Button { pickingGoals = true } label: {
-                HStack(spacing: 4) {
+                HStack(spacing: Metric.spacing("xs")) {
                     Text("Session Goals").foregroundStyle(Palette.textPrimary)
                     if let program = model.programId.map(model.programName) ?? model.activePrograms.first?["name"]?.string {
                         Text("·").foregroundStyle(Palette.textSecondary)
@@ -90,15 +90,15 @@ struct CreateSessionView: View {
                     }
                     if !model.goalIds.isEmpty { Text("· \(model.goalIds.count) chosen").foregroundStyle(Palette.textSecondary) }
                 }
-                .font(Metric.font(size: 13)).lineLimit(1)
-                .padding(.horizontal, 12).frame(minHeight: 44)
-                .background(Palette.card, in: RoundedRectangle(cornerRadius: 4))
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                .font(Metric.font("sm")).lineLimit(1)
+                .padding(.horizontal, Metric.spacing("md")).frame(minHeight: 44)
+                .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
             }
             .buttonStyle(.plain)
             Spacer()
         }
-        .padding(.horizontal, 12).padding(.vertical, 12)
+        .padding(.horizontal, Metric.spacing("md")).padding(.vertical, Metric.spacing("md"))
         .background(Palette.appBackground)
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
     }
@@ -106,15 +106,11 @@ struct CreateSessionView: View {
     // MARK: Steps
 
     private func step<Content: View>(_ number: Int, _ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 12) {
-                Text("\(number)").font(Metric.font(size: 16, weight: .bold)).foregroundStyle(.white)
-                    .frame(width: 30, height: 30).background(Palette.brand, in: Circle())
-                Text(title).font(Metric.font(size: 20, weight: .semibold)).foregroundStyle(Palette.textPrimary)
-            }
+        VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
+            FGStepHeader(number: number, title: title)
             content()
         }
-        .padding(16)
+        .padding(Metric.spacing("lg"))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.card, in: RoundedRectangle(cornerRadius: 10))
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Palette.border, lineWidth: 1))
@@ -126,8 +122,8 @@ struct CreateSessionView: View {
             content()
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(selected ? Palette.cardAlt : Palette.card, in: RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(selected ? Palette.success : Palette.border, lineWidth: selected ? 2 : 1.5))
+                .background(selected ? Palette.cardAlt : Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(selected ? Palette.success : Palette.border, lineWidth: selected ? 2 : 1.5))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -152,10 +148,10 @@ struct CreateSessionView: View {
         selectable(selected, action: action) {
             HStack(spacing: 14) {
                 Image(systemName: icon).font(.system(size: 18)).foregroundStyle(Palette.brand)
-                    .frame(width: 44, height: 44).background(Palette.brand.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
+                    .frame(width: 44, height: 44).background(Palette.brand.opacity(0.1), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
                 VStack(alignment: .leading, spacing: 3) {
                     title.font(Metric.font(size: 17, weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                    Text(detail).font(Metric.font(size: 14)).foregroundStyle(Palette.textSecondary).multilineTextAlignment(.leading)
+                    Text(detail).font(Metric.font("md")).foregroundStyle(Palette.textSecondary).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
                 if selected { Image(systemName: "checkmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.success) }
@@ -167,9 +163,9 @@ struct CreateSessionView: View {
         step(2, "Select a Template") {
             if model.templates.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("No session templates yet").font(Metric.font(size: 16, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                    Text("No session templates yet").font(Metric.font("lg", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                     Text("Create a reusable session template (or start with a quick session) so your workouts and practice blocks are one tap away.")
-                        .font(Metric.font(size: 14)).foregroundStyle(Palette.textSecondary)
+                        .font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
                     HStack(spacing: 10) {
                         HeaderButton(title: "+ Create Starter Template", variant: .primary) {
                             path.append(.templates(rootId: model.rootId))
@@ -179,8 +175,8 @@ struct CreateSessionView: View {
                 }
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
             }
             ForEach(model.templates, id: \.self) { template in templateCard(template) }
         }
@@ -202,11 +198,11 @@ struct CreateSessionView: View {
                     if template["is_used_in_active_program"]?.bool == true { pill("Active Program", Palette.success) }
                     if let badge { pill(badge, Palette.brand) }
                 }
-                Text(meta).font(Metric.font(size: 14)).foregroundStyle(Palette.textSecondary)
+                Text(meta).font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
                 if let description = template["description"]?.string, !description.isEmpty {
-                    Text(description).font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary)
+                    Text(description).font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
                 }
-                if selected { Text("✓ Selected").font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.success) }
+                if selected { Text("✓ Selected").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.success) }
             }
         }
     }
@@ -225,7 +221,7 @@ struct CreateSessionView: View {
     }
 
     private func pill(_ text: String, _ color: ThemeColor) -> some View {
-        Text(text).font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(color)
+        Text(text).font(Metric.font("xs", weight: .semibold)).foregroundStyle(color)
             .padding(.horizontal, 10).padding(.vertical, 3)
             .background(color.opacity(0.12), in: Capsule()).overlay(Capsule().strokeBorder(color.opacity(0.5), lineWidth: 1))
     }
@@ -236,23 +232,23 @@ struct CreateSessionView: View {
             let days = model.daysForProgram
             if days.isEmpty {
                 Text("Nothing is scheduled today in \(model.programId.map(model.programName) ?? "this program"). Start from a template, or log a quick session.")
-                    .font(Metric.font(size: 14)).foregroundStyle(Palette.textSecondary)
+                    .font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
             }
             ForEach(days, id: \.self) { day in
                 let selected = model.selectedDay?["day_id"] == day["day_id"]
                 selectable(selected, action: { model.choose(day: day) }) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(day["day_name"]?.string ?? "Program day").font(Metric.font(size: 16, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                        Text(day["day_name"]?.string ?? "Program day").font(Metric.font("lg", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                         Text([day["block_name"]?.string, "\(day["sessions"]?.array?.count ?? 0) session\((day["sessions"]?.array?.count ?? 0) == 1 ? "" : "s")",
                               (day["completed_session_count"]?.number ?? 0) > 0 ? "\(Int(day["completed_session_count"]?.number ?? 0)) done today" : nil]
                             .compactMap { $0 }.joined(separator: " • "))
-                            .font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary)
-                        if selected { Text("✓ Selected").font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.success) }
+                            .font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
+                        if selected { Text("✓ Selected").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.success) }
                     }
                 }
             }
             if let sessions = model.selectedDay?["sessions"]?.array, sessions.count > 1 {
-                Text("Which session?").font(Metric.font(size: 15, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                Text("Which session?").font(Metric.font("base", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                 ForEach(sessions, id: \.self) { session in
                     let template = CreateSessionModel.template(fromDaySession: session)
                     let done = (model.selectedDay?["completed_template_ids"]?.array ?? []).contains(session["template_id"] ?? .null)
@@ -264,15 +260,15 @@ struct CreateSessionView: View {
                 $0["program_id"]?.string == model.programId
             }
             if !previousDays.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("PREVIOUS DAYS").font(Metric.font(size: 11, weight: .bold)).tracking(0.5).foregroundStyle(Palette.textMuted)
+                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                    Text("PREVIOUS DAYS").font(Metric.font("2xs", weight: .bold)).tracking(0.5).foregroundStyle(Palette.textMuted)
                     ForEach(previousDays, id: \.self) { day in
                         let selected = model.selectedDay?["day_id"] == day["day_id"] && model.selectedDay?["date"] == day["date"]
                         selectable(selected, action: { model.choose(day: day) }) {
                             HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(day["day_name"]?.string ?? "Program day").font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                                    if let d = day["date"]?.string { Text(d).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted) }
+                                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                                    Text(day["day_name"]?.string ?? "Program day").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                                    if let d = day["date"]?.string { Text(d).font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
                                 }
                                 Spacer()
                                 if selected { Text("✓").foregroundStyle(Palette.success) }
@@ -283,10 +279,10 @@ struct CreateSessionView: View {
                 .padding(.top, 6)
             }
             if model.selectedDay != nil {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                     Toggle("Scope session goals to this program", isOn: $scopeGoalsToProgram)
                         .toggleStyle(CheckboxStyle())
-                        .font(Metric.font(size: 13))
+                        .font(Metric.font("sm"))
                         .onChange(of: scopeGoalsToProgram) { _, on in
                             if on, let pid = model.programId,
                                let prog = model.programs.first(where: { $0["id"]?.string == pid }) {
@@ -294,8 +290,8 @@ struct CreateSessionView: View {
                                 if !pGoals.isEmpty { model.goalIds = pGoals }
                             }
                         }
-                    HStack(spacing: 8) {
-                        Text("Dated plan:").font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                    HStack(spacing: Metric.spacing("sm")) {
+                        Text("Dated plan:").font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textSecondary)
                         DateField(day: $planDate)
                     }
                 }
@@ -309,11 +305,11 @@ struct CreateSessionView: View {
     private var quickStep: some View {
         step(2, "Select Activities") {
             Text("Add what you did. Every activity is completed when you complete the session.")
-                .font(Metric.font(size: 15)).foregroundStyle(Palette.textSecondary)
+                .font(Metric.font("base")).foregroundStyle(Palette.textSecondary)
             ForEach(Array(model.quick.items.enumerated()), id: \.element.id) { index, item in quickItem(item, index: index) }
             if model.quick.items.count < QuickDraft.maxActivities {
                 Button { addingActivity = true } label: {
-                    Text("+ Add activity").font(Metric.font(size: 14)).foregroundStyle(Palette.textPrimary)
+                    Text("+ Add activity").font(Metric.font("md")).foregroundStyle(Palette.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
                 }
@@ -330,7 +326,7 @@ struct CreateSessionView: View {
                                          set: { if model.quick.items.indices.contains(index) { model.quick.items[index].value = $0 } })
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(item.name).font(Metric.font(size: 16, weight: .semibold)).foregroundStyle(Palette.success)
+                Text(item.name).font(Metric.font("lg", weight: .semibold)).foregroundStyle(Palette.success)
                 Spacer()
                 Button("↑") { model.quick.move(index, by: -1) }.buttonStyle(SmallButtonStyle()).disabled(index == 0)
                     .accessibilityLabel("Move \(item.name) up")
@@ -344,8 +340,8 @@ struct CreateSessionView: View {
             if item.hasSets {
                 let sets = binding.wrappedValue["sets"]?.array ?? []
                 ForEach(Array(sets.indices), id: \.self) { setIndex in
-                    HStack(alignment: .top, spacing: 8) {
-                        Text("Set \(setIndex + 1)").font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.textMuted).frame(width: 44, alignment: .leading)
+                    HStack(alignment: .top, spacing: Metric.spacing("sm")) {
+                        Text("Set \(setIndex + 1)").font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textMuted).frame(width: 44, alignment: .leading)
                             .padding(.top, 10)
                         VStack(spacing: 6) {
                             ForEach(metrics, id: \.self) { metric in
@@ -372,23 +368,23 @@ struct CreateSessionView: View {
                 get: { binding.wrappedValue["notes"]?.string ?? "" },
                 set: { var value = binding.wrappedValue.object ?? [:]; value["notes"] = .string($0); binding.wrappedValue = .object(value) }))
         }
-        .padding(12)
-        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 1))
+        .padding(Metric.spacing("md"))
+        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
     }
 
     private func metricField(_ metric: JSONValue, value: Binding<String>, placeholder: JSONValue?) -> some View {
-        HStack(spacing: 8) {
-            Text(metric["name"]?.string ?? "Metric").font(Metric.font(size: 14)).foregroundStyle(Palette.textPrimary).frame(maxWidth: .infinity, alignment: .leading)
+        HStack(spacing: Metric.spacing("sm")) {
+            Text(metric["name"]?.string ?? "Metric").font(Metric.font("md")).foregroundStyle(Palette.textPrimary).frame(maxWidth: .infinity, alignment: .leading)
             TextField(placeholder.map { $0.number.map { Prescription.format($0, precision: 2) } ?? $0.string ?? "" } ?? "", text: value)
-                .multilineTextAlignment(.trailing).font(Metric.font(size: 14)).frame(width: 90)
-                .padding(.horizontal, 8).frame(height: 36)
+                .multilineTextAlignment(.trailing).font(Metric.font("md")).frame(width: 90)
+                .padding(.horizontal, Metric.spacing("sm")).frame(height: 36)
                 .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
                 #if os(iOS)
                 .keyboardType(.decimalPad)
                 #endif
-            Text(metric["unit"]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary).frame(width: 44, alignment: .leading)
+            Text(metric["unit"]?.string ?? "").font(Metric.font("sm")).foregroundStyle(Palette.textSecondary).frame(width: 44, alignment: .leading)
         }
     }
 
@@ -425,12 +421,12 @@ struct CreateSessionView: View {
 
     @ViewBuilder private var recentQuick: some View {
         let recent = model.recentQuick
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             Text("Recent Quick Sessions").font(Metric.font(size: 20, weight: .semibold)).foregroundStyle(Palette.textPrimary)
             Text("Your latest quick session for each distinct set of activities. Pick one to log the same activities, with last time's values in each field.")
-                .font(Metric.font(size: 14)).foregroundStyle(Palette.textSecondary)
+                .font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
             if recent.isEmpty {
-                Text("No quick sessions yet.").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+                Text("No quick sessions yet.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
             }
             ForEach(recent, id: \.self) { session in
                 let names = QuickDraft.ordered(session).map { instance in
@@ -440,19 +436,19 @@ struct CreateSessionView: View {
                     let missing = model.repeatQuick(session)
                     if missing > 0 { failure = "\(missing) \(missing == 1 ? "activity no longer exists and was" : "activities no longer exist and were") left out." }
                 } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(names.joined(separator: ", ")).font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                        Text(names.joined(separator: ", ")).font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                             .multilineTextAlignment(.leading)
-                        Text(CatalogueFormat.lastUsed(session["session_start"]?.string)).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                        Text(CatalogueFormat.lastUsed(session["session_start"]?.string)).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                     }
-                    .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 8))
-                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 1))
+                    .padding(Metric.spacing("md")).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(16)
+        .padding(Metric.spacing("lg"))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.card, in: RoundedRectangle(cornerRadius: 10))
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Palette.border, lineWidth: 1))
@@ -464,17 +460,17 @@ struct CreateSessionView: View {
         let quick = model.source == .quick
         let ready = quick ? !model.quick.items.isEmpty : model.selectedTemplate != nil
         return HStack(alignment: .center, spacing: 10) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(quick ? "Complete Session" : "Create Session").font(Metric.font(size: 16, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+            VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                Text(quick ? "Complete Session" : "Create Session").font(Metric.font("lg", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                     .lineLimit(1)
                 if quick {
                     Text(model.quick.items.isEmpty ? "Add an activity to complete" : "\(model.quick.items.count) activit\(model.quick.items.count == 1 ? "y" : "ies")")
-                        .font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                        .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                         .lineLimit(1)
                 } else if let template = model.selectedTemplate {
                     HStack(spacing: 6) {
                         Text("Creating:")
-                            .font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                            .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                             .lineLimit(1).fixedSize()
                         TemplateNameBadge(name: template["name"]?.string ?? "", color: template["template_data"]?["template_color"]?.string
                                           ?? template["template_color"]?.string ?? TemplateDraft.defaultColor, size: .sm)
@@ -484,13 +480,13 @@ struct CreateSessionView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Button(model.working ? "Starting…" : quick ? "Complete Session" : "Create Session") { submit() }
-                .font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(.white).lineLimit(1).fixedSize()
+                .font(Metric.font("md", weight: .semibold)).foregroundStyle(.white).lineLimit(1).fixedSize()
                 .padding(.horizontal, 14).frame(minHeight: 42)
                 .background(Palette.success.opacity(ready ? 1 : 0.55), in: RoundedRectangle(cornerRadius: 6))
                 .buttonStyle(.plain)
                 .disabled(!ready || model.working)
         }
-        .padding(.horizontal, 14).padding(.vertical, 12)
+        .padding(.horizontal, 14).padding(.vertical, Metric.spacing("md"))
         .background(Palette.card)
         .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
     }

@@ -22,11 +22,11 @@ struct SessionDetailView: View {
                     VStack(spacing: 0) {
                         AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: nil, path: $path)
                         ScrollView {
-                            VStack(spacing: 16) {
+                            VStack(spacing: Metric.spacing("lg")) {
                                 SyncIndicator(model: SyncStatusModel(app: app, scope: model.sessionId))
                                 if model.session == nil {
                                     if model.loaded {
-                                        Text("This session isn't on this phone yet.").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+                                        Text("This session isn't on this phone yet.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
                                             .padding(.top, 40)
                                     } else {
                                         ProgressView().padding(.top, 40)
@@ -40,8 +40,8 @@ struct SessionDetailView: View {
                                     }
                                 }
                             }
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 12)
+                            .padding(.horizontal, Metric.spacing("md"))
+                            .padding(.vertical, Metric.spacing("md"))
                         }
                         .background(Palette.appBackground)
                     }
@@ -103,15 +103,15 @@ struct SessionDetailView: View {
 
     /// SessionDetailMobileDock: Details and Progress, the open one filled.
     private var dock: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Metric.spacing("sm")) {
             ForEach(SessionDetailModel.Pane.allCases, id: \.self) { pane in
                 let on = model.pane == pane || (model.pane == nil && pane == .details)
                 Button { withAnimation(.easeOut(duration: 0.25)) { model.pane = model.pane == pane ? nil : pane } } label: {
-                    Text(pane.rawValue).font(Metric.font(size: 14, weight: .semibold))
+                    Text(pane.rawValue).font(Metric.font("md", weight: .semibold))
                         .foregroundStyle(on ? ThemeColor("color-text-inverse") : Palette.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(on ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.card), in: RoundedRectangle(cornerRadius: 4))
-                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(on ? Palette.brand : Palette.border, lineWidth: 1))
+                        .background(on ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.card), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(on ? Palette.brand : Palette.border, lineWidth: 1))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -131,16 +131,16 @@ struct SessionSectionView: View {
     let startTimer: (String, Double?) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+        VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
+            HStack(alignment: .firstTextBaseline, spacing: Metric.spacing("md")) {
                 Text(section.name)
-                    .font(Metric.font(size: 16, weight: .semibold))
+                    .font(Metric.font("lg", weight: .semibold))
                     .foregroundStyle(Palette.textPrimary)
                     .lineLimit(2)
                     .accessibilityAddTraits(.isHeader)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text("Duration")
-                        .font(Metric.font(size: 11))
+                        .font(Metric.font("2xs"))
                         .foregroundStyle(Palette.textMuted)
                     Text(SessionTime.clock(model.recordedDuration(section)))
                         .font(.system(size: 12, weight: .bold, design: .monospaced))
@@ -149,14 +149,14 @@ struct SessionSectionView: View {
                         Text("Avg \(average)")
                             .font(.system(size: 12, design: .monospaced))
                             .foregroundStyle(Palette.textMuted)
-                            .padding(.leading, 2)
+                            .padding(.leading, Metric.spacing("2xs"))
                     }
                 }
                 .fixedSize(horizontal: true, vertical: false)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 8)
-            VStack(spacing: 16) {
+            .padding(.horizontal, Metric.spacing("sm"))
+            VStack(spacing: Metric.spacing("lg")) {
                 let positions = model.positions
                 ForEach(Array(section.items.enumerated()), id: \.element.id) { index, item in
                     switch item {
@@ -170,13 +170,13 @@ struct SessionSectionView: View {
                 }
                 if !model.completed {
                     SessionAddActivityButton(model: model, sectionIndex: section.index, run: run)
-                        .padding(.horizontal, 8)
+                        .padding(.horizontal, Metric.spacing("sm"))
                 }
             }
         }
-        .padding(.vertical, 16)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(ThemeColor("color-border-card"), lineWidth: 1))
+        .padding(.vertical, Metric.spacing("lg"))
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("lg")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("lg")).strokeBorder(ThemeColor("color-border-card"), lineWidth: 1))
     }
 }
 
@@ -195,29 +195,29 @@ struct SessionAddActivityButton: View {
 
     var body: some View {
         Button { picking = true } label: {
-            Text("+ Add Activity").font(Metric.font(size: 13, weight: .medium)).foregroundStyle(Palette.textSecondary)
+            Text("+ Add Activity").font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.textSecondary)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .sheet(isPresented: $picking) {
+        .fgModal(isPresented: $picking) {
             WebModal(title: "Add Activity") {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: Metric.spacing("md")) {
                     TextField("Search activities...", text: $search)
                         .inputFont(14).inputBox(height: 38)
-                    HStack(spacing: 8) {
+                    HStack(spacing: Metric.spacing("sm")) {
                         Button("+ Create Activity") { creatingActivity = true }
-                            .font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.brand)
+                            .font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.brand)
                             .padding(.horizontal, 10).padding(.vertical, 6)
-                            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 4))
-                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border))
+                            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border))
                         Button("+ Create Circuit") { creatingCircuit = true }
-                            .font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.success)
+                            .font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.success)
                             .padding(.horizontal, 10).padding(.vertical, 6)
-                            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 4))
-                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border))
+                            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border))
                         Spacer()
                     }
                     .buttonStyle(.plain)
@@ -228,16 +228,16 @@ struct SessionAddActivityButton: View {
                     let circuitDefinitions = (circuits?.value?.array ?? circuits?.value?["items"]?.array ?? [])
                         .filter { $0["archived_at"].present == nil && (query.isEmpty || ($0["name"]?.string ?? "").lowercased().contains(query)) }
                     if !circuitDefinitions.isEmpty {
-                        Text("CIRCUITS").font(Metric.font(size: 11, weight: .bold)).tracking(0.5).foregroundStyle(Palette.textMuted)
+                        Text("CIRCUITS").font(Metric.font("2xs", weight: .bold)).tracking(0.5).foregroundStyle(Palette.textMuted)
                         VStack(spacing: 6) {
                             ForEach(circuitDefinitions, id: \.self) { definition in
                                 Button {
                                     picking = false
                                     run { try await model.addCircuit(section: sectionIndex, definition: definition) }
                                 } label: {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(definition["name"]?.string ?? "").font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.success)
-                                        Text("\((definition["slots"]?.array ?? []).count) activities").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                                    VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                                        Text(definition["name"]?.string ?? "").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.success)
+                                        Text("\((definition["slots"]?.array ?? []).count) activities").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                                     }
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(10)
@@ -248,17 +248,17 @@ struct SessionAddActivityButton: View {
                             }
                         }
                     }
-                    Text("ACTIVITIES").font(Metric.font(size: 11, weight: .bold)).tracking(0.5).foregroundStyle(Palette.textMuted)
+                    Text("ACTIVITIES").font(Metric.font("2xs", weight: .bold)).tracking(0.5).foregroundStyle(Palette.textMuted)
                     VStack(spacing: 6) {
                         ForEach(definitions, id: \.self) { definition in
                             Button {
                                 picking = false
                                 run { _ = try await model.addActivity(section: sectionIndex, definition: definition) }
                             } label: {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(definition["name"]?.string ?? "").font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                                    Text(definition["name"]?.string ?? "").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                                     if let group = definition["group_id"]?.string {
-                                        Text(ActivityCardContent.breadcrumb(group, groups: model.groups)).font(Metric.font(size: 12))
+                                        Text(ActivityCardContent.breadcrumb(group, groups: model.groups)).font(Metric.font("xs"))
                                             .foregroundStyle(Palette.textMuted)
                                     }
                                 }
@@ -277,12 +277,12 @@ struct SessionAddActivityButton: View {
                 circuits = read
                 await read.load()
             }
-            .sheet(isPresented: $creatingActivity) {
+            .fgModal(isPresented: $creatingActivity) {
                 let actModel = ActivitiesModel(app: app, rootId: model.rootId)
                 ActivityBuilderSheet(model: actModel, editing: nil, seed: nil, copy: false)
                     .task { await actModel.observe() }
             }
-            .sheet(isPresented: $creatingCircuit) {
+            .fgModal(isPresented: $creatingCircuit) {
                 let actModel = ActivitiesModel(app: app, rootId: model.rootId)
                 CircuitBuilderSheet(model: actModel, circuit: nil, copy: false, onCreated: {
                     Task { await circuits?.load() }

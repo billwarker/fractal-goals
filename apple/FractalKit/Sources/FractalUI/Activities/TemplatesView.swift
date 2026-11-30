@@ -26,13 +26,13 @@ struct TemplatesView: View {
             AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: nil, path: $path)
             toolbar
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
                     if let failure { Text(failure).font(Metric.font("sm")).foregroundStyle(Palette.danger) }
                     if !model.loaded {
-                        Text("Loading templates…").font(Metric.font(size: 14)).foregroundStyle(Palette.textMuted).padding(40)
+                        Text("Loading templates…").font(Metric.font("md")).foregroundStyle(Palette.textMuted).padding(40)
                     } else if model.templates.isEmpty {
-                        VStack(spacing: 16) {
-                            Text("No session templates created yet").font(Metric.font(size: 16)).foregroundStyle(Palette.textMuted)
+                        VStack(spacing: Metric.spacing("lg")) {
+                            Text("No session templates created yet").font(Metric.font("lg")).foregroundStyle(Palette.textMuted)
                             HeaderButton(title: "+ Create Your First Template", variant: .primary) { building = Building(template: nil, copy: false) }
                         }
                         .frame(maxWidth: .infinity).padding(40)
@@ -42,7 +42,7 @@ struct TemplatesView: View {
                             Button { showArchived.toggle() } label: {
                                 HStack(spacing: 6) {
                                     Image(systemName: showArchived ? "chevron.down" : "chevron.right").font(.system(size: 11, weight: .semibold))
-                                    Text("Archived templates (\(sections.archived.count))").font(Metric.font(size: 14, weight: .medium))
+                                    Text("Archived templates (\(sections.archived.count))").font(Metric.font("md", weight: .medium))
                                 }
                                 .foregroundStyle(Palette.textSecondary)
                             }
@@ -51,9 +51,9 @@ struct TemplatesView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 12).padding(.vertical, 12)
+                .padding(.horizontal, Metric.spacing("md")).padding(.vertical, Metric.spacing("md"))
             }
-            .gridPaper(spacing: 16)
+            .gridPaper(spacing: Metric.spacing("lg"))
             .refreshable { await model.refresh() }
         }
         .background(Palette.appBackground)
@@ -61,7 +61,8 @@ struct TemplatesView: View {
         .toolbar(.hidden, for: .navigationBar)
         #endif
         .task { await model.observe() }
-        .sheet(item: $building) { build in TemplateBuilderSheet(model: model, template: build.copy ? nil : build.template, seed: build.template, copy: build.copy) }
+        // TemplateBuilderModal.module.css .builderModal: min(92vw, 1040px) by min(86vh, 920px).
+        .fgModal(item: $building, widthShare: 0.92, maxHeightShare: 0.86) { build in TemplateBuilderSheet(model: model, template: build.copy ? nil : build.template, seed: build.template, copy: build.copy) }
         .alert("Delete Template", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { template in
             Button("Delete", role: .destructive) { run { try await model.delete(template) } }
             Button("Cancel", role: .cancel) {}
@@ -69,17 +70,17 @@ struct TemplatesView: View {
     }
 
     private var toolbar: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Metric.spacing("md")) {
             if !model.templates.isEmpty {
-                Text("Sort").font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                Text("Sort").font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                 SettingsSelect(options: TemplatesModel.sorts.map { ($0.value, $0.label) }, value: $model.sort)
                     .frame(minHeight: 44)
             }
             Spacer(minLength: 0)
             HeaderButton(title: "+ Create Template", variant: .primary) { building = Building(template: nil, copy: false) }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 12)
+        .padding(.horizontal, Metric.spacing("md"))
+        .padding(.vertical, Metric.spacing("md"))
         .background(Palette.appBackground)
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
     }
@@ -106,7 +107,7 @@ struct TemplatesView: View {
                 }
             }
             if let description = template["description"]?.string, !description.isEmpty {
-                Text(description).font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary)
+                Text(description).font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
             }
             FlowLayout(spacing: 14, lineSpacing: 6) {
                 if let average {
@@ -125,22 +126,22 @@ struct TemplatesView: View {
                     Text("\(activityCount) activit\(activityCount == 1 ? "y" : "ies")").foregroundStyle(Palette.textSecondary)
                 }
             }
-            .font(Metric.font(size: 13))
+            .font(Metric.font("sm"))
             if !sections.isEmpty {
                 FlowLayout(spacing: 6, lineSpacing: 6) {
                     ForEach(Array(sections.prefix(4).enumerated()), id: \.offset) { _, section in
-                        Text(section["name"]?.string ?? "").font(Metric.font(size: 11)).foregroundStyle(Palette.textPrimary)
-                            .padding(.horizontal, 8).padding(.vertical, 4)
-                            .background(Palette.card, in: RoundedRectangle(cornerRadius: 4))
-                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                        Text(section["name"]?.string ?? "").font(Metric.font("2xs")).foregroundStyle(Palette.textPrimary)
+                            .padding(.horizontal, Metric.spacing("sm")).padding(.vertical, Metric.spacing("xs"))
+                            .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                     }
                     if sections.count > 4 {
-                        Text("+\(sections.count - 4) more").font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted)
+                        Text("+\(sections.count - 4) more").font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
                     }
                 }
             }
             Rectangle().fill(Palette.border).frame(height: 1)
-            HStack(spacing: 8) {
+            HStack(spacing: Metric.spacing("sm")) {
                 Button("Duplicate") { building = Building(template: template, copy: true) }.buttonStyle(GhostButtonStyle())
                 Button(archived ? "Reactivate" : "Archive") { run { try await model.setArchived(template, !archived) } }
                     .buttonStyle(GhostButtonStyle())
@@ -157,8 +158,8 @@ struct TemplatesView: View {
     }
 
     private func pill(_ text: String, color: ThemeColor) -> some View {
-        Text(text).font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(color)
-            .padding(.horizontal, 10).padding(.vertical, 4)
+        Text(text).font(Metric.font("xs", weight: .semibold)).foregroundStyle(color)
+            .padding(.horizontal, 10).padding(.vertical, Metric.spacing("xs"))
             .background(color.opacity(0.12), in: Capsule())
             .overlay(Capsule().strokeBorder(color.opacity(0.5), lineWidth: 1))
     }
@@ -207,7 +208,7 @@ struct TemplateBuilderSheet: View {
             ModalField(label: "Template Name") { WebTextField(placeholder: "e.g., Morning Guitar Practice", text: $draft.name) }
             ModalField(label: "Description") { WebTextField(placeholder: "Describe this practice template...", text: $draft.description, multiline: true) }
             ModalField(label: "Template Color") {
-                HStack(spacing: 8) {
+                HStack(spacing: Metric.spacing("sm")) {
                     ForEach(Self.colors, id: \.self) { color in
                         Button { draft.color = color } label: {
                             Circle().fill(Color(hex: color)).frame(width: 26, height: 26)
@@ -231,13 +232,13 @@ struct TemplateBuilderSheet: View {
             if draft.sections.isEmpty {
                 Text("No sections yet. Click \"Add Section\" to start building your template.").font(Metric.font("sm"))
                     .foregroundStyle(Palette.textMuted).frame(maxWidth: .infinity).padding(20)
-                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
             }
             ForEach(Array(draft.sections.indices), id: \.self) { index in section(index) }
         }
         .onAppear { if let seed { draft = TemplateDraft(seed, copy: copy) } }
-        .sheet(item: $sectionEditor) { editor in sectionSheet(editor) }
-        .sheet(item: $editingPlan) { target in
+        .fgModal(item: $sectionEditor) { editor in sectionSheet(editor) }
+        .fgModal(item: $editingPlan) { target in
             TemplateItemPlanSheet(
                 name: itemName(draft.sections[target.section].items[target.item]),
                 initial: draft.sections[target.section].items[target.item]["prescription"]
@@ -248,7 +249,7 @@ struct TemplateBuilderSheet: View {
                 editingPlan = nil
             }
         }
-        .sheet(isPresented: Binding(get: { creatingCircuitForSection != nil }, set: { if !$0 { creatingCircuitForSection = nil } })) {
+        .fgModal(isPresented: Binding(get: { creatingCircuitForSection != nil }, set: { if !$0 { creatingCircuitForSection = nil } })) {
             let actModel = ActivitiesModel(app: app, rootId: model.rootId)
             CircuitBuilderSheet(model: actModel, circuit: nil, copy: false, onCreated: {
                 creatingCircuitForSection = nil
@@ -279,10 +280,10 @@ struct TemplateBuilderSheet: View {
     private func section(_ index: Int) -> some View {
         let section = draft.sections[index]
         let groupLabel = section.fields["default_activity_group_id"]?.string.flatMap { id in model.groups.first { $0["id"]?.string == id }?["name"]?.string }
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                    HStack(spacing: Metric.spacing("sm")) {
                         Text(section.name).font(Metric.font("md", weight: .bold)).foregroundStyle(Palette.textPrimary)
                         Text("\(section.minutes) min").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                     }
@@ -290,22 +291,27 @@ struct TemplateBuilderSheet: View {
                     if let groupLabel { Text("Opens in \(groupLabel)").font(Metric.font("xs")).foregroundStyle(Palette.textSecondary) }
                 }
                 Spacer()
-                HStack(spacing: 4) {
+                HStack(spacing: Metric.spacing("xs")) {
                     Button { sectionEditor = SectionEditor(index: index, name: section.name, minutes: String(section.minutes),
                                                            groupId: section.fields["default_activity_group_id"]?.string ?? "") } label: {
-                        Image(systemName: "pencil").font(.system(size: 12))
+                        FGIcon(WebIcons.editPencil, size: 14)
                     }
                     .buttonStyle(SmallButtonStyle()).accessibilityLabel("Edit section")
-                    Button("↑") { draft.moveSection(index, up: true) }.buttonStyle(SmallButtonStyle()).disabled(index == 0)
-                    Button("↓") { draft.moveSection(index, up: false) }.buttonStyle(SmallButtonStyle()).disabled(index == draft.sections.count - 1)
-                    Button { draft.sections.remove(at: index) } label: { Image(systemName: "xmark").font(.system(size: 12)) }
+                    // The web's ↑ and ↓: DM Sans has no arrows, so the browser draws them in the system font.
+                    Button { draft.moveSection(index, up: true) } label: { Text("↑").font(.system(size: 12, weight: .medium)) }
+                        .buttonStyle(SmallButtonStyle()).disabled(index == 0).accessibilityLabel("Move section up")
+                    Button { draft.moveSection(index, up: false) } label: { Text("↓").font(.system(size: 12, weight: .medium)) }
+                        .buttonStyle(SmallButtonStyle()).disabled(index == draft.sections.count - 1).accessibilityLabel("Move section down")
+                    Button { draft.sections.remove(at: index) } label: { FGIcon(WebIcons.close, size: 14) }
                         .buttonStyle(SmallButtonStyle(variant: .danger)).accessibilityLabel("Remove section")
                 }
+                // The controls keep their size; the section's name wraps instead.
+                .fixedSize()
             }
             ForEach(Array(section.items.enumerated()), id: \.offset) { itemIndex, item in
                 itemRow(item, section: index, at: itemIndex, count: section.items.count)
             }
-            HStack(spacing: 8) {
+            HStack(spacing: Metric.spacing("sm")) {
                 Button("+ Add Activity") { addingTo = index }.buttonStyle(SmallButtonStyle())
                 Button("+ Create Circuit") { creatingCircuitForSection = index }.buttonStyle(SmallButtonStyle())
             }
@@ -326,8 +332,8 @@ struct TemplateBuilderSheet: View {
     private func itemRow(_ item: JSONValue, section index: Int, at itemIndex: Int, count: Int) -> some View {
         let name = itemName(item)
         let plan: JSONValue? = item["prescription"].nonNull
-        return HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
+        return HStack(spacing: Metric.spacing("sm")) {
+            VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                 Text(name).font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                 if item["type"]?.string == "circuit" { Text("Circuit").font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
                 if let plan { Text("Plan: \(Prescription.summary(plan))").font(Metric.font("xs")).foregroundStyle(Palette.textSecondary) }
@@ -345,7 +351,7 @@ struct TemplateBuilderSheet: View {
             .buttonStyle(.plain).accessibilityLabel("Remove \(name)")
         }
         .foregroundStyle(Palette.textSecondary)
-        .padding(8)
+        .padding(Metric.spacing("sm"))
         .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
     }

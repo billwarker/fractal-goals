@@ -34,16 +34,16 @@ struct AnalyticsView: View {
             AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: .analytics, path: $path)
             header
             ScrollView {
-                VStack(spacing: 16) {
+                VStack(spacing: Metric.spacing("lg")) {
                     window(for: model, paneIndex: 0, removable: false)
                     ForEach(Array(extraPanes.enumerated()), id: \.offset) { idx, pane in
                         window(for: pane, paneIndex: idx + 1, removable: true)
                             .task { await pane.observe() }
                     }
                 }
-                .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, MobilePageFooter.height + 16)
+                .padding(.horizontal, Metric.spacing("lg")).padding(.top, Metric.spacing("lg")).padding(.bottom, MobilePageFooter.height + 16)
             }
-            .gridPaper(spacing: 16)
+            .gridPaper(spacing: Metric.spacing("lg"))
             .refreshable { await model.refresh() }
         }
         .background(Palette.appBackground)
@@ -72,10 +72,10 @@ struct AnalyticsView: View {
                 EmptyView()
             }
         }
-        .sheet(isPresented: $savedOpen) { SavedAnalyticsSheet(model: model) }
-        .sheet(isPresented: $consoleOpen) { AnalyticsQueryConsoleSheet(model: model) }
-        .sheet(isPresented: $settingGoal) { AnalyticsSetGoalSheet(model: activeModel, app: app) }
-        .sheet(isPresented: $annotationsOpen) { AnalyticsAnnotationsSheet(annotations: $annotations) }
+        .fgModal(isPresented: $savedOpen) { SavedAnalyticsSheet(model: model) }
+        .fgModal(isPresented: $consoleOpen) { AnalyticsQueryConsoleSheet(model: model) }
+        .fgModal(isPresented: $settingGoal) { AnalyticsSetGoalSheet(model: activeModel, app: app) }
+        .fgModal(isPresented: $annotationsOpen) { AnalyticsAnnotationsSheet(annotations: $annotations) }
         .alert("Save view", isPresented: $naming) {
             TextField("View name", text: $name)
             Button("Save") { run { try await model.save(as: name) } }
@@ -94,7 +94,7 @@ struct AnalyticsView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(model.viewName).font(Metric.font(size: 24, weight: .bold)).foregroundStyle(Palette.textPrimary).lineLimit(2)
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                HStack(spacing: Metric.spacing("sm")) {
                     if model.hasUnsavedChanges && model.visualization != nil {
                         HeaderButton(title: "Save", variant: .primary) {
                             if model.viewId == nil { name = ""; naming = true } else { run { try await model.save() } }
@@ -112,7 +112,7 @@ struct AnalyticsView: View {
             }
             if let failure { Text(failure).font(Metric.font("sm")).foregroundStyle(Palette.danger) }
         }
-        .padding(.horizontal, 12).padding(.vertical, 12)
+        .padding(.horizontal, Metric.spacing("md")).padding(.vertical, Metric.spacing("md"))
         .background(Palette.appBackground)
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
     }
@@ -122,8 +122,8 @@ struct AnalyticsView: View {
     private func window(for pane: AnalyticsModel, paneIndex: Int, removable: Bool) -> some View {
         let isFocused = activePaneIndex == paneIndex
         return VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+                HStack(spacing: Metric.spacing("sm")) {
                     if pane.category != nil {
                         iconButton("house", label: "Analytics home") { pane.choose(category: nil) }
                         iconButton("arrow.left", label: "Back") {
@@ -140,7 +140,7 @@ struct AnalyticsView: View {
                             activePaneIndex = paneIndex
                             filtersOpen = true
                         }
-                        .font(Metric.font(size: 11, weight: .semibold))
+                        .font(Metric.font("2xs", weight: .semibold))
                         .foregroundStyle(isFocused ? Palette.brand : Palette.textSecondary)
                         .buttonStyle(.plain)
                     }
@@ -171,13 +171,13 @@ struct AnalyticsView: View {
                 } else if let current = pane.current {
                     AnalyticsChart(model: pane, visualization: current)
                     if !annotations.isEmpty {
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                             Text("ANNOTATIONS").font(Metric.font(size: 10, weight: .bold)).foregroundStyle(Palette.textMuted)
                             ForEach(Array(annotations.enumerated()), id: \.offset) { _, ann in
-                                Text("\(ann.date): \(ann.text)").font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                                Text("\(ann.date): \(ann.text)").font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                             }
                         }
-                        .padding(8).frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(Metric.spacing("sm")).frame(maxWidth: .infinity, alignment: .leading)
                         .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 6))
                     }
                 } else {
@@ -189,7 +189,7 @@ struct AnalyticsView: View {
                     }
                 }
             }
-            .padding(16)
+            .padding(Metric.spacing("lg"))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.appBackground.opacity(0.6), in: RoundedRectangle(cornerRadius: 10))
@@ -220,7 +220,7 @@ struct AnalyticsView: View {
     private func iconButton(_ name: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: name).font(.system(size: 14)).foregroundStyle(Palette.textPrimary).frame(width: 36, height: 40)
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -230,16 +230,18 @@ struct AnalyticsView: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 28) {
                 Image(systemName: icon).font(.system(size: 15)).foregroundStyle(Palette.textSecondary).frame(width: 40, height: 40)
-                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 1))
-                Text(title).font(Metric.font(size: 16, weight: .medium)).foregroundStyle(Palette.textPrimary)
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
+                Text(title).font(Metric.font("lg", weight: .medium)).foregroundStyle(Palette.textPrimary)
             }
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.card.opacity(0.7), in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 1))
+            .background(Palette.card.opacity(0.7), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        // The card reads as its title; the symbol above it is decorative.
+        .accessibilityLabel(title)
     }
 
     private func run(_ action: @escaping () async throws -> Void) {
@@ -304,11 +306,11 @@ struct AnalyticsChart: View {
     }
 
     private func heading(_ text: String) -> some View {
-        Text(text).font(Metric.font(size: 18, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+        Text(text).font(Metric.font("xl", weight: .semibold)).foregroundStyle(Palette.textSecondary)
     }
 
     private func empty(_ text: String) -> some View {
-        Text(text).font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted).frame(maxWidth: .infinity).padding(24)
+        Text(text).font(Metric.font("sm")).foregroundStyle(Palette.textMuted).frame(maxWidth: .infinity).padding(Metric.spacing("xl"))
     }
 
     // MARK: Stat cards (StatCard)
@@ -319,12 +321,12 @@ struct AnalyticsChart: View {
                 HStack(spacing: 10) {
                     Text(card.value).font(Metric.font(size: 26, weight: .bold)).foregroundStyle(Color(hex: card.color))
                         .minimumScaleFactor(0.6).lineLimit(2)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(card.label.uppercased()).font(Metric.font(size: 12, weight: .medium)).foregroundStyle(Palette.textSecondary)
-                        Text(card.sub).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                    VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                        Text(card.label.uppercased()).font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textSecondary)
+                        Text(card.sub).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                     }
                 }
-                .padding(12)
+                .padding(Metric.spacing("md"))
                 .frame(maxWidth: .infinity, minHeight: 90, alignment: .leading)
                 .background(Palette.card.opacity(0.8), in: RoundedRectangle(cornerRadius: 6))
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
@@ -334,7 +336,7 @@ struct AnalyticsChart: View {
 
     private var goalStats: some View {
         let summary = model.goalSummary
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             heading("Goal Summary")
             statGrid([
                 ("\(Int(summary["completed_goals"]?.number ?? 0))", "Completed", String(format: "%.1f%% rate", summary["completion_rate"]?.number ?? 0), "#4caf50"),
@@ -347,7 +349,7 @@ struct AnalyticsChart: View {
 
     private var sessionStats: some View {
         let stats = AnalyticsCharts.sessionStats(sessions)
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             heading("Session Summary")
             statGrid([
                 ("\(stats.total)", "Total Sessions", "Selected range", "#2196f3"),
@@ -425,7 +427,7 @@ struct AnalyticsChart: View {
 
     private var sessionTrends: some View {
         let measure = model.state["measure"]?.string ?? "sessions"
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             if let groupBy = model.state["groupBy"]?.string, groupBy == "template" || groupBy == "programDay" {
                 groupedChart(AnalyticsCharts.groupedSessionTrends(sessions, groupBy: groupBy, grain: model.state["grain"]?.string,
                                                                   timeZone: model.timeZone, names: groupNames(groupBy)),
@@ -439,7 +441,7 @@ struct AnalyticsChart: View {
 
     private var activityTrends: some View {
         let measure = model.state["measure"]?.string ?? "count"
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             bucketChart(AnalyticsCharts.activityTrends(model.scopedEvidence.instances, activityId: model.activityId,
                                                        grain: model.state["grain"]?.string, timeZone: model.timeZone),
                         byTime: measure == "duration", label: "Activities")
@@ -448,7 +450,7 @@ struct AnalyticsChart: View {
 
     private var sectionTime: some View {
         let rows = AnalyticsCharts.sectionTime(sessions, instances: model.scopedEvidence.instances)
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             if rows.isEmpty {
                 empty("Section time appears after activities have tracked time inside session sections.")
             } else {
@@ -457,7 +459,7 @@ struct AnalyticsChart: View {
                 }
                 .frame(height: 220)
                 ForEach(rows) { row in
-                    HStack { Text(row.label); Spacer(); Text(row.detail ?? "") }.font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary)
+                    HStack { Text(row.label); Spacer(); Text(row.detail ?? "") }.font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
                 }
             }
         }
@@ -466,7 +468,7 @@ struct AnalyticsChart: View {
     private var streaks: some View {
         let today = ChartGrain.dayKey(Date(), timeZone: model.timeZone)
         let result = AnalyticsCharts.streaks(sessions, today: today, timeZone: model.timeZone)
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             statGrid([
                 ("\(result.current)", "Current Streak", "days", result.current > 0 ? "#ff9800" : "#9e9e9e"),
                 ("\(result.longest)", "Longest Streak", "days", "#4caf50"),
@@ -475,7 +477,7 @@ struct AnalyticsChart: View {
             if result.current > 0 {
                 Text(result.current >= result.longest ? "You're on a \(result.current)-day streak. That's your best yet!"
                      : "You're on a \(result.current)-day streak. Keep going to beat your record of \(result.longest) days!")
-                    .font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary)
+                    .font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
             }
             if !result.runs.isEmpty {
                 Chart(Array(result.runs.enumerated()), id: \.offset) { _, run in
@@ -491,7 +493,7 @@ struct AnalyticsChart: View {
     private var startDistribution: some View {
         let markers = model.state["markers"]?.array?.compactMap(\.string) ?? ["start"]
         let series = markers.map { marker in (marker == "end" ? "Session End" : "Session Start", AnalyticsCharts.hours(sessions, field: marker, timeZone: model.timeZone)) }
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             Chart {
                 ForEach(series, id: \.0) { name, counts in
                     ForEach(Array(counts.enumerated()), id: \.offset) { hour, count in
@@ -507,7 +509,7 @@ struct AnalyticsChart: View {
 
     private var durationHistogram: some View {
         let count = Int(model.state["bucketCount"]?.number ?? 5)
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             bars(AnalyticsCharts.durationHistogram(sessions, count: count), unit: nil, empty: "Session lengths appear once sessions are recorded.")
         }
     }
@@ -576,11 +578,11 @@ struct AnalyticsChart: View {
         let last = row.last.map { " · last activity " + $0.formatted(.dateTime.month(.abbreviated).day().year()) } ?? ""
         return VStack(alignment: .leading, spacing: 3) {
             HStack {
-                Text(row.goal["name"]?.string ?? "").font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                Text(row.goal["name"]?.string ?? "").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                 Spacer()
-                Text("\(row.days)d").font(Metric.font(size: 13, weight: .bold)).foregroundStyle(Palette.warning)
+                Text("\(row.days)d").font(Metric.font("sm", weight: .bold)).foregroundStyle(Palette.warning)
             }
-            Text(level + last).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+            Text(level + last).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
         }
         .padding(10)
         .background(Palette.card.opacity(0.8), in: RoundedRectangle(cornerRadius: 6))
@@ -589,7 +591,7 @@ struct AnalyticsChart: View {
 
     private var staleGoals: some View {
         let rows = AnalyticsCharts.stale(goals)
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             if rows.isEmpty {
                 empty("No stale goals: every active goal has had activity in the last two weeks.")
             }
@@ -605,7 +607,7 @@ struct AnalyticsChart: View {
         let metrics = selectedActivity?["metric_definitions"]?.array ?? []
         let metricId = model.state["metric"]?.string ?? metrics.first { $0["track_progress"]?.bool != false }?["id"]?.string
         let rows = AnalyticsCharts.metricProgress(model.scopedEvidence.instances[model.activityId ?? ""] ?? [], metricId: metricId)
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             if model.activityId == nil {
                 empty("Choose an activity to see its progress.")
             } else {
@@ -674,7 +676,7 @@ struct SavedAnalyticsSheet: View {
             WebTextField(placeholder: "Search names or charts", text: $search)
             if views.isEmpty {
                 Text(model.views.isEmpty ? "No saved views yet. Build a chart and save it." : "No views match.")
-                    .font(Metric.font("sm")).foregroundStyle(Palette.textMuted).padding(.vertical, 12)
+                    .font(Metric.font("sm")).foregroundStyle(Palette.textMuted).padding(.vertical, Metric.spacing("md"))
             }
             ForEach(views, id: \.self) { view in row(view) }
         }
@@ -706,10 +708,10 @@ struct SavedAnalyticsSheet: View {
                 .accessibilityLabel("More for \(view["name"]?.string ?? "")")
             }
         }
-        .padding(12)
+        .padding(Metric.spacing("md"))
         .background(open ? ColorMix("color-brand-primary", 10, "color-bg-card").color(dark: false) : Palette.cardAlt.color(dark: false),
-                    in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(open ? Palette.brand : Palette.border, lineWidth: 1))
+                    in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(open ? Palette.brand : Palette.border, lineWidth: 1))
     }
 
     private func run(_ action: @escaping () async throws -> Void) {
@@ -725,7 +727,7 @@ struct AnalyticsQueryConsoleSheet: View {
 
     var body: some View {
         WebModal(title: "Query Console") {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Metric.spacing("md")) {
                 ToggleTabs(items: [("sessions", "Sessions"), ("goals", "Goals"), ("activities", "Activities")], value: $query)
                 WebTextField(placeholder: "Filter results by name...", text: $search)
                 let q = search.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -760,8 +762,8 @@ struct AnalyticsQueryConsoleSheet: View {
                             Spacer()
                             Text(row.detail).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                         }
-                        .padding(8)
-                        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 4))
+                        .padding(Metric.spacing("sm"))
+                        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                     }
                 }
             }
@@ -799,7 +801,7 @@ struct AnalyticsSetGoalSheet: View {
                          saving = false
                      }
                  }) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Metric.spacing("md")) {
                 FormField(label: "Goal name", text: $name, placeholder: model.current?.name ?? "New goal")
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Deadline").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textPrimary)
@@ -819,8 +821,8 @@ struct AnalyticsAnnotationsSheet: View {
 
     var body: some View {
         WebModal(title: "Chart Annotations") {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+                HStack(spacing: Metric.spacing("sm")) {
                     DateField(day: $date)
                     WebTextField(placeholder: "Annotation note...", text: $text)
                 }
@@ -841,8 +843,8 @@ struct AnalyticsAnnotationsSheet: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    .padding(8)
-                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 4))
+                    .padding(Metric.spacing("sm"))
+                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                 }
             }
         }

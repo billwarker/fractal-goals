@@ -101,7 +101,15 @@ struct UpdateRequiredView: View {
 struct MainView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
-    @State private var path: [Route] = []
+    @State private var path: [Route] = MainView.startPath
+
+    /// UI tests can open straight at a page by its web path (`FRACTAL_UI_START=/<root>/programs`), rather than
+    /// picking the fractal and finding the page on every launch.
+    static var startPath: [Route] {
+        guard ProcessInfo.processInfo.arguments.contains("--ui-testing"),
+              let start = ProcessInfo.processInfo.environment["FRACTAL_UI_START"], !start.isEmpty else { return [] }
+        return [.page(start)]
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -146,6 +154,13 @@ struct AppearanceFollower: ViewModifier {
     @Environment(AppModel.self) private var model
     @State private var minute = AppearanceFollower.currentMinute()
 
+    /// UI tests pin the theme, as the web's captures do, whatever the account has chosen.
+    static let testingScheme: ColorScheme? = {
+        guard ProcessInfo.processInfo.arguments.contains("--ui-testing"),
+              let forced = ProcessInfo.processInfo.environment["FRACTAL_UI_THEME"] else { return nil }
+        return forced == "dark" ? .dark : .light
+    }()
+
     static func currentMinute() -> Int {
         let parts = Calendar.current.dateComponents([.hour, .minute], from: Date())
         return (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
@@ -153,12 +168,13 @@ struct AppearanceFollower: ViewModifier {
 
     func body(content: Content) -> some View {
         let preference = model.themePreference
-        let scheme: ColorScheme? = switch preference.mode {
+        let chosen: ColorScheme? = switch preference.mode {
         case .system: nil
         case .light: .light
         case .dark: .dark
         case .schedule: preference.theme(atMinute: minute, systemPrefersLight: true) == .dark ? .dark : .light
         }
+        let scheme = Self.testingScheme ?? chosen
         content
             .preferredColorScheme(scheme)
             .task(id: preference.mode == .schedule) {

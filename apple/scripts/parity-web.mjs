@@ -5,8 +5,9 @@ const { chromium } = createRequire(`${process.cwd()}/`)('@playwright/test');
 const out = process.argv[2];
 const pages = process.argv.slice(3);
 const browser = await chromium.launch();
-const context = await browser.newContext({ viewport: { width: Number(process.env.PARITY_WIDTH || 390), height: Number(process.env.PARITY_HEIGHT || 844) }, isMobile: true, hasTouch: true, deviceScaleFactor: 3, colorScheme: process.env.PARITY_THEME || 'light' });
-const page = await context.newPage();
+// Signed in from the sweep's saved state (client/scripts/lib/showcaseSession.mjs): no sign-in per run.
+const { showcaseContext } = await import(`${process.cwd()}/scripts/lib/showcaseSession.mjs`);
+const { page } = await showcaseContext(browser, 'http://127.0.0.1:8012', { viewport: { width: Number(process.env.PARITY_WIDTH || 390), height: Number(process.env.PARITY_HEIGHT || 844) }, isMobile: true, hasTouch: true, deviceScaleFactor: 3, colorScheme: process.env.PARITY_THEME || 'light' });
 // The theme is the account's appearance setting; pin it per capture as the sweep does (sweep.spec.js).
 const theme = process.env.PARITY_THEME || 'light';
 await page.route('**/api/auth/me', async (route) => {
@@ -21,10 +22,6 @@ await page.addInitScript((mode) => {
   localStorage.setItem('theme-preference', JSON.stringify({ mode }));
 }, theme);
 await page.goto('http://127.0.0.1:8012/');
-await page.getByText('LOG IN', { exact: true }).click();
-await page.getByLabel('Username or Email').fill('sweep_admin');
-await page.getByLabel('Password', { exact: true }).fill('SweepAdmin123!');
-await page.getByRole('button', { name: 'LOG IN', exact: true }).click();
 await page.getByText('Play jazz guitar at a jam session').first().waitFor();
 await page.screenshot({ path: `${out}/web-selection.png` });
 for (const name of pages) {

@@ -16,6 +16,7 @@ const DropdownMenu = React.forwardRef(function DropdownMenu({
             ref={ref}
             className={`${styles.menu} ${alignClass} ${className}`.trim()}
             role="menu"
+            data-parity-surface="dropdown"
             aria-label={ariaLabel}
             {...props}
         >

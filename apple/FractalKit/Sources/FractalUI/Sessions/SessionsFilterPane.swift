@@ -31,8 +31,8 @@ struct SessionsFilterPane: View {
                                           disabled: model.goals.isEmpty) { picker = .goals }
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 24)
+                .padding(.horizontal, Metric.spacing("lg"))
+                .padding(.bottom, Metric.spacing("xl"))
             }
             .scrollDismissesKeyboard(.interactively)
         }
@@ -43,9 +43,9 @@ struct SessionsFilterPane: View {
         PaneSection {
             PaneSectionHeader(title: "Session Heatmap") {
                 Button { model.query.heatmapByDuration.toggle() } label: {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Metric.spacing("sm")) {
                         PickerCheck(checked: model.query.heatmapByDuration).scaleEffect(0.7).frame(width: 14, height: 14)
-                        Text("Heat by Session Duration").font(Metric.font(size: 11)).foregroundStyle(Palette.textPrimary)
+                        Text("Heat by Session Duration").font(Metric.font("2xs")).foregroundStyle(Palette.textPrimary)
                     }
                 }
                 .buttonStyle(.plain)
@@ -53,17 +53,17 @@ struct SessionsFilterPane: View {
             }
             if let day = model.query.day {
                 HStack {
-                    Text("Showing \(NoteCardContent.literalDate(day))").font(Metric.font(size: 12)).foregroundStyle(Palette.textPrimary)
+                    Text("Showing \(NoteCardContent.literalDate(day))").font(Metric.font("xs")).foregroundStyle(Palette.textPrimary)
                     Spacer()
                     Button("Show all days") { model.query.day = nil }
-                        .font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.brand)
+                        .font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.brand)
                         .frame(minHeight: 28)
                 }
                 .padding(.bottom, 10)
             }
             if let heatmap = model.heatmap, !heatmap.days.isEmpty {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(heatmap.subtitle).font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted)
+                    Text(heatmap.subtitle).font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
                     let byDate = Dictionary(heatmap.days.map { ($0.date, $0) }, uniquingKeysWith: { first, _ in first })
                     CalendarHeatmapView(
                         days: heatmap.days.map(\.date),
@@ -79,7 +79,7 @@ struct SessionsFilterPane: View {
                 .background(Palette.cardAlt)
                 .overlay(Rectangle().strokeBorder(Palette.border, lineWidth: 1))
             } else {
-                Text("No sessions in this range.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                Text("No sessions in this range.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                     .frame(maxWidth: .infinity).padding(.vertical, 20)
             }
         }
@@ -88,7 +88,7 @@ struct SessionsFilterPane: View {
     private var rangeSection: some View {
         PaneSection {
             PaneSectionHeader(title: "Time Range")
-            FlowLayout(spacing: 8, lineSpacing: 8) {
+            FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: 8) {
                 ForEach(SessionQuery.Preset.allCases, id: \.self) { preset in
                     FilterChip(title: preset.label, active: model.query.preset == preset) { model.query.choose(preset) }
                 }
@@ -99,14 +99,14 @@ struct SessionsFilterPane: View {
                     dateField("Start", value: range.start ?? model.today) { model.query.setCustom(start: $0) }
                     dateField("End", value: range.end ?? model.today) { model.query.setCustom(end: $0) }
                 }
-                .padding(.top, 12)
+                .padding(.top, Metric.spacing("md"))
             }
         }
     }
 
     private func dateField(_ label: String, value: String, set: @escaping (String) -> Void) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(label).font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted)
+            Text(label).font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
             DatePicker(label, selection: Binding(
                 get: { CalendarHeatmapView.date(value) ?? Date() },
                 set: { set(CalendarHeatmapView.format($0)) }), displayedComponents: .date)
@@ -123,7 +123,7 @@ struct SessionsFilterPane: View {
                     model.query.durationOperator = model.query.durationOperator == "gt" ? "lt" : "gt"
                 }
                 .accessibilityLabel("Duration operator: \(model.query.durationOperator == "gt" ? "greater than" : "less than")")
-                Text("than").font(Metric.font(size: 12, weight: .medium)).foregroundStyle(Palette.textMuted)
+                Text("than").font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textMuted)
                 ZStack(alignment: .trailing) {
                     TextField("Any", text: $minutes)
                         .inputFont(12)
@@ -131,27 +131,27 @@ struct SessionsFilterPane: View {
                         .focused($typing)
                         .padding(.leading, 11).padding(.trailing, 72)
                         .frame(height: 34)
-                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(typing ? Palette.brand : Palette.border, lineWidth: 1))
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(typing ? Palette.brand : Palette.border, lineWidth: 1))
                         .onChange(of: minutes) { _, text in
                             let digits = text.filter(\.isNumber)
                             if digits != text { minutes = digits }
                             model.query.durationMinutes = digits
                         }
-                    Text("minutes").font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted).padding(.trailing, 10)
+                    Text("minutes").font(Metric.font("2xs")).foregroundStyle(Palette.textMuted).padding(.trailing, 10)
                         .allowsHitTesting(false)
                 }
                 Button { minutes = "" } label: {
-                    Text("Clear").font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.textMuted)
-                        .padding(.vertical, 8).padding(.horizontal, 11)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: 4))
-                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                    Text("Clear").font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textMuted)
+                        .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, 11)
+                        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
                 .disabled(minutes.isEmpty)
                 .opacity(minutes.isEmpty ? 0.5 : 1)
             }
-            .padding(.top, 4)
+            .padding(.top, Metric.spacing("xs"))
         }
     }
 
@@ -162,12 +162,12 @@ struct SessionsFilterPane: View {
                 BrandToggle(title: model.query.sortBy == "session_start" ? "Session Date" : "Last Modified") {
                     model.query.sortBy = model.query.sortBy == "session_start" ? "updated_at" : "session_start"
                 }
-                Text("by").font(Metric.font(size: 12, weight: .medium)).foregroundStyle(Palette.textMuted)
+                Text("by").font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textMuted)
                 BrandToggle(title: model.query.sortOrder == "desc" ? "Newest First" : "Oldest First") {
                     model.query.sortOrder = model.query.sortOrder == "desc" ? "asc" : "desc"
                 }
             }
-            .padding(.top, 4)
+            .padding(.top, Metric.spacing("xs"))
         }
     }
 }

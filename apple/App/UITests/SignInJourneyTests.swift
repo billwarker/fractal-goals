@@ -7,6 +7,8 @@ final class SignInJourneyTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing"]
         app.launchEnvironment["FRACTAL_API_URL"] = "http://127.0.0.1:8012"
+        // Signed out, and nothing kept: the other tests' saved session stays the showcase account's.
+        app.launchEnvironment["FRACTAL_UI_SESSION"] = "memory"
         app.launch()
         let field = app.textFields["Username or Email"]
         XCTAssertTrue(field.waitForExistence(timeout: 10))

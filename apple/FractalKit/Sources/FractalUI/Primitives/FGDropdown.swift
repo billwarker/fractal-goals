@@ -67,8 +67,11 @@ private struct DropdownLayer<Panel: View>: View {
                 Color.clear.contentShape(Rectangle()).onTapGesture(perform: close).accessibilityHidden(true)
                 panel()
                     .frame(width: panelWidth, alignment: .leading)
+                    .paritySurface("dropdown")
                     .onGeometryChange(for: CGSize.self, of: { $0.size }) { size = $0 }
-                    .offset(x: x, y: y)
+                    // Placed by padding, not offset, so its frame is where it's drawn.
+                    .padding(.leading, x)
+                    .padding(.top, y)
             }
         }
         .ignoresSafeArea()

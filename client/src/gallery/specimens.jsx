@@ -39,6 +39,8 @@ import Card from '../components/atoms/Card';
 import Checkbox from '../components/atoms/Checkbox';
 import CloseButton from '../components/atoms/CloseButton';
 import CloseIcon from '../components/atoms/CloseIcon';
+import DropdownMenu, { DropdownMenuItem } from '../components/atoms/DropdownMenu';
+import Modal from '../components/atoms/Modal';
 import DeleteButton from '../components/atoms/DeleteButton';
 import AddItemButton from '../components/atoms/AddItemButton';
 import IconButton from '../components/atoms/IconButton';
@@ -70,8 +72,17 @@ import StepContainer from '../components/common/StepContainer';
 import TagChipPicker from '../components/common/TagChipPicker';
 import ViewToggleTabs from '../components/common/ViewToggleTabs';
 import HeaderButton from '../components/layout/HeaderButton';
+import { ChartError, ChartLoading } from '../components/analytics/ChartStates';
+import ChartTitle from '../components/analytics/ChartTitle';
+import ActivitySummaryRail from '../components/common/ActivitySummaryRail';
+import CompletionButton from '../components/common/CompletionButton';
+import StepHeader from '../components/createSession/StepHeader';
+import MarkdownNoteContent from '../components/notes/MarkdownNoteContent';
+import ProgramDayStatusMark from '../components/programs/ProgramDayStatusMark';
+import SettingsSection, { SettingsRow } from '../components/settings/SettingsSection';
 import MobilePageFooter from '../components/layout/MobilePageFooter';
 import PageHeader from '../components/layout/PageHeader';
+import ResponsiveSidePane from '../components/layout/ResponsiveSidePane';
 import SheetHandle from '../components/layout/SheetHandle';
 
 const noop = () => {};
@@ -232,6 +243,77 @@ export const SPECIMENS = [
     {
         id: 'pageHeader', component: 'layout/PageHeader', parts: { title: 'h1', subtitle: 'p', actions: '[class*="headerActions"]' },
         render: () => <PageHeader title="Sessions" subtitle="12 this week" hideTitleOnMobile={false} actions={<HeaderButton>Filter</HeaderButton>} />,
+    },
+    // Overlays, open: each portals to the page, so `target` finds it by a class of its own.
+    ...['card', 'sheet', 'fullscreen'].map((presentation) => ({
+        id: `modal.${presentation}`, component: 'atoms/Modal', target: `.gallery-modal-${presentation}`,
+        parts: { panel: '[class*="content"]', header: '[class*="header"]', title: 'h3', close: '[aria-label="Close"]', body: '[class*="body"]', footer: '[class*="footerWrapper"]' },
+        render: () => (
+            <Modal isOpen onClose={noop} title="Edit goal" mobilePresentation={presentation} className={`gallery-modal-${presentation}`}>
+                <ModalBody>Modal body content</ModalBody>
+                <ModalFooter><Button variant="secondary">Cancel</Button><Button>Save</Button></ModalFooter>
+            </Modal>
+        ),
+    })),
+    {
+        id: 'modalBackdrop', component: 'atoms/ModalBackdrop', target: '[role="dialog"]:has(.gallery-modal-card)',
+        render: () => null,
+    },
+    {
+        id: 'dropdownMenu', component: 'atoms/DropdownMenu', target: '[data-gallery-id="dropdownMenu"] [role="menu"]', parts: { item: '[role="menuitem"]', danger: '[role="menuitem"]:last-child' },
+        render: () => (
+            <div style={{ position: 'relative', height: 140 }}>
+                <DropdownMenu align="left" aria-label="Options">
+                    <DropdownMenuItem>Edit</DropdownMenuItem>
+                    <DropdownMenuItem>Duplicate</DropdownMenuItem>
+                    <DropdownMenuItem danger>Delete</DropdownMenuItem>
+                </DropdownMenu>
+            </div>
+        ),
+    },
+    {
+        id: 'responsiveSidePane', component: 'layout/ResponsiveSidePane', target: '.gallery-side-pane',
+        render: () => <ResponsiveSidePane open isMobile onClose={noop} panelClassName="gallery-side-pane"><div style={{ padding: 16 }}>Filters</div></ResponsiveSidePane>,
+    },
+    // Composites (step F): shared pieces built from the primitives.
+    ...cross(['complete', 'missed', 'rest', 'scheduled'], ['sm', 'md']).map(([status, size]) => ({
+        id: `programDayStatusMark.${status}.${size}`, component: 'programs/ProgramDayStatusMark',
+        render: () => <ProgramDayStatusMark status={status} size={size} decorative />,
+    })),
+    {
+        id: 'settingsSection', component: 'settings/SettingsSection',
+        parts: { title: 'h3', description: 'header p', row: '[class*="row"]', label: '[class*="label"]', help: '[class*="help"]' },
+        render: () => (
+            <SettingsSection title="Regional" description="Dates and times follow this timezone.">
+                <SettingsRow label="Use this device's timezone" description="Dates follow America/Toronto." controlId="gallery-tz">
+                    <Switch id="gallery-tz" checked onChange={noop} />
+                </SettingsRow>
+            </SettingsSection>
+        ),
+    },
+    {
+        id: 'stepHeader', component: 'createSession/StepHeader', parts: { title: 'h2', number: '[class*="stepNumber"]', subtitle: 'p' },
+        render: () => <StepHeader stepNumber={1} title="Choose a template" subtitle="Start from a plan, or log a quick session." />,
+    },
+    { id: 'chartLoading', component: 'analytics/ChartStates', render: () => <ChartLoading /> },
+    { id: 'chartError', component: 'analytics/ChartStates', parts: { action: 'button' }, render: () => <ChartError onRetry={noop} /> },
+    { id: 'chartTitle', component: 'analytics/ChartTitle', parts: { number: ':scope > :first-child' }, render: () => <ChartTitle number={1} name="Session trends" /> },
+    ...[false, true].map((completed) => ({
+        id: `completionButton.${completed ? 'done' : 'pending'}`, component: 'common/CompletionButton',
+        render: () => <CompletionButton completed={completed} onClick={noop} entityName="Goal" />,
+    })),
+    {
+        // As the sessions list's activity cards show it.
+        id: 'activitySummaryRail.compact', component: 'common/ActivitySummaryRail', parts: { label: 'dt', value: 'dd' },
+        render: () => <ActivitySummaryRail compact metrics={[{ key: 'sets', label: 'Sets', value: '3' }, { key: 'best', label: 'Best', value: '170 bpm' }]} />,
+    },
+    {
+        id: 'activitySummaryRail', component: 'common/ActivitySummaryRail', parts: { metric: 'dl > div', label: 'dt', value: 'dd' },
+        render: () => <ActivitySummaryRail metrics={[{ key: 'sets', label: 'Sets', value: '3' }, { key: 'best', label: 'Best', value: '170 bpm' }, { key: 'time', label: 'Time', value: '12m', muted: true }]} />,
+    },
+    {
+        id: 'markdownNote', component: 'notes/MarkdownNoteContent', parts: { heading: 'h3', paragraph: 'p', list: 'ul', strong: 'strong' },
+        render: () => <MarkdownNoteContent content={'### Warm-up\nPlay **slowly** at first.\n\n- Scales\n- Arpeggios'} />,
     },
     { id: 'sheetHandle', component: 'layout/SheetHandle', parts: { bar: ':scope > *' }, render: () => <SheetHandle onDismiss={noop} /> },
 ];

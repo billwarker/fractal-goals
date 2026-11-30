@@ -17,13 +17,13 @@ struct SessionTagEditor: View {
     @State private var picking = false
 
     var body: some View {
-        FlowLayout(spacing: 4, lineSpacing: 4) {
+        FlowLayout(spacing: Metric.spacing("xs"), lineSpacing: 4) {
             if editable {
                 Button { picking = true } label: {
-                    Text("+ Tag").font(Metric.font(size: 11, weight: .medium)).foregroundStyle(Palette.textSecondary)
+                    Text("+ Tag").font(Metric.font("2xs", weight: .medium)).foregroundStyle(Palette.textSecondary)
                         .padding(.horizontal, 7).frame(minHeight: 22)
-                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                         .frame(minHeight: 44).contentShape(Rectangle())
                         .padding(.vertical, -11)
                 }
@@ -44,10 +44,10 @@ struct TagChip: View {
 
     var body: some View {
         let color = tag["color"]?.string.map { Color(hex: $0) } ?? Palette.brand.color(dark: false)
-        HStack(spacing: 4) {
+        HStack(spacing: Metric.spacing("xs")) {
             Circle().fill(color).frame(width: 6, height: 6)
             Text("\(tag["name"]?.string ?? "")\(tag["archived"]?.bool == true ? " (archived)" : "")")
-                .font(Metric.font(size: 11, weight: .medium)).foregroundStyle(Palette.textPrimary).lineLimit(1)
+                .font(Metric.font("2xs", weight: .medium)).foregroundStyle(Palette.textPrimary).lineLimit(1)
         }
         .padding(.horizontal, 7).frame(minHeight: 22)
         .background(color.opacity(0.12), in: Capsule())
@@ -79,7 +79,7 @@ struct TagPicker: View {
     var body: some View {
         NavigationStack {
             List {
-                if let notice = catalog?.staleNotice { Text(notice).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted) }
+                if let notice = catalog?.staleNotice { Text(notice).font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
                 let inheritedIds = Set(inherited.compactMap { $0["id"]?.string })
                 let query = TagNames.normalized(search)
                 let options = allTags.filter { !inheritedIds.contains($0["id"]?.string ?? "") }
@@ -123,7 +123,7 @@ struct TagPicker: View {
                     if let match {
                         Text(match["archived"]?.bool == true ? "“\(match["name"]?.string ?? "")” is archived. Restore it to use it again."
                              : "“\(match["name"]?.string ?? "")” already exists. Add it instead of creating a copy.")
-                            .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                            .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                     }
                 }
             }

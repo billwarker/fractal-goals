@@ -151,6 +151,92 @@ public enum ComponentSpecs {
         specHash: "c4507b14478a"
     )
 
+    /// common/ActivitySummaryRail
+    public static let activitySummaryRail = ComponentSpec(
+        id: "activitySummaryRail", component: "common/ActivitySummaryRail",
+        root: SpecBox(
+            width: 358, height: 27.59,
+            fontFamily: "DM Sans", fontSize: 12, fontWeight: 400,
+            lineHeight: 18.6, letterSpacing: nil,
+            padding: EdgeInsets(top: 8, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 1, radius: 0, minHeight: 0, gap: 0, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
+        ),
+        parts: [
+            "label": SpecBox(
+                width: 24.42, height: 18.59, x: 0, y: 9,
+                fontFamily: "DM Sans", fontSize: 12, fontWeight: 400,
+                lineHeight: 18.6, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-muted", light: 0x5B5B5BFF, dark: 0x8EA0B7FF),
+                border: nil
+            ),
+            "metric": SpecBox(
+                width: 37.69, height: 18.59, x: 0, y: 9,
+                fontFamily: "DM Sans", fontSize: 12, fontWeight: 400,
+                lineHeight: 18.6, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: 6, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+            "value": SpecBox(
+                width: 7.27, height: 18.59, x: 30.42, y: 9,
+                fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
+                lineHeight: 18.6, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+        ],
+        specHash: "f046ff4365d1"
+    )
+
+    /// common/ActivitySummaryRail
+    public static let activitySummaryRailCompact = ComponentSpec(
+        id: "activitySummaryRail.compact", component: "common/ActivitySummaryRail",
+        root: SpecBox(
+            width: 358, height: 23.05,
+            fontFamily: "DM Sans", fontSize: 11, fontWeight: 400,
+            lineHeight: 17.05, letterSpacing: nil,
+            padding: EdgeInsets(top: 5, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 1, radius: 0, minHeight: 0, gap: 0, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
+        ),
+        parts: [
+            "label": SpecBox(
+                width: 22.45, height: 17.05, x: 0, y: 6,
+                fontFamily: "DM Sans", fontSize: 11, fontWeight: 400,
+                lineHeight: 17.05, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-muted", light: 0x5B5B5BFF, dark: 0x8EA0B7FF),
+                border: nil
+            ),
+            "value": SpecBox(
+                width: 6.69, height: 17.05, x: 28.45, y: 6,
+                fontFamily: "DM Sans", fontSize: 11, fontWeight: 600,
+                lineHeight: 17.05, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+        ],
+        specHash: "e3f741ef6edc"
+    )
+
     /// common/ActivityTagBadges
     public static let activityTagBadges = ComponentSpec(
         id: "activityTagBadges", component: "common/ActivityTagBadges",
@@ -790,6 +876,78 @@ public enum ComponentSpecs {
         specHash: "426906552083"
     )
 
+    /// analytics/ChartStates
+    public static let chartError = ComponentSpec(
+        id: "chartError", component: "analytics/ChartStates",
+        root: SpecBox(
+            width: 358, height: 62.14,
+            fontFamily: "DM Sans", fontSize: 13, fontWeight: 400,
+            lineHeight: 20.15, letterSpacing: nil,
+            padding: EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: 8, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
+            border: nil
+        ),
+        parts: [
+            "action": SpecBox(
+                width: 53.73, height: 30.14, x: 206.67, y: 16,
+                fontFamily: "DM Sans", fontSize: 13, fontWeight: 400,
+                lineHeight: 20.15, letterSpacing: nil,
+                padding: EdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 10),
+                borderWidth: 1, radius: 6, minHeight: nil, gap: nil, opacity: 1,
+                background: SpecColor(token: "color-bg-surface", light: 0xF5F5F4FF, dark: 0x151D26FF),
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
+            ),
+        ],
+        specHash: "4b21e5d5adc7"
+    )
+
+    /// analytics/ChartStates
+    public static let chartLoading = ComponentSpec(
+        id: "chartLoading", component: "analytics/ChartStates",
+        root: SpecBox(
+            width: 358, height: 120,
+            fontFamily: "DM Sans", fontSize: 13, fontWeight: 400,
+            lineHeight: 20.15, letterSpacing: nil,
+            padding: EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16),
+            borderWidth: 0, radius: 0, minHeight: 120, gap: 8, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
+            border: nil
+        ),
+        specHash: "7aa851ea9cd7"
+    )
+
+    /// analytics/ChartTitle
+    public static let chartTitle = ComponentSpec(
+        id: "chartTitle", component: "analytics/ChartTitle",
+        root: SpecBox(
+            width: 102.7, height: 20.14,
+            fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
+            lineHeight: 20.15, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: 6, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: nil
+        ),
+        parts: [
+            "number": SpecBox(
+                width: 3.83, height: 17.05, x: 0, y: 2,
+                fontFamily: "DM Sans", fontSize: 11, fontWeight: 500,
+                lineHeight: 17.05, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-muted", light: 0x5B5B5BFF, dark: 0x8EA0B7FF),
+                border: nil
+            ),
+        ],
+        specHash: "35d99db982e4"
+    )
+
     /// atoms/Checkbox
     public static let checkboxChecked = ComponentSpec(
         id: "checkbox.checked", component: "atoms/Checkbox",
@@ -920,6 +1078,38 @@ public enum ComponentSpecs {
         specHash: "dd5cba72d8dc"
     )
 
+    /// common/CompletionButton
+    public static let completionButtonDone = ComponentSpec(
+        id: "completionButton.done", component: "common/CompletionButton",
+        root: SpecBox(
+            width: 190, height: 38,
+            fontFamily: "DM Sans", fontSize: 14, fontWeight: 500,
+            lineHeight: nil, letterSpacing: nil,
+            padding: EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16),
+            borderWidth: 1, radius: 8, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-brand-success", light: 0x13802BFF, dark: 0x3BC57CFF),
+            border: SpecColor(token: "color-brand-success", light: 0x13802BFF, dark: 0x3BC57CFF)
+        ),
+        specHash: "8c206be76af5"
+    )
+
+    /// common/CompletionButton
+    public static let completionButtonPending = ComponentSpec(
+        id: "completionButton.pending", component: "common/CompletionButton",
+        root: SpecBox(
+            width: 190, height: 38,
+            fontFamily: "DM Sans", fontSize: 14, fontWeight: 500,
+            lineHeight: nil, letterSpacing: nil,
+            padding: EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16),
+            borderWidth: 1, radius: 8, minHeight: 0, gap: nil, opacity: 1,
+            background: SpecColor(token: "color-brand-success", light: 0x13802BFF, dark: 0x3BC57CFF),
+            foreground: SpecColor(token: nil, light: 0xFFFFFFFF, dark: 0xFFFFFFFF),
+            border: .clear
+        ),
+        specHash: "ba83db6a9180"
+    )
+
     /// common/CompletionCheckBadge
     public static let completionCheckDone = ComponentSpec(
         id: "completionCheck.done", component: "common/CompletionCheckBadge",
@@ -1030,6 +1220,45 @@ public enum ComponentSpecs {
             border: .clear
         ),
         specHash: "81d368e5a284"
+    )
+
+    /// atoms/DropdownMenu
+    public static let dropdownMenu = ComponentSpec(
+        id: "dropdownMenu", component: "atoms/DropdownMenu",
+        root: SpecBox(
+            width: 168, height: 118.75,
+            fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+            lineHeight: 24.8, letterSpacing: nil,
+            padding: EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4),
+            borderWidth: 1, radius: 6, minHeight: 0, gap: 2, opacity: 1,
+            background: SpecColor(token: "color-bg-surface", light: 0xF5F5F4FF, dark: 0x151D26FF),
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF),
+            shadow: SpecShadow(color: SpecColor(token: nil, light: 0x0000001F, dark: 0x0000003D), x: 0, y: 10, blur: 26, spread: 0)
+        ),
+        parts: [
+            "danger": SpecBox(
+                width: 158, height: 35.25, x: 5, y: 78.5,
+                fontFamily: "DM Sans", fontSize: 13, fontWeight: 400,
+                lineHeight: 16.25, letterSpacing: nil,
+                padding: EdgeInsets(top: 9, leading: 12, bottom: 9, trailing: 12),
+                borderWidth: 1, radius: 3, minHeight: nil, gap: 10, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-brand-danger", light: 0xC5060BFF, dark: 0xEF6A6AFF),
+                border: SpecColor(token: nil, light: 0xC4C2BDB8, dark: 0x304052B8)
+            ),
+            "item": SpecBox(
+                width: 158, height: 34.25, x: 5, y: 5,
+                fontFamily: "DM Sans", fontSize: 13, fontWeight: 400,
+                lineHeight: 16.25, letterSpacing: nil,
+                padding: EdgeInsets(top: 9, leading: 12, bottom: 9, trailing: 12),
+                borderWidth: 0, radius: 3, minHeight: nil, gap: 10, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+        ],
+        specHash: "35bfabc83120"
     )
 
     /// common/EmptyState
@@ -2168,6 +2397,64 @@ public enum ComponentSpecs {
         specHash: "8886677db7a1"
     )
 
+    /// notes/MarkdownNoteContent
+    public static let markdownNote = ComponentSpec(
+        id: "markdownNote", component: "notes/MarkdownNoteContent",
+        root: SpecBox(
+            width: 358, height: 107.98,
+            fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+            lineHeight: 24, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: nil
+        ),
+        parts: [
+            "heading": SpecBox(
+                width: 358, height: 20, x: 0, y: 0,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 600,
+                lineHeight: 20, letterSpacing: -0.16,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+            "list": SpecBox(
+                width: 358, height: 50.39, x: 0, y: 57.59,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 24, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+            "paragraph": SpecBox(
+                width: 358, height: 24, x: 0, y: 25.59,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 24, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+            "strong": SpecBox(
+                width: 48.14, height: 21, x: 34.47, y: 26.59,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 600,
+                lineHeight: 24, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+        ],
+        specHash: "8d734a7e5247"
+    )
+
     /// common/MetaField
     public static let metaField = ComponentSpec(
         id: "metaField", component: "common/MetaField",
@@ -2233,6 +2520,259 @@ public enum ComponentSpecs {
             ),
         ],
         specHash: "27a3449a6dbb"
+    )
+
+    /// atoms/Modal
+    public static let modalCard = ComponentSpec(
+        id: "modal.card", component: "atoms/Modal",
+        root: SpecBox(
+            width: 374, height: 214.8,
+            fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+            lineHeight: 24.8, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: nil
+        ),
+        parts: [
+            "body": SpecBox(
+                width: 372, height: 143.8, x: 1, y: 70,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 24.8, letterSpacing: nil,
+                padding: EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12),
+                borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+            "close": SpecBox(
+                width: 44, height: 44, x: 317, y: 13,
+                fontFamily: "DM Sans", fontSize: 13.33, fontWeight: 400,
+                lineHeight: 13.33, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 1, radius: 4, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
+                border: .clear
+            ),
+            "footer": SpecBox(
+                width: 348, height: 63, x: 13, y: 138.8,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 24.8, letterSpacing: nil,
+                padding: EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16),
+                borderWidth: 1, radius: 0, minHeight: nil, gap: 12, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: SpecColor(token: "color-border-card", light: 0xD0CEC9FF, dark: 0x304052FF)
+            ),
+            "header": SpecBox(
+                width: 372, height: 69, x: 1, y: 1,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 24.8, letterSpacing: nil,
+                padding: EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+            "panel": SpecBox(
+                width: 374, height: 214.8, x: 0, y: 0,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 24.8, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 1, radius: 8, minHeight: 0, gap: nil, opacity: 1,
+                background: SpecColor(token: "color-bg-card", light: 0xFAFAF9FF, dark: 0x1C242EFF),
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: SpecColor(token: "color-border-card", light: 0xD0CEC9FF, dark: 0x304052FF),
+                shadow: SpecShadow(color: SpecColor(token: nil, light: 0x0000001F, dark: 0x0000002E), x: 0, y: 4, blur: 10, spread: 0)
+            ),
+            "title": SpecBox(
+                width: 73.78, height: 20.69, x: 13, y: 24.66,
+                fontFamily: "DM Sans", fontSize: 18, fontWeight: 600,
+                lineHeight: 20.7, letterSpacing: -0.09,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+        ],
+        specHash: "36bdfae8d166"
+    )
+
+    /// atoms/Modal
+    public static let modalFullscreen = ComponentSpec(
+        id: "modal.fullscreen", component: "atoms/Modal",
+        root: SpecBox(
+            width: 390, height: 844,
+            fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+            lineHeight: 24.8, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: nil
+        ),
+        parts: [
+            "body": SpecBox(
+                width: 388, height: 773, x: 1, y: 70,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 24.8, letterSpacing: nil,
+                padding: EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12),
+                borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+            "close": SpecBox(
+                width: 44, height: 44, x: 333, y: 13,
+                fontFamily: "DM Sans", fontSize: 13.33, fontWeight: 400,
+                lineHeight: 13.33, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 1, radius: 4, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
+                border: .clear
+            ),
+            "footer": SpecBox(
+                width: 364, height: 63, x: 13, y: 768,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 24.8, letterSpacing: nil,
+                padding: EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16),
+                borderWidth: 1, radius: 0, minHeight: nil, gap: 12, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: SpecColor(token: "color-border-card", light: 0xD0CEC9FF, dark: 0x304052FF)
+            ),
+            "header": SpecBox(
+                width: 388, height: 69, x: 1, y: 1,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 24.8, letterSpacing: nil,
+                padding: EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+            "panel": SpecBox(
+                width: 390, height: 844, x: 0, y: 0,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 24.8, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 1, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+                background: SpecColor(token: "color-bg-card", light: 0xFAFAF9FF, dark: 0x1C242EFF),
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: SpecColor(token: "color-border-card", light: 0xD0CEC9FF, dark: 0x304052FF),
+                shadow: SpecShadow(color: SpecColor(token: nil, light: 0x0000001F, dark: 0x0000002E), x: 0, y: 4, blur: 10, spread: 0)
+            ),
+            "title": SpecBox(
+                width: 73.78, height: 20.69, x: 13, y: 24.66,
+                fontFamily: "DM Sans", fontSize: 18, fontWeight: 600,
+                lineHeight: 20.7, letterSpacing: -0.09,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+        ],
+        specHash: "69628481b540"
+    )
+
+    /// atoms/Modal
+    public static let modalSheet = ComponentSpec(
+        id: "modal.sheet", component: "atoms/Modal",
+        root: SpecBox(
+            width: 390, height: 229.8,
+            fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+            lineHeight: 24.8, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: nil
+        ),
+        parts: [
+            "body": SpecBox(
+                width: 388, height: 143.8, x: 1, y: 85,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 24.8, letterSpacing: nil,
+                padding: EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12),
+                borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+            "close": SpecBox(
+                width: 44, height: 44, x: 333, y: 28,
+                fontFamily: "DM Sans", fontSize: 13.33, fontWeight: 400,
+                lineHeight: 13.33, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 1, radius: 4, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
+                border: .clear
+            ),
+            "footer": SpecBox(
+                width: 364, height: 63, x: 13, y: 153.8,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 24.8, letterSpacing: nil,
+                padding: EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16),
+                borderWidth: 1, radius: 0, minHeight: nil, gap: 12, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: SpecColor(token: "color-border-card", light: 0xD0CEC9FF, dark: 0x304052FF)
+            ),
+            "header": SpecBox(
+                width: 388, height: 69, x: 1, y: 16,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 24.8, letterSpacing: nil,
+                padding: EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+            "panel": SpecBox(
+                width: 390, height: 229.8, x: 0, y: 0,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 24.8, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 1, radius: 8, minHeight: 0, gap: nil, opacity: 1,
+                background: SpecColor(token: "color-bg-card", light: 0xFAFAF9FF, dark: 0x1C242EFF),
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: SpecColor(token: "color-border-card", light: 0xD0CEC9FF, dark: 0x304052FF),
+                shadow: SpecShadow(color: SpecColor(token: nil, light: 0x0000001F, dark: 0x0000002E), x: 0, y: 4, blur: 10, spread: 0)
+            ),
+            "title": SpecBox(
+                width: 73.78, height: 20.69, x: 13, y: 39.66,
+                fontFamily: "DM Sans", fontSize: 18, fontWeight: 600,
+                lineHeight: 20.7, letterSpacing: -0.09,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+        ],
+        specHash: "fb0b90dfd5fd"
+    )
+
+    /// atoms/ModalBackdrop
+    public static let modalBackdrop = ComponentSpec(
+        id: "modalBackdrop", component: "atoms/ModalBackdrop",
+        root: SpecBox(
+            width: 390, height: 844,
+            fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+            lineHeight: 24.8, letterSpacing: nil,
+            padding: EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: SpecColor(token: "color-overlay", light: 0x201E1A5C, dark: 0x000000B3),
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: nil
+        ),
+        specHash: "57fbc5a00d9b"
     )
 
     /// atoms/ModalBody
@@ -2353,6 +2893,134 @@ public enum ComponentSpecs {
         specHash: "25db38af3afd"
     )
 
+    /// programs/ProgramDayStatusMark
+    public static let programDayStatusMarkCompleteMd = ComponentSpec(
+        id: "programDayStatusMark.complete.md", component: "programs/ProgramDayStatusMark",
+        root: SpecBox(
+            width: 21, height: 21,
+            fontFamily: "system-ui", fontSize: 20, fontWeight: 600,
+            lineHeight: 20, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-brand-success", light: 0x13802BFF, dark: 0x3BC57CFF),
+            border: nil
+        ),
+        specHash: "515411685be4"
+    )
+
+    /// programs/ProgramDayStatusMark
+    public static let programDayStatusMarkCompleteSm = ComponentSpec(
+        id: "programDayStatusMark.complete.sm", component: "programs/ProgramDayStatusMark",
+        root: SpecBox(
+            width: 14, height: 14,
+            fontFamily: "system-ui", fontSize: 13, fontWeight: 600,
+            lineHeight: 13, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-brand-success", light: 0x13802BFF, dark: 0x3BC57CFF),
+            border: nil
+        ),
+        specHash: "d1c56ce194a2"
+    )
+
+    /// programs/ProgramDayStatusMark
+    public static let programDayStatusMarkMissedMd = ComponentSpec(
+        id: "programDayStatusMark.missed.md", component: "programs/ProgramDayStatusMark",
+        root: SpecBox(
+            width: 21, height: 21,
+            fontFamily: "system-ui", fontSize: 20, fontWeight: 600,
+            lineHeight: 20, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-brand-danger", light: 0xC5060BFF, dark: 0xEF6A6AFF),
+            border: nil
+        ),
+        specHash: "2cd757f6678c"
+    )
+
+    /// programs/ProgramDayStatusMark
+    public static let programDayStatusMarkMissedSm = ComponentSpec(
+        id: "programDayStatusMark.missed.sm", component: "programs/ProgramDayStatusMark",
+        root: SpecBox(
+            width: 14, height: 14,
+            fontFamily: "system-ui", fontSize: 13, fontWeight: 600,
+            lineHeight: 13, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-brand-danger", light: 0xC5060BFF, dark: 0xEF6A6AFF),
+            border: nil
+        ),
+        specHash: "2aa28c1c4835"
+    )
+
+    /// programs/ProgramDayStatusMark
+    public static let programDayStatusMarkRestMd = ComponentSpec(
+        id: "programDayStatusMark.rest.md", component: "programs/ProgramDayStatusMark",
+        root: SpecBox(
+            width: 21, height: 21,
+            fontFamily: "system-ui", fontSize: 20, fontWeight: 600,
+            lineHeight: 20, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: nil, light: 0x9186D4FF, dark: 0xADA6F6FF),
+            border: nil
+        ),
+        specHash: "19e1b633f271"
+    )
+
+    /// programs/ProgramDayStatusMark
+    public static let programDayStatusMarkRestSm = ComponentSpec(
+        id: "programDayStatusMark.rest.sm", component: "programs/ProgramDayStatusMark",
+        root: SpecBox(
+            width: 14, height: 14,
+            fontFamily: "system-ui", fontSize: 13, fontWeight: 600,
+            lineHeight: 13, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: nil, light: 0x9186D4FF, dark: 0xADA6F6FF),
+            border: nil
+        ),
+        specHash: "e1575e27f9ad"
+    )
+
+    /// programs/ProgramDayStatusMark
+    public static let programDayStatusMarkScheduledMd = ComponentSpec(
+        id: "programDayStatusMark.scheduled.md", component: "programs/ProgramDayStatusMark",
+        root: SpecBox(
+            width: 21, height: 21,
+            fontFamily: "system-ui", fontSize: 20, fontWeight: 600,
+            lineHeight: 20, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: nil
+        ),
+        specHash: "9734e364f925"
+    )
+
+    /// programs/ProgramDayStatusMark
+    public static let programDayStatusMarkScheduledSm = ComponentSpec(
+        id: "programDayStatusMark.scheduled.sm", component: "programs/ProgramDayStatusMark",
+        root: SpecBox(
+            width: 14, height: 14,
+            fontFamily: "system-ui", fontSize: 13, fontWeight: 600,
+            lineHeight: 13, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: nil
+        ),
+        specHash: "531dbc301d78"
+    )
+
     /// atoms/ProgramName
     public static let programName = ComponentSpec(
         id: "programName", component: "atoms/ProgramName",
@@ -2439,6 +3107,23 @@ public enum ComponentSpecs {
             border: .clear
         ),
         specHash: "e0069d49bd68"
+    )
+
+    /// layout/ResponsiveSidePane
+    public static let responsiveSidePane = ComponentSpec(
+        id: "responsiveSidePane", component: "layout/ResponsiveSidePane",
+        root: SpecBox(
+            width: 390, height: 692.08,
+            fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+            lineHeight: 24.8, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 16, minHeight: 0, gap: nil, opacity: 1,
+            background: SpecColor(token: "color-bg-sidebar", light: 0xF5F5F4FF, dark: 0x161D27FF),
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: nil,
+            shadow: SpecShadow(color: SpecColor(token: nil, light: 0x00000066, dark: 0x00000066), x: 0, y: -8, blur: 40, spread: 0)
+        ),
+        specHash: "46362c106757"
     )
 
     /// common/SectionHeader
@@ -2547,6 +3232,74 @@ public enum ComponentSpecs {
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
         specHash: "df4a10c60f86"
+    )
+
+    /// settings/SettingsSection
+    public static let settingsSection = ComponentSpec(
+        id: "settingsSection", component: "settings/SettingsSection",
+        root: SpecBox(
+            width: 358, height: 114.83,
+            fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+            lineHeight: 24.8, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: nil
+        ),
+        parts: [
+            "description": SpecBox(
+                width: 358, height: 19.5, x: 0, y: 34.25,
+                fontFamily: "DM Sans", fontSize: 13, fontWeight: 400,
+                lineHeight: 19.5, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
+                border: nil
+            ),
+            "help": SpecBox(
+                width: 294, height: 17.39, x: 0, y: 89.44,
+                fontFamily: "DM Sans", fontSize: 12, fontWeight: 400,
+                lineHeight: 17.4, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
+                border: nil
+            ),
+            "label": SpecBox(
+                width: 294, height: 21.69, x: 0, y: 65.75,
+                fontFamily: "DM Sans", fontSize: 14, fontWeight: 500,
+                lineHeight: 21.7, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+            "row": SpecBox(
+                width: 358, height: 57.08, x: 0, y: 57.75,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: 24.8, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+            "title": SpecBox(
+                width: 358, height: 24.25, x: 0, y: 0,
+                fontFamily: "DM Sans", fontSize: 15, fontWeight: 600,
+                lineHeight: 17.25, letterSpacing: -0.15,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 6, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+        ],
+        specHash: "571271447603"
     )
 
     /// layout/SheetHandle
@@ -2822,6 +3575,54 @@ public enum ComponentSpecs {
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
         specHash: "4ba3e8d9a9af"
+    )
+
+    /// createSession/StepHeader
+    public static let stepHeader = ComponentSpec(
+        id: "stepHeader", component: "createSession/StepHeader",
+        root: SpecBox(
+            width: 358, height: 56.14,
+            fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+            lineHeight: 24.8, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: 8, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: nil
+        ),
+        parts: [
+            "number": SpecBox(
+                width: 28, height: 28, x: 0, y: 0,
+                fontFamily: "DM Sans", fontSize: 14, fontWeight: 600,
+                lineHeight: 16.1, letterSpacing: -0.3,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 999, minHeight: nil, gap: nil, opacity: 1,
+                background: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF),
+                foreground: SpecColor(token: nil, light: 0xFFFFFFFF, dark: 0xFFFFFFFF),
+                border: nil
+            ),
+            "subtitle": SpecBox(
+                width: 322, height: 20.14, x: 36, y: 36,
+                fontFamily: "DM Sans", fontSize: 13, fontWeight: 400,
+                lineHeight: 20.15, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-muted", light: 0x5B5B5BFF, dark: 0x8EA0B7FF),
+                border: nil
+            ),
+            "title": SpecBox(
+                width: 358, height: 28, x: 0, y: 0,
+                fontFamily: "DM Sans", fontSize: 20, fontWeight: 600,
+                lineHeight: 23, letterSpacing: -0.3,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: 8, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: nil
+            ),
+        ],
+        specHash: "82a3a6214a2c"
     )
 
     /// atoms/Switch
@@ -3407,6 +4208,8 @@ public enum ComponentSpecs {
         "actionToast.error": actionToastError,
         "actionToast.info": actionToastInfo,
         "actionToast.success": actionToastSuccess,
+        "activitySummaryRail": activitySummaryRail,
+        "activitySummaryRail.compact": activitySummaryRailCompact,
         "activityTagBadges": activityTagBadges,
         "addItemButton": addItemButton,
         "animatedGoalIcon": animatedGoalIcon,
@@ -3446,10 +4249,15 @@ public enum ComponentSpecs {
         "card.md": cardMd,
         "card.sm": cardSm,
         "cardCornerAction": cardCornerAction,
+        "chartError": chartError,
+        "chartLoading": chartLoading,
+        "chartTitle": chartTitle,
         "checkbox.checked": checkboxChecked,
         "checkbox.disabled": checkboxDisabled,
         "checkbox.unchecked": checkboxUnchecked,
         "closeButton.md": closeButtonMd,
+        "completionButton.done": completionButtonDone,
+        "completionButton.pending": completionButtonPending,
         "completionCheck.done": completionCheckDone,
         "completionCheck.empty": completionCheckEmpty,
         "completionCheck.inProgress": completionCheckInProgress,
@@ -3457,6 +4265,7 @@ public enum ComponentSpecs {
         "deleteButton": deleteButton,
         "disclosureButton.collapsed": disclosureButtonCollapsed,
         "disclosureButton.expanded": disclosureButtonExpanded,
+        "dropdownMenu": dropdownMenu,
         "emptyState": emptyState,
         "emptyState.compact": emptyStateCompact,
         "filterPickerField": filterPickerField,
@@ -3515,22 +4324,37 @@ public enum ComponentSpecs {
         "loadingState.inline": loadingStateInline,
         "loadingState.page": loadingStatePage,
         "loadingState.section": loadingStateSection,
+        "markdownNote": markdownNote,
         "metaField": metaField,
         "mobilePageFooter": mobilePageFooter,
+        "modal.card": modalCard,
+        "modal.fullscreen": modalFullscreen,
+        "modal.sheet": modalSheet,
+        "modalBackdrop": modalBackdrop,
         "modalBody": modalBody,
         "modalFooter.between": modalFooterBetween,
         "modalFooter.left": modalFooterLeft,
         "modalFooter.right": modalFooterRight,
         "pageHeader": pageHeader,
         "panningText": panningText,
+        "programDayStatusMark.complete.md": programDayStatusMarkCompleteMd,
+        "programDayStatusMark.complete.sm": programDayStatusMarkCompleteSm,
+        "programDayStatusMark.missed.md": programDayStatusMarkMissedMd,
+        "programDayStatusMark.missed.sm": programDayStatusMarkMissedSm,
+        "programDayStatusMark.rest.md": programDayStatusMarkRestMd,
+        "programDayStatusMark.rest.sm": programDayStatusMarkRestSm,
+        "programDayStatusMark.scheduled.md": programDayStatusMarkScheduledMd,
+        "programDayStatusMark.scheduled.sm": programDayStatusMarkScheduledSm,
         "programName": programName,
         "radio.checked": radioChecked,
         "radio.unchecked": radioUnchecked,
         "removeButton.sm": removeButtonSm,
+        "responsiveSidePane": responsiveSidePane,
         "sectionHeader": sectionHeader,
         "select.default": selectDefault,
         "selectableCard.selected": selectableCardSelected,
         "selectableCard.unselected": selectableCardUnselected,
+        "settingsSection": settingsSection,
         "sheetHandle": sheetHandle,
         "sidePaneHeader": sidePaneHeader,
         "sidePaneHeaderButton.primary": sidePaneHeaderButtonPrimary,
@@ -3542,6 +4366,7 @@ public enum ComponentSpecs {
         "spinner.sm": spinnerSm,
         "statusState": statusState,
         "stepContainer": stepContainer,
+        "stepHeader": stepHeader,
         "switch.disabled": switchDisabled,
         "switch.off": switchOff,
         "switch.on": switchOn,

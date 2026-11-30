@@ -75,9 +75,9 @@ struct GoalDetailView: View {
                         case .goal, .levelPicker: content(color: color)
                         }
                     }
-                    .padding(.top, 8)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 24)
+                    .padding(.top, Metric.spacing("sm"))
+                    .padding(.horizontal, Metric.spacing("lg"))
+                    .padding(.bottom, Metric.spacing("xl"))
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .background(Palette.appBackground)
@@ -104,7 +104,7 @@ struct GoalDetailView: View {
             if screen == .levelPicker {
                 ZStack {
                     Color.black.opacity(0.5).ignoresSafeArea().onTapGesture { screen = .goal }.accessibilityHidden(true)
-                    VStack(alignment: .trailing, spacing: 8) {
+                    VStack(alignment: .trailing, spacing: Metric.spacing("sm")) {
                         Button { screen = .goal } label: {
                             SessionCardView.CloseMark().stroke(Palette.textSecondary, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                                 .frame(width: 18, height: 18).frame(width: 32, height: 32)
@@ -113,14 +113,14 @@ struct GoalDetailView: View {
                         .accessibilityLabel("Close")
                         GoalLevelPicker(model: model, pick: { startCreate($0) }, back: { screen = .goal })
                     }
-                    .padding(16)
+                    .padding(Metric.spacing("lg"))
                     .background(Palette.card, in: RoundedRectangle(cornerRadius: 10))
                     .overlay(alignment: .top) {
                         UnevenRoundedRectangle(topLeadingRadius: 10, topTrailingRadius: 10)
                             .fill(Color(hex: model.levels.color(for: ["type": .string(model.childTypes.first ?? "")], dark: dark)))
                             .frame(height: 4)
                     }
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, Metric.spacing("md"))
                     .accessibilityAddTraits(.isModal)
                 }
             }
@@ -263,7 +263,7 @@ struct GoalDetailView: View {
     private func header(goal: JSONValue, color: String) -> some View {
         let levels = model.levels
         let text = Color(hex: ThemeColors.adapt(color, dark: dark, minContrast: ThemeColors.textContrast))
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             HStack(spacing: 10) {
                 GoalIcon(shape: levels.icon(for: goal), color: Color(hex: color),
                          secondaryColor: Color(hex: model.completed ? levels.completedSecondaryColor(dark: dark)
@@ -271,7 +271,7 @@ struct GoalDetailView: View {
                          isSmart: model.isSmart, size: 28)
                     .frame(width: 28, height: 28)
                 Text(screen == .create ? (formValues.name.isEmpty ? "New Goal" : formValues.name) : model.name)
-                    .font(Metric.font(size: 22, weight: .bold)).foregroundStyle(text)
+                    .font(Metric.font("2xl", weight: .bold)).foregroundStyle(text)
                     .lineLimit(1).truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
@@ -283,13 +283,13 @@ struct GoalDetailView: View {
                 .accessibilityLabel("Close")
             }
             if screen == .create {
-                HStack(spacing: 8) {
-                    Text("+ Create").font(Metric.font(size: 13, weight: .bold)).foregroundStyle(Palette.success)
-                    Text("under \"\(model.name)\"").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                HStack(spacing: Metric.spacing("sm")) {
+                    Text("+ Create").font(Metric.font("sm", weight: .bold)).foregroundStyle(Palette.success)
+                    Text("under \"\(model.name)\"").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                 }
             } else {
                 metaRail(color: color, text: text)
-                tabs.padding(.top, 4)
+                tabs.padding(.top, Metric.spacing("xs"))
                 // The Activities tab's counts stay pinned under the tabs, over the goal's colour.
                 if screen == .goal && model.tab == .activities, let activities {
                     GoalActivitiesCounts(model: activities, hasParent: GoalDetailModel.field(model.goal, "parent_id")?.string != nil,
@@ -300,8 +300,8 @@ struct GoalDetailView: View {
                 }
             }
         }
-        .padding(.top, 16)
-        .padding(.horizontal, 16)
+        .padding(.top, Metric.spacing("lg"))
+        .padding(.horizontal, Metric.spacing("lg"))
         .padding(.bottom, screen == .goal && model.tab == .activities ? 14 : 10)
         .background(ThemeColor("color-bg-surface"))
         .overlay(alignment: .bottom) {
@@ -312,14 +312,14 @@ struct GoalDetailView: View {
     /// The badges and dates, panning sideways on phones.
     private func metaRail(color: String, text: Color) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: Metric.spacing("sm")) {
                 smartBadge(color: color)
                 statusBadge
-                HStack(spacing: 16) {
+                HStack(spacing: Metric.spacing("lg")) {
                     ForEach(model.dates, id: \.label) { row in
                         HStack(spacing: 6) {
                             Text(row.label.uppercased()).font(Metric.font(size: 10, weight: .bold)).tracking(0.5).foregroundStyle(text)
-                            Text(row.value).font(Metric.font(size: 12, weight: .medium)).foregroundStyle(Palette.textSecondary)
+                            Text(row.value).font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textSecondary)
                         }
                         .fixedSize()
                     }
@@ -348,7 +348,7 @@ struct GoalDetailView: View {
         default: ("Active", ColorMix("color-brand-success", 62, "color-border"), ColorMix("color-brand-success", 10, "transparent"),
                   Palette.textPrimary)
         }
-        return Text(label).font(Metric.font(size: 12, weight: .bold)).foregroundStyle(text)
+        return Text(label).font(Metric.font("xs", weight: .bold)).foregroundStyle(text)
             .frame(width: 76, height: 19)
             .background(fill, in: Capsule())
             .overlay(Capsule().strokeBorder(border, lineWidth: 1))
@@ -356,17 +356,17 @@ struct GoalDetailView: View {
 
     /// ViewToggleTabs: the four tabs on a track, the chosen one raised.
     private var tabs: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Metric.spacing("xs")) {
             ForEach(GoalDetailModel.Tab.allCases, id: \.self) { tab in
                 let active = (screen == .goal || screen == .edit) && model.tab == tab
                 Button {
                     screen = .goal
                     model.tab = tab
                 } label: {
-                    Text(tab.rawValue).font(Metric.font(size: 13, weight: .semibold))
+                    Text(tab.rawValue).font(Metric.font("sm", weight: .semibold))
                         .foregroundStyle(active ? Palette.textPrimary : Palette.textSecondary)
                         .frame(maxWidth: .infinity, minHeight: 32)
-                        .background(active ? AnyShapeStyle(Palette.card) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 4))
+                        .background(active ? AnyShapeStyle(Palette.card) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                         .shadow(color: active ? .black.opacity(0.16) : .clear, radius: 1)
                         .contentShape(Rectangle())
                 }
@@ -395,7 +395,7 @@ struct GoalDetailView: View {
 
     /// GoalViewMode: the description, programs, analytics and how the goal completes.
     private func details(color: String) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             GoalReviewPrompt(model: model, run: run) {
                 reviewStatus = nil
                 reviewAnswers = [:]
@@ -417,16 +417,16 @@ struct GoalDetailView: View {
                 let thresholdActivity = threshold?["activity_definition_id"]?.string.flatMap { model.activities[$0] }
                 let thresholdText = threshold.map { GoalCondition.describe($0, activity: thresholdActivity) }
                 if !model.description.isEmpty {
-                    Text(model.description).font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary).lineHeight(13, 18.2)
+                    Text(model.description).font(Metric.font("sm")).foregroundStyle(Palette.textPrimary).lineHeight(13, 18.2)
                         .textSelection(.enabled)
                 } else if descAttachments.isEmpty && thresholdText == nil {
                     Text("No description").italic().foregroundStyle(Palette.textMuted)
-                        .font(Metric.font(size: 13))
+                        .font(Metric.font("sm"))
                 }
                 MediaAttachmentsView(app: app, rootId: model.rootId, attachments: descAttachments, textForEmbeds: model.description)
                 if let thresholdText, !thresholdText.isEmpty {
                     Text(thresholdText)
-                        .font(Metric.font(size: 13))
+                        .font(Metric.font("sm"))
                         .foregroundStyle(Palette.textPrimary)
                         .lineHeight(13, 18.2)
                         .padding(10)
@@ -443,7 +443,7 @@ struct GoalDetailView: View {
                             if let id = program["id"]?.string { path.append(.page("/\(model.rootId)/programs/\(id)")) }
                         } label: {
                             Label(program["name"]?.string ?? "", systemImage: "folder")
-                                .font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                                .font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
                         }
                         .buttonStyle(.plain)
                     }
@@ -459,13 +459,13 @@ struct GoalDetailView: View {
     }
 
     private func label(_ text: String) -> some View {
-        Text(text).font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textPrimary).lineHeight(12, 18.6)
+        Text(text).font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textPrimary).lineHeight(12, 18.6)
     }
 
     /// GoalNotesView: which notes to include, then the goal's notes on the timeline.
     private var notesTab: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            FlowLayout(spacing: 16, lineSpacing: 14) {
+        VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
+            FlowLayout(spacing: Metric.spacing("lg"), lineSpacing: 14) {
                 toggle("Goal Notes", \.includeGoalNotes)
                 toggle("Activity Instance Notes", \.includeActivityNotes)
                 toggle("Include Children Data", \.includeDescendants)
@@ -480,9 +480,9 @@ struct GoalDetailView: View {
         return Button {
             model.notes.goalScope?[keyPath: key].toggle()
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: Metric.spacing("sm")) {
                 PickerCheck(checked: on).scaleEffect(0.8).frame(width: 16, height: 16)
-                Text(title).font(Metric.font(size: 14)).foregroundStyle(on ? Palette.textPrimary : Palette.textSecondary)
+                Text(title).font(Metric.font("md")).foregroundStyle(on ? Palette.textPrimary : Palette.textSecondary)
             }
         }
         .buttonStyle(.plain)
@@ -494,7 +494,7 @@ struct GoalDetailView: View {
         GoalNoteComposer(app: app, rootId: model.rootId) { content, attachments in
             try await model.notes.addGoalNote(content, attachments: attachments)
         }
-        .padding(16)
+        .padding(Metric.spacing("lg"))
         .background(ThemeColor("color-bg-sidebar"))
         .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
     }
@@ -503,7 +503,7 @@ struct GoalDetailView: View {
 
     private func footer(color: String) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: Metric.spacing("sm")) {
                 footerButton("Edit", color: color) { startEdit() }
                 footerButton("Options", color: color) { screen = .options }
                 if model.canAddChild, let child = model.childTypeName {
@@ -513,7 +513,7 @@ struct GoalDetailView: View {
                 }
                 completionButton(color: color)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Metric.spacing("lg"))
         }
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .fixedSize(horizontal: false, vertical: true)
@@ -532,7 +532,7 @@ struct GoalDetailView: View {
             completionNote = ""
             screen = model.completed ? .uncomplete : .complete
         } label: {
-            Text(model.completionLabel).font(Metric.font(size: 13, weight: .heavy))
+            Text(model.completionLabel).font(Metric.font("sm", weight: .heavy))
                 .foregroundStyle(model.completed ? AnyShapeStyle(Color(hex: ThemeColors.textColor(on: completedColor)))
                                  : AnyShapeStyle(Palette.textPrimary))
                 .lineLimit(1)
@@ -544,8 +544,8 @@ struct GoalDetailView: View {
                                        startPoint: .topLeading, endPoint: .bottomTrailing)
                     }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 4))
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color(hex: model.completed ? completedColor : color), lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Color(hex: model.completed ? completedColor : color), lineWidth: 1))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -580,8 +580,8 @@ struct GoalDetailView: View {
     }
 
     private func footerRow<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        HStack(spacing: 8) { content() }
-            .padding(.horizontal, 16)
+        HStack(spacing: Metric.spacing("sm")) { content() }
+            .padding(.horizontal, Metric.spacing("lg"))
             .padding(.vertical, 10)
             .background(ThemeColor("color-bg-sidebar"))
             .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
@@ -590,12 +590,12 @@ struct GoalDetailView: View {
     private func footerButton(_ title: String, color: String, filled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             // .editFooterSaveButton: filled with the accent, its text readable on it.
-            Text(title).font(Metric.font(size: 13, weight: .heavy))
+            Text(title).font(Metric.font("sm", weight: .heavy))
                 .foregroundStyle(filled ? AnyShapeStyle(Color(hex: ThemeColors.textColor(on: color))) : AnyShapeStyle(Palette.textPrimary))
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .background(filled ? AnyShapeStyle(Color(hex: color)) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 4))
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color(hex: color), lineWidth: 1))
+                .background(filled ? AnyShapeStyle(Color(hex: color)) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Color(hex: color), lineWidth: 1))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -603,10 +603,10 @@ struct GoalDetailView: View {
 
     private func footerButton(_ title: String, color: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(Metric.font(size: 13, weight: .heavy)).foregroundStyle(Palette.textPrimary).lineLimit(1)
+            Text(title).font(Metric.font("sm", weight: .heavy)).foregroundStyle(Palette.textPrimary).lineLimit(1)
                 .padding(.horizontal, 15)
                 .frame(minWidth: 134, minHeight: 44)
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color(hex: color), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Color(hex: color), lineWidth: 1))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -635,14 +635,14 @@ struct GoalNoteComposer: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
                         ForEach(Array(attachments.enumerated()), id: \.offset) { idx, item in
-                            HStack(spacing: 4) {
-                                Text(item["name"]?.string ?? "Attachment").font(Metric.font(size: 11)).lineLimit(1)
+                            HStack(spacing: Metric.spacing("xs")) {
+                                Text(item["name"]?.string ?? "Attachment").font(Metric.font("2xs")).lineLimit(1)
                                 Button { attachments.remove(at: idx) } label: {
                                     Image(systemName: "xmark").font(.system(size: 9, weight: .bold))
                                 }
                                 .buttonStyle(.plain)
                             }
-                            .padding(.horizontal, 8).padding(.vertical, 4)
+                            .padding(.horizontal, Metric.spacing("sm")).padding(.vertical, Metric.spacing("xs"))
                             .background(Palette.cardAlt, in: Capsule())
                             .overlay(Capsule().strokeBorder(Palette.border))
                         }
@@ -650,15 +650,15 @@ struct GoalNoteComposer: View {
                 }
             }
             if let uploadError {
-                Text(uploadError).font(Metric.font(size: 11)).foregroundStyle(Palette.danger)
+                Text(uploadError).font(Metric.font("2xs")).foregroundStyle(Palette.danger)
             }
-            HStack(spacing: 8) {
+            HStack(spacing: Metric.spacing("sm")) {
                 TextField(placeholder, text: $text, axis: .vertical)
                     .inputFont(14)
                     .lineLimit(1...5)
                     .submitLabel(.send)
                     .onSubmit(send)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, Metric.spacing("sm"))
                     .inputBox(height: 40)
                     .disabled(sending)
                 let canSend = (!text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !attachments.isEmpty) && !sending && !uploading

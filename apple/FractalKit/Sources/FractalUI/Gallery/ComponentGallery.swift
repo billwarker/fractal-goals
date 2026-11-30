@@ -1,5 +1,6 @@
 import FractalAPI
 import FractalDesign
+import FractalFeatures
 import SwiftUI
 
 /// The iPhone half of the component gallery: the web's specimens (client/src/gallery/specimens.jsx) by the
@@ -167,6 +168,52 @@ public enum ComponentGallery {
                 .frame(width: ComponentSpecs.iconCompletionPause.root.width, height: ComponentSpecs.iconCompletionPause.root.height)
         }
         add("animatedGoalIcon.illusion") { GallerySampleGoalIcon(shape: "penrose-triangle") }
+        for presentation in FGModalPresentation.allCases {
+            let spec = ComponentSpecs.named("modal.\(presentation.rawValue)").root
+            add("modal.\(presentation.rawValue)", width: spec.width) {
+                FGModalPanel(presentation: presentation) {
+                    WebModal(title: "Edit goal", primary: "Save") { Text("Modal body content").specText(ComponentSpecs.modalBody.root) }
+                }
+                .frame(height: presentation == .fullscreen ? spec.height : nil, alignment: .top)
+            }
+        }
+        // The backdrop with its card modal centred on it, as the web's backdrop holds the dialog.
+        add("modalBackdrop", width: 390) {
+            ZStack {
+                Rectangle().fill(ComponentSpecs.modalBackdrop.root.background)
+                FGModalPanel {
+                    WebModal(title: "Edit goal", primary: "Save") { Text("Modal body content").specText(ComponentSpecs.modalBody.root) }
+                }
+                .padding(ComponentSpecs.modalBackdrop.root.padding.top)
+            }
+            .frame(height: ComponentSpecs.modalBackdrop.root.height)
+        }
+        add("dropdownMenu") {
+            FGDropdownMenu {
+                FGDropdownMenuItem("Edit", first: true) {}
+                FGDropdownMenuItem("Duplicate") {}
+                FGDropdownMenuItem("Delete", danger: true) {}
+            }
+        }
+        add("responsiveSidePane", width: 390) {
+            FGSheetPanel { Text("Filters").padding(16).frame(maxWidth: .infinity, alignment: .leading) }
+                .frame(height: ComponentSpecs.responsiveSidePane.root.height)
+        }
+        // Composites (step F).
+        for status in [ProgramCalendarModel.Status.complete, .missed, .rest, .scheduled] {
+            for size in [ProgramStatusMark.Size.sm, .md] {
+                add("programDayStatusMark.\(status.rawValue).\(size == .sm ? "sm" : "md")") { ProgramStatusMark(status: status, size: size) }
+            }
+        }
+        add("settingsSection") {
+            SettingsSection(title: "Regional", description: "Dates and times follow this timezone.") {
+                SettingsRow(label: "Use this device's timezone", description: "Dates follow America/Toronto.", first: true) {
+                    Toggle("Use this device's timezone", isOn: .constant(true)).toggleStyle(.fgSwitch)
+                }
+            }
+        }
+        add("stepHeader") { FGStepHeader(number: 1, title: "Choose a template", subtitle: "Start from a plan, or log a quick session.") }
+        add("activitySummaryRail.compact") { SummaryRail(rows: [.init(label: "Sets", value: "3"), .init(label: "Best", value: "170 bpm")]) }
         add("activityTagBadges") {
             TagBadges(tags: [["id": "tag-a", "name": "Technique", "color": "#4f9cf9"], ["id": "tag-b", "name": "Speed"]])
         }

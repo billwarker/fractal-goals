@@ -18,7 +18,16 @@ struct FractalGoalsApp: App {
                                              deviceName: UIDevice.current.name)
         let directory = URL.applicationSupportDirectory.appending(path: "mirrors")
         let testing = ProcessInfo.processInfo.arguments.contains("--ui-testing")
-        let credentials: any CredentialStore = testing ? MemoryCredentialStore() : KeychainCredentialStore()
+        // UI tests keep their session in a file, so relaunching between steps or recipes doesn't sign in
+        // again; FRACTAL_UI_SESSION=memory starts signed out and keeps nothing (the sign-in journey).
+        let credentials: any CredentialStore
+        if !testing {
+            credentials = KeychainCredentialStore()
+        } else if ProcessInfo.processInfo.environment["FRACTAL_UI_SESSION"] == "memory" {
+            credentials = MemoryCredentialStore()
+        } else {
+            credentials = FileCredentialStore(url: URL.cachesDirectory.appending(path: "ui-test-session.json"))
+        }
         let connectivity = Connectivity()
         _model = State(initialValue: AppModel(configuration: configuration,
                                               transport: testing ? UITestNetworkTransport(connectivity: connectivity) : URLSession.shared,

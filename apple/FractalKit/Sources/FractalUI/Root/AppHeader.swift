@@ -32,7 +32,7 @@ struct AppHeader: View {
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 12) {
+            HStack(spacing: Metric.spacing("md")) {
                 switcher
                 sessionAction
                 HStack(spacing: 0) {
@@ -53,8 +53,8 @@ struct AppHeader: View {
         }
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .frame(height: 48)
-        .padding(.top, 8)
-        .padding(.horizontal, 12)
+        .padding(.top, Metric.spacing("sm"))
+        .padding(.horizontal, Metric.spacing("md"))
         .background(Palette.header)
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
         .task { await model.observe() }
@@ -159,9 +159,9 @@ struct AppHeader: View {
             }
             // .mobileTopAddBtn: clamp(150px, 42vw, 190px), 140px at 360px and below.
             .frame(width: viewport.atMost(360) ? 140 : Viewport.clamp(150, viewport.vw(42), 190), height: 34)
-            .background(background, in: RoundedRectangle(cornerRadius: 4))
+            .background(background, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
             .overlay {
-                if let border { RoundedRectangle(cornerRadius: 4).strokeBorder(border, lineWidth: 1) }
+                if let border { RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(border, lineWidth: 1) }
             }
         }
         .buttonStyle(.plain)

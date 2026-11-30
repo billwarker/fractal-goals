@@ -173,6 +173,14 @@ export function buildCatalog() {
     const previous = existsSync(CATALOG) ? JSON.parse(read(CATALOG)).components : {};
 
     const components = {};
+    // The surface recipes that open each overlay (tests/fixtures/surface_recipes.json).
+    const recipes = new Map();
+    const recipesFile = join(root, 'tests', 'fixtures', 'surface_recipes.json');
+    if (existsSync(recipesFile)) {
+        for (const recipe of JSON.parse(read(recipesFile)).recipes) {
+            (recipes.get(recipe.component) ?? recipes.set(recipe.component, []).get(recipe.component)).push(recipe.id);
+        }
+    }
     // The gallery specimens measured for each component (tests/fixtures/component_specs.json).
     const gallery = new Map();
     const specsFile = join(root, 'tests', 'fixtures', 'component_specs.json');
@@ -208,7 +216,7 @@ export function buildCatalog() {
             native: before.native ?? native.get(id) ?? null,
             status: before.status ?? seededStatus,
             ...(webOnly && !before.reason ? { reason: webOnly[1] } : before.reason ? { reason: before.reason } : {}),
-            ...(before.recipes ? { recipes: before.recipes } : {}),
+            ...(recipes.has(id) ? { recipes: recipes.get(id) } : {}),
             ...(gallery.has(id) ? { gallery: gallery.get(id) } : {}),
             // The fingerprint the iPhone last matched: seeded from today's for anything already built, so
             // web changes from here on show as "iPhone behind"; replaced by a scored stamp once diffed.

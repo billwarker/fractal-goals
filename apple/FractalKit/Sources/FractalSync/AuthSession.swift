@@ -2,6 +2,26 @@ import FractalAPI
 import Foundation
 import Synchronization
 
+/// A file: UI tests keep one signed-in session across the app's launches, so each run signs in once.
+public struct FileCredentialStore: CredentialStore {
+    let url: URL
+
+    public init(url: URL) { self.url = url }
+
+    public func load() throws -> Credentials? {
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        return try JSONDecoder().decode(Credentials.self, from: data)
+    }
+
+    public func save(_ credentials: Credentials) throws {
+        try JSONEncoder().encode(credentials).write(to: url, options: .atomic)
+    }
+
+    public func clear() throws {
+        try? FileManager.default.removeItem(at: url)
+    }
+}
+
 #if canImport(Security)
 import Security
 #endif

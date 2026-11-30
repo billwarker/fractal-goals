@@ -198,6 +198,8 @@ try {
         // Measure at rest: a spinning spinner's box changes from one frame to the next.
         await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
         await page.evaluate(() => document.fonts.ready);
+        // An opening modal focuses its first control; measure at rest, without focus rings.
+        await page.evaluate(() => document.activeElement?.blur());
         for (const item of await page.evaluate(measure)) {
             if (item.error) failures.push(`${item.id}: ${item.error}`);
             else (measured[item.id] ??= {})[theme] = item;
@@ -208,6 +210,13 @@ try {
             for (const id of Object.keys(measured)) {
                 const target = await page.evaluate((only) => {
                     for (const holder of document.querySelectorAll('[data-gallery-id]')) holder.parentElement.hidden = holder.dataset.galleryId !== only;
+                    // Overlays portal to the page: show only the one this specimen targets.
+                    const targetSelector = document.querySelector(`[data-gallery-id="${only}"]`).dataset.galleryTarget;
+                    const targeted = targetSelector ? document.querySelector(targetSelector) : null;
+                    for (const layer of document.body.children) {
+                        if (layer.id === 'root' || layer.tagName === 'SCRIPT') continue;
+                        layer.style.visibility = targeted && layer.contains(targeted) ? '' : 'hidden';
+                    }
                     window.scrollTo(0, 0);
                     // An inline control sits on a text baseline, at a fraction of a pixel: aligned to the top
                     // of its line it starts on a whole one, like the iPhone's, with its own layout unchanged.

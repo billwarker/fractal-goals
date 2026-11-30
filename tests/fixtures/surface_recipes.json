@@ -1,0 +1,68 @@
+{
+  "about": "How to open each interaction-revealed surface on mobile web and in the iPhone app, on the showcase account (planning/iphone-component-parity-system-2026-11-30.md §4b). Steps name elements by role and accessible name, which both platforms must share: client/scripts/surface-recipes.mjs runs them on the web, apple/App/UITests/SurfaceRecipeTests.swift in the app, and client/scripts/surface-diff.mjs compares the surfaces they open.",
+  "vocabulary": {
+    "open": "A page: goals, programs, sessions, analytics, notes, manage-activities, manage-session-templates.",
+    "tap.button": "The button whose accessible name starts with this text.",
+    "tap.text": "The element whose label or text starts with this text.",
+    "tap.day": "today: today's cell in the program calendar.",
+    "surface": "What opens: modal (a Modal's panel), dropdown (an anchored menu), sheet (a bottom sheet)."
+  },
+  "recipes": [
+    {
+      "id": "header.fractal-switcher",
+      "component": "layout/NavigationHeader",
+      "open": "goals",
+      "steps": [{ "tap": { "button": "Switch fractal" } }],
+      "surface": "dropdown"
+    },
+    {
+      "id": "programs.day-status",
+      "component": "programs/ProgramDayStatusMenu",
+      "open": "programs",
+      "steps": [{ "tap": { "day": "today" } }, { "tap": { "button": "Change status" } }],
+      "surface": "dropdown"
+    },
+    {
+      "id": "programs.sidebar",
+      "component": "layout/ResponsiveSidePane",
+      "open": "programs",
+      "steps": [{ "tap": { "button": "Show Sidebar" } }],
+      "surface": "sheet"
+    },
+    {
+      "id": "sessions.filters",
+      "component": "layout/ResponsiveSidePane",
+      "open": "sessions",
+      "steps": [{ "tap": { "button": "Show Filters" } }],
+      "surface": "sheet"
+    },
+    {
+      "id": "activities.edit",
+      "component": "activityBuilder/ActivityBuilderForm",
+      "open": "manage-activities",
+      "steps": [{ "tap": { "text": "Scale practice" } }],
+      "surface": "modal"
+    },
+    {
+      "id": "templates.edit",
+      "component": "modals/TemplateBuilderModal",
+      "open": "manage-session-templates",
+      "steps": [{ "tap": { "text": "Daily practice" } }],
+      "surface": "modal"
+    },
+    {
+      "id": "templates.create",
+      "component": "modals/TemplateBuilderModal",
+      "open": "manage-session-templates",
+      "steps": [{ "tap": { "button": "+ Create Template" } }],
+      "surface": "modal"
+    },
+    {
+      "id": "analytics.saved",
+      "component": "analytics/AnalyticsViewsModal",
+      "open": "analytics",
+      "steps": [{ "tap": { "button": "Saved Analytics" } }],
+      "surface": "modal"
+    }
+  ]
+}

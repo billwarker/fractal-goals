@@ -189,7 +189,7 @@ struct FlowTreeNode: View {
     @ViewBuilder private func meta(color: String, mobile: Bool) -> some View {
         let meta = model.meta(node)
         if let completed = meta.completed {
-            Text(completed).font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Color(hex: color)).padding(.top, 2)
+            Text(completed).font(Metric.font("xs", weight: .bold)).foregroundStyle(Color(hex: color)).padding(.top, Metric.spacing("2xs"))
         } else {
             HStack(spacing: 0) {
                 if let age = meta.age { Text(age) }
@@ -203,12 +203,12 @@ struct FlowTreeNode: View {
             }
             .font(Metric.font(size: mobile ? 10 : 12))
             .foregroundStyle(Palette.textSecondary)
-            .padding(.top, 2)
+            .padding(.top, Metric.spacing("2xs"))
             if let child = GoalTree.childTypeName(for: node.type) {
                 Text("+ Add \(child)")
                     .font(Metric.font(size: mobile ? 10 : 11, weight: .bold)).underline()
                     .foregroundStyle(ThemeColor("color-mode-sets"))
-                    .padding(.top, 4)
+                    .padding(.top, Metric.spacing("xs"))
                     .onTapGesture(perform: addChild)
             }
         }

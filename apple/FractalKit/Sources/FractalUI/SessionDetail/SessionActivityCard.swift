@@ -44,10 +44,10 @@ struct SessionActivityCard: View {
                 header
                 if !model.isQuick { timer }
             }
-            .padding(.horizontal, 8)
-            content.padding(.top, 12)
+            .padding(.horizontal, Metric.spacing("sm"))
+            content.padding(.top, Metric.spacing("md"))
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, Metric.spacing("md"))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(selected ? AnyShapeStyle(ColorMix("color-brand-primary", 6, "color-bg-card-alt")) : AnyShapeStyle(Palette.cardAlt))
         .overlay(alignment: .top) { Rectangle().fill(selected ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.border)).frame(height: 1) }
@@ -62,7 +62,7 @@ struct SessionActivityCard: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Delete activity")
-                .padding(.top, -3).padding(.trailing, 8)
+                .padding(.top, -3).padding(.trailing, Metric.spacing("sm"))
             }
         }
         .sheet(isPresented: $linkingGoals) {
@@ -86,12 +86,12 @@ struct SessionActivityCard: View {
     // MARK: Header
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: Metric.spacing("md")) {
             orderRail
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                HStack(alignment: .top, spacing: Metric.spacing("sm")) {
                     Text(definition?["name"]?.string ?? instance["name"]?.string ?? "")
-                        .font(Metric.font(size: 16, weight: .bold)).foregroundStyle(Palette.success)
+                        .font(Metric.font("lg", weight: .bold)).foregroundStyle(Palette.success)
                         .lineHeight(16, 24.8)
                         .fixedSize(horizontal: false, vertical: true)
                     if selected { optionsMenu }
@@ -100,10 +100,10 @@ struct SessionActivityCard: View {
                 let tags = instance["tags"]?.array ?? []
                 if (selected || !tags.isEmpty) && !model.isQuick && definition != nil {
                     SessionTagEditor(model: model, instance: instance, tags: tags, editable: selected, run: run)
-                        .padding(.top, 4)
+                        .padding(.top, Metric.spacing("xs"))
                 }
                 if let description = definition?["description"]?.string, !description.isEmpty {
-                    Text(description).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted).lineLimit(3)
+                    Text(description).font(Metric.font("xs")).foregroundStyle(Palette.textMuted).lineLimit(3)
                 }
             }
             .contentShape(Rectangle())
@@ -120,11 +120,11 @@ struct SessionActivityCard: View {
 
     /// SessionItemOrderRail: up and down, then "#n".
     private var orderRail: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: Metric.spacing("2xs")) {
             railButton(up: true, enabled: itemIndex > 0)
             railButton(up: false, enabled: itemIndex < itemCount - 1)
-            Text("#\(position ?? 0)").font(Metric.font(size: 11, weight: .bold)).foregroundStyle(Palette.textMuted)
-                .padding(.top, 4)
+            Text("#\(position ?? 0)").font(Metric.font("2xs", weight: .bold)).foregroundStyle(Palette.textMuted)
+                .padding(.top, Metric.spacing("xs"))
         }
         .frame(width: 36)
     }
@@ -164,7 +164,7 @@ struct SessionActivityCard: View {
                         .accessibilityLabel(goal["name"]?.string ?? "Goal")
                 }
             }
-            .font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+            .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             .lineHeight(12, 18.6)
         }
     }
@@ -179,9 +179,9 @@ struct SessionActivityCard: View {
                 Button("Delete from session", role: .destructive) { run { try await model.removeActivity(id) } }
             }
         } label: {
-            Text("···").font(Metric.font(size: 14, weight: .bold)).foregroundStyle(Palette.textSecondary)
+            Text("···").font(Metric.font("md", weight: .bold)).foregroundStyle(Palette.textSecondary)
                 .frame(width: 28, height: 24)
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                 .padding(.vertical, -10)
         }
@@ -192,7 +192,7 @@ struct SessionActivityCard: View {
 
     private var timer: some View {
         VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                 SessionTimeField(label: "Start", value: instance["time_start"]?.string, counterpart: instance["time_stop"]?.string,
                                  timeZone: model.timeZone, enabled: true, adjustable: selected) { date in
                     run { try await model.setTime(id, field: "time_start", to: date) }
@@ -203,12 +203,12 @@ struct SessionActivityCard: View {
                 }
                 durationField
             }
-            HStack(spacing: 8) { timerActions }
+            HStack(spacing: Metric.spacing("sm")) { timerActions }
         }
     }
 
     @ViewBuilder private var durationField: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
             if !started {
                 fieldLabel("Duration")
                 TextField("30m", text: $target)
@@ -219,9 +219,9 @@ struct SessionActivityCard: View {
                     .onChange(of: target) { targetError = nil }
                     .accessibilityLabel("Target duration")
                 if let targetError {
-                    Text(targetError).font(Metric.font(size: 11)).foregroundStyle(Palette.danger)
+                    Text(targetError).font(Metric.font("2xs")).foregroundStyle(Palette.danger)
                 } else if let seconds = MetricValues.targetDuration(target) {
-                    Text("Countdown \(MetricValues.clock(seconds))").font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted)
+                    Text("Countdown \(MetricValues.clock(seconds))").font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
                 }
             } else {
                 let countdown = running ? instance["target_duration_seconds"]?.number : nil
@@ -254,13 +254,13 @@ struct SessionActivityCard: View {
                 autoCompleted = false
                 startTimer(id, seconds)
             } label: {
-                HStack(spacing: 4) {
+                HStack(spacing: Metric.spacing("xs")) {
                     Image(systemName: "play.fill").font(.system(size: 11))
                     Text("Start")
                 }
-                .font(Metric.font(size: 14)).foregroundStyle(.white)
+                .font(Metric.font("md")).foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: 36)
-                .background(Palette.brand, in: RoundedRectangle(cornerRadius: 4))
+                .background(Palette.brand, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
             }
             .buttonStyle(.plain)
             completeButton
@@ -270,7 +270,7 @@ struct SessionActivityCard: View {
                 target = ""
                 run { try await model.resetTimer(id) }
             } label: {
-                Text("↺ Reset").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+                Text("↺ Reset").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
                     .frame(maxWidth: .infinity, minHeight: 36)
                     .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.textMuted, lineWidth: 1))
                     .contentShape(Rectangle())
@@ -282,7 +282,7 @@ struct SessionActivityCard: View {
 
     private var completeButton: some View {
         Button { run { try await model.complete(id) } } label: {
-            Text("✓ Complete").font(Metric.font(size: 13, weight: .medium)).foregroundStyle(.white)
+            Text("✓ Complete").font(Metric.font("sm", weight: .medium)).foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: 36)
                 .background(Palette.success, in: RoundedRectangle(cornerRadius: 3))
         }
@@ -291,12 +291,12 @@ struct SessionActivityCard: View {
     }
 
     private var completedStatus: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Metric.spacing("xs")) {
             Circle().fill(ColorMix("color-brand-success", 16, "transparent"))
                 .overlay(Circle().strokeBorder(ColorMix("color-brand-success", 55, "transparent"), lineWidth: 1))
                 .overlay(Image(systemName: "checkmark").font(.system(size: 7, weight: .bold)).foregroundStyle(Palette.success))
                 .frame(width: 14, height: 14)
-            Text("Completed").font(Metric.font(size: 13, weight: .medium)).foregroundStyle(Palette.success)
+            Text("Completed").font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.success)
         }
         .frame(maxWidth: .infinity, minHeight: 36)
         .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.success, lineWidth: 1))
@@ -309,46 +309,46 @@ struct SessionActivityCard: View {
         VStack(alignment: .leading, spacing: 0) {
             // ActivityPlanNote: the plan's note for this activity, at the top of its card.
             if let note = instance["prescription"]?["notes"]?.string, !note.isEmpty {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                     Text("From plan").font(Metric.font(size: 10, weight: .bold)).tracking(0.4).foregroundStyle(Palette.brand)
-                    Text(note).font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary)
+                    Text(note).font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
                 }
-                .padding(8)
+                .padding(Metric.spacing("sm"))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(ColorMix("color-brand-primary", 8, "color-bg-card"), in: RoundedRectangle(cornerRadius: 6))
-                .padding(.horizontal, 8).padding(.bottom, 10)
+                .padding(.horizontal, Metric.spacing("sm")).padding(.bottom, 10)
             }
             if hasSets {
-                VStack(spacing: 8) {
+                VStack(spacing: Metric.spacing("sm")) {
                     ForEach(Array(model.sets(instance).enumerated()), id: \.offset) { index, set in setRow(set, index: index) }
                 }
                 Button { run { try await model.addSet(instance) } } label: {
-                    Text("+ Add Set").font(Metric.font(size: 12, weight: .medium)).foregroundStyle(Palette.textSecondary)
+                    Text("+ Add Set").font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textSecondary)
                         .padding(.horizontal, 13).frame(minHeight: 44)
-                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
                 }
                 .buttonStyle(.plain)
                 .padding(.top, 10)
-                summary.padding(.top, 8)
+                summary.padding(.top, Metric.spacing("sm"))
             } else if hasMetrics {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: Metric.spacing("md")) {
                     if splits.isEmpty {
                         ForEach(metricDefinitions, id: \.self) { metric in singleMetricRow(metric, split: nil, label: metric["name"]?.string ?? "") }
                     } else {
                         ForEach(splits, id: \.self) { split in
-                            Text(split["name"]?.string ?? "").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textSecondary)
+                            Text(split["name"]?.string ?? "").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textSecondary)
                             ForEach(metricDefinitions, id: \.self) { metric in
                                 singleMetricRow(metric, split: split["id"]?.string, label: metric["name"]?.string ?? "")
                             }
                         }
                     }
                 }
-                .padding(.horizontal, 8)
+                .padding(.horizontal, Metric.spacing("sm"))
             } else {
                 Text(model.isQuick ? "This activity is completed when you complete the quick session." : "Track activity based on completion checkbox above.")
-                    .font(Metric.font(size: 13)).italic().foregroundStyle(Palette.textMuted).lineHeight(13, 20.15)
-                    .padding(.horizontal, 8)
+                    .font(Metric.font("sm")).italic().foregroundStyle(Palette.textMuted).lineHeight(13, 20.15)
+                    .padding(.horizontal, Metric.spacing("sm"))
             }
             if !model.isQuick {
                 SessionActivityNotes(model: model, instance: instance, run: run).padding(.top, 15)
@@ -360,11 +360,11 @@ struct SessionActivityCard: View {
         let metrics = set["metrics"]?.array ?? []
         let setSelected = selected && model.selectedSetIndex == index
         let yields = setYields
-        return HStack(alignment: .top, spacing: 8) {
-            Text("#\(index + 1)").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textMuted)
+        return HStack(alignment: .top, spacing: Metric.spacing("sm")) {
+            Text("#\(index + 1)").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textMuted)
                 .lineHeight(12, 18.6).padding(.top, 6).fixedSize()
-            VStack(alignment: .leading, spacing: 8) {
-                VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                VStack(alignment: .leading, spacing: Metric.spacing("md")) {
                     if splits.isEmpty {
                         ForEach(metricDefinitions, id: \.self) { metric in
                             metricRow(metric, split: nil, value: MetricValues.value(metrics, metricId: metric["id"]?.string ?? "", splitId: nil),
@@ -378,7 +378,7 @@ struct SessionActivityCard: View {
                         }
                     } else {
                         ForEach(splits, id: \.self) { split in
-                            Text(split["name"]?.string ?? "").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textSecondary)
+                            Text(split["name"]?.string ?? "").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textSecondary)
                             ForEach(metricDefinitions, id: \.self) { metric in
                                 let splitId = split["id"]?.string
                                 metricRow(metric, split: splitId,
@@ -395,15 +395,15 @@ struct SessionActivityCard: View {
                     }
                 }
                 if let note = instance["prescription"]?["sets"]?.array.flatMap({ $0.indices.contains(index) ? $0[index]["notes"]?.string : nil }) {
-                    Text(note).font(Metric.font(size: 12)).italic().foregroundStyle(Palette.textSecondary)
+                    Text(note).font(Metric.font("xs")).italic().foregroundStyle(Palette.textSecondary)
                 }
                 if let yield = yields[index] {
                     HStack(spacing: 0) {
-                        Text("Yield: \(ProgressAggregations.format(yield))").font(Metric.font(size: 13, weight: .semibold))
+                        Text("Yield: \(ProgressAggregations.format(yield))").font(Metric.font("sm", weight: .semibold))
                             .foregroundStyle(Palette.textSecondary)
                         if comparison?["is_first_instance"]?.bool != true, let previous = previousYields[index],
                            let delta = ProgressHint.total(current: yield, previous: previous, mode: deltaMode) {
-                            Text(" \(delta.label)").font(Metric.font(size: 11, weight: .semibold))
+                            Text(" \(delta.label)").font(Metric.font("2xs", weight: .semibold))
                                 .foregroundStyle(delta.improved ? Palette.success : Palette.danger)
                         }
                     }
@@ -423,9 +423,9 @@ struct SessionActivityCard: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Remove set")
         }
-        .padding(8)
-        .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(setSelected ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(.clear), lineWidth: 1))
+        .padding(Metric.spacing("sm"))
+        .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(setSelected ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(.clear), lineWidth: 1))
         .contentShape(Rectangle())
         .onTapGesture { select(model.selectedSetIndex == index && selected ? nil : index) }
     }
@@ -449,9 +449,9 @@ struct SessionActivityCard: View {
                         run { try await model.cascade(instance, from: index, metricId: row.metric["id"]?.string ?? "", split: row.split, value: row.value) }
                     } label: {
                         Text("↓ \(MetricValues.inputText(row.metric, row.value)) \(row.metric["unit"]?.string ?? "")")
-                            .font(Metric.font(size: 11)).foregroundStyle(Palette.textSecondary)
-                            .padding(.horizontal, 8).frame(minHeight: 28)
-                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                            .font(Metric.font("2xs")).foregroundStyle(Palette.textSecondary)
+                            .padding(.horizontal, Metric.spacing("sm")).frame(minHeight: 28)
+                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Copy to the following sets")
@@ -464,25 +464,25 @@ struct SessionActivityCard: View {
                            setIndex: Int? = nil, commit: @escaping (String) -> Void) -> some View {
         let planned = Prescription.planned(instance["prescription"].present, metricId: metric["id"]?.string ?? "", setIndex: setIndex, splitId: split)
         return VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .center, spacing: 8) {
-                Text(metric["name"]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary)
+            HStack(alignment: .center, spacing: Metric.spacing("sm")) {
+                Text(metric["name"]?.string ?? "").font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
                     .frame(width: 92, alignment: .leading)
                 MetricField(definition: metric, value: value, commit: commit) { select(model.selectedSetIndex) }
-                Text(metric["unit"]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted).fixedSize()
+                Text(metric["unit"]?.string ?? "").font(Metric.font("sm")).foregroundStyle(Palette.textMuted).fixedSize()
             }
             if hint != nil || planned != nil {
-                FlowLayout(spacing: 8, lineSpacing: 4) {
+                FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: 4) {
                     if let hint {
                         let isLast = hint.label.hasPrefix("(last ")
                         Text(hint.label)
-                            .font(Metric.font(size: 12, weight: isLast ? .regular : .semibold))
+                            .font(Metric.font("xs", weight: isLast ? .regular : .semibold))
                             .foregroundStyle(hint.tone == .improved ? Palette.success : hint.tone == .regressed ? Palette.danger : Palette.textMuted)
                     }
                     // PlannedValueChip: "(plan 105)", coloured once a value is entered.
                     if let planned {
                         let state = Prescription.evaluate(planned: planned, actual: value, higherIsBetter: metric["higher_is_better"]?.bool)
                         Text("(plan \(Prescription.format(planned, precision: MetricValues.precision(metric))))")
-                            .font(Metric.font(size: 12, weight: .semibold))
+                            .font(Metric.font("xs", weight: .semibold))
                             .foregroundStyle(state == .met ? Palette.success : state == .under ? Palette.warning : Palette.textMuted)
                             .accessibilityLabel("Planned \(Prescription.format(planned, precision: MetricValues.precision(metric)))\(state == .met ? ", met" : state == .under ? ", under plan" : "")")
                     }
@@ -538,15 +538,15 @@ struct SessionActivityCard: View {
                                 Text(row.value).fontWeight(row.muted ? .regular : .semibold)
                                     .foregroundStyle(row.muted ? AnyShapeStyle(Palette.textMuted) : AnyShapeStyle(Palette.textPrimary))
                                 if let delta = row.delta {
-                                    Text(" \(delta.label)").font(Metric.font(size: 11, weight: .semibold))
+                                    Text(" \(delta.label)").font(Metric.font("2xs", weight: .semibold))
                                         .foregroundStyle(delta.improved ? Palette.success : Palette.danger)
                                 }
                             }
                         }
-                        .font(Metric.font(size: 12)).lineHeight(12, 18.6)
+                        .font(Metric.font("xs")).lineHeight(12, 18.6)
                     }
                 }
-                .padding(.top, 8)
+                .padding(.top, Metric.spacing("sm"))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
             }
@@ -617,7 +617,7 @@ struct MetricField: View {
 
     var body: some View {
         let options = predefinedValues
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
             if !options.isEmpty {
                 Menu {
                     Button("Clear") { draft = ""; commit("") }
@@ -629,36 +629,36 @@ struct MetricField: View {
                         }
                     }
                 } label: {
-                    HStack(spacing: 4) {
+                    HStack(spacing: Metric.spacing("xs")) {
                         Text(draft.isEmpty ? "Select…" : draft)
-                            .font(Metric.font(size: 13))
+                            .font(Metric.font("sm"))
                             .foregroundStyle(draft.isEmpty ? Palette.textMuted : Palette.textPrimary)
                             .lineLimit(1)
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.up.chevron.down").font(.system(size: 10)).foregroundStyle(Palette.textMuted)
                     }
                     .padding(.horizontal, 7).frame(width: 112, height: 35)
-                    .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                    .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                 }
                 .accessibilityLabel(definition["name"]?.string ?? "Metric")
             } else {
-                HStack(spacing: 4) {
+                HStack(spacing: Metric.spacing("xs")) {
                     TextField("", text: $draft)
                         .inputFont(13)
                         .focused($focused)
                         .metricKeyboard(duration: definition["input_type"]?.string == "duration")
                         .padding(.horizontal, 7).frame(width: 96, height: 35)
-                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(focused ? Palette.brand : Palette.border, lineWidth: 1))
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(focused ? Palette.brand : Palette.border, lineWidth: 1))
                         .onSubmit { focused = false }
                         .accessibilityLabel(definition["name"]?.string ?? "Metric")
                     if definition["input_type"]?.string != "duration" {
                         Button { showKeys.toggle(); focused = true } label: {
-                            Text("+−").font(Metric.font(size: 14)).foregroundStyle(Palette.textSecondary)
+                            Text("+−").font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
                                 .frame(width: 36, height: 35)
-                                .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Math keys")
@@ -666,13 +666,13 @@ struct MetricField: View {
                 }
             }
             if showKeys {
-                HStack(spacing: 4) {
+                HStack(spacing: Metric.spacing("xs")) {
                     ForEach(["+", "−", "×", "÷", "(", ")"], id: \.self) { key in
                         Button { draft.append(key) } label: {
-                            Text(key).font(Metric.font(size: 15)).foregroundStyle(Palette.textPrimary)
+                            Text(key).font(Metric.font("base")).foregroundStyle(Palette.textPrimary)
                                 .frame(width: 30, height: 32)
-                                .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                         }
                         .buttonStyle(.plain)
                     }
@@ -741,12 +741,12 @@ struct SessionTimeField: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
             HStack(spacing: 6) {
                 Text(label.uppercased()).font(Metric.font(size: 9)).foregroundStyle(Palette.textMuted).lineHeight(9, 10.8)
                 if adjustable && current != nil {
                     Button { adjusting.toggle(); adjustmentError = nil } label: {
-                        Text("±").font(Metric.font(size: 11, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                        Text("±").font(Metric.font("2xs", weight: .semibold)).foregroundStyle(Palette.textSecondary)
                             .frame(width: 20, height: 14)
                             .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.border, lineWidth: 1))
                             .contentShape(Rectangle().inset(by: -14))
@@ -766,7 +766,7 @@ struct SessionTimeField: View {
                 .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(error == nil ? Palette.border : Palette.danger, lineWidth: 1))
                 .onSubmit { focused = false }
                 .accessibilityLabel("Activity \(label.lowercased()) time")
-            if let error { Text(error).font(Metric.font(size: 11)).foregroundStyle(Palette.danger) }
+            if let error { Text(error).font(Metric.font("2xs")).foregroundStyle(Palette.danger) }
             if adjusting {
                 HStack(spacing: 6) {
                     TextField("+10m or now", text: $adjustment)
@@ -778,12 +778,12 @@ struct SessionTimeField: View {
                         .onChange(of: adjustment) { adjustmentError = nil }
                         .accessibilityLabel("Relative \(label.lowercased()) adjustment")
                     Button("Apply", action: apply)
-                        .font(Metric.font(size: 12, weight: .medium)).foregroundStyle(Palette.textPrimary)
+                        .font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textPrimary)
                         .padding(.horizontal, 10).frame(minHeight: 32)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: 4))
-                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                 }
-                if let adjustmentError { Text(adjustmentError).font(Metric.font(size: 11)).foregroundStyle(Palette.danger) }
+                if let adjustmentError { Text(adjustmentError).font(Metric.font("2xs")).foregroundStyle(Palette.danger) }
             }
         }
         .onAppear { draft = shown }
@@ -824,21 +824,21 @@ struct SessionActivityNotes: View {
     var body: some View {
         let id = instance["id"]?.string ?? ""
         let setIndex = model.selectedInstanceId == id ? model.selectedSetIndex : nil
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             ForEach(SessionDetailModel.carried(model.carriedNotes, instance: instance), id: \.self) { note in
                 SessionNoteRow(model: model, note: note, carried: true, run: run)
             }
-            .padding(.horizontal, 8)
+            .padding(.horizontal, Metric.spacing("sm"))
             ForEach(model.notes(for: id), id: \.self) { note in
                 SessionNoteRow(model: model, note: note, run: run)
             }
-            .padding(.horizontal, 8)
+            .padding(.horizontal, Metric.spacing("sm"))
             SessionNoteComposer(model: model, placeholder: setIndex.map { "Note for Set #\($0 + 1)..." } ?? "Add a note about this activity...") {
                 content, attachments in
                 let set = model.selectedInstanceId == id ? model.selectedSetIndex : nil
                 run { try await model.addNote(content, instance: instance, setIndex: set, attachments: attachments) }
             }
-            .padding(8)
+            .padding(Metric.spacing("sm"))
             .background(Palette.cardAlt)
             .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
         }

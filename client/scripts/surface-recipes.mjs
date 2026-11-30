@@ -1,0 +1,103 @@
+#!/usr/bin/env node
+// Runs tests/fixtures/surface_recipes.json on mobile web (390pt, 3×, touch) against the showcase account on
+// scripts/browser_test_server.py (8012): each recipe opens its page, takes its steps and records the surface
+// that opens (its box, colours, radius, shadow) with a screenshot of the screen and of the surface, in light
+// and dark. apple/App/UITests/SurfaceRecipeTests.swift does the same in the app; surface-diff.mjs compares.
+//
+//   node scripts/surface-recipes.mjs [--only <id,…>] [--out <dir>]   (default apple/.build/recipes/web)
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { chromium } from '@playwright/test';
+
+import { root } from './catalog-components.mjs';
+import { showcaseContext } from './lib/showcaseSession.mjs';
+
+const args = process.argv.slice(2);
+const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
+const out = path.resolve(option('--out', path.join(root, 'apple/.build/recipes/web')));
+const only = option('--only', null)?.split(',');
+const BASE = process.env.PARITY_BASE_URL || 'http://127.0.0.1:8012';
+// The app's safe area on the iPhone the native recipes run on (iPhone 17 Pro: 402×874 less 62 above and 34
+// below): the space a phone's browser gives the page.
+const VIEWPORT = { width: Number(option('--width', 402)), height: Number(option('--height', 778)) };
+const ROOT_ID = 'sweep-showcase-root';
+const { recipes } = JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/surface_recipes.json'), 'utf8'));
+
+/** Each kind of surface marks itself in the page (`data-parity-surface`); the topmost when several are open. */
+const SURFACES = Object.fromEntries(['modal', 'dropdown', 'sheet'].map((kind) => [kind, `[data-parity-surface="${kind}"]`]));
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+async function step(page, { tap }) {
+    if (tap.button) return page.getByRole('button', { name: new RegExp(`^${escape(tap.button)}`) }).first().click();
+    if (tap.text) return page.getByText(tap.text, { exact: false }).first().click();
+    if (tap.day === 'today') {
+        const today = await page.evaluate(() => new Date().toISOString().slice(0, 10));
+        return page.locator(`.fc-daygrid-day[data-date="${today}"] .fc-daygrid-day-number`).click();
+    }
+    throw new Error(`Unknown step ${JSON.stringify(tap)}`);
+}
+
+function measure(selector) {
+    const elements = [...document.querySelectorAll(selector)].filter((element) => element.checkVisibility() && element.getBoundingClientRect().width);
+    const element = elements.at(-1);
+    if (!element) return null;
+    const style = getComputedStyle(element);
+    const box = element.getBoundingClientRect();
+    return {
+        x: box.x, y: box.y, width: box.width, height: box.height,
+        radius: parseFloat(style.borderTopLeftRadius), borderWidth: parseFloat(style.borderTopWidth),
+        background: style.backgroundColor, border: style.borderTopColor, shadow: style.boxShadow,
+    };
+}
+
+fs.mkdirSync(out, { recursive: true });
+const browser = await chromium.launch();
+const results = {};
+try {
+    for (const theme of ['light', 'dark']) {
+        // Signed in as the showcase account from the saved state (lib/showcaseSession.mjs): no sign-in per run.
+        const { context, page } = await showcaseContext(browser, BASE, { viewport: VIEWPORT, deviceScaleFactor: 3, isMobile: true, hasTouch: true, colorScheme: theme });
+        // The account's appearance setting would override the theme; pin it, as the sweep does.
+        await page.route('**/api/auth/me', async (route) => {
+            const response = await route.fetch();
+            const body = await response.json().catch(() => null);
+            if (body?.preferences) delete body.preferences.appearance;
+            await route.fulfill({ response, json: body ?? undefined });
+        });
+        await page.route('**/api/auth/preferences', (route) => route.fulfill({ status: 204, body: '' }));
+        await page.addInitScript((mode) => {
+            localStorage.setItem('theme', mode);
+            localStorage.setItem('theme-preference', JSON.stringify({ mode }));
+        }, theme);
+        for (const recipe of recipes) {
+            if (only && !only.includes(recipe.id)) continue;
+            const result = (results[recipe.id] ??= { component: recipe.component, surface: recipe.surface });
+            try {
+                await page.goto(`${BASE}/${ROOT_ID}/${recipe.open}`);
+                await page.waitForLoadState('networkidle');
+                await page.waitForTimeout(800);
+                for (const each of recipe.steps) {
+                    await step(page, each);
+                    await page.waitForTimeout(600);
+                }
+                await page.locator(SURFACES[recipe.surface]).last().waitFor({ timeout: 5000 });
+                await page.waitForTimeout(400);
+                result[theme] = await page.evaluate(measure, SURFACES[recipe.surface]);
+                fs.mkdirSync(path.join(out, theme), { recursive: true });
+                await page.screenshot({ path: path.join(out, theme, `${recipe.id}.screen.png`) });
+                await page.locator(SURFACES[recipe.surface]).last().screenshot({ path: path.join(out, theme, `${recipe.id}.png`) });
+            } catch (error) {
+                result[theme] = { error: error.message.split('\n')[0] };
+            }
+        }
+        await context.close();
+    }
+} finally {
+    await browser.close();
+}
+fs.writeFileSync(path.join(out, 'results.json'), `${JSON.stringify(results, null, 2)}\n`);
+for (const [id, result] of Object.entries(results)) {
+    const light = result.light;
+    console.log(light?.error ? `✗ ${id}: ${light.error}` : `✓ ${id}: ${Math.round(light.width)}×${Math.round(light.height)} at ${Math.round(light.x)},${Math.round(light.y)}`);
+}

@@ -50,13 +50,13 @@ struct NotesView: View {
                         if scrolls { ScrollView { timeline } } else { timeline.frame(maxHeight: .infinity, alignment: .top) }
                     }
                     .frame(maxWidth: .infinity)
-                    .gridPaper(spacing: 16)
+                    .gridPaper(spacing: Metric.spacing("lg"))
                 }
             } else {
                 Group {
                     if scrolls { ScrollView { timeline } } else { timeline.frame(maxHeight: .infinity, alignment: .top) }
                 }
-                .gridPaper(spacing: 16)
+                .gridPaper(spacing: Metric.spacing("lg"))
             }
         }
         .background(Palette.appBackground)
@@ -107,7 +107,7 @@ struct NotesView: View {
                          empty: model.query.hasActiveFilters ? "No notes match the current filters."
                              : "No notes yet. Write them on sessions, goals and program days.")
             // .timelineArea at phone width: 12 pt above, 14 on the right, the footer's height below.
-            .padding(.top, 12)
+            .padding(.top, Metric.spacing("md"))
             .padding(.trailing, 14)
             .padding(.bottom, 12 + MobilePageFooter.height)
     }
@@ -123,12 +123,12 @@ struct NoteTimelineList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !model.loaded {
-                Text("Loading notes…").font(Metric.font(size: 14)).foregroundStyle(Palette.textMuted)
-                    .frame(maxWidth: .infinity).padding(.vertical, 24)
+                Text("Loading notes…").font(Metric.font("md")).foregroundStyle(Palette.textMuted)
+                    .frame(maxWidth: .infinity).padding(.vertical, Metric.spacing("xl"))
             } else if model.days.isEmpty {
                 Text(empty)
-                    .font(Metric.font(size: 14)).foregroundStyle(Palette.textMuted).multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity).padding(.vertical, 24)
+                    .font(Metric.font("md")).foregroundStyle(Palette.textMuted).multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity).padding(.vertical, Metric.spacing("xl"))
             }
             ForEach(Array(model.days.enumerated()), id: \.element.id) { dayIndex, day in
                 DateHeaderRow(label: day.date, first: dayIndex == 0)
@@ -149,15 +149,15 @@ struct NoteTimelineList: View {
             if model.hasMore {
                 Button(action: model.loadMore) {
                     Text("Load more")
-                        .font(Metric.font(size: 13))
+                        .font(Metric.font("sm"))
                         .foregroundStyle(Palette.textSecondary)
-                        .padding(.vertical, 8)
-                        .padding(.horizontal, 16)
+                        .padding(.vertical, Metric.spacing("sm"))
+                        .padding(.horizontal, Metric.spacing("lg"))
                         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
                 .frame(maxWidth: .infinity)
-                .padding(.top, 16)
+                .padding(.top, Metric.spacing("lg"))
             }
         }
     }
@@ -236,12 +236,12 @@ struct DateHeaderRow: View {
         let top: CGFloat = first ? 4 : 18
         let center = top + 18.6 / 2
         Text(label)
-            .font(Metric.font(size: 12, weight: .semibold))
+            .font(Metric.font("xs", weight: .semibold))
             .tracking(0.48)
             .foregroundStyle(Palette.textSecondary)
             .lineHeight(12, 18.6)
             .padding(.top, top)
-            .padding(.bottom, 8)
+            .padding(.bottom, Metric.spacing("sm"))
             .padding(.leading, Rail.gap)
             .frame(maxWidth: .infinity, alignment: .leading)
             .overlay(alignment: .topLeading) {
@@ -278,7 +278,7 @@ struct SessionGroupRow: View {
     var body: some View {
         let tint: ColorMix.Source = group.color.map { .hex($0) } ?? "color-text-muted"
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
+            HStack(spacing: Metric.spacing("sm")) {
                 Button { path.append(.page("/\(group.rootId ?? model.rootId)/session/\(group.sessionId)")) } label: {
                     FeedTemplateBadge(name: group.name, color: group.color ?? SessionTime.defaultTemplateColor)
                 }
@@ -286,7 +286,7 @@ struct SessionGroupRow: View {
                 .accessibilityLabel("Open session \(group.name)")
                 Spacer(minLength: 0)
                 Text("\(group.count) \(group.count == 1 ? "note" : "notes")")
-                    .font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted)
+                    .font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
             }
             .frame(minHeight: Rail.headerHeight)
             .overlay(alignment: .leading) {
@@ -310,7 +310,7 @@ struct SessionGroupRow: View {
                 Rectangle().fill(ColorMix(tint, 45, "transparent")).frame(width: 2).offset(x: -1)
             }
         }
-        .padding(.top, 2)
+        .padding(.top, Metric.spacing("2xs"))
         .padding(.bottom, 6)
         .padding(.leading, Rail.gap)
         .onRail(node: (2 + Rail.headerHeight / 2 - Rail.treeNode / 2, 2 + Rail.headerHeight / 2 + Rail.treeNode / 2), last: last)
@@ -330,11 +330,11 @@ struct ActivityBranchView: View {
         Group {
             if grouped, let first = run.notes.first {
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline, spacing: Metric.spacing("sm")) {
                         Text(first["activity_definition_name"]?.string ?? "Activity")
-                            .font(Metric.font(size: 13, weight: .bold)).foregroundStyle(Palette.textPrimary).lineLimit(1)
+                            .font(Metric.font("sm", weight: .bold)).foregroundStyle(Palette.textPrimary).lineLimit(1)
                         Spacer(minLength: 0)
-                        Text("\(run.notes.count) notes").font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted)
+                        Text("\(run.notes.count) notes").font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
                     }
                     let header = model.card(Self.withoutSet(first), suppressSession: true)
                     NoteContextLineView(content: header, path: $path)
@@ -351,7 +351,7 @@ struct ActivityBranchView: View {
                     .padding(.leading, -1)
                 }
                 .padding(.top, 10)
-                .padding(.bottom, 4)
+                .padding(.bottom, Metric.spacing("xs"))
             } else if let note = run.notes.first {
                 NoteCardView(content: model.card(note, suppressSession: true), model: model, path: $path,
                              separator: separator)
@@ -438,13 +438,13 @@ struct FeedTemplateBadge: View {
         let dark = scheme == .dark
         let mark = ThemeColors.adapt(color, dark: dark)
         Text(name)
-            .font(Metric.font(size: 11, weight: .semibold))
+            .font(Metric.font("2xs", weight: .semibold))
             .foregroundStyle(Color(hex: ThemeColors.adapt(color, dark: dark, minContrast: 5.5)))
             .lineLimit(2)
-            .padding(.vertical, 2)
-            .padding(.horizontal, 8)
+            .padding(.vertical, Metric.spacing("2xs"))
+            .padding(.horizontal, Metric.spacing("sm"))
             .frame(minHeight: 18)
-            .background(ColorMix(.hex(mark), 10, "color-bg-card"), in: RoundedRectangle(cornerRadius: 4))
-            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color(hex: mark), lineWidth: 1))
+            .background(ColorMix(.hex(mark), 10, "color-bg-card"), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Color(hex: mark), lineWidth: 1))
     }
 }

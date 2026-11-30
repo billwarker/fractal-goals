@@ -43,15 +43,15 @@ struct ActivitiesView: View {
                         Text(notice).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                     }
                     if !model.loaded {
-                        Text("Loading activities…").font(Metric.font(size: 14)).foregroundStyle(Palette.textMuted).padding(40)
+                        Text("Loading activities…").font(Metric.font("md")).foregroundStyle(Palette.textMuted).padding(40)
                     } else {
                         ForEach(catalogue.rootGroups, id: \.self) { group in groupCard(group, catalogue: catalogue, level: 0) }
                         ungrouped(catalogue, items: items)
                     }
                 }
-                .padding(.horizontal, 12).padding(.vertical, 16)
+                .padding(.horizontal, Metric.spacing("md")).padding(.vertical, Metric.spacing("lg"))
             }
-            .gridPaper(spacing: 16)
+            .gridPaper(spacing: Metric.spacing("lg"))
             .refreshable { await model.refresh() }
         }
         .background(Palette.appBackground)
@@ -59,7 +59,7 @@ struct ActivitiesView: View {
         .toolbar(.hidden, for: .navigationBar)
         #endif
         .task { await model.observe() }
-        .sheet(item: $sheet) { sheet in ActivitySheetView(sheet: sheet, model: model, onCircuitCreated: { view = "circuits" }) }
+        .fgModal(item: $sheet) { sheet in ActivitySheetView(sheet: sheet, model: model, onCircuitCreated: { view = "circuits" }) }
         .alert(deleteTitle, isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { target in
             Button(deleteButton, role: .destructive) { delete(target) }
             Button("Cancel", role: .cancel) {}
@@ -68,16 +68,16 @@ struct ActivitiesView: View {
 
     private var toolbar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 12) {
+            HStack(spacing: Metric.spacing("md")) {
                 ToggleTabs(items: [("activities", "Activities"), ("circuits", "Activity Circuits")],
                            value: Binding(get: { view }, set: { view = $0; search = "" }), compact: true)
-                HStack(spacing: 8) {
-                    Text("Search").font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                HStack(spacing: Metric.spacing("sm")) {
+                    Text("Search").font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                     TextField(circuitsView ? "Groups or activity circuits" : "Groups or activities", text: $search)
-                        .font(Metric.font(size: 13)).frame(width: 170)
+                        .font(Metric.font("sm")).frame(width: 170)
                         .padding(.horizontal, 10).frame(height: 44)
-                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                 }
                 if !model.groups.isEmpty {
                     let ids = Set(model.groups.compactMap { $0["id"]?.string })
@@ -91,18 +91,18 @@ struct ActivitiesView: View {
                     Button("Activity Group") { sheet = .group(nil) }
                     Button("Activity Circuit") { sheet = .circuit(nil, copy: false) }
                 } label: {
-                    Text("+ Create").font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                    Text("+ Create").font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                         .padding(.horizontal, 13).frame(minHeight: 44)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: 4))
-                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                 }
                 .accessibilityLabel("Create")
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, Metric.spacing("md"))
         }
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.vertical, 12)
+        .padding(.vertical, Metric.spacing("md"))
         .background(Palette.appBackground)
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
     }
@@ -117,23 +117,23 @@ struct ActivitiesView: View {
         let siblings = model.groups.filter { $0["parent_id"]?.string == nil }
             .sorted { ($0["sort_order"]?.number ?? 0) < ($1["sort_order"]?.number ?? 0) }
         let index = siblings.firstIndex { $0["id"]?.string == id }
-        return AnyView(VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 8) {
+        return AnyView(VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                 HStack(alignment: .top, spacing: 10) {
                     Button { if collapsed.contains(id) { collapsed.remove(id) } else { collapsed.insert(id) } } label: {
-                        Text(isCollapsed ? "+" : "-").font(Metric.font(size: 14)).foregroundStyle(Palette.textPrimary)
-                            .frame(width: 24, height: 24).background(Palette.textPrimary.opacity(0.05), in: RoundedRectangle(cornerRadius: 4))
+                        Text(isCollapsed ? "+" : "-").font(Metric.font("md")).foregroundStyle(Palette.textPrimary)
+                            .frame(width: 24, height: 24).background(Palette.textPrimary.opacity(0.05), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(isCollapsed ? "Expand \(group["name"]?.string ?? "")" : "Collapse \(group["name"]?.string ?? "")")
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                         Text(group["name"]?.string ?? "").font(Metric.font(size: level == 0 ? 20 : 18)).foregroundStyle(Palette.textPrimary)
                         if let description = group["description"]?.string, !description.isEmpty {
-                            Text(description).font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+                            Text(description).font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
                         }
                     }
                 }
-                HStack(spacing: 8) {
+                HStack(spacing: Metric.spacing("sm")) {
                     if level == 0 {
                         moveButton("↑", disabled: index == 0) { move(group, up: true) }
                         moveButton("↓", disabled: index == siblings.count - 1) { move(group, up: false) }
@@ -152,21 +152,21 @@ struct ActivitiesView: View {
                 }
             }
         }
-        .padding(12)
+        .padding(Metric.spacing("md"))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: level == 0 ? 0 : 8))
-        .overlay { if level > 0 { RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 1) } })
+        .overlay { if level > 0 { RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1) } })
     }
 
     private func moveButton(_ label: String, disabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(label, action: action).font(Metric.font(size: 18)).foregroundStyle(Palette.textPrimary)
+        Button(label, action: action).font(Metric.font("xl")).foregroundStyle(Palette.textPrimary)
             .buttonStyle(.plain).disabled(disabled).opacity(disabled ? 0.3 : 1).frame(minWidth: 32, minHeight: 32)
             .accessibilityLabel(label == "↑" ? "Move group up" : "Move group down")
     }
 
     private func emptyGroup(_ text: String) -> some View {
-        Text(text).font(Metric.font(size: 14)).foregroundStyle(Palette.textMuted).frame(maxWidth: .infinity).padding(15)
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+        Text(text).font(Metric.font("md")).foregroundStyle(Palette.textMuted).frame(maxWidth: .infinity).padding(15)
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
     }
 
     @ViewBuilder private func ungrouped(_ catalogue: ActivitiesModel.Catalogue, items all: [JSONValue]) -> some View {
@@ -174,13 +174,13 @@ struct ActivitiesView: View {
         let heading = circuitsView ? !items.isEmpty : !catalogue.rootGroups.isEmpty
         VStack(alignment: .leading, spacing: 14) {
             if heading {
-                Text("Ungrouped \(circuitsView ? "Activity Circuits" : "Activities")").font(Metric.font(size: 16, weight: .medium))
+                Text("Ungrouped \(circuitsView ? "Activity Circuits" : "Activities")").font(Metric.font("lg", weight: .medium))
                     .foregroundStyle(Palette.textMuted)
             }
             ForEach(items, id: \.self) { item in card(item) }
             if catalogue.hasSearch && catalogue.resultCount == 0 && items.isEmpty {
                 Text("No groups or \(circuitsView ? "activity circuits" : "activities") match \"\(search.trimmingCharacters(in: .whitespaces))\"")
-                    .font(Metric.font(size: 14)).foregroundStyle(Palette.textMuted).frame(maxWidth: .infinity).padding(30)
+                    .font(Metric.font("md")).foregroundStyle(Palette.textMuted).frame(maxWidth: .infinity).padding(30)
             }
             if !catalogue.hasSearch && all.isEmpty && catalogue.rootGroups.isEmpty {
                 emptyState
@@ -189,12 +189,12 @@ struct ActivitiesView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: Metric.spacing("md")) {
             Text(circuitsView ? "Build your first activity circuit" : "Define the practice that moves a goal")
-                .font(Metric.font(size: 18, weight: .semibold)).foregroundStyle(Palette.textPrimary).multilineTextAlignment(.center)
+                .font(Metric.font("xl", weight: .semibold)).foregroundStyle(Palette.textPrimary).multilineTextAlignment(.center)
             Text(circuitsView ? "Activity circuits repeat an ordered sequence without double-counting activity time."
                  : "Activities describe what you do. Add a metric when you want sessions to produce measurable evidence.")
-                .font(Metric.font(size: 14)).foregroundStyle(Palette.textSecondary).multilineTextAlignment(.center)
+                .font(Metric.font("md")).foregroundStyle(Palette.textSecondary).multilineTextAlignment(.center)
             HeaderButton(title: circuitsView ? "Create your first activity circuit" : "Create your first activity", variant: .primary) {
                 sheet = circuitsView ? .circuit(nil, copy: false) : .activity(nil, copy: false)
             }
@@ -306,19 +306,19 @@ struct CatalogueCard<Indicators: View, Actions: View>: View {
     @ViewBuilder let actions: Actions
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(name).font(Metric.font(size: 15, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                Text(name).font(Metric.font("base", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                 if let description, !description.isEmpty {
-                    Text(description).font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                    Text(description).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                 }
-                Text(usage).font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted)
+                Text(usage).font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
             }
-            FlowLayout(spacing: 4, lineSpacing: 4) { indicators }
-            Rectangle().fill(Palette.border).frame(height: 1).padding(.top, 2)
-            HStack(spacing: 8) { actions }
+            FlowLayout(spacing: Metric.spacing("xs"), lineSpacing: 4) { indicators }
+            Rectangle().fill(Palette.border).frame(height: 1).padding(.top, Metric.spacing("2xs"))
+            HStack(spacing: Metric.spacing("sm")) { actions }
         }
-        .padding(12)
+        .padding(Metric.spacing("md"))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
         .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
@@ -333,8 +333,8 @@ struct Indicator: View {
     var filled = false
 
     var body: some View {
-        Text(text).font(Metric.font(size: 11, weight: .medium)).foregroundStyle(color)
-            .padding(.horizontal, 10).padding(.vertical, 4)
+        Text(text).font(Metric.font("2xs", weight: .medium)).foregroundStyle(color)
+            .padding(.horizontal, 10).padding(.vertical, Metric.spacing("xs"))
             .background(filled ? Palette.cardAlt : Palette.input, in: Capsule())
             .overlay(Capsule().strokeBorder(Palette.border, lineWidth: 1))
     }
@@ -343,10 +343,10 @@ struct Indicator: View {
 /// `.ghostAction`: Duplicate and Delete under a card.
 struct GhostButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
-            .padding(.horizontal, 12).frame(minHeight: 44)
-            .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+        configuration.label.font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
+            .padding(.horizontal, Metric.spacing("md")).frame(minHeight: 44)
+            .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
@@ -356,8 +356,8 @@ struct GroupButtonStyle: ButtonStyle {
     var outlined = false
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(Metric.font(size: 13)).foregroundStyle(outlined ? Palette.textMuted : Palette.textPrimary)
-            .padding(.horizontal, 12).frame(minHeight: 32)
+        configuration.label.font(Metric.font("sm")).foregroundStyle(outlined ? Palette.textMuted : Palette.textPrimary)
+            .padding(.horizontal, Metric.spacing("md")).frame(minHeight: 32)
             .background(outlined ? AnyShapeStyle(.clear) : AnyShapeStyle(Palette.input), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
             .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: outlined ? 1 : 0))
             .opacity(configuration.isPressed ? 0.7 : 1)

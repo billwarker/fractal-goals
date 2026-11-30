@@ -110,10 +110,10 @@ struct ProgramOptionsSheet: View {
 
     private func optionLabel(_ title: String, _ detail: String, danger: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(title).font(Metric.font(size: 15, weight: .semibold)).foregroundStyle(danger ? Palette.danger : Palette.textPrimary)
-            Text(detail).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+            Text(title).font(Metric.font("base", weight: .semibold)).foregroundStyle(danger ? Palette.danger : Palette.textPrimary)
+            Text(detail).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, Metric.spacing("2xs"))
     }
 
     /// The program picker: active, upcoming and completed, searchable.
@@ -143,9 +143,9 @@ struct ProgramOptionsSheet: View {
                 Section(key.capitalized) {
                     ForEach(members, id: \.self) { program in
                         Button { dismiss(); showProgram(program) } label: {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                                 Text(program["name"]?.string ?? "").foregroundStyle(Palette.textPrimary)
-                                Text("\(day(program, "start_date")) – \(day(program, "end_date"))").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                                Text("\(day(program, "start_date")) – \(day(program, "end_date"))").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                             }
                         }
                     }
@@ -170,16 +170,16 @@ struct ProgramFormSheet: View {
             Form {
                 Section {
                     TextField("Program name", text: $values.name)
-                    if let error = errors["name"] { Text(error).foregroundStyle(Palette.danger).font(Metric.font(size: 12)) }
+                    if let error = errors["name"] { Text(error).foregroundStyle(Palette.danger).font(Metric.font("xs")) }
                     TextField("Description", text: $values.description, axis: .vertical).lineLimit(2...5)
                 }
                 Section("Dates") {
                     DayField(title: "Start", value: $values.startDate, timeZone: model.timeZone)
                     DayField(title: "End", value: $values.endDate, timeZone: model.timeZone)
-                    if let error = errors["dateRange"] { Text(error).foregroundStyle(Palette.danger).font(Metric.font(size: 12)) }
+                    if let error = errors["dateRange"] { Text(error).foregroundStyle(Palette.danger).font(Metric.font("xs")) }
                 }
                 Section("Goals") {
-                    if let error = errors["goals"] { Text(error).foregroundStyle(Palette.danger).font(Metric.font(size: 12)) }
+                    if let error = errors["goals"] { Text(error).foregroundStyle(Palette.danger).font(Metric.font("xs")) }
                     ForEach(model.goals.sorted { ($0["name"]?.string ?? "") < ($1["name"]?.string ?? "") }, id: \.self) { goal in
                         let id = goal["id"]?.string ?? ""
                         let on = values.goalIds.contains(id)
@@ -253,8 +253,8 @@ struct BlockFormSheet: View {
                 DayField(title: "Start", value: $startDate, timeZone: model.timeZone)
                 DayField(title: "End", value: $endDate, timeZone: model.timeZone)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Color").font(Metric.font(size: 13, weight: .medium)).foregroundStyle(Palette.textSecondary)
-                    HStack(spacing: 8) {
+                    Text("Color").font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.textSecondary)
+                    HStack(spacing: Metric.spacing("sm")) {
                         ForEach(["#3a86ff", "#8338ec", "#ff006e", "#fb5607", "#ffbe0b", "#22c55e", "#14b8a6", "#64748b"], id: \.self) { hex in
                             Button { color = Color(hex: hex) } label: {
                                 Circle().fill(Color(hex: hex)).frame(width: 24, height: 24)
@@ -341,7 +341,7 @@ struct DayFormSheet: View {
                                 values.dates = []
                             }
                             if let takenBy {
-                                Text("Taken by \(takenBy)").font(Metric.font(size: 11)).foregroundStyle(Palette.warning)
+                                Text("Taken by \(takenBy)").font(Metric.font("2xs")).foregroundStyle(Palette.warning)
                             }
                         }
                     }
@@ -356,10 +356,10 @@ struct DayFormSheet: View {
                         ForEach(values.dates, id: \.self) { date in
                             let takenBy = siblings.first { ($0["dates"]?.array ?? []).compactMap(\.string).contains(date) }?["name"]?.string
                             HStack {
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                                     Text(model.longDate(date))
                                     if let takenBy {
-                                        Text("Taken by \(takenBy)").font(Metric.font(size: 11)).foregroundStyle(Palette.warning)
+                                        Text("Taken by \(takenBy)").font(Metric.font("2xs")).foregroundStyle(Palette.warning)
                                     }
                                 }
                                 Spacer()
@@ -376,9 +376,9 @@ struct DayFormSheet: View {
                 Section {
                     ForEach($values.conditions) { $condition in
                         let activity = model.activities.first { $0["id"]?.string == condition.activityId }
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                             HStack {
-                                Text(activity?["name"]?.string ?? "Activity").font(Metric.font(size: 15, weight: .semibold))
+                                Text(activity?["name"]?.string ?? "Activity").font(Metric.font("base", weight: .semibold))
                                 Spacer()
                                 Button(role: .destructive) { values.conditions.removeAll { $0.id == condition.id } } label: { Image(systemName: "minus.circle") }
                                     .buttonStyle(.plain)
@@ -390,7 +390,7 @@ struct DayFormSheet: View {
                                 Text("Exactly").tag("exact")
                             }
                             .pickerStyle(.segmented)
-                            FlowLayout(spacing: 4, lineSpacing: 4) {
+                            FlowLayout(spacing: Metric.spacing("xs"), lineSpacing: 4) {
                                 ForEach((tagCatalog?.value?["tags"]?.array ?? []).filter { $0["archived"]?.bool != true }, id: \.self) { tag in
                                     let id = tag["id"]?.string ?? ""
                                     let on = condition.tagIds.contains(id)

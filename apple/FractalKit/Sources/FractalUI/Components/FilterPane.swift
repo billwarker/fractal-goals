@@ -20,6 +20,7 @@ struct BottomSheet<Content: View>: View {
             let height = self.height ?? min(box.size.height * 0.82, 760, box.size.height - 56)
             ZStack(alignment: .bottom) {
                 if isPresented {
+                    // ResponsiveSidePane.module.css .backdrop: half black (a lighter dim than a modal's).
                     Color.black.opacity(0.5)
                         .ignoresSafeArea()
                         .onTapGesture { close() }
@@ -46,9 +47,12 @@ struct BottomSheet<Content: View>: View {
                     }
                     .frame(height: height + box.safeAreaInsets.bottom, alignment: .top)
                     .frame(maxWidth: .infinity)
-                    .background(ThemeColor("color-bg-sidebar"))
-                    .clipShape(UnevenRoundedRectangle(topLeadingRadius: 16, topTrailingRadius: 16))
-                    .shadow(color: .black.opacity(0.4), radius: 20, y: -8)
+                    // The web's ResponsiveSidePane sheet, as measured (FGSheetPanel draws the same).
+                    .background(ComponentSpecs.responsiveSidePane.root.background)
+                    .clipShape(UnevenRoundedRectangle(topLeadingRadius: ComponentSpecs.responsiveSidePane.root.radius,
+                                                      topTrailingRadius: ComponentSpecs.responsiveSidePane.root.radius))
+                    .specShadow(ComponentSpecs.responsiveSidePane.root.shadow)
+                    .paritySurface("sheet")
                     .offset(y: drag)
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom))
                     .accessibilityAddTraits(.isModal)
@@ -91,7 +95,7 @@ struct PaneSection<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) { content }
-            .padding(.vertical, 16)
+            .padding(.vertical, Metric.spacing("lg"))
             .frame(maxWidth: .infinity, alignment: .leading)
             .overlay(alignment: .bottom) { if !last { Rectangle().fill(Palette.border).frame(height: 1) } }
     }
@@ -103,13 +107,13 @@ struct PaneSectionHeader<Trailing: View>: View {
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
-        HStack(spacing: 8) {
-            Text(title).font(Metric.font(size: 13, weight: .bold)).foregroundStyle(Palette.textPrimary)
+        HStack(spacing: Metric.spacing("sm")) {
+            Text(title).font(Metric.font("sm", weight: .bold)).foregroundStyle(Palette.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             trailing
         }
-        .padding(.bottom, 12)
+        .padding(.bottom, Metric.spacing("md"))
     }
 }
 
@@ -128,10 +132,10 @@ struct BrandToggle: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title).font(Metric.font(size: 12)).foregroundStyle(ThemeColor("color-text-inverse"))
-                .padding(.vertical, 8).padding(.horizontal, 11)
+            Text(title).font(Metric.font("xs")).foregroundStyle(ThemeColor("color-text-inverse"))
+                .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, 11)
                 .frame(minWidth: minWidth)
-                .background(Palette.brand, in: RoundedRectangle(cornerRadius: 4))
+                .background(Palette.brand, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
         }
         .buttonStyle(.plain)
     }
@@ -145,11 +149,11 @@ struct FilterChip: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title).font(Metric.font(size: 12))
+            Text(title).font(Metric.font("xs"))
                 .foregroundStyle(active ? ThemeColor("color-text-inverse") : Palette.textMuted)
-                .padding(.vertical, 8).padding(.horizontal, 11)
-                .background(active ? Palette.brand : Palette.card, in: RoundedRectangle(cornerRadius: 4))
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(active ? Palette.brand : Palette.border, lineWidth: 1))
+                .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, 11)
+                .background(active ? Palette.brand : Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(active ? Palette.brand : Palette.border, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(active ? .isSelected : [])
@@ -172,7 +176,7 @@ struct FilterPickerField: View {
         // With a selection the header holds the web's 44 pt filter button, so its row is that tall.
         let trigger = ComponentSpecs.iconButtonGhostSm.root
         VStack(alignment: .leading, spacing: chooseBox.y - trigger.height) {
-            HStack(spacing: 4) {
+            HStack(spacing: Metric.spacing("xs")) {
                 Text(title).specText(titleBox)
                 if count > 0 {
                     FGIcon(WebIcons.filter).foregroundStyle(trigger.foreground)
@@ -222,7 +226,7 @@ struct CalendarHeatmapView: View {
 
     var body: some View {
         let (columns, months) = Self.calendar(days)
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
             HStack(alignment: .top, spacing: 6) {
                 VStack(alignment: .leading, spacing: Self.gap) {
                     ForEach(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], id: \.self) { day in
@@ -234,7 +238,7 @@ struct CalendarHeatmapView: View {
                 .accessibilityHidden(true)
                 ScrollViewReader { reader in
                     ScrollView(.horizontal, showsIndicators: false) {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                             if showsYears {
                                 ZStack(alignment: .topLeading) {
                                     ForEach(Self.years(columns), id: \.column) { year in
@@ -270,7 +274,7 @@ struct CalendarHeatmapView: View {
             }
             if showsPreview {
                 Text(preview.map(label) ?? selected.map(label) ?? "Focus or hover a day for details.")
-                    .font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                    .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                     .frame(minHeight: 30, alignment: .topLeading)
             }
         }
@@ -408,7 +412,7 @@ struct PickerDialog<Rows: View>: View {
             Color.black.opacity(0.5).ignoresSafeArea().onTapGesture(perform: cancel).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text(title).font(Metric.font(size: 13, weight: .bold)).foregroundStyle(Palette.textPrimary)
+                    Text(title).font(Metric.font("sm", weight: .bold)).foregroundStyle(Palette.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
                     Button(action: cancel) {
@@ -418,32 +422,32 @@ struct PickerDialog<Rows: View>: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("Close")
                 }
-                .padding(.horizontal, 16).padding(.vertical, 12)
+                .padding(.horizontal, Metric.spacing("lg")).padding(.vertical, Metric.spacing("md"))
                 .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
                 TextField(placeholder, text: $search)
                     .inputFont(15)
                     .padding(.horizontal, 13).frame(height: 44)
                     .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
                     .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
-                    .padding(16)
-                ScrollView { VStack(alignment: .leading, spacing: 8) { rows }.padding(.horizontal, 16).padding(.bottom, 12) }
+                    .padding(Metric.spacing("lg"))
+                ScrollView { VStack(alignment: .leading, spacing: Metric.spacing("sm")) { rows }.padding(.horizontal, Metric.spacing("lg")).padding(.bottom, Metric.spacing("md")) }
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(summary).font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+                    Text(summary).font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
                     HStack(spacing: 10) {
                         footerButton("Clear", style: .plain, action: clear).disabled(count == 0).opacity(count == 0 ? 0.5 : 1)
                         footerButton("Cancel", style: .plain, action: cancel)
                         footerButton("Apply (\(count))", style: .primary, action: apply)
                     }
                 }
-                .padding(16)
+                .padding(Metric.spacing("lg"))
                 .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
             }
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 1))
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
             // Sits low on the screen, within reach, leaving the page's top in view.
             .frame(maxHeight: 600)
             .frame(maxHeight: .infinity, alignment: .bottom)
-            .padding(12)
+            .padding(Metric.spacing("md"))
             .accessibilityAddTraits(.isModal)
         }
     }
@@ -452,7 +456,7 @@ struct PickerDialog<Rows: View>: View {
 
     private func footerButton(_ title: String, style: Style, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(Metric.font(size: 14, weight: .medium))
+            Text(title).font(Metric.font("md", weight: .medium))
                 .foregroundStyle(style == .primary ? ThemeColor("color-text-inverse") : Palette.textPrimary)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(style == .primary ? Palette.brand : Palette.card, in: RoundedRectangle(cornerRadius: 6))
@@ -467,9 +471,9 @@ struct PickerCheck: View {
     let checked: Bool
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 4)
+        RoundedRectangle(cornerRadius: Metric.radius("sm"))
             .fill(checked ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.input))
-            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(checked ? Palette.brand : Palette.border, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(checked ? Palette.brand : Palette.border, lineWidth: 1))
             .overlay { if checked { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(.white) } }
             .frame(width: 20, height: 20)
     }
@@ -496,7 +500,7 @@ struct ActivityPicker: View {
                      clear: { selected = [] }, cancel: close, apply: { apply(Array(selected)); close() }) {
             ForEach(sections, id: \.id) { section in
                 HStack {
-                    Text(section.name.uppercased()).font(Metric.font(size: 11, weight: .bold)).tracking(0.8)
+                    Text(section.name.uppercased()).font(Metric.font("2xs", weight: .bold)).tracking(0.8)
                         .foregroundStyle(Palette.textMuted)
                     Spacer()
                     if section.id != "" {
@@ -505,7 +509,7 @@ struct ActivityPicker: View {
                         Button(all ? "All selected" : "Select all") {
                             if all { selected.subtract(ids) } else { selected.formUnion(ids) }
                         }
-                        .font(Metric.font(size: 11, weight: .semibold)).foregroundStyle(Palette.brand)
+                        .font(Metric.font("2xs", weight: .semibold)).foregroundStyle(Palette.brand)
                     }
                 }
                 .padding(.top, 6)
@@ -514,7 +518,7 @@ struct ActivityPicker: View {
                     let on = selected.contains(id)
                     Button { if on { selected.remove(id) } else { selected.insert(id) } } label: {
                         HStack(alignment: .top) {
-                            Text(activity["name"]?.string ?? "").font(Metric.font(size: 13, weight: .semibold))
+                            Text(activity["name"]?.string ?? "").font(Metric.font("sm", weight: .semibold))
                                 .foregroundStyle(Palette.textPrimary).multilineTextAlignment(.leading)
                             Spacer()
                             PickerCheck(checked: on)
@@ -570,9 +574,9 @@ struct GoalPicker: View {
                      summary: selected.isEmpty ? "None selected" : "\(selected.count) selected", count: selected.count,
                      clear: { selected = [] }, cancel: close, apply: { apply(Array(selected)); close() }) {
             Button { hideCompleted.toggle() } label: {
-                HStack(spacing: 8) {
+                HStack(spacing: Metric.spacing("sm")) {
                     PickerCheck(checked: hideCompleted)
-                    Text("Hide completed goals").font(Metric.font(size: 14)).foregroundStyle(Palette.textPrimary)
+                    Text("Hide completed goals").font(Metric.font("md")).foregroundStyle(Palette.textPrimary)
                 }
             }
             .buttonStyle(.plain)
@@ -587,7 +591,7 @@ struct GoalPicker: View {
                     let desc = descendants(of: index)
                     HStack(alignment: .center, spacing: 6) {
                         Button { if on { selected.remove(id) } else { selected.insert(id) } } label: {
-                            HStack(alignment: .center, spacing: 8) {
+                            HStack(alignment: .center, spacing: Metric.spacing("sm")) {
                                 if option.depth > 0 {
                                     treeGuides(depth: option.depth, hasNextSibling: hasNextSibling(at: index))
                                 }
@@ -597,11 +601,11 @@ struct GoalPicker: View {
                                          secondaryColor: Color(hex: completed ? levels.completedSecondaryColor(dark: dark)
                                                                     : levels.secondaryColor(for: goal, dark: dark)),
                                          isSmart: goal["is_smart"]?.bool ?? false, size: 16)
-                                Text(goal["name"]?.string ?? "").font(Metric.font(size: 15, weight: .semibold))
+                                Text(goal["name"]?.string ?? "").font(Metric.font("base", weight: .semibold))
                                     .foregroundStyle(Palette.textPrimary).multilineTextAlignment(.leading)
                                 Spacer(minLength: 0)
                             }
-                            .padding(.vertical, 4)
+                            .padding(.vertical, Metric.spacing("xs"))
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -615,7 +619,7 @@ struct GoalPicker: View {
                                     .font(.system(size: 10, weight: .bold))
                                     .foregroundStyle(allAnc ? Palette.brand : Palette.textMuted)
                                     .frame(width: 24, height: 24)
-                                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 4))
+                                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel("Select ancestors")
@@ -629,7 +633,7 @@ struct GoalPicker: View {
                                     .font(.system(size: 10, weight: .bold))
                                     .foregroundStyle(allDesc ? Palette.brand : Palette.textMuted)
                                     .frame(width: 24, height: 24)
-                                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 4))
+                                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel("Select descendants")

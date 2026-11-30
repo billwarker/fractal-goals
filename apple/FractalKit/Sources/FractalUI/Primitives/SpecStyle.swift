@@ -199,3 +199,34 @@ struct ShareRow: Layout {
         }
     }
 }
+
+/// Marks an overlay's panel for the surface recipes (tests/fixtures/surface_recipes.json): in UI tests only,
+/// an element exactly the panel's size named `parity.<kind>`, so the runner reads the panel's own frame.
+private struct ParitySurface: ViewModifier {
+    let kind: String
+    static let testing = ProcessInfo.processInfo.arguments.contains("--ui-testing")
+
+    func body(content: Content) -> some View {
+        if Self.testing {
+            // The panel's own layout frame on screen, as the element's value: an accessibility frame can
+            // take in a child's enlarged touch area or the layer around it. Behind the content, so the
+            // panel's controls stay hittable.
+            content.background {
+                GeometryReader { box in
+                    let frame = box.frame(in: .global)
+                    Color.clear.allowsHitTesting(false)
+                        .accessibilityElement()
+                        .accessibilityLabel(kind)
+                        .accessibilityValue("\(frame.minX),\(frame.minY),\(frame.width),\(frame.height)")
+                        .accessibilityIdentifier("parity.\(kind)")
+                }
+            }
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    func paritySurface(_ kind: String) -> some View { modifier(ParitySurface(kind: kind)) }
+}

@@ -12,7 +12,7 @@ struct ActivityCardView: View {
         WorkCardShell {
             CompletionCheckBadge(checked: content.completed, inProgress: content.inProgress, paused: content.paused,
                                  label: content.status)
-                .padding(.top, 2)
+                .padding(.top, Metric.spacing("2xs"))
         } content: {
             VStack(alignment: .leading, spacing: 0) {
                 if content.group != nil || content.average != nil {
@@ -21,35 +21,35 @@ struct ActivityCardView: View {
                         if content.group != nil, content.average != nil { Text("•").opacity(0.75) }
                         if let average = content.average { Text("Avg \(average)") }
                     }
-                    .font(Metric.font(size: 11))
+                    .font(Metric.font("2xs"))
                     .foregroundStyle(Palette.textMuted)
-                    .padding(.bottom, 2)
+                    .padding(.bottom, Metric.spacing("2xs"))
                 }
                 WorkTitleRow(name: content.name, duration: content.duration)
                 if !content.tags.isEmpty { TagBadges(tags: content.tags).padding(.top, 3) }
                 if !content.sets.isEmpty {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                         ForEach(content.sets, id: \.index) { SetRowView(row: $0) }
                         if !content.summary.isEmpty { SummaryRail(rows: content.summary) }
                     }
                     .setsRail()
-                    .padding(.top, 4)
+                    .padding(.top, Metric.spacing("xs"))
                 }
                 if !content.singleMetrics.isEmpty {
                     // 4 pt margins, collapsed with the title row's 2 pt.
-                    FlowLayout(spacing: 8, lineSpacing: 8, alignment: .bottom) {
+                    FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: 8, alignment: .bottom) {
                         ForEach(content.singleMetrics, id: \.metricId) { MetricText(metric: $0, size: 12) }
                     }
-                    .padding(.top, 2)
+                    .padding(.top, Metric.spacing("2xs"))
                 }
                 if let description = content.description {
-                    Text(description).font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted)
-                        .lineHeight(11, 17.05).padding(.vertical, 4)
+                    Text(description).font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
+                        .lineHeight(11, 17.05).padding(.vertical, Metric.spacing("xs"))
                 }
                 if let notes = content.notes {
                     HStack(spacing: 5) {
                         Image(systemName: "lightbulb").font(.system(size: 11))
-                        Text(notes).font(Metric.font(size: 11)).italic()
+                        Text(notes).font(Metric.font("2xs")).italic()
                     }
                     .foregroundStyle(Palette.success)
                 }
@@ -70,8 +70,8 @@ struct WorkCardShell<Badge: View, Content: View>: View {
         }
         // 10 pt inside a 1 pt CSS border.
         .padding(11)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 4))
-        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
     }
 }
 
@@ -81,9 +81,9 @@ struct WorkTitleRow: View {
     let duration: String?
 
     var body: some View {
-        HStack(alignment: .center, spacing: 8) {
+        HStack(alignment: .center, spacing: Metric.spacing("sm")) {
             Text(name)
-                .font(Metric.font(size: 13, weight: .medium))
+                .font(Metric.font("sm", weight: .medium))
                 .foregroundStyle(Palette.textPrimary)
                 .lineHeight(13, 20.15)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -91,7 +91,7 @@ struct WorkTitleRow: View {
                 Text(duration).font(.system(size: 11, weight: .bold, design: .monospaced)).foregroundStyle(Palette.success)
             }
         }
-        .padding(.bottom, 2)
+        .padding(.bottom, Metric.spacing("2xs"))
     }
 }
 
@@ -111,20 +111,20 @@ struct SetRowView: View {
     let row: ActivityCardContent.SetRow
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
             Text("SET \(row.index + 1)").font(Metric.font(size: 10)).foregroundStyle(Palette.textMuted).lineHeight(10, 15.5)
             if row.splits.isEmpty {
                 if !row.metrics.isEmpty {
-                    FlowLayout(spacing: 12, lineSpacing: 2, alignment: .bottom) {
+                    FlowLayout(spacing: Metric.spacing("md"), lineSpacing: 2, alignment: .bottom) {
                         ForEach(row.metrics, id: \.metricId) { MetricText(metric: $0, size: 11) }
                     }
                 }
             } else {
-                HStack(alignment: .top, spacing: 8) {
+                HStack(alignment: .top, spacing: Metric.spacing("sm")) {
                     ForEach(Array(row.splits.enumerated()), id: \.offset) { _, split in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(split.name).font(Metric.font(size: 11, weight: .bold)).foregroundStyle(Palette.textSecondary)
-                                .padding(.bottom, 2)
+                        VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                            Text(split.name).font(Metric.font("2xs", weight: .bold)).foregroundStyle(Palette.textSecondary)
+                                .padding(.bottom, Metric.spacing("2xs"))
                             ForEach(split.metrics, id: \.metricId) { MetricText(metric: $0, size: 11) }
                         }
                         .padding(.vertical, 7)
@@ -137,7 +137,7 @@ struct SetRowView: View {
             }
             if !row.tags.isEmpty { TagBadges(tags: row.tags) }
             if let yield = row.yield {
-                Text("= \(yield)").font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted).lineHeight(11, 17.05)
+                Text("= \(yield)").font(Metric.font("2xs")).foregroundStyle(Palette.textMuted).lineHeight(11, 17.05)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
@@ -154,7 +154,7 @@ struct MetricText: View {
             + Text(" ") + Text(metric.value).bold().foregroundStyle(Palette.textSecondary)
         if let hint = metric.hint {
             let tone: ThemeColor = metric.improved == true ? Palette.success : metric.improved == false ? Palette.danger : Palette.textMuted
-            text = text + Text(" ") + Text(hint).font(Metric.font(size: 11, weight: .semibold)).foregroundStyle(tone)
+            text = text + Text(" ") + Text(hint).font(Metric.font("2xs", weight: .semibold)).foregroundStyle(tone)
         }
         return text.font(Metric.font(size: size)).lineHeight(size, size * 1.55)
     }
@@ -178,14 +178,14 @@ struct SummaryRail: View {
                 }
             }
         }
-        .font(Metric.font(size: 11))
+        .font(Metric.font("2xs"))
         .lineHeight(11, 17.05)
         .padding(.top, 5)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .top) {
             Line().stroke(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [3, 3])).frame(height: 1)
         }
-        .padding(.top, 2)
+        .padding(.top, Metric.spacing("2xs"))
     }
 
     struct Line: Shape {
@@ -215,21 +215,21 @@ struct CircuitCardView: View {
             CompletionCheckBadge(checked: completed, inProgress: inProgress, paused: paused,
                                  label: paused ? "Paused circuit" : completed ? "Completed circuit"
                                      : inProgress ? "In-progress circuit" : "Incomplete circuit")
-                .padding(.top, 2)
+                .padding(.top, Metric.spacing("2xs"))
         } content: {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Circuit  •  \(roundCount) \(roundCount == 1 ? "round" : "rounds")")
-                    .font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted).padding(.bottom, 2)
+                    .font(Metric.font("2xs")).foregroundStyle(Palette.textMuted).padding(.bottom, Metric.spacing("2xs"))
                 WorkTitleRow(name: circuit["name"]?.string ?? "Activity Circuit",
                              duration: circuit["duration_seconds"]?.number.map(SessionCardContent.short))
                 if !rounds.isEmpty {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                         ForEach(Array(rounds.enumerated()), id: \.offset) { index, round in
                             roundView(round, index: index, last: index == rounds.count - 1)
                         }
                     }
                     .setsRail()
-                    .padding(.top, 4)
+                    .padding(.top, Metric.spacing("xs"))
                 }
             }
         }
@@ -241,24 +241,24 @@ struct CircuitCardView: View {
                                uniquingKeysWith: { first, _ in first })
         let members = round["members"]?.array ?? []
         return VStack(alignment: .leading, spacing: 5) {
-            Text("ROUND \(number)").font(Metric.font(size: 11, weight: .semibold)).foregroundStyle(Palette.textMuted)
+            Text("ROUND \(number)").font(Metric.font("2xs", weight: .semibold)).foregroundStyle(Palette.textMuted)
             ForEach(Array(members.enumerated()), id: \.offset) { memberIndex, member in
                 let slot = member["circuit_run_slot_id"]?.string.flatMap { slots[$0] }
                 let definition = slot?["activity_definition_id"]?.string.flatMap { activities[$0] }
                 let name = slot?["activity_name"]?.string ?? definition?["name"]?.string ?? "Activity \(memberIndex + 1)"
-                HStack(alignment: .top, spacing: 8) {
+                HStack(alignment: .top, spacing: Metric.spacing("sm")) {
                     Text("\(number).\(memberIndex + 1)")
                         .font(.system(size: 10, design: .monospaced)).foregroundStyle(Palette.textMuted)
                         .frame(width: 36, alignment: .leading)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(name).font(Metric.font(size: 13, weight: .medium)).foregroundStyle(Palette.textPrimary)
+                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                        Text(name).font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.textPrimary)
                         let metrics = memberMetrics(member, slot: slot, definition: definition)
                         if !metrics.isEmpty {
-                            FlowLayout(spacing: 16, lineSpacing: 4, alignment: .bottom) {
+                            FlowLayout(spacing: Metric.spacing("lg"), lineSpacing: 4, alignment: .bottom) {
                                 ForEach(Array(metrics.enumerated()), id: \.offset) { _, metric in
                                     (Text("\(metric.label):").foregroundStyle(Palette.textMuted) + Text(" ")
                                         + Text(metric.value).bold().foregroundStyle(Palette.textSecondary))
-                                        .font(Metric.font(size: 11))
+                                        .font(Metric.font("2xs"))
                                 }
                             }
                         }

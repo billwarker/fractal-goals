@@ -17,15 +17,15 @@ struct ProgramDayPlans: View {
     @State private var failure: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if let notice = read?.staleNotice { Text(notice).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted) }
-            if let failure { Text(failure).font(Metric.font(size: 12)).foregroundStyle(Palette.danger) }
+        VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+            if let notice = read?.staleNotice { Text(notice).font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
+            if let failure { Text(failure).font(Metric.font("xs")).foregroundStyle(Palette.danger) }
             let plans = read?.value?["plans"]?.array ?? []
             let loadedPlans = plans.filter { $0["is_loaded"]?.bool != false }
             let unloadedOptional = date < model.today ? [] : plans.filter { $0["is_loaded"]?.bool == false }
             if read?.value == nil {
                 Text(read?.failure == nil ? "Loading plans…" : "Plans need a connection the first time.")
-                    .font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+                    .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
             }
             ForEach(Array(loadedPlans.enumerated()), id: \.offset) { _, entry in
                 SessionPlanCard(model: model, programId: programId, dayId: dayId, date: date, entry: entry,
@@ -48,18 +48,18 @@ struct ProgramDayPlans: View {
 
     /// OptionalTemplateSelector: groups unloaded optional templates into a single card with "Add to day" buttons.
     private func optionalTemplatesCard(_ entries: [JSONValue]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+            HStack(spacing: Metric.spacing("sm")) {
                 Text("Optional sessions")
-                    .font(Metric.font(size: 14, weight: .semibold))
+                    .font(Metric.font("md", weight: .semibold))
                     .foregroundStyle(Palette.textPrimary)
                 Text("\(entries.count)")
-                    .font(Metric.font(size: 12))
+                    .font(Metric.font("xs"))
                     .foregroundStyle(Palette.textMuted)
                 Spacer()
             }
             Text("Add the ones you plan to do on this day.")
-                .font(Metric.font(size: 12))
+                .font(Metric.font("xs"))
                 .foregroundStyle(Palette.textMuted)
             ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
                 let templateId = entry["template"]?["id"]?.string ?? ""
@@ -69,11 +69,11 @@ struct ProgramDayPlans: View {
                     ?? SessionTime.defaultTemplateColor
                 let sections = entry["sections"]?.array ?? []
                 Rectangle().fill(Palette.border).frame(height: 1)
-                HStack(alignment: .center, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .center, spacing: Metric.spacing("md")) {
+                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                         FeedTemplateBadge(name: templateName, color: templateHex)
                         Text(describeSections(sections))
-                            .font(Metric.font(size: 12))
+                            .font(Metric.font("xs"))
                             .foregroundStyle(Palette.textMuted)
                     }
                     Spacer(minLength: 8)
@@ -81,21 +81,21 @@ struct ProgramDayPlans: View {
                         run { try await model.loadPlan(programId: programId, dayId: dayId, templateId: templateId, date: date) }
                     } label: {
                         Text("Add to day")
-                            .font(Metric.font(size: 12, weight: .medium))
+                            .font(Metric.font("xs", weight: .medium))
                             .foregroundStyle(Palette.textPrimary)
-                            .padding(.horizontal, 12).frame(minHeight: 34)
-                            .background(Palette.card, in: RoundedRectangle(cornerRadius: 4))
-                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                            .padding(.horizontal, Metric.spacing("md")).frame(minHeight: 34)
+                            .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Add \(templateName) to this day")
                 }
-                .padding(.vertical, 2)
+                .padding(.vertical, Metric.spacing("2xs"))
             }
         }
-        .padding(12)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 1))
+        .padding(Metric.spacing("md"))
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
     }
 
     private func reload() async {
@@ -131,19 +131,19 @@ struct SessionPlanCard: View {
         let templateHex = entry["template"]?["color"]?.string
             ?? entry["template"]?["template_color"]?.string
             ?? SessionTime.defaultTemplateColor
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+            HStack(spacing: Metric.spacing("sm")) {
                 FeedTemplateBadge(name: entry["template"]?["name"]?.string ?? "Session", color: templateHex)
                 if entry["is_required"]?.bool == false {
-                    Text("Optional").font(Metric.font(size: 11, weight: .medium)).foregroundStyle(Palette.textSecondary)
-                        .padding(.horizontal, 6).padding(.vertical, 2)
+                    Text("Optional").font(Metric.font("2xs", weight: .medium)).foregroundStyle(Palette.textSecondary)
+                        .padding(.horizontal, 6).padding(.vertical, Metric.spacing("2xs"))
                         .overlay(Capsule().strokeBorder(Palette.border, lineWidth: 1))
                 }
                 Spacer()
-                Text(entry["source"]?.string == "plan" ? "Planned" : "Template default").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                Text(entry["source"]?.string == "plan" ? "Planned" : "Template default").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             }
             if readOnly {
-                Text("Past program day · this plan can’t be changed.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                Text("Past program day · this plan can’t be changed.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             } else if !loaded {
                 Button {
                     run { try await model.loadPlan(programId: programId, dayId: dayId, templateId: templateId, date: date) }
@@ -152,7 +152,7 @@ struct SessionPlanCard: View {
             }
             if entry["template_changed"]?.bool == true && !readOnly {
                 HStack {
-                    Text("The template changed since this plan was made.").font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                    Text("The template changed since this plan was made.").font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                     Spacer()
                     Button {
                         run { try await model.pullTemplate(programId: programId, dayId: dayId, templateId: templateId, date: date,
@@ -160,16 +160,16 @@ struct SessionPlanCard: View {
                     } label: { pill("Pull changes") }
                         .buttonStyle(.plain).disabled(dirty)
                 }
-                .padding(8)
+                .padding(Metric.spacing("sm"))
                 .background(ColorMix("color-brand-warning", 10, "color-bg-card"), in: RoundedRectangle(cornerRadius: 6))
             }
             ForEach(entry["executed_sessions"]?.array ?? [], id: \.self) { session in
                 Label("Logged: \(session["name"]?.string ?? "Session")", systemImage: "checkmark.circle.fill")
-                    .font(Metric.font(size: 12)).foregroundStyle(Palette.success)
+                    .font(Metric.font("xs")).foregroundStyle(Palette.success)
             }
             ForEach(Array(sections.enumerated()), id: \.offset) { sectionIndex, section in sectionView(section, index: sectionIndex) }
             if !readOnly && loaded {
-                HStack(spacing: 8) {
+                HStack(spacing: Metric.spacing("sm")) {
                     Button {
                         let snapshot = sections
                         run {
@@ -189,9 +189,9 @@ struct SessionPlanCard: View {
                 }
             }
         }
-        .padding(12)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 1))
+        .padding(Metric.spacing("md"))
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
         .onAppear { sections = entry["sections"]?.array ?? [] }
     }
 
@@ -201,20 +201,20 @@ struct SessionPlanCard: View {
     }
 
     private func pill(_ title: String, filled: Bool = false) -> some View {
-        Text(title).font(Metric.font(size: 12, weight: .medium))
+        Text(title).font(Metric.font("xs", weight: .medium))
             .foregroundStyle(filled ? ThemeColor("color-text-inverse") : Palette.brand)
             .padding(.horizontal, 10).frame(minHeight: 34)
-            .background(filled ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 4))
-            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(ColorMix("color-brand-primary", 55, "color-border"), lineWidth: 1))
+            .background(filled ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(ColorMix("color-brand-primary", 55, "color-border"), lineWidth: 1))
     }
 
     @ViewBuilder private func sectionView(_ section: JSONValue, index: Int) -> some View {
         let items = section["items"]?.array ?? []
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             Text((section["name"]?.string ?? "Section \(index + 1)").uppercased())
-                .font(Metric.font(size: 11, weight: .semibold)).tracking(0.6)
+                .font(Metric.font("2xs", weight: .semibold)).tracking(0.6)
                 .foregroundStyle(Palette.textMuted)
-            if items.isEmpty { Text("No activities in this section.").font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted) }
+            if items.isEmpty { Text("No activities in this section.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
             ForEach(Array(items.enumerated()), id: \.offset) { itemIndex, item in
                 itemView(item, section: index, index: itemIndex, count: items.count)
             }
@@ -225,15 +225,15 @@ struct SessionPlanCard: View {
                     }
                 } label: {
                     Text("+ Add activity")
-                        .font(Metric.font(size: 12, weight: .medium))
+                        .font(Metric.font("xs", weight: .medium))
                         .foregroundStyle(Palette.textSecondary)
                         .padding(.horizontal, 10).padding(.vertical, 6)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: 4))
-                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
                 }
             }
         }
-        .padding(.top, 4)
+        .padding(.top, Metric.spacing("xs"))
     }
 
     private func itemView(_ item: JSONValue, section: Int, index: Int, count: Int) -> some View {
@@ -252,25 +252,25 @@ struct SessionPlanCard: View {
         let usesSets = definition?["has_sets"]?.bool == true
         let hasNote = !(prescription?["notes"]?.string ?? "").isEmpty
 
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             HStack(alignment: .top, spacing: 6) {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                     Text(name)
-                        .font(Metric.font(size: 14, weight: .semibold))
+                        .font(Metric.font("md", weight: .semibold))
                         .foregroundStyle(Palette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                     if isCircuit {
                         Text("Circuit")
-                            .font(Metric.font(size: 11, weight: .medium))
+                            .font(Metric.font("2xs", weight: .medium))
                             .foregroundStyle(Palette.textSecondary)
-                            .padding(.horizontal, 7).padding(.vertical, 2)
+                            .padding(.horizontal, 7).padding(.vertical, Metric.spacing("2xs"))
                             .background(Palette.card, in: Capsule())
                             .overlay(Capsule().strokeBorder(Palette.border, lineWidth: 1))
                     }
                 }
                 Spacer(minLength: 4)
                 if !readOnly && loaded {
-                    HStack(spacing: 2) {
+                    HStack(spacing: Metric.spacing("2xs")) {
                         Button { edit { PlanDraft.move($0, section: section, item: index, by: -1) } } label: {
                             Image(systemName: "arrow.up").font(.system(size: 11)).frame(width: 28, height: 28)
                         }
@@ -290,11 +290,11 @@ struct SessionPlanCard: View {
             }
             let itemTags = item["tags"]?.array ?? prescription?["tags"]?.array ?? []
             if !itemTags.isEmpty {
-                FlowLayout(spacing: 4, lineSpacing: 4) {
+                FlowLayout(spacing: Metric.spacing("xs"), lineSpacing: 4) {
                     ForEach(itemTags, id: \.self) { tag in
                         Text(tag["name"]?.string ?? tag.string ?? "")
                             .font(Metric.font(size: 10, weight: .medium)).foregroundStyle(Palette.textSecondary)
-                            .padding(.horizontal, 6).padding(.vertical, 2)
+                            .padding(.horizontal, 6).padding(.vertical, Metric.spacing("2xs"))
                             .background(Palette.card, in: Capsule())
                             .overlay(Capsule().strokeBorder(Palette.border))
                     }
@@ -307,8 +307,8 @@ struct SessionPlanCard: View {
                     let sets = prescription?["sets"]?.array ?? []
                     ForEach(Array(sets.enumerated()), id: \.offset) { setIndex, set in
                         HStack(spacing: 6) {
-                            Text("#\(setIndex + 1)").font(Metric.font(size: 12, weight: .bold)).foregroundStyle(Palette.textMuted).frame(width: 24, alignment: .leading)
-                            FlowLayout(spacing: 8, lineSpacing: 6) {
+                            Text("#\(setIndex + 1)").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textMuted).frame(width: 24, alignment: .leading)
+                            FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: 6) {
                                 ForEach(metrics, id: \.self) { metric in
                                     inlineMetricField(metric, value: Prescription.entry(set["metrics"]?.array ?? [], metricId: metric["id"]?.string ?? "", splitId: nil)) { number in
                                         edit { PlanDraft.setPrescription($0, section: section, item: index,
@@ -331,11 +331,11 @@ struct SessionPlanCard: View {
                             edit { PlanDraft.setPrescription($0, section: section, item: index, to: Prescription.withAddedSet(prescription)) }
                         } label: {
                             Text("+ Add set")
-                                .font(Metric.font(size: 12, weight: .medium))
+                                .font(Metric.font("xs", weight: .medium))
                                 .foregroundStyle(Palette.textPrimary)
                                 .padding(.horizontal, 10).padding(.vertical, 6)
-                                .background(Palette.card, in: RoundedRectangle(cornerRadius: 4))
-                                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                                .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                         }
                         .buttonStyle(.plain)
                     }
@@ -350,18 +350,18 @@ struct SessionPlanCard: View {
                     }
                 }
             } else if !Prescription.summary(prescription).isEmpty {
-                Text(Prescription.summary(prescription)).font(Metric.font(size: 12)).foregroundStyle(Palette.textMuted)
+                Text(Prescription.summary(prescription)).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             }
             if !readOnly && loaded && (isSelected || hasNote) {
                 TextField("Plan note", text: Binding(get: { prescription?["notes"]?.string ?? "" }, set: { text in
                     edit { PlanDraft.setPrescription($0, section: section, item: index, to: Prescription.withNotes(prescription, text)) }
                 }))
                 .inputFont(12)
-                .padding(.horizontal, 8).frame(minHeight: 32)
-                .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                .padding(.horizontal, Metric.spacing("sm")).frame(minHeight: 32)
+                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
             } else if let notes = prescription?["notes"]?.string, !notes.isEmpty {
-                Text(notes).font(Metric.font(size: 12)).italic().foregroundStyle(Palette.textSecondary)
+                Text(notes).font(Metric.font("xs")).italic().foregroundStyle(Palette.textSecondary)
             }
         }
         .padding(10)
@@ -374,11 +374,11 @@ struct SessionPlanCard: View {
     @ViewBuilder private func circuitPlanBody(circuit: JSONValue?, prescription: JSONValue?, section: Int, index: Int) -> some View {
         let rounds = prescription?["rounds"]?.array ?? []
         let slots = circuit?["slots"]?.array ?? []
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             ForEach(Array(rounds.enumerated()), id: \.offset) { rIdx, round in
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Text("Round \(rIdx + 1)").font(Metric.font(size: 12, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                        Text("Round \(rIdx + 1)").font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textSecondary)
                         Spacer()
                         if !readOnly && loaded {
                             Button {
@@ -395,11 +395,11 @@ struct SessionPlanCard: View {
                         let actDef = slot["activity_definition_id"]?.string.flatMap { id in model.activities.first { $0["id"]?.string == id } }
                         let slotMetrics = (actDef?["metric_definitions"]?.array ?? []).filter { $0["is_active"]?.bool != false }
                         let entries = roundActs.first { $0["slot_id"]?.string == slotId }?["metrics"]?.array ?? []
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                             Text(actDef?["name"]?.string ?? slot["name"]?.string ?? "Activity")
-                                .font(Metric.font(size: 12, weight: .medium)).foregroundStyle(Palette.textPrimary)
+                                .font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textPrimary)
                             if !slotMetrics.isEmpty {
-                                FlowLayout(spacing: 8, lineSpacing: 4) {
+                                FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: 4) {
                                     ForEach(slotMetrics, id: \.self) { metric in
                                         inlineMetricField(metric, value: Prescription.entry(entries, metricId: metric["id"]?.string ?? "", splitId: nil)) { number in
                                             edit { PlanDraft.setPrescription($0, section: section, item: index,
@@ -412,20 +412,20 @@ struct SessionPlanCard: View {
                         }
                     }
                 }
-                .padding(8)
-                .background(Palette.card, in: RoundedRectangle(cornerRadius: 4))
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                .padding(Metric.spacing("sm"))
+                .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
             }
             if !readOnly && loaded {
                 Button {
                     edit { PlanDraft.setPrescription($0, section: section, item: index, to: Prescription.withAddedRound(prescription)) }
                 } label: {
                     Text("+ Add round")
-                        .font(Metric.font(size: 12, weight: .medium))
+                        .font(Metric.font("xs", weight: .medium))
                         .foregroundStyle(Palette.textPrimary)
                         .padding(.horizontal, 10).padding(.vertical, 6)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: 4))
-                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }
@@ -436,12 +436,12 @@ struct SessionPlanCard: View {
     private func inlineMetricField(_ metric: JSONValue, value: Double?, set: @escaping (Double?) -> Void) -> some View {
         HStack(spacing: 6) {
             Text(metric["name"]?.string ?? "")
-                .font(Metric.font(size: 12))
+                .font(Metric.font("xs"))
                 .foregroundStyle(Palette.textSecondary)
             PlanValueField(metric: metric, value: value, readOnly: readOnly || !loaded, commit: set)
             if let unit = metric["unit"]?.string, !unit.isEmpty {
                 Text(unit)
-                    .font(Metric.font(size: 12))
+                    .font(Metric.font("xs"))
                     .foregroundStyle(Palette.textMuted)
             }
         }
@@ -474,18 +474,18 @@ struct PlanValueField: View {
             } label: {
                 HStack(spacing: 6) {
                     Text(shown.isEmpty ? "—" : shown)
-                        .font(Metric.font(size: 13))
+                        .font(Metric.font("sm"))
                         .foregroundStyle(shown.isEmpty ? Palette.textMuted : Palette.textPrimary)
                     Spacer(minLength: 4)
                     Image(systemName: "chevron.down")
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(Palette.textSecondary)
                 }
-                .padding(.horizontal, 8)
+                .padding(.horizontal, Metric.spacing("sm"))
                 .frame(minWidth: 64, minHeight: 32)
                 .fixedSize(horizontal: true, vertical: false)
-                .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
             }
             .disabled(readOnly)
         } else {
@@ -495,8 +495,8 @@ struct PlanValueField: View {
                 .disabled(readOnly)
                 .metricKeyboard(duration: false)
                 .padding(.horizontal, 6).frame(width: 68, height: 32)
-                .background(Palette.input, in: RoundedRectangle(cornerRadius: 4))
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.border, lineWidth: 1))
+                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                 .onAppear { draft = shown }
                 .onChange(of: shown) { _, next in if !focused { draft = next } }
                 .onChange(of: focused) { _, now in

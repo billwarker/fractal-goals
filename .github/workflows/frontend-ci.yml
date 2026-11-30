@@ -42,6 +42,7 @@ jobs:
       - name: iPhone parity catalogue
         run: |
           node ../apple/scripts/check-components.mjs
+          node ../apple/scripts/check-native-literals.mjs
           node ../apple/scripts/check-parity.mjs
           if [ -n "${{ github.base_ref }}" ]; then
             git fetch --no-tags --depth=200 origin "${{ github.base_ref }}"

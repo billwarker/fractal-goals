@@ -60,6 +60,9 @@ public enum Route: Hashable {
         if segments.count == 2, segments[1] == "sessions", let quick = value("quickSessionId") {
             return .session(rootId: segments[0], sessionId: quick)
         }
+        // Native screens: a link to them opens the screen, not the embedded web.
+        if segments.count == 2, segments[1] == "sessions" { return .sessions(rootId: segments[0]) }
+        if segments.count == 2, segments[1] == "notes" { return .notes(rootId: segments[0]) }
         return .web(path)
     }
 }

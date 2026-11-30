@@ -92,7 +92,7 @@ struct ActivityBuilderSheet: View {
                 }
                 .buttonStyle(.plain)
             }
-            FlowLayout(spacing: 16, lineSpacing: 10) {
+            FlowLayout(spacing: Metric.spacing("lg"), lineSpacing: 10) {
                 WebCheckbox(label: "Track Sets", isOn: $draft.hasSets)
                 WebCheckbox(label: "Track Splits", isOn: $draft.hasSplits)
                 WebCheckbox(label: "Enable Metrics", isOn: Binding(get: { draft.hasMetrics }, set: { draft.setHasMetrics($0) }))
@@ -152,8 +152,8 @@ struct ActivityBuilderSheet: View {
                 }
             }
             ForEach(Array(draft.metrics.indices), id: \.self) { index in
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                    HStack(spacing: Metric.spacing("sm")) {
                         WebTextField(placeholder: "Name", text: $draft.metrics[index].name)
                         WebTextField(placeholder: "Unit", text: $draft.metrics[index].unit).frame(width: 96)
                         Button { draft.metrics.remove(at: index) } label: {
@@ -182,7 +182,7 @@ struct ActivityBuilderSheet: View {
     }
 
     private var splits: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             HStack {
                 Text("Splits").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                 Spacer()
@@ -192,7 +192,7 @@ struct ActivityBuilderSheet: View {
                 }
             }
             ForEach(Array(draft.splits.indices), id: \.self) { index in
-                HStack(spacing: 8) {
+                HStack(spacing: Metric.spacing("sm")) {
                     WebTextField(placeholder: "Split name", text: $draft.splits[index].name)
                     if draft.splits.count > 2 {
                         Button { draft.splits.remove(at: index) } label: {
@@ -344,7 +344,7 @@ struct CircuitBuilderSheet: View {
             ModalField(label: "Description") { WebTextField(placeholder: "", text: $description, multiline: true) }
             ModalField(label: "Activity Group") { GroupSelect(model: model, groupId: $groupId) }
             HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                     Text("Activity order").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                     Text("Each round performs one result from every slot.").font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                 }
@@ -353,7 +353,7 @@ struct CircuitBuilderSheet: View {
             }
             ForEach(Array(slots.enumerated()), id: \.offset) { index, slot in
                 let activity = model.activities.first { $0["id"]?.string == slot["activity_definition_id"]?.string }
-                HStack(spacing: 8) {
+                HStack(spacing: Metric.spacing("sm")) {
                     Text("\(index + 1).").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
                     Text(activity?["name"]?.string ?? "Activity").font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                     Spacer()
@@ -479,14 +479,14 @@ struct ManageMetricsSheet: View {
             Text("Shared metrics activities can use, with their units and how they total.").font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
             Button("+ New Metric") { editing = nil; form = MetricForm(); formOpen = true }.buttonStyle(SmallButtonStyle(variant: .primary))
             if model.metricList.isEmpty {
-                Text("No metrics yet.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted).padding(.vertical, 12)
+                Text("No metrics yet.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted).padding(.vertical, Metric.spacing("md"))
             }
             ForEach(model.metricList, id: \.self) { metric in
                 HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                         Text("\(metric["name"]?.string ?? "") (\(metric["unit"]?.string ?? ""))").font(Metric.font("md", weight: .semibold))
                             .foregroundStyle(Palette.textPrimary)
-                        HStack(spacing: 4) {
+                        HStack(spacing: Metric.spacing("xs")) {
                             if metric["is_multiplicative"]?.bool != false { Indicator(text: "×", color: Palette.textSecondary) }
                             if metric["is_additive"]?.bool != false { Indicator(text: "+", color: Palette.textSecondary) }
                             if let type = metric["input_type"]?.string, type != "number" { Indicator(text: type, color: Palette.textSecondary) }
@@ -526,7 +526,7 @@ struct ManageMetricsSheet: View {
         }
         ModalField(label: "Default value") { WebTextField(placeholder: "", text: $form.defaultValue) }
         ModalField(label: "Predefined values", hint: "Comma-separated, e.g. 60, 80, 100") { WebTextField(placeholder: "", text: $form.predefined) }
-        HStack(spacing: 12) {
+        HStack(spacing: Metric.spacing("md")) {
             ModalField(label: "Min value") { WebTextField(placeholder: "", text: $form.min) }
             ModalField(label: "Max value") { WebTextField(placeholder: "", text: $form.max) }
         }
@@ -607,7 +607,7 @@ struct ManageTagsSheet: View {
     }
 
     @ViewBuilder private var catalog: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Metric.spacing("sm")) {
             Button("New tag") { draft = Draft() }.buttonStyle(SmallButtonStyle(variant: .primary))
             Button("New tag family") { draft = Draft(isFamily: true) }.buttonStyle(SmallButtonStyle())
         }
@@ -693,7 +693,7 @@ struct ManageTagsSheet: View {
                             } label: {
                                 HStack(spacing: 6) {
                                     Circle().fill(Color(hex: tag["color"]?.string ?? Self.colors[0])).frame(width: 8, height: 8)
-                                    Text(tag["name"]?.string ?? "").font(Metric.font(size: 12, weight: .medium))
+                                    Text(tag["name"]?.string ?? "").font(Metric.font("xs", weight: .medium))
                                         .foregroundStyle(archived ? Palette.textMuted : Palette.textPrimary)
                                         .strikethrough(archived)
                                 }
@@ -719,7 +719,7 @@ struct ManageTagsSheet: View {
                         isOn: Binding(get: { draft?.singleSelect ?? false }, set: { draft?.singleSelect = $0 }))
         } else {
             ModalField(label: "Colour") {
-                HStack(spacing: 8) {
+                HStack(spacing: Metric.spacing("sm")) {
                     ForEach(Self.colors, id: \.self) { color in
                         Button { draft?.color = color } label: {
                             Circle().fill(Color(hex: color)).frame(width: 26, height: 26)
