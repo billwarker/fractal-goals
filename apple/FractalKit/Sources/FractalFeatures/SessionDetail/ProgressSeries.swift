@@ -17,6 +17,8 @@ public struct ProgressSeries: Sendable {
     public enum Kind: Sendable, Equatable { case scatter, trend, none }
 
     public let kind: Kind
+    public let title: String
+    public let seriesName: String
     public let xLabel: String
     public let yLabel: String
     public let points: [Point]
@@ -28,6 +30,10 @@ public struct ProgressSeries: Sendable {
         let definition = series["activity_definition"] ?? [:]
         let metrics = definition["metric_definitions"]?.array ?? []
         let metric = { (id: String?) in metrics.first { $0["id"]?.string == id } }
+        let shortName = { (id: String?) -> String in
+            if id == Self.yieldId { return "Yield" }
+            return metric(id)?["name"]?.string ?? "Metric"
+        }
         let label = { (id: String?) -> String in
             if id == Self.yieldId { return "Yield" }
             guard let found = metric(id) else { return "" }
@@ -37,13 +43,18 @@ public struct ProgressSeries: Sendable {
         let handling = settings["set_aggregation"]?.string ?? "top"
         let current = series["current_instance_id"]?.string
         let instances = series["instances"]?.array ?? []
-        let date = { (instance: JSONValue) in (instance["session_date"]?.string ?? instance["created_at"]?.string).flatMap(SessionCardContent.parseDate) }
+        let date = { (instance: JSONValue) in
+            (instance["session_date"]?.string ?? instance["time_start"]?.string ?? instance["created_at"]?.string)
+                .flatMap(SessionCardContent.parseDate)
+        }
 
         switch settings["kind"]?.string {
         case "scatter":
             let xId = settings["x_metric_id"]?.string, yId = settings["y_metric_id"]?.string
             let lower = metric(yId)?["higher_is_better"]?.bool == false
             kind = .scatter
+            title = "\(shortName(yId)) vs \(shortName(xId))"
+            seriesName = shortName(yId)
             xLabel = label(xId)
             yLabel = label(yId)
             points = instances.compactMap { instance in
@@ -63,10 +74,17 @@ public struct ProgressSeries: Sendable {
                 return Point(instanceId: id, date: date(instance), x: chosen.0, y: chosen.1, current: id == current)
             }
         case "activity_trend", "metric_trend":
-            let metricId = settings["kind"]?.string == "activity_trend"
+            let isActivityTrend = settings["kind"]?.string == "activity_trend"
+            let metricId = isActivityTrend
                 ? (settings["trend_series"]?.string == "yield" ? Self.yieldId : settings["metric_id"]?.string)
                 : settings["y_metric_id"]?.string ?? settings["x_metric_id"]?.string
             kind = .trend
+            seriesName = shortName(metricId)
+            if isActivityTrend {
+                title = "\(shortName(metricId)) over time"
+            } else {
+                title = "\(shortName(settings["x_metric_id"]?.string)) and \(shortName(settings["y_metric_id"]?.string)) over time"
+            }
             xLabel = "Session"
             yLabel = label(metricId)
             let tracked = ProgressAggregations.tracked(metrics)
@@ -86,6 +104,8 @@ public struct ProgressSeries: Sendable {
             .sorted { $0.x < $1.x }
         default:
             kind = .none
+            title = ""
+            seriesName = ""
             xLabel = ""
             yLabel = ""
             points = []

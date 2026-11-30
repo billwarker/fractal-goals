@@ -26,6 +26,8 @@ struct ProgressSeriesTests {
         let trend = ProgressSeries(["activity_definition": definition, "instances": [instance],
                                     "chart_settings": ["kind": "activity_trend", "metric_id": "tempo", "set_aggregation": "top"]])
         #expect(trend.points.map(\.y) == [170])
+        #expect(trend.title == "Tempo over time")
+        #expect(trend.seriesName == "Tempo")
     }
 }
 

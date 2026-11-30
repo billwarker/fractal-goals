@@ -233,7 +233,7 @@ struct ActivityTimelineCard: View {
             HStack(alignment: .top, spacing: 12) {
                 if let session = instance["session_template_name"]?.string ?? instance["session_name"]?.string {
                     Button(action: openSession) {
-                        FeedTemplateBadge(name: session, color: instance["session_template_color"]?.string ?? "#4A90E2")
+                        FeedTemplateBadge(name: session, color: SessionCardContent.templateColor(instance))
                     }
                     .buttonStyle(.plain)
                 } else {

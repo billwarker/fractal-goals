@@ -132,21 +132,28 @@ struct SessionSectionView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .center, spacing: 16) {
-                Text(section.name).font(Metric.font(size: 18, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(section.name)
+                    .font(Metric.font(size: 16, weight: .semibold))
+                    .foregroundStyle(Palette.textPrimary)
+                    .lineLimit(2)
                     .accessibilityAddTraits(.isHeader)
-                HStack(spacing: 10) {
-                    Text("Duration").font(Metric.font(size: 11)).foregroundStyle(Palette.textMuted)
-                    TimelineView(.periodic(from: .now, by: 1)) { context in
-                        HStack(spacing: 8) {
-                            Text(SessionTime.clock(model.duration(section, at: context.date)))
-                                .font(Metric.font(size: 13, weight: .bold)).foregroundStyle(Palette.success).monospacedDigit()
-                            if let average = model.average(section) {
-                                Text("Avg \(average)").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
-                            }
-                        }
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text("Duration")
+                        .font(Metric.font(size: 11))
+                        .foregroundStyle(Palette.textMuted)
+                    Text(SessionTime.clock(model.recordedDuration(section)))
+                        .font(.system(size: 12, weight: .bold, design: .monospaced))
+                        .foregroundStyle(Palette.success)
+                    if let average = model.average(section) {
+                        Text("Avg \(average)")
+                            .font(.system(size: 12, design: .monospaced))
+                            .foregroundStyle(Palette.textMuted)
+                            .padding(.leading, 2)
                     }
                 }
+                .fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 0)
             }
             .padding(.horizontal, 8)
             VStack(spacing: 16) {

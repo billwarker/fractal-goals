@@ -105,12 +105,22 @@ public struct SessionCardContent: Identifiable, Equatable, Sendable {
     }
 
     /// getTemplateColor: a valid "#rrggbb" from the template data, else the default blue.
-    static func templateColor(_ session: JSONValue) -> String {
-        let color = templateData(session)["template_color"]?.string.flatMap { $0.isEmpty ? nil : $0 }
-            ?? session["template_color"]?.string
-        guard let trimmed = color?.trimmingCharacters(in: .whitespaces),
-              trimmed.wholeMatch(of: /#[0-9A-Fa-f]{6}/) != nil else { return SessionTime.defaultTemplateColor }
-        return trimmed
+    public static func templateColor(_ session: JSONValue) -> String {
+        let candidates: [String?] = [
+            templateData(session)["template_color"]?.string,
+            session["session_template_color"]?.string,
+            session["template_color"]?.string,
+            session["attributes"]?["template_color"]?.string,
+            session["template"]?["template_color"]?.string,
+            session["template"]?["color"]?.string,
+        ]
+        for candidate in candidates {
+            if let trimmed = candidate?.trimmingCharacters(in: .whitespaces),
+               trimmed.wholeMatch(of: /#[0-9A-Fa-f]{6}/) != nil {
+                return trimmed
+            }
+        }
+        return SessionTime.defaultTemplateColor
     }
 
     /// calculateSessionDuration: the saved active time, else end minus start less pauses, else the
@@ -367,20 +377,23 @@ public struct ActivityCardContent: Equatable, Sendable {
             ? Dictionary((aggregate?.yieldPerSet ?? []).map { ($0.index, $0.yield) }, uniquingKeysWith: { first, _ in first })
             : [:]
 
+        let metricIdOf = { (metric: JSONValue) in metric["metric_id"]?.string ?? metric["metric_definition_id"]?.string }
+        let splitIdOf = { (metric: JSONValue) in metric["split_id"]?.string ?? metric["split_definition_id"]?.string }
         let shown = { (metrics: [JSONValue]) in
             metrics.filter { metric in
-                let named = !(metricInfo(metric["metric_id"]?.string)?["name"]?.string ?? "").isEmpty
-                let split = !(metric["split_id"]?.isNull ?? true) && metric["split_id"]?.string != nil
+                let named = !(metricInfo(metricIdOf(metric))?["name"]?.string ?? metric["name"]?.string ?? "").isEmpty
+                let split = splitIdOf(metric) != nil
                 return named && ProgressAggregations.truthy(metric["value"]) && (hasSplits ? split : !split)
             }
         }
         let row = { (metric: JSONValue, setIndex: Int?, label: String?) -> SetRow.Metric in
-            let id = metric["metric_id"]?.string ?? ""
+            let id = metricIdOf(metric) ?? ""
             let info = metricInfo(id)
-            let unit = info?["unit"]?.string ?? ""
+            let unit = info?["unit"]?.string ?? metric["unit"]?.string ?? ""
             let hint = ProgressHint.text(metricId: id, setIndex: setIndex, comparison: comparison, mode: mode)
-            return SetRow.Metric(metricId: id, name: label ?? info?["name"]?.string ?? "",
-                                 value: "\(ProgressAggregations.display(metric["value"])) \(unit)",
+            let valueText = unit.isEmpty ? ProgressAggregations.display(metric["value"]) : "\(ProgressAggregations.display(metric["value"])) \(unit)"
+            return SetRow.Metric(metricId: id, name: label ?? info?["name"]?.string ?? metric["name"]?.string ?? "",
+                                 value: valueText,
                                  hint: hint?.label, improved: hint.map { $0.tone == .neutral ? nil : $0.tone == .improved } ?? nil)
         }
 
@@ -393,7 +406,7 @@ public struct ActivityCardContent: Equatable, Sendable {
                     var order: [String] = []
                     var bySplit: [String: [JSONValue]] = [:]
                     for metric in metrics {
-                        let split = metric["split_id"]?.string ?? ""
+                        let split = splitIdOf(metric) ?? ""
                         if bySplit[split] == nil { order.append(split) }
                         bySplit[split, default: []].append(metric)
                     }
@@ -411,11 +424,11 @@ public struct ActivityCardContent: Equatable, Sendable {
             summary = []
         }
 
-        if isActivity, !hasSets, !metricDefinitions.isEmpty, let metrics = activity["metrics"]?.array {
+        if isActivity, !hasSets, let metrics = activity["metrics"]?.array ?? activity["metric_values"]?.array {
             singleMetrics = shown(metrics).map { metric in
-                let info = metricInfo(metric["metric_id"]?.string)
-                let split = splitName(metric["split_id"]?.string)
-                let metricName = info?["name"]?.string ?? ""
+                let info = metricInfo(metricIdOf(metric))
+                let split = splitName(splitIdOf(metric))
+                let metricName = info?["name"]?.string ?? metric["name"]?.string ?? ""
                 return row(metric, nil, split.isEmpty ? metricName : "\(split) - \(metricName)")
             }
         } else {

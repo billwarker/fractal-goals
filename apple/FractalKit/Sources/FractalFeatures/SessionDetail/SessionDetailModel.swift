@@ -50,6 +50,9 @@ public final class SessionDetailModel {
     public private(set) var goalsViewStale = false
     /// GET …/carried-notes: notes pinned to next time from earlier sessions.
     public private(set) var carriedNotes: JSONValue?
+    /// GET …/activity-instances/{id}/progress: live comparison for in-progress instances without a saved comparison.
+    public private(set) var liveProgress: [String: JSONValue] = [:]
+    private var loadingProgress: Set<String> = []
     public var selectedSetIndex: Int?
     public var pane: Pane?
     let app: AppModel
@@ -101,11 +104,28 @@ public final class SessionDetailModel {
         return hasOwn ? own : served?["stats"] ?? own
     }
 
-    /// The instance's comparison with its past: the synced record's, else the server's read.
+    /// The instance's comparison with its past: the synced record's, else the server's read, else live progress.
     public func progress(for instance: JSONValue) -> JSONValue? {
         if let own = instance["progress_comparison"].present { return own }
-        let id = instance["id"]?.string
-        return served?["activity_instances"]?.array?.first { $0["id"]?.string == id }?["progress_comparison"].present
+        guard let id = instance["id"]?.string else { return nil }
+        if let fromServed = served?["activity_instances"]?.array?.first(where: { $0["id"]?.string == id })?["progress_comparison"].present {
+            return fromServed
+        }
+        return liveProgress[id]
+    }
+
+    /// Fetches live progress comparison (GET /{rootId}/activity-instances/{instanceId}/progress) when an
+    /// in-progress activity doesn't have a persisted comparison yet, matching useProgressComparison on web.
+    public func loadProgress(for instanceId: String, force: Bool = false) async {
+        guard !instanceId.isEmpty else { return }
+        if !force && (liveProgress[instanceId] != nil || loadingProgress.contains(instanceId)) { return }
+        loadingProgress.insert(instanceId)
+        defer { loadingProgress.remove(instanceId) }
+        let read = CachedRead(app: app, path: "\(rootId)/activity-instances/\(instanceId)/progress")
+        await read.load()
+        if let value = read.value {
+            liveProgress[instanceId] = value
+        }
     }
 
     nonisolated static func byId(_ rows: [JSONValue]) -> [String: JSONValue] {
@@ -190,6 +210,16 @@ public final class SessionDetailModel {
         }
         let end = run["status"]?.string == "paused" ? run["last_paused_at"]?.string.flatMap(SessionCardContent.parseDate) ?? now : now
         return max(0, end.timeIntervalSince(start).rounded(.down) - (run["total_paused_seconds"]?.number ?? 0))
+    }
+
+    /// calculateSectionDurationFromInstanceIds without `live`: sums recorded durations only.
+    public func recordedDuration(_ section: Section) -> Double {
+        section.items.reduce(0) { total, item in
+            switch item {
+            case .activity(let instance): total + (instance["duration_seconds"]?.number ?? 0)
+            case .circuit(let run): total + (run["duration_seconds"]?.number ?? 0)
+            }
+        }
     }
 
     /// calculateSectionDurationFromInstanceIds, with running timers counted live.
@@ -483,8 +513,16 @@ extension Array {
 // MARK: The side pane's reads and actions
 
 extension SessionDetailModel {
-    public var templateName: String? { sessionData["template_name"]?.string.flatMap { $0.isEmpty ? nil : $0 } }
-    public var templateColor: String { SessionCardContent.templateColor(session ?? [:]) }
+    public var templateName: String? {
+        sessionData["template_name"]?.string.flatMap { $0.isEmpty ? nil : $0 }
+            ?? served?["attributes"]?["session_data"]?["template_name"]?.string.flatMap { $0.isEmpty ? nil : $0 }
+            ?? served?["template_name"]?.string.flatMap { $0.isEmpty ? nil : $0 }
+    }
+    public var templateColor: String {
+        let own = SessionCardContent.templateColor(session ?? [:])
+        if own != SessionTime.defaultTemplateColor { return own }
+        return served.map(SessionCardContent.templateColor) ?? own
+    }
 
     /// The session's time so far (useSessionDuration): its recorded total once done, else since it
     /// started, less its pauses.

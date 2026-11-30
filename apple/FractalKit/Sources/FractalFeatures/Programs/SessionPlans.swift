@@ -28,17 +28,55 @@ public enum Prescription {
             if !setTags.isEmpty { row["tags"] = .array(setTags) }
             return .object(row)
         }
+        let rounds = value["rounds"]?.array ?? []
         let metrics = value["metrics"]?.array ?? []
-        if notes == nil && tags.isEmpty && sets.isEmpty && metrics.isEmpty { return nil }
+        if notes == nil && tags.isEmpty && sets.isEmpty && rounds.isEmpty && metrics.isEmpty { return nil }
         var result: [String: JSONValue] = ["schema": 1]
         if let notes { result["notes"] = notes }
         if !tags.isEmpty { result["tags"] = .array(tags) }
+        if !rounds.isEmpty { result["rounds"] = .array(rounds) }
         if !sets.isEmpty { result["sets"] = .array(sets) } else if !metrics.isEmpty { result["metrics"] = .array(metrics) }
         return .object(result)
     }
 
     public static func entry(_ entries: [JSONValue], metricId: String, splitId: String?) -> Double? {
-        entries.first { $0["metric_id"]?.string == metricId && $0["split_id"]?.string == splitId }?["value"]?.number
+        guard let found = entries.first(where: {
+            let id = $0["metric_id"]?.string ?? $0["metric_definition_id"]?.string
+            let split = $0["split_id"]?.string ?? $0["split_definition_id"]?.string
+            return id == metricId && split == splitId
+        }) else { return nil }
+        return found["value"]?.number ?? found["value"]?.string.flatMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+    }
+
+    public static func withAddedRound(_ value: JSONValue?) -> JSONValue? {
+        var rounds = value?["rounds"]?.array ?? []
+        guard rounds.count < 20 else { return value }
+        rounds.append(rounds.last ?? ["activities": [], "notes": .null])
+        return with(value, "rounds", .array(rounds))
+    }
+
+    public static func withRemovedRound(_ value: JSONValue?, at index: Int) -> JSONValue? {
+        with(value, "rounds", .array((value?["rounds"]?.array ?? []).enumerated().filter { $0.offset != index }.map(\.element)))
+    }
+
+    public static func withCircuitRoundValue(_ value: JSONValue?, round index: Int, slotId: String, metricId: String, splitId: String?, to number: Double?) -> JSONValue? {
+        var rounds = value?["rounds"]?.array ?? []
+        while rounds.count <= index { rounds.append(["activities": []]) }
+        var roundObj = rounds[index].object ?? ["activities": []]
+        var activities = roundObj["activities"]?.array ?? []
+        if let actIdx = activities.firstIndex(where: { $0["slot_id"]?.string == slotId }) {
+            var actObj = activities[actIdx].object ?? ["slot_id": .string(slotId)]
+            actObj["metrics"] = .array(setting(actObj["metrics"]?.array ?? [], metricId: metricId, splitId: splitId, value: number))
+            activities[actIdx] = .object(actObj)
+        } else if number != nil {
+            activities.append([
+                "slot_id": .string(slotId),
+                "metrics": .array(setting([], metricId: metricId, splitId: splitId, value: number)),
+            ])
+        }
+        roundObj["activities"] = .array(activities)
+        rounds[index] = .object(roundObj)
+        return with(value, "rounds", .array(rounds))
     }
 
     /// setEntryValue: a blank or unreadable value removes the entry.

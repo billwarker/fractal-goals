@@ -185,6 +185,16 @@ struct SessionNoteComposer: View {
                     .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(ThemeColor("color-border-hover"), lineWidth: 1))
                     .onSubmit(submit)
                     .submitLabel(.send)
+                Button(action: submit) {
+                    Image(systemName: "square.and.pencil").font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(canSend ? Palette.brand : Palette.textMuted)
+                        .frame(width: 38, height: 38)
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .disabled(!canSend)
+                .accessibilityLabel("Add note")
                 Menu {
                     Button { pickingPhotos = true } label: { Label("Photos or videos", systemImage: "photo.on.rectangle") }
                     Button { importing = true } label: { Label("Audio or files", systemImage: "waveform") }
@@ -204,16 +214,6 @@ struct SessionNoteComposer: View {
                 }
                 .disabled(uploads.count >= Media.maxAttachments)
                 .accessibilityLabel("Attach pictures, video or audio")
-                Button(action: submit) {
-                    Image(systemName: "arrow.up").font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(canSend ? Palette.brand : Palette.textMuted)
-                        .frame(width: 38, height: 38)
-                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
-                }
-                .buttonStyle(.plain)
-                .disabled(!canSend)
-                .accessibilityLabel("Add note")
             }
         }
         .photosPicker(isPresented: $pickingPhotos, selection: $picks, maxSelectionCount: Media.maxAttachments - uploads.count,

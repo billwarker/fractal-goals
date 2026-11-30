@@ -64,6 +64,28 @@ struct SessionCardTests {
         #expect(ProgressHint.text(metricId: "tempo", setIndex: 0, comparison: comparison, mode: "absolute")?.label == "(+4)")
         #expect(ProgressHint.text(metricId: "tempo", setIndex: 1, comparison: comparison, mode: "percent") == nil)
         #expect(ProgressHint.total(current: 2498, previous: 2453, mode: "percent")?.label == "(▲1.8%)")
+
+        let pending: JSONValue = ["metric_comparisons": [[
+            "metric_definition_id": "form", "current_value": .null, "previous_value": 8,
+            "delta": .null, "pct_change": .null,
+        ]]]
+        #expect(ProgressHint.text(metricId: "form", comparison: pending, mode: "percent", completed: false)?.label == "(last 8)")
+
+        let timelineItem: JSONValue = [
+            "type": "activity",
+            "session_template_color": "#2E7D32",
+            "metric_values": [["metric_definition_id": "form", "name": "Form", "value": 8, "unit": "Rating"]],
+            "progress_comparison": ["metric_comparisons": [[
+                "metric_definition_id": "form", "current_value": 8, "previous_value": 9,
+                "pct_change": -11.1, "regressed": true, "delta": -1,
+            ]]],
+        ]
+        #expect(SessionCardContent.templateColor(timelineItem) == "#2E7D32")
+        let card = ActivityCardContent(activity: timelineItem, definition: nil, groups: [], stats: nil, rootDeltaMode: nil)
+        #expect(card.singleMetrics.first?.name == "Form")
+        #expect(card.singleMetrics.first?.value == "8 Rating")
+        #expect(card.singleMetrics.first?.hint == "(▼11.1%)")
+        #expect(card.singleMetrics.first?.improved == false)
     }
 
     @Test func aSessionCardReadsItsRecord() {

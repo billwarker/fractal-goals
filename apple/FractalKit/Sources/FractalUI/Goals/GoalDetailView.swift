@@ -2,7 +2,9 @@ import FractalAPI
 import FractalDesign
 import FractalDomain
 import FractalFeatures
+import PhotosUI
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// components/GoalDetailModal.jsx at phone width: a full panel under the app header, edged in the goal's
 /// colour — the header (icon, name, SMART, status, dates) and its tabs, the tab's content, and the
@@ -83,6 +85,7 @@ struct GoalDetailView: View {
                 case .goal:
                     switch model.tab {
                     case .notes: composer
+                    case .timeline: EmptyView()
                     case .activities:
                         footerRow { footerButton("+ Associate Activities", color: color, filled: false) { picking = true } }
                     default: footer(color: color)
@@ -417,17 +420,31 @@ struct GoalDetailView: View {
                         .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 6))
                 }
             }
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 6) {
                 label("Description")
-                if model.description.isEmpty {
-                    Text("No description").italic().foregroundStyle(Palette.textMuted)
-                        .font(Metric.font(size: 13))
-                } else {
+                let descAttachments = model.goal?["attachments"]?.array ?? model.goal?["attributes"]?["attachments"]?.array ?? []
+                let mode = GoalDetailModel.field(model.goal, "completion_condition")?.string
+                let threshold = mode == "activity_threshold" ? GoalDetailModel.field(model.goal, "condition") : nil
+                let thresholdActivity = threshold?["activity_definition_id"]?.string.flatMap { model.activities[$0] }
+                let thresholdText = threshold.map { GoalCondition.describe($0, activity: thresholdActivity) }
+                if !model.description.isEmpty {
                     Text(model.description).font(Metric.font(size: 13)).foregroundStyle(Palette.textPrimary).lineHeight(13, 18.2)
                         .textSelection(.enabled)
+                } else if descAttachments.isEmpty && thresholdText == nil {
+                    Text("No description").italic().foregroundStyle(Palette.textMuted)
+                        .font(Metric.font(size: 13))
                 }
-                let descAttachments = model.goal?["attachments"]?.array ?? model.goal?["attributes"]?["attachments"]?.array ?? []
                 MediaAttachmentsView(app: app, rootId: model.rootId, attachments: descAttachments, textForEmbeds: model.description)
+                if let thresholdText, !thresholdText.isEmpty {
+                    Text(thresholdText)
+                        .font(Metric.font(size: 13))
+                        .foregroundStyle(Palette.textPrimary)
+                        .lineHeight(13, 18.2)
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color(hex: color).opacity(0.10), in: RoundedRectangle(cornerRadius: 6))
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(hex: color).opacity(0.45), lineWidth: 1))
+                }
             }
             if !model.associatedPrograms.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
@@ -607,34 +624,24 @@ struct GoalDetailView: View {
     }
 }
 
-/// NoteComposer in the goal panel's footer: "Add a goal note...", sent with Return, plus media attachments.
+/// NoteComposer in the goal panel's footer: single-row input + template icon + paperclip attachment menu,
+/// aligned with mobile web's NoteQuickAdd.
 struct GoalNoteComposer: View {
     let app: AppModel
     let rootId: String
+    var placeholder: String = "Add a goal note..."
     let submit: (String, [JSONValue]) async throws -> Void
     @State private var text = ""
     @State private var attachments: [JSONValue] = []
     @State private var sending = false
+    @State private var pickingPhotos = false
+    @State private var pickingFile = false
+    @State private var photoItems: [PhotosPickerItem] = []
+    @State private var uploading = false
+    @State private var uploadError: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                TextField("Add a goal note...", text: $text, axis: .vertical)
-                    .inputFont(16)
-                    .lineLimit(1...6)
-                    .submitLabel(.send)
-                    .onSubmit(send)
-                    .padding(.vertical, 10)
-                    .inputBox(height: 44)
-                    .disabled(sending)
-                if !attachments.isEmpty || !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    Button("Send", action: send)
-                        .font(Metric.font(size: 13, weight: .bold))
-                        .foregroundStyle(Palette.brand)
-                        .disabled(sending)
-                }
-            }
-            MediaUploadButton(app: app, rootId: rootId, attachments: $attachments)
+        VStack(alignment: .leading, spacing: 6) {
             if !attachments.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
@@ -653,10 +660,71 @@ struct GoalNoteComposer: View {
                     }
                 }
             }
+            if let uploadError {
+                Text(uploadError).font(Metric.font(size: 11)).foregroundStyle(Palette.danger)
+            }
+            HStack(spacing: 8) {
+                TextField(placeholder, text: $text, axis: .vertical)
+                    .inputFont(14)
+                    .lineLimit(1...5)
+                    .submitLabel(.send)
+                    .onSubmit(send)
+                    .padding(.vertical, 8)
+                    .inputBox(height: 40)
+                    .disabled(sending)
+                let canSend = (!text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !attachments.isEmpty) && !sending && !uploading
+                Button(action: send) {
+                    Image(systemName: "square.and.pencil")
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(canSend ? Palette.brand : Palette.textMuted)
+                        .frame(width: 38, height: 40)
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .disabled(!canSend)
+                .accessibilityLabel("Add note")
+                Menu {
+                    Button { pickingPhotos = true } label: { Label("Photo or Video", systemImage: "photo.on.rectangle") }
+                    Button { pickingFile = true } label: { Label("Audio or File", systemImage: "waveform") }
+                    Divider()
+                    Menu("Note Templates") {
+                        ForEach(SessionNoteComposer.builtInTemplates, id: \.title) { tmpl in
+                            Button(tmpl.title) {
+                                text = text.isEmpty ? tmpl.body : "\(text)\n\(tmpl.body)"
+                            }
+                        }
+                    }
+                } label: {
+                    Group {
+                        if uploading {
+                            ProgressView().controlSize(.small)
+                        } else {
+                            Image(systemName: "paperclip")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(Palette.brand)
+                        }
+                    }
+                    .frame(width: 38, height: 40)
+                    .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
+                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+                }
+                .disabled(uploading || attachments.count >= Media.maxAttachments)
+                .accessibilityLabel("Attach media")
+            }
         }
-        .padding(12)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 1))
+        .photosPicker(isPresented: $pickingPhotos, selection: $photoItems,
+                      maxSelectionCount: max(1, Media.maxAttachments - attachments.count),
+                      matching: .any(of: [.images, .videos]))
+        .onChange(of: photoItems) { _, items in
+            guard !items.isEmpty else { return }
+            photoItems = []
+            for item in items { Task { await uploadPhoto(item) } }
+        }
+        .fileImporter(isPresented: $pickingFile, allowedContentTypes: [.image, .movie, .audio]) { result in
+            guard case .success(let url) = result else { return }
+            Task { await uploadFile(url) }
+        }
     }
 
     private func send() {
@@ -672,5 +740,39 @@ struct GoalNoteComposer: View {
             } catch {}
             sending = false
         }
+    }
+
+    private func uploadPhoto(_ item: PhotosPickerItem) async {
+        uploading = true; uploadError = nil
+        defer { uploading = false }
+        do {
+            guard let data = try await item.loadTransferable(type: Data.self) else { return }
+            let type = item.supportedContentTypes.first
+            try await uploadData(name: "attachment-\(Int(Date().timeIntervalSince1970)).\(type?.preferredFilenameExtension ?? "jpg")",
+                                 mime: type?.preferredMIMEType ?? "image/jpeg", data: data)
+        } catch { uploadError = error.localizedDescription }
+    }
+
+    private func uploadFile(_ url: URL) async {
+        uploading = true; uploadError = nil
+        defer { uploading = false }
+        let accessed = url.startAccessingSecurityScopedResource()
+        defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let data = try Data(contentsOf: url)
+            let mime = UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
+            try await uploadData(name: url.lastPathComponent, mime: mime, data: data)
+        } catch { uploadError = error.localizedDescription }
+    }
+
+    private func uploadData(name: String, mime: String, data: Data) async throws {
+        let connections = Media.connections(app)
+        await connections.load()
+        guard let provider = Media.destination(connections.value) else {
+            uploadError = "Connect Google Drive or Dropbox in Settings → Cloud Storage."
+            return
+        }
+        let asset = try await Media.upload(app, rootId: rootId, provider: provider, name: name, mimeType: mime, data: data)
+        if asset != .null { attachments.append(asset) }
     }
 }

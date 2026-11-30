@@ -285,10 +285,10 @@ extension ProgramCalendarModel {
         _ = try await send("PUT", "\(rootId)/programs/\(programId)/day-session-credits", body: .object(body))
     }
 
-    public func addDateNote(programId: String, date: String, content: String) async throws {
+    public func addDateNote(programId: String, date: String, content: String, attachments: [JSONValue] = []) async throws {
         let text = content.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
-        _ = try await send("POST", "\(rootId)/notes", body: ["content": .string(text), "attachments": [], "context_type": "program_date",
+        guard !text.isEmpty || !attachments.isEmpty else { return }
+        _ = try await send("POST", "\(rootId)/notes", body: ["content": .string(text), "attachments": .array(attachments), "context_type": "program_date",
                                                               "context_id": .string(programId), "calendar_date": .string(date)])
     }
 

@@ -168,9 +168,11 @@ public enum ProgressHint {
     public enum Tone: Sendable { case improved, regressed, neutral }
 
     public static func text(metricId: String, setIndex: Int? = nil, comparison: JSONValue?,
-                            mode: String) -> (label: String, tone: Tone)? {
+                            mode: String, completed: Bool = false) -> (label: String, tone: Tone)? {
         guard let comparison, comparison["is_first_instance"]?.bool != true,
-              let metric = comparison["metric_comparisons"]?.array?.first(where: { $0["metric_id"]?.string == metricId })
+              let metric = comparison["metric_comparisons"]?.array?.first(where: {
+                  $0["metric_id"]?.string == metricId || $0["metric_definition_id"]?.string == metricId
+              })
         else { return nil }
         var item = metric
         if let setIndex, let sets = metric["set_comparisons"]?.array, !sets.isEmpty {
@@ -178,8 +180,17 @@ public enum ProgressHint {
                   !(found["previous_value"]?.isNull ?? true) else { return nil }
             item = found
         }
-        guard let label = format(item, mode: mode) else { return nil }
-        let tone: Tone = item["improved"]?.bool == true ? .improved : item["regressed"]?.bool == true ? .regressed : .neutral
+        let hasCurrent = item["current_value"] != nil && item["current_value"]?.isNull != true
+        let deltaLabel = format(item, mode: mode)
+        let showsDelta = completed || hasCurrent || (item["current_value"] == nil && deltaLabel != nil)
+        if !showsDelta {
+            guard let previous = item["previous_value"]?.number else { return nil }
+            return ("(last \(ProgressAggregations.format(previous)))", .neutral)
+        }
+        guard let label = deltaLabel else { return nil }
+        let improved = item["improved"]?.bool ?? item["is_improvement"]?.bool ?? false
+        let regressed = item["regressed"]?.bool ?? item["is_regression"]?.bool ?? false
+        let tone: Tone = improved ? .improved : regressed ? .regressed : .neutral
         return ("(\(label))", tone)
     }
 
@@ -195,12 +206,16 @@ public enum ProgressHint {
     }
 
     static func format(_ item: JSONValue, mode: String) -> String? {
-        if mode == "absolute" { return item["delta"]?.number.map(signed) }
-        if let percent = item["pct_change"]?.number {
-            return item["improved"]?.bool == true ? "▲\(magnitude(percent))%"
-                : item["regressed"]?.bool == true ? "▼\(magnitude(percent))%" : "0%"
+        let delta = item["delta"]?.number ?? item["value_delta"]?.number
+        let percent = item["pct_change"]?.number ?? item["percent_delta"]?.number
+        let improved = item["improved"]?.bool ?? item["is_improvement"]?.bool ?? false
+        let regressed = item["regressed"]?.bool ?? item["is_regression"]?.bool ?? false
+        if mode == "absolute" { return delta.map(signed) }
+        if let percent {
+            return improved ? "▲\(magnitude(percent))%"
+                : regressed ? "▼\(magnitude(percent))%" : "0%"
         }
-        return item["delta"]?.number.map(signed)
+        return delta.map(signed)
     }
 
     /// ActivityCard's TotalDelta, after a total yield: " (▲4.2%)", or nil when unchanged.

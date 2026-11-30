@@ -25,8 +25,10 @@ struct AppHeader: View {
     @State var model: HeaderModel
     let current: Section?
     @Binding var path: [Route]
+    @Environment(AppModel.self) private var app
     @Environment(\.colorScheme) private var scheme
     @Environment(\.viewport) private var viewport
+    @State private var switcherOpen = false
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -60,19 +62,10 @@ struct AppHeader: View {
 
     private var dark: Bool { scheme == .dark }
 
-    /// The fractal's icon with a chevron; the menu lists the other fractals to switch to.
+    /// The fractal's icon with a chevron; tapping opens a web-style popover listing the other root
+    /// fractals with their GoalIcons and uppercase names.
     private var switcher: some View {
-        Menu {
-            ForEach(model.otherFractals) { fractal in
-                Button(fractal.name) {
-                    model.remember(fractal.id)
-                    path = [(current ?? .goals).route(fractal.id)]
-                }
-            }
-            if model.otherFractals.isEmpty {
-                Text("No other fractals available")
-            }
-        } label: {
+        Button { switcherOpen.toggle() } label: {
             HStack(spacing: 3) {
                 if let root = model.root {
                     GoalIcon(shape: model.levels.icon(for: root.goal),
@@ -85,7 +78,46 @@ struct AppHeader: View {
             .frame(width: viewport.atMost(360) ? 46 : 52, height: 48)
             .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
         .accessibilityLabel("Switch fractal")
+        .popover(isPresented: $switcherOpen, attachmentAnchor: .rect(.bounds), arrowEdge: .top) {
+            VStack(alignment: .leading, spacing: 0) {
+                if model.otherFractals.isEmpty {
+                    Text("No other fractals available")
+                        .font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted)
+                        .padding(14)
+                } else {
+                    ForEach(Array(model.otherFractals.enumerated()), id: \.element.id) { idx, fractal in
+                        let levels = app.goalLevels(rootId: fractal.id)
+                        if idx > 0 { Rectangle().fill(Palette.border).frame(height: 1) }
+                        Button {
+                            switcherOpen = false
+                            model.remember(fractal.id)
+                            path = [(current ?? .goals).route(fractal.id)]
+                        } label: {
+                            HStack(spacing: 10) {
+                                GoalIcon(shape: levels.icon(for: fractal.goal),
+                                         color: Color(hex: levels.color(for: fractal.goal, dark: dark)),
+                                         secondaryColor: Color(hex: levels.secondaryColor(for: fractal.goal, dark: dark)),
+                                         isSmart: fractal.isSmart, size: 18)
+                                Text(fractal.name.uppercased())
+                                    .font(Metric.font(size: 12, weight: .bold))
+                                    .tracking(0.4)
+                                    .foregroundStyle(Palette.textPrimary)
+                                    .multilineTextAlignment(.leading)
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.horizontal, 14).padding(.vertical, 12)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .frame(minWidth: 260, maxWidth: 340, alignment: .leading)
+            .background(Palette.card)
+            .presentationCompactAdaptation(.popover)
+        }
     }
 
     /// NavigationSessionAction.jsx: adds a session, or opens the one in progress.
@@ -100,16 +132,21 @@ struct AppHeader: View {
         return Button {
             path.append(.page(active.map { "/\(model.rootId)/session/\($0.id)" } ?? "/\(model.rootId)/create-session"))
         } label: {
-            Text(label)
-                .font(Metric.font(size: viewport.atMost(360) ? 9 : 10, weight: .bold))
-                .foregroundStyle(foreground)
-                .lineLimit(1)
-                // .mobileTopAddBtn: clamp(150px, 42vw, 190px), 140px at 360px and below.
-                .frame(width: viewport.atMost(360) ? 140 : Viewport.clamp(150, viewport.vw(42), 190), height: 34)
-                .background(background, in: RoundedRectangle(cornerRadius: 4))
-                .overlay {
-                    if let border { RoundedRectangle(cornerRadius: 4).strokeBorder(border, lineWidth: 1) }
+            HStack(spacing: 6) {
+                Text(label)
+                    .font(Metric.font(size: viewport.atMost(360) ? 9 : 10, weight: .bold))
+                    .foregroundStyle(foreground)
+                    .lineLimit(1)
+                if let active {
+                    SessionStatusBadge(paused: active.paused, color: foreground)
                 }
+            }
+            // .mobileTopAddBtn: clamp(150px, 42vw, 190px), 140px at 360px and below.
+            .frame(width: viewport.atMost(360) ? 140 : Viewport.clamp(150, viewport.vw(42), 190), height: 34)
+            .background(background, in: RoundedRectangle(cornerRadius: 4))
+            .overlay {
+                if let border { RoundedRectangle(cornerRadius: 4).strokeBorder(border, lineWidth: 1) }
+            }
         }
         .buttonStyle(.plain)
     }
@@ -150,5 +187,40 @@ struct AppHeader: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// CompletionCheckBadge (inProgress / paused) for the header's session action button.
+private struct SessionStatusBadge: View {
+    let paused: Bool
+    let color: ThemeColor
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if paused {
+            Circle()
+                .fill(color.opacity(0.16))
+                .overlay(Circle().strokeBorder(color.opacity(0.55), lineWidth: 1))
+                .overlay {
+                    Image(systemName: "pause.fill")
+                        .font(.system(size: 7, weight: .bold))
+                        .foregroundStyle(color)
+                }
+                .frame(width: 15, height: 15)
+                .accessibilityLabel("Paused session")
+        } else {
+            TimelineView(.animation(paused: reduceMotion)) { timeline in
+                let angle = reduceMotion ? 0.0 : (timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.1) / 1.1) * 360.0
+                ZStack {
+                    Circle().stroke(color.opacity(0.25), lineWidth: 2)
+                    Circle()
+                        .trim(from: 0, to: 0.72)
+                        .stroke(color, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                        .rotationEffect(.degrees(angle))
+                }
+                .frame(width: 15, height: 15)
+            }
+            .accessibilityLabel("Session in progress")
+        }
     }
 }

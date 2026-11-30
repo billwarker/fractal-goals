@@ -21,6 +21,9 @@ public final class ProgramCalendarModel {
     /// The month shown, as "yyyy-MM-01".
     public internal(set) var month: String
     public private(set) var feed: JSONValue?
+    /// Authoritative program metrics (`GET /{rootId}/programs/{programId}/metrics`), including
+    /// consistency, goals completed, current streak, progress, and per-day `chain_role` / `run_length_at_date`.
+    public private(set) var metrics: JSONValue?
     public private(set) var stale = false
     public private(set) var failure: String?
     public var selectedDate: String?
@@ -40,6 +43,7 @@ public final class ProgramCalendarModel {
     public private(set) var templates: [JSONValue] = []
     public private(set) var goals: [JSONValue] = []
     public private(set) var activities: [JSONValue] = []
+    public private(set) var circuits: [JSONValue] = []
     /// The top row's month in continuous mode, for the title.
     public var visibleMonth: String?
     let app: AppModel
@@ -172,6 +176,76 @@ public final class ProgramCalendarModel {
         feed = values.isEmpty ? nil : Self.merge(values)
         stale = reads.contains(where: \.stale)
         failure = values.isEmpty ? reads.compactMap(\.failure).first : nil
+        await loadMetrics()
+    }
+
+    public func loadMetrics() async {
+        guard let programId = displayProgram?["id"]?.string else { metrics = nil; return }
+        let read = CachedRead(app: app, path: "\(rootId)/programs/\(programId)/metrics",
+                              query: ["timezone": timeZone.identifier])
+        await read.load()
+        if let value = read.value { metrics = value }
+    }
+
+    public struct StreakLink: Equatable, Sendable {
+        public let role: String
+        public let runLength: Int
+    }
+
+    /// Streak decoration for a calendar cell (`chain_role` & `run_length_at_date` from program metrics).
+    public func streakLink(on date: String) -> StreakLink? {
+        guard let days = metrics?["days"]?.array,
+              let entry = days.first(where: { $0["date"]?.string == date }),
+              let role = entry["chain_role"]?.string,
+              role != "none", role != "single" else { return nil }
+        let run = Int(entry["run_length_at_date"]?.number ?? 0)
+        return StreakLink(role: role, runLength: run)
+    }
+
+    public struct ProgramGoalRow: Identifiable, Hashable {
+        public let id: String
+        public let goal: JSONValue
+        public let depth: Int
+        public let parentId: String?
+    }
+
+    /// The program's attached goals and their descendants in tree order, for the sidebar Goals tab.
+    public func programGoalRows(includeCompleted: Bool) -> [ProgramGoalRow] {
+        guard let program = displayProgram else { return [] }
+        let attachedIds = Set(ProgramScope.goalIds(program))
+        let byId = Dictionary(uniqueKeysWithValues: goals.compactMap { g in g["id"]?.string.map { ($0, g) } })
+        var childrenMap: [String: [JSONValue]] = [:]
+        for g in goals {
+            if let pid = g["attributes"]?["parent_id"]?.string ?? g["parent_id"]?.string {
+                childrenMap[pid, default: []].append(g)
+            }
+        }
+        func sortKey(_ g: JSONValue) -> (Double, String) {
+            (g["attributes"]?["sort_order"]?.number ?? 0, g["name"]?.string ?? "")
+        }
+        // Top-level roots in this program: attached goals whose ancestor is not also attached.
+        let attachedGoals: [JSONValue] = attachedIds.compactMap { byId[$0] }
+        let roots = attachedGoals.filter { g in
+            var cur = g["attributes"]?["parent_id"]?.string ?? g["parent_id"]?.string
+            while let p = cur {
+                if attachedIds.contains(p) { return false }
+                cur = byId[p]?["attributes"]?["parent_id"]?.string ?? byId[p]?["parent_id"]?.string
+            }
+            return true
+        }.sorted { sortKey($0) < sortKey($1) }
+
+        var rows: [ProgramGoalRow] = []
+        var seen = Set<String>()
+        func visit(_ goal: JSONValue, depth: Int, parentId: String?) {
+            guard let id = goal["id"]?.string, seen.insert(id).inserted else { return }
+            let done = goal["completed"]?.bool ?? false
+            if !includeCompleted && done { return }
+            rows.append(ProgramGoalRow(id: id, goal: goal, depth: depth, parentId: parentId))
+            let kids = (childrenMap[id] ?? []).sorted { sortKey($0) < sortKey($1) }
+            for kid in kids { visit(kid, depth: depth + 1, parentId: id) }
+        }
+        for root in roots { visit(root, depth: 0, parentId: nil) }
+        return rows
     }
 
     /// Month chunks as one feed: programs and blocks once each, days and sessions together.
@@ -201,7 +275,76 @@ public final class ProgramCalendarModel {
         async let templates: Void = observe("template") { self.templates = $0 }
         async let goals: Void = observe("goal") { self.goals = $0 }
         async let activities: Void = observe("activity") { self.activities = $0 }
-        _ = await (programs, templates, goals, activities)
+        async let circuitsLoad: Void = loadCircuits()
+        _ = await (programs, templates, goals, activities, circuitsLoad)
+    }
+
+    public func loadCircuits() async {
+        let read = CachedRead(app: app, path: "\(rootId)/circuits")
+        await read.load()
+        if let rows = read.value?.array ?? read.value?["circuits"]?.array {
+            circuits = rows
+        }
+    }
+
+    public struct DayWeekBucket: Identifiable, Hashable, Sendable {
+        public let index: Int
+        public let start: String
+        public let end: String
+        public let dates: [String]
+        public var id: Int { index }
+    }
+
+    public struct DayBlockBucket: Identifiable, Hashable, Sendable {
+        public let id: String
+        public let name: String
+        public let color: String?
+        public let start: String
+        public let end: String
+        public let dates: [String]
+        public let weeks: [DayWeekBucket]
+    }
+
+    /// buildDayBuckets: groups a program day's occurrence dates into program blocks (and weeks) plus outside-blocks.
+    public func dayBuckets(dates: [String]) -> (blocks: [DayBlockBucket], outside: [String]) {
+        let rawBlocks = (displayProgram?["blocks"]?.array ?? [])
+            .filter { !($0["start_date"]?.string ?? "").isEmpty && !($0["end_date"]?.string ?? "").isEmpty }
+            .sorted { String(($0["start_date"]?.string ?? "").prefix(10)) < String(($1["start_date"]?.string ?? "").prefix(10)) }
+        var covered = Set<String>()
+        var result: [DayBlockBucket] = []
+        for raw in rawBlocks {
+            let start = String((raw["start_date"]?.string ?? "").prefix(10))
+            let end = String((raw["end_date"]?.string ?? "").prefix(10))
+            let inBlock = dates.filter { $0 >= start && $0 <= end }
+            for d in inBlock { covered.insert(d) }
+            var weeks: [DayWeekBucket] = []
+            if let startDate = date(start), let endDate = date(end) {
+                var cursor = startDate
+                var idx = 1
+                while cursor <= endDate {
+                    let weekStart = string(cursor)
+                    let nextCursor = calendar.date(byAdding: .day, value: 7, to: cursor) ?? endDate
+                    let rawWeekEnd = calendar.date(byAdding: .day, value: 6, to: cursor) ?? endDate
+                    let weekEnd = string(min(rawWeekEnd, endDate))
+                    let inWeek = inBlock.filter { $0 >= weekStart && $0 <= weekEnd }
+                    weeks.append(DayWeekBucket(index: idx, start: weekStart, end: weekEnd, dates: inWeek))
+                    if rawWeekEnd >= endDate { break }
+                    cursor = nextCursor
+                    idx += 1
+                }
+            }
+            result.append(DayBlockBucket(
+                id: raw["id"]?.string ?? start,
+                name: raw["name"]?.string ?? "Block",
+                color: raw["color"]?.string,
+                start: start,
+                end: end,
+                dates: inBlock,
+                weeks: weeks
+            ))
+        }
+        let outside = dates.filter { !covered.contains($0) }
+        return (result, outside)
     }
 
     private func observe(_ type: String, _ apply: @escaping @MainActor ([JSONValue]) -> Void) async {

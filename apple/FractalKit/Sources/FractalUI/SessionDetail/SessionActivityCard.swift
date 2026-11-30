@@ -77,6 +77,10 @@ struct SessionActivityCard: View {
             autoCompleted = true
             run { try await model.complete(id) }
         }
+        .task(id: "\(id):\(hasMetrics)") {
+            guard hasMetrics, comparison == nil else { return }
+            await model.loadProgress(for: id)
+        }
     }
 
     // MARK: Header
@@ -364,9 +368,12 @@ struct SessionActivityCard: View {
                     if splits.isEmpty {
                         ForEach(metricDefinitions, id: \.self) { metric in
                             metricRow(metric, split: nil, value: MetricValues.value(metrics, metricId: metric["id"]?.string ?? "", splitId: nil),
-                                      hint: ProgressHint.text(metricId: metric["id"]?.string ?? "", setIndex: index, comparison: comparison, mode: deltaMode),
+                                      hint: ProgressHint.text(metricId: metric["id"]?.string ?? "", setIndex: index, comparison: comparison, mode: deltaMode, completed: done),
                                       setIndex: index) { typed in
-                                run { try await model.setMetric(instance, set: index, metric: metric, split: nil, typed: typed) }
+                                run {
+                                    try await model.setMetric(instance, set: index, metric: metric, split: nil, typed: typed)
+                                    await model.loadProgress(for: id, force: true)
+                                }
                             }
                         }
                     } else {
@@ -375,8 +382,13 @@ struct SessionActivityCard: View {
                             ForEach(metricDefinitions, id: \.self) { metric in
                                 let splitId = split["id"]?.string
                                 metricRow(metric, split: splitId,
-                                          value: MetricValues.value(metrics, metricId: metric["id"]?.string ?? "", splitId: splitId), hint: nil) { typed in
-                                    run { try await model.setMetric(instance, set: index, metric: metric, split: splitId, typed: typed) }
+                                          value: MetricValues.value(metrics, metricId: metric["id"]?.string ?? "", splitId: splitId),
+                                          hint: ProgressHint.text(metricId: metric["id"]?.string ?? "", setIndex: index, comparison: comparison, mode: deltaMode, completed: done),
+                                          setIndex: index) { typed in
+                                    run {
+                                        try await model.setMetric(instance, set: index, metric: metric, split: splitId, typed: typed)
+                                        await model.loadProgress(for: id, force: true)
+                                    }
                                 }
                             }
                         }
@@ -451,23 +463,29 @@ struct SessionActivityCard: View {
     private func metricRow(_ metric: JSONValue, split: String?, value: JSONValue?, hint: (label: String, tone: ProgressHint.Tone)?,
                            setIndex: Int? = nil, commit: @escaping (String) -> Void) -> some View {
         let planned = Prescription.planned(instance["prescription"].present, metricId: metric["id"]?.string ?? "", setIndex: setIndex, splitId: split)
-        return HStack(spacing: 8) {
-            Text(metric["name"]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary)
-                .frame(width: 92, alignment: .leading)
-            MetricField(definition: metric, value: value, commit: commit) { select(model.selectedSetIndex) }
-            VStack(alignment: .leading, spacing: 0) {
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center, spacing: 8) {
+                Text(metric["name"]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary)
+                    .frame(width: 92, alignment: .leading)
+                MetricField(definition: metric, value: value, commit: commit) { select(model.selectedSetIndex) }
                 Text(metric["unit"]?.string ?? "").font(Metric.font(size: 13)).foregroundStyle(Palette.textMuted).fixedSize()
-                // PlannedValueChip: "(plan 105)", coloured once a value is entered.
-                if let planned {
-                    let state = Prescription.evaluate(planned: planned, actual: value, higherIsBetter: metric["higher_is_better"]?.bool)
-                    Text("(plan \(Prescription.format(planned, precision: MetricValues.precision(metric))))")
-                        .font(Metric.font(size: 11, weight: .semibold))
-                        .foregroundStyle(state == .met ? Palette.success : state == .under ? Palette.warning : Palette.textMuted)
-                        .accessibilityLabel("Planned \(Prescription.format(planned, precision: MetricValues.precision(metric)))\(state == .met ? ", met" : state == .under ? ", under plan" : "")")
-                }
-                if let hint {
-                    Text(hint.label).font(Metric.font(size: 11, weight: .semibold))
-                        .foregroundStyle(hint.tone == .improved ? Palette.success : hint.tone == .regressed ? Palette.danger : Palette.textMuted)
+            }
+            if hint != nil || planned != nil {
+                FlowLayout(spacing: 8, lineSpacing: 4) {
+                    if let hint {
+                        let isLast = hint.label.hasPrefix("(last ")
+                        Text(hint.label)
+                            .font(Metric.font(size: 12, weight: isLast ? .regular : .semibold))
+                            .foregroundStyle(hint.tone == .improved ? Palette.success : hint.tone == .regressed ? Palette.danger : Palette.textMuted)
+                    }
+                    // PlannedValueChip: "(plan 105)", coloured once a value is entered.
+                    if let planned {
+                        let state = Prescription.evaluate(planned: planned, actual: value, higherIsBetter: metric["higher_is_better"]?.bool)
+                        Text("(plan \(Prescription.format(planned, precision: MetricValues.precision(metric))))")
+                            .font(Metric.font(size: 12, weight: .semibold))
+                            .foregroundStyle(state == .met ? Palette.success : state == .under ? Palette.warning : Palette.textMuted)
+                            .accessibilityLabel("Planned \(Prescription.format(planned, precision: MetricValues.precision(metric)))\(state == .met ? ", met" : state == .under ? ", under plan" : "")")
+                    }
                 }
             }
         }
@@ -476,8 +494,11 @@ struct SessionActivityCard: View {
     private func singleMetricRow(_ metric: JSONValue, split: String?, label: String) -> some View {
         let id = metric["id"]?.string ?? ""
         return metricRow(metric, split: split, value: MetricValues.value(instance["metrics"]?.array ?? [], metricId: id, splitId: split),
-                         hint: ProgressHint.text(metricId: id, comparison: comparison, mode: deltaMode)) { typed in
-            run { try await model.singleMetric(instance, metric: metric, split: split, typed: typed) }
+                         hint: ProgressHint.text(metricId: id, comparison: comparison, mode: deltaMode, completed: done)) { typed in
+            run {
+                try await model.singleMetric(instance, metric: metric, split: split, typed: typed)
+                await model.loadProgress(for: self.id, force: true)
+            }
         }
     }
 

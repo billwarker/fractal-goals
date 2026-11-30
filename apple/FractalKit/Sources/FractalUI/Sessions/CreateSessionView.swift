@@ -463,36 +463,36 @@ struct CreateSessionView: View {
     private var footer: some View {
         let quick = model.source == .quick
         let ready = quick ? !model.quick.items.isEmpty : model.selectedTemplate != nil
-        return HStack(alignment: .center, spacing: 12) {
+        return HStack(alignment: .center, spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(quick ? "Complete Session" : "Create Session").font(Metric.font(size: 18, weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                    .lineLimit(1).minimumScaleFactor(0.8)
+                Text(quick ? "Complete Session" : "Create Session").font(Metric.font(size: 16, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                    .lineLimit(1)
                 if quick {
                     Text(model.quick.items.isEmpty ? "Add an activity to complete" : "\(model.quick.items.count) activit\(model.quick.items.count == 1 ? "y" : "ies")")
-                        .font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary)
+                        .font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
+                        .lineLimit(1)
                 } else if let template = model.selectedTemplate {
                     HStack(spacing: 6) {
-                        Text("Creating:").font(Metric.font(size: 13)).foregroundStyle(Palette.textSecondary)
-                        TemplateNameBadge(name: template["name"]?.string ?? "", color: template["template_data"]?["template_color"]?.string
-                                          ?? template["template_color"]?.string ?? TemplateDraft.defaultColor, fontSize: 12)
+                        Text("Creating:")
+                            .font(Metric.font(size: 12)).foregroundStyle(Palette.textSecondary)
                             .lineLimit(1).fixedSize()
+                        TemplateNameBadge(name: template["name"]?.string ?? "", color: template["template_data"]?["template_color"]?.string
+                                          ?? template["template_color"]?.string ?? TemplateDraft.defaultColor, fontSize: 11)
+                            .lineLimit(1)
                     }
                 }
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
             Button(model.working ? "Starting…" : quick ? "Complete Session" : "Create Session") { submit() }
-                .font(Metric.font(size: 16, weight: .semibold)).foregroundStyle(.white).lineLimit(1).fixedSize()
-                .padding(.horizontal, 18).frame(minHeight: 48)
-                .background(Palette.success.opacity(ready ? 1 : 0.55), in: RoundedRectangle(cornerRadius: 8))
+                .font(Metric.font(size: 14, weight: .semibold)).foregroundStyle(.white).lineLimit(1).fixedSize()
+                .padding(.horizontal, 14).frame(minHeight: 42)
+                .background(Palette.success.opacity(ready ? 1 : 0.55), in: RoundedRectangle(cornerRadius: 6))
                 .buttonStyle(.plain)
                 .disabled(!ready || model.working)
         }
-        .padding(14)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Palette.border, lineWidth: 1))
-        .padding(.horizontal, 12).padding(.bottom, 8)
-        .background(LinearGradient(colors: [Palette.appBackground.color(dark: false).opacity(0), Palette.appBackground.color(dark: false)],
-                                   startPoint: .top, endPoint: .center).allowsHitTesting(false))
+        .padding(.horizontal, 14).padding(.vertical, 12)
+        .background(Palette.card)
+        .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
     }
 
     private func submit() {
