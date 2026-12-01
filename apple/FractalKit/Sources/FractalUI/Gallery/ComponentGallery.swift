@@ -31,11 +31,17 @@ public enum ComponentGallery {
                                  width: width))
         }
 
-        for variant in FGButtonStyle.Variant.allCases {
-            for size in FGButtonStyle.Size.allCases {
+        // The five main variants at the three main sizes; the others below, with the web's own text.
+        for variant in [FGButtonStyle.Variant.primary, .secondary, .success, .danger, .ghost] {
+            for size in [FGButtonStyle.Size.sm, .md, .lg] {
                 add("button.\(variant.rawValue).\(size.rawValue)") { Button("Save") {}.buttonStyle(.fg(variant, size: size)) }
             }
         }
+        add("button.secondary.xs") { Button("Copy") {}.buttonStyle(.fg(.secondary, size: .xs)) }
+        add("button.link.sm") { Button("View plan") {}.buttonStyle(.fg(.link, size: .sm)) }
+        add("button.dangerOutline.sm") { Button("Remove") {}.buttonStyle(.fg(.dangerOutline, size: .sm)) }
+        add("button.chip.sm") { Button("Last 90 days") {}.buttonStyle(.fg(.chip, size: .sm)) }
+        add("button.chip.sm.active") { Button("Last 90 days") {}.buttonStyle(.fg(.chip, size: .sm, active: true)) }
         add("button.primary.md.disabled") { Button("Save") {}.buttonStyle(.fg()).disabled(true) }
         add("button.secondary.md.fullWidth") { Button("Save") {}.buttonStyle(.fg(.secondary, fullWidth: true)) }
 
@@ -69,6 +75,8 @@ public enum ComponentGallery {
         add("input.placeholder") { FGTextField("Name", text: .constant(""), placeholder: "Goal name") }
         add("input.error") { FGTextField("Name", text: .constant(""), error: "A name is required") }
         add("input.disabled") { FGTextField("Name", text: .constant("Scales")).disabled(true) }
+        add("input.sm") { FGTextField("Value", text: .constant("120"), size: .sm) }
+        add("input.bare") { FGTextField(text: .constant(""), placeholder: "Search…", size: .bare) }
 
         let tabs: [(value: String, label: String)] = [("goals", "Goals"), ("sessions", "Sessions"), ("notes", "Notes")]
         for size in FGToggleTabs<String>.Size.allCases {
@@ -118,6 +126,7 @@ public enum ComponentGallery {
         add("metaField") { FGMetaField(label: "Started", value: "9:30 AM") }
         add("sectionHeader") { FGSectionHeader(title: "Activities", meta: "4 items") { Button("Edit") {}.buttonStyle(.fgHeader()) } }
         add("select.default") { FGSelect(label: "Level", options: [("a", "Short term goal")], selection: .constant("a")) }
+        add("select.sm") { FGSelect(label: "Sort", options: [("a", "Newest")], selection: .constant("a"), size: .sm) }
         add("textArea.default") { FGTextField("Notes", text: .constant("Practise slowly."), axis: .vertical) }
 
         add("deleteButton") { Button("Delete") {}.buttonStyle(.fgDelete) }

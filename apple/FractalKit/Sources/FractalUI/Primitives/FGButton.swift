@@ -1,19 +1,24 @@
 import FractalDesign
 import SwiftUI
 
-/// The web's Button atom: five variants in three sizes, measured (ComponentSpecs "button.<variant>.<size>").
+/// The web's Button atom, measured (ComponentSpecs "button.<variant>.<size>", a chip's ".active" when on). The
+/// web measures the five main variants at sm, md and lg, chip, dangerOutline and link at sm, and secondary at xs:
+/// other combinations have no spec.
 /// @web atoms/Button
 struct FGButtonStyle: ButtonStyle {
-    enum Variant: String, CaseIterable { case primary, secondary, success, danger, ghost }
-    enum Size: String, CaseIterable { case sm, md, lg }
+    enum Variant: String, CaseIterable { case primary, secondary, success, danger, ghost, chip, dangerOutline, link }
+    enum Size: String, CaseIterable { case xs, sm, md, lg }
 
     var variant: Variant = .primary
     var size: Size = .md
     var fullWidth = false
+    /// A chip that's on (`active`, aria-pressed on the web).
+    var active = false
     @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
-        let box = ComponentSpecs.named("button.\(variant.rawValue).\(size.rawValue)").root
+        let name = "button.\(variant.rawValue).\(size.rawValue)\(variant == .chip && active ? ".active" : "")"
+        let box = ComponentSpecs.named(name).root
         configuration.label
             .specLabel(box)
             .lineLimit(1)
@@ -136,8 +141,9 @@ extension ButtonStyle where Self == FGCornerActionStyle {
 
 extension ButtonStyle where Self == FGButtonStyle {
     /// The web's Button atom.
-    static func fg(_ variant: FGButtonStyle.Variant = .primary, size: FGButtonStyle.Size = .md, fullWidth: Bool = false) -> FGButtonStyle {
-        FGButtonStyle(variant: variant, size: size, fullWidth: fullWidth)
+    static func fg(_ variant: FGButtonStyle.Variant = .primary, size: FGButtonStyle.Size = .md, fullWidth: Bool = false,
+                   active: Bool = false) -> FGButtonStyle {
+        FGButtonStyle(variant: variant, size: size, fullWidth: fullWidth, active: active)
     }
 }
 

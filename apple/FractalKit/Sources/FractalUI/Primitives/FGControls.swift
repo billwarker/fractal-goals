@@ -111,6 +111,9 @@ extension ToggleStyle where Self == FGCheckboxStyle {
 /// @web atoms/Input
 /// @web atoms/TextArea
 struct FGTextField: View {
+    /// The Input atom's sizes: md, sm (compact), and bare (no label or margin: a field inside a row).
+    enum Size: String { case md, sm, bare }
+
     let label: String?
     @Binding var text: String
     var placeholder = ""
@@ -118,20 +121,24 @@ struct FGTextField: View {
     var axis: Axis = .horizontal
     /// A TextArea's visible rows (its `rows`), when `axis` is vertical.
     var rows = 3
+    var size: Size = .md
     @Environment(\.isEnabled) private var enabled
 
     init(_ label: String? = nil, text: Binding<String>, placeholder: String = "", error: String? = nil, axis: Axis = .horizontal,
-         rows: Int = 3) {
+         rows: Int = 3, size: Size = .md) {
         self.label = label
         _text = text
         self.placeholder = placeholder
         self.error = error
         self.axis = axis
         self.rows = rows
+        self.size = size
     }
 
     var body: some View {
-        let spec = error != nil ? ComponentSpecs.inputError : enabled ? ComponentSpecs.inputDefault : ComponentSpecs.inputDisabled
+        // The web measures error and disabled at the default size; a smaller field takes its own geometry.
+        let sized = size == .sm ? ComponentSpecs.inputSm : size == .bare ? ComponentSpecs.inputBare : ComponentSpecs.inputDefault
+        let spec = error != nil ? ComponentSpecs.inputError : enabled ? sized : ComponentSpecs.inputDisabled
         let labelBox = spec[part: "label"] ?? spec.root
         // A TextArea's three rows set its field's height; its colours follow the Input's state.
         let state = spec[part: "field"] ?? spec.root
@@ -143,8 +150,8 @@ struct FGTextField: View {
         let errorSpec = ComponentSpecs.inputError
         let errorGap = (errorSpec[part: "field"] ?? state).space(to: errorBox)
         VStack(alignment: .leading, spacing: 0) {
-            // VoiceOver reads the label as the field's name (below), not twice.
-            if let label { Text(label).specText(labelBox).padding(.bottom, labelBox.space(to: state)).accessibilityHidden(true) }
+            // VoiceOver reads the label as the field's name (below), not twice. A bare field has none to show.
+            if let label, size != .bare { Text(label).specText(labelBox).padding(.bottom, labelBox.space(to: state)).accessibilityHidden(true) }
             // The web's line box inside the field, whatever height the text field would take itself.
             let line = field.height - field.padding.top - field.padding.bottom - 2 * field.borderWidth
             TextField(text: $text, prompt: Text(placeholder).foregroundStyle(Palette.textMuted), axis: axis) { Text(label ?? placeholder) }
@@ -215,12 +222,16 @@ extension SpecBox {
 /// open in a menu.
 /// @web atoms/Select
 struct FGSelect<Value: Hashable>: View {
+    /// The Select atom's sizes: md and sm (compact).
+    enum Size: String { case md, sm }
+
     let label: String?
     let options: [(value: Value, label: String)]
     @Binding var selection: Value
+    var size: Size = .md
 
     var body: some View {
-        let spec = ComponentSpecs.selectDefault
+        let spec = size == .sm ? ComponentSpecs.selectSm : ComponentSpecs.selectDefault
         let labelBox = spec[part: "label"] ?? spec.root
         let field = spec[part: "field"] ?? spec.root
         let line = field.height - field.padding.top - field.padding.bottom - 2 * field.borderWidth
