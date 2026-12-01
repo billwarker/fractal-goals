@@ -575,4 +575,4 @@ Each step ends with the report published (private Artifact) for your review.
 | G enhancements switch | Not started | |
 | Tier 2 nightly workflow | Not started | Recipes run locally only |
 
-See `planning/iphone-component-parity-handoff-2026-11-30.md` for how to continue.
+Committed through `037b29ce`. See `planning/iphone-component-parity-handoff-2026-11-30.md` for how to continue.

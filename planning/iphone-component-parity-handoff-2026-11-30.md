@@ -76,7 +76,7 @@ After `component-diff.mjs --update`, also run:
 - `node apple/scripts/check-components.mjs --update-backlog`
 - `node apple/scripts/check-native-literals.mjs --update`
 
-## 4. Where things stand (2026-11-30)
+## 4. Where things stand (2026-11-30, as of commit `037b29ce`)
 
 - **Components:**
   - 173/178 iPhone specimens match.
@@ -105,8 +105,10 @@ After `component-diff.mjs --update`, also run:
 
 ## 5. What to do next, in order
 
-1. **Commit the current work, if the user agrees.** It's uncommitted at handoff: the day sheet inset, the new
-   recipes, the Create menu, the delete confirms, the runner fixes, and these docs.
+1. **Nothing is waiting to be committed.** This pass was committed as `037b29ce` (2026-11-30). Earlier passes
+   in this series: `18ebd973` (steps A, B), `0e532b40`, `30ce9a8c` and `00b21bde` (step C batches),
+   `68039c64` (dropdowns, day status marks), `c783edbf` (first pass of D, E, F). Start from a clean tree;
+   commit only when the user asks.
 2. **Close the three open recipes** (section 4), then add recipes until most of the 58 catalogued overlays
    are covered.
    - Use `node scripts/catalog-components.mjs` and `apple/parity-backlog.json`'s `recipe:` gaps for the list.
@@ -169,6 +171,24 @@ After `component-diff.mjs --update`, also run:
 8. **Step G:** an `Enhancements` switch in FractalFeatures (on by default, off in all captures), and
    `enhancements` entries in the catalogue (`affordance` or approved `deviation`, only on `matched`
    components; `check-components` already enforces those rules).
+
+## 5b. Device sizes
+
+- **The user tests on an iPhone 12** (390×844pt, 3×; safe area 47 top, 34 bottom). That's the size the web
+  specs are measured at (390pt, 3×), so the component gallery results apply to it directly.
+- **The surface recipes have only run on the iPhone 17 Pro** (402×874; safe area 62/34). The web recipe
+  viewport (402×778) and `surface-diff.mjs --safe-top 62` are tied to that model.
+- **To check the user's size,** run on a 390pt simulator (the iPhone 16e is the same size; add it in Xcode if
+  it's missing):
+
+  ```sh
+  GALLERY_DEVICE="iPhone 16e" apple/scripts/surface-capture.sh
+  (cd client && node scripts/surface-recipes.mjs --width 390 --height 763 && node scripts/surface-diff.mjs --safe-top 47)
+  ```
+
+  Better still, make the device a single setting the three scripts share.
+- **Fixed width to watch:** `FGToggleTabs` at size `.header` is 240pt wide, as on the web. It's used on
+  Programs and Manage Activities, and leaves less room beside it on narrower phones.
 
 ## 6. Lessons that cost time (don't relearn them)
 
