@@ -271,6 +271,7 @@ struct ProgramFormSheet: View {
                     HStack(spacing: Metric.spacing("md")) {
                         ColorPicker("Program color", selection: $color, supportsOpacity: false)
                             .labelsHidden()
+                            .accessibilityLabel("Program color")
                             .frame(width: Web.swatchWidth, height: Web.swatchHeight)
                             .background(color, in: RoundedRectangle(cornerRadius: Web.swatchRadius))
                         Text(color.hexString ?? "#3A86FF")
@@ -407,6 +408,7 @@ struct BlockFormSheet: View {
                     HStack(spacing: Metric.spacing("md")) {
                         ColorPicker("Color Code", selection: $color, supportsOpacity: false)
                             .labelsHidden()
+                            .accessibilityLabel("Color Code")
                             .frame(width: Web.swatchWidth, height: Web.swatchHeight)
                             .background(color, in: RoundedRectangle(cornerRadius: Web.swatchRadius))
                         Text(color.hexString ?? "#3A86FF").font(Metric.font("md")).monospaced().foregroundStyle(Palette.textSecondary)

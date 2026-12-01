@@ -157,7 +157,7 @@ final class JourneyTests: XCTestCase {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Quick Session")).firstMatch.tap()
         tap("+ Add activity")
         XCTAssertTrue(app.staticTexts["Add activities"].firstMatch.waitForExistence(timeout: 5), "the activity picker")
-        app.buttons["Transcription"].firstMatch.tap()
+        app.buttons["Select Transcription"].firstMatch.tap()
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Apply'")).firstMatch.tap()
         setNetwork(offline: true)
         tap("Complete Session")

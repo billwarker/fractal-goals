@@ -5,7 +5,7 @@ import FractalDomain
 import FractalFeatures
 import SwiftUI
 
-/// SettingsModal at phone width (MobileSettings): the sections as a list; opening one replaces the
+/// SettingsModal at phone width (MobileSettings): opens on the sections as a list; opening one replaces the
 /// list, with "All settings" to go back. General, Account and Cloud Storage are native; Goal
 /// Characteristics, AI Connections and Getting Started open the web's settings at that section for now.
 struct SettingsView: View {
@@ -46,6 +46,7 @@ struct SettingsView: View {
         VStack(spacing: 0) {
             HStack {
                 Text("Settings").font(Metric.font("xl", weight: .bold)).foregroundStyle(Palette.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button(action: close) {
                     Image(systemName: "xmark").font(.system(size: 18, weight: .medium)).foregroundStyle(Palette.danger)

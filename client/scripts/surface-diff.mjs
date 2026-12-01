@@ -25,8 +25,11 @@ const TOLERANCE = 2;
 // control boxes differ a little between Chrome and UIKit even when the layout matches.
 const PART_TOLERANCE = 4;
 
-/** The surface's parts on both sides, matched in order by kind and name. */
-function compareParts(web = [], native = []) {
+// Declared differences (apple/parity-deviations.json): parts that are an iPhone affordance or an approved deviation.
+const DEVIATIONS = JSON.parse(fs.readFileSync(path.join(root, 'apple/parity-deviations.json'), 'utf8')).parts;
+
+/** The surface's parts on both sides, matched in order by kind and name; declared differences set aside. */
+function compareParts(id, web = [], native = []) {
     // Names compared as words: the app joins a control's texts with commas, the web with spaces, and either may
     // carry a description after the name ("Activity, Create a reusable…" against "Activity").
     const words = (part) => part.name.toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, ' ').trim();
@@ -52,8 +55,16 @@ function compareParts(web = [], native = []) {
         const delta = ['x', 'y', 'width', 'height'].map((side) => Math.round((match[side] - part[side]) * 10) / 10);
         if (delta.some((value) => Math.abs(value) > PART_TOLERANCE)) moved.push(`${key(part)} (${delta.map((v) => (v > 0 ? `+${v}` : v)).join(',')})`);
     }
+    const declared = DEVIATIONS.filter((entry) => entry.recipes.some((pattern) => new RegExp(pattern).test(id)));
+    const covered = (part, side) => declared.some((entry) => (entry[side] ?? []).some((pattern) => new RegExp(pattern).test(part)));
     const extra = unmatched.map(key);
-    return { missing, extra, moved, passes: !missing.length && !extra.length && !moved.length };
+    const set = [...missing.filter((part) => covered(part, 'missing')), ...extra.filter((part) => covered(part, 'extra'))];
+    return {
+        missing: missing.filter((part) => !covered(part, 'missing')),
+        extra: extra.filter((part) => !covered(part, 'extra')),
+        moved, declared: set,
+        passes: missing.every((part) => covered(part, 'missing')) && extra.every((part) => covered(part, 'extra')) && !moved.length,
+    };
 }
 
 // Only the recipes the file still has (and of those, --only's).
@@ -84,7 +95,7 @@ for (const theme of ['light', 'dark']) {
             height: Math.round((n.height - (w.y + w.height >= webHeight - 1 ? safeBottom : 0) - w.height) * 10) / 10,
         };
         const passes = Object.values(delta).every((value) => Math.abs(value) <= TOLERANCE);
-        const parts = w.parts && n.parts ? compareParts(w.parts, n.parts) : null;
+        const parts = w.parts && n.parts ? compareParts(id, w.parts, n.parts) : null;
         entry[theme] = { web: { x: w.x, y: w.y, width: w.width, height: w.height }, delta, passes, parts };
         total += 1;
         if (passes) matching += 1;

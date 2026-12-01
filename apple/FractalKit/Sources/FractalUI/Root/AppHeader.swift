@@ -59,7 +59,7 @@ struct AppHeader: View {
         .background(Palette.header)
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
         .fgModal(isPresented: $settingsOpen, size: SettingsView.modalSize) {
-            SettingsView(model: SettingsModel(app: app, rootId: model.rootId), open: "general", path: $path) {
+            SettingsView(model: SettingsModel(app: app, rootId: model.rootId), open: nil, path: $path) {
                 settingsOpen = false
             }
         }

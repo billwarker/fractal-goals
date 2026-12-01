@@ -98,8 +98,9 @@ enum RecipeDriver {
                 for step in recipe.steps { try await tap(step.tap) }
                 let frame = try await surface(recipe.surface)
                 let screen = window?.bounds ?? .zero
+                let contents = await parts(of: recipe.surface, in: frame)
                 results[recipe.id] = ["x": frame.minX, "y": frame.minY, "width": frame.width, "height": frame.height,
-                                      "screenWidth": screen.width, "screenHeight": screen.height, "parts": parts(of: recipe.surface, in: frame)]
+                                      "screenWidth": screen.width, "screenHeight": screen.height, "parts": contents]
                 if let image = screenshot() {
                     try image.pngData()?.write(to: folder.appending(path: "\(recipe.id).screen.png"))
                     try crop(image, to: frame)?.pngData()?.write(to: folder.appending(path: "\(recipe.id).png"))
@@ -127,6 +128,8 @@ enum RecipeDriver {
                 return all.contains { identifier($0) == "ui-test.page" && $0.accessibilityValue == generation }
                     && all.contains { $0.accessibilityLabel == "Switch fractal" }
             }
+            // Then until it has filled in: data arriving after the page shows (a program's blocks) adds elements.
+            await untilSteady { elements().count }
         } catch {
             let seen = elements().prefix(25).map { "\(identifier($0) ?? "-")|\($0.accessibilityLabel ?? "-")|\($0.accessibilityValue ?? "-")" }
             throw Failure("\(error); saw \(elements().count): \(seen.joined(separator: "; "))")
@@ -195,12 +198,15 @@ enum RecipeDriver {
         var last: String?
         var still = 0
         try await until(seconds: 5, "a \(kind) to open and settle") {
-            let value = elements().last { identifier($0) == "parity.\(kind)" }?.accessibilityValue
-            still = value != nil && value == last ? still + 1 : 0
-            last = value
+            // Its layout frame (the value) and where it's drawn (its accessibility frame, which a sheet's slide-in
+            // moves while the layout frame is already final), both still.
+            let marker = elements().last { identifier($0) == "parity.\(kind)" }
+            let reading = marker.map { "\($0.accessibilityValue ?? "")|\($0.accessibilityFrame.integral)" }
+            still = reading != nil && reading == last ? still + 1 : 0
+            last = reading
             return still >= 2
         }
-        let parts = (last ?? "").split(separator: ",").compactMap { Double($0) }
+        let parts = (last ?? "").split(separator: "|").first.map { $0.split(separator: ",").compactMap { Double($0) } } ?? []
         guard parts.count == 4 else { throw Failure("the \(kind) reported no frame") }
         return CGRect(x: parts[0], y: parts[1], width: parts[2], height: parts[3])
     }
@@ -236,7 +242,59 @@ enum RecipeDriver {
     /// toggles, each with its accessible name and box within the surface.
     /// Only the surface's own: the elements in the group `.paritySurface` makes of the panel (`parity.panel.<kind>`),
     /// or failing that its hosting view, not the page showing through behind it.
-    private static func parts(of surfaceKind: String, in surface: CGRect) -> [[String: Any]] {
+    private static func parts(of surfaceKind: String, in surface: CGRect) async -> [[String: Any]] {
+        // SwiftUI leaves what's scrolled out of sight out of the accessibility tree, where the web lists the
+        // whole panel: scroll the surface's own scroll view through, a screenful at a time, and place each part
+        // where it sits in the content, as the web's boxes are.
+        let scroll = scrollView(in: surface)
+        let top = scroll.map { -$0.adjustedContentInset.top } ?? 0
+        let bottom = scroll.map { max(top, $0.contentSize.height + $0.adjustedContentInset.bottom - $0.bounds.height) } ?? 0
+        let start = scroll?.contentOffset ?? .zero
+        await untilSteady { visibleParts(of: surfaceKind, in: surface).count }
+        var found: [[String: Any]] = []
+        var seen = Set<String>()
+        var offset = top
+        while true {
+            if let scroll {
+                scroll.setContentOffset(CGPoint(x: start.x, y: offset), animated: false)
+                try? await Task.sleep(for: .milliseconds(120))
+            }
+            let scrolled = scroll.map { $0.contentOffset.y - start.y } ?? 0
+            // Only what's in the scroll view moved; a header or footer around it stays where it was.
+            let scrolling = scroll.map { $0.convert($0.bounds, to: nil).offsetBy(dx: -surface.minX, dy: -surface.minY) }
+            for part in visibleParts(of: surfaceKind, in: surface) {
+                var part = part
+                let centre = CGPoint(x: (part["x"] as? CGFloat ?? 0) + (part["width"] as? CGFloat ?? 0) / 2,
+                                     y: (part["y"] as? CGFloat ?? 0) + (part["height"] as? CGFloat ?? 0) / 2)
+                let y = (part["y"] as? CGFloat ?? 0) + (scrolling?.contains(centre) == true ? scrolled : 0)
+                part["y"] = y
+                let key = "\(part["kind"] ?? "")|\(part["name"] ?? "")|\(Int((y / 4).rounded()))"
+                if seen.insert(key).inserted { found.append(part) }
+            }
+            guard let scroll, offset < bottom else { break }
+            offset = min(bottom, offset + scroll.bounds.height * 0.7)
+        }
+        scroll?.setContentOffset(start, animated: false)
+        return found.sorted { ($0["y"] as? CGFloat ?? 0, $0["x"] as? CGFloat ?? 0) < ($1["y"] as? CGFloat ?? 0, $1["x"] as? CGFloat ?? 0) }
+    }
+
+    /// The tallest vertical scroll view inside the surface whose content runs past it, if any.
+    private static func scrollView(in surface: CGRect) -> UIScrollView? {
+        guard let window else { return nil }
+        var found: [UIScrollView] = []
+        func walk(_ view: UIView) {
+            if let scroll = view as? UIScrollView, !scroll.isHidden, scroll.contentSize.height > scroll.bounds.height + 1,
+               surface.insetBy(dx: -1, dy: -1).contains(scroll.convert(scroll.bounds, to: nil)) {
+                found.append(scroll)
+            }
+            view.subviews.forEach(walk)
+        }
+        walk(window)
+        return found.max { $0.bounds.height < $1.bounds.height }
+    }
+
+    /// The surface's parts on screen now.
+    private static func visibleParts(of surfaceKind: String, in surface: CGRect) -> [[String: Any]] {
         let all = hostedElements()
         // The recipe's own surface: a sheet left open beneath a modal has a marker too.
         guard let marker = all.last(where: { identifier($0.element) == "parity.\(surfaceKind)" }) else { return [] }
@@ -313,6 +371,20 @@ enum RecipeDriver {
         if let identified = object as? UIAccessibilityIdentification { return identified.accessibilityIdentifier }
         let selector = NSSelectorFromString("accessibilityIdentifier")
         return object.responds(to: selector) ? object.perform(selector)?.takeUnretainedValue() as? String : nil
+    }
+
+    /// Waits until `count` reads the same three times running (150ms), for up to three seconds: content still
+    /// arriving keeps changing it.
+    private static func untilSteady(_ count: () -> Int) async {
+        var last = -1
+        var same = 0
+        let deadline = Date().addingTimeInterval(3)
+        while same < 3 && Date() < deadline {
+            let now = count()
+            same = now == last ? same + 1 : 0
+            last = now
+            try? await Task.sleep(for: .milliseconds(50))
+        }
     }
 
     /// Checks `condition` each frame or so until it holds, or fails after `seconds`.

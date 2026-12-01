@@ -1109,7 +1109,8 @@ struct ProgramSidebarSheet: View {
     @Environment(\.colorScheme) private var scheme
     @State private var tab = "details"
     @State private var showCompletedGoals = false
-    @State private var expandedBlocks: Set<String> = []
+    /// Blocks folded the other way from their default (ProgramBlocksPanel.jsx: open unless completed or upcoming).
+    @State private var flippedBlocks: Set<String> = []
 
     private var dark: Bool { scheme == .dark }
 
@@ -1210,6 +1211,7 @@ struct ProgramSidebarSheet: View {
             .sorted { ($0["start_date"]?.string ?? "") < ($1["start_date"]?.string ?? "") }
         VStack(alignment: .leading, spacing: ProgramsWeb.sectionGap) {
             Text("Blocks").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                .accessibilityAddTraits(.isHeader)
             if blocks.isEmpty {
                 Text("No blocks in this program yet.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
             }
@@ -1230,7 +1232,6 @@ struct ProgramSidebarSheet: View {
 
     private func blockCard(_ block: JSONValue, programId: String) -> some View {
         let blockId = block["id"]?.string ?? ""
-        let expanded = expandedBlocks.contains(blockId)
         let colorHex = block["color"]?.string ?? ProgramsWeb.defaultBlockHex
         let start = String((block["start_date"]?.string ?? "").prefix(10))
         let end = String((block["end_date"]?.string ?? "").prefix(10))
@@ -1239,6 +1240,7 @@ struct ProgramSidebarSheet: View {
             if !start.isEmpty && start > model.today { return "Upcoming" }
             return "Active"
         }()
+        let expanded = (status == "Active") != flippedBlocks.contains(blockId)
         let weeksCount: Int = {
             let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
             guard let s = f.date(from: start), let e = f.date(from: end) else { return 0 }
@@ -1246,42 +1248,43 @@ struct ProgramSidebarSheet: View {
             return max(1, Int(ceil(Double(days) / 7.0)))
         }()
         let subtitle = "\(model.shortDate(start)) – \(model.shortDate(end))\(weeksCount > 0 ? " · \(weeksCount) \(weeksCount == 1 ? "week" : "weeks")" : "")"
+        let name = block["name"]?.string ?? "Block"
+        let toggle = { if flippedBlocks.contains(blockId) { flippedBlocks.remove(blockId) } else { flippedBlocks.insert(blockId) } }
         return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             HStack(spacing: Metric.spacing("sm")) {
-                Button {
-                    if expanded { expandedBlocks.remove(blockId) } else { expandedBlocks.insert(blockId) }
-                } label: {
-                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                        HStack(spacing: Metric.spacing("sm")) {
-                            Text(block["name"]?.string ?? "Block")
-                                .font(Metric.font("md", weight: .semibold))
-                                .foregroundStyle(Color(hex: colorHex))
-                            Text(status)
-                                .font(Metric.font("2xs", weight: .medium))
-                                .foregroundStyle(Palette.textSecondary)
-                                .padding(.horizontal, Metric.spacing("sm")).padding(.vertical, Metric.spacing("2xs"))
-                                .overlay(Capsule().strokeBorder(Palette.border, lineWidth: 1))
-                        }
-                        Text(subtitle).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                // The header folds the block on a tap; to VoiceOver its name is a heading and the chevron the
+                // control, as BlockHeader.jsx reads.
+                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                    HStack(spacing: Metric.spacing("sm")) {
+                        Text(name)
+                            .font(Metric.font("md", weight: .semibold))
+                            .foregroundStyle(Color(hex: colorHex))
+                            .accessibilityAddTraits(.isHeader)
+                        Text(status)
+                            .font(Metric.font("2xs", weight: .medium))
+                            .foregroundStyle(Palette.textSecondary)
+                            .padding(.horizontal, Metric.spacing("sm")).padding(.vertical, Metric.spacing("2xs"))
+                            .overlay(Capsule().strokeBorder(Palette.border, lineWidth: 1))
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(subtitle).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                 }
-                .buttonStyle(.plain)
-                Button {
-                    if expanded { expandedBlocks.remove(blockId) } else { expandedBlocks.insert(blockId) }
-                } label: {
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .onTapGesture(perform: toggle)
+                Button(action: toggle) {
                     Image(systemName: expanded ? "chevron.up" : "chevron.down")
                         .font(.system(size: ProgramsWeb.iconMd, weight: .semibold)).foregroundStyle(Palette.textSecondary)
                         .frame(width: ProgramsWeb.iconTargetSm, height: ProgramsWeb.iconTargetSm)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("\(expanded ? "Collapse" : "Expand") \(name)")
                 Button { edit(.block(programId: programId, block: block, start: nil, end: nil)) } label: {
                     Image(systemName: "square.and.pencil").font(.system(size: ProgramsWeb.iconLg)).foregroundStyle(Palette.textPrimary)
                         .frame(width: ProgramsWeb.iconTargetMd, height: ProgramsWeb.iconTargetMd)
                         .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Edit block")
+                .accessibilityLabel("Edit \(name)")
                 Button {
                     run { try await model.deleteBlock(programId: programId, blockId: blockId) }
                 } label: {
@@ -1290,7 +1293,7 @@ struct ProgramSidebarSheet: View {
                         .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Delete block")
+                .accessibilityLabel("Delete \(name)")
             }
             if expanded {
                 let days = (model.syncedProgram(programId)?["days"]?.array ?? [])

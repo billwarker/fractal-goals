@@ -59,7 +59,7 @@ struct SelectionView: View {
             }
         }
         .fgModal(isPresented: $settingsOpen, size: SettingsView.modalSize) {
-            SettingsView(model: SettingsModel(app: app, rootId: nil), open: "general", path: $path) {
+            SettingsView(model: SettingsModel(app: app, rootId: nil), open: nil, path: $path) {
                 settingsOpen = false
             }
         }

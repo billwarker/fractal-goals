@@ -49,7 +49,8 @@ struct SessionsFilterPane: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityAddTraits(model.query.heatmapByDuration ? .isSelected : [])
+                // A checkbox on the web: a toggle to VoiceOver.
+                .accessibilityAddTraits(model.query.heatmapByDuration ? [.isToggle, .isSelected] : .isToggle)
             }
             if let day = model.query.day {
                 HStack {
@@ -126,6 +127,7 @@ struct SessionsFilterPane: View {
                 Text("than").font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textMuted)
                 ZStack(alignment: .trailing) {
                     TextField("Any", text: $minutes)
+                        .accessibilityLabel("minutes")
                         .inputFont(12)
                         .numberKeyboard()
                         .focused($typing)
@@ -162,10 +164,12 @@ struct SessionsFilterPane: View {
                 BrandToggle(title: model.query.sortBy == "session_start" ? "Session Date" : "Last Modified") {
                     model.query.sortBy = model.query.sortBy == "session_start" ? "updated_at" : "session_start"
                 }
+                .accessibilityLabel("Sort field: \(model.query.sortBy == "session_start" ? "session date" : "last modified")")
                 Text("by").font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textMuted)
                 BrandToggle(title: model.query.sortOrder == "desc" ? "Newest First" : "Oldest First") {
                     model.query.sortOrder = model.query.sortOrder == "desc" ? "asc" : "desc"
                 }
+                .accessibilityLabel("Sort order: \(model.query.sortOrder == "desc" ? "newest first" : "oldest first")")
             }
             .padding(.top, Metric.spacing("xs"))
         }

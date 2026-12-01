@@ -1,0 +1,18 @@
+{
+  "about": "Declared differences between what an overlay holds on the web and in the app (client/scripts/surface-diff.mjs), so they don't count as gaps. Each names the recipes it covers (regular expressions on the recipe id), the parts it accounts for (regular expressions on 'kind:name' as the diff prints them), its kind (an iPhone affordance, or an approved deviation) and why. Plan: planning/iphone-parity-phase-2-2026-11-30.md W3.3 and step G.",
+  "parts": [
+    {
+      "recipes": ["^programs\\."],
+      "missing": ["^picker:(start date|end date)$"],
+      "extra": ["^button:date picker$", "^button:$", "^button:([a-z]{3} \\d{1,2} \\d{4}|\\d{4} \\d{2} \\d{2})$"],
+      "kind": "affordance",
+      "reason": "The system's compact date picker (a button that opens a calendar, with the date as its own button) in place of the web's date input."
+    },
+    {
+      "recipes": ["^settings\\.modal$"],
+      "extra": ["^button:sync pending and refused changes on this device$"],
+      "kind": "affordance",
+      "reason": "Sync settings exist only on devices that keep data offline (the iPhone app); the web has no queue to show."
+    }
+  ]
+}
