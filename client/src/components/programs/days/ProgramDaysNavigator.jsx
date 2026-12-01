@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
+import Button from '../../atoms/Button';
 import ChevronIcon from '../../atoms/ChevronIcon';
 import EditIcon from '../../atoms/EditIcon';
 import SessionTemplateNameBadge from '../../common/SessionTemplateNameBadge';
@@ -79,10 +80,10 @@ export default function ProgramDaysNavigator({
     // New days are created from a footer pinned to the bottom of the pane.
     const footer = onCreateDay ? (
         <div className={styles.footer}>
-            <button type="button" className={styles.createDay} onClick={onCreateDay}>
+            <Button unstyled type="button" className={styles.createDay} onClick={onCreateDay}>
                 <ProgramPlusIcon size={14} />
                 New program day
-            </button>
+            </Button>
         </div>
     ) : null;
 
@@ -101,7 +102,8 @@ export default function ProgramDaysNavigator({
             <p className={styles.visuallyHidden} aria-live="polite">{announcement}</p>
             {onCompareChange ? (
                 <div className={styles.toolbar}>
-                    <button
+                    <Button
+                        unstyled
                         type="button"
                         className={styles.compareToggle}
                         aria-pressed={compare}
@@ -111,7 +113,7 @@ export default function ProgramDaysNavigator({
                         <span className={styles.switch} aria-hidden="true">
                             <span className={styles.switchThumb} />
                         </span>
-                    </button>
+                    </Button>
                 </div>
             ) : null}
             <ul className={styles.days}>
@@ -132,7 +134,8 @@ export default function ProgramDaysNavigator({
                             }}
                         >
                             <div className={styles.dayHeader}>
-                                <button
+                                <Button
+                                    unstyled
                                     type="button"
                                     className={styles.dayName}
                                     aria-current={selected ? 'true' : undefined}
@@ -142,10 +145,11 @@ export default function ProgramDaysNavigator({
                                     <span className={styles.daySchedule}>
                                         {scheduleSummary(day, occurrences, today)}
                                     </span>
-                                </button>
+                                </Button>
                                 {onMoveDay && days.length > 1 ? (
                                     <span className={styles.moveButtons}>
-                                        <button
+                                        <Button
+                                            unstyled
                                             type="button"
                                             className={styles.iconButton}
                                             data-move={`${day.id}:up`}
@@ -155,8 +159,9 @@ export default function ProgramDaysNavigator({
                                             title="Move up"
                                         >
                                             <ChevronIcon size={14} direction="up" />
-                                        </button>
-                                        <button
+                                        </Button>
+                                        <Button
+                                            unstyled
                                             type="button"
                                             className={styles.iconButton}
                                             data-move={`${day.id}:down`}
@@ -166,11 +171,12 @@ export default function ProgramDaysNavigator({
                                             title="Move down"
                                         >
                                             <ChevronIcon size={14} direction="down" />
-                                        </button>
+                                        </Button>
                                     </span>
                                 ) : null}
                                 {onEditDay ? (
-                                    <button
+                                    <Button
+                                        unstyled
                                         type="button"
                                         className={styles.iconButton}
                                         onClick={() => onEditDay(day)}
@@ -178,7 +184,7 @@ export default function ProgramDaysNavigator({
                                         title="Edit day"
                                     >
                                         <EditIcon size={14} />
-                                    </button>
+                                    </Button>
                                 ) : null}
                             </div>
                             <DayStats name={name} occurrences={occurrences} />
@@ -186,14 +192,15 @@ export default function ProgramDaysNavigator({
                                 <ul className={styles.templates} aria-label={`${name} templates`}>
                                     {day.templates.map((template) => (
                                         <li key={template.id}>
-                                            <button
+                                            <Button
+                                                unstyled
                                                 type="button"
                                                 className={styles.template}
                                                 onClick={() => onSelectTemplate(day.id, template.id)}
                                                 aria-label={`Plan ${template.name} for ${name}`}
                                             >
                                                 <SessionTemplateNameBadge entity={template} size="sm" wrap />
-                                            </button>
+                                            </Button>
                                         </li>
                                     ))}
                                 </ul>

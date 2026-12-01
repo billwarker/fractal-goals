@@ -1,5 +1,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 
+import Input from '../atoms/Input';
+import Select from '../atoms/Select';
 import MathKeyBar, { hasCoarsePointer, MathKeysToggle } from '../common/MathKeyBar';
 import mathStyles from '../common/MathKeyBar.module.css';
 import {
@@ -49,7 +51,8 @@ export default function MetricValueEditor({
     }, [formattedValue]);
 
     const valueInput = (
-        <input
+        <Input
+            unstyled
             {...getMetricInputProps(metricDef)}
             {...(placeholder != null ? { placeholder } : {})}
             ref={inputRef}
@@ -85,7 +88,8 @@ export default function MetricValueEditor({
         <>
             <div className={styles.metricValueControl}>
                 {allowedValues.length > 0 ? (
-                    <select
+                    <Select
+                        unstyled
                         id={inputId}
                         aria-label={ariaLabel || metricDef.name}
                         aria-describedby={unitId}
@@ -105,7 +109,7 @@ export default function MetricValueEditor({
                                 {formatAllowedMetricValueLabel(metricDef, allowedValue)}
                             </option>
                         ))}
-                    </select>
+                    </Select>
                 ) : offersMathKeys ? (
                     <div className={mathStyles.field}>
                         {valueInput}

@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 
 import { PaperclipIcon } from '../atoms/AppIcons';
+import Button from '../atoms/Button';
 import DropdownMenu, { DropdownMenuItem } from '../atoms/DropdownMenu';
 import { AttachmentFileInput, CloudPicker } from './NoteAttachmentsEditor';
 import styles from './AttachMenuButton.module.css';
@@ -38,7 +39,8 @@ export default function AttachMenuButton({ draft, disabled = false, className = 
     const blocked = disabled || !draft.canAdd;
     return (
         <span className={styles.attach} ref={container}>
-            <button
+            <Button
+                unstyled
                 ref={trigger}
                 type="button"
                 className={className}
@@ -51,7 +53,7 @@ export default function AttachMenuButton({ draft, disabled = false, className = 
                 onClick={() => setOpen((value) => !value)}
             >
                 <PaperclipIcon size={20} />
-            </button>
+            </Button>
             {open && (
                 <DropdownMenu ref={menu} id={menuId} className={placement === 'down' ? styles.menuDown : styles.menu} align="right" aria-label="Attach from">
                     <DropdownMenuItem onClick={() => { setOpen(false); fileInput.current?.click(); }}>

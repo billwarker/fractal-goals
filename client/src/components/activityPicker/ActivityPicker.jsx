@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 import ActivityPickerHeader from './ActivityPickerHeader';
 import { ActivityPickerActivityRow, ActivityPickerGroupCard } from './ActivityPickerRows';
 import {
@@ -324,7 +326,8 @@ function ActivityPicker({
                 )}
 
                 {showSearch && (
-                    <input
+                    <Input
+                        unstyled
                         className={styles.searchInput}
                         value={searchText}
                         onChange={(event) => setSearchText(event.target.value)}
@@ -378,25 +381,26 @@ function ActivityPicker({
                         <div className={styles.divider} />
                         <div className={styles.primaryActions}>
                             {allowCreateActivity && (
-                                <button type="button" className={styles.secondaryAction} onClick={handleCreateActivityClick}>
+                                <Button unstyled type="button" className={styles.secondaryAction} onClick={handleCreateActivityClick}>
                                     {createFromSearch.mode === 'none'
                                         ? createActionLabel
                                         : `${createActionLabel} "${createFromSearch.seedName}"`}
-                                </button>
+                                </Button>
                             )}
                             {allowCopyActivity && (
-                                <button
+                                <Button
+                                    unstyled
                                     type="button"
                                     className={`${styles.secondaryAction} ${isCopyMode ? styles.secondaryActionActive : ''}`}
                                     onClick={handleToggleCopyMode}
                                 >
                                     {isCopyMode ? cancelCopyActionLabel : copyActionLabel}
-                                </button>
+                                </Button>
                             )}
                             {allowCreateGroup && (
-                                <button type="button" className={styles.secondaryAction} onClick={onCreateGroup}>
+                                <Button unstyled type="button" className={styles.secondaryAction} onClick={onCreateGroup}>
                                     + Create New Group
-                                </button>
+                                </Button>
                             )}
                             {extraActions}
                         </div>
@@ -408,27 +412,29 @@ function ActivityPicker({
                 <div className={styles.footer}>
                     <div className={styles.footerSummary}>{selectedSummary}</div>
                     <div className={styles.footerActions}>
-                        <button
+                        <Button
+                            unstyled
                             type="button"
                             className={styles.clearButton}
                             onClick={handleClear}
                             disabled={totalSelected === 0}
                         >
                             {clearLabel}
-                        </button>
+                        </Button>
                         {onCancel && (
-                            <button type="button" className={styles.cancelButton} onClick={onCancel}>
+                            <Button unstyled type="button" className={styles.cancelButton} onClick={onCancel}>
                                 {cancelLabel}
-                            </button>
+                            </Button>
                         )}
-                        <button
+                        <Button
+                            unstyled
                             type="button"
                             className={styles.confirmButton}
                             onClick={handleConfirm}
                             disabled={totalSelected === 0}
                         >
                             {confirmLabel} {selectionMode === 'multiple' ? `(${totalSelected})` : ''}
-                        </button>
+                        </Button>
                     </div>
                 </div>
             )}

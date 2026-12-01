@@ -1,6 +1,8 @@
 import React from 'react';
 
 import { describeNextReview, REVIEW_CADENCE_UNITS } from '../../utils/goalReview';
+import Input from '../atoms/Input';
+import Select from '../atoms/Select';
 import styles from './GoalReviewCadence.module.css';
 
 /**
@@ -20,7 +22,7 @@ export default function GoalReviewCadence({
     };
     const toggle = onEnabledChange ? (
         <label className={styles.toggle}>
-            <input type="checkbox" checked={enabled} onChange={(event) => onEnabledChange(event.target.checked)} />
+            <Input unstyled type="checkbox" checked={enabled} onChange={(event) => onEnabledChange(event.target.checked)} />
             Review this goal
         </label>
     ) : null;
@@ -31,7 +33,8 @@ export default function GoalReviewCadence({
             {toggle}
             <span className={styles.editor} role="group" aria-label="Review cadence">
                 <span>{toggle ? 'every' : 'Review every'}</span>
-                <input
+                <Input
+                    unstyled
                     type="number"
                     min={1}
                     max={999}
@@ -40,14 +43,15 @@ export default function GoalReviewCadence({
                     onChange={(event) => set({ value: Math.max(1, Number.parseInt(event.target.value, 10) || 1) })}
                     className={styles.amount}
                 />
-                <select
+                <Select
+                    unstyled
                     value={shown.unit}
                     aria-label="Review cadence unit"
                     onChange={(event) => set({ unit: event.target.value })}
                     className={styles.unit}
                 >
                     {REVIEW_CADENCE_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}
-                </select>
+                </Select>
                 {cadence ? null : <span className={styles.note}>(level default)</span>}
             </span>
             {next ? <span className={styles.next} data-testid="goal-next-review">{next}</span> : null}

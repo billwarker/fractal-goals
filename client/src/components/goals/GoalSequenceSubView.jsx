@@ -160,7 +160,7 @@ export default function GoalSequenceSubView({ rootId, goal, goalId, treeData, on
 
     return (
         <div className={styles.optionsSubView}>
-            <button type="button" onClick={onBack} className={styles.optionsBackButton}>← Back</button>
+            <Button unstyled type="button" onClick={onBack} className={styles.optionsBackButton}>← Back</Button>
             <div className={styles.optionsSectionHeader}>Sequence</div>
             <div className={styles.optionsSectionHint}>
                 Each goal begins when the one before it completes. Later goals wait, paused, until then.
@@ -186,16 +186,17 @@ export default function GoalSequenceSubView({ rootId, goal, goalId, treeData, on
                         </span>
                         <span className={styles.sequenceStepStatus}>{stepStatus(step, activeId)}</span>
                         <span className={styles.sequenceStepActions}>
-                            <button type="button" aria-label={`Move ${step.name} earlier`} disabled={index === 0 || isSaving} onClick={() => move(index, -1)}>↑</button>
-                            <button type="button" aria-label={`Move ${step.name} later`} disabled={index === steps.length - 1 || isSaving} onClick={() => move(index, 1)}>↓</button>
-                            <button
+                            <Button unstyled type="button" aria-label={`Move ${step.name} earlier`} disabled={index === 0 || isSaving} onClick={() => move(index, -1)}>↑</Button>
+                            <Button unstyled type="button" aria-label={`Move ${step.name} later`} disabled={index === steps.length - 1 || isSaving} onClick={() => move(index, 1)}>↓</Button>
+                            <Button
+                                unstyled
                                 type="button"
                                 aria-label={`Remove ${step.name} from the sequence`}
                                 disabled={isSaving || (!trackId && step.id === toId(goalId))}
                                 onClick={() => update(steps.filter((candidate) => candidate.id !== step.id))}
                             >
                                 ×
-                            </button>
+                            </Button>
                         </span>
                     </li>
                 ))}

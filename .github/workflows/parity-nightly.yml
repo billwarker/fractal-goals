@@ -60,15 +60,22 @@ jobs:
       - name: Component gallery diff
         working-directory: client
         run: npm run parity:diff
-      - name: Surface recipes (iPhone 17 Pro, 402x874)
+      - name: Surface recipes — XCUITest (iPhone 17 Pro, 402x874)
         working-directory: client
         env:
           PARITY_DEVICE: "iPhone 17 Pro"
+          RECIPES_RUNNER: xcuitest
         run: npm run parity:surfaces
-      - name: Surface recipes (iPhone 16e / iPhone 12 size, 390x844)
+      - name: Surface recipes — XCUITest (iPhone 16e / iPhone 12 size, 390x844)
         working-directory: client
         env:
           PARITY_DEVICE: "iPhone 16e"
+          RECIPES_RUNNER: xcuitest
+        run: npm run parity:surfaces
+      - name: Surface recipes — in-app driver fast check (iPhone 17 Pro)
+        working-directory: client
+        env:
+          PARITY_DEVICE: "iPhone 17 Pro"
         run: npm run parity:surfaces
       - name: Build parity report
         if: always()

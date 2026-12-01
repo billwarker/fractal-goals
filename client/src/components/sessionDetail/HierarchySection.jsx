@@ -1,4 +1,5 @@
 import React from 'react';
+import Button from '../atoms/Button';
 import GoalHierarchyList from '../goals/GoalHierarchyList';
 import styles from './SessionGoalHierarchyPanel.module.css';
 
@@ -41,15 +42,16 @@ function HierarchySection({
                     {label}
                 </div>
                 {type === 'activity' && onOpenAssociate && (
-                    <button
+                    <Button
+                        unstyled
                         className={styles.editLink}
                         onClick={onOpenAssociate}
                     >
                         [edit]
-                    </button>
+                    </Button>
                 )}
                 {type === 'session' && onAdjustScope && (
-                    <button type="button" className={styles.editLink} onClick={onAdjustScope}>{adjustScopeLabel}</button>
+                    <Button unstyled type="button" className={styles.editLink} onClick={onAdjustScope}>{adjustScopeLabel}</Button>
                 )}
             </div>
             <GoalHierarchyList

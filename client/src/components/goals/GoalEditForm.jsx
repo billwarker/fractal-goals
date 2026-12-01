@@ -1,4 +1,5 @@
 import React from 'react';
+import Button from '../atoms/Button';
 import Input from '../atoms/Input';
 import CompletionConditionEditor from '../goalDetail/CompletionConditionEditor';
 import GoalReviewCadence from '../goalDetail/GoalReviewCadence';
@@ -184,13 +185,15 @@ function GoalEditForm({
 
             {showActions && (
                 <div className={styles.editActions}>
-                    <button
+                    <Button
+                        unstyled
                         onClick={handleCancel}
                         className={styles.btnCancel}
                     >
                         Cancel
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                        unstyled
                         onClick={handleSave}
                         className={styles.btnSave}
                         style={{
@@ -199,7 +202,7 @@ function GoalEditForm({
                         }}
                     >
                         {mode === 'create' ? 'Create' : 'Save'}
-                    </button>
+                    </Button>
                 </div>
             )}
         </div>

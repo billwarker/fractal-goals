@@ -5,6 +5,7 @@ import { formatForInput, localToISO, validateTimerRange } from '../../utils/date
 import { formatAggValue } from '../../utils/progressAggregations';
 import { formatDuration, isMetricValueEmpty } from '../../utils/sessionActivityMetrics';
 import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 import ActivityCompletionButton from '../common/ActivityCompletionButton';
 import MetricCascadeButton from '../common/MetricCascadeButton';
 import { EditPencilIcon, PlayIcon } from '../atoms/AppIcons';
@@ -258,7 +259,8 @@ function SessionActivityItemView({
                                     {(isSelected || (exercise.tags || []).length > 0) && (
                                         <div className={styles.activityHeaderActions}>
                                             {isSelected && onOpenActivityBuilder && activityDefinition?.id && (
-                                                <button
+                                                <Button
+                                                    unstyled
                                                     type="button"
                                                     className={styles.editDefinitionButton}
                                                     onClick={(event) => {
@@ -269,11 +271,12 @@ function SessionActivityItemView({
                                                     aria-label={`Edit ${def.name}`}
                                                 >
                                                     <EditPencilIcon size={14} />
-                                                </button>
+                                                </Button>
                                             )}
                                             {isSelected && hasInstanceOptions && (
                                                 <div className={styles.instanceOptionsWrapper} ref={optionsRef}>
-                                                    <button
+                                                    <Button
+                                                        unstyled
                                                         type="button"
                                                         className={styles.editDefinitionButton}
                                                         onClick={(event) => {
@@ -286,7 +289,7 @@ function SessionActivityItemView({
                                                         aria-haspopup="menu"
                                                     >
                                                         ···
-                                                    </button>
+                                                    </Button>
                                                     {isOptionsOpen && createPortal(
                                                         <DropdownMenu
                                                             ref={optionsMenuRef}
@@ -394,7 +397,8 @@ function SessionActivityItemView({
                                                 relativeTimeAdjustment.renderToggle('start')
                                             )}
                                         </div>
-                                        <input
+                                        <Input
+                                            unstyled
                                             type="text"
                                             placeholder="YYYY-MM-DD HH:MM:SS"
                                             value={localStartTime}
@@ -421,7 +425,8 @@ function SessionActivityItemView({
                                                 relativeTimeAdjustment.renderToggle('stop')
                                             )}
                                         </div>
-                                        <input
+                                        <Input
+                                            unstyled
                                             type="text"
                                             placeholder="YYYY-MM-DD HH:MM:SS"
                                             value={localStopTime}
@@ -446,7 +451,8 @@ function SessionActivityItemView({
                                         {!exercise.time_start ? (
                                             <>
                                                 <label className={styles.timerLabel}>Duration</label>
-                                                <input
+                                                <Input
+                                                    unstyled
                                                     type="text"
                                                     placeholder="30m"
                                                     value={targetDurationInput}
@@ -691,9 +697,9 @@ function SessionActivityItemView({
                                         </div>
                                     )}
 
-                                    <button onClick={() => handleRemoveSet(setIdx)} className={styles.removeSetButton} aria-label="Remove set">
+                                    <Button unstyled onClick={() => handleRemoveSet(setIdx)} className={styles.removeSetButton} aria-label="Remove set">
                                         <CloseIcon size={14} />
-                                    </button>
+                                    </Button>
                                 </div>
                             ))}
                         </div>

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 
+import Button from '../../atoms/Button';
 import EmptyState from '../../common/EmptyState';
 import useAlignedColumns from '../../../hooks/useAlignedColumns';
 import { useCircuits } from '../../../hooks/useCircuitQueries';
@@ -115,7 +116,7 @@ export default function ProgramDaysView({
             {occurrencesQuery.isLoading ? <LoadingState label="Loading dates…" /> : null}
             {occurrencesQuery.error ? (
                 <p className={styles.state} role="alert">
-                    Dates could not be loaded. <button type="button" onClick={() => occurrencesQuery.refetch()}>Retry</button>
+                    Dates could not be loaded. <Button unstyled type="button" onClick={() => occurrencesQuery.refetch()}>Retry</Button>
                 </p>
             ) : null}
             {!isPlannableDay(found.day) ? (

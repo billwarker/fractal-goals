@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useId, useMemo, useRef } from 'react';
 import { getTypeDisplayName, getValidChildTypes } from '../../utils/goalHelpers';
 import { orderSequencedSiblings } from '../../utils/goalSequenceOrder';
 import { formatLiteralDate } from '../../utils/dateUtils';
+import Button from '../atoms/Button';
 import GoalIcon from '../atoms/GoalIcon';
 import GoalHierarchyIconAction from './GoalHierarchyIconAction';
 import useGoalHierarchyConnectors from './useGoalHierarchyConnectors';
@@ -351,7 +352,8 @@ function GoalHierarchyList({
                             ) : metaLabel
                         )}
                         {showAddChild && (
-                            <button
+                            <Button
+                                unstyled
                                 type="button"
                                 className={styles.addSubGoalBtn}
                                 onClick={(event) => {
@@ -362,7 +364,7 @@ function GoalHierarchyList({
                                 aria-label={`Add a child goal under ${node.name}`}
                             >
                                 +
-                            </button>
+                            </Button>
                         )}
                     </div>
                     {getGoalRightSlot ? (

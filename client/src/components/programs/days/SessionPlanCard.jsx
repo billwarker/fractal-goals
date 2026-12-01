@@ -271,18 +271,20 @@ export default function SessionPlanCard({
                                 )}
                                 actions={readOnly ? null : (
                                         <>
-                                            <button
+                                            <Button
+                                                unstyled
                                                 type="button"
                                                 onClick={() => edit((current) => movePlanItem(current, sectionIndex, itemIndex, -1))}
                                                 disabled={itemIndex === 0}
                                                 aria-label={`Move ${name} up`}
-                                            >↑</button>
-                                            <button
+                                            >↑</Button>
+                                            <Button
+                                                unstyled
                                                 type="button"
                                                 onClick={() => edit((current) => movePlanItem(current, sectionIndex, itemIndex, 1))}
                                                 disabled={itemIndex === section.items.length - 1}
                                                 aria-label={`Move ${name} down`}
-                                            >↓</button>
+                                            >↓</Button>
                                             {definition || circuit ? (
                                                 <PlanTagEditor
                                                     rootId={rootId}
@@ -302,7 +304,8 @@ export default function SessionPlanCard({
                                                     ))}
                                                 />
                                             ) : null}
-                                            <button
+                                            <Button
+                                                unstyled
                                                 type="button"
                                                 onClick={(event) => {
                                                     event.stopPropagation();
@@ -310,7 +313,7 @@ export default function SessionPlanCard({
                                                     edit((current) => removePlanItem(current, sectionIndex, itemIndex));
                                                 }}
                                                 aria-label={`Remove ${name} from this plan`}
-                                            ><CloseIcon size={12} /></button>
+                                            ><CloseIcon size={12} /></Button>
                                         </>
                                 )}
                             >

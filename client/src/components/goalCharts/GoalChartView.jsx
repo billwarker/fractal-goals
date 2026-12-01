@@ -7,6 +7,7 @@ import SavedViewChart from '../analytics/SavedViewChart';
 import ConditionProgressChart from '../goalDetail/ConditionProgressChart';
 import { useGoalConditionEvidence } from '../../hooks/useGoalConditionQueries';
 import { buildAnalyticsLink } from '../../utils/analyticsDeepLink';
+import Button from '../atoms/Button';
 import LoadingState from '../common/LoadingState';
 import styles from './GoalCharts.module.css';
 
@@ -38,7 +39,7 @@ function GoalConditionChart({ rootId, goalId, density, goalSurface = null }) {
     if (query.error) {
         return (
             <div className={styles.status} role="alert">
-                This chart couldn’t load. <button type="button" className={styles.retry} onClick={() => query.refetch()}>Retry</button>
+                This chart couldn’t load. <Button unstyled type="button" className={styles.retry} onClick={() => query.refetch()}>Retry</Button>
             </div>
         );
     }

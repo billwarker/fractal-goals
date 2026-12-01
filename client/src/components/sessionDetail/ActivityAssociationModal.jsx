@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 
 import notify from '../../utils/notify';
+import Button from '../atoms/Button';
 import Modal from '../atoms/Modal';
 import ModalBody from '../atoms/ModalBody';
 import ModalFooter from '../atoms/ModalFooter';
@@ -89,8 +90,9 @@ const ActivityAssociationModalContent = ({
             </ModalBody>
 
             <ModalFooter className={styles.modalFooter}>
-                <button className={styles.cancelButton} onClick={onClose}>Cancel</button>
-                <button
+                <Button variant="secondary" className={styles.cancelButton} onClick={onClose}>Cancel</Button>
+                <Button
+                    variant="primary"
                     className={styles.confirmButton}
                     onClick={handleConfirm}
                     disabled={!canConfirm}
@@ -98,7 +100,7 @@ const ActivityAssociationModalContent = ({
                     {selectedGoalIds.length > 0
                         ? `Associate ${selectedGoalIds.length} Goal${selectedGoalIds.length !== 1 ? 's' : ''}`
                         : 'Save Associations'}
-                </button>
+                </Button>
             </ModalFooter>
         </Modal>
     );

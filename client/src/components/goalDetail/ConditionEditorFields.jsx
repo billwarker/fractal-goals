@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 
+import Button from '../atoms/Button';
 import Input from '../atoms/Input';
 import Select from '../atoms/Select';
 import ViewToggleTabs from '../common/ViewToggleTabs';
@@ -76,9 +77,9 @@ export function RuleRow({ rule, index, metrics, usedMetricIds, error, onChange, 
                 {displayUnit(metric) ? <span className={styles.unit}>{displayUnit(metric)}</span> : null}
             </div>
             {canRemove ? (
-                <button type="button" className={styles.removeRule} onClick={onRemove} aria-label={`Remove rule ${index + 1}`}>
+                <Button unstyled type="button" className={styles.removeRule} onClick={onRemove} aria-label={`Remove rule ${index + 1}`}>
                     ×
-                </button>
+                </Button>
             ) : <span className={styles.removeRulePlaceholder} />}
             {error ? <span className={styles.ruleError} role="alert">{error}</span> : null}
         </div>
@@ -98,7 +99,8 @@ export function ConditionTagFilter({ rootId, activityId, tagIds, tagMatch, usesS
     const leading = (
         <>
             <label className={styles.checkRow}>
-                <input
+                <Input
+                    unstyled
                     type="checkbox"
                     checked={on}
                     onChange={(event) => {

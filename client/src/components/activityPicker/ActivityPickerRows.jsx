@@ -1,5 +1,6 @@
 import React from 'react';
 
+import Button from '../atoms/Button';
 import styles from './ActivityPicker.module.css';
 
 function CountBadge({ count }) {
@@ -22,7 +23,8 @@ export function ActivityPickerActivityRow({
         ? `Copy ${activity.name}`
         : `${isSelected ? 'Deselect' : 'Select'} ${activity.name}`;
     return (
-        <button
+        <Button
+            unstyled
             type="button"
             className={`${styles.activityRow} ${isSelected ? styles.activityRowSelected : ''}`}
             aria-label={actionLabel}
@@ -42,7 +44,7 @@ export function ActivityPickerActivityRow({
                 {details}
             </div>
             <CountBadge count={count} />
-        </button>
+        </Button>
     );
 }
 
@@ -63,7 +65,8 @@ export function ActivityPickerGroupCard({
 }) {
     return (
         <div className={`${styles.groupCard} ${isLinked || selectedCount > 0 ? styles.groupCardSelected : ''}`}>
-            <button
+            <Button
+                unstyled
                 type="button"
                 aria-label={group.name}
                 className={styles.groupBrowseButton}
@@ -74,15 +77,16 @@ export function ActivityPickerGroupCard({
                     {count} {count === 1 ? itemLabelSingular : itemLabelPlural}
                     {selectedCount > 0 && <span>{selectedCount} selected</span>}
                 </span>
-            </button>
+            </Button>
             {allowGroupSelection && (
-                <button
+                <Button
+                    unstyled
                     type="button"
                     className={`${styles.groupSelectButton} ${isLinked ? styles.groupSelectButtonActive : ''}`}
                     onClick={() => onToggle(group)}
                 >
                     {isLinked ? `✓ ${groupSelectedLabel}` : groupSelectionLabel}
-                </button>
+                </Button>
             )}
         </div>
     );

@@ -11,6 +11,7 @@
 import React, { useMemo } from 'react';
 import { formatDateInTimezone } from '../../utils/dateUtils';
 import { useTimezone } from '../../contexts/TimezoneContext';
+import Button from '../atoms/Button';
 import MarkdownNoteContent from '../notes/MarkdownNoteContent';
 import './SessionNotesSidebar.css';
 
@@ -96,14 +97,15 @@ function SessionNotesSidebar({
                     </div>
                 </div>
                 {onToggleCollapse && (
-                    <button
+                    <Button
+                        unstyled
                         type="button"
                         className="sidebar-collapse-button"
                         onClick={onToggleCollapse}
                         aria-label="Collapse notes panel"
                     >
                         {isMobile ? 'Hide' : 'Collapse'}
-                    </button>
+                    </Button>
                 )}
             </div>
 

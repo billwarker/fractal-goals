@@ -218,14 +218,15 @@ function SessionInfoPanel() {
                                     <span>{formatDate(startTime)}</span>
                                     {startTime && relativeTimeAdjustment.renderToggle('start')}
                                     {relativeTimeAdjustment.renderPanel('start', formatForInput(startTime, timezone))}
-                                    <button
+                                    <Button
+                                        unstyled
                                         type="button"
                                         className={styles.iconButton}
                                         onClick={() => handleStartEdit('start', startTime)}
                                         title="Edit start time"
                                     >
                                         <EditIcon size={12} />
-                                    </button>
+                                    </Button>
                                 </div>
                             )}
                         </div>
@@ -256,14 +257,15 @@ function SessionInfoPanel() {
                                     <span>{formatDate(endTime)}</span>
                                     {endTime && relativeTimeAdjustment.renderToggle('stop')}
                                     {relativeTimeAdjustment.renderPanel('stop', formatForInput(endTime, timezone))}
-                                    <button
+                                    <Button
+                                        unstyled
                                         type="button"
                                         className={styles.iconButton}
                                         onClick={() => handleStartEdit('end', endTime)}
                                         title="Edit end time"
                                     >
                                         <EditIcon size={12} />
-                                    </button>
+                                    </Button>
                                 </div>
                             )}
                         </div>

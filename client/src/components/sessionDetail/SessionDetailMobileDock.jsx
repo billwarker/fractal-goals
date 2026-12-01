@@ -1,5 +1,6 @@
 import React from 'react';
 
+import Button from '../atoms/Button';
 import styles from '../../pages/SessionDetail.module.css';
 
 function SessionDetailMobileDock({
@@ -11,7 +12,8 @@ function SessionDetailMobileDock({
     return (
         <footer className={styles.mobileBottomDock} aria-label="Session detail views">
             {modes.map((modeOption) => (
-                <button
+                <Button
+                    unstyled
                     key={modeOption}
                     type="button"
                     className={`${styles.mobileDockTab} ${sidePaneMode === modeOption ? styles.mobileDockTabActive : ''}`}
@@ -19,7 +21,7 @@ function SessionDetailMobileDock({
                     aria-pressed={sidePaneMode === modeOption}
                 >
                     {modeOption.charAt(0).toUpperCase() + modeOption.slice(1)}
-                </button>
+                </Button>
             ))}
         </footer>
     );

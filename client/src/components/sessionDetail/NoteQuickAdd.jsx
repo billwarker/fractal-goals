@@ -8,6 +8,7 @@
 
 import React, { useState, useRef } from 'react';
 import { useAttachmentDraft } from '../../hooks/useAttachmentDraft';
+import Button from '../atoms/Button';
 import CreateNoteIcon from '../atoms/CreateNoteIcon';
 import AttachMenuButton from '../notes/AttachMenuButton';
 import { AttachmentDraftList, AttachmentDraftNotice } from '../notes/NoteAttachmentsEditor';
@@ -76,7 +77,8 @@ function NoteQuickAdd({ onSubmit, placeholder = "Add a note...", rootId = null }
                     className={styles.quickAddTextarea}
                     rows={1}
                 />
-                <button
+                <Button
+                    unstyled
                     type="submit"
                     disabled={!content.trim() || isSubmitting || draft.isBusy}
                     className={styles.noteSubmitBtn}
@@ -84,7 +86,7 @@ function NoteQuickAdd({ onSubmit, placeholder = "Add a note...", rootId = null }
                     title={draft.busyReason || 'Add note (Enter, Shift+Enter for new line)'}
                 >
                     {isSubmitting ? '...' : <CreateNoteIcon />}
-                </button>
+                </Button>
                 {rootId && (
                     <AttachMenuButton draft={draft} disabled={isSubmitting} className={styles.noteSubmitBtn}
                         onPickerClosed={() => inputRef.current?.focus()} />

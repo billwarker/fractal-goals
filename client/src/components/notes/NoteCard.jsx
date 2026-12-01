@@ -2,6 +2,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTimezone } from '../../contexts/TimezoneContext';
+import Button from '../atoms/Button';
 import CheckIcon from '../atoms/CheckIcon';
 import CloseIcon from '../atoms/CloseIcon';
 import GoalIcon from '../atoms/GoalIcon';
@@ -417,16 +418,18 @@ function NoteCard({
                             rows={1}
                         />
                         <div className={styles.editActions}>
-                            <button onClick={handleSave} className={styles.saveBtn} aria-label="Save note">
+                            <Button unstyled type="button" onClick={handleSave} className={styles.saveBtn} aria-label="Save note">
                                 <CheckIcon size={14} />
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                                unstyled
+                                type="button"
                                 onClick={() => { setEditContent(note.content); setIsEditing(false); }}
                                 className={styles.cancelBtn}
                                 aria-label="Cancel editing"
                             >
                                 <CloseIcon size={14} />
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 ) : (

@@ -1,5 +1,6 @@
 import React from 'react';
 
+import Button from '../atoms/Button';
 import CloseIcon from '../atoms/CloseIcon';
 import InheritanceArrowIcon from '../atoms/InheritanceArrowIcon';
 import styles from './ActivityAssociator.module.css';
@@ -73,7 +74,8 @@ const ActivityMiniCard = ({
                     {activity.name}
                 </h4>
                 {hasDirectAssociation && !isProtectedByGroup && !isSelectable && !readOnly && (
-                    <button
+                    <Button
+                        unstyled
                         className={styles.removeBtn}
                         onClick={(event) => {
                             event.stopPropagation();
@@ -82,7 +84,7 @@ const ActivityMiniCard = ({
                         title={isAlsoInheritedFromChildren ? 'Remove direct association' : 'Remove association'}
                     >
                         <CloseIcon size={14} />
-                    </button>
+                    </Button>
                 )}
             </div>
 

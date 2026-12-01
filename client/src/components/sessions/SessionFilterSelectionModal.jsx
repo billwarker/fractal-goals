@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useGoalLevels } from '../../contexts/GoalLevelsContext';
+import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 import Modal from '../atoms/Modal';
 import ModalBody from '../atoms/ModalBody';
 import ModalFooter from '../atoms/ModalFooter';
@@ -253,7 +255,8 @@ function SessionFilterSelectionModal({
                 key={item.id}
                 className={`session-filter-modal-item ${isSelected ? 'selected' : ''}`}
             >
-                <input
+                <Input
+                    unstyled
                     type="checkbox"
                     checked={isSelected}
                     onChange={() => handleToggle(item.id)}
@@ -318,13 +321,14 @@ function SessionFilterSelectionModal({
             <div className="session-filter-modal-browser">
                 {(browseParentGroupId || activeLeafGroupId !== null) && (
                     <div className="session-filter-modal-browser-header">
-                        <button
+                        <Button
+                            unstyled
                             type="button"
                             className="session-filter-modal-back-button"
                             onClick={handleBack}
                         >
                             ← Back
-                        </button>
+                        </Button>
                         <div className="session-filter-modal-browser-step">
                             {activeLeafGroupId === null
                                 ? (browseParentGroupId
@@ -347,7 +351,8 @@ function SessionFilterSelectionModal({
                                 const selectedCount = recursiveSelectedCounts[group.id] || 0;
 
                                 return (
-                                    <button
+                                    <Button
+                                        unstyled
                                         key={group.id}
                                         type="button"
                                         className="session-filter-modal-group-card"
@@ -365,12 +370,13 @@ function SessionFilterSelectionModal({
                                         {selectedCount > 0 && (
                                             <div className="session-filter-modal-group-selected">{selectedCount} selected</div>
                                         )}
-                                    </button>
+                                    </Button>
                                 );
                             })}
 
                             {!browseParentGroupId && ungroupedActivities.length > 0 && (
-                                <button
+                                <Button
+                                    unstyled
                                     type="button"
                                     className="session-filter-modal-group-card session-filter-modal-group-card-ungrouped"
                                     onClick={() => setActiveLeafGroupId('ungrouped')}
@@ -382,7 +388,7 @@ function SessionFilterSelectionModal({
                                             {ungroupedSelectedCount} selected
                                         </div>
                                     )}
-                                </button>
+                                </Button>
                             )}
                         </div>
 
@@ -424,7 +430,8 @@ function SessionFilterSelectionModal({
         >
             <ModalBody>
                 <div className="session-filter-modal-search">
-                    <input
+                    <Input
+                        unstyled
                         type="text"
                         value={searchTerm}
                         placeholder={searchPlaceholder}
@@ -444,27 +451,30 @@ function SessionFilterSelectionModal({
             </ModalBody>
 
             <ModalFooter>
-                <button
+                <Button
+                    unstyled
                     type="button"
                     className="session-filter-modal-secondary"
                     onClick={() => setDraftSelectedIds(new Set())}
                 >
                     Clear
-                </button>
-                <button
+                </Button>
+                <Button
+                    unstyled
                     type="button"
                     className="session-filter-modal-secondary"
                     onClick={onClose}
                 >
                     Cancel
-                </button>
-                <button
+                </Button>
+                <Button
+                    unstyled
                     type="button"
                     className="session-filter-modal-primary"
                     onClick={handleConfirm}
                 >
                     Apply ({draftSelectedIds.size})
-                </button>
+                </Button>
             </ModalFooter>
         </Modal>
     );

@@ -300,7 +300,8 @@ const ProgramDayModalInner = ({ onClose, onSave, onDuplicate, onDelete, rootId, 
                                         <div key={entry.templateId} className={styles.sessionItem}>
                                             <span className={styles.sessionName}>{t ? t.name : 'Unknown Template'}</span>
                                             <label className={styles.requiredCheckboxLabel}>
-                                                <input
+                                                <Input
+                                                    unstyled
                                                     type="checkbox"
                                                     checked={entry.isRequired !== false}
                                                     onChange={() => handleToggleRequired(idx)}

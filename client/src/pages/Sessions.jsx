@@ -13,6 +13,7 @@ import usePersistedPaneOpen from '../hooks/usePersistedPaneOpen';
 import { SessionsQuerySidebar, SessionCardExpanded } from '../components/sessions';
 import WindowedSessionRow from '../components/sessions/WindowedSessionRow';
 import QuickSessionModal from '../components/sessions/QuickSessionModal';
+import Button from '../components/atoms/Button';
 import Spinner from '../components/atoms/Spinner';
 import EmptyState from '../components/common/EmptyState';
 import LoadingState from '../components/common/LoadingState';
@@ -334,7 +335,9 @@ function Sessions() {
                                     <span className={styles.loadMoreText}>
                                         Showing {visibleSessions.length} of {totalSessions} sessions
                                     </span>
-                                    <button
+                                    <Button
+                                        unstyled
+                                        type="button"
                                         onClick={(event) => {
                                             event.stopPropagation();
                                             fetchNextPage();
@@ -350,7 +353,7 @@ function Sessions() {
                                         ) : (
                                             `Load ${Math.min(SESSIONS_PER_PAGE, totalSessions - sessions.length)} More Sessions`
                                         )}
-                                    </button>
+                                    </Button>
                                 </div>
                             )}
                         </div>

@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
+import Button from '../atoms/Button';
 import BodyPortal from '../layout/BodyPortal';
 import styles from './NoteCard.module.css';
 
@@ -67,7 +68,8 @@ export default function NoteOptionsMenu({ items, label = 'Note options', classNa
 
     return (
         <div className={className}>
-            <button
+            <Button
+                unstyled
                 ref={trigger}
                 type="button"
                 className={styles.optionsBtn}
@@ -79,7 +81,7 @@ export default function NoteOptionsMenu({ items, label = 'Note options', classNa
                 aria-controls={open ? menuId : undefined}
             >
                 ···
-            </button>
+            </Button>
             <BodyPortal when={open}>
                 <div
                     ref={menu}
@@ -91,7 +93,8 @@ export default function NoteOptionsMenu({ items, label = 'Note options', classNa
                     onClick={(event) => event.stopPropagation()}
                 >
                     {items.map((item) => (
-                        <button
+                        <Button
+                            unstyled
                             key={item.label}
                             type="button"
                             role="menuitem"
@@ -100,7 +103,7 @@ export default function NoteOptionsMenu({ items, label = 'Note options', classNa
                             onClick={(event) => { setOpen(false); item.onSelect(event); }}
                         >
                             {item.label}
-                        </button>
+                        </Button>
                     ))}
                 </div>
             </BodyPortal>

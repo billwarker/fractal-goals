@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
+import Button from '../atoms/Button';
 import { formatLiteralDate } from '../../utils/dateUtils';
 import LoadingState from '../common/LoadingState';
 import styles from './ProgramOverview.module.css';
@@ -65,12 +66,13 @@ export default function ProgramOverview({ metrics, loading = false, error = null
                             return (
                                 <li key={period.id}>
                                     {onEditPeriod ? (
-                                        <button
+                                        <Button
+                                            unstyled
                                             type="button"
                                             className={styles.timeOffItem}
                                             onClick={() => onEditPeriod(period)}
                                             aria-label={`Edit event ${period.name}`}
-                                        >{content}</button>
+                                        >{content}</Button>
                                     ) : <div className={styles.timeOffItem}>{content}</div>}
                                 </li>
                             );

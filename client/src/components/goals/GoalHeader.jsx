@@ -1,6 +1,7 @@
 import React from 'react';
 import SMARTIndicator from '../SMARTIndicator';
 import { ChevronDownIcon } from '../atoms/AppIcons';
+import Button from '../atoms/Button';
 import CloseButton from '../atoms/CloseButton';
 import GoalIcon from '../atoms/GoalIcon';
 import { useTimezone } from '../../contexts/TimezoneContext';
@@ -125,13 +126,15 @@ function GoalHeader({
                 <GoalHeaderTitle name={mode === 'create' ? (name || 'New Goal') : (name || goal.name)} />
                 <div className={styles.actions}>
                     {onCollapse && (
-                        <button
+                        <Button
+                            unstyled
+                            type="button"
                             onClick={onCollapse}
                             title="Collapse panel"
                             className={styles.collapseButton}
                         >
                             <ChevronDownIcon size={16} />
-                        </button>
+                        </Button>
                     )}
                     {onClose && (
                         <CloseButton

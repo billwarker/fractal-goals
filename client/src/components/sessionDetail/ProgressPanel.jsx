@@ -7,6 +7,7 @@ import { useEffectiveDeltaDisplayMode } from '../../hooks/useEffectiveDeltaDispl
 import { useTimezone } from '../../contexts/TimezoneContext';
 import ActivityTimelineList from '../common/ActivityTimeline';
 import Button from '../atoms/Button';
+import Select from '../atoms/Select';
 import TimelineShell from '../common/TimelineShell';
 import LoadingState from '../common/LoadingState';
 import ProgressChart from './ProgressChart';
@@ -78,9 +79,9 @@ function ProgressPanel({ rootId, selectedActivity, sessionActivityDefs, sessionI
     const selector = (
         <div className={styles.timelineSelector}>
             <label htmlFor="timeline-activity-select">Select Activity</label>
-            <select id="timeline-activity-select" value={selectedActivityId || ''} onChange={(event) => setManualSelectedActivityId(event.target.value || null)}>
+            <Select unstyled id="timeline-activity-select" value={selectedActivityId || ''} onChange={(event) => setManualSelectedActivityId(event.target.value || null)}>
                 {sessionActivityDefs.length ? sessionActivityDefs.map((definition) => <option key={definition.id} value={definition.id}>{definition.name}</option>) : <option value="">No activities in session</option>}
-            </select>
+            </Select>
         </div>
     );
     // Hovering (or focusing into) a past session marks its point on the charts.

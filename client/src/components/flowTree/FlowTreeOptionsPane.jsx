@@ -1,6 +1,9 @@
 import { useState } from 'react';
 
+import Button from '../atoms/Button';
 import Checkbox from '../atoms/Checkbox';
+import Input from '../atoms/Input';
+import Select from '../atoms/Select';
 
 function MobileHierarchyIcon() {
     return (
@@ -29,7 +32,8 @@ function MobileTreeIcon() {
 function GoalsViewToggle({ goalsViewMode, onChange, className = '' }) {
     return (
         <div className={`mobile-goals-view-toolbar ${className}`.trim()} aria-label="Mobile goals view">
-            <button
+            <Button
+                unstyled
                 type="button"
                 className={`mobile-goals-view-toggle ${goalsViewMode === 'hierarchy' ? 'mobile-goals-view-toggle-active' : ''}`}
                 aria-label="Hierarchy"
@@ -37,8 +41,9 @@ function GoalsViewToggle({ goalsViewMode, onChange, className = '' }) {
                 onClick={() => onChange('hierarchy')}
             >
                 <MobileHierarchyIcon />
-            </button>
-            <button
+            </Button>
+            <Button
+                unstyled
                 type="button"
                 className={`mobile-goals-view-toggle ${goalsViewMode === 'tree' ? 'mobile-goals-view-toggle-active' : ''}`}
                 aria-label="Tree"
@@ -46,7 +51,7 @@ function GoalsViewToggle({ goalsViewMode, onChange, className = '' }) {
                 onClick={() => onChange('tree')}
             >
                 <MobileTreeIcon />
-            </button>
+            </Button>
         </div>
     );
 }
@@ -120,7 +125,8 @@ export default function FlowTreeOptionsPane({
                         onChange={onGoalsViewModeChange}
                         className="mobile-goals-view-toolbar-integrated"
                     />
-                    <button
+                    <Button
+                        unstyled
                         type="button"
                         className="flowtree-options-minimize-btn"
                         onClick={onToggleMinimized}
@@ -128,7 +134,7 @@ export default function FlowTreeOptionsPane({
                         title={isMinimized ? 'Expand' : 'Minimize'}
                     >
                         {isMinimized ? '+' : '-'}
-                    </button>
+                    </Button>
                 </div>
             </div>
             {!isMinimized && (
@@ -205,26 +211,29 @@ export default function FlowTreeOptionsPane({
                             )}
                             {isConfigureMode && onSurfaceConfigTargetChange && (
                                 <div className="flowtree-surface-target" aria-label="Surface layout target">
-                                    <button
+                                    <Button
+                                        unstyled
                                         type="button"
                                         className={`flowtree-surface-target-btn ${surfaceConfigTarget === 'desktop' ? 'flowtree-surface-target-btn-active' : ''}`}
                                         onClick={() => onSurfaceConfigTargetChange('desktop')}
                                     >
                                         Desktop
-                                    </button>
-                                    <button
+                                    </Button>
+                                    <Button
+                                        unstyled
                                         type="button"
                                         className={`flowtree-surface-target-btn ${surfaceConfigTarget === 'mobile' ? 'flowtree-surface-target-btn-active' : ''}`}
                                         onClick={() => onSurfaceConfigTargetChange('mobile')}
                                     >
                                         Mobile
-                                    </button>
+                                    </Button>
                                 </div>
                             )}
                             {!isConfigureMode && (
                                 <div className="flowtree-options-surface-row">
                                     {surfaces.length > 0 && (
-                                        <select
+                                        <Select
+                                            unstyled
                                             className="flowtree-surface-select"
                                             value={activeSurfaceId || ''}
                                             onChange={(e) => onSelectSurface?.(e.target.value || null)}
@@ -236,49 +245,51 @@ export default function FlowTreeOptionsPane({
                                                     {s.name}{s.is_default ? ' (default)' : ''}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </Select>
                                     )}
-                                    <button
+                                    <Button
+                                        unstyled
                                         type="button"
                                         className="flowtree-surface-btn flowtree-surface-btn-primary"
                                         onClick={onToggleConfigureMode}
                                     >
                                         Configure
-                                    </button>
+                                    </Button>
                                 </div>
                             )}
                             {isConfigureMode && (
                                 <div className="flowtree-options-surface-actions flowtree-options-surface-actions-primary">
-                                    <button type="button" className="flowtree-surface-btn flowtree-surface-btn-primary" onClick={onSaveSurface}>
+                                    <Button unstyled type="button" className="flowtree-surface-btn flowtree-surface-btn-primary" onClick={onSaveSurface}>
                                         Save
-                                    </button>
-                                    <button type="button" className="flowtree-surface-btn" onClick={onCancelConfigureMode}>
+                                    </Button>
+                                    <Button unstyled type="button" className="flowtree-surface-btn" onClick={onCancelConfigureMode}>
                                         Cancel
-                                    </button>
+                                    </Button>
                                 </div>
                             )}
                             {isConfigureMode && (
                                 <div className="flowtree-options-surface-actions">
                                     {!isNamingSurface && (
-                                        <button type="button" className="flowtree-surface-btn" onClick={() => setIsNamingSurface(true)}>
+                                        <Button unstyled type="button" className="flowtree-surface-btn" onClick={() => setIsNamingSurface(true)}>
                                             Save as...
-                                        </button>
+                                        </Button>
                                     )}
                                     {activeSurfaceId && (
-                                        <button type="button" className="flowtree-surface-btn" onClick={onSetDefaultSurface}>
+                                        <Button unstyled type="button" className="flowtree-surface-btn" onClick={onSetDefaultSurface}>
                                             Set default
-                                        </button>
+                                        </Button>
                                     )}
                                     {activeSurfaceId && (
-                                        <button type="button" className="flowtree-surface-btn flowtree-surface-btn-danger" onClick={onDeleteSurface}>
+                                        <Button unstyled type="button" className="flowtree-surface-btn flowtree-surface-btn-danger" onClick={onDeleteSurface}>
                                             Delete
-                                        </button>
+                                        </Button>
                                     )}
                                 </div>
                             )}
                             {isConfigureMode && isNamingSurface && (
                                 <form className="flowtree-surface-save-as" onSubmit={handleSaveAsSubmit}>
-                                    <input
+                                    <Input
+                                        unstyled
                                         className="flowtree-surface-name-input"
                                         type="text"
                                         value={surfaceNameDraft}
@@ -288,16 +299,17 @@ export default function FlowTreeOptionsPane({
                                         autoFocus
                                     />
                                     <div className="flowtree-options-surface-actions flowtree-options-surface-actions-primary">
-                                        <button
+                                        <Button
+                                            unstyled
                                             type="submit"
                                             className="flowtree-surface-btn flowtree-surface-btn-primary"
                                             disabled={!surfaceNameDraft.trim()}
                                         >
                                             Save copy
-                                        </button>
-                                        <button type="button" className="flowtree-surface-btn" onClick={handleCancelSaveAs}>
+                                        </Button>
+                                        <Button unstyled type="button" className="flowtree-surface-btn" onClick={handleCancelSaveAs}>
                                             Cancel
-                                        </button>
+                                        </Button>
                                     </div>
                                 </form>
                             )}

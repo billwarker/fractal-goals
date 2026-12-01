@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import Badge from '../../atoms/Badge';
+import Button from '../../atoms/Button';
 import { sessionDetailQueryOptions } from '../../../hooks/useSessionQueries';
 import {
     activityIdOf,
@@ -116,7 +117,7 @@ export default function CompletedSessionCard({
     if (query.error || !query.data) {
         return (
             <p className={styles.state} role="alert">
-                The session could not be loaded. <button type="button" onClick={() => query.refetch()}>Retry</button>
+                The session could not be loaded. <Button unstyled type="button" onClick={() => query.refetch()}>Retry</Button>
             </p>
         );
     }

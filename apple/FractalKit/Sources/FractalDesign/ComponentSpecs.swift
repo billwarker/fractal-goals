@@ -538,6 +538,38 @@ public enum ComponentSpecs {
     )
 
     /// atoms/Button
+    public static let buttonChipSm = ComponentSpec(
+        id: "button.chip.sm", component: "atoms/Button",
+        root: SpecBox(
+            width: 98.8, height: 44,
+            fontFamily: "DM Sans", fontSize: 12, fontWeight: 500,
+            lineHeight: nil, letterSpacing: nil,
+            padding: EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12),
+            borderWidth: 1, radius: 4, minHeight: 44, gap: nil, opacity: 1,
+            background: SpecColor(token: "color-bg-card-alt", light: 0xF5F5F4FF, dark: 0x151C24FF),
+            foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
+            border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
+        ),
+        specHash: "dd0d9202a9b0"
+    )
+
+    /// atoms/Button
+    public static let buttonChipSmActive = ComponentSpec(
+        id: "button.chip.sm.active", component: "atoms/Button",
+        root: SpecBox(
+            width: 98.8, height: 44,
+            fontFamily: "DM Sans", fontSize: 12, fontWeight: 500,
+            lineHeight: nil, letterSpacing: nil,
+            padding: EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12),
+            borderWidth: 1, radius: 4, minHeight: 44, gap: nil, opacity: 1,
+            background: SpecColor(token: "color-brand-primary-soft", light: 0x0058D624, dark: 0x4F9CF924),
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF)
+        ),
+        specHash: "9f3443ba6833"
+    )
+
+    /// atoms/Button
     public static let buttonDangerLg = ComponentSpec(
         id: "button.danger.lg", component: "atoms/Button",
         root: SpecBox(
@@ -586,6 +618,22 @@ public enum ComponentSpecs {
     )
 
     /// atoms/Button
+    public static let buttonDangerOutlineSm = ComponentSpec(
+        id: "button.dangerOutline.sm", component: "atoms/Button",
+        root: SpecBox(
+            width: 70.81, height: 44,
+            fontFamily: "DM Sans", fontSize: 12, fontWeight: 500,
+            lineHeight: nil, letterSpacing: nil,
+            padding: EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12),
+            borderWidth: 1, radius: 8, minHeight: 44, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-brand-danger", light: 0xC5060BFF, dark: 0xEF6A6AFF),
+            border: SpecColor(token: "color-brand-danger", light: 0xC5060BFF, dark: 0xEF6A6AFF)
+        ),
+        specHash: "b9c6363fc588"
+    )
+
+    /// atoms/Button
     public static let buttonGhostLg = ComponentSpec(
         id: "button.ghost.lg", component: "atoms/Button",
         root: SpecBox(
@@ -631,6 +679,22 @@ public enum ComponentSpecs {
             border: .clear
         ),
         specHash: "b479b2fab7d0"
+    )
+
+    /// atoms/Button
+    public static let buttonLinkSm = ComponentSpec(
+        id: "button.link.sm", component: "atoms/Button",
+        root: SpecBox(
+            width: 56.75, height: 18,
+            fontFamily: "DM Sans", fontSize: 12, fontWeight: 500,
+            lineHeight: nil, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 1, radius: 4, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF),
+            border: .clear
+        ),
+        specHash: "f0a84ad323c9"
     )
 
     /// atoms/Button
@@ -759,6 +823,22 @@ public enum ComponentSpecs {
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
         specHash: "c1727fa84266"
+    )
+
+    /// atoms/Button
+    public static let buttonSecondaryXs = ComponentSpec(
+        id: "button.secondary.xs", component: "atoms/Button",
+        root: SpecBox(
+            width: 45.33, height: 26,
+            fontFamily: "DM Sans", fontSize: 11, fontWeight: 500,
+            lineHeight: nil, letterSpacing: nil,
+            padding: EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8),
+            borderWidth: 1, radius: 8, minHeight: 26, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
+            border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
+        ),
+        specHash: "717d80d7620a"
     )
 
     /// atoms/Button
@@ -2160,6 +2240,34 @@ public enum ComponentSpecs {
     )
 
     /// atoms/Input
+    public static let inputBare = ComponentSpec(
+        id: "input.bare", component: "atoms/Input",
+        root: SpecBox(
+            width: 358, height: 31,
+            fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+            lineHeight: 24.8, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: nil
+        ),
+        parts: [
+            "field": SpecBox(
+                width: 358, height: 31, x: 0, y: 0,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: nil, letterSpacing: nil,
+                padding: EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8),
+                borderWidth: 1, radius: 4, minHeight: nil, gap: nil, opacity: 1,
+                background: SpecColor(token: "color-bg-input", light: 0xFFFFFFFF, dark: 0x101820FF),
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
+            ),
+        ],
+        specHash: "c19fe4512322"
+    )
+
+    /// atoms/Input
     public static let inputDefault = ComponentSpec(
         id: "input.default", component: "atoms/Input",
         root: SpecBox(
@@ -2319,6 +2427,44 @@ public enum ComponentSpecs {
             ),
         ],
         specHash: "3c697a2e4aea"
+    )
+
+    /// atoms/Input
+    public static let inputSm = ComponentSpec(
+        id: "input.sm", component: "atoms/Input",
+        root: SpecBox(
+            width: 358, height: 53.59,
+            fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+            lineHeight: 24.8, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: nil
+        ),
+        parts: [
+            "field": SpecBox(
+                width: 358, height: 31, x: 0, y: 22.59,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: nil, letterSpacing: nil,
+                padding: EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8),
+                borderWidth: 1, radius: 4, minHeight: nil, gap: nil, opacity: 1,
+                background: SpecColor(token: "color-bg-input", light: 0xFFFFFFFF, dark: 0x101820FF),
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
+            ),
+            "label": SpecBox(
+                width: 358, height: 18.59, x: 0, y: 0,
+                fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
+                lineHeight: 18.6, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
+                border: nil
+            ),
+        ],
+        specHash: "13ed54d93790"
     )
 
     /// atoms/Linkify
@@ -3200,6 +3346,44 @@ public enum ComponentSpecs {
             ),
         ],
         specHash: "c3ff05dc788d"
+    )
+
+    /// atoms/Select
+    public static let selectSm = ComponentSpec(
+        id: "select.sm", component: "atoms/Select",
+        root: SpecBox(
+            width: 358, height: 50.59,
+            fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+            lineHeight: 24.8, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: nil
+        ),
+        parts: [
+            "field": SpecBox(
+                width: 358, height: 28, x: 0, y: 22.59,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: nil, letterSpacing: nil,
+                padding: EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 38),
+                borderWidth: 1, radius: 4, minHeight: nil, gap: nil, opacity: 1,
+                background: SpecColor(token: "color-bg-input", light: 0xFFFFFFFF, dark: 0x101820FF),
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
+            ),
+            "label": SpecBox(
+                width: 358, height: 18.59, x: 0, y: 0,
+                fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
+                lineHeight: 18.6, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
+                background: .clear,
+                foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
+                border: nil
+            ),
+        ],
+        specHash: "fc2ac3be165e"
     )
 
     /// common/SelectableCard
@@ -4228,12 +4412,16 @@ public enum ComponentSpecs {
         "badge.warning.md": badgeWarningMd,
         "badge.warning.sm": badgeWarningSm,
         "brandMark": brandMark,
+        "button.chip.sm": buttonChipSm,
+        "button.chip.sm.active": buttonChipSmActive,
         "button.danger.lg": buttonDangerLg,
         "button.danger.md": buttonDangerMd,
         "button.danger.sm": buttonDangerSm,
+        "button.dangerOutline.sm": buttonDangerOutlineSm,
         "button.ghost.lg": buttonGhostLg,
         "button.ghost.md": buttonGhostMd,
         "button.ghost.sm": buttonGhostSm,
+        "button.link.sm": buttonLinkSm,
         "button.primary.lg": buttonPrimaryLg,
         "button.primary.md": buttonPrimaryMd,
         "button.primary.md.disabled": buttonPrimaryMdDisabled,
@@ -4242,6 +4430,7 @@ public enum ComponentSpecs {
         "button.secondary.md": buttonSecondaryMd,
         "button.secondary.md.fullWidth": buttonSecondaryMdFullWidth,
         "button.secondary.sm": buttonSecondarySm,
+        "button.secondary.xs": buttonSecondaryXs,
         "button.success.lg": buttonSuccessLg,
         "button.success.md": buttonSuccessMd,
         "button.success.sm": buttonSuccessSm,
@@ -4316,10 +4505,12 @@ public enum ComponentSpecs {
         "iconButton.subtle.lg": iconButtonSubtleLg,
         "iconButton.subtle.md": iconButtonSubtleMd,
         "iconButton.subtle.sm": iconButtonSubtleSm,
+        "input.bare": inputBare,
         "input.default": inputDefault,
         "input.disabled": inputDisabled,
         "input.error": inputError,
         "input.placeholder": inputPlaceholder,
+        "input.sm": inputSm,
         "linkify": linkify,
         "loadingState.inline": loadingStateInline,
         "loadingState.page": loadingStatePage,
@@ -4352,6 +4543,7 @@ public enum ComponentSpecs {
         "responsiveSidePane": responsiveSidePane,
         "sectionHeader": sectionHeader,
         "select.default": selectDefault,
+        "select.sm": selectSm,
         "selectableCard.selected": selectableCardSelected,
         "selectableCard.unselected": selectableCardUnselected,
         "settingsSection": settingsSection,

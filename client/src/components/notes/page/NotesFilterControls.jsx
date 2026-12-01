@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 
 import { FilterPlusIcon } from '../../atoms/AppIcons';
+import Button from '../../atoms/Button';
+import Input from '../../atoms/Input';
 import FilterPickerField from '../../common/FilterPickerField';
 import { formatDay } from './FilterConditions';
 import CategoryPicker from './CategoryPicker';
@@ -27,7 +29,8 @@ function SearchField({ value, onChange, onCreateFilter }) {
     }, [draft, value, onChange]);
     return (
         <div className={styles.search}>
-            <input
+            <Input
+                unstyled
                 type="search"
                 aria-label="Search notes"
                 placeholder='Words or "a phrase"'
@@ -35,10 +38,10 @@ function SearchField({ value, onChange, onCreateFilter }) {
                 onChange={(event) => setDraft(event.target.value)}
                 onKeyDown={(event) => { if (event.key === 'Enter') onChange(draft); }}
             />
-            <button type="button" className={styles.searchAction} aria-label="Create filter"
+            <Button unstyled type="button" className={styles.searchAction} aria-label="Create filter"
                 title="Create a saved filter from this search" onClick={() => onCreateFilter(draft)}>
                 <FilterPlusIcon size={16} />
-            </button>
+            </Button>
         </div>
     );
 }
@@ -54,9 +57,9 @@ export default function NotesFilterControls({
                 <div className={styles.sectionHeader}>
                     <h4 id="notes-heatmap-title">Notes Heatmap</h4>
                     {filters.day && (
-                        <button type="button" className={styles.linkButton} onClick={() => updateFilters({ day: null })}>
+                        <Button unstyled type="button" className={styles.linkButton} onClick={() => updateFilters({ day: null })}>
                             Show all days
-                        </button>
+                        </Button>
                     )}
                 </div>
                 {filters.day && <p className={styles.heatmapSummary}>Showing {formatDay(filters.day)}</p>}
@@ -82,9 +85,9 @@ export default function NotesFilterControls({
                 <div className={styles.sectionHeader}>
                     <h4 id="notes-category-title">Categories</h4>
                     {filters.categories.length > 0 ? (
-                        <button type="button" className={styles.linkButton} onClick={() => updateFilters({ categories: [] })}>
+                        <Button unstyled type="button" className={styles.linkButton} onClick={() => updateFilters({ categories: [] })}>
                             Clear
-                        </button>
+                        </Button>
                     ) : <span className={styles.headerNote}>Any</span>}
                 </div>
                 <CategoryPicker value={filters.categories} labelledBy="notes-category-title"

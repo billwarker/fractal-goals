@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useRef, useEffect } from 'react';
+import Button from '../atoms/Button';
 import CreateNoteIcon from '../atoms/CreateNoteIcon';
 import MarkdownNoteContent from './MarkdownNoteContent';
 import NoteAttachmentsEditor from './NoteAttachmentsEditor';
@@ -103,20 +104,22 @@ function NoteComposer({
                 {/* Left: write/preview area */}
                 <div className={styles.writeArea} {...draft.dropProps}>
                     <div className={styles.writeToolbar}>
-                        <button
+                        <Button
+                            unstyled
                             className={[styles.modeBtn, !previewMode ? styles.modeBtnActive : ''].filter(Boolean).join(' ')}
                             onClick={() => setPreviewMode(false)}
                             type="button"
                         >
                             Write
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                            unstyled
                             className={[styles.modeBtn, previewMode ? styles.modeBtnActive : ''].filter(Boolean).join(' ')}
                             onClick={() => setPreviewMode(true)}
                             type="button"
                         >
                             Preview
-                        </button>
+                        </Button>
                     </div>
 
                     {previewMode ? (
@@ -145,7 +148,8 @@ function NoteComposer({
                     <NoteAttachmentsEditor draft={draft} disabled={isSubmitting || externalSubmitting} />
 
                     <div className={styles.submitRow}>
-                        <button
+                        <Button
+                            unstyled
                             className={styles.submitBtn}
                             onClick={handleSubmit}
                             disabled={!content.trim() || isSubmitting || externalSubmitting || draft.isBusy}
@@ -160,11 +164,11 @@ function NoteComposer({
                                     {submitLabel || 'Save note'}
                                 </>
                             )}
-                        </button>
+                        </Button>
                         {onCancel && (
-                            <button className={styles.cancelBtn} onClick={onCancel} type="button">
+                            <Button unstyled className={styles.cancelBtn} onClick={onCancel} type="button">
                                 Cancel
-                            </button>
+                            </Button>
                         )}
                     </div>
                 </div>

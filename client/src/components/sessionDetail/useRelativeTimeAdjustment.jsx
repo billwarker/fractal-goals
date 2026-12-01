@@ -4,6 +4,7 @@ import { isTextEditingElement } from '../../hooks/useModalBackdropDismiss';
 import { applyRelativeTimeAdjustment } from '../../utils/dateUtils';
 import { TIME_ADJUSTMENT_HINT } from '../../utils/timeExpressions';
 import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 import styles from './SessionActivityItem.module.css';
 
 /**
@@ -74,7 +75,8 @@ export default function useRelativeTimeAdjustment({ timezone, validate, onApply,
     };
 
     const renderToggle = (target) => (
-        <button
+        <Button
+            unstyled
             type="button"
             className={styles.timeAdjustmentToggle}
             onPointerDown={(event) => event.stopPropagation()}
@@ -84,7 +86,7 @@ export default function useRelativeTimeAdjustment({ timezone, validate, onApply,
             title={`Adjust ${target} time`}
         >
             ±
-        </button>
+        </Button>
     );
 
     const renderPanel = (target, currentValue) => {
@@ -97,7 +99,8 @@ export default function useRelativeTimeAdjustment({ timezone, validate, onApply,
                 onClick={(event) => event.stopPropagation()}
             >
                 <div className={styles.timeAdjustmentControls}>
-                    <input
+                    <Input
+                        unstyled
                         type="text"
                         inputMode="text"
                         aria-label={`Relative ${target} adjustment`}

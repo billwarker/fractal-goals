@@ -32,9 +32,9 @@ export default function SavedFilters({ savedFilters, activeIds, onToggle, onEdit
                         const active = activeIds.includes(filter.id);
                         return (
                             <li key={filter.id} className={styles.saved} data-active={active}>
-                                <button type="button" className={styles.savedToggle} aria-pressed={active} onClick={() => onToggle(filter.id)}>
+                                <Button unstyled type="button" className={styles.savedToggle} aria-pressed={active} onClick={() => onToggle(filter.id)}>
                                     {filter.name}
-                                </button>
+                                </Button>
                                 <NoteOptionsMenu
                                     label={`${filter.name} options`}
                                     className={styles.savedMenu}

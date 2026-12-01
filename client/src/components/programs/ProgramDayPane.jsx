@@ -26,13 +26,13 @@ function ProgramDayPlanCard({ date, program, onScheduleDay, onCreateDay }) {
             <p className={styles.explainer}>Schedule one of this program’s days here, or create a new one on this date.</p>
             <div className={styles.actionList}>
                 {days.map((day) => (
-                    <button key={day.id} type="button" onClick={() => onScheduleDay?.(date, day)}>
+                    <Button unstyled key={day.id} type="button" onClick={() => onScheduleDay?.(date, day)}>
                         Schedule {day.name || 'program day'}
-                    </button>
+                    </Button>
                 ))}
-                <button type="button" onClick={() => onCreateDay?.(date)}>
+                <Button unstyled type="button" onClick={() => onCreateDay?.(date)}>
                     New program day
-                </button>
+                </Button>
             </div>
         </section>
     );
@@ -46,7 +46,7 @@ function DueGoalsCard({ dueGoals, today, onGoalClick }) {
                 {dueGoals.map(({ goal, icon, completed }) => {
                     const deadline = goal.deadline ?? goal.attributes?.deadline;
                     return (
-                        <button key={goal.id} type="button" className={styles.dueGoal} onClick={() => onGoalClick?.(goal)}>
+                        <Button unstyled key={goal.id} type="button" className={styles.dueGoal} onClick={() => onGoalClick?.(goal)}>
                             <GoalIcon
                                 shape={icon?.shape || 'circle'}
                                 color={icon?.color || 'var(--color-brand-primary)'}
@@ -62,7 +62,7 @@ function DueGoalsCard({ dueGoals, today, onGoalClick }) {
                                         : <GoalDueText deadline={deadline} today={today} />}
                                 </span>
                             </span>
-                        </button>
+                        </Button>
                     );
                 })}
             </div>
@@ -156,7 +156,7 @@ export default function ProgramDayPane({
         : null;
     const withDueGoals = (content) => (dueGoalsCard ? <div className={styles.scopedContent}>{content}{dueGoalsCard}</div> : content);
     if (query.isLoading && !detail) return withDueGoals(<LoadingState label="Loading day details…" />);
-    if (query.error) return withDueGoals(<div className={styles.state} role="alert">Day details could not be loaded. <button onClick={() => query.refetch()}>Retry</button></div>);
+    if (query.error) return withDueGoals(<div className={styles.state} role="alert">Day details could not be loaded. <Button unstyled type="button" onClick={() => query.refetch()}>Retry</Button></div>);
     if (!detail) return withDueGoals(<div className={styles.state}>No program schedule on {formatLiteralDate(date)}.</div>);
 
     const observed = date <= today;
@@ -271,11 +271,12 @@ export default function ProgramDayPane({
                             </div>
                         ) : null}
                         {onEditPlan && occurrence.templates.length ? (
-                            <button
+                            <Button
+                                unstyled
                                 type="button"
                                 className={styles.quietAction}
                                 onClick={() => onEditPlan(occurrence.program_day_id, date)}
-                            >{date < today ? 'View plan' : 'Edit plan'}</button>
+                            >{date < today ? 'View plan' : 'Edit plan'}</Button>
                         ) : null}
                         {occurrence.definition_note ? <p className={styles.note}><strong>Schedule note:</strong> {occurrence.definition_note}</p> : null}
                         <ProgramDayScheduleActions
@@ -293,7 +294,7 @@ export default function ProgramDayPane({
                                 {occurrenceGoals.map((goal) => {
                                     const type = goal.type || goal.attributes?.type;
                                     return (
-                                        <button key={goal.id} type="button" onClick={() => onGoalClick?.(goal)}>
+                                        <Button unstyled key={goal.id} type="button" onClick={() => onGoalClick?.(goal)}>
                                             <GoalIcon
                                                 shape={getGoalIcon?.(type) || 'circle'}
                                                 color={getGoalColor?.(type) || 'var(--color-brand-primary)'}
@@ -301,7 +302,7 @@ export default function ProgramDayPane({
                                                 size={18}
                                             />
                                             <span>{goal.name || goal.attributes?.name}</span>
-                                        </button>
+                                        </Button>
                                     );
                                 })}
                             </div>

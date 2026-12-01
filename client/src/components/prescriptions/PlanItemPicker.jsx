@@ -1,5 +1,6 @@
 import React, { Suspense, useState } from 'react';
 
+import Button from '../atoms/Button';
 import ActivitySelectorPanel from '../common/ActivitySelectorPanel';
 import CircuitBuilderModal from '../circuits/CircuitBuilderModal';
 import { useCircuitDefinitionMutations } from '../../hooks/useCircuitQueries';
@@ -101,9 +102,9 @@ export default function PlanItemPicker({
                     />
                 </div>
             ) : (
-                <button type="button" className={styles.addPlanItem} onClick={() => setOpen(true)}>
+                <Button unstyled type="button" className={styles.addPlanItem} onClick={() => setOpen(true)}>
                     {label}
-                </button>
+                </Button>
             )}
             {activityBuilder ? (
                 <Suspense fallback={null}>

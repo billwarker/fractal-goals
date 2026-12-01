@@ -2,6 +2,7 @@ import React, { useId, useState } from 'react';
 
 import { providerLabel } from '../../utils/storageConnectionCopy';
 import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 import styles from './MediaAttachment.module.css';
 
 const errorText = (error) => error?.response?.data?.error || error?.message || 'Something went wrong. Try again.';
@@ -52,7 +53,7 @@ export default function AttachmentFileRow({ item, draft, disabled = false }) {
                 <div className={styles.renameField}>
                     <label htmlFor={fieldId}>File name in {storage}</label>
                     <span className={styles.renameInput}>
-                        <input id={fieldId} value={name} maxLength={200} disabled={blocked}
+                        <Input unstyled id={fieldId} value={name} maxLength={200} disabled={blocked}
                             aria-describedby={extension ? `${fieldId}-extension` : undefined}
                             onChange={(event) => setName(event.target.value)} />
                         {extension && <span id={`${fieldId}-extension`} className={styles.extension}>{extension}</span>}

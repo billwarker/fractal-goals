@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
+import Button from '../../atoms/Button';
 import { formatLiteralDate } from '../../../utils/dateUtils';
 import { pickBucketDate } from '../../../utils/programDayBuckets';
 import styles from './ProgramDaysView.module.css';
@@ -28,7 +29,8 @@ function Bucket({ label, title, ariaLabel, grow, color, selected, current, bucke
     }, [selected]);
     return (
         <li style={{ flexGrow: grow }}>
-            <button
+            <Button
+                unstyled
                 ref={ref}
                 type="button"
                 className={[styles.bucket, color ? styles.bucketColored : '', empty ? styles.bucketEmpty : '']
@@ -45,7 +47,7 @@ function Bucket({ label, title, ariaLabel, grow, color, selected, current, bucke
             >
                 <span className={styles.bucketLabel}>{label}</span>
                 {current ? <span className={styles.bucketToday} aria-hidden="true" /> : null}
-            </button>
+            </Button>
         </li>
     );
 }

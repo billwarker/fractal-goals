@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 
 import { useGoalLevels } from '../../contexts/GoalLevelsContext';
 import useIsMobile from '../../hooks/useIsMobile';
+import Input from '../atoms/Input';
 import GoalHierarchyList from './GoalHierarchyList';
 import styles from './GoalHierarchySelector.module.css';
 import {
@@ -187,7 +188,8 @@ function GoalHierarchySelector({
         return (
             <div className={styles.controlRow} onClick={(event) => event.stopPropagation()}>
                 <label className={styles.controlLabel} title={disabledReason || "Select this goal"}>
-                    <input
+                    <Input
+                        unstyled
                         type={isSingleSelect ? 'radio' : 'checkbox'}
                         name={isSingleSelect ? 'goal-hierarchy-single-select' : undefined}
                         checked={isSelected}
@@ -204,7 +206,8 @@ function GoalHierarchySelector({
                                 className={`${styles.arrowControlLabel} ${!hasAncestors ? styles.arrowControlDisabled : ''}`}
                                 title={hasAncestors ? 'Select all ancestors' : 'No ancestors to select'}
                             >
-                                <input
+                                <Input
+                                    unstyled
                                     type="checkbox"
                                     checked={areAncestorsSelected}
                                     disabled={selectionDisabled || !hasAncestors}
@@ -218,13 +221,14 @@ function GoalHierarchySelector({
                             className={`${styles.arrowControlLabel} ${!hasDescendants ? styles.arrowControlDisabled : ''}`}
                             title={hasDescendants ? 'Select all descendants' : 'No descendants to select'}
                         >
-                            <input
+                            <Input
+                                unstyled
                                 type="checkbox"
-                            checked={areDescendantsSelected}
-                            disabled={selectionDisabled || !hasDescendants}
-                            onChange={() => toggleRelatedGoals(goalId, descendantIds)}
-                            aria-label={`Select all descendants of ${goal.name}`}
-                        />
+                                checked={areDescendantsSelected}
+                                disabled={selectionDisabled || !hasDescendants}
+                                onChange={() => toggleRelatedGoals(goalId, descendantIds)}
+                                aria-label={`Select all descendants of ${goal.name}`}
+                            />
                             <span aria-hidden="true">↓</span>
                         </label>
                     </>
@@ -325,7 +329,8 @@ function GoalHierarchySelector({
         >
             {searchable && (
                 <div className={styles.searchRow}>
-                    <input
+                    <Input
+                        unstyled
                         type="text"
                         value={searchTerm}
                         placeholder={searchPlaceholder}
@@ -341,7 +346,8 @@ function GoalHierarchySelector({
                 <div className={styles.optionsRow}>
                     {scopeLabel && (
                         <label className={styles.filterControl}>
-                            <input
+                            <Input
+                                unstyled
                                 type="checkbox"
                                 checked={scopeEnabled}
                                 onChange={(event) => setScopeEnabled(event.target.checked)}
@@ -353,7 +359,8 @@ function GoalHierarchySelector({
                     )}
                     {showHideCompletedControl && (
                         <label className={styles.hideCompletedControl}>
-                            <input
+                            <Input
+                                unstyled
                                 type="checkbox"
                                 checked={hideCompletedGoals}
                                 disabled={lockHideCompletedGoals}

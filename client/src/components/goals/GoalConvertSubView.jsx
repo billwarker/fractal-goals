@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 
+import Button from '../atoms/Button';
 import GoalIcon from '../atoms/GoalIcon';
 import { getTypeDisplayName } from '../../utils/goalHelpers';
 import styles from '../GoalDetailModal.module.css';
@@ -32,19 +33,21 @@ export default function GoalConvertSubView({
         const icon = getGoalIcon(canonicalType);
         return (
             <div className={styles.optionsSubView}>
-                <button
+                <Button
+                    unstyled
                     type="button"
                     onClick={() => setPendingLevelId(null)}
                     className={styles.optionsBackButton}
                 >
                     ← Back
-                </button>
+                </Button>
                 <div className={styles.optionsSectionHeader}>Confirm Conversion</div>
                 <div className={styles.optionsSectionHint}>
                     This will change the goal&apos;s level. Any children will remain at their current levels.
                 </div>
                 <div className={styles.levelPickerGrid} style={{ marginTop: 8 }}>
-                    <button
+                    <Button
+                        unstyled
                         type="button"
                         disabled
                         className={styles.levelPickerOption}
@@ -52,9 +55,10 @@ export default function GoalConvertSubView({
                     >
                         <GoalIcon shape={icon} color={color} secondaryColor={secondaryColor} size={20} />
                         {getTypeDisplayName(canonicalType)}
-                    </button>
+                    </Button>
                 </div>
-                <button
+                <Button
+                    unstyled
                     type="button"
                     onClick={() => onSelect(pendingLevelId)}
                     disabled={loading}
@@ -69,20 +73,21 @@ export default function GoalConvertSubView({
                     }}
                 >
                     {loading ? 'Converting...' : 'Confirm Convert'}
-                </button>
+                </Button>
             </div>
         );
     }
 
     return (
         <div className={styles.optionsSubView}>
-            <button
+            <Button
+                unstyled
                 type="button"
                 onClick={onBack}
                 className={styles.optionsBackButton}
             >
                 ← Back
-            </button>
+            </Button>
 
             <div className={styles.optionsSectionHeader}>Convert Level</div>
             <div className={styles.optionsSectionHint}>
@@ -102,7 +107,8 @@ export default function GoalConvertSubView({
                         const secondaryColor = getGoalSecondaryColor(canonicalType);
                         const icon = getGoalIcon(canonicalType);
                         return (
-                            <button
+                            <Button
+                                unstyled
                                 key={level.id}
                                 type="button"
                                 onClick={() => setPendingLevelId(level.id)}
@@ -117,7 +123,7 @@ export default function GoalConvertSubView({
                             >
                                 <GoalIcon shape={icon} color={color} secondaryColor={secondaryColor} size={20} />
                                 {getTypeDisplayName(canonicalType)}
-                            </button>
+                            </Button>
                         );
                     })}
                 </div>

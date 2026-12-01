@@ -208,9 +208,9 @@ export default function SessionSyncIndicator({
                             </li>
                         ))}
                     </ul>
-                    <button type="button" className={styles.reviewToggle} onClick={() => void copyDiagnostics(outbox)}>
+                    <Button unstyled type="button" className={styles.reviewToggle} onClick={() => void copyDiagnostics(outbox)}>
                         Copy sync details for support
-                    </button>
+                    </Button>
                 </div>
             )}
             <div className={`${styles.pill} ${styles[tone]}`} role="status" aria-live="polite">
@@ -218,24 +218,25 @@ export default function SessionSyncIndicator({
                 <span>{label}</span>
                 {detail && <span className={styles.detail}>· {detail}</span>}
                 {finishSession && (
-                    <button type="button" className={styles.reviewToggle} onClick={() => void finishOther(finishSession, outbox)}>
+                    <Button unstyled type="button" className={styles.reviewToggle} onClick={() => void finishOther(finishSession, outbox)}>
                         Finish it
-                    </button>
+                    </Button>
                 )}
                 {offerRetryNow && (
-                    <button type="button" className={styles.reviewToggle} onClick={() => void outbox.retryNow()}>
+                    <Button unstyled type="button" className={styles.reviewToggle} onClick={() => void outbox.retryNow()}>
                         Retry now
-                    </button>
+                    </Button>
                 )}
                 {status.rejected.length > 0 && (
-                    <button
+                    <Button
+                        unstyled
                         type="button"
                         className={styles.reviewToggle}
                         onClick={() => setReviewOpen((open) => !open)}
                         aria-expanded={isReviewOpen}
                     >
                         {isReviewOpen ? 'Hide' : 'Review'}
-                    </button>
+                    </Button>
                 )}
             </div>
         </div>

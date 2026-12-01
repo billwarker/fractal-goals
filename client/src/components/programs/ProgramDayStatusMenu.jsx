@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import Button from '../atoms/Button';
 import { getProgramDayStatusSymbol } from '../../utils/programDayState';
 import ProgramDayStatusMark from './ProgramDayStatusMark';
 import styles from './ProgramSidePane.module.css';
@@ -70,7 +71,8 @@ export default function ProgramDayStatusMenu({
 
     return (
         <div className={styles.dayStatusMenuRoot} ref={rootRef}>
-            <button
+            <Button
+                unstyled
                 type="button"
                 ref={triggerRef}
                 className={styles.dayStatusTrigger}
@@ -78,7 +80,7 @@ export default function ProgramDayStatusMenu({
                 aria-expanded={open}
                 aria-controls={menuId}
                 onClick={() => setOpen((current) => !current)}
-            ><ProgramDayStatusMark status={iconState} decorative /></button>
+            ><ProgramDayStatusMark status={iconState} decorative /></Button>
             {open ? createPortal(
                 <div id={menuId} ref={dropdownRef} className={styles.dayStatusDropdown} role="group" aria-label="Day status options" data-parity-surface="dropdown">
                     <strong>Day status</strong>
@@ -89,23 +91,25 @@ export default function ProgramDayStatusMenu({
                     {occurrenceCount > 1 ? (
                         <p>This status applies to every scheduled definition on this date.</p>
                     ) : null}
-                    <button
+                    <Button
+                        unstyled
                         type="button"
                         disabled={pending || date > today}
                         aria-pressed={manualStatus === 'complete'}
                         title={date > today ? 'Future days cannot be marked complete' : undefined}
                         onClick={() => chooseStatus('complete')}
-                    ><ProgramDayStatusMark status="complete" decorative />Mark complete</button>
-                    <button
+                    ><ProgramDayStatusMark status="complete" decorative />Mark complete</Button>
+                    <Button
+                        unstyled
                         type="button"
                         disabled={pending}
                         aria-pressed={manualStatus === 'rest'}
                         onClick={() => chooseStatus('rest')}
-                    ><ProgramDayStatusMark status="rest" decorative />Mark rest</button>
+                    ><ProgramDayStatusMark status="rest" decorative />Mark rest</Button>
                     {manualStatus ? (
-                        <button type="button" disabled={pending} onClick={() => chooseStatus('automatic')}>
+                        <Button unstyled type="button" disabled={pending} onClick={() => chooseStatus('automatic')}>
                             <ProgramDayStatusMark status="scheduled" decorative />Use automatic status
-                        </button>
+                        </Button>
                     ) : null}
                 </div>,
                 document.body,

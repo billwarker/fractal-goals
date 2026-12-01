@@ -1,10 +1,12 @@
 import React, { useMemo, useState } from 'react';
 
 import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 import Modal from '../atoms/Modal';
 import ModalBody from '../atoms/ModalBody';
 import ModalFooter from '../atoms/ModalFooter';
 import RemoveButton from '../atoms/RemoveButton';
+import Select from '../atoms/Select';
 import ActivitySelectorPanel from '../common/ActivitySelectorPanel';
 import { getGroupBreadcrumb, sortGroupsTreeOrder } from '../../utils/manageActivities';
 import CircuitActivityCard from './CircuitActivityCard';
@@ -100,7 +102,8 @@ export default function CircuitBuilderModal({
                 <div className={styles.form}>
                     <label>
                         <span>Name</span>
-                        <input
+                        <Input
+                            unstyled
                             value={draft.name}
                             maxLength={255}
                             disabled={definitionCreated}
@@ -118,7 +121,8 @@ export default function CircuitBuilderModal({
                     </label>
                     <label>
                         <span>Activity Group</span>
-                        <select
+                        <Select
+                            unstyled
                             value={draft.group_id}
                             disabled={definitionCreated}
                             onChange={(event) => setDraft({ ...draft, group_id: event.target.value })}
@@ -129,7 +133,7 @@ export default function CircuitBuilderModal({
                                     {getGroupBreadcrumb(group.id, activityGroups)}
                                 </option>
                             ))}
-                        </select>
+                        </Select>
                     </label>
 
                     <div className={styles.slotHeader}>

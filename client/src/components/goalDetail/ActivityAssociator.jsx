@@ -6,6 +6,7 @@ import { sortGroupsTreeOrder } from '../../utils/manageActivities';
 import Modal from '../atoms/Modal';
 import Button from '../atoms/Button';
 import CloseButton from '../atoms/CloseButton';
+import Input from '../atoms/Input';
 import { ActivityPicker } from '../activityPicker';
 import notify from '../../utils/notify';
 import ActivityGroupContainer from './ActivityGroupContainer';
@@ -574,12 +575,13 @@ const ActivityAssociator = ({
                         )}
                     </div>
                     {!readOnly && onOpenSelector && (
-                        <button
+                        <Button
+                            unstyled
                             onClick={onOpenSelector}
                             className={styles.inlineAssociateBtn}
                         >
                             + Associate Activities
-                        </button>
+                        </Button>
                     )}
                 </div>
             )}
@@ -590,13 +592,14 @@ const ActivityAssociator = ({
                     {!embedded && (
                         <div className={styles.headerTopLine}>
                             <div className={styles.headerLeft}>
-                                <button
+                                <Button
+                                    unstyled
                                     onClick={onCloseSelector}
                                     className={styles.backBtn}
                                     title="Back to Goal"
                                 >
                                     ←
-                                </button>
+                                </Button>
                             </div>
                             <h3 className={styles.headerTitle}>
                                 Associated Activities
@@ -637,7 +640,8 @@ const ActivityAssociator = ({
                                 </span>
                                 {parentGoalId && (
                                     <label className={styles.inheritCheckbox}>
-                                        <input
+                                        <Input
+                                            unstyled
                                             type="checkbox"
                                             checked={inheritParentActivities}
                                             onChange={(e) => handleInheritFromParentChange(e.target.checked)}
@@ -735,13 +739,14 @@ const ActivityAssociator = ({
             {/* ============ ASSOCIATE BUTTON (selector mode only) ============ */}
             {isSelectorMode && !isDiscoveryActive && !useFooterAssociateAction && !readOnly && (
                 <div className={styles.associateActions}>
-                    <button
+                    <Button
+                        unstyled
                         type="button"
                         onClick={() => setIsDiscoveryActive(true)}
                         className={styles.associateBtn}
                     >
                         + Associate Activities
-                    </button>
+                    </Button>
                 </div>
             )}
 

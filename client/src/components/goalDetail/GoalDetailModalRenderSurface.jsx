@@ -9,6 +9,7 @@ import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { useAttachmentDraft } from '../../hooks/useAttachmentDraft';
 import { useSequenceCompletionChoice } from '../../hooks/useGoalSequenceQueries';
 import notify from '../../utils/notify';
+import Button from '../atoms/Button';
 import CloseButton from '../atoms/CloseButton';
 import GoalIcon from '../atoms/GoalIcon';
 import ModalBackdrop from '../atoms/ModalBackdrop';
@@ -255,7 +256,8 @@ function GoalDetailModalRenderSurface({
                     const secondaryColor = getGoalSecondaryColor(type);
                     const icon = getGoalIcon(type);
                     return (
-                        <button
+                        <Button
+                            unstyled
                             key={type}
                             className={styles.levelPickerOption}
                             style={{ '--level-picker-accent': color }}
@@ -269,17 +271,18 @@ function GoalDetailModalRenderSurface({
                                 className={styles.levelPickerIcon}
                             />
                             {getTypeDisplayName(type)}
-                        </button>
+                        </Button>
                     );
                 })}
             </div>
             {onGoalSelect && parentGoal && (
-                <button
+                <Button
+                    unstyled
                     onClick={() => onGoalSelect(parentGoal)}
                     className={styles.levelPickerBack}
                 >
                     ← Back
-                </button>
+                </Button>
             )}
         </div>
     );

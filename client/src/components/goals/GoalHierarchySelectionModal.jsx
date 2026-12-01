@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
+import Button from '../atoms/Button';
 import Modal from '../atoms/Modal';
 import ModalBody from '../atoms/ModalBody';
 import ModalFooter from '../atoms/ModalFooter';
@@ -90,20 +91,21 @@ function GoalHierarchySelectionModal({
                 {confirmError && <div role="alert" className={styles.error}>{confirmError}</div>}
             </ModalBody>
             <ModalFooter className={styles.footer}>
-                <button
+                <Button
+                    unstyled
                     type="button"
                     className={styles.secondaryButton}
                     onClick={() => setDraftGoalIds([])}
                     disabled={isConfirming}
                 >
                     Clear
-                </button>
-                <button type="button" className={styles.secondaryButton} onClick={onClose} disabled={isConfirming}>
+                </Button>
+                <Button unstyled type="button" className={styles.secondaryButton} onClick={onClose} disabled={isConfirming}>
                     Cancel
-                </button>
-                <button type="button" className={styles.primaryButton} onClick={handleConfirm} disabled={isConfirming}>
+                </Button>
+                <Button unstyled type="button" className={styles.primaryButton} onClick={handleConfirm} disabled={isConfirming}>
                     {isConfirming ? 'Applying…' : (confirmLabel || `Apply (${draftGoalIds.length})`)}
-                </button>
+                </Button>
             </ModalFooter>
         </Modal>
     );

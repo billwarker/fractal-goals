@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 
 import { useSessionPlanCandidates } from '../../hooks/useProgramSessionPlans';
 import { formatLiteralDate } from '../../utils/dateUtils';
+import Select from '../atoms/Select';
 import StepContainer from '../common/StepContainer';
 import StepHeader from './StepHeader';
 import styles from './SessionPlanChooser.module.css';
@@ -91,11 +92,11 @@ function renderChooser({ candidates, value, onChange, loading = false, emptyMess
     return (
         <label className={styles.chooser}>
             <span className={styles.label}>Plan</span>
-            <select value={value} onChange={(event) => onChange(event.target.value)}>
+            <Select unstyled value={value} onChange={(event) => onChange(event.target.value)}>
                 {candidates.filter((candidate) => candidate.is_today).map(optionFor)}
                 {previous.length ? <optgroup label="Previous plans">{previous.map(optionFor)}</optgroup> : null}
                 <option value={TEMPLATE_ONLY}>Template only (no planned values from a program)</option>
-            </select>
+            </Select>
             <span className={styles.hint}>Planned values appear beside each activity as a reference.</span>
         </label>
     );

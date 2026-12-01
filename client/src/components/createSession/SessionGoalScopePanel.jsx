@@ -2,6 +2,7 @@ import React from 'react';
 
 import StepContainer from '../common/StepContainer';
 import GoalHierarchySelector from '../goals/GoalHierarchySelector';
+import Button from '../atoms/Button';
 import Checkbox from '../atoms/Checkbox';
 import ProgramName from '../atoms/ProgramName';
 import styles from './SessionGoalScopePanel.module.css';
@@ -62,7 +63,7 @@ function SessionGoalScopePanel({
             {offScopeGoalCount > 0 ? (
                 <div className={styles.offScopeNotice} role="status">
                     <span>{offScopeGoalCount} selected goal{offScopeGoalCount === 1 ? ' is' : 's are'} outside this program.</span>
-                    <button type="button" onClick={onClearOffScopeGoals}>Remove them</button>
+                    <Button unstyled type="button" onClick={onClearOffScopeGoals}>Remove them</Button>
                 </div>
             ) : null}
             {isLoading ? (
@@ -70,7 +71,7 @@ function SessionGoalScopePanel({
             ) : error ? (
                 <div className={styles.error} role="alert">
                     <span>Could not load activity-derived goals.</span>
-                    <button type="button" onClick={onRetry}>Retry</button>
+                    <Button unstyled type="button" onClick={onRetry}>Retry</Button>
                 </div>
             ) : (
                 <div className={styles.selectorFrame}>

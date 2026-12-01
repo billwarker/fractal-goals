@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 
 import GoalIcon from '../atoms/GoalIcon';
+import Input from '../atoms/Input';
 import { Text } from '../atoms/Typography';
 import { useGoalLevels } from '../../contexts/GoalLevelsContext';
 import styles from './GoalAssociationPicker.module.css';
@@ -46,7 +47,8 @@ function GoalAssociationPicker({
                         key={goal.id}
                         className={`${styles.goalItem} ${isAssociated ? styles.goalItemAssociated : ''}`}
                     >
-                        <input
+                        <Input
+                            unstyled
                             type="radio"
                             name={inputName}
                             checked={selectedGoalId === goal.id}

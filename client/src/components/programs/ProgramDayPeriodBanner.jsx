@@ -1,5 +1,6 @@
 import React from 'react';
 
+import Button from '../atoms/Button';
 import { formatLiteralDate } from '../../utils/dateUtils';
 import { CALENDAR_PERIOD_KIND_LABELS } from '../../utils/programDayState';
 import styles from './ProgramSidePane.module.css';
@@ -20,7 +21,7 @@ export default function ProgramDayPeriodBanner({ period, excused, metWhileAway, 
             <div className={styles.periodBannerHeading}>
                 <strong>{kind} · {period.name}</strong>
                 {onEdit ? (
-                    <button type="button" className={styles.quietAction} onClick={() => onEdit(period)}>Edit</button>
+                    <Button unstyled type="button" className={styles.quietAction} onClick={() => onEdit(period)}>Edit</Button>
                 ) : null}
             </div>
             <span className={styles.periodBannerMeta}>

@@ -4,6 +4,7 @@ import { useGoalSequence } from '../../hooks/useGoalSequenceQueries';
 import { useOwnedNoteCount } from '../../hooks/useOwnedNoteCount';
 import { notesPhrase } from '../../utils/noteTypes';
 import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 import styles from '../GoalDetailModal.module.css';
 
 /**
@@ -26,7 +27,7 @@ export default function GoalDeleteConfirmSubView({ rootId, goal, goalId, childCo
 
     return (
         <div className={styles.optionsSubView}>
-            <button type="button" onClick={onBack} className={styles.optionsBackButton}>← Back</button>
+            <Button unstyled type="button" onClick={onBack} className={styles.optionsBackButton}>← Back</Button>
             <div className={styles.optionsSectionHeader}>Delete goal?</div>
             <div className={styles.optionsSectionHint}>
                 {needsTyping
@@ -35,14 +36,15 @@ export default function GoalDeleteConfirmSubView({ rootId, goal, goalId, childCo
             </div>
             {nextStep ? (
                 <label className={styles.sequenceCheckbox}>
-                    <input type="checkbox" checked={beginNext} onChange={(event) => setBeginNext(event.target.checked)} />
+                    <Input unstyled type="checkbox" checked={beginNext} onChange={(event) => setBeginNext(event.target.checked)} />
                     Begin next goal in sequence: <strong>{nextStep.name}</strong>
                 </label>
             ) : null}
             {needsTyping ? (
                 <label className={styles.optionsSectionHint}>
                     Type <strong>delete</strong> to confirm
-                    <input
+                    <Input
+                        unstyled
                         type="text"
                         value={typed}
                         onChange={(event) => setTyped(event.target.value)}

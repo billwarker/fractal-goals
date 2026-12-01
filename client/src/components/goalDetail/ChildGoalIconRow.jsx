@@ -4,6 +4,7 @@ import { useGoalLevels } from '../../contexts/GoalLevelsContext';
 import { getGoalNodeId, getGoalNodeName } from '../../utils/goalNodeModel';
 import { orderSequencedSiblings } from '../../utils/goalSequenceOrder';
 import { isSMART } from '../../utils/smartHelpers';
+import Button from '../atoms/Button';
 import GoalIcon from '../atoms/GoalIcon';
 import Tooltip from '../atoms/Tooltip';
 import styles from './ChildGoalIconRow.module.css';
@@ -44,14 +45,15 @@ function ChildGoalIconRow({ childGoals, childType, onGoalSelect }) {
                             {step != null ? <span className={styles.step} aria-hidden="true">{step}</span> : null}
                             <Tooltip label={label}>
                                 {onGoalSelect ? (
-                                    <button
+                                    <Button
+                                        unstyled
                                         type="button"
                                         className={styles.button}
                                         aria-label={label}
                                         onClick={() => onGoalSelect(child)}
                                     >
                                         {icon}
-                                    </button>
+                                    </Button>
                                 ) : (
                                     <span className={styles.button} aria-label={label} role="img" tabIndex={0}>{icon}</span>
                                 )}

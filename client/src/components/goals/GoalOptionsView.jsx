@@ -16,7 +16,9 @@ import GoalDeleteConfirmSubView from './GoalDeleteConfirmSubView';
 import GoalHierarchyList from './GoalHierarchyList';
 import GoalSequenceSubView, { sequenceCandidates } from './GoalSequenceSubView';
 import GoalConvertSubView from './GoalConvertSubView';
+import Button from '../atoms/Button';
 import GoalIcon from '../atoms/GoalIcon';
+import Input from '../atoms/Input';
 import styles from '../GoalDetailModal.module.css';
 
 const toId = (value) => (value == null ? null : String(value));
@@ -295,7 +297,8 @@ function GoalOptionsView({
     return (
         <div className={styles.optionsSubView}>
             {options.filter(Boolean).map((option) => (
-                <button
+                <Button
+                    unstyled
                     key={option.label}
                     type="button"
                     onClick={option.onClick}
@@ -309,7 +312,7 @@ function GoalOptionsView({
                 >
                     <span className={styles.optionButtonTitle}>{option.label}</span>
                     <span className={styles.optionButtonDescription}>{option.description}</span>
-                </button>
+                </Button>
             ))}
         </div>
     );
@@ -381,20 +384,22 @@ function GoalMoveSubView({
 
     return (
         <div className={styles.optionsSubView}>
-            <button
+            <Button
+                unstyled
                 type="button"
                 onClick={onBack}
                 className={styles.optionsBackButton}
             >
                 ← Back
-            </button>
+            </Button>
 
             <div className={styles.optionsSectionHeader}>Move Goal</div>
             <div className={styles.optionsSectionHint}>
                 Choose any eligible parent from the hierarchy.
             </div>
 
-            <input
+            <Input
+                unstyled
                 type="text"
                 placeholder="Search eligible parents..."
                 value={search}
@@ -429,7 +434,8 @@ function GoalMoveSubView({
             )}
 
             {selectedId && (
-                <button
+                <Button
+                    unstyled
                     type="button"
                     onClick={() => onSelect(selectedId)}
                     disabled={loading}
@@ -444,7 +450,7 @@ function GoalMoveSubView({
                     }}
                 >
                     {loading ? 'Moving...' : 'Confirm Move'}
-                </button>
+                </Button>
             )}
         </div>
     );

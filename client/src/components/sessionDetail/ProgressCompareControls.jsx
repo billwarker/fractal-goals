@@ -3,7 +3,9 @@ import React, { useState } from 'react';
 import { useActivityTagCatalog, useProgressComparisonMutation } from '../../hooks/useActivityTags';
 import { formatError } from '../../utils/mutationNotify';
 import notify from '../../utils/notify';
+import Button from '../atoms/Button';
 import ChevronIcon from '../atoms/ChevronIcon';
+import Input from '../atoms/Input';
 import ActivityTagBadges from '../common/ActivityTagBadges';
 import SessionTemplateNameBadge from '../common/SessionTemplateNameBadge';
 import TagChipPicker from '../common/TagChipPicker';
@@ -79,12 +81,12 @@ export function describeComparison(instance, timeline) {
 export function ProgressCompareBar({ instance, timeline, onExpand }) {
     const { scope, count, countTitle, summary } = describeComparison(instance, timeline);
     return (
-        <button type="button" className={styles.compareDockBar} onClick={onExpand} aria-label={`Compare with: ${scope}. Show comparison`}>
+        <Button unstyled type="button" className={styles.compareDockBar} onClick={onExpand} aria-label={`Compare with: ${scope}. Show comparison`}>
             <strong className={styles.compareTitle}>{scope}</strong>
             <span className={styles.compareDockSummary}>{summary}</span>
             {count ? <span className={styles.cohortCount} title={countTitle}>{count}</span> : null}
             <ChevronIcon size={14} direction="down" />
-        </button>
+        </Button>
     );
 }
 
@@ -161,7 +163,8 @@ export default function ProgressCompareControls({ rootId, activityId, instance, 
                     className={styles.scopeToggle}
                     title={scope ? undefined : `This session has no ${key === 'sameTemplate' ? 'session template' : 'program day'}`}
                 >
-                    <input
+                    <Input
+                        unstyled
                         type="checkbox"
                         checked={choice[key]}
                         disabled={!scope}
@@ -180,7 +183,8 @@ export default function ProgressCompareControls({ rootId, activityId, instance, 
         <section ref={sectionRef} className={styles.compareSection} aria-labelledby="compare-with-label">
         <h3 id="compare-with-label" className={styles.compareSectionLabel}>Compare with</h3>
         <div className={styles.compareControls} aria-label="Progress comparison">
-            <button
+            <Button
+                unstyled
                 type="button"
                 className={styles.compareHeader}
                 aria-expanded={open}
@@ -192,7 +196,7 @@ export default function ProgressCompareControls({ rootId, activityId, instance, 
                     {count ? <span className={styles.cohortCount} title={countTitle}>{count}</span> : null}
                     <ChevronIcon size={14} direction={open ? 'up' : 'down'} />
                 </span>
-            </button>
+            </Button>
             {!open ? (
                 <>
                     <hr className={styles.compareDivider} />
@@ -205,7 +209,8 @@ export default function ProgressCompareControls({ rootId, activityId, instance, 
             <fieldset className={styles.compareModes} aria-labelledby="compare-with-label" disabled={isPending}>
                 {MODES.map(([mode, label]) => (
                     <label key={mode} className={`${styles.compareMode} ${choice.mode === mode ? styles.compareModeSelected : ''}`}>
-                        <input
+                        <Input
+                            unstyled
                             type="radio"
                             name={`compare-mode-${instance.id}`}
                             checked={choice.mode === mode}

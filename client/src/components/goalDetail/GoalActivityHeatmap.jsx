@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 import { useTimezone } from '../../contexts/TimezoneContext';
 import { resolveGoalLevel, useGoalLevels } from '../../contexts/GoalLevelsContext';
 import { useGoalActivityHeatmap } from '../../hooks/useGoalActivityHeatmap';
@@ -51,7 +52,7 @@ function GoalActivityCalendar({ rootId, goalId, goal, timezone, goalColor, snaps
                     <h3>Timeline</h3>
                     <div className={styles.controls}>
                         <label className={styles.scope}>
-                            <input type="checkbox" data-readonly-allow checked={includeChildren} onChange={(event) => { setIncludeChildren(event.target.checked); setSelectedDate(null); setPreviewDay(null); }} />
+                            <Input unstyled type="checkbox" data-readonly-allow checked={includeChildren} onChange={(event) => { setIncludeChildren(event.target.checked); setSelectedDate(null); setPreviewDay(null); }} />
                             Include children
                         </label>
                     </div>

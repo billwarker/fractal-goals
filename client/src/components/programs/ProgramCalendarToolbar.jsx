@@ -1,5 +1,7 @@
 import React from 'react';
 
+import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 import styles from './ProgramCalendarView.module.css';
 
 /** Multi-day selection toggle, current selection label, and Add Block action. */
@@ -14,7 +16,8 @@ export function ProgramCalendarBlockControls({
 }) {
     return (
         <div className={styles.headerActions}>
-            <button
+            <Button
+                unstyled
                 type="button"
                 ref={selectionModeButtonRef}
                 onClick={() => setBlockCreationMode(!blockCreationMode)}
@@ -22,18 +25,19 @@ export function ProgramCalendarBlockControls({
                 aria-pressed={blockCreationMode}
             >
                 {blockCreationMode ? 'Selecting Multiple Days' : (isMobile ? 'Select Days' : 'Select Multiple Days')}
-            </button>
+            </Button>
             {selectedRangeLabel ? (
                 <span className={styles.selectionLabel}>{selectedRangeLabel}</span>
             ) : null}
             {showAddBlockButton ? (
-                <button
+                <Button
+                    unstyled
                     type="button"
                     onClick={onAddBlockClick}
                     className={`${styles.customBtn} ${styles.addBlockBtn}`}
                 >
                     + Add Block
-                </button>
+                </Button>
             ) : null}
         </div>
     );
@@ -52,18 +56,18 @@ export default function ProgramCalendarToolbar({
     return (
         <div className={styles.pageToolbar}>
             <div className={styles.toolbarNavigation} aria-label="Calendar navigation" role="group">
-                <button type="button" className={styles.toolbarButton} aria-label="Previous month" onClick={onPrevious}>
+                <Button unstyled type="button" className={styles.toolbarButton} aria-label="Previous month" onClick={onPrevious}>
                     ‹
-                </button>
-                <button type="button" className={styles.toolbarButton} aria-label="Next month" onClick={onNext}>
+                </Button>
+                <Button unstyled type="button" className={styles.toolbarButton} aria-label="Next month" onClick={onNext}>
                     ›
-                </button>
-                <button type="button" className={styles.toolbarButton} onClick={onToday}>
+                </Button>
+                <Button unstyled type="button" className={styles.toolbarButton} onClick={onToday}>
                     Today
-                </button>
+                </Button>
                 {onContinuousToggle ? (
                     <label className={styles.continuousToggle}>
-                        <input type="checkbox" checked={continuous} onChange={onContinuousToggle} />
+                        <Input unstyled type="checkbox" checked={continuous} onChange={onContinuousToggle} />
                         <span>Continuous</span>
                     </label>
                 ) : null}

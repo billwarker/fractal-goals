@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { useActivities } from '../../contexts/ActivitiesContext';
 import { useGoalLevels } from '../../contexts/GoalLevelsContext';
 import { useFractalTree } from '../../hooks/useGoalQueries';
+import Button from '../atoms/Button';
 import ModalBackdrop from '../atoms/ModalBackdrop';
 import ActivityBuilderForm from '../activityBuilder/ActivityBuilderForm';
 import { flattenGoals } from '../activityBuilder/activityBuilderUtils';
@@ -21,7 +22,7 @@ function InlineActivityBuilderModal({ rootId, goalId = null, activityGroups = []
         <ModalBackdrop className={styles.topLayerModalOverlay} onClose={onCancel}>
             <div className={styles.topLayerModalContent} onClick={(event) => event.stopPropagation()}>
                 <div className={styles.activityBuilderHeader}>
-                    <button onClick={onCancel} className={styles.backButton}>←</button>
+                    <Button unstyled onClick={onCancel} className={styles.backButton}>←</Button>
                     <h3 style={{ margin: 0, fontSize: '16px', color: 'var(--color-text-primary)', flex: 1 }}>
                         {draftName.trim()
                             ? `${activityTemplate ? 'Copy Activity' : 'Create New Activity'}: ${draftName.trim()}`

@@ -2,6 +2,7 @@ import React, { useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 
+import Button from '../atoms/Button';
 import CompletionCheckBadge from '../common/CompletionCheckBadge';
 import SessionTemplateNameBadge from '../common/SessionTemplateNameBadge';
 import useAnchoredMenuController from '../../hooks/useAnchoredMenuController';
@@ -23,7 +24,8 @@ function SessionCreditMenu({ session, actions, pending, onChoose }) {
 
     return (
         <div className={styles.creditMenuRoot} ref={anchorRef}>
-            <button
+            <Button
+                unstyled
                 type="button"
                 className={styles.creditMenuTrigger}
                 aria-label={`Change how ${session.name} counts toward this day`}
@@ -32,17 +34,18 @@ function SessionCreditMenu({ session, actions, pending, onChoose }) {
                 aria-controls={open ? menuId : undefined}
                 disabled={pending}
                 onClick={() => setOpen((current) => !current)}
-            ><span aria-hidden="true">⋯</span></button>
+            ><span aria-hidden="true">⋯</span></Button>
             {open ? createPortal(
                 <div id={menuId} ref={menuRef} className={styles.creditMenu} role="menu" aria-label="Session credit">
                     {actions.map((action) => (
-                        <button
+                        <Button
+                            unstyled
                             key={action.key}
                             type="button"
                             role="menuitem"
                             disabled={pending}
                             onClick={() => choose(action)}
-                        >{action.label}</button>
+                        >{action.label}</Button>
                     ))}
                 </div>,
                 document.body,
@@ -79,14 +82,15 @@ export default function ProgramDaySessionRow({
             <div className={styles.sessionIdentity}>
                 {/* A quick session opens over the program, as on the Sessions page; others open their page. */}
                 {isQuickSession(session) ? (
-                    <button
+                    <Button
+                        unstyled
                         type="button"
                         className={`${styles.sessionRow} ${styles.sessionRowButton}`}
                         aria-haspopup="dialog"
                         onClick={() => setQuickSessionOpen(true)}
                     >
                         {identity}
-                    </button>
+                    </Button>
                 ) : (
                     <Link to={`/${rootId}/session/${session.id}`} className={styles.sessionRow}>
                         {identity}

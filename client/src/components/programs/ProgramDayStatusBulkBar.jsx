@@ -1,5 +1,6 @@
 import React from 'react';
 
+import Button from '../atoms/Button';
 import ProgramDayStatusMark from './ProgramDayStatusMark';
 
 import styles from '../../pages/ProgramCalendarPage.module.css';
@@ -15,19 +16,20 @@ export default function ProgramDayStatusBulkBar({
             <strong aria-live="polite">
                 {dates.length} selected{scheduledDates.length !== dates.length ? ` · ${scheduledDates.length} scheduled` : ''}
             </strong>
-            <button
+            <Button
+                unstyled
                 type="button"
                 disabled={noScheduled || hasFutureDate || pending}
                 onClick={() => onApply('complete')}
                 title={hasFutureDate ? 'Future days cannot be marked complete' : undefined}
                 aria-describedby={hasFutureDate ? 'program-status-future-hint' : undefined}
-            ><ProgramDayStatusMark status="complete" size="sm" decorative />Complete</button>
-            <button type="button" disabled={noScheduled || pending} onClick={() => onApply('rest')}><ProgramDayStatusMark status="rest" size="sm" decorative />Rest</button>
-            <button type="button" disabled={noScheduled || pending} onClick={() => onApply('automatic')}><ProgramDayStatusMark status="scheduled" size="sm" decorative />Automatic</button>
+            ><ProgramDayStatusMark status="complete" size="sm" decorative />Complete</Button>
+            <Button unstyled type="button" disabled={noScheduled || pending} onClick={() => onApply('rest')}><ProgramDayStatusMark status="rest" size="sm" decorative />Rest</Button>
+            <Button unstyled type="button" disabled={noScheduled || pending} onClick={() => onApply('automatic')}><ProgramDayStatusMark status="scheduled" size="sm" decorative />Automatic</Button>
             {onPlanTimeOff ? (
-                <button type="button" disabled={!dates.length || pending} onClick={onPlanTimeOff}>Plan event…</button>
+                <Button unstyled type="button" disabled={!dates.length || pending} onClick={onPlanTimeOff}>Plan event…</Button>
             ) : null}
-            <button type="button" disabled={pending} onClick={onCancel}>Cancel</button>
+            <Button unstyled type="button" disabled={pending} onClick={onCancel}>Cancel</Button>
             {hasFutureDate ? (
                 <span id="program-status-future-hint" className={styles.dayStatusSelectionHint}>
                     Future days cannot be marked complete; Rest or Automatic remains available.

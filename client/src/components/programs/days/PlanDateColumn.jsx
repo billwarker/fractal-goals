@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useProgramDayPlans, useProgramSessionPlanMutations } from '../../../hooks/useProgramSessionPlans';
 import { formatLiteralDate } from '../../../utils/dateUtils';
 import { occurrenceStatus, planCardElementId } from '../../../utils/programDaysView';
+import Button from '../../atoms/Button';
 import EmptyState from '../../common/EmptyState';
 import ProgramDayStatusMark from '../ProgramDayStatusMark';
 import LoadingState from '../../common/LoadingState';
@@ -131,7 +132,7 @@ export default function PlanDateColumn({
             {plansQuery.isLoading ? <LoadingState label="Loading plans…" /> : null}
             {plansQuery.error ? (
                 <p className={styles.state} role="alert">
-                    Plans could not be loaded. <button type="button" onClick={() => plansQuery.refetch()}>Retry</button>
+                    Plans could not be loaded. <Button unstyled type="button" onClick={() => plansQuery.refetch()}>Retry</Button>
                 </p>
             ) : null}
             {dayEntries.map((entry) => (entry.logged_sessions?.length

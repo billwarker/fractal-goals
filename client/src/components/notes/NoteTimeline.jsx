@@ -7,6 +7,7 @@
 import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarIcon } from '../atoms/AppIcons';
+import Button from '../atoms/Button';
 import GoalIcon from '../atoms/GoalIcon';
 import { LightningIcon, TimerIcon } from '../analytics/AnalyticsIcons';
 import { useGoalLevels } from '../../contexts/GoalLevelsContext';
@@ -204,7 +205,7 @@ function NoteTimeline({
             <div className={styles.timeline}>
                 {notes.map(note => renderNote(note))}
                 {hasMore && (
-                    <button className={styles.loadMoreBtn} onClick={onLoadMore}>Load more</button>
+                    <Button unstyled type="button" className={styles.loadMoreBtn} onClick={onLoadMore}>Load more</Button>
                 )}
             </div>
         );
@@ -330,7 +331,7 @@ function NoteTimeline({
             </div>
 
             {hasMore && (
-                <button className={styles.loadMoreBtn} onClick={onLoadMore}>Load more</button>
+                <Button unstyled type="button" className={styles.loadMoreBtn} onClick={onLoadMore}>Load more</Button>
             )}
         </div>
     );
