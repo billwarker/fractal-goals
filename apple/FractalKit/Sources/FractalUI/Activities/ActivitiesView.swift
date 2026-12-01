@@ -232,7 +232,8 @@ struct ActivitiesView: View {
     private func activityCard(_ activity: JSONValue) -> some View {
         let metrics = activity["metric_definitions"]?.array ?? []
         let multiplicative = metrics.filter { $0["is_multiplicative"]?.bool != false }.count
-        return CatalogueCard(name: activity["name"]?.string ?? "", description: activity["description"]?.string,
+        let open = { sheet = .activity(activity, copy: false) }
+        return CatalogueCard(name: activity["name"]?.string ?? "", description: activity["description"]?.string, open: open,
                              usage: CatalogueFormat.usage(model.usage(activity: activity["id"]?.string ?? ""))) {
             if activity["has_sets"]?.bool == true { Indicator(text: "Sets", color: ThemeColor("color-mode-sets")) }
             if activity["has_splits"]?.bool == true { Indicator(text: "Splits", color: ThemeColor("color-mode-splits")) }
@@ -245,7 +246,7 @@ struct ActivitiesView: View {
             Button("Duplicate") { sheet = .activity(activity, copy: true) }.buttonStyle(GhostButtonStyle())
             Button("Delete") { deleting = .activity(activity) }.buttonStyle(GhostButtonStyle())
         }
-        .onTapGesture { sheet = .activity(activity, copy: false) }
+        .onTapGesture(perform: open)
         .accessibilityAddTraits(.isButton)
         .contextMenu { moveMenu(activity) }
     }
@@ -264,7 +265,8 @@ struct ActivitiesView: View {
 
     /// CircuitDefinitionCard: name, description, usage, Circuit and its activities in order; Duplicate and Delete.
     private func circuitCard(_ circuit: JSONValue) -> some View {
-        CatalogueCard(name: circuit["name"]?.string ?? "", description: circuit["description"]?.string,
+        let open = { sheet = .circuit(circuit, copy: false) }
+        return CatalogueCard(name: circuit["name"]?.string ?? "", description: circuit["description"]?.string, open: open,
                       usage: CatalogueFormat.usage(circuit["instantiation_summary"])) {
             Indicator(text: "Circuit", color: Palette.brand)
             ForEach(Array((circuit["slots"]?.array ?? []).enumerated()), id: \.offset) { index, slot in
@@ -274,7 +276,7 @@ struct ActivitiesView: View {
             Button("Duplicate") { sheet = .circuit(circuit, copy: true) }.buttonStyle(GhostButtonStyle())
             Button("Delete") { deleting = .circuit(circuit) }.buttonStyle(GhostButtonStyle())
         }
-        .onTapGesture { sheet = .circuit(circuit, copy: false) }
+        .onTapGesture(perform: open)
         .accessibilityAddTraits(.isButton)
     }
 
@@ -321,6 +323,9 @@ struct ActivitiesView: View {
 struct CatalogueCard<Indicators: View, Actions: View>: View {
     let name: String
     let description: String?
+    /// Opens the item: the card's tap, and VoiceOver's on its name (not on the whole card, whose buttons keep
+    /// their own actions).
+    let open: () -> Void
     let usage: String
     @ViewBuilder let indicators: Indicators
     @ViewBuilder let actions: Actions
@@ -329,6 +334,7 @@ struct CatalogueCard<Indicators: View, Actions: View>: View {
         VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(name).font(Metric.font("base", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                    .accessibilityAction(.default, open)
                 if let description, !description.isEmpty {
                     Text(description).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                 }

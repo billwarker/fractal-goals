@@ -230,3 +230,14 @@ private struct ParitySurface: ViewModifier {
 extension View {
     func paritySurface(_ kind: String) -> some View { modifier(ParitySurface(kind: kind)) }
 }
+
+extension View {
+    /// A tap that VoiceOver can perform too: `onTapGesture` alone gives assistive technology (and the recipe
+    /// driver, apple/App/Sources/RecipeDriver.swift) nothing to activate. Only on a view with no controls in it:
+    /// an accessibility action passes down to the elements inside and overrides their buttons. For a card, tap
+    /// the card and put `.accessibilityAction(.default, …)` on its name (CatalogueCard). A backdrop's
+    /// tap-to-close, hidden from accessibility, keeps `onTapGesture`.
+    func onActivate(perform action: @escaping () -> Void) -> some View {
+        onTapGesture(perform: action).accessibilityAction(.default, action)
+    }
+}

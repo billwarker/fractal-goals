@@ -32,7 +32,11 @@ struct FractalGoalsApp: App {
         _model = State(initialValue: AppModel(configuration: configuration,
                                               transport: testing ? UITestNetworkTransport(connectivity: connectivity) : URLSession.shared,
                                               credentials: credentials, directory: directory, connectivity: connectivity))
-        if testing { UITestNetwork.listen(connectivity) }
+        if testing {
+            UITestNetwork.listen(connectivity)
+            // Nothing to wait out between a tap and the screen it opens: tests wait for what appears, not time.
+            UIView.setAnimationsEnabled(false)
+        }
     }
 
     var body: some Scene {
@@ -43,6 +47,7 @@ struct FractalGoalsApp: App {
             } else {
                 RootView(legal: Self.legal)
                     .environment(model)
+                    .task { if RecipeDriver.requested { await RecipeDriver.run(model: model) } }
             }
             #else
             RootView(legal: Self.legal)

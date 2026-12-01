@@ -4,7 +4,7 @@
 // that opens (its box, colours, radius, shadow) with a screenshot of the screen and of the surface, in light
 // and dark. apple/App/UITests/SurfaceRecipeTests.swift does the same in the app; surface-diff.mjs compares.
 //
-//   node scripts/surface-recipes.mjs [--only <id,…>] [--out <dir>]   (default apple/.build/recipes/web)
+//   node scripts/surface-recipes.mjs [--only <id,…>] [--out <dir>] [--pages 4]   (default apple/.build/recipes/web)
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -56,50 +56,83 @@ function measure(selector) {
     };
 }
 
+/** Waits until the surface stops moving (an opening animation), rather than for a fixed time. */
+async function settled(page, selector) {
+    const surface = page.locator(selector).last();
+    await surface.waitFor({ timeout: 5000 });
+    // The opening transitions, once they have started (two frames on), to their end.
+    // Content that arrives later starts its own, so look again until none is left: not the ones that never
+    // end (a spinner), and never longer than a second in all.
+    await page.evaluate(async () => {
+        const frame = () => new Promise((done) => requestAnimationFrame(done));
+        const deadline = performance.now() + 1000;
+        await frame();
+        await frame();
+        while (performance.now() < deadline && document.getAnimations().some((animation) => animation.playState === 'running'
+            && animation.effect?.getComputedTiming().iterations !== Infinity)) await frame();
+    });
+    // Then the box holding still across three readings.
+    let last = null;
+    let still = 0;
+    for (let tries = 0; tries < 30 && still < 2; tries += 1) {
+        const box = await surface.boundingBox();
+        const now = box && [box.x, box.y, box.width, box.height].map(Math.round).join(',');
+        still = now && now === last ? still + 1 : 0;
+        last = now;
+        await page.waitForTimeout(50);
+    }
+}
+
+async function run(page, theme, recipe) {
+    const result = results[recipe.id];
+    try {
+        await page.goto(`${BASE}/${ROOT_ID}/${recipe.open}`);
+        await page.waitForLoadState('networkidle');
+        // Each tap waits for its target to be visible and still, as Playwright's clicks do.
+        for (const each of recipe.steps) await step(page, each);
+        await settled(page, SURFACES[recipe.surface]);
+        result[theme] = await page.evaluate(measure, SURFACES[recipe.surface]);
+        fs.mkdirSync(path.join(out, theme), { recursive: true });
+        await page.screenshot({ path: path.join(out, theme, `${recipe.id}.screen.png`) });
+        await page.locator(SURFACES[recipe.surface]).last().screenshot({ path: path.join(out, theme, `${recipe.id}.png`) });
+    } catch (error) {
+        result[theme] = { error: error.message.split('\n')[0] };
+    }
+}
+
 fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 // A run of some recipes (--only) updates theirs and keeps the rest.
 const resultsFile = path.join(out, 'results.json');
 const results = fs.existsSync(resultsFile) ? JSON.parse(fs.readFileSync(resultsFile, 'utf8')) : {};
+// Both themes at once, each with a few pages working through the recipes (--pages, default 4).
+const PAGES = Number(option('--pages', 4));
+const queue = recipes.filter((recipe) => !only || only.includes(recipe.id));
+// One entry per recipe before the themes start, so the two runs write into the same object.
+for (const recipe of queue) results[recipe.id] = { ...results[recipe.id], component: recipe.component, surface: recipe.surface };
 try {
-    for (const theme of ['light', 'dark']) {
+    await Promise.all(['light', 'dark'].map(async (theme) => {
         // Signed in as the showcase account from the saved state (lib/showcaseSession.mjs): no sign-in per run.
-        const { context, page } = await showcaseContext(browser, BASE, { viewport: VIEWPORT, deviceScaleFactor: 3, isMobile: true, hasTouch: true, colorScheme: theme });
+        const { context, page: first } = await showcaseContext(browser, BASE, { viewport: VIEWPORT, deviceScaleFactor: 3, isMobile: true, hasTouch: true, colorScheme: theme });
         // The account's appearance setting would override the theme; pin it, as the sweep does.
-        await page.route('**/api/auth/me', async (route) => {
+        await context.route('**/api/auth/me', async (route) => {
             const response = await route.fetch();
             const body = await response.json().catch(() => null);
             if (body?.preferences) delete body.preferences.appearance;
             await route.fulfill({ response, json: body ?? undefined });
         });
-        await page.route('**/api/auth/preferences', (route) => route.fulfill({ status: 204, body: '' }));
-        await page.addInitScript((mode) => {
+        await context.route('**/api/auth/preferences', (route) => route.fulfill({ status: 204, body: '' }));
+        await context.addInitScript((mode) => {
             localStorage.setItem('theme', mode);
             localStorage.setItem('theme-preference', JSON.stringify({ mode }));
         }, theme);
-        for (const recipe of recipes) {
-            if (only && !only.includes(recipe.id)) continue;
-            const result = (results[recipe.id] = { ...results[recipe.id], component: recipe.component, surface: recipe.surface });
-            try {
-                await page.goto(`${BASE}/${ROOT_ID}/${recipe.open}`);
-                await page.waitForLoadState('networkidle');
-                await page.waitForTimeout(800);
-                for (const each of recipe.steps) {
-                    await step(page, each);
-                    await page.waitForTimeout(600);
-                }
-                await page.locator(SURFACES[recipe.surface]).last().waitFor({ timeout: 5000 });
-                await page.waitForTimeout(400);
-                result[theme] = await page.evaluate(measure, SURFACES[recipe.surface]);
-                fs.mkdirSync(path.join(out, theme), { recursive: true });
-                await page.screenshot({ path: path.join(out, theme, `${recipe.id}.screen.png`) });
-                await page.locator(SURFACES[recipe.surface]).last().screenshot({ path: path.join(out, theme, `${recipe.id}.png`) });
-            } catch (error) {
-                result[theme] = { error: error.message.split('\n')[0] };
-            }
-        }
+        const pending = [...queue];
+        const pages = [first, ...await Promise.all(Array.from({ length: Math.min(PAGES, pending.length) - 1 }, () => context.newPage()))];
+        await Promise.all(pages.map(async (page) => {
+            for (let recipe = pending.shift(); recipe; recipe = pending.shift()) await run(page, theme, recipe);
+        }));
         await context.close();
-    }
+    }));
 } finally {
     await browser.close();
 }

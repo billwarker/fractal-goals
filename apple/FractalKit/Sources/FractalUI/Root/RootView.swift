@@ -38,13 +38,15 @@ public struct RootView: View {
             case .updateRequired:
                 UpdateRequiredView(appURL: model.configuration.baseURL)
             case .ready:
-                MainView()
+                // A UI test's open link builds the screens again at its page (UITestControl).
+                MainView().id(UITestControl.shared.generation)
             }
         }
         .background(Palette.appBackground)
         .measuresViewport()
         .modifier(AppearanceFollower())
         .onOpenURL { url in
+            if UITestControl.shared.handle(url) { return }
             guard let link = SignInDeepLink.parse(url) else { return }
             switch link {
             case .invite(let key, let email):
@@ -103,12 +105,10 @@ struct MainView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var path: [Route] = MainView.startPath
 
-    /// UI tests can open straight at a page by its web path (`FRACTAL_UI_START=/<root>/programs`), rather than
-    /// picking the fractal and finding the page on every launch.
-    static var startPath: [Route] {
-        guard ProcessInfo.processInfo.arguments.contains("--ui-testing"),
-              let start = ProcessInfo.processInfo.environment["FRACTAL_UI_START"], !start.isEmpty else { return [] }
-        return [.page(start)]
+    /// UI tests can open straight at a page by its web path (`FRACTAL_UI_START=/<root>/programs`, or an open
+    /// link: UITestControl), rather than picking the fractal and finding the page each time.
+    @MainActor static var startPath: [Route] {
+        UITestControl.shared.start.map { [.page($0)] } ?? []
     }
 
     var body: some View {
@@ -142,6 +142,15 @@ struct MainView: View {
                 }
         }
         .tint(Palette.textPrimary)
+        .background {
+            // UI tests wait for this to show the open link they just sent before tapping (UITestControl).
+            if UITestControl.enabled {
+                Color.clear
+                    .accessibilityElement()
+                    .accessibilityIdentifier("ui-test.page")
+                    .accessibilityValue("\(UITestControl.shared.generation)")
+            }
+        }
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active { model.startPolling() } else { model.stopPolling() }
         }
@@ -154,12 +163,6 @@ struct AppearanceFollower: ViewModifier {
     @Environment(AppModel.self) private var model
     @State private var minute = AppearanceFollower.currentMinute()
 
-    /// UI tests pin the theme, as the web's captures do, whatever the account has chosen.
-    static let testingScheme: ColorScheme? = {
-        guard ProcessInfo.processInfo.arguments.contains("--ui-testing"),
-              let forced = ProcessInfo.processInfo.environment["FRACTAL_UI_THEME"] else { return nil }
-        return forced == "dark" ? .dark : .light
-    }()
 
     static func currentMinute() -> Int {
         let parts = Calendar.current.dateComponents([.hour, .minute], from: Date())
@@ -174,7 +177,8 @@ struct AppearanceFollower: ViewModifier {
         case .dark: .dark
         case .schedule: preference.theme(atMinute: minute, systemPrefersLight: true) == .dark ? .dark : .light
         }
-        let scheme = Self.testingScheme ?? chosen
+        // UI tests pin the theme, as the web's captures do, whatever the account has chosen.
+        let scheme = UITestControl.shared.theme ?? chosen
         content
             .preferredColorScheme(scheme)
             .task(id: preference.mode == .schedule) {

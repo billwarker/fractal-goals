@@ -4,7 +4,7 @@
 // app's frames are taken from below its top inset, and a sheet's from above the home indicator. A surface
 // matches when every edge is within 2pt.
 //
-//   node scripts/surface-diff.mjs [--web <dir>] [--native <dir>] [--safe-top 62]
+//   node scripts/surface-diff.mjs [--web <dir>] [--native <dir>] [--safe-top 62] [--only <id,…>]
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -22,8 +22,10 @@ const safeBottom = Number(option('--safe-bottom', device.safeBottom));
 const webHeight = Number(option('--web-height', device.webHeight));
 const TOLERANCE = 2;
 
-// Only the recipes the file still has.
-const current = new Set(JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/surface_recipes.json'), 'utf8')).recipes.map(({ id }) => id));
+// Only the recipes the file still has (and of those, --only's).
+const only = option('--only', null)?.split(',');
+const current = new Set(JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/surface_recipes.json'), 'utf8')).recipes
+    .map(({ id }) => id).filter((id) => !only || only.includes(id)));
 const web = Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(path.join(webDir, 'results.json'), 'utf8'))).filter(([id]) => current.has(id)));
 const report = {};
 let matching = 0;

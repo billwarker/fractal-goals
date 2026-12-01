@@ -313,3 +313,20 @@ target is set by the catalogue, not chosen.
   - Added `coveredBy` support to `catalog-components.mjs` and `check-components.mjs`, and audited the 255
     `feature/missing` entries against native SwiftUI views: **191** marked `coveredBy` (`feature/missing`
     255 → 64; parity backlog 168 → 103 known gaps; admin stays `web-only`).
+
+- **2026-12-01, step 2 (W1.1–1.3) done.** Timings, full overlay set (33 recipes × 2 themes):
+
+  | Runner | Before | After |
+  |---|---|---|
+  | Web (`surface-recipes.mjs`) | 273 s | ~35 s (4 pages per theme, both themes at once, waits on animations) |
+  | iPhone, XCUITest | ~1,324 s | ~660 s (one launch, open link, no sleeps); kept as the nightly check |
+  | iPhone, in-app driver (new default) | — | **~57 s** (~90 s with build check and install) |
+
+  - `npm run parity:affected` maps changed files to recipes and specimens; `surface-peek.sh` runs one.
+  - The in-app driver (`apple/App/Sources/RecipeDriver.swift`) reads the app's own accessibility tree.
+    That needed `.onActivate` / name-level accessibility actions where rows used `onTapGesture`: a VoiceOver
+    fix too. Five rows with controls inside are still `onTapGesture` (Analytics pane, Goal Activities row,
+    Session Plan item, Session Activity Card ×2, Session Side Pane goal): follow-up.
+  - Tried and dropped: Xcode parallel testing across simulator clones (slower: fresh clones each run, CPU
+    contention). Persistent clones aren't needed now that the driver is fast.
+  - Found: the test server's seed dates program days from the day it runs; restart it daily.

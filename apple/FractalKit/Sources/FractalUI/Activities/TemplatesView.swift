@@ -106,6 +106,8 @@ struct TemplatesView: View {
         let archived = template["is_archived"]?.bool == true
         return VStack(alignment: .leading, spacing: 10) {
             TemplateNameBadge(name: template["name"]?.string ?? "", color: data?["template_color"]?.string ?? TemplateDraft.defaultColor, size: .md)
+                // VoiceOver opens the template by its name; the card's buttons keep their own actions.
+                .accessibilityAction(.default) { building = Building(template: template, copy: false) }
             if archived || template["is_used_in_active_program"]?.bool == true {
                 HStack(spacing: 6) {
                     if archived { pill("Archived", color: Palette.textMuted) }

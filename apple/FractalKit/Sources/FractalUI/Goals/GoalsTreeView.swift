@@ -151,7 +151,7 @@ struct FlowTreeNode: View {
                 .shadow(color: node.completed ? Color(hex: color).opacity(0.6) : .clear, radius: 3)
                 .frame(width: 30, height: 30)
                 .overlay(alignment: .leading) { stepNumber }
-                .onTapGesture(perform: open)
+                .onActivate(perform: open)
             VStack(alignment: .leading, spacing: 0) {
                 // .nodeLabel: one line, or wrapped at 132 pt (200 wider) once longer than 30 characters.
                 Text(node.name)
@@ -160,7 +160,7 @@ struct FlowTreeNode: View {
                     .foregroundStyle(node.completed ? AnyShapeStyle(Color(hex: color)) : AnyShapeStyle(Palette.textPrimary))
                     .fixedSize(horizontal: node.name.count <= 30, vertical: true)
                     .frame(maxWidth: node.name.count > 30 ? (mobile ? 132 : 200) : nil, alignment: .leading)
-                    .onTapGesture(perform: open)
+                    .onActivate(perform: open)
                 meta(color: color, mobile: mobile)
             }
             .fixedSize()
@@ -209,7 +209,7 @@ struct FlowTreeNode: View {
                     .font(Metric.font(size: mobile ? 10 : 11, weight: .bold)).underline()
                     .foregroundStyle(ThemeColor("color-mode-sets"))
                     .padding(.top, Metric.spacing("xs"))
-                    .onTapGesture(perform: addChild)
+                    .onActivate(perform: addChild)
             }
         }
     }

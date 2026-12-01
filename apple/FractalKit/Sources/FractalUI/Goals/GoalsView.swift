@@ -415,7 +415,7 @@ struct HierarchyNode: View {
                 .shadow(color: node.completed ? Color(hex: color).opacity(0.6) : .clear, radius: 3)
                 .frame(width: 22, height: 22)
                 .overlay(alignment: .leading) { stepNumber }
-                .onTapGesture(perform: open)
+                .onActivate(perform: open)
             VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                 Text(node.name)
                     .font(Metric.font(size: mobile ? (ultimate ? 13 : 12) : 13, weight: .bold))
@@ -423,7 +423,7 @@ struct HierarchyNode: View {
                     .lineLimit(2)
                     .foregroundStyle(node.completed ? AnyShapeStyle(Color(hex: color)) : AnyShapeStyle(Palette.textPrimary))
                     .opacity(node.paused ? 0.6 : 1)
-                    .onTapGesture(perform: open)
+                    .onActivate(perform: open)
                 meta(color: color)
             }
         }
@@ -471,7 +471,7 @@ struct HierarchyNode: View {
                     Text("+ Add \(child)")
                         .fontWeight(.bold).underline()
                         .foregroundStyle(ThemeColor("color-mode-sets"))
-                        .onTapGesture(perform: addChild)
+                        .onActivate(perform: addChild)
                 }
             }
             .font(Metric.font(size: 10))

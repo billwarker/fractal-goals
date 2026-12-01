@@ -35,6 +35,10 @@ Working rules:
 ## 2. Prerequisites for any capture run
 
 - **Test server** on 127.0.0.1:8012 with the showcase seed: `scripts/browser_test_server.py`.
+  - The seed dates everything from the day it runs. A server left up for days drifts: today's program
+    day disappears and `programs.day-status` fails on both platforms. Restart it each day
+    (`cd client && ../fractal-goals-venv/bin/python ../scripts/browser_test_server.py`), then run
+    `node ../apple/scripts/parity-extras.mjs`.
   - The token used earlier is in the session scratchpad, but the audits sign in by themselves.
   - Several recipes need the session in progress that `apple/scripts/parity-extras.mjs` adds.
   - The server serves `client/dist`, so run `npx vite build` in `client/` after any web change, before
@@ -62,7 +66,18 @@ node apple/scripts/generate-component-specs.mjs --check
 (cd client && npm run parity:diff)                    # then: node scripts/component-diff.mjs --update
 (cd client && npm run parity:report)                  # republish the report page
 
-# Overlays (~6 min both themes; RECIPES_ONLY=id,id for some)
+# Only what your change can affect (changed files → catalogue → recipes and specimens)
+(cd client && npm run parity:affected)                # list them
+(cd client && npm run parity:affected -- --run)       # capture and diff them (one device, light)
+(cd client && npm run parity:affected -- --run --full) # both themes, both device sizes: before a commit
+
+# One overlay, for the edit-and-look loop (build skipped when nothing changed)
+apple/scripts/surface-peek.sh programs.options [dark]
+
+# Every overlay (RECIPES_ONLY=id,id and RECIPES_THEMES=light narrow it). The app runs the recipes itself
+# (apple/App/Sources/RecipeDriver.swift, ~1 min for all, both themes); RECIPES_RUNNER=xcuitest runs them
+# through SurfaceRecipeTests with real taps (~11 min), the nightly check. RECIPES_DUMP=1 writes each page's
+# accessibility elements (<theme>/<id>.before.txt) for writing new recipes.
 (cd client && npm run parity:surfaces)
 
 # Regression
@@ -209,6 +224,11 @@ After `component-diff.mjs --update`, also run:
 - `BottomSheet` contents stop above the home indicator; the panel runs under it.
 
 **UI tests and recipes**
+- The recipe driver activates elements through the app's accessibility tree, as VoiceOver does. A view tapped
+  with `.onTapGesture` can't be activated: use `.onActivate` on a leaf view, or tap the card and put
+  `.accessibilityAction(.default, …)` on its name (`CatalogueCard`). Never put an accessibility action on a
+  view with buttons in it: it passes down and overrides them.
+- Keep the test server fresh (restart it daily): the seed dates program days from the day it ran.
 - `element.tap()` on something "not hittable" ends the whole test. Tap by coordinate after scrolling it into
   view (see `SurfaceRecipeTests.tap`).
 - `.paritySurface` markers sit behind content; an overlay on top made buttons unhittable.

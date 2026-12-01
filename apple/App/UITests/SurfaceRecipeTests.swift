@@ -2,9 +2,10 @@ import XCTest
 
 /// Runs tests/fixtures/surface_recipes.json in the app, as client/scripts/surface-recipes.mjs runs it on
 /// mobile web: each recipe opens its page, takes its steps by accessible name, and records the surface that
-/// opens (the element marked `parity.<surface>`) with screenshots. Each recipe launches the app at its page,
-/// signed in from the session the UI tests keep (UITestSession.swift). Runs only when `TEST_RUNNER_RECIPES_DIR`
-/// names a folder; apple/scripts/surface-capture.sh drives it, once per theme.
+/// opens (the element marked `parity.<surface>`) with screenshots. The app launches once, signed in from the
+/// session the UI tests keep (UITestSession.swift); each recipe starts again at its page through the app's
+/// UI-test open link, in each theme (`RECIPES_THEMES`, default light,dark). Runs only when
+/// `TEST_RUNNER_RECIPES_DIR` names a folder; apple/scripts/surface-capture.sh drives it.
 final class SurfaceRecipeTests: XCTestCase {
     struct Recipe: Decodable {
         struct Step: Decodable {
@@ -31,20 +32,32 @@ final class SurfaceRecipeTests: XCTestCase {
         let file = try Data(contentsOf: root.appending(path: "tests/fixtures/surface_recipes.json"))
         let recipes = try JSONDecoder().decode([String: [Recipe]].self, from: Self.recipesOnly(file))["recipes"] ?? []
         let only = environment["RECIPES_ONLY"].flatMap { $0.isEmpty ? nil : Set($0.split(separator: ",").map(String.init)) }
-        let theme = environment["RECIPES_THEME"] ?? "light"
-        let folder = URL(fileURLWithPath: directory).appending(path: theme)
+        let themes = (environment["RECIPES_THEMES"] ?? environment["RECIPES_THEME"] ?? "light,dark").split(separator: ",").map(String.init)
+        let chosen = recipes.filter { only?.contains($0.id) ?? true }
+        guard let first = chosen.first, let firstTheme = themes.first else { return }
+        // One launch for the whole run, signed in from the saved session: no sign-in, no fractal list.
+        let app = XCUIApplication.showcase(theme: firstTheme, start: Self.page(first))
+        for theme in themes {
+            try run(chosen, theme: theme, in: app, to: URL(fileURLWithPath: directory).appending(path: theme))
+        }
+        app.terminate()
+    }
+
+    static func page(_ recipe: Recipe) -> String { "/sweep-showcase-root/\(recipe.open)" }
+
+    private func run(_ recipes: [Recipe], theme: String, in app: XCUIApplication, to folder: URL) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         // A run of some recipes (RECIPES_ONLY) updates theirs and keeps the rest.
         let resultsFile = folder.appending(path: "results.json")
         var results = (try? Data(contentsOf: resultsFile)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
-        for recipe in recipes where only?.contains(recipe.id) ?? true {
-            // Straight at the recipe's page, signed in from the saved session: no sign-in, no fractal list.
-            let app = XCUIApplication.showcase(theme: theme, start: "/sweep-showcase-root/\(recipe.open)")
+        for recipe in recipes {
+            // Back to the recipe's page, with whatever the last recipe opened closed.
+            app.openPage(Self.page(recipe), theme: theme)
             do {
                 for step in recipe.steps { try tap(step.tap, in: app) }
                 let surface = app.descendants(matching: .any)["parity.\(recipe.surface)"].firstMatch
                 guard surface.waitForExistence(timeout: 5) else { throw Failure("no \(recipe.surface) opened") }
-                sleep(1)
+                Self.waitUntilStill { surface.value as? String ?? "\(surface.frame)" }
                 // The panel's layout frame, which the marker reports as its value (SpecStyle.swift ParitySurface).
                 let parts = (surface.value as? String)?.split(separator: ",").compactMap { Double($0) } ?? []
                 let frame = parts.count == 4 ? CGRect(x: parts[0], y: parts[1], width: parts[2], height: parts[3]) : surface.frame
@@ -56,10 +69,21 @@ final class SurfaceRecipeTests: XCTestCase {
             } catch {
                 results[recipe.id] = ["error": "\(error)"]
             }
-            app.terminate()
         }
         let data = try JSONSerialization.data(withJSONObject: results, options: [.prettyPrinted, .sortedKeys])
         try data.write(to: resultsFile)
+    }
+
+    /// Waits until what `reading` reports stops changing (a sheet settling, a page scrolling), up to a couple of
+    /// seconds, instead of a fixed sleep.
+    static func waitUntilStill(_ reading: () -> String) {
+        var last = reading()
+        for _ in 0..<20 {
+            usleep(100_000)
+            let now = reading()
+            if now == last { return }
+            last = now
+        }
     }
 
     /// The file's `recipes`, without its prose.
@@ -101,11 +125,10 @@ final class SurfaceRecipeTests: XCTestCase {
                 let from = row.withOffset(CGVector(dx: screen.midX, dy: screen.height * (centre.y > screen.midY ? 0.75 : 0.3)))
                 from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: centre.y > screen.midY ? -screen.height * 0.4 : screen.height * 0.4)))
             }
-            sleep(1)
+            Self.waitUntilStill { "\(element.frame)" }
         }
         // At its centre, as a finger would: an element.tap() that finds it "not hittable" (under a sheet
         // still settling) ends the whole run instead of this recipe.
         element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        sleep(1)
     }
 }

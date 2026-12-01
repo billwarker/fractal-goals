@@ -1,25 +1,79 @@
 #!/bin/sh
-# Runs the surface recipes (tests/fixtures/surface_recipes.json) in the app, light then dark, for
+# Runs the surface recipes (tests/fixtures/surface_recipes.json) in the app, light and dark, for
 # client/scripts/surface-diff.mjs. Needs scripts/browser_test_server.py on 8012 with the showcase seed, a
 # built client/dist, and the Xcode project generated.
 #
+# By default the app runs them itself (apple/App/Sources/RecipeDriver.swift: through its own accessibility
+# tree, a fraction of a second each). RECIPES_RUNNER=xcuitest runs them through SurfaceRecipeTests instead,
+# tapping as a finger would: slower, and the check that real taps reach the same surfaces.
+#
 #   apple/scripts/surface-capture.sh [output-dir]     (default apple/.build/recipes/native)
 #   RECIPES_ONLY=id,id apple/scripts/surface-capture.sh
+#   RECIPES_THEMES=light apple/scripts/surface-capture.sh
+#   RECIPES_RUNNER=xcuitest apple/scripts/surface-capture.sh
+#   RECIPES_DUMP=1 apple/scripts/surface-capture.sh   (each page's elements, <theme>/<id>.before.txt)
 set -eu
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="${1:-$ROOT/apple/.build/recipes/native}"
 DEVICE="${PARITY_DEVICE:-${GALLERY_DEVICE:-iPhone 17 Pro}}"
-DERIVED="$ROOT/apple/.build/gallery/derived"
+DERIVED="${RECIPES_DERIVED:-$ROOT/apple/.build/gallery/derived}"
+mkdir -p "$DERIVED"
+DERIVED="$(cd "$DERIVED" && pwd)"
+RUNNER="${RECIPES_RUNNER:-app}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 xcrun simctl boot "$DEVICE" 2>/dev/null || true
 cd "$ROOT/apple/App"
-xcodebuild build-for-testing -project FractalGoals.xcodeproj -scheme FractalGoals \
-  -destination "platform=iOS Simulator,name=$DEVICE" -derivedDataPath "$DERIVED" CODE_SIGNING_ALLOWED=NO -quiet
-for theme in light dark; do
-  TEST_RUNNER_RECIPES_DIR="$OUT" TEST_RUNNER_RECIPES_THEME="$theme" TEST_RUNNER_RECIPES_ONLY="${RECIPES_ONLY:-}" \
+
+# Built already, and nothing it is made from has changed since: skip the build.
+built_since() {
+  [ -f "$1" ] && [ -z "$(find "$ROOT/apple/App/Sources" "$ROOT/apple/App/UITests" "$ROOT/apple/App/project.yml" \
+    "$ROOT/apple/FractalKit/Sources" "$ROOT/client/dist" -newer "$1" -type f -print -quit)" ]
+}
+
+if [ "$RUNNER" = xcuitest ]; then
+  STAMP="$DERIVED/.built-for-testing"
+  if built_since "$STAMP"; then
+    echo "Build unchanged; skipping build-for-testing"
+  else
+    xcodebuild build-for-testing -project FractalGoals.xcodeproj -scheme FractalGoals \
+      -destination "platform=iOS Simulator,name=$DEVICE" -derivedDataPath "$DERIVED" \
+      CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -quiet
+    touch "$STAMP"
+  fi
+  # One app launch for every recipe, in both themes (SurfaceRecipeTests opens each page through the app).
+  TEST_RUNNER_RECIPES_DIR="$OUT" TEST_RUNNER_RECIPES_THEMES="${RECIPES_THEMES:-light,dark}" TEST_RUNNER_RECIPES_ONLY="${RECIPES_ONLY:-}" \
     xcodebuild test-without-building -project FractalGoals.xcodeproj -scheme FractalGoals \
     -destination "platform=iOS Simulator,name=$DEVICE" -derivedDataPath "$DERIVED" \
     -only-testing:FractalGoalsUITests/SurfaceRecipeTests CODE_SIGNING_ALLOWED=NO -quiet
+  echo "Recipes captured to $OUT"
+  exit 0
+fi
+
+STAMP="$DERIVED/.built-app"
+if built_since "$STAMP"; then
+  echo "Build unchanged; skipping the build"
+else
+  xcodebuild build -project FractalGoals.xcodeproj -scheme FractalGoals -configuration Debug \
+    -destination "platform=iOS Simulator,name=$DEVICE" -derivedDataPath "$DERIVED" \
+    CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -quiet
+  touch "$STAMP"
+fi
+APP="$(find "$DERIVED/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name '*.app' | head -1)"
+BUNDLE_ID="$(grep -m1 'PRODUCT_BUNDLE_IDENTIFIER' "$ROOT/apple/App/project.yml" | sed 's/.*: *//')"
+xcrun simctl install "$DEVICE" "$APP"
+xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" 2>/dev/null || true
+rm -f "$OUT/done" "$OUT/error.txt"
+SIMCTL_CHILD_FRACTAL_API_URL="http://127.0.0.1:8012" SIMCTL_CHILD_RECIPES_DIR="$OUT" \
+SIMCTL_CHILD_RECIPES_FILE="$ROOT/tests/fixtures/surface_recipes.json" \
+SIMCTL_CHILD_RECIPES_THEMES="${RECIPES_THEMES:-light,dark}" SIMCTL_CHILD_RECIPES_ONLY="${RECIPES_ONLY:-}" SIMCTL_CHILD_RECIPES_DUMP="${RECIPES_DUMP:-}" \
+  xcrun simctl launch "$DEVICE" "$BUNDLE_ID" --ui-testing --recipes >/dev/null
+waited=0
+until [ -f "$OUT/done" ]; do
+  sleep 1
+  waited=$((waited + 1))
+  if [ "$waited" -ge 600 ]; then echo "The recipes didn't finish in 10 minutes" >&2; exit 1; fi
 done
-echo "Recipes captured to $OUT"
+xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" 2>/dev/null || true
+if [ -f "$OUT/error.txt" ]; then echo "The recipe driver stopped: $(cat "$OUT/error.txt")" >&2; exit 1; fi
+echo "Recipes captured to $OUT in ${waited}s"
