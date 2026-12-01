@@ -544,3 +544,35 @@ Each step ends with the report published (private Artifact) for your review.
 - The browser runs and the sweep's setup share the saved session.
 - UI tests keep theirs between launches, and the recipes open straight at their page.
 - The sign-in journey uses an unsaved session.
+
+### Second pass on D and E (2026-11-30, later)
+
+- **Day sheet note bar:** it sat in the home-indicator curve. `BottomSheet` now insets its contents by the
+  bottom safe area, as the web sheet's `padding-bottom: env(safe-area-inset-bottom)` does. Every sheet with a
+  docked footer benefits.
+- **Recipes:** 14 now; 22 of 28 recipe × theme surfaces match. Added: Program Options, Notes and Analytics
+  filter sheets, the Manage Activities Create menu, and the activity and template delete confirms.
+- **Manage Activities "Create":** was a system `Menu`. It's now the web's primary header button with an
+  `FGDropdown` holding an `FGDropdownMenu` of described options, placed like useAnchoredPortalPosition
+  (280pt, right edges aligned, 8pt margin; `FGDropdownAlign`).
+- **Activity, group, circuit and template deletes:** were system alerts. They're now the web's
+  DeleteConfirmModal (`DeleteConfirmView` in `.fgModal`), with its spacing.
+- **Fixes to the tools:**
+  - The native runner scrolls an off-screen element into view before tapping it.
+  - Both runners merge partial runs (`--only`, `RECIPES_ONLY`).
+  - The diff reports only recipes still in the file.
+
+## Status at a glance (2026-11-30)
+
+| Step | State | Measure |
+|---|---|---|
+| A catalogue and tier 0 | Done | 481 components; backlog 183 gaps |
+| B gallery, specs, codegen | Done | 189 web specimens (incl. overlays and composites) |
+| C primitives, native gallery, diff, tier 1 | Done for all primitives but Tooltip | 173/178 iPhone specimens match; 65 components verified |
+| D overlays and recipes | Shells done; 14 recipes | 22/28 surfaces match; target 60–80 recipes |
+| E literal ratchet, screen migration | Ratchet in CI; mechanical pass done | 1,529 literals (from 3,031); no screen fully migrated yet |
+| F composites | First 9 specimens | SettingsSection, StepHeader, status mark, summary rail verified |
+| G enhancements switch | Not started | |
+| Tier 2 nightly workflow | Not started | Recipes run locally only |
+
+See `planning/iphone-component-parity-handoff-2026-11-30.md` for how to continue.

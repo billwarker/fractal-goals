@@ -165,8 +165,8 @@ struct FGDropdownMenu<Content: View>: View {
         let box = ComponentSpecs.dropdownMenu.root
         VStack(alignment: .leading, spacing: box.gap ?? 0) { content }
             .padding(box.padding.top + box.borderWidth)
+            // At least the web's min-width; whoever places it sets the rest (fixedSize to hug its items).
             .frame(minWidth: box.width, alignment: .leading)
-            .fixedSize()
             .background(box.background, in: RoundedRectangle(cornerRadius: box.radius))
             .overlay { if let border = box.border { RoundedRectangle(cornerRadius: box.radius).strokeBorder(border, lineWidth: box.borderWidth) } }
             .specShadow(box.shadow)
@@ -177,13 +177,16 @@ struct FGDropdownMenu<Content: View>: View {
 /// One of a DropdownMenu's actions.
 struct FGDropdownMenuItem: View {
     let title: String
+    /// A line under the title, as ManageActivitiesCreateMenu's options have.
+    var detail: String?
     var danger = false
     /// The first action has no rule above it.
     var first = false
     let action: () -> Void
 
-    init(_ title: String, danger: Bool = false, first: Bool = false, action: @escaping () -> Void) {
+    init(_ title: String, detail: String? = nil, danger: Bool = false, first: Bool = false, action: @escaping () -> Void) {
         self.title = title
+        self.detail = detail
         self.danger = danger
         self.first = first
         self.action = action
@@ -193,8 +196,17 @@ struct FGDropdownMenuItem: View {
         let spec = ComponentSpecs.dropdownMenu
         let box = (danger ? spec[part: "danger"] : spec[part: "item"]) ?? spec.root
         Button(action: action) {
-            Text(title)
-                .specText(box)
+            VStack(alignment: .leading, spacing: 2) {
+                if let detail {
+                    // .optionCopy: a 13pt semibold title over an 11pt muted line (line height 1.35).
+                    // The item's line height (1.25) is tighter than the font's own: half the difference off each side.
+                    Text(title).font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                        .padding(.vertical, (13 * 1.25 - 13 * 1.302) / 2)
+                    Text(detail).font(Metric.font("2xs")).lineHeight(11, 11 * 1.35).foregroundStyle(Palette.textMuted)
+                } else {
+                    Text(title).specText(box)
+                }
+            }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(EdgeInsets(top: box.padding.top, leading: box.padding.leading, bottom: box.padding.bottom, trailing: box.padding.trailing))
                 .contentShape(Rectangle())

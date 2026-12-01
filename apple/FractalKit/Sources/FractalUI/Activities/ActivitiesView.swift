@@ -14,6 +14,9 @@ struct ActivitiesView: View {
     @State private var search = ""
     @State private var collapsed: Set<String> = []
     @State private var sheet: ActivitySheet?
+    /// ManageActivitiesCreateMenu.module.css `.chevron { font-size: 10px }`.
+    private static let chevronSize: CGFloat = 10
+    @State private var creating = false
     @State private var deleting: Deleting?
     @State private var failure: String?
 
@@ -60,10 +63,13 @@ struct ActivitiesView: View {
         #endif
         .task { await model.observe() }
         .fgModal(item: $sheet) { sheet in ActivitySheetView(sheet: sheet, model: model, onCircuitCreated: { view = "circuits" }) }
-        .alert(deleteTitle, isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { target in
-            Button(deleteButton, role: .destructive) { delete(target) }
-            Button("Cancel", role: .cancel) {}
-        } message: { target in Text(deleteMessage(target)) }
+        // The web's DeleteConfirmModal, not a system alert.
+        .fgModal(item: $deleting) { target in
+            DeleteConfirmView(title: deleteTitle(target), message: deleteMessage(target), confirmText: deleteButton(target)) {
+                delete(target)
+                return true
+            }
+        }
     }
 
     private var toolbar: some View {
@@ -86,17 +92,31 @@ struct ActivitiesView: View {
                 }
                 HeaderButton(title: "Manage Metrics") { sheet = .metrics }
                 HeaderButton(title: "Manage Tags") { sheet = .tags }
-                Menu {
-                    Button("Activity") { sheet = .activity(nil, copy: false) }
-                    Button("Activity Group") { sheet = .group(nil) }
-                    Button("Activity Circuit") { sheet = .circuit(nil, copy: false) }
-                } label: {
-                    Text("+ Create").font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                        .padding(.horizontal, 13).frame(minHeight: 44)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
+                // ManageActivitiesCreateMenu: the primary header button, and its menu of what to create.
+                Button { creating.toggle() } label: {
+                    HStack(spacing: 2) {
+                        Text("+ Create")
+                        // ManageActivitiesCreateMenu.module.css .chevron.
+                        Text("▾").font(Metric.font(size: Self.chevronSize)).foregroundStyle(Palette.textMuted)
+                    }
                 }
+                .buttonStyle(.fgHeader(.primary))
                 .accessibilityLabel("Create")
+                // useAnchoredPortalPosition's defaults: 280pt, right edges aligned, 8pt from the screen's.
+                .fgDropdown(isPresented: $creating, width: 280, align: .right, margin: 8) {
+                    FGDropdownMenu {
+                        FGDropdownMenuItem("Activity", detail: "Create a reusable activity definition.", first: true) {
+                            creating = false; sheet = .activity(nil, copy: false)
+                        }
+                        FGDropdownMenuItem("Activity Group", detail: "Organize activities and circuits.") {
+                            creating = false; sheet = .group(nil)
+                        }
+                        FGDropdownMenuItem("Activity Circuit", detail: "Repeat an ordered sequence of activities.") {
+                            creating = false; sheet = .circuit(nil, copy: false)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
             .padding(.horizontal, Metric.spacing("md"))
         }
@@ -274,15 +294,15 @@ struct ActivitiesView: View {
         }
     }
 
-    private var deleteTitle: String {
-        switch deleting {
+    private func deleteTitle(_ target: Deleting) -> String {
+        switch target {
         case .group: "Delete Activity Group"
         case .circuit: "Delete Circuit"
-        default: "Delete Activity"
+        case .activity: "Delete Activity"
         }
     }
 
-    private var deleteButton: String { if case .group = deleting { "Delete Group" } else { "Delete" } }
+    private func deleteButton(_ target: Deleting) -> String { if case .group = target { "Delete Group" } else { "Delete" } }
 
     private func deleteMessage(_ target: Deleting) -> String {
         switch target {

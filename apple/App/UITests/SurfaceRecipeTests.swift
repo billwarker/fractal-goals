@@ -87,6 +87,22 @@ final class SurfaceRecipeTests: XCTestCase {
             throw Failure("unknown step")
         }
         guard element.waitForExistence(timeout: 10) else { throw Failure("nothing to tap for \(tap)") }
+        // Into view first, as the web runner's taps scroll: drag its row sideways, or the page up.
+        let screen = app.frame
+        for _ in 0..<4 {
+            let centre = CGPoint(x: element.frame.midX, y: element.frame.midY)
+            if screen.insetBy(dx: 8, dy: 60).contains(centre) { break }
+            let row = app.coordinate(withNormalizedOffset: .zero)
+            if centre.x > screen.maxX - 8 || centre.x < 8 {
+                let y = min(max(centre.y, 80), screen.maxY - 80)
+                let from = row.withOffset(CGVector(dx: screen.width * (centre.x > screen.midX ? 0.8 : 0.2), dy: y))
+                from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: centre.x > screen.midX ? -screen.width * 0.6 : screen.width * 0.6, dy: 0)))
+            } else {
+                let from = row.withOffset(CGVector(dx: screen.midX, dy: screen.height * (centre.y > screen.midY ? 0.75 : 0.3)))
+                from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: centre.y > screen.midY ? -screen.height * 0.4 : screen.height * 0.4)))
+            }
+            sleep(1)
+        }
         // At its centre, as a finger would: an element.tap() that finds it "not hittable" (under a sheet
         // still settling) ends the whole run instead of this recipe.
         element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()

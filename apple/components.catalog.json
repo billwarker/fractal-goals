@@ -313,6 +313,9 @@
       "webHash": "5f583d6ca407367e",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "activities.create-menu"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -5430,7 +5433,9 @@
       "status": "matched",
       "recipes": [
         "programs.sidebar",
-        "sessions.filters"
+        "sessions.filters",
+        "notes.filters",
+        "analytics.sidebar"
       ],
       "gallery": [
         "responsiveSidePane"
@@ -5601,6 +5606,10 @@
       "webHash": "f2f66a9aa8e091d8",
       "native": "FractalUI/Selection/SelectionView.swift#DeleteConfirmView",
       "status": "partial",
+      "recipes": [
+        "activities.delete",
+        "templates.delete"
+      ],
       "verified": {
         "webHash": "f2f66a9aa8e091d8",
         "commit": "8c3e4b69ad6d",
@@ -6993,6 +7002,9 @@
       "webHash": "27b30c71975ff146",
       "native": "FractalUI/Programs/ProgramForms.swift#ProgramSheet",
       "status": "partial",
+      "recipes": [
+        "programs.options"
+      ],
       "verified": {
         "webHash": "27b30c71975ff146",
         "commit": "8c3e4b69ad6d",

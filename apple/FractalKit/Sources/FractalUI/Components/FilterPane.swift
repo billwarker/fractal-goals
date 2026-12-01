@@ -44,6 +44,9 @@ struct BottomSheet<Content: View>: View {
                                 })
                             .accessibilityHidden(true)
                         content.frame(maxHeight: .infinity, alignment: .top)
+                            // ResponsiveSidePane's sheet: `padding-bottom: env(safe-area-inset-bottom)`. The panel
+                            // runs under the home indicator; its contents (a docked note bar) stop above it.
+                            .padding(.bottom, box.safeAreaInsets.bottom)
                     }
                     .frame(height: height + box.safeAreaInsets.bottom, alignment: .top)
                     .frame(maxWidth: .infinity)

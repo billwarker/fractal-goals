@@ -63,10 +63,16 @@ struct TemplatesView: View {
         .task { await model.observe() }
         // TemplateBuilderModal.module.css .builderModal: min(92vw, 1040px) by min(86vh, 920px).
         .fgModal(item: $building, widthShare: 0.92, maxHeightShare: 0.86) { build in TemplateBuilderSheet(model: model, template: build.copy ? nil : build.template, seed: build.template, copy: build.copy) }
-        .alert("Delete Template", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { template in
-            Button("Delete", role: .destructive) { run { try await model.delete(template) } }
-            Button("Cancel", role: .cancel) {}
-        } message: { template in Text("Are you sure you want to delete \"\(template["name"]?.string ?? "")\"? This action cannot be undone.") }
+        // The web's DeleteConfirmModal, not a system alert.
+        .fgModal(isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })) {
+            if let template = deleting {
+                DeleteConfirmView(title: "Delete Template",
+                                  message: "Are you sure you want to delete \"\(template["name"]?.string ?? "")\"? This action cannot be undone.") {
+                    run { try await model.delete(template) }
+                    return true
+                }
+            }
+        }
     }
 
     private var toolbar: some View {

@@ -1,13 +1,19 @@
 import FractalDesign
 import SwiftUI
 
+/// Which edge of the trigger the panel lines up with (useAnchoredPortalPosition's `align`).
+enum FGDropdownAlign { case left, right, center }
+
 /// A panel anchored to its trigger as the web's portal dropdowns are (ProgramDayStatusMenu, the fractal
 /// switcher): no arrow, at the trigger's left edge just below it (above when there isn't room), kept inside
 /// the screen; a tap anywhere else closes it. SwiftUI's own popover draws an arrow, which the web doesn't.
 private struct FGDropdown<Panel: View>: ViewModifier {
     @Binding var isPresented: Bool
-    /// The panel's width; nil fills the screen less the margins.
+    /// The panel's width; nil fills the screen less the margins, unless `hug`.
     let width: CGFloat?
+    /// Sized by its content (a DropdownMenu), within the screen.
+    let hug: Bool
+    let align: FGDropdownAlign
     /// The closest the panel comes to the screen's edges.
     let margin: CGFloat
     /// The space between trigger and panel.
@@ -26,7 +32,7 @@ private struct FGDropdown<Panel: View>: ViewModifier {
                 withTransaction(transaction) { shown = now }
             }
             .modifier(Cover(isPresented: $shown, onDismiss: { isPresented = false }) {
-                DropdownLayer(anchor: anchor, width: width, margin: margin, offset: offset, close: { isPresented = false }, panel: panel)
+                DropdownLayer(anchor: anchor, width: width, hug: hug, align: align, margin: margin, offset: offset, close: { isPresented = false }, panel: panel)
                     .presentationBackground(.clear)
             })
     }
@@ -50,6 +56,8 @@ private struct Cover<Layer: View>: ViewModifier {
 private struct DropdownLayer<Panel: View>: View {
     let anchor: CGRect
     let width: CGFloat?
+    let hug: Bool
+    let align: FGDropdownAlign
     let margin: CGFloat
     let offset: CGFloat
     let close: () -> Void
@@ -59,14 +67,20 @@ private struct DropdownLayer<Panel: View>: View {
     var body: some View {
         GeometryReader { screen in
             let full = screen.size
-            let panelWidth = min(width ?? .infinity, full.width - 2 * margin)
-            let x = min(max(anchor.minX, margin), full.width - panelWidth - margin)
+            let panelWidth = min(width ?? (hug ? size.width : .infinity), full.width - 2 * margin)
+            let preferred = switch align {
+            case .left: anchor.minX
+            case .right: anchor.maxX - panelWidth
+            case .center: anchor.midX - panelWidth / 2
+            }
+            let x = min(max(preferred, margin), full.width - panelWidth - margin)
             let fitsBelow = full.height - anchor.maxY - margin >= size.height
             let y = fitsBelow ? anchor.maxY + offset : max(margin, anchor.minY - size.height - offset)
             ZStack(alignment: .topLeading) {
                 Color.clear.contentShape(Rectangle()).onTapGesture(perform: close).accessibilityHidden(true)
                 panel()
-                    .frame(width: panelWidth, alignment: .leading)
+                    .frame(width: hug ? nil : panelWidth, alignment: .leading)
+                    .fixedSize(horizontal: hug, vertical: false)
                     .paritySurface("dropdown")
                     .onGeometryChange(for: CGSize.self, of: { $0.size }) { size = $0 }
                     // Placed by padding, not offset, so its frame is where it's drawn.
@@ -81,8 +95,8 @@ private struct DropdownLayer<Panel: View>: View {
 
 extension View {
     /// Shows `panel` anchored under this view, the web's way (see FGDropdown).
-    func fgDropdown(isPresented: Binding<Bool>, width: CGFloat? = nil, margin: CGFloat = 12, offset: CGFloat = 6,
-                    @ViewBuilder panel: @escaping () -> some View) -> some View {
-        modifier(FGDropdown(isPresented: isPresented, width: width, margin: margin, offset: offset, panel: panel))
+    func fgDropdown(isPresented: Binding<Bool>, width: CGFloat? = nil, hug: Bool = false, align: FGDropdownAlign = .left,
+                    margin: CGFloat = 12, offset: CGFloat = 6, @ViewBuilder panel: @escaping () -> some View) -> some View {
+        modifier(FGDropdown(isPresented: isPresented, width: width, hug: hug, align: align, margin: margin, offset: offset, panel: panel))
     }
 }

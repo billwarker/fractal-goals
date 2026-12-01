@@ -194,6 +194,7 @@ public enum ComponentGallery {
                 FGDropdownMenuItem("Duplicate") {}
                 FGDropdownMenuItem("Delete", danger: true) {}
             }
+            .fixedSize()
         }
         add("responsiveSidePane", width: 390) {
             FGSheetPanel { Text("Filters").padding(16).frame(maxWidth: .infinity, alignment: .leading) }

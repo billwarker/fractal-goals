@@ -212,6 +212,13 @@ private struct NewFractalSheet: View {
 
 /// components/modals/DeleteConfirmModal.jsx: confirm, typing a word first when asked.
 struct DeleteConfirmView: View {
+    /// DeleteConfirmModal.jsx's inline styles: 15px margins between its parts and after the warning, 20px
+    /// above the confirmation field.
+    private enum Web {
+        static let gap: CGFloat = 15
+        static let confirmTop: CGFloat = 20
+    }
+
     let title: String
     let message: String
     var requiredText: String?
@@ -231,25 +238,29 @@ struct DeleteConfirmView: View {
                          working = false
                      }
                  }) {
-            FGText(message, tone: .secondary)
-            if let requiredText {
-                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-                    Text("TYPE \"\(requiredText.uppercased())\" TO CONFIRM")
-                        .font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.danger)
-                    FGTextField(text: $typed, placeholder: "Type \"\(requiredText)\"")
+            VStack(alignment: .leading, spacing: Web.gap) {
+                FGText(message, tone: .secondary)
+                if let requiredText {
+                    VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                        Text("TYPE \"\(requiredText.uppercased())\" TO CONFIRM")
+                            .font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.danger)
+                        FGTextField(text: $typed, placeholder: "Type \"\(requiredText)\"")
+                    }
+                    .padding(.top, Web.confirmTop - Web.gap)
                 }
+                // The web's warning strip: 12px text on the body's 1.55 line.
+                HStack(spacing: 6) {
+                    FGIcon(WebIcons.alertTriangle, size: 14)
+                    Text("This action cannot be undone.").font(Metric.font("xs")).lineHeight(12, 12 * 1.55)
+                }
+                .foregroundStyle(Palette.danger)
+                .frame(maxWidth: .infinity)
+                .padding(Metric.spacing("sm"))
+                .background(Color(.sRGB, red: 1, green: 82 / 255, blue: 82 / 255, opacity: 0.1), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
+                    .strokeBorder(Color(.sRGB, red: 1, green: 82 / 255, blue: 82 / 255, opacity: 0.2), lineWidth: 1))
             }
-            // The web's warning strip.
-            HStack(spacing: 6) {
-                FGIcon(WebIcons.alertTriangle, size: 14)
-                Text("This action cannot be undone.").font(Metric.font("xs"))
-            }
-            .foregroundStyle(Palette.danger)
-            .frame(maxWidth: .infinity)
-            .padding(Metric.spacing("sm"))
-            .background(Color(.sRGB, red: 1, green: 82 / 255, blue: 82 / 255, opacity: 0.1), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
-                .strokeBorder(Color(.sRGB, red: 1, green: 82 / 255, blue: 82 / 255, opacity: 0.2), lineWidth: 1))
+            .padding(.bottom, Web.gap)
         }
     }
 }

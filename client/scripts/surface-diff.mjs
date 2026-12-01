@@ -20,7 +20,9 @@ const safeBottom = Number(option('--safe-bottom', 34));
 const webHeight = Number(option('--web-height', 778));
 const TOLERANCE = 2;
 
-const web = JSON.parse(fs.readFileSync(path.join(webDir, 'results.json'), 'utf8'));
+// Only the recipes the file still has.
+const current = new Set(JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/surface_recipes.json'), 'utf8')).recipes.map(({ id }) => id));
+const web = Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(path.join(webDir, 'results.json'), 'utf8'))).filter(([id]) => current.has(id)));
 const report = {};
 let matching = 0;
 let total = 0;

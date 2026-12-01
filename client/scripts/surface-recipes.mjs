@@ -53,7 +53,9 @@ function measure(selector) {
 
 fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
-const results = {};
+// A run of some recipes (--only) updates theirs and keeps the rest.
+const resultsFile = path.join(out, 'results.json');
+const results = fs.existsSync(resultsFile) ? JSON.parse(fs.readFileSync(resultsFile, 'utf8')) : {};
 try {
     for (const theme of ['light', 'dark']) {
         // Signed in as the showcase account from the saved state (lib/showcaseSession.mjs): no sign-in per run.
@@ -72,7 +74,7 @@ try {
         }, theme);
         for (const recipe of recipes) {
             if (only && !only.includes(recipe.id)) continue;
-            const result = (results[recipe.id] ??= { component: recipe.component, surface: recipe.surface });
+            const result = (results[recipe.id] = { ...results[recipe.id], component: recipe.component, surface: recipe.surface });
             try {
                 await page.goto(`${BASE}/${ROOT_ID}/${recipe.open}`);
                 await page.waitForLoadState('networkidle');
@@ -96,8 +98,8 @@ try {
 } finally {
     await browser.close();
 }
-fs.writeFileSync(path.join(out, 'results.json'), `${JSON.stringify(results, null, 2)}\n`);
-for (const [id, result] of Object.entries(results)) {
+fs.writeFileSync(resultsFile, `${JSON.stringify(results, null, 2)}\n`);
+for (const [id, result] of Object.entries(results).filter(([id]) => !only || only.includes(id))) {
     const light = result.light;
     console.log(light?.error ? `✗ ${id}: ${light.error}` : `✓ ${id}: ${Math.round(light.width)}×${Math.round(light.height)} at ${Math.round(light.x)},${Math.round(light.y)}`);
 }
