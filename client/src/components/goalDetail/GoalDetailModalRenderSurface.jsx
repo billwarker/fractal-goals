@@ -771,6 +771,7 @@ function GoalDetailModalRenderSurface({
             <div
                 role="dialog"
                 aria-modal="true"
+                data-parity-surface="modal"
                 aria-label={mode === 'create' ? 'New goal' : (goal?.attributes?.name || goal?.name || name || 'Goal details')}
                 onClick={(e) => e.stopPropagation()}
                 className={`${styles.modalContent} ${pickingLevel ? styles.levelPickerContent : ''} ${readOnly ? styles.readOnlySurface : ''}`}

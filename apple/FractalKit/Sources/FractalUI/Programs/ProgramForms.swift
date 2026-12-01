@@ -183,47 +183,139 @@ struct ProgramOptionsSheet: View {
 }
 
 /// ProgramBuilder: name, description, dates and goals; create, edit, or duplicate into new dates.
+/// @web modals/ProgramBuilder
 struct ProgramFormSheet: View {
     let model: ProgramCalendarModel
     let editing: String?
     let duplicating: JSONValue?
     let run: (@escaping () async throws -> Void) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppModel.self) private var app
     @State private var values = ProgramCalendarModel.ProgramValues()
     @State private var errors: [String: String] = [:]
+    @State private var color = Color(hex: Web.defaultColorHex)
+    @State private var pickingGoals = false
+
+    /// ProgramBuilder.module.css layout metrics.
+    private enum Web {
+        static let defaultColorHex = "#3A86FF"
+        static let formPadding: CGFloat = 24
+        static let formGap: CGFloat = 16
+        static let labelSize: CGFloat = 12
+        static let swatchWidth: CGFloat = 60
+        static let swatchHeight: CGFloat = 40
+        static let swatchRadius: CGFloat = 4
+        static let dateFieldHeight: CGFloat = 44
+        static let durationValueSize: CGFloat = 20
+        static let warningOpacity: Double = 0.08
+    }
+
+    private var goalOptions: [(goal: JSONValue, depth: Int)] {
+        GoalTree(rootId: model.rootId, goals: model.goals, levels: app.goalLevels(rootId: model.rootId)).nodes.map { ($0.goal, $0.depth) }
+    }
+
+    private var selectedGoalSummary: String {
+        let byId = Dictionary(model.goals.compactMap { g in g["id"]?.string.map { ($0, g["name"]?.string ?? "") } },
+                              uniquingKeysWith: { first, _ in first })
+        let names = values.goalIds.compactMap { byId[$0] }.filter { !$0.isEmpty }
+        if names.isEmpty { return "No target goals selected" }
+        let shown = names.prefix(3).joined(separator: ", ")
+        return names.count > 3 ? "\(shown) +\(names.count - 3) more" : shown
+    }
+
+    private var durationWeeks: Int {
+        guard !values.startDate.isEmpty, !values.endDate.isEmpty, values.endDate > values.startDate else { return 0 }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.dateFormat = "yyyy-MM-dd"
+        guard let a = f.date(from: values.startDate), let b = f.date(from: values.endDate) else { return 0 }
+        let days = Calendar(identifier: .gregorian).dateComponents([.day], from: a, to: b).day ?? 0
+        return max(0, Int(ceil(Double(days + 1) / 7.0)))
+    }
 
     var body: some View {
         WebModal(title: editing != nil ? "Edit Program" : duplicating != nil ? "Duplicate Program" : "Create Program",
-                 primary: editing != nil ? "Save" : "Create",
+                 primary: editing != nil ? "Save Changes" : duplicating != nil ? "Duplicate Program" : "Create Program",
                  error: errors["name"] ?? errors["dateRange"] ?? errors["goals"],
                  primaryAction: save) {
-            ModalField(label: "Program name") { WebTextField(placeholder: "Program name", text: $values.name) }
-            ModalField(label: "Description") { WebTextField(placeholder: "Description", text: $values.description, multiline: true) }
-            ModalField(label: "Dates") {
-                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-                    DayField(title: "Start", value: $values.startDate, timeZone: model.timeZone)
-                    DayField(title: "End", value: $values.endDate, timeZone: model.timeZone)
-                }
-            }
-            ModalField(label: "Goals") {
+            VStack(alignment: .leading, spacing: Web.formGap) {
+                FGTextField("Program Name *", text: $values.name, placeholder: "e.g., Spring Marathon Training", error: errors["name"])
+                FGTextField("Description", text: $values.description, placeholder: "What is this program about? (Optional)", axis: .vertical, rows: 3)
+
                 VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                    ForEach(model.goals.sorted { ($0["name"]?.string ?? "") < ($1["name"]?.string ?? "") }, id: \.self) { goal in
-                        let id = goal["id"]?.string ?? ""
-                        let on = values.goalIds.contains(id)
-                        WebCheckbox(label: goal["name"]?.string ?? "", isOn: Binding(
-                            get: { on },
-                            set: { checked in
-                                if checked { if !values.goalIds.contains(id) { values.goalIds.append(id) } }
-                                else { values.goalIds.removeAll { $0 == id } }
-                            }
-                        ))
+                    Text("Target Goals * (Select at least one)")
+                        .font(Metric.font(size: Web.labelSize, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                    HStack(spacing: Metric.spacing("md")) {
+                        VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                            Text("\(values.goalIds.count) / \(model.goals.count) selected")
+                                .font(Metric.font("sm", weight: .bold)).foregroundStyle(Palette.textPrimary)
+                            Text(selectedGoalSummary)
+                                .font(Metric.font("xs")).foregroundStyle(Palette.textMuted).lineLimit(1)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Button("Select Goals") { pickingGoals = true }
+                            .buttonStyle(.fg(.secondary))
+                            .disabled(model.goals.isEmpty)
+                    }
+                    .padding(Metric.spacing("md"))
+                    .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
+                }
+
+                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                    Text("Color Code")
+                        .font(Metric.font(size: Web.labelSize, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                    HStack(spacing: Metric.spacing("md")) {
+                        ColorPicker("", selection: $color, supportsOpacity: false)
+                            .labelsHidden()
+                            .frame(width: Web.swatchWidth, height: Web.swatchHeight)
+                            .background(color, in: RoundedRectangle(cornerRadius: Web.swatchRadius))
+                        Text(color.hexString ?? "#3A86FF")
+                            .font(Metric.font("md")).monospaced().foregroundStyle(Palette.textSecondary)
                     }
                 }
+
+                HStack(spacing: Metric.spacing("md")) {
+                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                        Text("Start Date *").font(Metric.font(size: Web.labelSize, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                        DayField(title: "Start Date", value: $values.startDate, timeZone: model.timeZone).labelsHidden()
+                            .frame(minHeight: Web.dateFieldHeight)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                        Text("End Date *").font(Metric.font(size: Web.labelSize, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                        DayField(title: "End Date", value: $values.endDate, timeZone: model.timeZone).labelsHidden()
+                            .frame(minHeight: Web.dateFieldHeight)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                if durationWeeks > 0 {
+                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                        Text("Program Duration").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                        Text("\(durationWeeks) \(durationWeeks == 1 ? "Week" : "Weeks")")
+                            .font(Metric.font(size: Web.durationValueSize, weight: .semibold)).foregroundStyle(Palette.brand)
+                    }
+                    .padding(Metric.spacing("md"))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.brand, lineWidth: 1))
+                    .padding(.top, Metric.spacing("sm"))
+                }
+            }
+            .padding(Web.formPadding)
+        }
+        .overlay {
+            if pickingGoals {
+                GoalPicker(options: goalOptions, levels: app.goalLevels(rootId: model.rootId), initial: values.goalIds,
+                           apply: { values.goalIds = $0 }, close: { pickingGoals = false })
             }
         }
         .onAppear {
             if let source = editing.flatMap(model.syncedProgram) ?? duplicating {
                 values = ProgramCalendarModel.ProgramValues(program: source)
+                if let hex = values.color { color = Color(hex: hex) }
                 if duplicating != nil {
                     values.name = "\(values.name) (copy)"
                     values.startDate = model.today
@@ -231,11 +323,13 @@ struct ProgramFormSheet: View {
                 }
             } else {
                 values.startDate = model.today
+                values.color = "#3A86FF"
             }
         }
     }
 
     private func save() {
+        values.color = color.hexString
         errors = values.errors
         guard errors.isEmpty else { return }
         let snapshot = values, editing = editing, duplicating = duplicating
@@ -247,6 +341,7 @@ struct ProgramFormSheet: View {
 }
 
 /// ProgramBlockModal: a named stretch of the program, with its colour and week tracking.
+/// @web modals/ProgramBlockModal
 struct BlockFormSheet: View {
     let model: ProgramCalendarModel
     let programId: String
@@ -258,36 +353,72 @@ struct BlockFormSheet: View {
     @State private var name = ""
     @State private var startDate = ""
     @State private var endDate = ""
-    @State private var color = Color.blue
+    @State private var weeksText = ""
+    @State private var color = Color(hex: Web.defaultColorHex)
     @State private var trackWeeks = false
     @State private var error: String?
 
+    /// ProgramBlockModal.module.css metrics.
+    private enum Web {
+        static let defaultColorHex = "#3A86FF"
+        static let labelSize: CGFloat = 12
+        static let swatchWidth: CGFloat = 60
+        static let swatchHeight: CGFloat = 40
+        static let swatchRadius: CGFloat = 4
+        static let lengthFieldWidth: CGFloat = 160
+        static let containerGap: CGFloat = 20
+        static let containerPadV: CGFloat = 32
+        static let containerPadH: CGFloat = 16
+        static let dateFieldHeight: CGFloat = 46
+    }
+
     var body: some View {
-        WebModal(title: block == nil ? "Add Block" : "Edit Block", primary: "Save", error: error, primaryAction: save) {
-            ModalField(label: "Block name") { WebTextField(placeholder: "Block name", text: $name) }
-            DayField(title: "Start", value: $startDate, timeZone: model.timeZone)
-            DayField(title: "End", value: $endDate, timeZone: model.timeZone)
-            ModalField(label: "Color") {
-                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-                    HStack(spacing: Metric.spacing("sm")) {
-                        ForEach(["#3a86ff", "#8338ec", "#ff006e", "#fb5607", "#ffbe0b", "#22c55e", "#14b8a6", "#64748b"], id: \.self) { hex in
-                            Button { color = Color(hex: hex) } label: {
-                                Circle().fill(Color(hex: hex)).frame(width: Metric.spacing("xl"), height: Metric.spacing("xl"))
-                                    .overlay(Circle().strokeBorder(color.hexString?.lowercased() == hex ? AnyShapeStyle(Palette.textPrimary) : AnyShapeStyle(Color.clear), lineWidth: 2))
-                            }
-                            .buttonStyle(.plain)
-                        }
+        WebModal(title: block == nil ? "Add Program Block" : "Edit Program Block", primary: "Save Block", error: error,
+                 primaryAction: save) {
+            VStack(alignment: .leading, spacing: Web.containerGap) {
+                FGTextField("Block Name", text: $name, placeholder: "e.g., Base Build Phase 1")
+                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                    Text("Start Date").font(Metric.font(size: Web.labelSize, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                    DayField(title: "Start Date", value: $startDate, timeZone: model.timeZone).labelsHidden()
+                        .frame(minHeight: Web.dateFieldHeight)
+                }
+                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                    Text("End Date").font(Metric.font(size: Web.labelSize, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                    DayField(title: "End Date", value: $endDate, timeZone: model.timeZone).labelsHidden()
+                        .frame(minHeight: Web.dateFieldHeight)
+                }
+                FGTextField("Length (weeks)", text: $weeksText, placeholder: "1")
+                    .frame(maxWidth: Web.lengthFieldWidth)
+                if let program = model.syncedProgram(programId),
+                   let pStart = program["start_date"]?.string?.prefix(10),
+                   let pEnd = program["end_date"]?.string?.prefix(10) {
+                    Text("Blocks must stay between \(pStart) and \(pEnd).")
+                        .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                }
+                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                    Toggle("Track weeks", isOn: $trackWeeks).toggleStyle(.fgCheckbox)
+                    Text("Numbers Week 1, 2, 3… across the block on the calendar.")
+                        .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                }
+                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                    Text("Color Code").font(Metric.font(size: Web.labelSize, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                    HStack(spacing: Metric.spacing("md")) {
+                        ColorPicker("", selection: $color, supportsOpacity: false)
+                            .labelsHidden()
+                            .frame(width: Web.swatchWidth, height: Web.swatchHeight)
+                            .background(color, in: RoundedRectangle(cornerRadius: Web.swatchRadius))
+                        Text(color.hexString ?? "#3A86FF").font(Metric.font("md")).monospaced().foregroundStyle(Palette.textSecondary)
                     }
-                    ColorPicker("Custom color", selection: $color, supportsOpacity: false)
+                }
+                if let id = block?["id"]?.string {
+                    Button("Delete Block", role: .destructive) {
+                        run { try await model.deleteBlock(programId: programId, blockId: id); dismiss() }
+                    }
+                    .buttonStyle(.fg(.danger, size: .sm))
                 }
             }
-            Toggle("Track weeks", isOn: $trackWeeks).toggleStyle(.fgSwitch)
-            if let id = block?["id"]?.string {
-                Button("Delete Block", role: .destructive) {
-                    run { try await model.deleteBlock(programId: programId, blockId: id); dismiss() }
-                }
-                .buttonStyle(.fg(.danger, size: .sm))
-            }
+            .padding(EdgeInsets(top: Web.containerPadV, leading: Web.containerPadH,
+                                bottom: Web.containerPadV, trailing: Web.containerPadH))
         }
         .onAppear {
             name = block?["name"]?.string ?? ""
@@ -523,7 +654,8 @@ struct PeriodFormSheet: View {
     }
 }
 
-/// DeleteProgramModal: how many sessions lose their link, and typing the name when any do.
+/// DeleteProgramModal: how many sessions lose their link, and typing "delete" to confirm.
+/// @web modals/DeleteProgramModal
 struct DeleteProgramSheet: View {
     let model: ProgramCalendarModel
     let program: JSONValue
@@ -532,20 +664,54 @@ struct DeleteProgramSheet: View {
     @State private var count: Int?
     @State private var typed = ""
 
+    /// DeleteProgramModal.module.css metrics.
+    private enum Web {
+        static let copySize: CGFloat = 15
+        static let copyLineHeight: CGFloat = 24
+        static let promptSize: CGFloat = 13
+        static let contentPadV: CGFloat = 24
+        static let contentPadH: CGFloat = 16
+        static let contentGap: CGFloat = 16
+        static let warningOpacity: Double = 0.1
+    }
+
     var body: some View {
         let name = program["name"]?.string ?? ""
-        let needsName = (count ?? 0) > 0
         WebModal(title: "Delete Program", primary: "Delete Program",
-                 primaryDisabled: count == nil || (needsName && typed != name), danger: true) {
+                 primaryDisabled: typed != "delete", danger: true) {
             guard let id = program["id"]?.string else { return }
             run { try await model.deleteProgram(id); dismiss() }
         } content: {
-            Text("Delete “\(name)”? Its blocks and days go with it.").font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
-            if let count, count > 0 {
-                Text("\(count) session\(count == 1 ? "" : "s") will lose their association to this program.")
-                    .font(Metric.font("sm")).foregroundStyle(Palette.warning)
-                WebTextField(placeholder: "Type \(name) to confirm", text: $typed)
+            VStack(alignment: .leading, spacing: Web.contentGap) {
+                (Text("Are you sure you want to delete ") + Text("\"\(name)\"").bold() + Text("?"))
+                    .font(Metric.font(size: Web.copySize))
+                    .lineHeight(Web.copySize, Web.copyLineHeight)
+                    .foregroundStyle(Palette.textPrimary)
+                if let count, count > 0 {
+                    HStack(alignment: .top, spacing: Web.contentGap) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(Metric.font("lg"))
+                            .foregroundStyle(Palette.warning)
+                        VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                            Text("Warning").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.danger)
+                            Text("\(count) session\(count == 1 ? "" : "s") will lose their association to this program.")
+                                .font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
+                        }
+                    }
+                    .padding(Metric.spacing("md"))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.danger.opacity(Web.warningOpacity), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.danger, lineWidth: 1))
+                }
+                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                    (Text("Type ") + Text("delete").bold() + Text(" below to confirm."))
+                        .font(Metric.font(size: Web.promptSize)).foregroundStyle(Palette.textMuted)
+                    FGTextField(text: $typed, placeholder: "Type \"delete\"")
+                }
+                .padding(.top, Web.contentGap)
             }
+            .padding(EdgeInsets(top: Web.contentPadV, leading: Web.contentPadH,
+                                bottom: Web.contentPadV, trailing: Web.contentPadH))
         }
         .task { if let id = program["id"]?.string { count = await model.sessionCount(id) } }
     }

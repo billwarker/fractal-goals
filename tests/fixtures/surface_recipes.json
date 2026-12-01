@@ -336,12 +336,12 @@
       "steps": [
         {
           "tap": {
-            "button": "Select Days"
+            "button": "Show Sidebar"
           }
         },
         {
           "tap": {
-            "button": "+ Add Block"
+            "button": "New block"
           }
         }
       ],
@@ -355,6 +355,158 @@
         {
           "tap": {
             "button": "SETTINGS"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "notes.filter-activity",
+      "component": "common/OptionSelectionModal",
+      "open": "notes",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Filters"
+          }
+        },
+        {
+          "tap": {
+            "button": "Choose Activities"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "notes.filter-goal",
+      "component": "goals/GoalHierarchySelectionModal",
+      "open": "notes",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Filters"
+          }
+        },
+        {
+          "tap": {
+            "button": "Choose Goals"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "notes.create-filter",
+      "component": "notes/page/FilterModal",
+      "open": "notes",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Filters"
+          }
+        },
+        {
+          "tap": {
+            "button": "Create filter"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "sessions.filter-activity",
+      "component": "sessions/SessionFilterSelectionModal",
+      "open": "sessions",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Filters"
+          }
+        },
+        {
+          "tap": {
+            "button": "Choose Activities"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "sessions.filter-goal",
+      "component": "sessions/SessionFilterSelectionModal",
+      "open": "sessions",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Filters"
+          }
+        },
+        {
+          "tap": {
+            "button": "Choose Goals"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "sessions.delete",
+      "component": "sessions/DeleteSessionModal",
+      "open": "sessions",
+      "steps": [
+        {
+          "tap": {
+            "button": "Delete"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "goals.detail",
+      "component": "modals/GoalModal",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "goals.detail.options",
+      "component": "modals/GoalModal",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "Options"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "goals.detail.edit",
+      "component": "modals/GoalModal",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "Edit"
           }
         }
       ],

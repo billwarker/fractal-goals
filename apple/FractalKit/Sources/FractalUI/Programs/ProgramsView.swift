@@ -6,6 +6,8 @@ import SwiftUI
 
 /// ProgramCalendarPage.module.css and ProgramCalendarView.module.css one-off sizes.
 private enum ProgramsWeb {
+    static let none: CGFloat = 0
+    static let hairline: CGFloat = 1
     static let touchTarget: CGFloat = 44
     static let footerButtonHeight: CGFloat = 46
     static let bulkButtonHeight: CGFloat = 40
@@ -25,6 +27,34 @@ private enum ProgramsWeb {
     static let tinyFontSize: CGFloat = 8
     static let streakFontSize: CGFloat = 9
     static let streakLineHeight: CGFloat = 2
+    static let disabledOpacity: Double = 0.5
+    static let emptyBucketOpacity: Double = 0.55
+    static let subtleBorderOpacity: Double = 0.6
+    static let collapseClearance: CGFloat = 78
+    static let sectionGap: CGFloat = 10
+    static let cardPad: CGFloat = 14
+    static let actionGap: CGFloat = 14
+    static let actionButtonHeight: CGFloat = 32
+    static let compactButtonHeight: CGFloat = 34
+    static let sidebarButtonHeight: CGFloat = 38
+    static let collapseHeight: CGFloat = 36
+    static let iconSm: CGFloat = 11
+    static let iconMd: CGFloat = 12
+    static let iconLg: CGFloat = 13
+    static let iconXl: CGFloat = 14
+    static let iconTargetSm: CGFloat = 28
+    static let iconTargetW: CGFloat = 30
+    static let iconTargetMd: CGFloat = 32
+    static let statValueSize: CGFloat = 17
+    static let connectorWidth: CGFloat = 18
+    static let connectorHeight: CGFloat = 24
+    static let emptyButtonPadH: CGFloat = 18
+    static let weekStripHeight: CGFloat = 28
+    static let dateChipGap: CGFloat = 5
+    static let dropdownWidth: CGFloat = 300
+    static let restHex = "#a99cff"
+    static let scheduledHex = "#69a9ff"
+    static let defaultBlockHex = "#3A86FF"
 }
 
 /// pages/ProgramCalendarPage.jsx at phone width: Calendar | Days and Program Options, the month's
@@ -41,9 +71,9 @@ struct ProgramsView: View {
     var body: some View {
         GeometryReader { screen in
             let full = screen.size.height
-            VStack(spacing: 0) {
+            VStack(spacing: ProgramsWeb.none) {
                 ZStack {
-                    VStack(spacing: 0) {
+                    VStack(spacing: ProgramsWeb.none) {
                         AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: .programs, path: $path)
                         toolbar
                         if model.showingDays {
@@ -107,7 +137,7 @@ struct ProgramsView: View {
                 .padding(EdgeInsets(top: Metric.spacing("sm"), leading: Metric.spacing("md"),
                                     bottom: Metric.spacing("md"), trailing: Metric.spacing("md")))
                 .background(ThemeColor("color-bg-sidebar"))
-                .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
+                .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: ProgramsWeb.hairline) }
                 }
             }
         }
@@ -242,7 +272,7 @@ struct ProgramsView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(!enabled).opacity(enabled ? 1 : 0.5)
+        .disabled(!enabled).opacity(enabled ? 1 : ProgramsWeb.disabledOpacity)
     }
 
     private func navButton(_ title: String, label: String, action: @escaping () -> Void) -> some View {
@@ -265,17 +295,17 @@ struct ProgramMonthGrid: View {
     @State private var topRows: Set<Int> = []
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
+        VStack(spacing: ProgramsWeb.none) {
+            HStack(spacing: ProgramsWeb.none) {
                 ForEach(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], id: \.self) { name in
                     Text(name).font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.brand)
                         .frame(maxWidth: .infinity, minHeight: ProgramsWeb.weekdayHeight)
-                        .overlay(alignment: .trailing) { Rectangle().fill(Palette.border).frame(width: 1) }
+                        .overlay(alignment: .trailing) { Rectangle().fill(Palette.border).frame(width: ProgramsWeb.hairline) }
                 }
             }
-            .overlay(Rectangle().strokeBorder(Palette.border, lineWidth: 1))
+            .overlay(Rectangle().strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
             ForEach(Array(model.weeks.enumerated()), id: \.offset) { index, week in
-                HStack(spacing: 0) {
+                HStack(spacing: ProgramsWeb.none) {
                     ForEach(week) { day in cell(day).zIndex(model.labels(on: day.date).isEmpty ? 0 : 1) }
                 }
                 .id("week-\(index)")
@@ -361,7 +391,7 @@ struct ProgramMonthGrid: View {
             .frame(maxWidth: .infinity, minHeight: ProgramsWeb.cellMinHeight, alignment: .top)
             // --program-calendar-color-weight: 18% light, 32% dark, over the card.
             .background(tint.map { AnyShapeStyle(ColorMix(.hex($0), scheme == .dark ? 32 : 18, "color-bg-card")) } ?? AnyShapeStyle(.clear))
-            .overlay(Rectangle().strokeBorder(Palette.border.opacity(0.6), lineWidth: 0.5))
+            .overlay(Rectangle().strokeBorder(Palette.border.opacity(ProgramsWeb.subtleBorderOpacity), lineWidth: 0.5))
             .overlay { if today { Rectangle().strokeBorder(Palette.brand, lineWidth: 2) } }
             .overlay { if picked { Rectangle().fill(ColorMix("color-brand-primary", 22, "transparent")).overlay(Rectangle().strokeBorder(Palette.brand, lineWidth: 2)) } }
             .contentShape(Rectangle())
@@ -398,11 +428,11 @@ struct ProgramMonthGrid: View {
                 }
                 .stroke(green, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
             case "end":
-                HStack(spacing: 3) {
-                    Rectangle().fill(green).frame(height: 2)
+                HStack(spacing: ProgramsWeb.cellGap) {
+                    Rectangle().fill(green).frame(height: ProgramsWeb.streakLineHeight)
                     if streak.runLength > 1 {
                         Text("\(streak.runLength)d")
-                            .font(Metric.font(size: 9, weight: .bold))
+                            .font(Metric.font(size: ProgramsWeb.streakFontSize, weight: .bold))
                             .foregroundStyle(green)
                             .fixedSize()
                     }
@@ -444,8 +474,8 @@ struct ProgramStatusMark: View {
     }
 
     /// The web's rest lavender, mixed toward the secondary text colour, and its scheduled blue.
-    static let restColor = ColorMix(.hex("#a99cff"), 78, "color-text-secondary")
-    static let scheduledColor = Color(hex: "#69a9ff")
+    static let restColor = ColorMix(.hex(ProgramsWeb.restHex), 78, "color-text-secondary")
+    static let scheduledColor = Color(hex: ProgramsWeb.scheduledHex)
 
     /// RestMoon: a filled crescent and two stroked z's in a 24-unit box.
     private struct RestMoon: View {
@@ -488,7 +518,7 @@ struct ProgramDaySheet: View {
         let info = detail?.value?["detail"]
         let blockName = model.block(on: date)?["name"]?.string
 
-        VStack(spacing: 0) {
+        VStack(spacing: ProgramsWeb.none) {
             ZStack {
                 VStack(spacing: Metric.spacing("2xs")) {
                     Text(model.longDate(date))
@@ -503,23 +533,23 @@ struct ProgramDaySheet: View {
                             .lineLimit(1)
                     }
                 }
-                .padding(.leading, Metric.spacing("md")).padding(.trailing, 78)
+                .padding(.leading, Metric.spacing("md")).padding(.trailing, ProgramsWeb.collapseClearance)
                 HStack {
                     Spacer()
                     Button(action: close) {
                         Text("Collapse")
                             .font(Metric.font("xs", weight: .medium))
                             .foregroundStyle(Palette.textPrimary)
-                            .padding(.horizontal, 10).frame(minHeight: 44)
+                            .padding(.horizontal, ProgramsWeb.navPadding).frame(minHeight: ProgramsWeb.touchTarget)
                             .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
+                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Collapse")
                 }
             }
             .padding(Metric.spacing("lg"))
-            .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
+            .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: ProgramsWeb.hairline) }
 
             ScrollView {
                 VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
@@ -582,20 +612,20 @@ struct ProgramDaySheet: View {
             showingStatusPopover = false
             action()
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: ProgramsWeb.sectionGap) {
                 ProgramStatusMark(status: mark)
                 Text(title).font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, Metric.spacing("md") + 1)
-            .frame(minHeight: 44)
+            .frame(minHeight: ProgramsWeb.touchTarget)
             .background(pressed ? AnyShapeStyle(ThemeColor("color-brand-primary-soft")) : AnyShapeStyle(Palette.input), in: shape)
-            .overlay(shape.strokeBorder(pressed ? Palette.brand : Palette.border, lineWidth: 1))
+            .overlay(shape.strokeBorder(pressed ? Palette.brand : Palette.border, lineWidth: ProgramsWeb.hairline))
             .contentShape(Rectangle())
         }
         .buttonStyle(BareButtonStyle())
         .disabled(disabled)
-        .opacity(disabled ? 0.5 : 1)
+        .opacity(disabled ? ProgramsWeb.disabledOpacity : 1)
         .accessibilityAddTraits(pressed ? .isSelected : [])
     }
 
@@ -656,15 +686,15 @@ struct ProgramDaySheet: View {
             }
         } else {
             if observed && !uncredited.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: ProgramsWeb.sectionGap) {
                     Text("Sessions").font(Metric.font("base", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                     ForEach(Array(uncredited.enumerated()), id: \.offset) { _, session in
                         sessionRow(programId: programId, session: session, canEdit: canEditCredits)
                     }
                 }
-                .padding(14)
+                .padding(ProgramsWeb.cardPad)
                 .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
-                .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
             } else if date < model.today {
                 Text("No sessions logged on this day.")
                     .font(Metric.font("sm"))
@@ -710,7 +740,7 @@ struct ProgramDaySheet: View {
         let hasTemplates = !(occurrence["templates"]?.array ?? []).isEmpty
         let dark = scheme == .dark
 
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: ProgramsWeb.sectionGap) {
             VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                 if let blockLabel {
                     Text(blockLabel)
@@ -726,7 +756,7 @@ struct ProgramDaySheet: View {
                         // ProgramSidePane.module.css .dayStatusTrigger: 44pt on phones, tinted while open.
                         Button { showingStatusPopover.toggle() } label: {
                             ProgramStatusMark(status: status)
-                                .frame(width: 44, height: 44)
+                                .frame(width: ProgramsWeb.touchTarget, height: ProgramsWeb.touchTarget)
                                 .background(showingStatusPopover ? AnyShapeStyle(ColorMix("color-brand-primary", 10, "transparent")) : AnyShapeStyle(.clear),
                                             in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                                 .contentShape(Rectangle())
@@ -735,7 +765,7 @@ struct ProgramDaySheet: View {
                         // The web's trigger: "Change status for <day> on <date>: <status>".
                         .accessibilityLabel("Change status")
                         .accessibilityValue(manual.map { "Manual \($0)" } ?? "Automatic from completed sessions")
-                        .fgDropdown(isPresented: $showingStatusPopover, width: 300) {
+                        .fgDropdown(isPresented: $showingStatusPopover, width: ProgramsWeb.dropdownWidth) {
                             dayStatusMenu(manual: manual, occurrences: model.programDays(on: date).count)
                         }
                     }
@@ -744,7 +774,7 @@ struct ProgramDaySheet: View {
             }
 
             if req != nil {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: ProgramsWeb.toolbarGap) {
                     if let actCount = req?["item_count"]?.number, !(occurrence["activities"]?.array ?? []).isEmpty {
                         let doneCount = Int(req?["completed_item_count"]?.number ?? 0)
                         Text("\(doneCount) of \(Int(actCount)) sessions and activities completed.")
@@ -774,7 +804,7 @@ struct ProgramDaySheet: View {
             }
 
             if !uncredited.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: ProgramsWeb.toolbarGap) {
                     Text("Off-plan sessions").font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                     Text("These don’t count toward this day unless you count them as a scheduled template.")
                         .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
@@ -806,7 +836,7 @@ struct ProgramDaySheet: View {
                     .foregroundStyle(Palette.textSecondary)
             }
 
-            Rectangle().fill(Palette.border).frame(height: 1)
+            Rectangle().fill(Palette.border).frame(height: ProgramsWeb.hairline)
                 .padding(.top, Metric.spacing("2xs"))
 
             if moving == dayId {
@@ -820,7 +850,7 @@ struct ProgramDaySheet: View {
                         } label: {
                             Text("Move")
                                 .font(Metric.font("xs", weight: .semibold)).foregroundStyle(.white)
-                                .padding(.horizontal, Metric.spacing("md")).frame(minHeight: 32)
+                                .padding(.horizontal, Metric.spacing("md")).frame(minHeight: ProgramsWeb.actionButtonHeight)
                                 .background(Palette.brand, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                         }
                         .buttonStyle(.plain)
@@ -830,9 +860,9 @@ struct ProgramDaySheet: View {
                         } label: {
                             Text("Cancel")
                                 .font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textPrimary)
-                                .padding(.horizontal, Metric.spacing("md")).frame(minHeight: 32)
+                                .padding(.horizontal, Metric.spacing("md")).frame(minHeight: ProgramsWeb.actionButtonHeight)
                                 .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
+                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
                         }
                         .buttonStyle(.plain)
                     }
@@ -848,7 +878,7 @@ struct ProgramDaySheet: View {
                         } label: {
                             Text("Remove day")
                                 .font(Metric.font("xs", weight: .semibold)).foregroundStyle(.white)
-                                .padding(.horizontal, Metric.spacing("md")).frame(minHeight: 32)
+                                .padding(.horizontal, Metric.spacing("md")).frame(minHeight: ProgramsWeb.actionButtonHeight)
                                 .background(Palette.danger, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                         }
                         .buttonStyle(.plain)
@@ -857,15 +887,15 @@ struct ProgramDaySheet: View {
                         } label: {
                             Text("Cancel")
                                 .font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textPrimary)
-                                .padding(.horizontal, Metric.spacing("md")).frame(minHeight: 32)
+                                .padding(.horizontal, Metric.spacing("md")).frame(minHeight: ProgramsWeb.actionButtonHeight)
                                 .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
+                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
                         }
                         .buttonStyle(.plain)
                     }
                 }
             } else {
-                HStack(spacing: 14) {
+                HStack(spacing: ProgramsWeb.actionGap) {
                     Button {
                         moving = dayId
                         moveTo = date
@@ -873,9 +903,9 @@ struct ProgramDaySheet: View {
                         Text("Move day")
                             .font(Metric.font("xs", weight: .medium))
                             .foregroundStyle(Palette.textPrimary)
-                            .padding(.horizontal, 10).frame(minHeight: 32)
+                            .padding(.horizontal, ProgramsWeb.navPadding).frame(minHeight: ProgramsWeb.actionButtonHeight)
                             .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
+                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
                     }
                     .buttonStyle(.plain)
 
@@ -906,24 +936,24 @@ struct ProgramDaySheet: View {
         let end = formatClockTime(session["session_end"]?.string ?? session["completed_at"]?.string)
         let duration = formatDurationHuman(session["total_duration_seconds"]?.number)
 
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: ProgramsWeb.toolbarGap) {
             HStack(spacing: Metric.spacing("sm")) {
                 Button {
                     if let id = session["id"]?.string { path.append(.session(rootId: model.rootId, sessionId: id)) }
                 } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: ProgramsWeb.toolbarGap) {
                         FeedTemplateBadge(name: name, color: SessionCardContent.templateColor(session))
                         if completed {
                             Image(systemName: "checkmark.circle.fill")
-                                .font(.system(size: 14))
+                                .font(.system(size: ProgramsWeb.iconXl))
                                 .foregroundStyle(Palette.success)
                         } else if paused {
                             Image(systemName: "pause.circle.fill")
-                                .font(.system(size: 14))
+                                .font(.system(size: ProgramsWeb.iconXl))
                                 .foregroundStyle(Palette.warning)
                         } else {
                             Image(systemName: "clock.fill")
-                                .font(.system(size: 13))
+                                .font(.system(size: ProgramsWeb.iconLg))
                                 .foregroundStyle(Palette.brand)
                         }
                     }
@@ -943,20 +973,20 @@ struct ProgramDaySheet: View {
                         }
                     } label: {
                         Image(systemName: "ellipsis")
-                            .font(.system(size: 12))
+                            .font(.system(size: ProgramsWeb.iconMd))
                             .foregroundStyle(Palette.textMuted)
-                            .frame(width: 30, height: 28)
+                            .frame(width: ProgramsWeb.iconTargetW, height: ProgramsWeb.iconTargetSm)
                             .contentShape(Rectangle())
                     }
                     .accessibilityLabel("Session credit")
                 }
             }
-            HStack(spacing: 10) {
-                HStack(spacing: 3) {
+            HStack(spacing: ProgramsWeb.sectionGap) {
+                HStack(spacing: ProgramsWeb.cellGap) {
                     Text("Start").foregroundStyle(Palette.textMuted)
                     Text(start).fontWeight(.medium).foregroundStyle(Palette.textPrimary)
                 }
-                HStack(spacing: 3) {
+                HStack(spacing: ProgramsWeb.cellGap) {
                     Text("End").foregroundStyle(Palette.textMuted)
                     Text(end).fontWeight(.medium).foregroundStyle(Palette.textPrimary)
                 }
@@ -982,18 +1012,18 @@ struct ProgramDaySheet: View {
                         Text("Schedule \(day["name"]?.string ?? "program day")")
                             .font(Metric.font("xs", weight: .medium))
                             .foregroundStyle(Palette.textPrimary)
-                            .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
-                            .padding(.horizontal, 10)
+                            .frame(maxWidth: .infinity, minHeight: ProgramsWeb.compactButtonHeight, alignment: .leading)
+                            .padding(.horizontal, ProgramsWeb.navPadding)
                             .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
+                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
                     }
                     .buttonStyle(.plain)
                 }
             }
         }
-        .padding(14)
+        .padding(ProgramsWeb.cardPad)
         .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
-        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
     }
 
     @ViewBuilder private func existingNotes(info: JSONValue?) -> some View {
@@ -1011,16 +1041,16 @@ struct ProgramDaySheet: View {
                             if let id = entry["id"]?.string { run { try await model.deleteNote(id); await reload() } }
                         } label: {
                             Image(systemName: "xmark")
-                                .font(.system(size: 11))
+                                .font(.system(size: ProgramsWeb.iconSm))
                                 .foregroundStyle(Palette.textMuted)
-                                .frame(width: 28, height: 28)
+                                .frame(width: ProgramsWeb.iconTargetSm, height: ProgramsWeb.iconTargetSm)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Delete note")
                     }
-                    .padding(10)
-                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
-                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+                    .padding(ProgramsWeb.navPadding)
+                    .background(Palette.card, in: RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius))
+                    .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
                 }
             }
         }
@@ -1031,9 +1061,9 @@ struct ProgramDaySheet: View {
             try await model.addDateNote(programId: programId, date: date, content: content, attachments: attachments)
             await reload()
         }
-        .padding(.horizontal, 14).padding(.vertical, 10)
+        .padding(.horizontal, ProgramsWeb.cardPad).padding(.vertical, ProgramsWeb.navPadding)
         .background(ThemeColor("color-bg-surface"))
-        .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
+        .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: ProgramsWeb.hairline) }
     }
 
     /// Outside any program: just the completed sessions from the feed.
@@ -1048,8 +1078,8 @@ struct ProgramDaySheet: View {
                     Spacer(minLength: 0)
                 }
                 .padding(Metric.spacing("md"))
-                .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
-                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+                .background(Palette.card, in: RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius))
+                .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
             }
             .buttonStyle(.plain)
         }
@@ -1060,9 +1090,9 @@ struct ProgramDaySheet: View {
 private func sidebarButton(_ title: String, action: @escaping () -> Void) -> some View {
     Button(action: action) {
         Text(title).font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.textPrimary)
-            .frame(maxWidth: .infinity, minHeight: 38)
+            .frame(maxWidth: .infinity, minHeight: ProgramsWeb.sidebarButtonHeight)
             .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
     }
     .buttonStyle(.plain)
 }
@@ -1108,20 +1138,20 @@ struct ProgramSidebarSheet: View {
     var body: some View {
         let program = model.displayProgram
         let programId = program?["id"]?.string
-        VStack(spacing: 0) {
-            HStack(spacing: 10) {
+        VStack(spacing: ProgramsWeb.none) {
+            HStack(spacing: ProgramsWeb.sectionGap) {
                 ToggleTabs(items: [("details", "Details"), ("goals", "Goals")], value: $tab)
                 Button("Collapse", action: close)
                     .font(Metric.font("sm", weight: .medium))
                     .foregroundStyle(Palette.textPrimary)
                     .padding(.horizontal, Metric.spacing("md"))
-                    .frame(height: 36)
-                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
-                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+                    .frame(height: ProgramsWeb.collapseHeight)
+                    .background(Palette.card, in: RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius))
+                    .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
                     .buttonStyle(.plain)
             }
-            .padding(.horizontal, Metric.spacing("lg")).padding(.vertical, 10)
-            .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
+            .padding(.horizontal, Metric.spacing("lg")).padding(.vertical, ProgramsWeb.navPadding)
+            .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: ProgramsWeb.hairline) }
 
             ScrollView {
                 VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
@@ -1135,48 +1165,50 @@ struct ProgramSidebarSheet: View {
             }
 
             if tab == "details", let programId {
-                HStack(spacing: 10) {
+                HStack(spacing: ProgramsWeb.sectionGap) {
                     Button { edit(.block(programId: programId, block: nil, start: nil, end: nil)) } label: {
                         Text("+ New block").font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.textPrimary)
-                            .frame(maxWidth: .infinity, minHeight: 40)
-                            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                            .frame(maxWidth: .infinity, minHeight: ProgramsWeb.bulkButtonHeight)
+                            .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: ProgramsWeb.hairline, dash: [4, 3])))
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("New block")
                     Button { edit(.period(nil, dates: [])) } label: {
                         Text("+ New event").font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.textPrimary)
-                            .frame(maxWidth: .infinity, minHeight: 40)
-                            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                            .frame(maxWidth: .infinity, minHeight: ProgramsWeb.bulkButtonHeight)
+                            .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: ProgramsWeb.hairline, dash: [4, 3])))
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("New event")
                 }
-                .padding(.horizontal, Metric.spacing("lg")).padding(.vertical, 10)
+                .padding(.horizontal, Metric.spacing("lg")).padding(.vertical, ProgramsWeb.navPadding)
                 .background(Palette.card)
-                .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
+                .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: ProgramsWeb.hairline) }
             }
         }
     }
 
     @ViewBuilder private func detailsTab(programId: String?) -> some View {
         let m = headlineMetrics
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
+        VStack(spacing: ProgramsWeb.none) {
+            HStack(spacing: ProgramsWeb.none) {
                 statCell(m.consistencyLabel, m.consistencyValue)
-                Rectangle().fill(Palette.border).frame(width: 1)
+                Rectangle().fill(Palette.border).frame(width: ProgramsWeb.hairline)
                 statCell("GOALS COMPLETED", m.goalsValue)
             }
-            Rectangle().fill(Palette.border).frame(height: 1)
-            HStack(spacing: 0) {
+            Rectangle().fill(Palette.border).frame(height: ProgramsWeb.hairline)
+            HStack(spacing: ProgramsWeb.none) {
                 statCell("CURRENT STREAK", m.streakValue)
-                Rectangle().fill(Palette.border).frame(width: 1)
+                Rectangle().fill(Palette.border).frame(width: ProgramsWeb.hairline)
                 statCell("PROGRAM PROGRESS", m.progressValue)
             }
         }
         .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
-        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
 
         let blocks = model.blocks.filter { programId == nil || $0["program_id"]?.string == programId }
             .sorted { ($0["start_date"]?.string ?? "") < ($1["start_date"]?.string ?? "") }
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: ProgramsWeb.sectionGap) {
             Text("Blocks").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
             if blocks.isEmpty {
                 Text("No blocks in this program yet.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
@@ -1188,9 +1220,9 @@ struct ProgramSidebarSheet: View {
     }
 
     private func statCell(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(label).font(Metric.font(size: 10, weight: .semibold)).tracking(0.4).foregroundStyle(Palette.textMuted)
-            Text(value).font(Metric.font(size: 17, weight: .bold)).foregroundStyle(Palette.textPrimary)
+        VStack(alignment: .leading, spacing: ProgramsWeb.toolbarGap) {
+            Text(label).font(Metric.font(size: ProgramsWeb.chipFontSize, weight: .semibold)).tracking(0.4).foregroundStyle(Palette.textMuted)
+            Text(value).font(Metric.font(size: ProgramsWeb.statValueSize, weight: .bold)).foregroundStyle(Palette.textPrimary)
         }
         .padding(Metric.spacing("md"))
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1199,7 +1231,7 @@ struct ProgramSidebarSheet: View {
     private func blockCard(_ block: JSONValue, programId: String) -> some View {
         let blockId = block["id"]?.string ?? ""
         let expanded = expandedBlocks.contains(blockId)
-        let colorHex = block["color"]?.string ?? "#3a86ff"
+        let colorHex = block["color"]?.string ?? ProgramsWeb.defaultBlockHex
         let start = String((block["start_date"]?.string ?? "").prefix(10))
         let end = String((block["end_date"]?.string ?? "").prefix(10))
         let status: String = {
@@ -1239,23 +1271,23 @@ struct ProgramSidebarSheet: View {
                     if expanded { expandedBlocks.remove(blockId) } else { expandedBlocks.insert(blockId) }
                 } label: {
                     Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                        .font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.textSecondary)
-                        .frame(width: 28, height: 28)
+                        .font(.system(size: ProgramsWeb.iconMd, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                        .frame(width: ProgramsWeb.iconTargetSm, height: ProgramsWeb.iconTargetSm)
                 }
                 .buttonStyle(.plain)
                 Button { edit(.block(programId: programId, block: block, start: nil, end: nil)) } label: {
-                    Image(systemName: "square.and.pencil").font(.system(size: 13)).foregroundStyle(Palette.textPrimary)
-                        .frame(width: 32, height: 32)
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+                    Image(systemName: "square.and.pencil").font(.system(size: ProgramsWeb.iconLg)).foregroundStyle(Palette.textPrimary)
+                        .frame(width: ProgramsWeb.iconTargetMd, height: ProgramsWeb.iconTargetMd)
+                        .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Edit block")
                 Button {
                     run { try await model.deleteBlock(programId: programId, blockId: blockId) }
                 } label: {
-                    Image(systemName: "trash").font(.system(size: 13)).foregroundStyle(Palette.textPrimary)
-                        .frame(width: 32, height: 32)
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+                    Image(systemName: "trash").font(.system(size: ProgramsWeb.iconLg)).foregroundStyle(Palette.textPrimary)
+                        .frame(width: ProgramsWeb.iconTargetMd, height: ProgramsWeb.iconTargetMd)
+                        .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Delete block")
@@ -1269,7 +1301,7 @@ struct ProgramSidebarSheet: View {
                             HStack {
                                 Text(day["name"]?.string ?? "Program day").font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
                                 Spacer()
-                                Image(systemName: "pencil").font(.system(size: 11)).foregroundStyle(Palette.textMuted)
+                                Image(systemName: "pencil").font(.system(size: ProgramsWeb.iconSm)).foregroundStyle(Palette.textMuted)
                             }
                             .padding(.vertical, Metric.spacing("xs"))
                         }
@@ -1300,7 +1332,7 @@ struct ProgramSidebarSheet: View {
                 .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
                 .padding(.top, Metric.spacing("sm"))
         } else {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: ProgramsWeb.none) {
                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                     let goal = row.goal
                     let done = goal["completed"]?.bool == true
@@ -1318,7 +1350,7 @@ struct ProgramSidebarSheet: View {
                         } label: {
                             GoalIcon(shape: levels.icon(for: goal), color: Color(hex: color),
                                      secondaryColor: Color(hex: secondary),
-                                     isSmart: goal["is_smart"]?.bool ?? false, size: 16)
+                                     isSmart: goal["is_smart"]?.bool ?? false, size: ProgramsWeb.checkSize)
                                 .padding(.top, Metric.spacing("2xs"))
                         }
                         .buttonStyle(.plain)
@@ -1348,7 +1380,7 @@ struct ProgramSidebarSheet: View {
                                 .padding(.top, Metric.spacing("2xs"))
                         }
                     }
-                    .padding(.vertical, 6)
+                    .padding(.vertical, ProgramsWeb.toolbarGap)
                 }
             }
         }
@@ -1366,24 +1398,24 @@ struct ProgramSidebarSheet: View {
     }
 
     private func goalTreeConnector(depth: Int, hasNextSibling: Bool) -> some View {
-        HStack(spacing: 0) {
+        HStack(spacing: ProgramsWeb.none) {
             if depth > 1 {
                 ForEach(0..<(depth - 1), id: \.self) { _ in
-                    Rectangle().fill(Palette.border).frame(width: 1, height: 24)
-                        .frame(width: 18, alignment: .center)
+                    Rectangle().fill(Palette.border).frame(width: ProgramsWeb.hairline, height: ProgramsWeb.connectorHeight)
+                        .frame(width: ProgramsWeb.connectorWidth, alignment: .center)
                 }
             }
             Canvas { context, size in
                 var p = Path()
                 let midX = size.width / 2
-                let midY: CGFloat = 10
+                let midY: CGFloat = ProgramsWeb.sectionGap
                 p.move(to: CGPoint(x: midX, y: 0))
                 p.addLine(to: CGPoint(x: midX, y: hasNextSibling ? size.height : midY))
                 p.move(to: CGPoint(x: midX, y: midY))
                 p.addLine(to: CGPoint(x: size.width, y: midY))
-                context.stroke(p, with: .color(Palette.border.color(dark: dark)), lineWidth: 1)
+                context.stroke(p, with: .color(Palette.border.color(dark: dark)), lineWidth: ProgramsWeb.hairline)
             }
-            .frame(width: 18, height: 24)
+            .frame(width: ProgramsWeb.connectorWidth, height: ProgramsWeb.connectorHeight)
         }
     }
 }
@@ -1399,7 +1431,7 @@ struct ProgramDaysMain: View {
         ScrollView {
             VStack(spacing: Metric.spacing("lg")) {
                 if let day = model.selectedDay {
-                    Text(day["name"]?.string ?? "Program day").font(Metric.font(size: 20, weight: .semibold))
+                    Text(day["name"]?.string ?? "Program day").font(Metric.font(size: ProgramsWeb.titleFontSize, weight: .semibold))
                         .foregroundStyle(Palette.textPrimary).accessibilityAddTraits(.isHeader)
                     let dates = model.dates(of: day)
                     if !ProgramCalendarModel.isPlannable(day) {
@@ -1420,13 +1452,13 @@ struct ProgramDaysMain: View {
     }
 
     private func empty(_ title: String, _ detail: String, _ action: String, perform: @escaping () -> Void) -> some View {
-        VStack(spacing: 10) {
+        VStack(spacing: ProgramsWeb.sectionGap) {
             Text(title).font(Metric.font("xl", weight: .semibold)).foregroundStyle(Palette.textPrimary)
             Text(detail).font(Metric.font("base")).foregroundStyle(Palette.textSecondary).multilineTextAlignment(.center)
             Button(action: perform) {
                 Text(action).font(Metric.font("base", weight: .medium)).foregroundStyle(.white)
-                    .padding(.horizontal, 18).frame(minHeight: 40)
-                    .background(Palette.brand, in: RoundedRectangle(cornerRadius: 6))
+                    .padding(.horizontal, ProgramsWeb.emptyButtonPadH).frame(minHeight: ProgramsWeb.bulkButtonHeight)
+                    .background(Palette.brand, in: RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius))
             }
             .buttonStyle(.plain)
         }
@@ -1444,16 +1476,16 @@ struct ProgramDaysMain: View {
         let activeOutside = activeBlock == nil && buckets.outside.contains(chosen)
         let dark = scheme == .dark
 
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: ProgramsWeb.sectionGap) {
             if !buckets.blocks.isEmpty {
-                VStack(spacing: 0) {
-                    HStack(spacing: 0) {
+                VStack(spacing: ProgramsWeb.none) {
+                    HStack(spacing: ProgramsWeb.none) {
                         ForEach(Array(buckets.blocks.enumerated()), id: \.element.id) { idx, block in
                             let selected = activeBlock?.id == block.id
                             let empty = block.dates.isEmpty
-                            let blockHex = block.color ?? "#3A86FF"
+                            let blockHex = block.color ?? ProgramsWeb.defaultBlockHex
                             let labelColor = Color(hex: ThemeColors.adapt(blockHex, dark: dark, minContrast: 4.5))
-                            if idx > 0 { Rectangle().fill(Palette.border).frame(width: 1) }
+                            if idx > 0 { Rectangle().fill(Palette.border).frame(width: ProgramsWeb.hairline) }
                             Button {
                                 if let first = block.dates.first { planDate = first }
                             } label: {
@@ -1462,16 +1494,16 @@ struct ProgramDaysMain: View {
                                     .foregroundStyle(empty ? AnyShapeStyle(Palette.textMuted) : AnyShapeStyle(labelColor))
                                     .lineLimit(1)
                                     .truncationMode(.tail)
-                                    .frame(maxWidth: .infinity, minHeight: 34)
-                                    .padding(.horizontal, 6)
+                                    .frame(maxWidth: .infinity, minHeight: ProgramsWeb.compactButtonHeight)
+                                    .padding(.horizontal, ProgramsWeb.toolbarGap)
                                     .background(selected ? AnyShapeStyle(ColorMix(.hex(blockHex), 16, "color-bg-card")) : AnyShapeStyle(Palette.card))
-                                    .opacity(empty ? 0.55 : 1)
+                                    .opacity(empty ? ProgramsWeb.emptyBucketOpacity : 1)
                             }
                             .buttonStyle(.plain)
                             .disabled(empty)
                         }
                         if !buckets.outside.isEmpty {
-                            Rectangle().fill(Palette.border).frame(width: 1)
+                            Rectangle().fill(Palette.border).frame(width: ProgramsWeb.hairline)
                             Button {
                                 if let first = buckets.outside.first { planDate = first }
                             } label: {
@@ -1480,53 +1512,53 @@ struct ProgramDaysMain: View {
                                     .foregroundStyle(Palette.textPrimary)
                                     .lineLimit(1)
                                     .truncationMode(.tail)
-                                    .padding(.horizontal, 10)
-                                    .frame(minHeight: 34)
+                                    .padding(.horizontal, ProgramsWeb.navPadding)
+                                    .frame(minHeight: ProgramsWeb.compactButtonHeight)
                                     .background(activeOutside ? AnyShapeStyle(ColorMix("color-brand-primary", 18, "color-bg-card")) : AnyShapeStyle(Palette.card))
                             }
                             .buttonStyle(.plain)
                         }
                     }
-                    .frame(height: 34)
+                    .frame(height: ProgramsWeb.compactButtonHeight)
                     if let activeBlock, !activeBlock.weeks.isEmpty {
-                        let blockHex = activeBlock.color ?? "#3A86FF"
-                        Rectangle().fill(Color(hex: ThemeColors.adapt(blockHex, dark: dark)).opacity(0.6)).frame(height: 1)
-                        HStack(spacing: 0) {
+                        let blockHex = activeBlock.color ?? ProgramsWeb.defaultBlockHex
+                        Rectangle().fill(Color(hex: ThemeColors.adapt(blockHex, dark: dark)).opacity(ProgramsWeb.subtleBorderOpacity)).frame(height: ProgramsWeb.hairline)
+                        HStack(spacing: ProgramsWeb.none) {
                             ForEach(Array(activeBlock.weeks.enumerated()), id: \.element.id) { wIdx, week in
                                 let weekSelected = week.start <= chosen && chosen <= week.end
                                 let empty = week.dates.isEmpty
-                                if wIdx > 0 { Rectangle().fill(Palette.border).frame(width: 1) }
+                                if wIdx > 0 { Rectangle().fill(Palette.border).frame(width: ProgramsWeb.hairline) }
                                 Button {
                                     if let first = week.dates.first { planDate = first }
                                 } label: {
                                     Text("W\(week.index)")
                                         .font(Metric.font("2xs", weight: weekSelected ? .semibold : .regular))
                                         .foregroundStyle(empty ? Palette.textMuted : Palette.textPrimary)
-                                        .frame(maxWidth: .infinity, minHeight: 28)
+                                        .frame(maxWidth: .infinity, minHeight: ProgramsWeb.weekStripHeight)
                                         .background(weekSelected ? AnyShapeStyle(ColorMix(.hex(blockHex), 16, "color-bg-card")) : AnyShapeStyle(Palette.cardAlt))
-                                        .opacity(empty ? 0.5 : 1)
+                                        .opacity(empty ? ProgramsWeb.disabledOpacity : 1)
                                 }
                                 .buttonStyle(.plain)
                                 .disabled(empty)
                             }
                         }
-                        .frame(height: 28)
+                        .frame(height: ProgramsWeb.weekStripHeight)
                     }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 6))
-                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius))
+                .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
             }
 
-            HStack(spacing: 6) {
+            HStack(spacing: ProgramsWeb.toolbarGap) {
                 Button {
                     if let idx = chosenIndex, idx > 0 { planDate = dates[idx - 1] }
                 } label: {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: ProgramsWeb.iconSm, weight: .semibold))
                         .foregroundStyle((chosenIndex ?? 0) > 0 ? Palette.textPrimary : Palette.textMuted)
-                        .frame(width: 28, height: 34)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+                        .frame(width: ProgramsWeb.iconTargetSm, height: ProgramsWeb.compactButtonHeight)
+                        .background(Palette.card, in: RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius))
+                        .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
                 }
                 .buttonStyle(.plain)
                 .disabled((chosenIndex ?? 0) <= 0)
@@ -1534,11 +1566,11 @@ struct ProgramDaysMain: View {
 
                 ScrollViewReader { reader in
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
+                        HStack(spacing: ProgramsWeb.toolbarGap) {
                             ForEach(dates, id: \.self) { date in
                                 let selected = date == chosen
                                 Button { planDate = date } label: {
-                                    HStack(spacing: 5) {
+                                    HStack(spacing: ProgramsWeb.dateChipGap) {
                                         Text(date == model.today ? "Today" : model.shortDate(date))
                                             .font(Metric.font("xs", weight: selected ? .semibold : .regular))
                                             .foregroundStyle(Palette.textPrimary)
@@ -1546,11 +1578,11 @@ struct ProgramDaysMain: View {
                                             ProgramStatusMark(status: status, size: .sm)
                                         }
                                     }
-                                    .padding(.horizontal, 10)
-                                    .frame(minHeight: 34)
+                                    .padding(.horizontal, ProgramsWeb.navPadding)
+                                    .frame(minHeight: ProgramsWeb.compactButtonHeight)
                                     .background(selected ? AnyShapeStyle(ColorMix("color-brand-primary", 14, "color-bg-card")) : AnyShapeStyle(Palette.card),
-                                                in: RoundedRectangle(cornerRadius: 6))
-                                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(selected ? Palette.brand : Palette.border, lineWidth: selected ? 1.5 : 1))
+                                                in: RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius))
+                                    .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(selected ? Palette.brand : Palette.border, lineWidth: selected ? 1.5 : ProgramsWeb.hairline))
                                 }
                                 .buttonStyle(.plain)
                                 .id(date)
@@ -1569,11 +1601,11 @@ struct ProgramDaysMain: View {
                     if let idx = chosenIndex, idx < dates.count - 1 { planDate = dates[idx + 1] }
                 } label: {
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: ProgramsWeb.iconSm, weight: .semibold))
                         .foregroundStyle((chosenIndex ?? dates.count) < dates.count - 1 ? Palette.textPrimary : Palette.textMuted)
-                        .frame(width: 28, height: 34)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+                        .frame(width: ProgramsWeb.iconTargetSm, height: ProgramsWeb.compactButtonHeight)
+                        .background(Palette.card, in: RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius))
+                        .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
                 }
                 .buttonStyle(.plain)
                 .disabled((chosenIndex ?? dates.count) >= dates.count - 1)
@@ -1595,21 +1627,21 @@ struct ProgramDaysNavigator: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: ProgramsWeb.none) {
             HStack {
                 Text("Program Days").font(Metric.font("lg", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                 Spacer()
                 Button(action: close) {
-                    Image(systemName: "xmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                        .frame(width: 32, height: 32)
-                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
-                        .frame(width: 44, height: 44)
+                    Image(systemName: "xmark").font(.system(size: ProgramsWeb.iconLg, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                        .frame(width: ProgramsWeb.iconTargetMd, height: ProgramsWeb.iconTargetMd)
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
+                        .frame(width: ProgramsWeb.touchTarget, height: ProgramsWeb.touchTarget)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close")
             }
-            .padding(.leading, Metric.spacing("lg")).padding(.trailing, 6).padding(.vertical, 6)
-            .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
+            .padding(.leading, Metric.spacing("lg")).padding(.trailing, ProgramsWeb.toolbarGap).padding(.vertical, ProgramsWeb.toolbarGap)
+            .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: ProgramsWeb.hairline) }
             ScrollView {
                 VStack(spacing: Metric.spacing("sm")) {
                     let selected = model.selectedDay?["id"]?.string
@@ -1617,17 +1649,17 @@ struct ProgramDaysNavigator: View {
                     ForEach(Array(days.enumerated()), id: \.offset) { idx, day in
                         let dates = model.dates(of: day)
                         let counts = Dictionary(grouping: dates.compactMap(model.status(on:)), by: { $0 }).mapValues(\.count)
-                        HStack(alignment: .top, spacing: 6) {
+                        HStack(alignment: .top, spacing: ProgramsWeb.toolbarGap) {
                             Button { model.selectedDayId = day["id"]?.string; close() } label: {
                                 VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                                     Text(day["name"]?.string ?? "Program day").font(Metric.font("base", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                                     Text(dates.isEmpty ? "Not scheduled" : "\(dates.count) date\(dates.count == 1 ? "" : "s")")
                                         .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                                     if !counts.isEmpty {
-                                        HStack(spacing: 10) {
+                                        HStack(spacing: ProgramsWeb.sectionGap) {
                                             ForEach([ProgramCalendarModel.Status.complete, .missed, .rest, .scheduled], id: \.self) { status in
                                                 if let count = counts[status] {
-                                                    HStack(spacing: 3) { ProgramStatusMark(status: status, size: .sm); Text("\(count)") }
+                                                    HStack(spacing: ProgramsWeb.cellGap) { ProgramStatusMark(status: status, size: .sm); Text("\(count)") }
                                                         .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                                                 }
                                             }
@@ -1675,15 +1707,15 @@ struct ProgramDaysNavigator: View {
                                         }
                                     }
                                 } label: {
-                                    Image(systemName: "ellipsis").foregroundStyle(Palette.textMuted).frame(width: 32, height: 32)
+                                    Image(systemName: "ellipsis").foregroundStyle(Palette.textMuted).frame(width: ProgramsWeb.iconTargetMd, height: ProgramsWeb.iconTargetMd)
                                 }
                                 .accessibilityLabel("Day options for \(dayId)")
                             }
                         }
                         .padding(Metric.spacing("md")).frame(maxWidth: .infinity, alignment: .leading)
                         .background(day["id"]?.string == selected ? AnyShapeStyle(ColorMix("color-brand-primary", 10, "color-bg-card")) : AnyShapeStyle(Palette.card),
-                                    in: RoundedRectangle(cornerRadius: 6))
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(day["id"]?.string == selected ? Palette.brand : Palette.border, lineWidth: 1))
+                                    in: RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius))
+                        .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(day["id"]?.string == selected ? Palette.brand : Palette.border, lineWidth: ProgramsWeb.hairline))
                         .accessibilityAddTraits(day["id"]?.string == selected ? .isSelected : [])
                     }
                 }

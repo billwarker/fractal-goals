@@ -76,32 +76,29 @@ After `component-diff.mjs --update`, also run:
 - `node apple/scripts/check-components.mjs --update-backlog`
 - `node apple/scripts/check-native-literals.mjs --update`
 
-## 4. Where things stand (2026-11-30, working tree on `feat/device-sync-native-apps`)
+## 4. Where things stand (2026-11-30, working tree on `feat/device-sync-native-apps`, base `b89b409b`)
 
 - **Components:**
   - 173/178 iPhone specimens match.
   - 65 components are verified `matched`.
-  - The backlog has 174 gaps (`apple/parity-backlog.json`, down from 183).
+  - The backlog has 168 gaps (`apple/parity-backlog.json`, down from 174; originally 186).
 - **Near misses** (small text sitting a pixel differently): `select.default`, `templateNameBadge.feed`/`.md`,
   `activitySummaryRail.compact` (+1pt height), `programDayStatusMark.scheduled.sm` (ring anti-aliasing).
-- **Overlays:** 24 recipes (up from 14); all non-system `.sheet` presentations are now on `.fgModal`.
-  - **Original 14 recipes:** 28/28 surfaces match on iPhone 17 Pro (`programs.day-status`, `analytics.saved`,
-    and `programs.options` are all closed).
-  - **iPhone 12 / 16e size (390×844):** 30/30 surfaces (all 15 passing recipes × both themes) match via
+- **Overlays:** 33 recipes (up from 24); all non-system `.sheet` presentations are on `.fgModal`.
+  - **iPhone 17 Pro (402×874):** **62/66 surfaces match** (31 of 33 recipes pass in both light and dark,
+    including all 24 recipes from the prior pass plus `notes.filter-goal`, `notes.create-filter`,
+    `sessions.filter-goal`, `sessions.delete`, `goals.detail`, `goals.detail.options`, and `goals.detail.edit`).
+  - **iPhone 12 / 16e size (390×844):** **62/62 surfaces match** (all 31 passing recipes × both themes) via
     `PARITY_DEVICE="iPhone 16e"`.
-  - **30/48 surfaces match overall on iPhone 17 Pro** (`programs.edit-program` matches; 9 of the 10 newly
-    added recipes surfaced concrete gaps to close next):
-    - `activities.manage-metrics` (-496pt), `activities.manage-tags` (-487pt), `activities.create-activity`
-      (-25pt), `activities.create-group` (-73pt), `activities.create-circuit` (-161.1pt)
-    - `programs.delete-program` (-158.1pt), `programs.create-program` (+89.3pt), `programs.add-block`
-      (updated to `Select Days` → `+ Add Block`, ready to re-measure)
-    - `settings.modal` (`SettingsView` is currently pushed via `NavigationStack` route `.settings` instead of
-      presented in `.fgModal`; web's `SettingsModal` is a 370×620 card modal).
-- **Literals:** 1,418 (from 1,529; originally 3,031). `NotesFilterPane.swift` migrated (73 → 0);
-  `ProgramsView.swift` started (197 → 162).
-  - Biggest remaining files: `Programs/ProgramsView.swift` (162), `SessionDetail/SessionActivityCard.swift`
-    (98), `SessionDetail/SessionSidePane.swift` (95), `Goals/GoalDetailView.swift` (67),
-    `Analytics/AnalyticsView.swift` (63), `Components/FilterPane.swift` (62).
+  - **2 open recipes remaining:** `notes.filter-activity` and `sessions.filter-activity` (web's
+    `ActivityPickerModal` is a bottom-aligned 12pt-padded sheet sized to content, `378×421` at `12,345` on
+    17 Pro, while native `ActivityPicker` currently reuses full-height `PickerDialog`).
+- **Literals:** 1,133 across 40 files (from 1,418; originally 3,031). `Programs/ProgramsView.swift` (162 → 0)
+  and `SessionDetail/SessionActivityCard.swift` (98 → 0) are now migrated.
+  - Biggest remaining files: `SessionDetail/SessionSidePane.swift` (95), `Goals/GoalDetailView.swift` (67),
+    `Analytics/AnalyticsView.swift` (63), `Components/FilterPane.swift` (62),
+    `Sessions/CreateSessionView.swift` (52), `Goals/GoalActivitiesView.swift` (49),
+    `Goals/GoalDetailScreens.swift` (49).
 - **Not started:** Step G (enhancements switch); a tier 2 nightly workflow (recipes run only locally); a
   Tooltip specimen (needs a focus step).
 - **Intermittent:** `HeaderScrollTests` and `SignInJourneyTests` occasionally fail right after long recipe
@@ -111,28 +108,30 @@ After `component-diff.mjs --update`, also run:
 
 ## 5. What to do next, in order
 
-1. **Uncommitted pass ready for review/commit** when the user asks (shared `PARITY_DEVICE` config, 3 closed
-   recipes, 10 new recipes, all remaining `.sheet` → `.fgModal`, `NotesFilterPane` + partial `ProgramsView`
-   literal migration).
-2. **Close the 9 newly surfaced overlay recipes** (section 4), then continue adding recipes towards 60–80:
+1. **Uncommitted fourth pass ready for review/commit** when the user asks (closed all 9 failing overlay
+   recipes from the third pass, added 9 new recipes with 7 closed immediately — 62/66 on 17 Pro and 62/62 on
+   16e/390pt — and migrated `ProgramsView.swift` + `SessionActivityCard.swift`, dropping literals 1,418 → 1,133).
+2. **Close the 2 open `ActivityPickerModal` recipes** (`notes.filter-activity`, `sessions.filter-activity`)
+   by matching `ActivityPickerModal.module.css` (bottom-aligned 12pt-padded sheet on mobile), then continue
+   adding recipes towards 60–80:
    - Use `node scripts/catalog-components.mjs` and `apple/parity-backlog.json`'s `recipe:` gaps for the list.
    - Run at both sizes using the single shared setting:
      `PARITY_DEVICE="iPhone 17 Pro" npm run parity:surfaces` and `PARITY_DEVICE="iPhone 16e" npm run parity:surfaces`
      (with `RECIPES_ONLY=<id>` for single-recipe iteration).
    - **Next recipe candidates:**
-     - goal detail and its Options/Edit/Add Child views (add `data-parity-surface` to web's goal detail first);
-     - the session detail activity "···" menu, tag editor, goal link picker and time adjuster;
-     - notes and sessions filter pickers (OptionSelectionModal / ActivityFilterModal / GoalHierarchySelectionModal);
+     - Goal Detail remaining sub-views: Add Child, Move, Convert, Delete, Complete, Review;
+     - Session Detail overlays: activity "···" menu, tag editor (`TagPicker`), goal link picker
+       (`GoalLinkPicker`), time adjuster, circuit run definition editor;
      - Create Session's plan chooser;
-     - program day "Move day" and the day editor;
-     - AttachMenuButton;
-     - `sessions.delete`.
+     - Program Day editor (`DayFormSheet`), `PeriodFormSheet`, `ProgramGoalsSheet`, and "Move day";
+     - `AttachMenuButton` and `SyncIndicator` status modal.
 3. **All non-system iOS `.sheet` presentations are now on `.fgModal`** (done). Only system share sheets
    (`ShareLink`, `ShareSheet`) remain on `.sheet`.
 4. **Step E, screen migration.** Continue through the biggest literal files one at a time:
-   - Finish `Programs/ProgramsView.swift` (162), then `SessionDetail/SessionActivityCard.swift` (98),
-     `SessionDetail/SessionSidePane.swift` (95), `Goals/GoalDetailView.swift` (67),
-     `Analytics/AnalyticsView.swift` (63), `Components/FilterPane.swift` (62).
+   - `SessionDetail/SessionSidePane.swift` (95), `Goals/GoalDetailView.swift` (67),
+     `Analytics/AnalyticsView.swift` (63), `Components/FilterPane.swift` (62),
+     `Sessions/CreateSessionView.swift` (52), `Goals/GoalActivitiesView.swift` (49),
+     `Goals/GoalDetailScreens.swift` (49).
    - Replace hand-built buttons, badges, tabs, fields, cards and headers with the primitives (`.fg`,
      `.fgHeader`, `FGBadge`, `FGToggleTabs`, `FGTextField`, `FGCard`, `FGSectionHeader`…).
    - Replace other sizes with `ComponentSpecs` or tokens, or name web-CSS one-offs (like `NotesFilterWeb`).
@@ -174,7 +173,7 @@ After `component-diff.mjs --update`, also run:
   (cd client && PARITY_DEVICE="iPhone 16e" npm run parity:surfaces)
   ```
 
-- **Verified at 390×844:** all 15 passing recipes (30/30 surfaces, both themes) match within 2pt on
+- **Verified at 390×844:** all 31 passing recipes (62/62 surfaces, both themes) match within 2pt on
   `iPhone 16e` as well as `iPhone 17 Pro`.
 - **Fixed width to watch:** `FGToggleTabs` at size `.header` is 240pt wide, as on the web. It's used on
   Programs and Manage Activities, and leaves less room beside it on narrower phones.

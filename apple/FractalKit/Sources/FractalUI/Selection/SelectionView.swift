@@ -12,6 +12,7 @@ struct SelectionView: View {
     @Environment(\.colorScheme) private var scheme
     @State private var deleting: SelectionModel.Fractal?
     @State private var creatingFractal = false
+    @State private var settingsOpen = false
     /// Off for snapshots, which can't draw inside a scroll view.
     var scrolls = true
 
@@ -57,6 +58,11 @@ struct SelectionView: View {
                 if let createdId { path.append(.goals(rootId: createdId)) }
             }
         }
+        .fgModal(isPresented: $settingsOpen, size: SettingsView.modalSize) {
+            SettingsView(model: SettingsModel(app: app, rootId: nil), open: "general", path: $path) {
+                settingsOpen = false
+            }
+        }
         .alert(model.deleteError ?? "", isPresented: Binding(get: { model.deleteError != nil },
                                                              set: { if !$0 { model.deleteError = nil } })) {
             Button("OK") { model.deleteError = nil }
@@ -88,7 +94,7 @@ struct SelectionView: View {
                 (Text("Welcome, ") + Text(model.welcomeName).bold())
                     .font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
                 HStack(spacing: Metric.spacing("sm")) {
-                    profileButton("SETTINGS") { path.append(.settings(rootId: nil, section: "general")) }
+                    profileButton("SETTINGS") { settingsOpen = true }
                     profileButton("LOGOUT") { Task { await app.signOut() } }
                 }
             }

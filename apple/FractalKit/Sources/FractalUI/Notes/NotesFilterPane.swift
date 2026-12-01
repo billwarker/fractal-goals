@@ -26,6 +26,7 @@ private enum NotesFilterWeb {
     static let iconFontSize: CGFloat = 15
     static let chipFontSize: CGFloat = 12.5
     static let hintFontSize: CGFloat = 11.5
+    static let dialogBodyExtra: CGFloat = 7.5
 }
 
 /// pages/Notes.jsx's filter panel in its phone sheet (NotesFilterControls.jsx): the heatmap, search,
@@ -416,6 +417,7 @@ struct SavedFilterDialog: View {
                             if let error { Text(error).font(Metric.font("xs")).foregroundStyle(Palette.danger) }
                         }
                         .padding(Metric.spacing("lg"))
+                        .padding(.vertical, NotesFilterWeb.dialogBodyExtra)
                     }
                     FGModalFooter {
                         Button("Cancel", action: close).buttonStyle(.fg(.secondary)).disabled(busy)

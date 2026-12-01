@@ -74,18 +74,16 @@ struct SessionsView: View {
             }
         }
         .task { await model.observe() }
-        .alert("Delete Session", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-               presenting: deleting) { card in
-            Button("Delete Session", role: .destructive) {
-                Task {
-                    do { try await model.delete(card) } catch {
-                        failure = "Failed to delete session: \((error as? APIError)?.message ?? error.localizedDescription)"
-                    }
+        .fgModal(item: $deleting) { card in
+            DeleteConfirmView(title: "Delete Session", message: model.deleteMessage(card), confirmText: "Delete Session") {
+                do {
+                    try await model.delete(card)
+                    return true
+                } catch {
+                    failure = "Failed to delete session: \((error as? APIError)?.message ?? error.localizedDescription)"
+                    return false
                 }
             }
-            Button("Cancel", role: .cancel) {}
-        } message: { card in
-            Text(model.deleteMessage(card))
         }
         .alert(failure ?? "", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
             Button("OK", role: .cancel) {}

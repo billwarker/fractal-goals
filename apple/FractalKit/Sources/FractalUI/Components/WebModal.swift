@@ -7,9 +7,12 @@ import SwiftUI
 struct WebModal<Content: View>: View {
     let title: String
     var primary: String?
+    var secondaryTitle = "Cancel"
+    var primaryVariant: FGButtonStyle.Variant?
     var primaryDisabled = false
     var working = false
     var danger = false
+    var footerFill = false
     var error: String?
     /// True when the web modal wraps its contents in `<ModalBody>` (adds 16pt inner padding).
     var usesModalBody = true
@@ -25,6 +28,7 @@ struct WebModal<Content: View>: View {
         let body = spec[part: "body"] ?? spec.root
         let panel = spec[part: "panel"] ?? spec.root
         let modalBody = usesModalBody ? ComponentSpecs.modalBody.root.padding : EdgeInsets()
+        let actionVariant = primaryVariant ?? (danger ? .danger : .primary)
         VStack(spacing: 0) {
             HStack(alignment: .center) {
                 Text(title).specText(titleBox).lineLimit(2).accessibilityAddTraits(.isHeader)
@@ -51,9 +55,9 @@ struct WebModal<Content: View>: View {
                     .padding(modalBody)
                     if let primary {
                         FGModalFooter {
-                            Button("Cancel") { dismiss() }.buttonStyle(.fg(.secondary))
+                            Button(secondaryTitle) { dismiss() }.buttonStyle(.fg(.secondary, fullWidth: footerFill))
                             Button(working ? "Saving…" : primary, action: primaryAction)
-                                .buttonStyle(.fg(danger ? .danger : .primary))
+                                .buttonStyle(.fg(actionVariant, fullWidth: footerFill))
                                 .disabled(primaryDisabled || working)
                         }
                     }

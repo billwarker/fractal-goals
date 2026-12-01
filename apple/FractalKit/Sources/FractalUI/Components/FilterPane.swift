@@ -447,10 +447,8 @@ struct PickerDialog<Rows: View>: View {
             }
             .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
             .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
-            // Sits low on the screen, within reach, leaving the page's top in view.
-            .frame(maxHeight: 600)
-            .frame(maxHeight: .infinity, alignment: .bottom)
-            .padding(Metric.spacing("md"))
+            .paritySurface("modal")
+            .padding(ComponentSpecs.modalBackdrop.root.padding.top)
             .accessibilityAddTraits(.isModal)
         }
     }

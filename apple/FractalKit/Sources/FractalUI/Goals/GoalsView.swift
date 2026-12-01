@@ -44,14 +44,20 @@ struct GoalsView: View {
             .clipped()
             .overlay {
                 if let goalId = openGoalId {
-                    GoalDetailView(model: GoalDetailModel(app: app, rootId: model.rootId, goalId: goalId),
-                                   activeLineage: model.activeLineage, path: $path,
-                                   close: { openGoalId = nil; openGoalCreating = false },
-                                   openGoal: { openGoalCreating = false; openGoalId = $0 },
-                                   startCreating: openGoalCreating,
-                                   initialReviewNoteId: goalId == initialGoalId ? initialReviewNoteId : nil)
-                        .id("\(goalId)-\(openGoalCreating)")
-                        .transition(.move(edge: .bottom))
+                    GeometryReader { box in
+                        GoalDetailView(model: GoalDetailModel(app: app, rootId: model.rootId, goalId: goalId),
+                                       activeLineage: model.activeLineage, path: $path,
+                                       close: { openGoalId = nil; openGoalCreating = false },
+                                       openGoal: { openGoalCreating = false; openGoalId = $0 },
+                                       startCreating: openGoalCreating,
+                                       initialReviewNoteId: goalId == initialGoalId ? initialReviewNoteId : nil)
+                            .padding(.bottom, box.safeAreaInsets.bottom)
+                            .frame(width: box.size.width, height: box.size.height + box.safeAreaInsets.bottom, alignment: .top)
+                            .background(Palette.appBackground)
+                            .paritySurface("modal")
+                    }
+                    .id("\(goalId)-\(openGoalCreating)")
+                    .transition(.move(edge: .bottom))
                 }
             }
             .animation(.spring(duration: 0.3), value: openGoalId)

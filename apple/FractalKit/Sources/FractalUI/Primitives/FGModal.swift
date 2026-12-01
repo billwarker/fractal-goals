@@ -51,6 +51,8 @@ private struct FGModalHost<Panel: View>: View {
     /// A modal whose CSS sets its own size, as shares of the screen (TemplateBuilderModal: 92vw by 86vh).
     var widthShare: CGFloat?
     var maxHeightShare: CGFloat?
+    /// A modal whose CSS sets an exact panel size from the safe-area container (e.g. SettingsModal.module.css).
+    var fixedSize: ((CGSize) -> CGSize)? = nil
     let panel: Panel
     @Environment(\.dismiss) private var dismiss
     @State private var shown = false
@@ -59,11 +61,13 @@ private struct FGModalHost<Panel: View>: View {
         // The backdrop's padding: how close a card comes to the screen's edges.
         let edge = ComponentSpecs.modalBackdrop.root.padding.top
         GeometryReader { screen in
+        let resolvedSize = fixedSize?(screen.size)
         ZStack(alignment: presentation == .sheet ? .bottom : .center) {
             FGModalBackdrop { dismiss() }.opacity(shown ? 1 : 0)
             FGModalPanel(presentation: presentation) { panel }
-                .frame(maxHeight: maxHeightShare.map { screen.size.height * $0 })
-                .frame(width: widthShare.map { screen.size.width * $0 })
+                .frame(width: resolvedSize?.width ?? widthShare.map { screen.size.width * $0 },
+                       height: resolvedSize?.height)
+                .frame(maxHeight: resolvedSize == nil ? maxHeightShare.map { screen.size.height * $0 } : nil)
                 .paritySurface("modal")
                 .padding(presentation == .card ? edge : 0)
                 .padding(.top, presentation == .sheet ? edge : 0)
@@ -81,19 +85,22 @@ private struct FGModalHost<Panel: View>: View {
 extension View {
     /// Presents `content` as the web's Modal does on a phone, in place of a system sheet.
     func fgModal(isPresented: Binding<Bool>, presentation: FGModalPresentation = .card, widthShare: CGFloat? = nil,
-                 maxHeightShare: CGFloat? = nil, onDismiss: (() -> Void)? = nil,
+                 maxHeightShare: CGFloat? = nil, size: ((CGSize) -> CGSize)? = nil, onDismiss: (() -> Void)? = nil,
                  @ViewBuilder content: @escaping () -> some View) -> some View {
         modifier(ModalCover(isPresented: isPresented, onDismiss: onDismiss) {
-            FGModalHost(presentation: presentation, widthShare: widthShare, maxHeightShare: maxHeightShare, panel: content())
+            FGModalHost(presentation: presentation, widthShare: widthShare, maxHeightShare: maxHeightShare,
+                        fixedSize: size, panel: content())
         })
     }
 
     /// Presents `content` for `item` as the web's Modal does on a phone, in place of a system sheet.
     func fgModal<Item: Identifiable>(item: Binding<Item?>, presentation: FGModalPresentation = .card, widthShare: CGFloat? = nil,
-                                     maxHeightShare: CGFloat? = nil, onDismiss: (() -> Void)? = nil,
+                                     maxHeightShare: CGFloat? = nil, size: ((CGSize) -> CGSize)? = nil,
+                                     onDismiss: (() -> Void)? = nil,
                                      @ViewBuilder content: @escaping (Item) -> some View) -> some View {
         fgModal(isPresented: Binding(get: { item.wrappedValue != nil }, set: { if !$0 { item.wrappedValue = nil } }),
-                presentation: presentation, widthShare: widthShare, maxHeightShare: maxHeightShare, onDismiss: onDismiss) {
+                presentation: presentation, widthShare: widthShare, maxHeightShare: maxHeightShare,
+                size: size, onDismiss: onDismiss) {
             if let value = item.wrappedValue { content(value) }
         }
     }

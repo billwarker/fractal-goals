@@ -468,7 +468,7 @@
         "activityPicker/ActivityPicker",
         "atoms/ModalBackdrop"
       ],
-      "webHash": "3ed164012ca7f2a2",
+      "webHash": "4673489f4dd6318b",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -3079,12 +3079,17 @@
         "common/ActivitySelectorPanel"
       ],
       "webHash": "6f2e177ed2af14bc",
-      "native": null,
+      "native": "FractalUI/Activities/ActivitySheets.swift#CircuitBuilderSheet",
       "status": "missing",
       "recipes": [
         "activities.create-circuit"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "6f2e177ed2af14bc",
+        "commit": "b89b409bba1b",
+        "method": "mapped",
+        "date": "2026-12-01"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -3728,6 +3733,9 @@
       "webHash": "4f9143c648f0732b",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "notes.filter-activity"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -4721,7 +4729,7 @@
         "goals/GoalUncompletionModal",
         "goals/GoalViewMode"
       ],
-      "webHash": "40fd31ed04551c6a",
+      "webHash": "5e1b8def33c920ff",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -5156,6 +5164,9 @@
       "webHash": "a4f08fddcf47ec5c",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "notes.filter-goal"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -5646,12 +5657,17 @@
         "atoms/Typography"
       ],
       "webHash": "e5649c63ea74d7c8",
-      "native": null,
+      "native": "FractalUI/Programs/ProgramForms.swift#DeleteProgramSheet",
       "status": "missing",
       "recipes": [
         "programs.delete-program"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "e5649c63ea74d7c8",
+        "commit": "b89b409bba1b",
+        "method": "mapped",
+        "date": "2026-12-01"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -5698,6 +5714,11 @@
       "webHash": "84adbcbaae52712c",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "goals.detail",
+        "goals.detail.options",
+        "goals.detail.edit"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -5719,12 +5740,17 @@
         "goals/GoalHierarchySelector"
       ],
       "webHash": "35c49ef81ed6b3ab",
-      "native": null,
+      "native": "FractalUI/Activities/ActivitySheets.swift#GroupBuilderSheet",
       "status": "missing",
       "recipes": [
         "activities.create-group"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "35c49ef81ed6b3ab",
+        "commit": "b89b409bba1b",
+        "method": "mapped",
+        "date": "2026-12-01"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -5765,12 +5791,17 @@
         "common/LoadingState"
       ],
       "webHash": "6c7727d221896ffa",
-      "native": null,
+      "native": "FractalUI/Activities/ActivitySheets.swift#ManageTagsSheet",
       "status": "missing",
       "recipes": [
         "activities.manage-tags"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "6c7727d221896ffa",
+        "commit": "b89b409bba1b",
+        "method": "mapped",
+        "date": "2026-12-01"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -5791,12 +5822,17 @@
         "modals/MetricInputSettingsFields"
       ],
       "webHash": "86ef0c70f6ff0bb1",
-      "native": null,
+      "native": "FractalUI/Activities/ActivitySheets.swift#ManageMetricsSheet",
       "status": "missing",
       "recipes": [
         "activities.manage-metrics"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "86ef0c70f6ff0bb1",
+        "commit": "b89b409bba1b",
+        "method": "mapped",
+        "date": "2026-12-01"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -5830,12 +5866,17 @@
         "modals/BlockWeekTrackingField"
       ],
       "webHash": "7a5b79f74b503fd6",
-      "native": null,
+      "native": "FractalUI/Programs/ProgramForms.swift#BlockFormSheet",
       "status": "missing",
       "recipes": [
         "programs.add-block"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "7a5b79f74b503fd6",
+        "commit": "b89b409bba1b",
+        "method": "mapped",
+        "date": "2026-12-01"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -5855,13 +5896,18 @@
         "programs/FocusConflictNotice"
       ],
       "webHash": "f8f21b6afb3958cb",
-      "native": null,
+      "native": "FractalUI/Programs/ProgramForms.swift#ProgramFormSheet",
       "status": "missing",
       "recipes": [
         "programs.edit-program",
         "programs.create-program"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "f8f21b6afb3958cb",
+        "commit": "b89b409bba1b",
+        "method": "mapped",
+        "date": "2026-12-01"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -6455,6 +6501,9 @@
       "webHash": "51c9641ba5d0ce82",
       "native": "FractalUI/Notes/NotesFilterPane.swift#SavedFilterDialog",
       "status": "partial",
+      "recipes": [
+        "notes.create-filter"
+      ],
       "verified": {
         "webHash": "51c9641ba5d0ce82",
         "commit": "8c3e4b69ad6d",
@@ -8130,6 +8179,9 @@
       "webHash": "551b3d77e2384aa4",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "sessions.delete"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -8230,6 +8282,10 @@
       "webHash": "f234cbe283f79e5c",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "sessions.filter-activity",
+        "sessions.filter-goal"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],

@@ -12,7 +12,20 @@ struct SettingsView: View {
     @State var model: SettingsModel
     @State var open: String?
     @Binding var path: [Route]
+    var onDismiss: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
+
+    /// SettingsModal.module.css `.modalShell` dimensions.
+    private enum Web {
+        static let maxWidth: CGFloat = 800
+        static let maxHeight: CGFloat = 620
+        static let edgeInset: CGFloat = 32
+    }
+
+    static func modalSize(in container: CGSize) -> CGSize {
+        CGSize(width: min(Web.maxWidth, container.width - Web.edgeInset),
+               height: min(Web.maxHeight, container.height - Web.edgeInset))
+    }
 
     static let native: Set<String> = ["general", "styling", "account", "ai-connections", "storage", "getting-started", "sync"]
 
@@ -20,12 +33,21 @@ struct SettingsView: View {
         SettingsModel.sections.filter { $0.id != "styling" || model.rootId != nil }
     }
 
+    private func close() {
+        if let onDismiss { onDismiss() } else { dismiss() }
+    }
+
+    private func navigate(_ route: Route) {
+        onDismiss?()
+        path.append(route)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             HStack {
                 Text("Settings").font(Metric.font("xl", weight: .bold)).foregroundStyle(Palette.textPrimary)
                 Spacer()
-                Button { dismiss() } label: {
+                Button(action: close) {
                     Image(systemName: "xmark").font(.system(size: 18, weight: .medium)).foregroundStyle(Palette.danger)
                         .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
@@ -54,6 +76,7 @@ struct SettingsView: View {
                 list
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Palette.card)
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
@@ -69,7 +92,7 @@ struct SettingsView: View {
                         if Self.native.contains(section.id) {
                             open = section.id
                         } else {
-                            path.append(.web("/\(model.rootId.map { "\($0)/goals" } ?? "")?settings=\(section.id)"))
+                            navigate(.web("/\(model.rootId.map { "\($0)/goals" } ?? "")?settings=\(section.id)"))
                         }
                     } label: {
                         HStack(spacing: Metric.spacing("md")) {
@@ -87,8 +110,8 @@ struct SettingsView: View {
                 }
                 Rectangle().fill(Palette.border).frame(height: 1).padding(.top, Metric.spacing("md"))
                 HStack(spacing: Metric.spacing("lg")) {
-                    Button("Privacy Policy") { path.append(.web("/privacy")) }
-                    Button("Terms of Service") { path.append(.web("/terms")) }
+                    Button("Privacy Policy") { navigate(.web("/privacy")) }
+                    Button("Terms of Service") { navigate(.web("/terms")) }
                     Spacer()
                 }
                 .font(Metric.font("sm")).foregroundStyle(Palette.brand).buttonStyle(.plain)

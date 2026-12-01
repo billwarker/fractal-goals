@@ -597,17 +597,50 @@ Each step ends with the report published (private Artifact) for your review.
     `FGModalFooter`, `.fg`, and named `NotesFilterWeb` CSS metrics) and `ProgramsView.swift` (197 → 162).
   - Total native literals: 1,529 → 1,418 across 41 files; parity backlog: 183 → 174 gaps.
 
+### Fourth pass on D and E: closing 9 overlay modals, 9 new recipes, and literal migration (2026-11-30, later)
+
+- **Closed all 9 failing overlay recipes from the third pass (48/48 of the 24 third-pass recipes now match):**
+  - `settings.modal`: added optional custom `size: ((CGSize) -> CGSize)?` to `FGModalHost`/`.fgModal` and
+    `SettingsView.modalSize` (`SettingsModal.module.css` 800/620/32), and presented `SettingsView` in `.fgModal`
+    from `AppHeader` and `SelectionView` (keeping `Route.settings` for `?settings=` deep links).
+  - `activities.manage-metrics`, `activities.manage-tags`, `activities.create-activity`,
+    `activities.create-group`, `activities.create-circuit`: extended `WebModal` with
+    `secondaryTitle`/`primaryVariant`/`footerFill` and rebuilt all 5 activity modals in `ActivitySheets.swift`
+    on `FGTextField`, `FGSelect`, `FGCheckboxStyle`, `FGRadioStyle`, `FGBadge`, `FGModalFooter`,
+    `DeleteConfirmView`, and `.fg(...)` buttons.
+  - `programs.delete-program`, `programs.create-program`, `programs.add-block`: rebuilt `ProgramFormSheet`,
+    `BlockFormSheet`, and `DeleteProgramSheet` in `ProgramForms.swift` to match web layout/spacing, and wired
+    `programs.add-block` via `Show Sidebar` → `New block` (with matching accessibility labels).
+- **Added 9 new overlay recipes (24 → 33 recipes, 66 recipe × theme surfaces):**
+  - Added `data-parity-surface="modal"` to `GoalDetailModalRenderSurface.jsx` and `ActivityPickerModal.jsx`,
+    and `.paritySurface("modal")` to `PickerDialog` and `GoalDetailView`.
+  - Added `notes.filter-activity`, `notes.filter-goal`, `notes.create-filter`, `sessions.filter-activity`,
+    `sessions.filter-goal`, `sessions.delete`, `goals.detail`, `goals.detail.options`, `goals.detail.edit`.
+  - Closed 7 of the 9 immediately: aligned `PickerDialog` padding/height (`notes.filter-goal`,
+    `sessions.filter-goal`), `SavedFilterDialog` body height (`notes.create-filter`), moved `SessionsView`
+    delete confirmation from `.alert` to `DeleteConfirmView` in `.fgModal` (`sessions.delete`), and extended
+    `GoalDetailView`'s container under the bottom safe area while padding its content above the home indicator
+    (`goals.detail`, `goals.detail.options`, `goals.detail.edit`).
+  - **62 of 66 surfaces (31 of 33 recipes)** match on `iPhone 17 Pro` (402×874), and **62 of 62 surfaces**
+    (all 31 passing recipes × both themes) match on `iPhone 16e` (390×844, matching iPhone 12).
+  - Only `notes.filter-activity` and `sessions.filter-activity` (`ActivityPickerModal`, bottom-aligned 12pt-padded
+    sheet on web vs full-height `PickerDialog` natively) remain open for the next pass.
+- **Literal migration (Step E):**
+  - Finished `Programs/ProgramsView.swift` (162 → 0 literals) and migrated
+    `SessionDetail/SessionActivityCard.swift` (98 → 0 literals) onto tokens and named web CSS constants.
+  - Total native literals: 1,418 → 1,133 across 40 files; parity backlog: 174 → 168 gaps.
+
 ## Status at a glance (2026-11-30)
 
 | Step | State | Measure |
 |---|---|---|
-| A catalogue and tier 0 | Done | 481 components; backlog 174 gaps |
+| A catalogue and tier 0 | Done | 481 components; backlog 168 gaps |
 | B gallery, specs, codegen | Done | 189 web specimens (incl. overlays and composites) |
 | C primitives, native gallery, diff, tier 1 | Done for all primitives but Tooltip | 173/178 iPhone specimens match; 65 components verified |
-| D overlays and recipes | All modals on `.fgModal`; 24 recipes | 30/48 surfaces match on 17 Pro (30/30 of passing 15 on 16e/390pt); target 60–80 recipes |
-| E literal ratchet, screen migration | Ratchet in CI; `NotesFilterPane` migrated, `ProgramsView` started | 1,418 literals (from 3,031) |
+| D overlays and recipes | All modals on `.fgModal`; 33 recipes | 62/66 surfaces match on 17 Pro (62/62 of passing 31 on 16e/390pt); target 60–80 recipes |
+| E literal ratchet, screen migration | Ratchet in CI; `NotesFilterPane`, `ProgramsView`, `SessionActivityCard` migrated | 1,133 literals (from 3,031) |
 | F composites | First 9 specimens | SettingsSection, StepHeader, status mark, summary rail verified |
 | G enhancements switch | Not started | |
 | Tier 2 nightly workflow | Not started | Recipes run locally only |
 
-Committed through `037b29ce`. See `planning/iphone-component-parity-handoff-2026-11-30.md` for how to continue.
+Committed through `b89b409b` (fourth pass in working tree). See `planning/iphone-component-parity-handoff-2026-11-30.md` for how to continue.

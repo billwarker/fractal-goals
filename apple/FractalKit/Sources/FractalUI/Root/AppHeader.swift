@@ -29,6 +29,7 @@ struct AppHeader: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.viewport) private var viewport
     @State private var switcherOpen = false
+    @State private var settingsOpen = false
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -41,7 +42,7 @@ struct AppHeader: View {
                     }
                 }
                 textButton("SETTINGS", color: Palette.textSecondary) {
-                    path.append(.settings(rootId: model.rootId, section: "general"))
+                    settingsOpen = true
                 }
                 if model.isAiEnabled {
                     textButton("ASK AI", color: Palette.brand) {
@@ -57,6 +58,11 @@ struct AppHeader: View {
         .padding(.horizontal, Metric.spacing("md"))
         .background(Palette.header)
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
+        .fgModal(isPresented: $settingsOpen, size: SettingsView.modalSize) {
+            SettingsView(model: SettingsModel(app: app, rootId: model.rootId), open: "general", path: $path) {
+                settingsOpen = false
+            }
+        }
         .task { await model.observe() }
     }
 
