@@ -214,6 +214,7 @@ export function buildCatalog() {
             imports: imports.get(id),
             webHash: fingerprint(file, source),
             native: before.native ?? native.get(id) ?? null,
+            ...(before.coveredBy ? { coveredBy: before.coveredBy } : {}),
             status: before.status ?? seededStatus,
             ...(webOnly && !before.reason ? { reason: webOnly[1] } : before.reason ? { reason: before.reason } : {}),
             ...(recipes.has(id) ? { recipes: recipes.get(id) } : {}),
@@ -227,6 +228,12 @@ export function buildCatalog() {
             webDebt: before.webDebt ?? [],
         };
     }
+    // Entries covered by a larger native view inherit their owner's status.
+    for (const entry of Object.values(components)) {
+        if (entry.coveredBy && components[entry.coveredBy]) {
+            entry.status = components[entry.coveredBy].status;
+        }
+    }
     return { components };
 }
 
@@ -234,7 +241,8 @@ function serialize(catalog) {
     const counts = {};
     for (const entry of Object.values(catalog.components)) {
         counts[entry.layer] ??= {};
-        counts[entry.layer][entry.status] = (counts[entry.layer][entry.status] || 0) + 1;
+        const bucket = entry.coveredBy ? 'covered' : entry.status;
+        counts[entry.layer][bucket] = (counts[entry.layer][bucket] || 0) + 1;
     }
     return `${JSON.stringify({
         source: 'client/scripts/catalog-components.mjs (planning/iphone-component-parity-system-2026-11-30.md)',
@@ -255,7 +263,8 @@ function printScreen(route, catalog) {
         const entry = entries[id];
         if (!entry || seen.has(id)) return;
         seen.add(id);
-        console.log(`${'  '.repeat(depth)}${id}  [${entry.layer}, ${entry.status}]${entry.native ? `  → ${entry.native}` : ''}`);
+        const target = entry.native ? `  → ${entry.native}` : entry.coveredBy ? `  → covered by ${entry.coveredBy}` : '';
+        console.log(`${'  '.repeat(depth)}${id}  [${entry.layer}, ${entry.status}]${target}`);
         entry.imports.forEach((child) => visit(child, depth + 1));
     };
     visit(page[0], 0);

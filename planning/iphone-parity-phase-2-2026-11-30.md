@@ -69,7 +69,10 @@ are now the bottleneck.
      `catalog-components.mjs`) to gallery specimens and recipes.
    - Runs only those, on one device and light theme; `--full` adds dark and the 390pt device.
    - Becomes the default check after each batch.
-2. **Quick preview mode: the app opens a surface itself, with no XCUITest.**
+2. **Quick preview mode.** *Changed in implementation:* `surface-peek.sh <id> [theme]` runs one recipe
+   through the faster runner, skipping the build when nothing changed. This replaces the per-surface state
+   hooks below, which would mean 60–80 bits of test-only code to maintain. The original idea, kept for
+   reference: **the app opens a surface itself, with no XCUITest.**
    - Extend the `--gallery` self-capture pattern (`apple/App/Sources/GalleryCapture.swift`) and the
      `FRACTAL_UI_START` route (`RootView.swift:106`).
    - A new `FRACTAL_UI_OPEN=<recipe id>` makes the app present that surface from state, wait until the
@@ -297,3 +300,16 @@ target is set by the catalogue, not chosen.
   - Re-baselined once: **1,327** literals (the 1,133 reported earlier hid 194 named constants).
   - Handoff stale lines fixed; PARITY.md updated.
   - Next: step 2 (W1.1–1.3, the fast loop).
+- **2026-12-01, steps 3 & 4 done (W2.1, W2.2 dry run, W3.4).**
+  - Added `client/scripts/check-web-styles.mjs` + baseline `client/web-style-budget.json` (**5,096** items
+    across 470 files: `fontSize 1,040`, `padding 1,080`, `margin 501`, `gap 1,009`, `radius 460`,
+    `color 110`, `inlineStyle 314`, `rawButton 400`, `rawInput 140`, `rawSelect 42`), wired into
+    `npm run check:web-styles`, `frontend-ci.yml` Lint, and `apple-ci.yml` tier 0.
+  - Added `stylelint` + `stylelint-declaration-strict-value` (`client/.stylelintrc.json`, `npm run lint:css`)
+    at warning severity (`0 errors, 1,718 warnings`).
+  - Added `client/scripts/snap-to-tokens.mjs` (dry-run report in `planning/web-style-snap-report-2026-12-01.md`;
+    `--write` implemented, not yet run): **3,302 / 4,654 (70.9%)** CSS length literals snap within 1px
+    (2,906 exact, 396 ±1px); 1,352 true one-offs across 52 values.
+  - Added `coveredBy` support to `catalog-components.mjs` and `check-components.mjs`, and audited the 255
+    `feature/missing` entries against native SwiftUI views: **191** marked `coveredBy` (`feature/missing`
+    255 → 64; parity backlog 168 → 103 known gaps; admin stays `web-only`).

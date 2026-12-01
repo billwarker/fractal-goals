@@ -34,7 +34,15 @@ for (const [id, entry] of Object.entries(catalog)) {
     if (!STATUSES.has(entry.status)) problems.push(`${id}: unknown status "${entry.status}"`);
     if (!LAYERS.has(entry.layer)) problems.push(`${id}: unknown layer "${entry.layer}"`);
     if (entry.status === 'web-only' && !entry.reason) problems.push(`${id}: web-only needs a reason`);
-    if (['matched', 'partial'].includes(entry.status) && !entry.native && entry.layer !== 'screen') {
+    if (entry.coveredBy) {
+        if (entry.coveredBy === id) problems.push(`${id}: coveredBy cannot point to itself`);
+        else if (!catalog[entry.coveredBy]) problems.push(`${id}: coveredBy "${entry.coveredBy}" does not exist in the catalogue`);
+        else if (!catalog[entry.coveredBy].native) problems.push(`${id}: coveredBy "${entry.coveredBy}" has no native view`);
+        else if (entry.status !== catalog[entry.coveredBy].status) {
+            problems.push(`${id}: status "${entry.status}" does not match coveredBy owner "${entry.coveredBy}" (${catalog[entry.coveredBy].status})`);
+        }
+    }
+    if (['matched', 'partial'].includes(entry.status) && !entry.native && !entry.coveredBy && entry.layer !== 'screen') {
         problems.push(`${id}: ${entry.status} but names no native type`);
     }
     if (entry.native) {
@@ -85,7 +93,9 @@ const tree = (id, seen = new Set()) => {
 for (const [id, entry] of Object.entries(catalog)) {
     if (entry.layer !== 'screen' || routeStatus.get(entry.route) !== 'native') continue;
     for (const child of tree(id)) {
-        if (catalog[child].status === 'missing') gaps.push(`native screen ${entry.route} uses ${child}, which has no iPhone equivalent`);
+        if (catalog[child].status === 'missing' && !catalog[child].coveredBy) {
+            gaps.push(`native screen ${entry.route} uses ${child}, which has no iPhone equivalent`);
+        }
     }
 }
 gaps.sort();
@@ -105,5 +115,8 @@ if (problems.length) {
     console.error(problems.map((problem) => `✗ ${problem}`).join('\n'));
     process.exit(1);
 }
-const counts = Object.values(catalog).reduce((sum, entry) => ({ ...sum, [entry.status]: (sum[entry.status] || 0) + 1 }), {});
+const counts = Object.values(catalog).reduce((sum, entry) => {
+    const key = entry.coveredBy ? 'covered' : entry.status;
+    return { ...sum, [key]: (sum[key] || 0) + 1 };
+}, {});
 console.log(`Components: ${Object.keys(catalog).length} catalogued (${Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(', ')}); ${gaps.length} known gaps.`);

@@ -1,0 +1,28 @@
+{
+  "plugins": ["stylelint-declaration-strict-value"],
+  "ignoreFiles": [
+    "src/design-tokens.css",
+    "dist/**"
+  ],
+  "rules": {
+    "scale-unlimited/declaration-strict-value": [
+      ["/color$/", "fill", "stroke", "font-size", "border-radius"],
+      {
+        "ignoreValues": [
+          "inherit",
+          "transparent",
+          "currentColor",
+          "none",
+          "initial",
+          "unset",
+          "0",
+          "50%",
+          "999px",
+          "9999px"
+        ],
+        "ignoreFunctions": false,
+        "severity": "warning"
+      }
+    ]
+  }
+}
