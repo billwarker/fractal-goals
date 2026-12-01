@@ -353,12 +353,14 @@ struct SavedFilterDialog: View {
                     FittingScroll {
                         VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
                             field("Name") {
-                                TextField("e.g. Form cues", text: $name).inputFont(14).inputBox()
+                                TextField("e.g. Form cues", text: $name).inputFont(14).inputBox().accessibilityLabel("Name")
                                     .onChange(of: name) { _, text in if text.count > 60 { name = String(text.prefix(60)) } }
                             }
                             field("Note text") {
                                 VStack(alignment: .leading, spacing: NotesFilterWeb.chipGap) {
                                     ForEach($rows) { $row in
+                                        // Named as the web names them: "Condition 1 match", "Condition 1 text".
+                                        let number = (rows.firstIndex { $0.id == row.id } ?? 0) + 1
                                         HStack(spacing: NotesFilterWeb.chipGap) {
                                             Menu {
                                                 Button("contains") { row.op = "contains" }
@@ -371,8 +373,11 @@ struct SavedFilterDialog: View {
                                                     .overlay(RoundedRectangle(cornerRadius: NotesFilterWeb.radius)
                                                         .strokeBorder(Palette.border, lineWidth: 1))
                                             }
+                                            .accessibilityLabel("Condition \(number) match")
+                                            .accessibilityValue(row.op)
                                             TextField(row.op == "equals" ? "a whole word or phrase" : "any text", text: $row.value)
                                                 .inputFont(13).inputBox(height: NotesFilterWeb.compactInputHeight)
+                                                .accessibilityLabel("Condition \(number) text")
                                             if rows.count > 1 {
                                                 Button { rows.removeAll { $0.id == row.id } } label: {
                                                     Text("×").font(Metric.font("xl")).foregroundStyle(Palette.textMuted)

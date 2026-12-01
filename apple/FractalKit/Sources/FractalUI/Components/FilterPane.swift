@@ -531,6 +531,7 @@ struct ActivityPicker: View {
                         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(on ? Palette.brand : Palette.border, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("Select \(activity["name"]?.string ?? "")")
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
@@ -581,6 +582,8 @@ struct GoalPicker: View {
                 }
             }
             .buttonStyle(.plain)
+            // Checkboxes on the web: toggles, on or off, to VoiceOver.
+            .accessibilityAddTraits(hideCompleted ? [.isToggle, .isSelected] : .isToggle)
             .padding(.bottom, 6)
             ForEach(Array(options.enumerated()), id: \.offset) { index, option in
                 let goal = option.goal
@@ -610,7 +613,8 @@ struct GoalPicker: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityAddTraits(on ? .isSelected : [])
+                        .accessibilityLabel("Select \(goal["name"]?.string ?? "")")
+                        .accessibilityAddTraits(on ? [.isToggle, .isSelected] : .isToggle)
                         if !anc.isEmpty {
                             let allAnc = anc.allSatisfy { selected.contains($0) }
                             Button {
@@ -623,7 +627,8 @@ struct GoalPicker: View {
                                     .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("Select ancestors")
+                            .accessibilityLabel("Select all ancestors of \(goal["name"]?.string ?? "")")
+                            .accessibilityAddTraits(allAnc ? [.isToggle, .isSelected] : .isToggle)
                         }
                         if !desc.isEmpty {
                             let allDesc = desc.allSatisfy { selected.contains($0) }
@@ -637,7 +642,8 @@ struct GoalPicker: View {
                                     .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("Select descendants")
+                            .accessibilityLabel("Select all descendants of \(goal["name"]?.string ?? "")")
+                            .accessibilityAddTraits(allDesc ? [.isToggle, .isSelected] : .isToggle)
                         }
                     }
                 }

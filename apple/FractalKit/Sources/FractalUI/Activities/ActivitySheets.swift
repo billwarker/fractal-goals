@@ -410,6 +410,7 @@ struct CircuitBuilderSheet: View {
                 VStack(alignment: .leading, spacing: Web.headerGap) {
                     VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                         Text("Activity order").font(Metric.font("lg", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                            .accessibilityAddTraits(.isHeader)
                         Text("Each round performs one result from every slot.").font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                     }
                     Button("+ Add Activity") { picking = true }

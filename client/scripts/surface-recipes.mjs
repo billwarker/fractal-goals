@@ -57,7 +57,8 @@ function measure(selector) {
         const tag = node.tagName.toLowerCase();
         if (/^h[1-6]$/.test(tag) || role === 'heading') return 'heading';
         if (tag === 'input' && ['checkbox', 'radio'].includes(node.type) || ['checkbox', 'radio', 'switch'].includes(role)) return 'toggle';
-        if (tag === 'select' || role === 'combobox') return 'picker';
+        // Anything that chooses a value from a list or a system control (the app's are menus and pickers).
+        if (tag === 'select' || role === 'combobox' || tag === 'input' && ['date', 'time', 'datetime-local', 'month', 'week', 'color'].includes(node.type)) return 'picker';
         if (['input', 'textarea'].includes(tag) || ['textbox', 'searchbox'].includes(role)) return 'field';
         if (tag === 'button' || role === 'button' || tag === 'a' && node.hasAttribute('href')) return 'button';
         return null;

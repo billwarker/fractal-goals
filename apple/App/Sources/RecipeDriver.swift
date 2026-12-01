@@ -99,7 +99,7 @@ enum RecipeDriver {
                 let frame = try await surface(recipe.surface)
                 let screen = window?.bounds ?? .zero
                 results[recipe.id] = ["x": frame.minX, "y": frame.minY, "width": frame.width, "height": frame.height,
-                                      "screenWidth": screen.width, "screenHeight": screen.height, "parts": parts(in: frame)]
+                                      "screenWidth": screen.width, "screenHeight": screen.height, "parts": parts(of: recipe.surface, in: frame)]
                 if let image = screenshot() {
                     try image.pngData()?.write(to: folder.appending(path: "\(recipe.id).screen.png"))
                     try crop(image, to: frame)?.pngData()?.write(to: folder.appending(path: "\(recipe.id).png"))
@@ -195,7 +195,7 @@ enum RecipeDriver {
         var last: String?
         var still = 0
         try await until(seconds: 5, "a \(kind) to open and settle") {
-            let value = elements().first { identifier($0) == "parity.\(kind)" }?.accessibilityValue
+            let value = elements().last { identifier($0) == "parity.\(kind)" }?.accessibilityValue
             still = value != nil && value == last ? still + 1 : 0
             last = value
             return still >= 2
@@ -236,9 +236,10 @@ enum RecipeDriver {
     /// toggles, each with its accessible name and box within the surface.
     /// Only the surface's own: the elements in the group `.paritySurface` makes of the panel (`parity.panel.<kind>`),
     /// or failing that its hosting view, not the page showing through behind it.
-    private static func parts(in surface: CGRect) -> [[String: Any]] {
+    private static func parts(of surfaceKind: String, in surface: CGRect) -> [[String: Any]] {
         let all = hostedElements()
-        guard let marker = all.first(where: { (identifier($0.element) ?? "").hasPrefix("parity.") }) else { return [] }
+        // The recipe's own surface: a sheet left open beneath a modal has a marker too.
+        guard let marker = all.last(where: { identifier($0.element) == "parity.\(surfaceKind)" }) else { return [] }
         let own = marker.panel.map { panel in all.filter { $0.panel === panel } } ?? all.filter { $0.host === marker.host }
         return own.map(\.element).compactMap { element in
             let frame = element.accessibilityFrame

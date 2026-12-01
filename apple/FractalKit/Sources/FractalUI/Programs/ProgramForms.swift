@@ -48,6 +48,8 @@ struct DayField: View {
         DatePicker(title, selection: Binding(get: { formatter.date(from: value) ?? Date() }, set: { value = formatter.string(from: $0) }),
                    displayedComponents: .date)
             .environment(\.timeZone, timeZone)
+            // Its name to VoiceOver, as the web's date input has: the visible label sits above it, apart.
+            .accessibilityLabel(title)
     }
 }
 
@@ -267,7 +269,7 @@ struct ProgramFormSheet: View {
                     Text("Color Code")
                         .font(Metric.font(size: Web.labelSize, weight: .semibold)).foregroundStyle(Palette.textSecondary)
                     HStack(spacing: Metric.spacing("md")) {
-                        ColorPicker("", selection: $color, supportsOpacity: false)
+                        ColorPicker("Program color", selection: $color, supportsOpacity: false)
                             .labelsHidden()
                             .frame(width: Web.swatchWidth, height: Web.swatchHeight)
                             .background(color, in: RoundedRectangle(cornerRadius: Web.swatchRadius))
@@ -403,7 +405,7 @@ struct BlockFormSheet: View {
                 VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                     Text("Color Code").font(Metric.font(size: Web.labelSize, weight: .semibold)).foregroundStyle(Palette.textSecondary)
                     HStack(spacing: Metric.spacing("md")) {
-                        ColorPicker("", selection: $color, supportsOpacity: false)
+                        ColorPicker("Color Code", selection: $color, supportsOpacity: false)
                             .labelsHidden()
                             .frame(width: Web.swatchWidth, height: Web.swatchHeight)
                             .background(color, in: RoundedRectangle(cornerRadius: Web.swatchRadius))

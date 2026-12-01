@@ -78,7 +78,8 @@ struct ModalField<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
             Text(label).font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.textSecondary)
-            content
+            // A text field in it takes the label as its name, as <label for> names an input on the web.
+            content.environment(\.fieldLabel, label)
             if let hint { Text(hint).font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
         }
     }
@@ -108,6 +109,8 @@ struct WebTextField: View {
     let placeholder: String
     @Binding var text: String
     var multiline = false
+    /// The label of the ModalField it sits in, if any: VoiceOver's name for the field.
+    @Environment(\.fieldLabel) private var label
 
     var body: some View {
         Group {
@@ -122,5 +125,12 @@ struct WebTextField: View {
         .frame(minHeight: 40)
         .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
         .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).stroke(Palette.border))
+        // Named by its label; a placeholder is only an example.
+        .accessibilityLabel(label ?? placeholder)
     }
+}
+
+extension EnvironmentValues {
+    /// The visible label a form field sits under (ModalField), for the field to take as its accessible name.
+    @Entry var fieldLabel: String?
 }

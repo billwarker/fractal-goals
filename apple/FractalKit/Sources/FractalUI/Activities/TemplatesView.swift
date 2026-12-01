@@ -211,7 +211,7 @@ struct TemplateBuilderSheet: View {
     static let colors = ["#4A90E2", "#2ECC71", "#E67E22", "#E74C3C", "#9B59B6", "#1ABC9C", "#F1C40F", "#34495E"]
 
     var body: some View {
-        WebModal(title: template == nil ? "Create Template" : "Edit Template", primary: template == nil ? "Create Template" : "Save Template",
+        WebModal(title: template == nil ? "Create Template" : "Edit Template", primary: template == nil ? "Save Template" : "Update Template",
                  working: working, error: error, primaryAction: save) {
             ModalField(label: "Template Name") { WebTextField(placeholder: "e.g., Morning Guitar Practice", text: $draft.name) }
             ModalField(label: "Description") { WebTextField(placeholder: "Describe this practice template...", text: $draft.description, multiline: true) }
@@ -237,6 +237,7 @@ struct TemplateBuilderSheet: View {
                 Button("+ Add Section") { sectionEditor = SectionEditor() }.buttonStyle(SmallButtonStyle(variant: .primary))
             }
             Text("Sections").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                .accessibilityAddTraits(.isHeader)
             if draft.sections.isEmpty {
                 Text("No sections yet. Click \"Add Section\" to start building your template.").font(Metric.font("sm"))
                     .foregroundStyle(Palette.textMuted).frame(maxWidth: .infinity).padding(20)
