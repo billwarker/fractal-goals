@@ -11,6 +11,8 @@ struct WebModal<Content: View>: View {
     var working = false
     var danger = false
     var error: String?
+    /// True when the web modal wraps its contents in `<ModalBody>` (adds 16pt inner padding).
+    var usesModalBody = true
     var primaryAction: () -> Void = {}
     @ViewBuilder let content: Content
     @Environment(\.dismiss) private var dismiss
@@ -22,7 +24,7 @@ struct WebModal<Content: View>: View {
         let close = spec[part: "close"] ?? spec.root
         let body = spec[part: "body"] ?? spec.root
         let panel = spec[part: "panel"] ?? spec.root
-        let modalBody = ComponentSpecs.modalBody.root.padding
+        let modalBody = usesModalBody ? ComponentSpecs.modalBody.root.padding : EdgeInsets()
         VStack(spacing: 0) {
             HStack(alignment: .center) {
                 Text(title).specText(titleBox).lineLimit(2).accessibilityAddTraits(.isHeader)

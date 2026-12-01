@@ -42,6 +42,9 @@
       "webHash": "fb06a424e975cd73",
       "native": "FractalUI/Activities/ActivitySheets.swift#ActivityBuilderSheet",
       "status": "partial",
+      "recipes": [
+        "activities.create-activity"
+      ],
       "verified": {
         "webHash": "fb06a424e975cd73",
         "commit": "8c3e4b69ad6d",
@@ -1120,12 +1123,17 @@
         "modals/DeleteConfirmModal"
       ],
       "webHash": "f396987062efa89a",
-      "native": null,
+      "native": "FractalUI/Analytics/AnalyticsView.swift#SavedAnalyticsSheet",
       "status": "missing",
       "recipes": [
         "analytics.saved"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "f396987062efa89a",
+        "commit": "9cc2f35e21b3",
+        "method": "mapped",
+        "date": "2026-12-01"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -3073,6 +3081,9 @@
       "webHash": "6f2e177ed2af14bc",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "activities.create-circuit"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -5637,6 +5648,9 @@
       "webHash": "e5649c63ea74d7c8",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "programs.delete-program"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -5707,6 +5721,9 @@
       "webHash": "35c49ef81ed6b3ab",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "activities.create-group"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -5750,6 +5767,9 @@
       "webHash": "6c7727d221896ffa",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "activities.manage-tags"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -5773,6 +5793,9 @@
       "webHash": "86ef0c70f6ff0bb1",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "activities.manage-metrics"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -5809,6 +5832,9 @@
       "webHash": "7a5b79f74b503fd6",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "programs.add-block"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -5831,6 +5857,10 @@
       "webHash": "f8f21b6afb3958cb",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "programs.edit-program",
+        "programs.create-program"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -5989,6 +6019,9 @@
       "webHash": "035ad0836abdc38b",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "settings.modal"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],

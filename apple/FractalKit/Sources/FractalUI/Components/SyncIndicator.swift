@@ -36,7 +36,7 @@ struct SyncIndicator: View {
             }
         }
         .task { await model.run() }
-        .sheet(isPresented: $reviewing) { review }
+        .fgModal(isPresented: $reviewing) { review }
         .alert(failure ?? "", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) { Button("OK", role: .cancel) {} }
     }
 
@@ -54,28 +54,24 @@ struct SyncIndicator: View {
     }
 
     private var review: some View {
-        NavigationStack {
-            List {
-                Text("The server didn't accept these. Retry if something has changed, or discard to keep the server's version.")
-                    .font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
-                ForEach(model.refused) { change in
-                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                        Text(change.title).font(Metric.font("md", weight: .semibold))
-                        Text(change.reason).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
-                        Text(change.expiry).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
-                        HStack {
-                            Button("Retry") { Task { await model.retry(change.id) } }
-                            Button("Discard", role: .destructive) { Task { await model.discard(change.id) } }
-                        }
-                        .buttonStyle(.bordered)
+        WebModal(title: "Changes that couldn't sync") {
+            Text("The server didn't accept these. Retry if something has changed, or discard to keep the server's version.")
+                .font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
+            ForEach(model.refused) { change in
+                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                    Text(change.title).font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                    Text(change.reason).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
+                    Text(change.expiry).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                    HStack(spacing: Metric.spacing("sm")) {
+                        Button("Retry") { Task { await model.retry(change.id) } }.buttonStyle(.fg(.secondary, size: .sm))
+                        Button("Discard", role: .destructive) { Task { await model.discard(change.id) } }.buttonStyle(.fg(.danger, size: .sm))
                     }
                 }
+                .padding(Metric.spacing("md"))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
             }
-            .navigationTitle("Changes that couldn't sync")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { reviewing = false } } }
         }
     }
 }

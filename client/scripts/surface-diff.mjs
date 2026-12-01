@@ -9,15 +9,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { root } from './catalog-components.mjs';
+import { resolveDevice } from './lib/parityDevices.mjs';
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const webDir = path.resolve(option('--web', path.join(root, 'apple/.build/recipes/web')));
 const nativeDir = path.resolve(option('--native', path.join(root, 'apple/.build/recipes/native')));
-const safeTop = Number(option('--safe-top', 62));
+const device = resolveDevice(option('--device', null));
+const safeTop = Number(option('--safe-top', device.safeTop));
 // A surface along the bottom (a sheet) runs on under the home indicator in the app; the web's viewport stops above it.
-const safeBottom = Number(option('--safe-bottom', 34));
-const webHeight = Number(option('--web-height', 778));
+const safeBottom = Number(option('--safe-bottom', device.safeBottom));
+const webHeight = Number(option('--web-height', device.webHeight));
 const TOLERANCE = 2;
 
 // Only the recipes the file still has.
@@ -52,7 +54,7 @@ for (const theme of ['light', 'dark']) {
     }
 }
 fs.writeFileSync(path.join(nativeDir, '..', 'surfaces.json'), `${JSON.stringify(report, null, 2)}\n`);
-console.log(`${matching} of ${total} surfaces (recipe × theme) sit and size as on the web (within ${TOLERANCE}pt).`);
+console.log(`[${device.name} ${device.width}×${device.height}] ${matching} of ${total} surfaces (recipe × theme) sit and size as on the web (within ${TOLERANCE}pt).`);
 for (const [id, entry] of Object.entries(report)) {
     for (const theme of ['light', 'dark']) {
         const result = entry[theme];

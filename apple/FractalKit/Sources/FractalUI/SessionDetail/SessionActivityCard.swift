@@ -65,8 +65,8 @@ struct SessionActivityCard: View {
                 .padding(.top, -3).padding(.trailing, Metric.spacing("sm"))
             }
         }
-        .sheet(isPresented: $linkingGoals) {
-            GoalLinkPicker(model: model, instance: instance, run: run).presentationDetents([.medium, .large])
+        .fgModal(isPresented: $linkingGoals) {
+            GoalLinkPicker(model: model, instance: instance, run: run)
         }
         .confirmationDialog("Delete this activity and its notes?", isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) { run { try await model.removeActivity(id) } }

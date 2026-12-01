@@ -76,26 +76,32 @@ After `component-diff.mjs --update`, also run:
 - `node apple/scripts/check-components.mjs --update-backlog`
 - `node apple/scripts/check-native-literals.mjs --update`
 
-## 4. Where things stand (2026-11-30, as of commit `037b29ce`)
+## 4. Where things stand (2026-11-30, working tree on `feat/device-sync-native-apps`)
 
 - **Components:**
   - 173/178 iPhone specimens match.
   - 65 components are verified `matched`.
-  - The backlog has 183 gaps (`apple/parity-backlog.json`).
+  - The backlog has 174 gaps (`apple/parity-backlog.json`, down from 183).
 - **Near misses** (small text sitting a pixel differently): `select.default`, `templateNameBadge.feed`/`.md`,
   `activitySummaryRail.compact` (+1pt height), `programDayStatusMark.scheduled.sm` (ring anti-aliasing).
-- **Overlays:** 14 recipes; 22/28 recipe × theme surfaces match. Open:
-  - `programs.day-status`: the panel matches, but sits 29pt high. That's the Program day sheet's own layout
-    above the trigger (`ProgramDaySheet` in `ProgramsView.swift`); fix the sheet, not the dropdown.
-  - `analytics.saved`: 32pt shorter. `SavedAnalyticsSheet` (AnalyticsView.swift) doesn't match
-    `analytics/AnalyticsViewsModal`'s contents.
-  - `programs.options`: the native `ProgramSheet` (`ProgramForms.swift`) is a `NavigationStack` in an iOS
-    `.sheet`. The web's ProgramOptionsModal is a card modal of 386×686. Rebuild it as a `WebModal` presented
-    with `.fgModal`, replacing its sub-pages' navigation with the web's in-modal views.
-- **Literals:** 1,529 (from 3,031).
-  - Biggest files: `Programs/ProgramsView.swift` (197), `SessionDetail/SessionActivityCard.swift` (98),
-    `SessionDetail/SessionSidePane.swift` (95), `Notes/NotesFilterPane.swift` (73),
-    `Analytics/AnalyticsView.swift` (67), `Goals/GoalDetailView.swift` (67).
+- **Overlays:** 24 recipes (up from 14); all non-system `.sheet` presentations are now on `.fgModal`.
+  - **Original 14 recipes:** 28/28 surfaces match on iPhone 17 Pro (`programs.day-status`, `analytics.saved`,
+    and `programs.options` are all closed).
+  - **iPhone 12 / 16e size (390×844):** 30/30 surfaces (all 15 passing recipes × both themes) match via
+    `PARITY_DEVICE="iPhone 16e"`.
+  - **30/48 surfaces match overall on iPhone 17 Pro** (`programs.edit-program` matches; 9 of the 10 newly
+    added recipes surfaced concrete gaps to close next):
+    - `activities.manage-metrics` (-496pt), `activities.manage-tags` (-487pt), `activities.create-activity`
+      (-25pt), `activities.create-group` (-73pt), `activities.create-circuit` (-161.1pt)
+    - `programs.delete-program` (-158.1pt), `programs.create-program` (+89.3pt), `programs.add-block`
+      (updated to `Select Days` → `+ Add Block`, ready to re-measure)
+    - `settings.modal` (`SettingsView` is currently pushed via `NavigationStack` route `.settings` instead of
+      presented in `.fgModal`; web's `SettingsModal` is a 370×620 card modal).
+- **Literals:** 1,418 (from 1,529; originally 3,031). `NotesFilterPane.swift` migrated (73 → 0);
+  `ProgramsView.swift` started (197 → 162).
+  - Biggest remaining files: `Programs/ProgramsView.swift` (162), `SessionDetail/SessionActivityCard.swift`
+    (98), `SessionDetail/SessionSidePane.swift` (95), `Goals/GoalDetailView.swift` (67),
+    `Analytics/AnalyticsView.swift` (63), `Components/FilterPane.swift` (62).
 - **Not started:** Step G (enhancements switch); a tier 2 nightly workflow (recipes run only locally); a
   Tooltip specimen (needs a focus step).
 - **Intermittent:** `HeaderScrollTests` and `SignInJourneyTests` occasionally fail right after long recipe
@@ -105,51 +111,31 @@ After `component-diff.mjs --update`, also run:
 
 ## 5. What to do next, in order
 
-1. **Nothing is waiting to be committed.** This pass was committed as `037b29ce` (2026-11-30). Earlier passes
-   in this series: `18ebd973` (steps A, B), `0e532b40`, `30ce9a8c` and `00b21bde` (step C batches),
-   `68039c64` (dropdowns, day status marks), `c783edbf` (first pass of D, E, F). Start from a clean tree;
-   commit only when the user asks.
-2. **Close the three open recipes** (section 4), then add recipes until most of the 58 catalogued overlays
-   are covered.
+1. **Uncommitted pass ready for review/commit** when the user asks (shared `PARITY_DEVICE` config, 3 closed
+   recipes, 10 new recipes, all remaining `.sheet` → `.fgModal`, `NotesFilterPane` + partial `ProgramsView`
+   literal migration).
+2. **Close the 9 newly surfaced overlay recipes** (section 4), then continue adding recipes towards 60–80:
    - Use `node scripts/catalog-components.mjs` and `apple/parity-backlog.json`'s `recipe:` gaps for the list.
-   - Each recipe is an `open` page (a web path under the showcase root), `steps` (`tap.button`/`tap.text`
-     with the accessible name's start, or `tap.day: today`) and a `surface` (modal, sheet, dropdown).
-   - **Web side:** if the overlay's root lacks `data-parity-surface`, add it. It's a harmless attribute; see
-     Modal.jsx, ResponsiveSidePane.jsx, DropdownMenu.jsx, ProgramDayStatusMenu.jsx and NavigationHeader.jsx.
-   - **Native side:** present modals with `.fgModal`, menus with `.fgDropdown`, sheets with `BottomSheet`.
-     Those mark themselves with `.paritySurface`.
-   - **If the native step can't find the element,** the accessible names differ. Make the native one match
-     the web's (`.accessibilityLabel`). Names are part of parity.
-   - Run `npm run parity:surfaces`, or `node scripts/surface-recipes.mjs --only <id>` plus
-     `RECIPES_ONLY=<id> apple/scripts/surface-capture.sh`, then `node scripts/surface-diff.mjs`.
-   - **Candidates, each probed or known to exist on web:**
-     - goal detail and its Options/Edit/Add Child views (the web's goal detail is its own modal; add
-       `data-parity-surface` to it first);
-     - Manage Metrics and Manage Tags (Manage Activities);
+   - Run at both sizes using the single shared setting:
+     `PARITY_DEVICE="iPhone 17 Pro" npm run parity:surfaces` and `PARITY_DEVICE="iPhone 16e" npm run parity:surfaces`
+     (with `RECIPES_ONLY=<id>` for single-recipe iteration).
+   - **Next recipe candidates:**
+     - goal detail and its Options/Edit/Add Child views (add `data-parity-surface` to web's goal detail first);
      - the session detail activity "···" menu, tag editor, goal link picker and time adjuster;
-     - notes and sessions filter pickers (OptionSelectionModal / ActivityFilterModal);
+     - notes and sessions filter pickers (OptionSelectionModal / ActivityFilterModal / GoalHierarchySelectionModal);
      - Create Session's plan chooser;
-     - program day "Move day" and the block and day editors;
-     - Settings sections (SettingsModal);
+     - program day "Move day" and the day editor;
      - AttachMenuButton;
-     - GoalHierarchySelectionModal.
-3. **Move the remaining iOS `.sheet` presentations onto `.fgModal`,** each matching its web counterpart's
-   `mobilePresentation`:
-   - `Programs/ProgramsView.swift` (`.sheet(item: $sheet)`);
-   - `Goals/GoalChartsCarousel.swift` (`addSheet`);
-   - `SessionDetail/SessionActivityCard.swift` (`GoalLinkPicker`);
-   - `SessionDetail/SessionTagEditor.swift`;
-   - `SessionDetail/CircuitRunCard.swift` (definition editor and `CircuitTagPicker`);
-   - `Components/SyncIndicator.swift`.
-
-   Several wrap a `NavigationStack`; replace that with the web's in-modal flow. System share sheets
-   (`ShareLink`, `ShareSheet`) are fine as they are.
-4. **Step E, screen migration.** Take the biggest literal files one at a time:
+     - `sessions.delete`.
+3. **All non-system iOS `.sheet` presentations are now on `.fgModal`** (done). Only system share sheets
+   (`ShareLink`, `ShareSheet`) remain on `.sheet`.
+4. **Step E, screen migration.** Continue through the biggest literal files one at a time:
+   - Finish `Programs/ProgramsView.swift` (162), then `SessionDetail/SessionActivityCard.swift` (98),
+     `SessionDetail/SessionSidePane.swift` (95), `Goals/GoalDetailView.swift` (67),
+     `Analytics/AnalyticsView.swift` (63), `Components/FilterPane.swift` (62).
    - Replace hand-built buttons, badges, tabs, fields, cards and headers with the primitives (`.fg`,
      `.fgHeader`, `FGBadge`, `FGToggleTabs`, `FGTextField`, `FGCard`, `FGSectionHeader`…).
-   - Replace other sizes with `ComponentSpecs` or tokens.
-   - Where the web sets a one-off value in a component's CSS, name it after its source (see
-     `DeleteConfirmView.Web`), so it's traceable.
+   - Replace other sizes with `ComponentSpecs` or tokens, or name web-CSS one-offs (like `NotesFilterWeb`).
    - Verify with `apple/scripts/parity-capture.sh` (side-by-side screens) and the journeys.
    - Lower the budget with `--update`.
 5. **Step F, more composites.** Add specimens using the props each is given in real use (see the summary
@@ -176,17 +162,20 @@ After `component-diff.mjs --update`, also run:
 
 - **The user tests on an iPhone 12** (390×844pt, 3×; safe area 47 top, 34 bottom). That's the size the web
   specs are measured at (390pt, 3×), so the component gallery results apply to it directly.
-- **The surface recipes have only run on the iPhone 17 Pro** (402×874; safe area 62/34). The web recipe
-  viewport (402×778) and `surface-diff.mjs --safe-top 62` are tied to that model.
-- **To check the user's size,** run on a 390pt simulator (the iPhone 16e is the same size; add it in Xcode if
-  it's missing):
+- **Single shared setting (`client/scripts/lib/parityDevices.mjs`):** set `PARITY_DEVICE` (or
+  `GALLERY_DEVICE`, default `iPhone 17 Pro`) so `surface-recipes.mjs`, `surface-capture.sh`, and
+  `surface-diff.mjs` all use the same simulator, web viewport, and safe-area insets:
 
   ```sh
-  GALLERY_DEVICE="iPhone 16e" apple/scripts/surface-capture.sh
-  (cd client && node scripts/surface-recipes.mjs --width 390 --height 763 && node scripts/surface-diff.mjs --safe-top 47)
+  # iPhone 17 Pro (402×874, safe area 62/34)
+  (cd client && npm run parity:surfaces)
+
+  # iPhone 12 / 16e size (390×844, safe area 47/34)
+  (cd client && PARITY_DEVICE="iPhone 16e" npm run parity:surfaces)
   ```
 
-  Better still, make the device a single setting the three scripts share.
+- **Verified at 390×844:** all 15 passing recipes (30/30 surfaces, both themes) match within 2pt on
+  `iPhone 16e` as well as `iPhone 17 Pro`.
 - **Fixed width to watch:** `FGToggleTabs` at size `.header` is 240pt wide, as on the web. It's used on
   Programs and Manage Activities, and leaves less room beside it on narrower phones.
 

@@ -4,6 +4,29 @@ import FractalDomain
 import FractalFeatures
 import SwiftUI
 
+/// ProgramCalendarPage.module.css and ProgramCalendarView.module.css one-off sizes.
+private enum ProgramsWeb {
+    static let touchTarget: CGFloat = 44
+    static let footerButtonHeight: CGFloat = 46
+    static let bulkButtonHeight: CGFloat = 40
+    static let footerRadius: CGFloat = 6
+    static let titleFontSize: CGFloat = 20
+    static let borderRule: CGFloat = 3
+    static let toolbarGap: CGFloat = 6
+    static let navPadding: CGFloat = 10
+    static let checkSize: CGFloat = 16
+    static let weekdayHeight: CGFloat = 26
+    static let cellMinHeight: CGFloat = 86
+    static let cellPadding: CGFloat = 3
+    static let cellGap: CGFloat = 3
+    static let statusMarkHeight: CGFloat = 22
+    static let sessionChipHeight: CGFloat = 18
+    static let chipFontSize: CGFloat = 10
+    static let tinyFontSize: CGFloat = 8
+    static let streakFontSize: CGFloat = 9
+    static let streakLineHeight: CGFloat = 2
+}
+
 /// pages/ProgramCalendarPage.jsx at phone width: Calendar | Days and Program Options, the month's
 /// navigation, the calendar of programs, blocks, completed sessions and day statuses, and the sheet a
 /// day (or Show Sidebar) opens.
@@ -43,13 +66,13 @@ struct ProgramsView: View {
                                 if let failure = model.failure, model.feed == nil {
                                     Text(failure).font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
                                 }
-                                Text(model.title).font(Metric.font(size: 20, weight: .bold)).foregroundStyle(Palette.textPrimary)
+                                Text(model.title).font(Metric.font(size: ProgramsWeb.titleFontSize, weight: .bold)).foregroundStyle(Palette.textPrimary)
                                     .accessibilityAddTraits(.isHeader)
                                 ProgramMonthGrid(model: model)
                             }
                             .padding(Metric.spacing("md"))
                             .background(Palette.card)
-                            .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 3) }
+                            .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: ProgramsWeb.borderRule) }
                         }
                         .background(Palette.card)
                         .onChange(of: model.continuous) { _, on in
@@ -75,13 +98,14 @@ struct ProgramsView: View {
                 } else if model.selectedDate == nil && !sidebar {
                 Button { withAnimation(.easeOut(duration: 0.25)) { sidebar.toggle() } } label: {
                     Text("Show Sidebar").font(Metric.font("md", weight: .medium)).foregroundStyle(Palette.textPrimary)
-                        .frame(maxWidth: .infinity, minHeight: 46)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+                        .frame(maxWidth: .infinity, minHeight: ProgramsWeb.footerButtonHeight)
+                        .background(Palette.card, in: RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius))
+                        .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(Palette.border, lineWidth: 1))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .padding(EdgeInsets(top: 8, leading: 12, bottom: 12, trailing: 12))
+                .padding(EdgeInsets(top: Metric.spacing("sm"), leading: Metric.spacing("md"),
+                                    bottom: Metric.spacing("md"), trailing: Metric.spacing("md")))
                 .background(ThemeColor("color-bg-sidebar"))
                 .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
                 }
@@ -90,10 +114,10 @@ struct ProgramsView: View {
         .background(Palette.appBackground)
         .task { await model.load() }
         .task { await model.observePrograms() }
-        .sheet(item: $sheet) { which in
+        .fgModal(item: $sheet) { which in
             switch which {
             case .options:
-                ProgramOptionsSheet(model: model, open: { next in sheet = nil; Task { try? await Task.sleep(for: .milliseconds(350)); sheet = next } },
+                ProgramOptionsSheet(model: model, open: { next in sheet = next },
                                     planEvent: { model.selecting = true }, showProgram: { program in
                                         model.goTo(String((program["start_date"]?.string ?? "").prefix(10)))
                                     })
@@ -133,7 +157,7 @@ struct ProgramsView: View {
             Button { sheet = .options } label: {
                 Text("Program Options").font(Metric.font("md", weight: .medium)).foregroundStyle(Palette.textPrimary)
                     .lineLimit(1)
-                    .padding(.horizontal, Metric.spacing("md")).frame(minHeight: 44)
+                    .padding(.horizontal, Metric.spacing("md")).frame(minHeight: ProgramsWeb.touchTarget)
                     .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                     .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
             }
@@ -145,17 +169,17 @@ struct ProgramsView: View {
 
     /// ProgramCalendarToolbar: ‹ › Today.
     private var navigation: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: ProgramsWeb.toolbarGap) {
             navButton("‹", label: "Previous month") { model.move(by: -1) }
             navButton("›", label: "Next month") { model.move(by: 1) }
             navButton("Today", label: "Today") { model.goToToday() }
             Button { model.continuous.toggle() } label: {
-                HStack(spacing: 6) {
-                    PickerCheck(checked: model.continuous).scaleEffect(0.8).frame(width: 16, height: 16)
+                HStack(spacing: ProgramsWeb.toolbarGap) {
+                    PickerCheck(checked: model.continuous).scaleEffect(0.8).frame(width: ProgramsWeb.checkSize, height: ProgramsWeb.checkSize)
                     Text("Continuous").font(Metric.font("md", weight: .medium)).foregroundStyle(Palette.textSecondary)
                         .lineLimit(1).fixedSize()
                 }
-                .frame(minHeight: 44).padding(.horizontal, Metric.spacing("xs")).contentShape(Rectangle())
+                .frame(minHeight: ProgramsWeb.touchTarget).padding(.horizontal, Metric.spacing("xs")).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(model.continuous ? .isSelected : [])
@@ -164,7 +188,7 @@ struct ProgramsView: View {
                 Text(model.selecting ? "Selecting" : "Select Days").font(Metric.font("sm", weight: .medium))
                     .foregroundStyle(model.selecting ? ThemeColor("color-text-inverse") : Palette.textSecondary)
                     .lineLimit(1)
-                    .padding(.horizontal, 10).frame(minHeight: 44)
+                    .padding(.horizontal, ProgramsWeb.navPadding).frame(minHeight: ProgramsWeb.touchTarget)
                     .background(model.selecting ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(ThemeColor("color-bg-card-alt")))
                     .overlay(Rectangle().strokeBorder(model.selecting ? Palette.brand : Palette.border, lineWidth: 1))
             }
@@ -181,13 +205,13 @@ struct ProgramsView: View {
         return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             Text("\(count) selected\(scheduled.count != count ? " · \(scheduled.count) scheduled" : "")")
                 .font(Metric.font("sm", weight: .bold)).foregroundStyle(Palette.textPrimary)
-            HStack(spacing: 6) {
+            HStack(spacing: ProgramsWeb.toolbarGap) {
                 bulkButton("Complete", .complete, enabled: !scheduled.isEmpty && !future) { run { try await model.applyToSelection("complete") } }
                 bulkButton("Rest", .rest, enabled: !scheduled.isEmpty) { run { try await model.applyToSelection("rest") } }
                 bulkButton("Automatic", .scheduled, enabled: !scheduled.isEmpty) { run { try await model.applyToSelection("automatic") } }
                 bulkButton("Cancel", nil, enabled: true) { model.selecting = false }
             }
-            HStack(spacing: 6) {
+            HStack(spacing: ProgramsWeb.toolbarGap) {
                 bulkButton("+ Add Block", nil, enabled: model.selectedProgramId != nil) {
                     let dates = model.selectedDates.sorted()
                     if let id = model.selectedProgramId { sheet = .block(programId: id, block: nil, start: dates.first, end: dates.last) }
@@ -199,7 +223,8 @@ struct ProgramsView: View {
                     .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             }
         }
-        .padding(EdgeInsets(top: 10, leading: 12, bottom: 12, trailing: 12))
+        .padding(EdgeInsets(top: ProgramsWeb.navPadding, leading: Metric.spacing("md"),
+                            bottom: Metric.spacing("md"), trailing: Metric.spacing("md")))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ThemeColor("color-bg-sidebar"))
         .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
@@ -211,7 +236,7 @@ struct ProgramsView: View {
                 if let status { ProgramStatusMark(status: status, size: .sm) }
                 Text(title).font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.textPrimary)
             }
-            .frame(maxWidth: .infinity, minHeight: 40)
+            .frame(maxWidth: .infinity, minHeight: ProgramsWeb.bulkButtonHeight)
             .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
             .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
             .contentShape(Rectangle())
@@ -223,7 +248,8 @@ struct ProgramsView: View {
     private func navButton(_ title: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                .frame(minWidth: 44, minHeight: 44).padding(.horizontal, title.count > 1 ? 10 : 0)
+                .frame(minWidth: ProgramsWeb.touchTarget, minHeight: ProgramsWeb.touchTarget)
+                .padding(.horizontal, title.count > 1 ? ProgramsWeb.navPadding : 0)
                 .background(ThemeColor("color-bg-card-alt"))
                 .overlay(Rectangle().strokeBorder(Palette.border, lineWidth: 1))
         }
@@ -243,7 +269,7 @@ struct ProgramMonthGrid: View {
             HStack(spacing: 0) {
                 ForEach(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], id: \.self) { name in
                     Text(name).font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.brand)
-                        .frame(maxWidth: .infinity, minHeight: 26)
+                        .frame(maxWidth: .infinity, minHeight: ProgramsWeb.weekdayHeight)
                         .overlay(alignment: .trailing) { Rectangle().fill(Palette.border).frame(width: 1) }
                 }
             }
@@ -283,13 +309,13 @@ struct ProgramMonthGrid: View {
             VStack(alignment: .trailing, spacing: Metric.spacing("xs")) {
                 HStack(spacing: Metric.spacing("2xs")) {
                     if hasDeadline {
-                        Image(systemName: "flag.fill").font(.system(size: 8)).foregroundStyle(Palette.danger)
+                        Image(systemName: "flag.fill").font(.system(size: ProgramsWeb.tinyFontSize)).foregroundStyle(Palette.danger)
                     }
                     Spacer(minLength: 0)
                     Text(model.continuous && day.number == 1 ? model.shortMonth(day.date) + " 1" : "\(day.number)")
                         .font(Metric.font("xs", weight: today || (model.continuous && day.number == 1) ? .bold : .regular))
                         .foregroundStyle(day.inMonth ? Palette.textPrimary : Palette.textMuted)
-                        .padding(.horizontal, streak != nil ? 2 : 0)
+                        .padding(.horizontal, streak != nil ? Metric.spacing("2xs") : 0)
                         .background(streak != nil ? cellBg : .clear)
                 }
                 .overlay {
@@ -298,41 +324,41 @@ struct ProgramMonthGrid: View {
                     }
                 }
                 if let periodName {
-                    Text(periodName).font(Metric.font(size: 8, weight: .semibold)).foregroundStyle(Palette.brand)
-                        .lineLimit(1).padding(.horizontal, 3)
+                    Text(periodName).font(Metric.font(size: ProgramsWeb.tinyFontSize, weight: .semibold)).foregroundStyle(Palette.brand)
+                        .lineLimit(1).padding(.horizontal, ProgramsWeb.cellPadding)
                         .background(ColorMix("color-brand-primary", 14, "transparent"), in: Capsule())
                 }
-                VStack(spacing: 3) {
+                VStack(spacing: ProgramsWeb.cellGap) {
                     if let status {
                         ProgramStatusMark(status: status, size: .sm)
-                            .frame(maxWidth: .infinity, minHeight: 22)
+                            .frame(maxWidth: .infinity, minHeight: ProgramsWeb.statusMarkHeight)
                             .background(ColorMix("color-text-muted", 8, "transparent"), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                     }
                     ForEach(Array(chips.enumerated()), id: \.offset) { _, chip in
                         let color = chip.color.map { Color(hex: $0) } ?? Palette.brand.color(dark: false)
-                        Text(chip.title).font(Metric.font(size: 10, weight: .bold))
+                        Text(chip.title).font(Metric.font(size: ProgramsWeb.chipFontSize, weight: .bold))
                             .foregroundStyle(chip.quick ? AnyShapeStyle(Palette.textPrimary) : AnyShapeStyle(color))
                             .lineLimit(1).truncationMode(.tail)
                             .padding(.horizontal, Metric.spacing("xs"))
-                            .frame(maxWidth: .infinity, minHeight: 18)
+                            .frame(maxWidth: .infinity, minHeight: ProgramsWeb.sessionChipHeight)
                             .overlay { if !chip.quick { RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(color, lineWidth: 1) } }
                     }
                 }
                 Spacer(minLength: 0)
             }
-            .padding(3)
+            .padding(ProgramsWeb.cellPadding)
             // Block and program names run on into the next days, as the calendar's labels do.
             .overlay(alignment: .bottomLeading) {
                 HStack(spacing: Metric.spacing("xs")) {
                     ForEach(Array(labels.enumerated()), id: \.offset) { _, label in
-                        Text(label.text).font(Metric.font(size: 10, weight: label.program ? .semibold : .regular))
+                        Text(label.text).font(Metric.font(size: ProgramsWeb.chipFontSize, weight: label.program ? .semibold : .regular))
                             .italic(!label.program).foregroundStyle(Palette.textSecondary)
                     }
                 }
                 .fixedSize()
-                .padding(.leading, 3).padding(.bottom, Metric.spacing("md"))
+                .padding(.leading, ProgramsWeb.cellPadding).padding(.bottom, Metric.spacing("md"))
             }
-            .frame(maxWidth: .infinity, minHeight: 86, alignment: .top)
+            .frame(maxWidth: .infinity, minHeight: ProgramsWeb.cellMinHeight, alignment: .top)
             // --program-calendar-color-weight: 18% light, 32% dark, over the card.
             .background(tint.map { AnyShapeStyle(ColorMix(.hex($0), scheme == .dark ? 32 : 18, "color-bg-card")) } ?? AnyShapeStyle(.clear))
             .overlay(Rectangle().strokeBorder(Palette.border.opacity(0.6), lineWidth: 0.5))
@@ -466,13 +492,13 @@ struct ProgramDaySheet: View {
             ZStack {
                 VStack(spacing: Metric.spacing("2xs")) {
                     Text(model.longDate(date))
-                        .font(Metric.font("base", weight: .semibold))
+                        .font(Metric.font("lg", weight: .semibold))
                         .foregroundStyle(Palette.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.88)
                     if let blockName, !blockName.isEmpty {
                         Text(blockName)
-                            .font(Metric.font("xs"))
+                            .font(Metric.font("xs", weight: .semibold))
                             .foregroundStyle(Palette.textMuted)
                             .lineLimit(1)
                     }
@@ -484,7 +510,7 @@ struct ProgramDaySheet: View {
                         Text("Collapse")
                             .font(Metric.font("xs", weight: .medium))
                             .foregroundStyle(Palette.textPrimary)
-                            .padding(.horizontal, 10).frame(minHeight: 32)
+                            .padding(.horizontal, 10).frame(minHeight: 44)
                             .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                             .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                     }
@@ -492,11 +518,11 @@ struct ProgramDaySheet: View {
                     .accessibilityLabel("Collapse")
                 }
             }
-            .padding(.horizontal, 14).padding(.vertical, 10)
+            .padding(Metric.spacing("lg"))
             .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
                     if let programId {
                         dayContent(programId: programId, info: info, status: status, manual: manual)
                         existingNotes(info: info)
@@ -505,7 +531,8 @@ struct ProgramDaySheet: View {
                         completedFromFeed
                     }
                 }
-                .padding(14)
+                .padding(EdgeInsets(top: Metric.spacing("lg") + 2, leading: Metric.spacing("lg"),
+                                    bottom: Metric.spacing("xl") + Metric.spacing("xs"), trailing: Metric.spacing("lg")))
             }
 
             if let programId {
@@ -539,7 +566,7 @@ struct ProgramDaySheet: View {
                 }
             }
         }
-        .padding(Metric.spacing("md"))
+        .padding(Metric.spacing("md") + 1)
         .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
         .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
         .modifier(TokenShadow("shadow-lg"))
@@ -688,6 +715,7 @@ struct ProgramDaySheet: View {
                 if let blockLabel {
                     Text(blockLabel)
                         .font(Metric.font("2xs", weight: .medium))
+                        .lineHeight(11, 11 * 1.55)
                         .foregroundStyle(blockColorHex.map { Color(hex: ThemeColors.adapt($0, dark: dark, minContrast: 4.5)) } ?? Palette.textMuted.color(dark: dark))
                 }
                 HStack(spacing: Metric.spacing("sm")) {
@@ -862,7 +890,7 @@ struct ProgramDaySheet: View {
                 }
             }
         }
-        .padding(14)
+        .padding(Metric.spacing("lg"))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
         .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))

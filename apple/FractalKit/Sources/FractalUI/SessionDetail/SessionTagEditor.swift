@@ -32,9 +32,8 @@ struct SessionTagEditor: View {
             }
             ForEach(Array(tags.enumerated()), id: \.offset) { _, tag in TagChip(tag: tag) }
         }
-        .sheet(isPresented: $picking) {
+        .fgModal(isPresented: $picking) {
             TagPicker(model: model, instance: instance, setId: setId, assigned: tags, inherited: inherited, run: run)
-                .presentationDetents([.medium, .large])
         }
     }
 }
@@ -77,62 +76,59 @@ struct TagPicker: View {
     }
 
     var body: some View {
-        NavigationStack {
-            List {
-                if let notice = catalog?.staleNotice { Text(notice).font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
-                let inheritedIds = Set(inherited.compactMap { $0["id"]?.string })
-                let query = TagNames.normalized(search)
-                let options = allTags.filter { !inheritedIds.contains($0["id"]?.string ?? "") }
-                    .filter { query.isEmpty || TagNames.normalized($0["name"]?.string).contains(query) }
-                let groups = [(nil as JSONValue?)] + families.map { Optional($0) }
-                ForEach(Array(groups.enumerated()), id: \.offset) { _, family in
-                    let familyId = family?["id"]?.string
-                    let members = options.filter { $0["family_id"]?.string == familyId }
-                    if !members.isEmpty {
-                        Section {
-                            ForEach(Array(members.enumerated()), id: \.offset) { _, tag in
-                                let id = tag["id"]?.string ?? ""
-                                Button { toggle(tag) } label: {
-                                    HStack {
-                                        TagChip(tag: tag)
-                                        Spacer()
-                                        if selected.contains(id) { Image(systemName: "checkmark").foregroundStyle(Palette.brand) }
-                                    }
+        WebModal(title: "Choose tags") {
+            WebTextField(placeholder: "Search tags", text: $search)
+            if let notice = catalog?.staleNotice { Text(notice).font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
+            let inheritedIds = Set(inherited.compactMap { $0["id"]?.string })
+            let query = TagNames.normalized(search)
+            let options = allTags.filter { !inheritedIds.contains($0["id"]?.string ?? "") }
+                .filter { query.isEmpty || TagNames.normalized($0["name"]?.string).contains(query) }
+            let groups = [(nil as JSONValue?)] + families.map { Optional($0) }
+            ForEach(Array(groups.enumerated()), id: \.offset) { _, family in
+                let familyId = family?["id"]?.string
+                let members = options.filter { $0["family_id"]?.string == familyId }
+                if !members.isEmpty {
+                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                        HStack {
+                            Text(family?["name"]?.string ?? "Tags").font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                            if family?["single_select"]?.bool == true {
+                                Text("Single select").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                            }
+                        }
+                        ForEach(Array(members.enumerated()), id: \.offset) { _, tag in
+                            let id = tag["id"]?.string ?? ""
+                            Button { toggle(tag) } label: {
+                                HStack {
+                                    TagChip(tag: tag)
+                                    Spacer()
+                                    if selected.contains(id) { Image(systemName: "checkmark").foregroundStyle(Palette.brand) }
                                 }
-                                .accessibilityAddTraits(selected.contains(id) ? .isSelected : [])
+                                .padding(.vertical, Metric.spacing("xs"))
+                                .contentShape(Rectangle())
                             }
-                        } header: {
-                            HStack {
-                                Text(family?["name"]?.string ?? "Tags")
-                                if family?["single_select"]?.bool == true { Text("Single select").foregroundStyle(Palette.textMuted) }
-                            }
+                            .buttonStyle(BareButtonStyle())
+                            .accessibilityAddTraits(selected.contains(id) ? .isSelected : [])
                         }
                     }
                 }
-                if options.isEmpty {
-                    Text(search.isEmpty ? "No existing tags" : "No matching tags").foregroundStyle(Palette.textMuted)
-                }
-                Section {
-                    let match = TagNames.find(allTags, named: name) { $0["name"]?.string }
-                    HStack {
-                        TextField("Create a tag", text: $name).onSubmit(create)
-                        Button(match == nil ? "Create" : match?["archived"]?.bool == true ? "Restore"
-                               : selected.contains(match?["id"]?.string ?? "") ? "Added" : "Add", action: create)
-                            .disabled(TagNames.canonical(name).isEmpty)
-                    }
-                    if let match {
-                        Text(match["archived"]?.bool == true ? "“\(match["name"]?.string ?? "")” is archived. Restore it to use it again."
-                             : "“\(match["name"]?.string ?? "")” already exists. Add it instead of creating a copy.")
-                            .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
-                    }
-                }
             }
-            .searchable(text: $search, prompt: "Search tags")
-            .navigationTitle("Choose tags")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            if options.isEmpty {
+                Text(search.isEmpty ? "No existing tags" : "No matching tags")
+                    .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
+            }
+            let match = TagNames.find(allTags, named: name) { $0["name"]?.string }
+            HStack(spacing: Metric.spacing("sm")) {
+                WebTextField(placeholder: "Create a tag", text: $name).onSubmit(create)
+                Button(match == nil ? "Create" : match?["archived"]?.bool == true ? "Restore"
+                       : selected.contains(match?["id"]?.string ?? "") ? "Added" : "Add", action: create)
+                    .buttonStyle(.fg(.secondary, size: .sm))
+                    .disabled(TagNames.canonical(name).isEmpty)
+            }
+            if let match {
+                Text(match["archived"]?.bool == true ? "“\(match["name"]?.string ?? "")” is archived. Restore it to use it again."
+                     : "“\(match["name"]?.string ?? "")” already exists. Add it instead of creating a copy.")
+                    .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+            }
         }
         .task {
             selected = assigned.compactMap { $0["id"]?.string }
@@ -175,36 +171,32 @@ struct GoalLinkPicker: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        NavigationStack {
-            List {
-                let current = instance["id"]?.string.flatMap(model.instance) ?? instance
-                let linked = Set(current["associated_goal_ids"]?.array?.compactMap(\.string) ?? [])
-                let ids = Set(["automatic_goal_ids", "manual_goal_ids", "session_goal_ids"]
-                    .flatMap { model.goalsView?[$0]?.array?.compactMap(\.string) ?? [] })
-                let goals = ids.compactMap { model.goals[$0] }.sorted { ($0["name"]?.string ?? "") < ($1["name"]?.string ?? "") }
-                if goals.isEmpty { Text("No session goals yet.").foregroundStyle(Palette.textMuted) }
-                ForEach(goals, id: \.self) { goal in
-                    let id = goal["id"]?.string ?? ""
-                    let on = linked.contains(id)
-                    Button { run { try await model.setGoalLink(instance, goalId: id, linked: !on) } } label: {
-                        HStack(spacing: 10) {
-                            let dark = scheme == .dark
-                            GoalIcon(shape: model.levels.icon(for: goal), color: Color(hex: model.levels.color(for: goal, dark: dark)),
-                                     secondaryColor: Color(hex: model.levels.secondaryColor(for: goal, dark: dark)), isSmart: false, size: 14)
-                                .frame(width: 14, height: 14)
-                            Text(goal["name"]?.string ?? "").foregroundStyle(Palette.textPrimary)
-                            Spacer()
-                            if on { Image(systemName: "checkmark").foregroundStyle(Palette.brand) }
-                        }
+        WebModal(title: "Link to goals") {
+            let current = instance["id"]?.string.flatMap(model.instance) ?? instance
+            let linked = Set(current["associated_goal_ids"]?.array?.compactMap(\.string) ?? [])
+            let ids = Set(["automatic_goal_ids", "manual_goal_ids", "session_goal_ids"]
+                .flatMap { model.goalsView?[$0]?.array?.compactMap(\.string) ?? [] })
+            let goals = ids.compactMap { model.goals[$0] }.sorted { ($0["name"]?.string ?? "") < ($1["name"]?.string ?? "") }
+            if goals.isEmpty { Text("No session goals yet.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted) }
+            ForEach(goals, id: \.self) { goal in
+                let id = goal["id"]?.string ?? ""
+                let on = linked.contains(id)
+                Button { run { try await model.setGoalLink(instance, goalId: id, linked: !on) } } label: {
+                    HStack(spacing: Metric.spacing("sm")) {
+                        let dark = scheme == .dark
+                        GoalIcon(shape: model.levels.icon(for: goal), color: Color(hex: model.levels.color(for: goal, dark: dark)),
+                                 secondaryColor: Color(hex: model.levels.secondaryColor(for: goal, dark: dark)), isSmart: false, size: 14)
+                            .frame(width: 14, height: 14)
+                        Text(goal["name"]?.string ?? "").font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
+                        Spacer()
+                        if on { Image(systemName: "checkmark").foregroundStyle(Palette.brand) }
                     }
-                    .accessibilityAddTraits(on ? .isSelected : [])
+                    .padding(.vertical, Metric.spacing("xs"))
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(BareButtonStyle())
+                .accessibilityAddTraits(on ? .isSelected : [])
             }
-            .navigationTitle("Link to goals")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
     }
 }

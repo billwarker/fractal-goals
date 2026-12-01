@@ -90,49 +90,50 @@ struct GoalChartsCarousel: View {
             charts = read
             await read.load()
         }
-        .sheet(isPresented: $adding) { addSheet(attached: Set(items.compactMap(\.dashboardId))) }
+        .fgModal(isPresented: $adding) { addSheet(attached: Set(items.compactMap(\.dashboardId))) }
         .fgModal(item: $expandedItem) { item in
             ExpandedGoalChartSheet(item: item, model: model, run: run, path: $path)
         }
     }
 
     private func addSheet(attached: Set<String>) -> some View {
-        NavigationStack {
-            List {
-                let candidates = (views?.value?.array ?? views?.value?["data"]?.array ?? views?.value?["dashboards"]?.array ?? [])
-                    .filter { !attached.contains($0["id"]?.string ?? "") }
-                if views?.value != nil && candidates.isEmpty {
-                    Text("No saved views to add. Save a view in Analytics first.").foregroundStyle(Palette.textMuted)
-                } else if views?.value == nil {
-                    Text(views?.failure ?? "Loading…").foregroundStyle(Palette.textMuted)
-                }
-                ForEach(candidates, id: \.self) { view in
-                    let problem = GoalDetailModel.attachProblem(view)
-                    Button {
-                        guard let id = view["id"]?.string else { return }
-                        adding = false
-                        run { try await model.attachChart(id); await charts?.load() }
-                    } label: {
-                        VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                            Text(view["name"]?.string ?? "").foregroundStyle(problem == nil ? Palette.textPrimary : Palette.textMuted)
-                            if let problem { Text(problem).font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
-                        }
-                    }
-                    .disabled(problem != nil)
-                }
+        WebModal(title: "Add chart") {
+            let candidates = (views?.value?.array ?? views?.value?["data"]?.array ?? views?.value?["dashboards"]?.array ?? [])
+                .filter { !attached.contains($0["id"]?.string ?? "") }
+            if views?.value != nil && candidates.isEmpty {
+                Text("No saved views to add. Save a view in Analytics first.")
+                    .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
+            } else if views?.value == nil {
+                Text(views?.failure ?? "Loading…")
+                    .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
             }
-            .navigationTitle("Add chart")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { adding = false } } }
+            ForEach(candidates, id: \.self) { view in
+                let problem = GoalDetailModel.attachProblem(view)
+                Button {
+                    guard let id = view["id"]?.string else { return }
+                    adding = false
+                    run { try await model.attachChart(id); await charts?.load() }
+                } label: {
+                    VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                        Text(view["name"]?.string ?? "")
+                            .font(Metric.font("md", weight: .medium))
+                            .foregroundStyle(problem == nil ? Palette.textPrimary : Palette.textMuted)
+                        if let problem { Text(problem).font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
+                    }
+                    .padding(Metric.spacing("md"))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
+                }
+                .buttonStyle(BareButtonStyle())
+                .disabled(problem != nil)
+            }
         }
         .task {
             let read = model.makeAnalyticsViews()
             views = read
             await read.load()
         }
-        .presentationDetents([.medium, .large])
     }
 }
 

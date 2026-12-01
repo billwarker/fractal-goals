@@ -656,62 +656,162 @@ extension ChartGrain {
 }
 
 /// AnalyticsViewsModal: the saved views, searchable; open, duplicate or delete one; start a new view.
+/// @web analytics/AnalyticsViewsModal
 struct SavedAnalyticsSheet: View {
     let model: AnalyticsModel
     @Environment(\.dismiss) private var dismiss
     @State private var search = ""
+    @State private var filterId = "all"
+    @State private var previewId: String?
+    @State private var showingPreview = false
     @State private var deleting: JSONValue?
     @State private var error: String?
 
+    /// SavedAnalyticsModal.module.css layout metrics.
+    private enum Web {
+        static let filtersTop: CGFloat = 14
+        static let inputHeight: CGFloat = 38
+        static let segmentPadding: CGFloat = 4
+        static let segmentHeight: CGFloat = 30
+        static let listGap: CGFloat = 7
+        static let rowMinHeight: CGFloat = 52
+        static let rowVerticalPadding: CGFloat = 11
+    }
+
+    private static let filters: [(id: String, label: String)] = [
+        ("all", "All"), ("views", "Views"), ("dashboards", "Dashboards"), ("goals", "On goals"), ("pinned", "Pinned"),
+    ]
+
     var body: some View {
         let query = search.trimmingCharacters(in: .whitespaces).lowercased()
-        let views = model.views.filter { query.isEmpty || ($0["name"]?.string ?? "").lowercased().contains(query) }
+        let views = model.views.filter { view in
+            let isView = (view["kind"]?.string ?? "view") == "view"
+            let matchesFilter = switch filterId {
+            case "views": isView
+            case "dashboards": !isView
+            case "goals": !(view["goals"]?.array ?? []).isEmpty
+            case "pinned": view["pinned"]?.bool == true
+            default: true
+            }
+            return matchesFilter && (query.isEmpty || (view["name"]?.string ?? "").lowercased().contains(query))
+        }
+        let dashboards = model.views.filter { ($0["kind"]?.string ?? "view") != "view" }.count
+        let viewCount = model.views.count - dashboards
+        let selectedPreview = views.first { $0["id"]?.string == previewId } ?? views.first
+
         WebModal(title: "Saved Analytics", error: error) {
-            HStack {
-                Text("\(model.views.count) saved · \(model.views.count) view\(model.views.count == 1 ? "" : "s")")
-                    .font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                Spacer()
-                Button("New view") { model.startNew(); dismiss() }.buttonStyle(SmallButtonStyle(variant: .primary))
+            if showingPreview, let item = selectedPreview {
+                previewDetail(item)
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .center, spacing: Metric.spacing("md")) {
+                        Text("\(model.views.count) saved · \(viewCount) view\(viewCount == 1 ? "" : "s") · \(dashboards) dashboard\(dashboards == 1 ? "" : "s")")
+                            .font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                        Spacer(minLength: 0)
+                        Button("New view") { model.startNew(); dismiss() }.buttonStyle(.fg(.primary, size: .sm))
+                    }
+                    VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                        WebTextField(placeholder: "Search names, charts or goals", text: $search)
+                            .frame(minHeight: Web.inputHeight)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: Metric.spacing("2xs")) {
+                                ForEach(Self.filters, id: \.id) { filter in
+                                    let active = filterId == filter.id
+                                    Button { filterId = filter.id } label: {
+                                        Text(filter.label)
+                                            .font(Metric.font("xs", weight: active ? .semibold : .regular))
+                                            .foregroundStyle(active ? Palette.textPrimary : Palette.textSecondary)
+                                            .padding(.horizontal, Metric.spacing("sm"))
+                                            .frame(minHeight: Web.segmentHeight)
+                                            .background(active ? AnyShapeStyle(Palette.card) : AnyShapeStyle(.clear),
+                                                        in: RoundedRectangle(cornerRadius: Metric.radius("xs")))
+                                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("xs"))
+                                                .strokeBorder(active ? AnyShapeStyle(Palette.border) : AnyShapeStyle(.clear), lineWidth: 1))
+                                    }
+                                    .buttonStyle(BareButtonStyle())
+                                }
+                            }
+                        }
+                        .padding(Web.segmentPadding)
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
+                    }
+                    .padding(.top, Web.filtersTop).padding(.bottom, Metric.spacing("md"))
+
+                    if views.isEmpty {
+                        Text(model.views.isEmpty ? "No saved analytics yet. Build a chart and press Save." : "Nothing saved matches.")
+                            .font(Metric.font("sm")).foregroundStyle(Palette.textMuted).padding(Metric.spacing("lg"))
+                    } else {
+                        VStack(spacing: Web.listGap) {
+                            ForEach(views, id: \.self) { view in row(view, selected: selectedPreview?["id"]?.string == view["id"]?.string) }
+                        }
+                    }
+                }
             }
-            WebTextField(placeholder: "Search names or charts", text: $search)
-            if views.isEmpty {
-                Text(model.views.isEmpty ? "No saved views yet. Build a chart and save it." : "No views match.")
-                    .font(Metric.font("sm")).foregroundStyle(Palette.textMuted).padding(.vertical, Metric.spacing("md"))
-            }
-            ForEach(views, id: \.self) { view in row(view) }
         }
         .alert("Delete view", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { view in
-            Button("Delete", role: .destructive) { run { try await model.delete(view: view) } }
+            Button("Delete", role: .destructive) { run { try await model.delete(view: view); showingPreview = false } }
             Button("Cancel", role: .cancel) {}
         } message: { view in Text("Delete \"\(view["name"]?.string ?? "")\"? Goals showing it lose the chart.") }
     }
 
-    private func row(_ view: JSONValue) -> some View {
+    private func row(_ view: JSONValue, selected: Bool) -> some View {
         let chart = SavedViewChart(layout: view["layout"])
         let category = AnalyticsModel.categories.first { $0.id == chart.category }?.name
         let name = chart.category.flatMap { AnalyticsModel.registry[$0] }?.first { $0.id == chart.visualization }?.name
-        let open = model.viewId == view["id"]?.string
-        return HStack(alignment: .top, spacing: 10) {
-            Image(systemName: AnalyticsView.icons[chart.visualization ?? ""] ?? "chart.bar").foregroundStyle(Palette.textSecondary)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(view["name"]?.string ?? "").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                Text([category, name].compactMap { $0 }.joined(separator: " · ")).font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
-                Text("Updated \(CatalogueFormat.lastUsed(view["updated_at"]?.string))").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+        return HStack(alignment: .center, spacing: Metric.spacing("sm")) {
+            Button {
+                previewId = view["id"]?.string
+                showingPreview = true
+            } label: {
+                HStack(alignment: .top, spacing: Metric.spacing("sm")) {
+                    Image(systemName: AnalyticsView.icons[chart.visualization ?? ""] ?? "chart.bar")
+                        .foregroundStyle(Palette.textSecondary)
+                        .padding(.top, Metric.spacing("2xs"))
+                    VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                        Text(view["name"]?.string ?? "")
+                            .font(Metric.font("md", weight: .semibold)).lineHeight(14, 14 * 1.55)
+                            .foregroundStyle(Palette.textPrimary).lineLimit(1)
+                        Text([category, name].compactMap { $0 }.joined(separator: " · "))
+                            .font(Metric.font("xs")).lineHeight(12, 12 * 1.55)
+                            .foregroundStyle(Palette.textSecondary).lineLimit(1)
+                        Text("Updated \(CatalogueFormat.lastUsed(view["updated_at"]?.string))")
+                            .font(Metric.font("xs")).lineHeight(12, 12 * 1.55)
+                            .foregroundStyle(Palette.textMuted).lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, Web.rowVerticalPadding).padding(.leading, Metric.spacing("md"))
+                .frame(minHeight: Web.rowMinHeight, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            Spacer()
-            VStack(spacing: 6) {
-                Button("Open") { model.open(view: view); dismiss() }.buttonStyle(SmallButtonStyle())
-                Menu {
-                    Button("Duplicate") { run { try await model.duplicate(view: view) } }
-                    Button("Delete", role: .destructive) { deleting = view }
-                } label: { Image(systemName: "ellipsis").foregroundStyle(Palette.textSecondary).frame(width: 32, height: 28) }
-                .accessibilityLabel("More for \(view["name"]?.string ?? "")")
+            .buttonStyle(BareButtonStyle())
+            Button("Open") { model.open(view: view); dismiss() }
+                .buttonStyle(.fg(.secondary, size: .sm))
+                .accessibilityLabel("Open \(view["name"]?.string ?? "")")
+        }
+        .padding(.trailing, Metric.spacing("md"))
+        .background(selected ? AnyShapeStyle(ColorMix("color-brand-primary", 8, "color-bg-card")) : AnyShapeStyle(Palette.card),
+                    in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(selected ? Palette.brand : Palette.border, lineWidth: 1))
+    }
+
+    private func previewDetail(_ view: JSONValue) -> some View {
+        let chart = SavedViewChart(layout: view["layout"])
+        let category = AnalyticsModel.categories.first { $0.id == chart.category }?.name
+        let name = chart.category.flatMap { AnalyticsModel.registry[$0] }?.first { $0.id == chart.visualization }?.name
+        return VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+            Button("← Back") { showingPreview = false }
+                .font(Metric.font("sm")).foregroundStyle(Palette.brand).buttonStyle(BareButtonStyle())
+            Text(view["name"]?.string ?? "").font(Metric.font("base", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+            Text([category, name].compactMap { $0 }.joined(separator: " · ")).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+            HStack(spacing: Metric.spacing("sm")) {
+                Button("Open") { model.open(view: view); dismiss() }.buttonStyle(.fg(.primary, size: .sm))
+                Button("Duplicate") { run { try await model.duplicate(view: view) } }.buttonStyle(.fg(.secondary, size: .sm))
+                Spacer()
+                Button("Delete", role: .destructive) { deleting = view }.buttonStyle(.fg(.danger, size: .sm))
             }
         }
-        .padding(Metric.spacing("md"))
-        .background(open ? ColorMix("color-brand-primary", 10, "color-bg-card").color(dark: false) : Palette.cardAlt.color(dark: false),
-                    in: RoundedRectangle(cornerRadius: Metric.radius("md")))
-        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(open ? Palette.brand : Palette.border, lineWidth: 1))
     }
 
     private func run(_ action: @escaping () async throws -> Void) {

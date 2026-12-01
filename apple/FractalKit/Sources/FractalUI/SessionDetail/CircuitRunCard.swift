@@ -64,7 +64,7 @@ struct CircuitRunCard: View {
                 .padding(.top, -3).padding(.trailing, Metric.spacing("sm"))
             }
         }
-        .sheet(isPresented: $editingDefinition) {
+        .fgModal(isPresented: $editingDefinition) {
             let actModel = ActivitiesModel(app: app, rootId: model.rootId)
             CircuitBuilderSheet(model: actModel, circuit: run, copy: false, onCreated: {})
                 .task { await actModel.observe() }
@@ -318,7 +318,7 @@ struct CircuitTagRow: View {
                 }
                 ForEach(Array(tags.enumerated()), id: \.offset) { _, tag in TagChip(tag: tag) }
             }
-            .sheet(isPresented: $picking) { CircuitTagPicker(model: model, runId: runId, roundId: roundId, tags: tags, run: run) }
+            .fgModal(isPresented: $picking) { CircuitTagPicker(model: model, runId: runId, roundId: roundId, tags: tags, run: run) }
         }
     }
 }
@@ -334,45 +334,39 @@ struct CircuitTagPicker: View {
     @State private var name = ""
 
     var body: some View {
-        NavigationStack {
-            List {
-                let assigned = Set(tags.compactMap { $0["definition_id"]?.string })
-                ForEach((catalog?.value?["tags"]?.array ?? []).filter { $0["archived"]?.bool != true }, id: \.self) { tag in
-                    let id = tag["id"]?.string ?? ""
-                    let on = assigned.contains(id)
-                    Button {
-                        run {
-                            try await model.setCircuitTag(runId, roundId: roundId, name: tag["name"]?.string ?? "", color: tag["color"]?.string,
-                                                          definitionId: id, assigned: !on)
-                        }
-                    } label: {
-                        HStack { TagChip(tag: tag); Spacer(); if on { Image(systemName: "checkmark").foregroundStyle(Palette.brand) } }
+        WebModal(title: roundId == nil ? "Circuit tags" : "Round tags") {
+            let assigned = Set(tags.compactMap { $0["definition_id"]?.string })
+            ForEach((catalog?.value?["tags"]?.array ?? []).filter { $0["archived"]?.bool != true }, id: \.self) { tag in
+                let id = tag["id"]?.string ?? ""
+                let on = assigned.contains(id)
+                Button {
+                    run {
+                        try await model.setCircuitTag(runId, roundId: roundId, name: tag["name"]?.string ?? "", color: tag["color"]?.string,
+                                                      definitionId: id, assigned: !on)
                     }
-                    .accessibilityAddTraits(on ? .isSelected : [])
+                } label: {
+                    HStack { TagChip(tag: tag); Spacer(); if on { Image(systemName: "checkmark").foregroundStyle(Palette.brand) } }
+                        .padding(.vertical, Metric.spacing("xs"))
+                        .contentShape(Rectangle())
                 }
-                Section {
-                    HStack {
-                        TextField("Create a tag", text: $name)
-                        Button("Add") {
-                            let typed = name.trimmingCharacters(in: .whitespaces)
-                            name = ""
-                            run { try await model.setCircuitTag(runId, roundId: roundId, name: typed, color: nil, definitionId: nil, assigned: true) }
-                        }
-                        .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
-                    }
-                }
+                .buttonStyle(BareButtonStyle())
+                .accessibilityAddTraits(on ? .isSelected : [])
             }
-            .navigationTitle(roundId == nil ? "Circuit tags" : "Round tags")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            HStack(spacing: Metric.spacing("sm")) {
+                WebTextField(placeholder: "Create a tag", text: $name)
+                Button("Add") {
+                    let typed = name.trimmingCharacters(in: .whitespaces)
+                    name = ""
+                    run { try await model.setCircuitTag(runId, roundId: roundId, name: typed, color: nil, definitionId: nil, assigned: true) }
+                }
+                .buttonStyle(.fg(.secondary, size: .sm))
+                .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
         }
         .task {
             let read = model.makeTagCatalog()
             catalog = read
             await read.load()
         }
-        .presentationDetents([.medium, .large])
     }
 }

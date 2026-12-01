@@ -194,6 +194,171 @@
         }
       ],
       "surface": "modal"
+    },
+    {
+      "id": "activities.manage-metrics",
+      "component": "modals/ManageMetricsModal",
+      "open": "manage-activities",
+      "steps": [
+        {
+          "tap": {
+            "button": "Manage Metrics"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "activities.manage-tags",
+      "component": "modals/ManageActivityTagsModal",
+      "open": "manage-activities",
+      "steps": [
+        {
+          "tap": {
+            "button": "Manage Tags"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "activities.create-activity",
+      "component": "ActivityBuilder",
+      "open": "manage-activities",
+      "steps": [
+        {
+          "tap": {
+            "button": "Create"
+          }
+        },
+        {
+          "tap": {
+            "text": "Create a reusable activity definition."
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "activities.create-group",
+      "component": "modals/GroupBuilderModal",
+      "open": "manage-activities",
+      "steps": [
+        {
+          "tap": {
+            "button": "Create"
+          }
+        },
+        {
+          "tap": {
+            "text": "Organize activities and circuits."
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "activities.create-circuit",
+      "component": "circuits/CircuitBuilderModal",
+      "open": "manage-activities",
+      "steps": [
+        {
+          "tap": {
+            "button": "Create"
+          }
+        },
+        {
+          "tap": {
+            "text": "Repeat an ordered sequence of activities."
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "programs.edit-program",
+      "component": "modals/ProgramBuilder",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Program Options"
+          }
+        },
+        {
+          "tap": {
+            "text": "Edit Program"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "programs.delete-program",
+      "component": "modals/DeleteProgramModal",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Program Options"
+          }
+        },
+        {
+          "tap": {
+            "text": "Delete Program"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "programs.create-program",
+      "component": "modals/ProgramBuilder",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Program Options"
+          }
+        },
+        {
+          "tap": {
+            "text": "Create a New Program"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "programs.add-block",
+      "component": "modals/ProgramBlockModal",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Select Days"
+          }
+        },
+        {
+          "tap": {
+            "button": "+ Add Block"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "settings.modal",
+      "component": "modals/SettingsModal",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        }
+      ],
+      "surface": "modal"
     }
   ]
 }

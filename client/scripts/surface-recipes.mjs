@@ -11,16 +11,18 @@ import path from 'node:path';
 import { chromium } from '@playwright/test';
 
 import { root } from './catalog-components.mjs';
+import { resolveDevice } from './lib/parityDevices.mjs';
 import { showcaseContext } from './lib/showcaseSession.mjs';
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const out = path.resolve(option('--out', path.join(root, 'apple/.build/recipes/web')));
-const only = option('--only', null)?.split(',');
+const onlyArg = option('--only', process.env.RECIPES_ONLY || null);
+const only = onlyArg ? onlyArg.split(',').filter(Boolean) : null;
 const BASE = process.env.PARITY_BASE_URL || 'http://127.0.0.1:8012';
-// The app's safe area on the iPhone the native recipes run on (iPhone 17 Pro: 402×874 less 62 above and 34
-// below): the space a phone's browser gives the page.
-const VIEWPORT = { width: Number(option('--width', 402)), height: Number(option('--height', 778)) };
+// The app's safe area on the iPhone the native recipes run on: the space a phone's browser gives the page.
+const device = resolveDevice(option('--device', null));
+const VIEWPORT = { width: Number(option('--width', device.width)), height: Number(option('--height', device.webHeight)) };
 const ROOT_ID = 'sweep-showcase-root';
 const { recipes } = JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/surface_recipes.json'), 'utf8'));
 
@@ -32,7 +34,10 @@ async function step(page, { tap }) {
     if (tap.button) return page.getByRole('button', { name: new RegExp(`^${escape(tap.button)}`) }).first().click();
     if (tap.text) return page.getByText(tap.text, { exact: false }).first().click();
     if (tap.day === 'today') {
-        const today = await page.evaluate(() => new Date().toISOString().slice(0, 10));
+        const today = await page.evaluate(() => {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        });
         return page.locator(`.fc-daygrid-day[data-date="${today}"] .fc-daygrid-day-number`).click();
     }
     throw new Error(`Unknown step ${JSON.stringify(tap)}`);

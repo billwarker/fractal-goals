@@ -8,9 +8,10 @@
 set -eu
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="${1:-$ROOT/apple/.build/recipes/native}"
-DEVICE="${GALLERY_DEVICE:-iPhone 17 Pro}"
+DEVICE="${PARITY_DEVICE:-${GALLERY_DEVICE:-iPhone 17 Pro}}"
 DERIVED="$ROOT/apple/.build/gallery/derived"
 mkdir -p "$OUT"
+OUT="$(cd "$OUT" && pwd)"
 xcrun simctl boot "$DEVICE" 2>/dev/null || true
 cd "$ROOT/apple/App"
 xcodebuild build-for-testing -project FractalGoals.xcodeproj -scheme FractalGoals \

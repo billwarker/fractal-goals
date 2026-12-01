@@ -562,15 +562,50 @@ Each step ends with the report published (private Artifact) for your review.
   - Both runners merge partial runs (`--only`, `RECIPES_ONLY`).
   - The diff reports only recipes still in the file.
 
+### Third pass on D and E: open recipes, 390pt device support, `.fgModal` completion, and literal migration (2026-11-30, later)
+
+- **Shared device configuration (`client/scripts/lib/parityDevices.mjs`):**
+  - `PARITY_DEVICE` (or `GALLERY_DEVICE`, default `iPhone 17 Pro`) now drives `surface-recipes.mjs`,
+    `surface-capture.sh`, and `surface-diff.mjs` together (e.g. `iPhone 16e` / `iPhone 12` at 390×844 with
+    47pt top / 34pt bottom safe area).
+  - Fixed two script bugs: `surface-recipes.mjs` now computes local date (not UTC `toISOString()`) for
+    `tap.day: "today"`, and `surface-capture.sh` resolves relative output paths before `cd apple/App`.
+- **Closed all three open surface recipes (28/28 of the original 14 recipes match on iPhone 17 Pro):**
+  - `programs.day-status`: fixed `ProgramDaySheet` header padding/height (`16pt` padding, `44pt` Collapse
+    button, `18pt` title), scroll body padding (`18/16/28pt`), card padding (`16pt`), block-label line height,
+    and `dayStatusMenu` border-box padding.
+  - `analytics.saved`: rebuilt `SavedAnalyticsSheet` to match `AnalyticsViewsModal`'s mobile catalog/preview
+    flow (filter segments `All | Views | Dashboards | On goals | Pinned`, row line heights and border-box
+    padding, `.fg` buttons).
+  - `programs.options`: moved `ProgramsView`'s `.sheet(item: $sheet)` onto `.fgModal` and rebuilt
+    `ProgramOptionsSheet` (plus the other 6 `ProgramSheet` modals in `ProgramForms.swift`) as `WebModal`s
+    (with `WebModal.usesModalBody: false` for direct-body modals like `ProgramOptionsModal`).
+- **Moved all remaining non-system `.sheet` presentations onto `.fgModal`:**
+  - `ProgramsView.swift`, `GoalChartsCarousel.swift`, `SessionActivityCard.swift`, `SessionTagEditor.swift`
+    (`TagPicker`, `GoalLinkPicker`), `CircuitRunCard.swift` (definition editor and `CircuitTagPicker`), and
+    `SyncIndicator.swift`. Zero non-system `.sheet` calls remain in `FractalUI`.
+- **Expanded overlay recipes (14 → 24 recipes, 48 recipe × theme surfaces):**
+  - Added 10 recipes (`activities.manage-metrics`, `activities.manage-tags`, `activities.create-activity`,
+    `activities.create-group`, `activities.create-circuit`, `programs.edit-program`, `programs.delete-program`,
+    `programs.create-program`, `programs.add-block`, `settings.modal`).
+  - `programs.edit-program` matches immediately (30/48 surfaces match on iPhone 17 Pro; 30/30 of the 15
+    passing recipes also match on `iPhone 16e` at 390×844).
+  - New recipes surfaced concrete sizing gaps on the remaining 9 modals (and confirmed `SettingsView` is
+    pushed on `NavigationStack` rather than `.fgModal`).
+- **Literal migration (Step E):**
+  - Migrated `NotesFilterPane.swift` (73 → 0 literals, adopting `FGModalBackdrop`, `FGModalPanel`,
+    `FGModalFooter`, `.fg`, and named `NotesFilterWeb` CSS metrics) and `ProgramsView.swift` (197 → 162).
+  - Total native literals: 1,529 → 1,418 across 41 files; parity backlog: 183 → 174 gaps.
+
 ## Status at a glance (2026-11-30)
 
 | Step | State | Measure |
 |---|---|---|
-| A catalogue and tier 0 | Done | 481 components; backlog 183 gaps |
+| A catalogue and tier 0 | Done | 481 components; backlog 174 gaps |
 | B gallery, specs, codegen | Done | 189 web specimens (incl. overlays and composites) |
 | C primitives, native gallery, diff, tier 1 | Done for all primitives but Tooltip | 173/178 iPhone specimens match; 65 components verified |
-| D overlays and recipes | Shells done; 14 recipes | 22/28 surfaces match; target 60–80 recipes |
-| E literal ratchet, screen migration | Ratchet in CI; mechanical pass done | 1,529 literals (from 3,031); no screen fully migrated yet |
+| D overlays and recipes | All modals on `.fgModal`; 24 recipes | 30/48 surfaces match on 17 Pro (30/30 of passing 15 on 16e/390pt); target 60–80 recipes |
+| E literal ratchet, screen migration | Ratchet in CI; `NotesFilterPane` migrated, `ProgramsView` started | 1,418 literals (from 3,031) |
 | F composites | First 9 specimens | SettingsSection, StepHeader, status mark, summary rail verified |
 | G enhancements switch | Not started | |
 | Tier 2 nightly workflow | Not started | Recipes run locally only |
