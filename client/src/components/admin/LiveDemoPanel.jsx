@@ -8,6 +8,7 @@ import LoadingState from '../common/LoadingState';
 import DemoExampleRow from './DemoExampleRow';
 import { LandingPublicationSummary } from './LandingPublicationStatus';
 import styles from '../../pages/Admin.module.css';
+import Button from '../atoms/Button';
 
 export const ADMIN_LANDING_EXAMPLES_KEY = ['admin', 'landing-examples'];
 
@@ -140,19 +141,19 @@ export default function LiveDemoPanel() {
                         </p>
                         {confirming ? (
                             <>
-                                <button type="button" onClick={() => setConfirming(false)} disabled={publishing}>Cancel</button>
-                                <button type="button" onClick={() => publishMutation.mutate()} disabled={publishing}>
+                                <Button unstyled type="button" onClick={() => setConfirming(false)} disabled={publishing}>Cancel</Button>
+                                <Button unstyled type="button" onClick={() => publishMutation.mutate()} disabled={publishing}>
                                     {publishing ? 'Publishing…' : 'Publish now'}
-                                </button>
+                                </Button>
                             </>
                         ) : (
                             <>
-                                <button type="button" onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending || missingLabel}>
+                                <Button unstyled type="button" onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending || missingLabel}>
                                     {saveMutation.isPending ? 'Saving…' : 'Save draft'}
-                                </button>
-                                <button type="button" onClick={() => setConfirming(true)} disabled={missingLabel}>
+                                </Button>
+                                <Button unstyled type="button" onClick={() => setConfirming(true)} disabled={missingLabel}>
                                     Publish demos
-                                </button>
+                                </Button>
                             </>
                         )}
                     </div>
@@ -169,9 +170,9 @@ export default function LiveDemoPanel() {
                                     <strong>{fractal.name}</strong>
                                     {fractal.owner && <span>{fractal.owner}</span>}
                                 </div>
-                                <button type="button" onClick={() => add(fractal)} disabled={selected.has(fractal.root_id)}>
+                                <Button unstyled type="button" onClick={() => add(fractal)} disabled={selected.has(fractal.root_id)}>
                                     {selected.has(fractal.root_id) ? 'Added' : 'Add'}
-                                </button>
+                                </Button>
                             </div>
                         ))}
                     </div>

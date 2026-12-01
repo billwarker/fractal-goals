@@ -2,6 +2,7 @@ import React from 'react';
 
 import FilterSelectionTooltip from './FilterSelectionTooltip';
 import styles from './FilterPickerField.module.css';
+import Button from '../atoms/Button';
 
 /**
  * A sidebar filter that opens a picker: its name, with a filter mark once something is selected whose tooltip
@@ -23,9 +24,9 @@ export default function FilterPickerField({
                 </div>
                 <span>{selectedCount} selected</span>
             </div>
-            <button type="button" className={styles.chooseButton} onClick={onChoose} disabled={disabled}>
+            <Button unstyled type="button" className={styles.chooseButton} onClick={onChoose} disabled={disabled}>
                 {selectedCount > 0 ? `${chooseLabel} (${selectedCount})` : chooseLabel}
-            </button>
+            </Button>
         </div>
     );
 }

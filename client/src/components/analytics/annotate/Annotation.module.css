@@ -151,3 +151,7 @@
     border-color: var(--color-brand-primary);
     color: var(--color-text-primary);
 }
+
+.inlineBlock1 {
+    padding: 0 var(--spacing-sm);
+}

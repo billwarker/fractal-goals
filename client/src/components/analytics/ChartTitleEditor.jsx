@@ -6,6 +6,7 @@ import ChartTitle from './ChartTitle';
 import { getChartTitle } from './chartTitles';
 import { getVisualization } from './visualizations/registry';
 import styles from './ChartTitle.module.css';
+import Input from '../atoms/Input';
 
 // Inside a draggable pane header, pointer presses on the control must not start a drag.
 const stopDrag = (event) => event.stopPropagation();
@@ -25,7 +26,7 @@ export default function ChartTitleEditor({ number, windowState, onRename }) {
 
     if (draft !== null) {
         return (
-            <input
+            <Input unstyled
                 className={styles.input}
                 value={draft}
                 placeholder={defaultName}

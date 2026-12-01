@@ -51,6 +51,7 @@ import LoadingState from '../components/common/LoadingState';
 import '../App.css';
 import './FractalGoals.css';
 import '../components/surface/PageSurface.css';
+import styles from './FractalGoals.module.css';
 const GoalDetailModal = lazyWithRetry(() => import('../components/ConnectedGoalDetailModal'), 'components/ConnectedGoalDetailModal');
 const EMPTY_ARRAY = [];
 const TYPE_TO_ZOOM_IDLE_MS = 2000;
@@ -826,21 +827,8 @@ function FractalGoals() {
         }, FLOWTREE_SCOPE_TRANSITION_MS);
     };
     return (
-        <div className="fractal-page-container" style={{
-            height: '100%',
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden'
-        }}>
-            <div className="fractal-main-layout" style={{
-                display: 'flex',
-                flex: 1,
-                width: '100%',
-                minHeight: 0,
-                position: 'relative',
-                overflow: 'hidden'
-            }}>
+        <div className={`fractal-page-container ${styles.inlineBlock1}`}>
+            <div className={`fractal-main-layout ${styles.inlineBlock2}`}>
                 <div
                     className="fractal-view-wrapper"
                     style={{

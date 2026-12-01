@@ -199,6 +199,7 @@ function SessionInfoPanel() {
                                 <div className={styles.editTimeContainer}>
                                     <Input
                                         type="datetime-local"
+                                        aria-label="Session start time"
                                         value={editValue}
                                         onChange={(e) => setEditValue(e.target.value)}
                                         className={styles.dateTimeInput}
@@ -224,6 +225,7 @@ function SessionInfoPanel() {
                                         className={styles.iconButton}
                                         onClick={() => handleStartEdit('start', startTime)}
                                         title="Edit start time"
+                                        aria-label="Edit start time"
                                     >
                                         <EditIcon size={12} />
                                     </Button>
@@ -238,6 +240,7 @@ function SessionInfoPanel() {
                                 <div className={styles.editTimeContainer}>
                                     <Input
                                         type="datetime-local"
+                                        aria-label="Session end time"
                                         value={editValue}
                                         onChange={(e) => setEditValue(e.target.value)}
                                         className={styles.dateTimeInput}
@@ -263,6 +266,7 @@ function SessionInfoPanel() {
                                         className={styles.iconButton}
                                         onClick={() => handleStartEdit('end', endTime)}
                                         title="Edit end time"
+                                        aria-label="Edit end time"
                                     >
                                         <EditIcon size={12} />
                                     </Button>

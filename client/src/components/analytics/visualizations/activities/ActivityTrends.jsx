@@ -6,6 +6,7 @@ import lazyChart from '../../lazyChart';
 import GrainControl from '../shared/GrainControl';
 import GroupByControl from '../shared/GroupByControl';
 import MeasureControl from '../shared/MeasureControl';
+import Input from '../../../atoms/Input';
 
 const BucketBarChart = lazyChart(() => import('../shared/BucketBarChart'));
 
@@ -168,7 +169,7 @@ export function ActivityTrendsControls({ context }) {
             />
             <GrainControl context={context} />
             <label className="sessions-query-checkbox-row sessions-query-field-spaced">
-                <input
+                <Input unstyled
                     type="checkbox"
                     checked={Boolean(context.visualizationState.runningTotal)}
                     onChange={(event) => context.updateVisualizationState({ runningTotal: event.target.checked })}

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 
 import { evaluateArithmeticExpression } from '../../utils/sessionActivityMetrics';
 import styles from './MathKeyBar.module.css';
+import Button from '../atoms/Button';
 
 const KEYS = [
     { text: '+', label: 'Plus' },
@@ -40,7 +41,7 @@ function insertAtCaret(input, text) {
 /** The small button beside a number field that opens its operator keys. */
 export function MathKeysToggle({ open, onToggle }) {
     return (
-        <button
+        <Button unstyled
             type="button"
             className={styles.toggle}
             aria-label={open ? 'Hide math keys' : 'Show math keys'}
@@ -50,7 +51,7 @@ export function MathKeysToggle({ open, onToggle }) {
             onClick={onToggle}
         >
             +−
-        </button>
+        </Button>
     );
 }
 
@@ -86,7 +87,7 @@ export default function MathKeyBar({ inputRef }) {
             onMouseDown={keepFocus}
         >
             {KEYS.map((key) => (
-                <button
+                <Button unstyled
                     key={key.text}
                     type="button"
                     tabIndex={-1}
@@ -95,9 +96,9 @@ export default function MathKeyBar({ inputRef }) {
                     onClick={press((input) => insertAtCaret(input, key.text))}
                 >
                     {key.text}
-                </button>
+                </Button>
             ))}
-            <button
+            <Button unstyled
                 type="button"
                 tabIndex={-1}
                 className={`${styles.key} ${styles.equals}`}
@@ -109,7 +110,7 @@ export default function MathKeyBar({ inputRef }) {
                 })}
             >
                 {result == null ? '=' : `= ${formatResult(result)}`}
-            </button>
+            </Button>
         </div>
     );
 }

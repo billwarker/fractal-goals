@@ -21,6 +21,7 @@ import {
     normalizeVisualizationState,
 } from './visualizations/state';
 import '../sessions/SessionsQuerySidebar.css';
+import Button from '../atoms/Button';
 
 // Loaded with the sidebar's content rather than the route, to keep the Analytics bundle in budget.
 const AnalyticsScopeFilters = lazy(() => import('./AnalyticsScopeFilters'));
@@ -121,14 +122,14 @@ function AnalyticsScopePane({
         <div className="sessions-query-section-group">
             <div className="sessions-query-section-group-title-row">
                 <div className="sessions-query-section-group-title">Chart</div>
-                <button
+                <Button unstyled
                     type="button"
                     className="sessions-query-section-toggle"
                     onClick={() => setIsSelectedPanelCollapsed((collapsed) => !collapsed)}
                     aria-expanded={!isSelectedPanelCollapsed}
                 >
                     {isSelectedPanelCollapsed ? 'Show' : 'Hide'}
-                </button>
+                </Button>
             </div>
 
             {!isSelectedPanelCollapsed && (
@@ -197,14 +198,14 @@ function AnalyticsScopePane({
                 <div className="sessions-query-section-group">
                     <div className="sessions-query-section-group-title-row">
                         <div className="sessions-query-section-group-title">{scopeKind === 'global' ? 'Global filters' : 'Filters'}</div>
-                        <button
+                        <Button unstyled
                             type="button"
                             className="sessions-query-section-toggle"
                             onClick={() => setIsFiltersCollapsed((collapsed) => !collapsed)}
                             aria-expanded={!isFiltersCollapsed}
                         >
                             {isFiltersCollapsed ? 'Show' : 'Hide'}
-                        </button>
+                        </Button>
                     </div>
 
                     {!isFiltersCollapsed && (
@@ -226,7 +227,7 @@ function AnalyticsScopePane({
                             <AnalyticsFilterHeader title="Goals"
                                 summary={selectionSummary(normalized.goals.goalIds, goals, 'All goals', 'Unavailable goal')}
                                 active={active.includes('goals')} onClear={() => removeFilter('goals')} ignoredBy={notAppliedTo('goals')} />
-                            <button
+                            <Button unstyled
                                 type="button"
                                 className="sessions-query-picker-button"
                                 onClick={() => setIsGoalModalOpen(true)}
@@ -235,7 +236,7 @@ function AnalyticsScopePane({
                                 {normalized.goals.goalIds.length > 0
                                     ? `Choose Goals (${normalized.goals.goalIds.length})`
                                     : 'Choose Goals'}
-                            </button>
+                            </Button>
                         </section>
                     )}
 
@@ -245,7 +246,7 @@ function AnalyticsScopePane({
                                 summary={selectionSummary([...normalized.activities.activityIds, ...normalized.activities.groupIds],
                                     [...activities, ...activityGroups.map((group) => ({ ...group, name: `${group.name} group` }))], 'All activities', 'Unavailable activity')}
                                 active={active.includes('activities')} onClear={() => removeFilter('activities')} ignoredBy={notAppliedTo('activities')} />
-                            <button
+                            <Button unstyled
                                 type="button"
                                 className="sessions-query-picker-button"
                                 onClick={() => setIsActivityModalOpen(true)}
@@ -254,7 +255,7 @@ function AnalyticsScopePane({
                                 {normalized.activities.activityIds.length + normalized.activities.groupIds.length > 0
                                     ? `Choose Activities (${normalized.activities.activityIds.length + normalized.activities.groupIds.length})`
                                     : 'Choose Activities'}
-                            </button>
+                            </Button>
                         </section>
                     )}
                     {(isVisible('tags') || isVisible('templates') || isVisible('programDays')) && (

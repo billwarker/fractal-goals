@@ -597,6 +597,7 @@ const ActivityAssociator = ({
                                     onClick={onCloseSelector}
                                     className={styles.backBtn}
                                     title="Back to Goal"
+                                    aria-label="Back to Goal"
                                 >
                                     ←
                                 </Button>

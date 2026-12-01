@@ -178,7 +178,9 @@ export function buildCatalog() {
     const recipesFile = join(root, 'tests', 'fixtures', 'surface_recipes.json');
     if (existsSync(recipesFile)) {
         for (const recipe of JSON.parse(read(recipesFile)).recipes) {
-            (recipes.get(recipe.component) ?? recipes.set(recipe.component, []).get(recipe.component)).push(recipe.id);
+            for (const target of [recipe.component, ...(recipe.covers || [])]) {
+                (recipes.get(target) ?? recipes.set(target, []).get(target)).push(recipe.id);
+            }
         }
     }
     // The gallery specimens measured for each component (tests/fixtures/component_specs.json).

@@ -1,6 +1,8 @@
 import React from 'react';
 
 import { MAX_CHART_POINTS } from '../../../../utils/chartGrain';
+import Button from '../../../atoms/Button';
+import styles from './GrainControl.module.css';
 
 const GRAIN_OPTIONS = [
     { value: 'auto', label: 'Auto' },
@@ -30,11 +32,11 @@ export default function GrainControl({ context }) {
     const value = context.visualizationState.grain || 'auto';
     const note = shownGrainNote(value, context.shownGrain);
     return (
-        <div className="sessions-query-field" style={{ marginTop: 12 }}>
+        <div className={`sessions-query-field ${styles.inlineBlock1}`}>
             <span id="analytics-grain-label">Bucket size</span>
             <div className="sessions-query-chip-group" role="group" aria-labelledby="analytics-grain-label">
                 {GRAIN_OPTIONS.map((option) => (
-                    <button
+                    <Button unstyled
                         key={option.value}
                         type="button"
                         className={`sessions-query-chip ${value === option.value ? 'active' : ''}`}
@@ -42,7 +44,7 @@ export default function GrainControl({ context }) {
                         onClick={() => context.updateVisualizationState({ grain: option.value })}
                     >
                         {option.label}
-                    </button>
+                    </Button>
                 ))}
             </div>
             {note ? <p className="sessions-query-empty" role="status">{note}</p> : null}

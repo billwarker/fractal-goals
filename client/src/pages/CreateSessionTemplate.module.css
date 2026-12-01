@@ -91,3 +91,9 @@
         grid-template-columns: 1fr;
     }
 }
+
+.inlineBlock1 {
+    padding: 40px; /* one-off: migrated inline style */
+    text-align: center;
+    color: var(--color-text-primary);
+}

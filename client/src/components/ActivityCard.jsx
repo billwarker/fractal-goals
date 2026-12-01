@@ -3,6 +3,7 @@ import Linkify from './atoms/Linkify';
 import DeleteButton from './atoms/DeleteButton';
 import CatalogueUsageMetadata from './activities/CatalogueUsageMetadata';
 import styles from './ActivityCard.module.css';
+import Button from './atoms/Button';
 
 /**
  * Activity Card Component - Display activity as a tile
@@ -86,7 +87,7 @@ function ActivityCard({
             {/* Action Buttons */}
             {!readOnly && (
                 <div className={styles.actionList} onClick={(e) => e.stopPropagation()}>
-                    <button
+                    <Button unstyled
                         onClick={(e) => {
                             e.stopPropagation();
                             onDuplicate(activity);
@@ -96,7 +97,7 @@ function ActivityCard({
                         title="Copy this activity"
                     >
                         Duplicate
-                    </button>
+                    </Button>
                     <DeleteButton
                         onClick={(e) => {
                             e.stopPropagation();

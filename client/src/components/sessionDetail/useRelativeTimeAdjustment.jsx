@@ -94,6 +94,7 @@ export default function useRelativeTimeAdjustment({ timezone, validate, onApply,
         return (
             <div
                 ref={panelRef}
+                data-parity-surface="dropdown"
                 className={`${styles.timeAdjustmentPanel} ${align === 'end' ? styles.timeAdjustmentPanelEnd : ''}`}
                 onPointerDown={(event) => event.stopPropagation()}
                 onClick={(event) => event.stopPropagation()}

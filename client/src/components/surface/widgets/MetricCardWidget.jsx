@@ -3,6 +3,7 @@ import React, { useMemo } from 'react';
 import { useFlowtreeSessionMetrics } from '../../../hooks/useSessionQueries';
 import { getDefaultFlowTreeSessionMetricsSummary } from '../../../hooks/useFlowTreeMetrics';
 import { formatDurationSeconds } from '../../../utils/formatters';
+import Select from '../../atoms/Select';
 
 const METRIC_DEFINITIONS = [
     {
@@ -76,7 +77,7 @@ export default function MetricCardWidget({ state, onStateChange, sharedData, con
             {configureMode && (
                 <label className="surface-metric-picker">
                     <span>Metric</span>
-                    <select
+                    <Select unstyled
                         value={selectedMetric.key}
                         onChange={(event) => onStateChange?.({ metricKey: event.target.value })}
                     >
@@ -85,7 +86,7 @@ export default function MetricCardWidget({ state, onStateChange, sharedData, con
                                 {metric.label}
                             </option>
                         ))}
-                    </select>
+                    </Select>
                 </label>
             )}
             <div className="surface-metric-card-body">

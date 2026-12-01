@@ -4,6 +4,7 @@ import { getGoalCompletionCondition, getGoalCondition } from '../../utils/goalCo
 import Linkify from '../atoms/Linkify';
 import ConditionSentence from '../goalDetail/ConditionSentence';
 import MediaAttachment from '../notes/MediaAttachment';
+import styles from './GoalSmartSection.module.css';
 
 function GoalSmartSection({ goal, rootId = null, goalId = null, showMedia = false, accentColor = null }) {
     // Description media is read on demand (goal trees don't carry it); public snapshots have none.
@@ -13,16 +14,16 @@ function GoalSmartSection({ goal, rootId = null, goalId = null, showMedia = fals
     // description when it has no other (and counts as Specific).
     const threshold = getGoalCompletionCondition(goal) === 'activity_threshold' ? getGoalCondition(goal) : null;
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <div className={styles.inlineBlock4}>
             {/* Description (Specific) */}
             <div>
-                <label style={{ display: 'block', marginBottom: '4px', fontSize: 'var(--font-size-xs)', color: 'var(--color-text-primary)', fontWeight: 'bold' }}>
+                <label className={styles.inlineBlock1}>
                     Description
                 </label>
-                <div style={{ fontSize: '13px', color: 'var(--color-text-primary)', whiteSpace: 'pre-wrap', lineHeight: '1.4' }}>
+                <div className={styles.inlineBlock2}>
                     <Linkify>{description}</Linkify>
                     {!description && !media.length && !threshold && (
-                        <span style={{ fontStyle: 'italic', color: 'var(--color-text-muted)' }}>No description</span>
+                        <span className={styles.inlineBlock3}>No description</span>
                     )}
                 </div>
                 {media.map((asset) => <MediaAttachment key={asset.id} rootId={rootId} asset={asset} />)}

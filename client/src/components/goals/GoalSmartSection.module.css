@@ -1,0 +1,25 @@
+.inlineBlock1 {
+    display: block;
+    margin-bottom: var(--spacing-xs);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-primary);
+    font-weight: bold;
+}
+
+.inlineBlock2 {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    white-space: pre-wrap;
+    line-height: 1.4;
+}
+
+.inlineBlock3 {
+    font-style: italic;
+    color: var(--color-text-muted);
+}
+
+.inlineBlock4 {
+    display: flex;
+    flex-direction: column;
+    gap: 14px; /* one-off: migrated inline style */
+}

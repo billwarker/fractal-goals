@@ -4,6 +4,7 @@ import { useGoalLevels } from '../../contexts/GoalLevelsContext';
 import GoalIcon from '../atoms/GoalIcon';
 import { onGridLayoutSettled } from './pageGridSnap';
 import styles from './GoalMarkerLayer.module.css';
+import Button from '../atoms/Button';
 
 const NAME_ROOM = 200;
 const ICON_SIZE = 24;
@@ -144,7 +145,7 @@ export default function GoalMarkerLayer({ chartRef, markers, onOpenGoal = null }
                             </>
                         ) : null}
                         {onOpenGoal ? (
-                            <button
+                            <Button unstyled
                                 type="button"
                                 className={className}
                                 style={{ left, top }}
@@ -159,7 +160,7 @@ export default function GoalMarkerLayer({ chartRef, markers, onOpenGoal = null }
                                 {...handlers}
                             >
                                 {content}
-                            </button>
+                            </Button>
                         ) : (
                             <span className={className} style={{ left, top }} title={label} {...handlers}>{content}</span>
                         )}

@@ -300,7 +300,7 @@ const SessionCardExpanded = memo(function SessionCardExpanded({
                 <div className={styles.metaItem}>
                     <div className={styles.fieldLabel}>Program</div>
                     {programInfo ? (
-                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <div className={styles.inlineBlock1}>
                             {readOnly ? (
                                 <span
                                     className={styles.programLink}
@@ -403,7 +403,7 @@ const SessionCardExpanded = memo(function SessionCardExpanded({
                             })}
                         </div>
                     ) : (
-                        <p className={styles.emptyState} style={{ padding: '20px', margin: 0 }}>
+                        <p className={`${styles.emptyState} ${styles.inlineBlock2}`}>
                             No activities recorded for this quick session
                         </p>
                     )
@@ -429,7 +429,7 @@ const SessionCardExpanded = memo(function SessionCardExpanded({
                         )}
                     </>
                 ) : (
-                    <p className={styles.emptyState} style={{ padding: '20px', margin: 0 }}>
+                    <p className={`${styles.emptyState} ${styles.inlineBlock2}`}>
                         No session data available
                     </p>
                 )}

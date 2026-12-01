@@ -327,7 +327,7 @@ describe('GoalDetailModal smoke coverage', () => {
         await waitFor(() => {
             expect(screen.getByText('header:Deep Work:active')).toBeInTheDocument();
             expect(screen.getByText('goal options view')).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Cancel' })).toHaveStyle({
+            expect(screen.getByRole('button', { name: 'Cancel' }).closest('[style]')).toHaveStyle({
                 '--completion-accent': '#22d3ee',
             });
         }, { timeout: 5000 });
@@ -375,7 +375,7 @@ describe('GoalDetailModal smoke coverage', () => {
             expect(screen.getByText('header:Deep Work:active')).toBeInTheDocument();
             expect(screen.getByText('completion modal:#22d3ee')).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Complete Goal' })).toHaveStyle({
+            expect(screen.getByRole('button', { name: 'Complete Goal' }).closest('[style]')).toHaveStyle({
                 '--completion-accent': '#22d3ee',
             });
         }, { timeout: 5000 });
@@ -494,7 +494,7 @@ describe('GoalDetailModal smoke coverage', () => {
             expect(screen.getByText('header:Deep Work:active')).toBeInTheDocument();
             expect(screen.getByText('uncompletion modal:#10b981')).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Mark Incomplete' })).toHaveStyle({
+            expect(screen.getByRole('button', { name: 'Mark Incomplete' }).closest('[style]')).toHaveStyle({
                 '--completion-accent': '#10b981',
             });
         }, { timeout: 5000 });

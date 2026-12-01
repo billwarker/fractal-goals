@@ -113,13 +113,13 @@ export default function GettingStartedChecklist({ inline = false }) {
         <>
         <aside className={`${styles.checklist} ${inline ? styles.inline : styles.floating} ${expanded ? styles.expanded : styles.collapsed} ${detailsOpen ? styles.detailed : ''}`} aria-label="Getting started">
             <div className={styles.summary}>
-                <button type="button" className={styles.summaryText} onClick={toggleExpanded} aria-expanded={expanded}>
+                <Button unstyled type="button" className={styles.summaryText} onClick={toggleExpanded} aria-expanded={expanded}>
                     <span>Getting started</span>{!expanded && currentStep && <small>{currentStep.title}</small>}
-                </button>
-                <button type="button" className={styles.progress} onClick={openDetails} aria-label="Open detailed onboarding guide" title={`${completedCount} of ${steps.length} steps complete`}>
+                </Button>
+                <Button unstyled type="button" className={styles.progress} onClick={openDetails} aria-label="Open detailed onboarding guide" title={`${completedCount} of ${steps.length} steps complete`}>
                     <strong>{completedCount}/{steps.length}</strong>
                     <span>complete</span>
-                </button>
+                </Button>
             </div>
             {expanded && !detailsOpen && (
                 <div className={styles.body}>
@@ -177,10 +177,10 @@ export default function GettingStartedChecklist({ inline = false }) {
                                     {substep.kind === 'info'
                                         ? <div>{content}</div>
                                         : (
-                                            <button type="button" className={styles.substepAction} aria-label={`Go to ${substep.title}`} onClick={() => navigate(currentStep.path)}>
+                                            <Button unstyled type="button" className={styles.substepAction} aria-label={`Go to ${substep.title}`} onClick={() => navigate(currentStep.path)}>
                                                 <span className={styles.substepContent}>{content}</span>
                                                 <CompletionCheckBadge checked={substep.done} label={`${substep.title}: ${substep.done ? 'complete' : substep.kind === 'optional' ? 'optional' : 'incomplete'}`} className={styles.substepCheck} />
-                                            </button>
+                                            </Button>
                                         )}
                                 </li>
                             );

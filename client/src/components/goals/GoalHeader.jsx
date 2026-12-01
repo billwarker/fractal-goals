@@ -131,6 +131,7 @@ function GoalHeader({
                             type="button"
                             onClick={onCollapse}
                             title="Collapse panel"
+                            aria-label="Collapse panel"
                             className={styles.collapseButton}
                         >
                             <ChevronDownIcon size={16} />

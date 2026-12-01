@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 
 import styles from '../../pages/Admin.module.css';
 import viewStyles from './UsageViews.module.css';
+import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 
 /**
  * Full domain-event breakdown for the admin usage dashboard: every event type
@@ -26,25 +28,25 @@ function EventsBreakdownTable({ events = [] }) {
         <>
             <div className={styles.betaSignupControls}>
                 <div className={styles.betaStatusFilters}>
-                    <button
+                    <Button unstyled
                         type="button"
                         className={activeDomain === '' ? styles.activeTab : ''}
                         onClick={() => setActiveDomain('')}
                     >
                         All domains
-                    </button>
+                    </Button>
                     {domains.map((domain) => (
-                        <button
+                        <Button unstyled
                             key={domain}
                             type="button"
                             className={activeDomain === domain ? styles.activeTab : ''}
                             onClick={() => setActiveDomain(domain)}
                         >
                             {domain.replace(/_/g, ' ')}
-                        </button>
+                        </Button>
                     ))}
                 </div>
-                <input
+                <Input unstyled
                     className={styles.search}
                     placeholder="Search event types"
                     value={search}

@@ -1,6 +1,7 @@
 import React from 'react';
 
 import styles from './UsageViews.module.css';
+import Button from '../atoms/Button';
 
 export const percent = (part, whole) => (whole > 0 ? `${Math.round((part / whole) * 100)}%` : '–');
 
@@ -33,9 +34,9 @@ export function SectionHeader({ title, onOpen, openLabel }) {
         <div className={styles.sectionHeader}>
             <h4 className={styles.subheading}>{title}</h4>
             {onOpen && (
-                <button type="button" className={styles.linkButton} onClick={onOpen}>
+                <Button unstyled type="button" className={styles.linkButton} onClick={onOpen}>
                     {openLabel} →
-                </button>
+                </Button>
             )}
         </div>
     );

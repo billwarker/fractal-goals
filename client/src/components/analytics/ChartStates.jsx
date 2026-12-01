@@ -3,6 +3,7 @@ import React, { createContext, useContext } from 'react';
 import EmptyState from '../common/EmptyState';
 import LoadingState from '../common/LoadingState';
 import styles from './ChartStates.module.css';
+import Button from '../atoms/Button';
 
 /**
  * Loading, error and empty states shared by every analytics chart, on the Analytics page, in goal
@@ -38,7 +39,7 @@ export function ChartError({ message = 'Analytics could not be loaded.', onRetry
     return (
         <div className={styles.message} role="alert">
             <span>{message}</span>
-            {onRetry ? <button type="button" className={styles.retry} onClick={() => onRetry()}>Retry</button> : null}
+            {onRetry ? <Button unstyled type="button" className={styles.retry} onClick={() => onRetry()}>Retry</Button> : null}
         </div>
     );
 }

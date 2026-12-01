@@ -6,6 +6,7 @@ import ViewToggleTabs from '../common/ViewToggleTabs';
 import SettingsSection, { SettingsRow, rowDescriptionId } from './SettingsSection';
 import controls from './SettingsControls.module.css';
 import styles from './AppearanceSettings.module.css';
+import Input from '../atoms/Input';
 
 const MODE_OPTIONS = [
     { value: 'system', label: 'System' },
@@ -48,7 +49,7 @@ function AppearanceSettings() {
                         <div className={styles.schedule}>
                             <label className={styles.time}>
                                 <span>Dark from</span>
-                                <input
+                                <Input unstyled
                                     type="time"
                                     className={controls.input}
                                     value={preference.darkFrom}
@@ -58,7 +59,7 @@ function AppearanceSettings() {
                             </label>
                             <label className={styles.time}>
                                 <span>Light from</span>
-                                <input
+                                <Input unstyled
                                     type="time"
                                     className={controls.input}
                                     value={preference.lightFrom}

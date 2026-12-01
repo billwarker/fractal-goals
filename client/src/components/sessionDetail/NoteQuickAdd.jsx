@@ -73,6 +73,7 @@ function NoteQuickAdd({ onSubmit, placeholder = "Add a note...", rootId = null }
                     onKeyDown={handleKeyDown}
                     onPaste={rootId ? draft.handlePaste : undefined}
                     placeholder={placeholder}
+                    aria-label="Add a note"
                     disabled={isSubmitting}
                     className={styles.quickAddTextarea}
                     rows={1}

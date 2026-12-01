@@ -2,6 +2,7 @@ import React from 'react';
 
 import HeaderButton from '../layout/HeaderButton';
 import styles from './ActivityCatalogueToolbar.module.css';
+import Input from '../atoms/Input';
 
 export default function ActivityCatalogueToolbar({
     searchTerm,
@@ -16,7 +17,7 @@ export default function ActivityCatalogueToolbar({
         <>
             <label className={styles.searchLabel}>
                 <span className={styles.searchText}>Search</span>
-                <input
+                <Input unstyled
                     type="search"
                     value={searchTerm}
                     onChange={(event) => onSearchChange(event.target.value)}

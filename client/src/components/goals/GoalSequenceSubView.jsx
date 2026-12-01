@@ -51,7 +51,7 @@ function SequenceGoalIcon({ candidate }) {
 
 function OutOfScopeTag({ programName }) {
     return (
-        <Badge size="sm" style={{ marginLeft: 8, verticalAlign: 'middle' }} title={`Not in ${programName}`}>
+        <Badge size="sm" className={styles.inlineBlock3} title={`Not in ${programName}`}>
             Outside program
         </Badge>
     );

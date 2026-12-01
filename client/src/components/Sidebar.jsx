@@ -3,6 +3,8 @@ import { lazyWithRetry } from '../utils/lazyWithRetry';
 const GoalDetailModal = lazyWithRetry(() => import('./ConnectedGoalDetailModal'), 'components/ConnectedGoalDetailModal');
 import './Sidebar.css';
 import LoadingState from './common/LoadingState';
+import Button from './atoms/Button';
+import styles from './Sidebar.module.css';
 
 /**
  * Sidebar Component
@@ -41,16 +43,16 @@ const Sidebar = ({
     // Default View (No Node Selected)
     if (!selectedNode) {
         return (
-            <div className="inspector-empty-state" style={{ padding: '20px' }}>
+            <div className={`inspector-empty-state ${styles.inlineBlock1}`}>
                 <h2 className="inspector-title">Inspector</h2>
                 <p>Select a Goal in the graph to view details.</p>
                 {selectedRootId ? (
-                    <button
+                    <Button unstyled
                         className="session-btn w-100 mt-20"
                         onClick={onAddSession}
                     >
                         + Create New Session
-                    </button>
+                    </Button>
                 ) : (
                     <p className="select-hint">Select a Fractal Tree from the main view first.</p>
                 )}

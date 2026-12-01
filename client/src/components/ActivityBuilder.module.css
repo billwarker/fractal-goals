@@ -324,3 +324,34 @@
     font-weight: bold;
     cursor: pointer;
 }
+
+.inlineBlock1 {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    font-weight: 600;
+}
+
+.inlineBlock2 {
+    font-size: var(--font-size-2xs);
+    color: var(--color-text-muted);
+    margin-top: var(--spacing-sm);
+}
+
+.inlineBlock1 {
+    color: var(--color-text-secondary);
+    font-weight: 600;
+}
+
+.inlineBlock3 {
+    color: var(--color-brand-primary);
+}
+
+.inlineBlock4 {
+    margin-bottom: 0;
+    width: 200px;
+}
+
+.inlineBlock5 {
+    color: var(--color-brand-danger);
+    padding: var(--spacing-sm);
+}

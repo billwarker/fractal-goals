@@ -13,7 +13,7 @@ function ActivitySplitsSection({
 }) {
     return (
         <div>
-            <label className={styles.label} style={{ color: 'var(--color-text-secondary)', fontWeight: 600 }}>
+            <label className={`${styles.label} ${styles.inlineBlock1}`}>
                 Splits (Min 2, Max 5)
             </label>
             <div className={styles.splitsContainer}>
@@ -23,14 +23,15 @@ function ActivitySplitsSection({
                             value={split.name}
                             onChange={(event) => onSplitChange(idx, event.target.value)}
                             placeholder={`Split #${idx + 1}`}
-                            style={{ marginBottom: 0, width: '200px' }}
+                            aria-label={`Split #${idx + 1}`}
+                            className={styles.inlineBlock4}
                         />
                         {splits.length > 2 && (
                             <Button
                                 type="button"
                                 onClick={() => onRemoveSplit(idx)}
                                 variant="ghost"
-                                style={{ color: 'var(--color-brand-danger)', padding: '8px' }}
+                                className={styles.inlineBlock5}
                                 aria-label="Remove split"
                             >
                                 <CloseIcon size={14} />

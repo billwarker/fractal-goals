@@ -240,23 +240,27 @@
 .editFooterSaveButton {
     background: var(--completion-accent, var(--color-brand-primary));
     border-color: var(--completion-accent, var(--color-brand-primary));
-    color: var(--completion-text, var(--color-text-inverse));
+    color: var(--completion-primary-text, var(--completion-text, var(--color-text-inverse)));
 }
 
 .editFooterSaveButton:hover:not(:disabled) {
     background: var(--completion-accent, var(--color-brand-primary));
-    color: var(--completion-text, var(--color-text-inverse));
+    color: var(--completion-primary-text, var(--completion-text, var(--color-text-inverse)));
 }
 
 .activitiesFooterConfirmButton:not(:disabled) {
     background: var(--completion-accent, var(--color-brand-primary));
     border-color: var(--completion-accent, var(--color-brand-primary));
-    color: var(--completion-text, var(--color-text-inverse));
+    color: var(--completion-primary-text, var(--completion-text, var(--color-text-inverse)));
+}
+
+.activitiesFooterConfirmButton:disabled {
+    color: var(--color-text-secondary);
 }
 
 .activitiesFooterConfirmButton:hover:not(:disabled) {
     background: var(--completion-accent, var(--color-brand-primary));
-    color: var(--completion-text, var(--color-text-inverse));
+    color: var(--completion-primary-text, var(--completion-text, var(--color-text-inverse)));
 }
 
 @media (max-width: 560px) {
@@ -1113,4 +1117,52 @@
     gap: var(--spacing-sm);
     color: var(--color-text-primary);
     font-size: var(--font-size-sm);
+}
+
+.inlineBlock1 {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    color: var(--color-text-primary);
+    flex: 1;
+}
+
+.inlineBlock1 {
+    margin-top: var(--spacing-sm);
+}
+
+.inlineBlock1 {
+    color: var(--color-text-primary);
+}
+
+.inlineBlock1 {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+}
+
+.inlineBlock2 {
+    border-color: var(--color-brand-danger);
+    color: var(--color-brand-danger);
+}
+
+.inlineBlock3 {
+    margin-left: var(--spacing-sm);
+    vertical-align: middle;
+}
+
+.inlineBlock4 {
+    margin-bottom: 6px; /* one-off: migrated inline style */
+    color: var(--color-text-primary);
+    font-size: var(--font-size-xs);
+}
+
+.confirmMoveButton {
+    margin-top: var(--spacing-sm);
+    background: var(--color-brand-primary, #6366f1);
+    color: white;
+    border: none;
+    font-weight: bold;
+}
+
+.confirmMoveButton:disabled {
+    opacity: 0.6;
 }

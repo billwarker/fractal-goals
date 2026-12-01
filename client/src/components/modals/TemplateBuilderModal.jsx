@@ -330,9 +330,10 @@ function TemplateBuilderModalContent({
                         <div className={styles.sessionMetaGrid}>
 
                             <div className={styles.formGroup}>
-                                <label className={styles.label}>Template Color</label>
+                                <label htmlFor="template-builder-color" className={styles.label}>Template Color</label>
                                 <div className={styles.colorRow}>
                                     <input
+                                        id="template-builder-color"
                                         type="color"
                                         value={currentTemplate.templateColor}
                                         onChange={(event) => setCurrentTemplate((previous) => ({
@@ -412,6 +413,7 @@ function TemplateBuilderModalContent({
                                                                     variant="secondary"
                                                                     onClick={() => handleEditSection(sectionIndex)}
                                                                     title="Edit section"
+                                                                    aria-label={`Edit section ${section.name}`}
                                                                 >
                                                                     <EditPencilIcon size={14} />
                                                                 </Button>
@@ -420,6 +422,7 @@ function TemplateBuilderModalContent({
                                                                     variant="secondary"
                                                                     onClick={() => handleMoveSection(sectionIndex, 'up')}
                                                                     disabled={sectionIndex === 0}
+                                                                    aria-label={`Move section ${section.name} up`}
                                                                 >
                                                                     ↑
                                                                 </Button>
@@ -428,6 +431,7 @@ function TemplateBuilderModalContent({
                                                                     variant="secondary"
                                                                     onClick={() => handleMoveSection(sectionIndex, 'down')}
                                                                     disabled={sectionIndex === currentTemplate.sections.length - 1}
+                                                                    aria-label={`Move section ${section.name} down`}
                                                                 >
                                                                     ↓
                                                                 </Button>
@@ -465,7 +469,7 @@ function TemplateBuilderModalContent({
                                                                 </div>
                                                                 <div className={styles.activityActions}>
                                                                     <div className={styles.miniMoveGroup}>
-                                                                        <button
+                                                                        <Button unstyled
                                                                             type="button"
                                                                             className={styles.miniMoveBtn}
                                                                             onClick={(event) => {
@@ -474,10 +478,11 @@ function TemplateBuilderModalContent({
                                                                             }}
                                                                             disabled={activityIndex === 0}
                                                                             title="Move Up"
+                                                                            aria-label={`Move ${activity.name} up`}
                                                                         >
                                                                             ↑
-                                                                        </button>
-                                                                        <button
+                                                                        </Button>
+                                                                        <Button unstyled
                                                                             type="button"
                                                                             className={styles.miniMoveBtn}
                                                                             onClick={(event) => {
@@ -486,9 +491,10 @@ function TemplateBuilderModalContent({
                                                                             }}
                                                                             disabled={activityIndex === (section.activities || []).length - 1}
                                                                             title="Move Down"
+                                                                            aria-label={`Move ${activity.name} down`}
                                                                         >
                                                                             ↓
-                                                                        </button>
+                                                                        </Button>
                                                                     </div>
                                                                     {canPlan && (
                                                                         <Button
@@ -502,14 +508,14 @@ function TemplateBuilderModalContent({
                                                                             {summarizePrescription(activity.prescription) || 'Plan'}
                                                                         </Button>
                                                                     )}
-                                                                    <button
+                                                                    <Button unstyled
                                                                         type="button"
                                                                         onClick={() => handleRemoveActivity(sectionIndex, activityIndex)}
                                                                         className={styles.removeActivityButton}
                                                                         aria-label="Remove activity"
                                                                     >
                                                                         <CloseIcon size={14} />
-                                                                    </button>
+                                                                    </Button>
                                                                 </div>
                                                             </div>
                                                             {canPlan && isPlanOpen && (
@@ -528,7 +534,7 @@ function TemplateBuilderModalContent({
                                                             );
                                                         })}
                                                         {!(showActivityModal && selectedSectionIndex === sectionIndex) && (
-                                                            <button
+                                                            <Button unstyled
                                                                 type="button"
                                                                 onClick={() => {
                                                                     setSelectedSectionIndex(sectionIndex);
@@ -537,7 +543,7 @@ function TemplateBuilderModalContent({
                                                                 className={styles.addActivityPrompt}
                                                             >
                                                                 + Add Activity
-                                                            </button>
+                                                            </Button>
                                                         )}
 
                                                         {showActivityModal && selectedSectionIndex === sectionIndex && (
@@ -681,8 +687,8 @@ function TemplateBuilderModalContent({
                     onClose={closeAlertModal}
                 >
                     <div
-                        className={styles.secondaryModalContent}
-                        style={{ width: 'min(400px, 90vw)' }}
+                        className={`${styles.secondaryModalContent} ${styles.inlineBlock1}`}
+                       
                         onClick={(event) => event.stopPropagation()}
                     >
                         <h2 className={`${styles.alertTitle} ${alertModal.title === 'Error' ? styles.alertError : ''}`}>
@@ -691,13 +697,13 @@ function TemplateBuilderModalContent({
                         <p className={styles.alertMessage}>
                             {alertModal.message}
                         </p>
-                        <button
+                        <Button unstyled
                             type="button"
                             onClick={() => setAlertModal((previous) => ({ ...previous, show: false }))}
                             className={styles.alertButton}
                         >
                             OK
-                        </button>
+                        </Button>
                     </div>
                 </ModalBackdrop>,
                 document.body,

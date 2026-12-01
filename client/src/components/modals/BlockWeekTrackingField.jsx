@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import { formatLiteralDate } from '../../utils/dateUtils';
 import { blockWeeks, WEEK_START_OPTIONS } from '../../utils/programBlockWeeks';
 import styles from './ProgramBlockModal.module.css';
+import Input from '../atoms/Input';
 
 const shortDate = (value) => formatLiteralDate(value, { year: undefined });
 
@@ -26,7 +27,7 @@ export default function BlockWeekTrackingField({ startDate, endDate, trackWeeks,
     return (
         <div className={styles.field}>
             <label className={styles.checkboxRow} htmlFor={`${id}-track`}>
-                <input
+                <Input unstyled
                     id={`${id}-track`}
                     type="checkbox"
                     checked={trackWeeks}
@@ -44,7 +45,7 @@ export default function BlockWeekTrackingField({ startDate, endDate, trackWeeks,
                     <div className={styles.weekStartOptions}>
                         {WEEK_START_OPTIONS.map((option) => (
                             <label key={option.value} className={styles.weekStartOption}>
-                                <input
+                                <Input unstyled
                                     type="radio"
                                     name={`${id}-week-start`}
                                     value={option.value}

@@ -8,6 +8,7 @@ import { goalDeepLink } from '../../utils/goalDeepLink';
 import { MAX_CHARTS_PER_GOAL, viewAttachProblem } from '../../hooks/useGoalCharts';
 import SavedViewChart from './SavedViewChart';
 import styles from './SavedAnalyticsModal.module.css';
+import Input from '../atoms/Input';
 
 const AddViewToGoalsModal = lazy(() => import('./AddViewToGoalsModal'));
 
@@ -44,10 +45,10 @@ export default function SavedAnalyticsPreview({ rootId, item, chartLabel, onBack
 
     return (
         <section className={styles.detail} aria-label={`${item.name} preview`}>
-            <button type="button" className={styles.back} onClick={onBack}>← All saved</button>
+            <Button unstyled type="button" className={styles.back} onClick={onBack}>← All saved</Button>
             {renaming ? (
                 <form className={styles.renameForm} onSubmit={submitRename}>
-                    <input
+                    <Input unstyled
                         value={name}
                         onChange={(event) => setName(event.target.value)}
                         aria-label="Name"
@@ -107,12 +108,12 @@ export default function SavedAnalyticsPreview({ rootId, item, chartLabel, onBack
             </div>
 
             <fieldset className={styles.actions} disabled={pending} aria-busy={pending}>
-                <button type="button" onClick={() => { setName(item.name); setRenaming(true); }}>Rename</button>
-                <button type="button" onClick={() => run(onDuplicate)}>Duplicate</button>
-                <button type="button" aria-pressed={Boolean(item.pinned)} onClick={() => run(onTogglePin)}>
+                <Button unstyled type="button" onClick={() => { setName(item.name); setRenaming(true); }}>Rename</Button>
+                <Button unstyled type="button" onClick={() => run(onDuplicate)}>Duplicate</Button>
+                <Button unstyled type="button" aria-pressed={Boolean(item.pinned)} onClick={() => run(onTogglePin)}>
                     {item.pinned ? 'Unpin' : 'Pin'}
-                </button>
-                <button type="button" className={styles.danger} onClick={onDelete}>Delete</button>
+                </Button>
+                <Button unstyled type="button" className={styles.danger} onClick={onDelete}>Delete</Button>
             </fieldset>
 
             {attaching ? (

@@ -82,6 +82,7 @@ const ActivityMiniCard = ({
                             onRemove(activity.id);
                         }}
                         title={isAlsoInheritedFromChildren ? 'Remove direct association' : 'Remove association'}
+                        aria-label={`Remove ${activity.name}`}
                     >
                         <CloseIcon size={14} />
                     </Button>

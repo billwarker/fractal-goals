@@ -3,6 +3,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import styles from './GridLayout.module.css';
 
 export const GRID_UNIT = 20;
 export const GRID_COLUMNS = 96;
@@ -568,18 +569,12 @@ function ProfileWindowLayout({
             onMouseDown={handleBlankSpaceMouseDown}
             onMouseMove={handlePointerMove}
             onMouseLeave={handlePointerLeave}
-            style={{
-                width: '100%',
-                height: '100%',
-                minHeight: 0,
-                overflow: 'hidden',
-                position: 'relative',
-            }}
+            className={styles.inlineBlock1}
         >
             <div
                 data-testid="grid-layout-plane"
                 onMouseDown={handleBlankSpaceMouseDown}
-                style={{ position: 'relative', width: '100%', height: '100%' }}
+                className={styles.inlineBlock2}
             >
                 {grid.panels.map((panel) => {
                     const boundedPanel = normalizePanel(panel, 0, bounds || { columns: GRID_COLUMNS, rows: GRID_ROWS });

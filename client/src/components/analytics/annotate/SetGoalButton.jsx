@@ -14,8 +14,8 @@ export default function SetGoalButton({ annotating, onToggle }) {
             }}
             variant={annotating ? 'primary' : 'secondary'}
             size="sm"
-            className={annotating ? '' : styles.setGoal}
-            style={{ padding: '0 8px' }}
+            className={`${annotating ? '' : styles.setGoal} ${styles.inlineBlock1}`}
+           
             aria-pressed={annotating}
             title="Set a goal from a point on the chart (A)"
         >

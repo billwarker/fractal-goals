@@ -6,6 +6,7 @@ import { useAttachmentDraft } from '../../hooks/useAttachmentDraft';
 import CreateNoteIcon from '../atoms/CreateNoteIcon';
 import LoadingState from './LoadingState';
 import styles from './SidePaneNotePanel.module.css';
+import Button from '../atoms/Button';
 
 function SidePaneNotePanel({
     notes = [],
@@ -76,12 +77,13 @@ function SidePaneNotePanel({
                         onChange={handleChange}
                         onKeyDown={handleKeyDown}
                         placeholder={placeholder}
+                        aria-label="Note"
                         disabled={isSubmitting}
                         onPaste={rootId ? draft.handlePaste : undefined}
                         className={styles.textarea}
                         rows={1}
                     />
-                    <button
+                    <Button unstyled
                         type="submit"
                         disabled={!content.trim() || isSubmitting || draft.isBusy}
                         className={styles.submitBtn}
@@ -91,7 +93,7 @@ function SidePaneNotePanel({
                             : 'Add note (Enter, Shift+Enter for new line)')}
                     >
                         {isSubmitting ? '…' : <CreateNoteIcon />}
-                    </button>
+                    </Button>
                     {rootId && (
                         <AttachMenuButton draft={draft} disabled={isSubmitting} className={styles.submitBtn}
                             onPickerClosed={() => inputRef.current?.focus()} />

@@ -16,6 +16,9 @@ import { formatError } from '../utils/mutationNotify';
 import LoadingState from '../components/common/LoadingState';
 import { copyText } from '../platform';
 import styles from './Admin.module.css';
+import Button from '../components/atoms/Button';
+import Input from '../components/atoms/Input';
+import Select from '../components/atoms/Select';
 const ADMIN_USERS_KEY = ['admin', 'users'];
 const ADMIN_SUMMARY_KEY = ['admin', 'summary'];
 const ADMIN_INVITES_KEY = ['admin', 'invite-keys'];
@@ -95,7 +98,7 @@ function StorageEditor({ user }) {
     });
     return (
         <div className={styles.storageEditor}>
-            <input
+            <Input unstyled
                 value={draftMb}
                 onChange={(event) => setDraftMb(event.target.value)}
                 type="number"
@@ -103,7 +106,7 @@ function StorageEditor({ user }) {
                 aria-label={`Storage limit for ${user.username}`}
             />
             <span>MB</span>
-            <button onClick={() => mutation.mutate()} disabled={mutation.isPending}>Save</button>
+            <Button unstyled onClick={() => mutation.mutate()} disabled={mutation.isPending}>Save</Button>
         </div>
     );
 }
@@ -143,7 +146,7 @@ function FeatureFlagsPanel() {
                             <span>{flag.description}</span>
                         </div>
                         <label className={styles.featureFlagSwitch}>
-                            <input
+                            <Input unstyled
                                 type="checkbox"
                                 aria-label={flag.label}
                                 checked={Boolean(flag.enabled)}
@@ -231,13 +234,13 @@ function UserActionsModal({ user, isOpen, onClose, onAction, isPending, generate
                     <aside className={styles.actionsSidebar}>
                         <div className={styles.actionsTabMenu}>
                             {tabs.map(([key, label]) => (
-                                <button
+                                <Button unstyled
                                     key={key}
                                     className={`${styles.actionsTab} ${activeTab === key ? styles.actionsTabActive : ''}`}
                                     onClick={() => setActiveTab(key)}
                                 >
                                     {label}
-                                </button>
+                                </Button>
                             ))}
                         </div>
                         <div className={styles.actionsUserSummary}>
@@ -253,33 +256,33 @@ function UserActionsModal({ user, isOpen, onClose, onAction, isPending, generate
                                     <div className={styles.actionsControlRow}>
                                         <label>
                                             <span>Tier</span>
-                                            <select value={tierDraft} onChange={(event) => setTierDraft(event.target.value)}>
+                                            <Select unstyled value={tierDraft} onChange={(event) => setTierDraft(event.target.value)}>
                                                 {ACCOUNT_TIERS.map((tier) => (
                                                     <option key={tier} value={tier}>{tier}</option>
                                                 ))}
-                                            </select>
+                                            </Select>
                                         </label>
-                                        <button
+                                        <Button unstyled
                                             onClick={() => onAction('tier', { membership_tier: tierDraft })}
                                             disabled={isPending}
                                         >
                                             Upgrade Tier
-                                        </button>
+                                        </Button>
                                     </div>
                                     <div className={styles.actionsControlRow}>
                                         <label>
                                             <span>Role</span>
-                                            <select value={roleDraft} onChange={(event) => setRoleDraft(event.target.value)}>
+                                            <Select unstyled value={roleDraft} onChange={(event) => setRoleDraft(event.target.value)}>
                                                 <option value="user">user</option>
                                                 <option value="admin">admin</option>
-                                            </select>
+                                            </Select>
                                         </label>
-                                        <button
+                                        <Button unstyled
                                             onClick={() => onAction('role', { role: roleDraft })}
                                             disabled={isPending}
                                         >
                                             Update Role
-                                        </button>
+                                        </Button>
                                     </div>
                                 </div>
                             </section>
@@ -291,7 +294,7 @@ function UserActionsModal({ user, isOpen, onClose, onAction, isPending, generate
                                 <div className={styles.actionsFormStack}>
                                     <label className={styles.actionsField}>
                                         <span>Storage MB</span>
-                                        <input
+                                        <Input unstyled
                                             type="number"
                                             min="0"
                                             value={storageDraftMb}
@@ -307,12 +310,12 @@ function UserActionsModal({ user, isOpen, onClose, onAction, isPending, generate
                                             rows={8}
                                         />
                                     </label>
-                                    <button className={styles.actionsPrimaryButton} onClick={submitQuota} disabled={isPending}>
+                                    <Button unstyled className={styles.actionsPrimaryButton} onClick={submitQuota} disabled={isPending}>
                                         Upgrade Quotas
-                                    </button>
-                                    <button onClick={resetQuotaToTierDefaults} disabled={isPending}>
+                                    </Button>
+                                    <Button unstyled onClick={resetQuotaToTierDefaults} disabled={isPending}>
                                         Reset to Tier Defaults
-                                    </button>
+                                    </Button>
                                 </div>
                             </section>
                         )}
@@ -350,19 +353,19 @@ function UserActionsModal({ user, isOpen, onClose, onAction, isPending, generate
                                     </div>
                                 </div>
                                 <div className={styles.actionsButtonStack}>
-                                    <button
+                                    <Button unstyled
                                         onClick={() => onAction('status', { is_active: !user.is_active })}
                                         disabled={isPending}
                                     >
                                         {user.is_active ? 'Suspend Account' : 'Reactivate Account'}
-                                    </button>
-                                    <button onClick={() => onAction('unlock')} disabled={isPending}>Clear Login Lock</button>
-                                    <button
+                                    </Button>
+                                    <Button unstyled onClick={() => onAction('unlock')} disabled={isPending}>Clear Login Lock</Button>
+                                    <Button unstyled
                                         onClick={() => onAction('forcePasswordChange', { force_password_change: !user.force_password_change })}
                                         disabled={isPending}
                                     >
                                         {user.force_password_change ? 'Clear Password Change' : 'Force Password Change'}
-                                    </button>
+                                    </Button>
                                 </div>
                             </section>
                         )}
@@ -371,14 +374,14 @@ function UserActionsModal({ user, isOpen, onClose, onAction, isPending, generate
                                 <h3 className={styles.actionsSectionTitle}>Password</h3>
                                 <p className={styles.actionsDescription}>Generate a temporary password and mark the account for password-change follow-up.</p>
                                 <div className={styles.actionsButtonStack}>
-                                    <button onClick={() => onAction('temporaryPassword')} disabled={isPending}>
+                                    <Button unstyled onClick={() => onAction('temporaryPassword')} disabled={isPending}>
                                         Generate Temporary Password
-                                    </button>
+                                    </Button>
                                 </div>
                                 {generatedPassword && (
                                     <div className={styles.generatedKey}>
                                         <span>Temporary password: {generatedPassword}</span>
-                                        <button onClick={() => { copyText(generatedPassword).catch(() => {}); }}>Copy</button>
+                                        <Button unstyled onClick={() => { copyText(generatedPassword).catch(() => {}); }}>Copy</Button>
                                     </div>
                                 )}
                             </section>
@@ -391,36 +394,36 @@ function UserActionsModal({ user, isOpen, onClose, onAction, isPending, generate
                                     <div className={styles.actionsControlRow}>
                                         <label>
                                             <span>Type soft delete</span>
-                                            <input
+                                            <Input unstyled
                                                 value={softConfirm}
                                                 onChange={(event) => setSoftConfirm(event.target.value)}
                                                 placeholder="soft delete"
                                             />
                                         </label>
-                                        <button
+                                        <Button unstyled
                                             className={styles.dangerButton}
                                             onClick={() => onAction('softDelete')}
                                             disabled={isPending || softConfirm !== 'soft delete'}
                                         >
                                             Soft Delete User
-                                        </button>
+                                        </Button>
                                     </div>
                                     <div className={styles.actionsControlRow}>
                                         <label>
                                             <span>Type hard delete {user.username}</span>
-                                            <input
+                                            <Input unstyled
                                                 value={hardConfirm}
                                                 onChange={(event) => setHardConfirm(event.target.value)}
                                                 placeholder={`hard delete ${user.username}`}
                                             />
                                         </label>
-                                        <button
+                                        <Button unstyled
                                             className={styles.dangerButton}
                                             onClick={() => onAction('hardDelete')}
                                             disabled={isPending || hardConfirm !== `hard delete ${user.username}`}
                                         >
                                             Hard Delete User
-                                        </button>
+                                        </Button>
                                     </div>
                                 </div>
                             </section>
@@ -446,9 +449,9 @@ function UserRow({ user, onActions }) {
         <>
             <tr>
                 <td>
-                    <button className={styles.expandButton} onClick={() => setExpanded((value) => !value)}>
+                    <Button unstyled className={styles.expandButton} onClick={() => setExpanded((value) => !value)}>
                         {expanded ? '-' : '+'}
-                    </button>
+                    </Button>
                 </td>
                 <td>
                     <strong>{user.username}</strong>
@@ -464,7 +467,7 @@ function UserRow({ user, onActions }) {
                     <div>{formatBytes(storage.used_bytes)} / {formatBytes(storageLimit)}</div>
                 </td>
                 <td>
-                    <button onClick={() => onActions(user)}>Actions</button>
+                    <Button unstyled onClick={() => onActions(user)}>Actions</Button>
                 </td>
             </tr>
             {expanded && (
@@ -512,8 +515,8 @@ function UserRow({ user, onActions }) {
                                             <td>{fractal.session_count}</td>
                                             <td>{fractal.completed ? 'Complete' : 'Active'}</td>
                                             <td className={styles.rowActions}>
-                                                <button onClick={() => openFractal(fractal.id, 'read_only')}>Read</button>
-                                                <button onClick={() => openFractal(fractal.id, 'read_write')}>Write</button>
+                                                <Button unstyled onClick={() => openFractal(fractal.id, 'read_only')}>Read</Button>
+                                                <Button unstyled onClick={() => openFractal(fractal.id, 'read_write')}>Write</Button>
                                             </td>
                                         </tr>
                                     ))}
@@ -662,7 +665,7 @@ function Admin() {
             </header>
             <div className={styles.tabs} role="tablist" aria-label="Admin sections">
                 {['overview', 'users', 'beta signups', 'tier quotas', 'feature flags', 'live demo', 'invite keys'].map((item) => (
-                    <button
+                    <Button unstyled
                         key={item}
                         type="button"
                         role="tab"
@@ -671,7 +674,7 @@ function Admin() {
                         onClick={() => setTab(item)}
                     >
                         {item}
-                    </button>
+                    </Button>
                 ))}
             </div>
             {tab === 'overview' && (
@@ -679,25 +682,25 @@ function Admin() {
             )}
             {tab === 'users' && (
                 <section className={styles.section}>
-                    <input
+                    <Input unstyled
                         className={styles.search}
                         placeholder="Search users"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                     />
                     <div className={styles.userCreator}>
-                        <input
+                        <Input unstyled
                             placeholder="Username"
                             value={userDraft.username}
                             onChange={(event) => setUserDraft((draft) => ({ ...draft, username: event.target.value }))}
                         />
-                        <input
+                        <Input unstyled
                             placeholder="Email"
                             type="email"
                             value={userDraft.email}
                             onChange={(event) => setUserDraft((draft) => ({ ...draft, email: event.target.value }))}
                         />
-                        <input
+                        <Input unstyled
                             aria-label="New user storage limit"
                             placeholder="Tier default"
                             type="number"
@@ -706,17 +709,17 @@ function Admin() {
                             onChange={(event) => setUserDraft((draft) => ({ ...draft, storage_limit_mb: event.target.value }))}
                         />
                         <span>MB</span>
-                        <button
+                        <Button unstyled
                             onClick={() => createUserMutation.mutate()}
                             disabled={createUserMutation.isPending || !userDraft.username || !userDraft.email}
                         >
                             Add User
-                        </button>
+                        </Button>
                     </div>
                     {createdPassword && (
                         <div className={styles.generatedKey}>
                             <span>Temporary password: {createdPassword}</span>
-                            <button onClick={() => { copyText(createdPassword).catch(() => {}); }}>Copy</button>
+                            <Button unstyled onClick={() => { copyText(createdPassword).catch(() => {}); }}>Copy</Button>
                         </div>
                     )}
                     <table className={styles.table}>
@@ -764,27 +767,27 @@ function Admin() {
             {tab === 'invite keys' && (
                 <section className={styles.section}>
                     <div className={styles.inviteCreator}>
-                        <input
+                        <Input unstyled
                             placeholder="Email"
                             value={inviteEmail}
                             onChange={(event) => setInviteEmail(event.target.value)}
                         />
-                        <input
+                        <Input unstyled
                             placeholder="Label"
                             value={inviteLabel}
                             onChange={(event) => setInviteLabel(event.target.value)}
                         />
-                        <button
+                        <Button unstyled
                             onClick={() => createInviteMutation.mutate()}
                             disabled={createInviteMutation.isPending || !inviteEmail.trim()}
                         >
                             Generate
-                        </button>
+                        </Button>
                     </div>
                     {newKey && (
                         <div className={styles.generatedKey}>
                             <span>{newKey}</span>
-                            <button onClick={() => { copyText(newKey).catch(() => {}); }}>Copy</button>
+                            <Button unstyled onClick={() => { copyText(newKey).catch(() => {}); }}>Copy</Button>
                         </div>
                     )}
                     <table className={styles.table}>
@@ -808,7 +811,7 @@ function Admin() {
                                     <td>{formatDate(invite.used_at)}</td>
                                     <td>
                                         {invite.status === 'available' && (
-                                            <button onClick={() => revokeInviteMutation.mutate(invite.id)}>Revoke</button>
+                                            <Button unstyled onClick={() => revokeInviteMutation.mutate(invite.id)}>Revoke</Button>
                                         )}
                                     </td>
                                 </tr>

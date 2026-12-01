@@ -6,6 +6,7 @@ import Button from '../atoms/Button';
 import Input from '../atoms/Input';
 import { Text } from '../atoms/Typography';
 import { AlertTriangleIcon } from '../atoms/AppIcons';
+import styles from './DeleteConfirmModal.module.css';
 
 const DeleteConfirmModal = ({
     isOpen,
@@ -43,14 +44,14 @@ const DeleteConfirmModal = ({
             stackLevel={stackLevel}
         >
             <ModalBody>
-                <div style={{ marginBottom: '15px' }}>
-                    <Text className="mb-4" style={{ color: 'var(--color-text-secondary)', marginBottom: '15px' }}>
+                <div className={styles.inlineBlock3}>
+                    <Text className={`mb-4 ${styles.inlineBlock4}`}>
                         {message ? message : "Are you sure you want to delete this item?"}
                     </Text>
 
                     {requireMatchingText && (
-                        <div style={{ marginTop: '20px' }}>
-                            <Text size="xs" weight="bold" style={{ color: 'var(--color-brand-danger)', textTransform: 'uppercase', marginBottom: '8px', display: 'block' }}>
+                        <div className={styles.inlineBlock1}>
+                            <Text size="xs" weight="bold" className={styles.inlineBlock2}>
                                 Type "{requireMatchingText}" to confirm
                             </Text>
                             <Input
@@ -58,25 +59,13 @@ const DeleteConfirmModal = ({
                                 value={matchingText}
                                 onChange={(e) => setMatchingText(e.target.value)}
                                 placeholder={`Type "${requireMatchingText}"`}
+                                aria-label={`Type "${requireMatchingText}" to confirm`}
                                 autoFocus
                             />
                         </div>
                     )}
 
-                    <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '6px',
-                        color: 'var(--color-brand-danger)',
-                        fontSize: '12px',
-                        marginTop: '15px',
-                        background: 'rgba(255, 82, 82, 0.1)',
-                        padding: '8px',
-                        borderRadius: '4px',
-                        textAlign: 'center',
-                        border: '1px solid rgba(255, 82, 82, 0.2)'
-                    }}>
+                    <div className={styles.inlineBlock5}>
                         <AlertTriangleIcon size={14} />
                         <span>This action cannot be undone.</span>
                     </div>

@@ -6,6 +6,7 @@ import SettingsSection from '../settings/SettingsSection';
 import LoadingState from '../common/LoadingState';
 import { canCopyText, copyText } from '../../platform';
 import styles from './AgentConnectionsPanel.module.css';
+import Button from '../atoms/Button';
 
 const endpoint = import.meta.env.VITE_AGENT_MCP_RESOURCE_URI || '';
 const providerSetup = [
@@ -95,7 +96,7 @@ function AgentConnectionsPanel({ enabled = true }) {
                     {enabled && endpoint ? (
                         <div className={styles.endpointRow}>
                             <code>{endpoint}</code>
-                            <button type="button" onClick={copyEndpoint}>{copied ? 'Copied' : 'Copy server URL'}</button>
+                            <Button unstyled type="button" onClick={copyEndpoint}>{copied ? 'Copied' : 'Copy server URL'}</Button>
                         </div>
                     ) : enabled ? (
                         <p className={styles.muted}>The MCP server URL is not configured for this app deployment.</p>
@@ -137,11 +138,11 @@ function AgentConnectionsPanel({ enabled = true }) {
                                 <p>Permissions: {(connection.scopes || []).join(', ') || 'None'}</p>
                                 <p>Connected {connection.created_at ? new Date(connection.created_at).toLocaleDateString() : 'recently'}</p>
                             </div>
-                            <button
+                            <Button unstyled
                                 type="button"
                                 disabled={revoke.isPending}
                                 onClick={() => revoke.mutate(connection.id)}
-                            >Revoke</button>
+                            >Revoke</Button>
                         </article>
                     ))}
                     {revoke.isError && <p className={styles.error} role="alert">Could not revoke this connection. Please retry.</p>}

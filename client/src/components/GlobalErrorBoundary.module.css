@@ -1,0 +1,39 @@
+.inlineBlock1 {
+    color: var(--color-brand-danger);
+}
+
+.inlineBlock2 {
+    margin-top: var(--spacing-lg);
+    padding: var(--spacing-lg);
+    background-color: var(--color-bg-card-alt);
+    border-radius: var(--border-radius-sm);
+    max-width: 600px;
+    width: 100%;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    font-family: monospace;
+    text-align: left;
+}
+
+.inlineBlock3 {
+    padding: 2rem; /* one-off: migrated inline style */
+    background-color: var(--color-bg-app);
+    color: var(--color-text-primary);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: system-ui, sans-serif;
+}
+
+.inlineBlock4 {
+    margin-top: 2rem; /* one-off: migrated inline style */
+    padding: var(--spacing-md) var(--spacing-2xl);
+    background-color: var(--color-brand-success);
+    color: white;
+    border: none;
+    border-radius: var(--border-radius-sm);
+    cursor: pointer;
+    font-size: var(--font-size-lg);
+}

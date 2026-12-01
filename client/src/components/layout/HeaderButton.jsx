@@ -1,5 +1,6 @@
 import React from 'react';
 import styles from './HeaderButton.module.css';
+import Button from '../atoms/Button';
 
 function HeaderButton({
     children,
@@ -16,13 +17,13 @@ function HeaderButton({
     }[variant] ?? styles.secondary;
 
     return (
-        <button
+        <Button unstyled
             type={type}
             className={`${styles.button} ${variantClass} ${className}`.trim()}
             {...props}
         >
             {children}
-        </button>
+        </Button>
     );
 }
 

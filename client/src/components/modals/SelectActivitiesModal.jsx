@@ -4,6 +4,7 @@ import Modal from '../atoms/Modal';
 import ModalBody from '../atoms/ModalBody';
 import ModalFooter from '../atoms/ModalFooter';
 import Button from '../atoms/Button';
+import styles from './SelectActivitiesModal.module.css';
 
 /**
  * Modal for selecting activities to associate with a goal.
@@ -55,24 +56,17 @@ function SelectActivitiesModal({
             size="md"
         >
             <ModalBody>
-                <div style={{ paddingBottom: '16px' }}>
-                    <p style={{ color: 'var(--color-text-secondary)', fontSize: '13px', marginBottom: '16px' }}>
+                <div className={styles.inlineBlock1}>
+                    <p className={styles.inlineBlock2}>
                         Select activities that this goal requires. Associated activities help track the "Achievable" criterion in SMART goals.
                     </p>
 
                     {activityDefinitions.length === 0 ? (
-                        <div style={{ textAlign: 'center', padding: '20px', color: 'var(--color-text-muted)' }}>
+                        <div className={styles.inlineBlock3}>
                             <p>No activities found. Create activities in the Manage Activities page.</p>
                         </div>
                     ) : (
-                        <div style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '16px',
-                            maxHeight: isMobile ? '50vh' : '400px',
-                            overflowY: 'auto',
-                            paddingRight: '8px'
-                        }}>
+                        <div className={`${styles.scrollList} ${isMobile ? styles.scrollListMobile : ''}`}>
                             {/* Grouped activities */}
                             {activityGroups.map(group => {
                                 const groupActivities = groupedActivities[group.id] || [];
@@ -80,16 +74,10 @@ function SelectActivitiesModal({
 
                                 return (
                                     <div key={group.id}>
-                                        <div style={{
-                                            fontSize: '12px',
-                                            color: 'var(--color-text-secondary)',
-                                            marginBottom: '8px',
-                                            paddingBottom: '4px',
-                                            borderBottom: '1px solid var(--color-border)'
-                                        }}>
+                                        <div className={styles.inlineBlock4}>
                                             {group.name}
                                         </div>
-                                        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                        <div className={styles.inlineBlock6}>
                                             {groupActivities.map(activity => (
                                                 <ActivitySelectionCard
                                                     key={activity.id}
@@ -115,16 +103,10 @@ function SelectActivitiesModal({
                             {/* Ungrouped activities */}
                             {ungroupedActivities.length > 0 && (
                                 <div>
-                                    <div style={{
-                                        fontSize: '12px',
-                                        color: 'var(--color-text-secondary)',
-                                        marginBottom: '8px',
-                                        paddingBottom: '4px',
-                                        borderBottom: '1px solid var(--color-border)'
-                                    }}>
+                                    <div className={styles.inlineBlock4}>
                                         Ungrouped
                                     </div>
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                    <div className={styles.inlineBlock6}>
                                         {ungroupedActivities.map(activity => (
                                             <ActivitySelectionCard
                                                 key={activity.id}
@@ -175,18 +157,7 @@ function ActivitySelectionCard({ activity, isSelected, isAlreadyAssociated, onTo
     return (
         <div
             onClick={onToggle}
-            style={{
-                background: isSelected ? 'var(--color-brand-success-soft)' : 'var(--color-bg-card)',
-                border: `2px solid ${isSelected ? 'var(--color-brand-success)' : 'var(--color-border)'}`,
-                borderRadius: '6px',
-                padding: '10px 14px',
-                cursor: isAlreadyAssociated ? 'not-allowed' : 'pointer',
-                opacity: isAlreadyAssociated ? 0.5 : 1,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                transition: 'all 0.2s'
-            }}
+            className={`${styles.activityCard} ${isSelected ? styles.activityCardSelected : ''} ${isAlreadyAssociated ? styles.activityCardAssociated : ''}`}
             onMouseEnter={(e) => {
                 if (!isAlreadyAssociated && !isSelected) {
                     e.currentTarget.style.borderColor = 'var(--color-brand-success)';
@@ -198,59 +169,28 @@ function ActivitySelectionCard({ activity, isSelected, isAlreadyAssociated, onTo
                 }
             }}
         >
-            <div style={{
-                width: '20px',
-                height: '20px',
-                borderRadius: '4px',
-                border: `2px solid ${isSelected ? 'var(--color-brand-success)' : 'var(--color-border-hover)'}`,
-                background: isSelected ? 'var(--color-brand-success)' : 'transparent',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'var(--color-text-inverse)',
-                fontSize: '14px',
-                fontWeight: 'bold',
-                flexShrink: 0
-            }}>
+            <div className={`${styles.checkboxBox} ${isSelected ? styles.checkboxBoxSelected : ''}`}>
                 {(isSelected || isAlreadyAssociated) && '✓'}
             </div>
 
-            <div style={{ flex: 1 }}>
-                <div style={{
-                    fontWeight: 'bold',
-                    fontSize: '14px',
-                    color: isSelected || isAlreadyAssociated ? 'var(--color-brand-success)' : 'var(--color-text-primary)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px'
-                }}>
+            <div className={styles.inlineBlock5}>
+                <div className={`${styles.activityName} ${isSelected || isAlreadyAssociated ? styles.activityNameActive : ''}`}>
                     {activity.name}
                     {isAlreadyAssociated && (
-                        <span style={{ fontSize: '11px', color: 'var(--color-text-muted)', fontWeight: 'normal' }}>
+                        <span className={styles.inlineBlock7}>
                             (Already associated)
                         </span>
                     )}
                 </div>
                 {activity.description && (
-                    <div style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
+                    <div className={styles.inlineBlock8}>
                         {activity.description}
                     </div>
                 )}
                 {hasMetrics && (
-                    <div style={{
-                        fontSize: '11px',
-                        color: 'var(--color-text-muted)',
-                        marginTop: '4px',
-                        display: 'flex',
-                        gap: '8px',
-                        flexWrap: 'wrap'
-                    }}>
+                    <div className={styles.inlineBlock9}>
                         {activity.metrics.map((m, idx) => (
-                            <span key={idx} style={{
-                                background: 'var(--color-bg-card-alt)',
-                                padding: '2px 6px',
-                                borderRadius: '3px'
-                            }}>
+                            <span key={idx} className={styles.inlineBlock10}>
                                 {m.name} ({m.unit})
                             </span>
                         ))}

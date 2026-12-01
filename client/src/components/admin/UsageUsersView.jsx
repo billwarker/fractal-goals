@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 
 import { formatDateTime } from './usageParts';
 import styles from './UsageViews.module.css';
+import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 
 const COLUMNS = [
     { key: 'username', label: 'User', type: 'text' },
@@ -45,7 +47,7 @@ export default function UsageUsersView({ perUser = [] }) {
 
     return (
         <div className={styles.view}>
-            <input
+            <Input unstyled
                 className={styles.search}
                 type="search"
                 aria-label="Search users"
@@ -65,9 +67,9 @@ export default function UsageUsersView({ perUser = [] }) {
                                         className={column.type === 'number' ? styles.num : undefined}
                                         aria-sort={active ? (sort.descending ? 'descending' : 'ascending') : 'none'}
                                     >
-                                        <button type="button" className={styles.sortButton} onClick={() => toggleSort(column.key)}>
+                                        <Button unstyled type="button" className={styles.sortButton} onClick={() => toggleSort(column.key)}>
                                             {column.label}{active ? (sort.descending ? ' ▼' : ' ▲') : ''}
-                                        </button>
+                                        </Button>
                                     </th>
                                 );
                             })}

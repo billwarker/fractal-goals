@@ -310,7 +310,7 @@ function Sessions() {
                                 : 'Sessions are where you record practice against your goals. Start one with + Add Session at the top.'}
                         />
                     ) : (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                        <div className={styles.inlineBlock1}>
                             {visibleSessions.map((session) => (
                                 <WindowedSessionRow key={session.id} pinned={selectedSessionId === session.id}>
                                 <SessionCardExpanded

@@ -57,8 +57,8 @@ export default function renderProgramCalendarEventContent(eventInfo, onGoalActiv
     if (type === 'goal') {
         return (
             <div
-                className={`${styles.eventPill} ${styles.eventPillGoal}`}
-                style={{ background: 'transparent' }}
+                className={`${`${styles.eventPill} ${styles.eventPillGoal}`} ${styles.inlineBlock1}`}
+               
                 role={onGoalActivate ? 'button' : undefined}
                 tabIndex={onGoalActivate ? 0 : undefined}
                 aria-label={onGoalActivate ? `Open goal: ${title}` : undefined}

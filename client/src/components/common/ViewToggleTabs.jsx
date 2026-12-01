@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import styles from './ViewToggleTabs.module.css';
+import Button from '../atoms/Button';
 
 const SIZE_CLASSES = { header: styles.header, compact: styles.compact };
 const NEXT_KEYS = new Set(['ArrowRight', 'ArrowDown']);
@@ -50,7 +51,7 @@ function ViewToggleTabs({
                     ? { id: `${idPrefix}-tab-${item.value}`, 'aria-controls': `${idPrefix}-panel-${item.value}` }
                     : {};
                 return (
-                    <button
+                    <Button unstyled
                         key={item.value}
                         ref={(element) => { buttons.current[index] = element; }}
                         type="button"
@@ -62,7 +63,7 @@ function ViewToggleTabs({
                         onKeyDown={(event) => handleKeyDown(event, index)}
                     >
                         {item.label}
-                    </button>
+                    </Button>
                 );
             })}
         </div>

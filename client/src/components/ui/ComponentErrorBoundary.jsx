@@ -1,5 +1,7 @@
 import React from 'react';
 import { isDynamicImportError, pageReloader } from '../../utils/lazyWithRetry';
+import Button from '../atoms/Button';
+import styles from './ComponentErrorBoundary.module.css';
 
 class ComponentErrorBoundary extends React.Component {
     constructor(props) {
@@ -25,24 +27,12 @@ class ComponentErrorBoundary extends React.Component {
             }
 
             return (
-                <div style={{
-                    padding: '16px',
-                    margin: '8px 0',
-                    backgroundColor: 'var(--color-brand-danger-soft)',
-                    border: '1px solid #ff5252',
-                    borderRadius: '8px',
-                    color: 'var(--color-text-primary)'
-                }}>
-                    <h4 style={{ margin: '0 0 8px 0', color: 'var(--color-brand-danger)' }}>Something went wrong in this component</h4>
-                    <pre style={{
-                        margin: 0,
-                        fontSize: '12px',
-                        overflowX: 'auto',
-                        whiteSpace: 'pre-wrap'
-                    }}>
+                <div className={styles.inlineBlock3}>
+                    <h4 className={styles.inlineBlock1}>Something went wrong in this component</h4>
+                    <pre className={styles.inlineBlock2}>
                         {this.state.error?.toString()}
                     </pre>
-                    <button
+                    <Button unstyled
                         onClick={() => {
                             if (isChunkLoadError) {
                                 pageReloader.reload();
@@ -50,19 +40,10 @@ class ComponentErrorBoundary extends React.Component {
                             }
                             this.setState({ hasError: false });
                         }}
-                        style={{
-                            marginTop: '12px',
-                            background: 'transparent',
-                            border: '1px solid #ff5252',
-                            color: 'var(--color-brand-danger)',
-                            padding: '4px 8px',
-                            borderRadius: '4px',
-                            cursor: 'pointer',
-                            fontSize: '12px'
-                        }}
+                        className={styles.inlineBlock4}
                     >
                         {isChunkLoadError ? 'Reload Page' : 'Try Again'}
-                    </button>
+                    </Button>
                 </div>
             );
         }

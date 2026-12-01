@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import styles from './ActivitySearchWidget.module.css';
+import Button from '../atoms/Button';
 
 /**
  * A generic widget for discovering and selecting activities.
@@ -53,12 +54,12 @@ function ActivitySearchWidget({
         <div className={styles.container}>
             <div className={styles.header}>
                 {selectedGroupId ? (
-                    <button
+                    <Button unstyled
                         className={styles.backButton}
                         onClick={() => setSelectedGroupId(null)}
                     >
                         ← Back to Groups
-                    </button>
+                    </Button>
                 ) : (
                     <h3 className={styles.title}>{title}</h3>
                 )}
@@ -90,7 +91,7 @@ function ActivitySearchWidget({
                                         )}
                                     </div>
                                     {allowGroupSelection && (
-                                        <button
+                                        <Button unstyled
                                             className={`${styles.groupSelectBtn} ${selectedGroups.includes(group.id) ? styles.groupSelectBtnActive : ''}`}
                                             onClick={(e) => {
                                                 e.stopPropagation();
@@ -98,7 +99,7 @@ function ActivitySearchWidget({
                                             }}
                                         >
                                             {selectedGroups.includes(group.id) ? '✓ Linked' : 'Link Group'}
-                                        </button>
+                                        </Button>
                                     )}
                                 </div>
                             );
@@ -152,16 +153,16 @@ function ActivitySearchWidget({
                     {extraActions}
                 </div>
                 <div className={styles.actions}>
-                    <button className={styles.btnCancel} onClick={onCancel}>
+                    <Button unstyled className={styles.btnCancel} onClick={onCancel}>
                         Cancel
-                    </button>
-                    <button
+                    </Button>
+                    <Button unstyled
                         className={styles.btnConfirm}
                         onClick={handleConfirm}
                         disabled={selectedActivities.length === 0 && selectedGroups.length === 0}
                     >
                         {confirmText} ({(selectedActivities.length + selectedGroups.length) > 0 ? selectedActivities.length : '0'})
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>

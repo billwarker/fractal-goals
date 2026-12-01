@@ -23,6 +23,8 @@ import { useTimezone } from '../contexts/TimezoneContext';
 import { useLogActivity, useLogsData } from '../hooks/useLogsData';
 import { getDurationDaysInclusive, getISOYMDInTimezone } from '../utils/dateUtils';
 import notify from '../utils/notify';
+import Input from '../components/atoms/Input';
+import Select from '../components/atoms/Select';
 
 const PAGE_SIZE = 50;
 
@@ -124,7 +126,7 @@ function Logs() {
                     <div className={styles.dates}>
                         <label className={styles.field}>
                             <span>From</span>
-                            <input
+                            <Input unstyled
                                 type="date"
                                 value={custom.startDate}
                                 max={custom.endDate || undefined}
@@ -133,7 +135,7 @@ function Logs() {
                         </label>
                         <label className={styles.field}>
                             <span>To</span>
-                            <input
+                            <Input unstyled
                                 type="date"
                                 value={custom.endDate}
                                 min={custom.startDate || undefined}
@@ -144,10 +146,10 @@ function Logs() {
                 )}
                 <label className={`${styles.field} ${styles.typeField}`}>
                     <span>Event</span>
-                    <select value={eventType} onChange={(event) => changeFilters(() => setEventType(event.target.value))}>
+                    <Select unstyled value={eventType} onChange={(event) => changeFilters(() => setEventType(event.target.value))}>
                         <option value="all">All events</option>
                         {eventTypes.map((type) => <option key={type} value={type}>{type}</option>)}
-                    </select>
+                    </Select>
                 </label>
             </div>
 

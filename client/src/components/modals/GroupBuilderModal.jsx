@@ -13,6 +13,9 @@ import GoalIcon from '../atoms/GoalIcon';
 import GoalHierarchySelector from '../goals/GoalHierarchySelector';
 import { logError } from '../../utils/logger';
 import { isSMART } from '../../utils/smartHelpers';
+import Input from '../atoms/Input';
+import Select from '../atoms/Select';
+import styles from './GroupBuilderModal.module.css';
 
 function flattenGoals(node, goals = [], parentId = null) {
     if (!node) return goals;
@@ -38,7 +41,7 @@ function LinkedGoalList({ goals, unlistedCount }) {
     return (
         <ul
             aria-label="Linked goals"
-            style={{ listStyle: 'none', margin: '0 0 5px', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '6px' }}
+            className={styles.inlineBlock10}
         >
             {goals.map((goal) => {
                 const level = goal.completed ? 'Completed' : goal.type;
@@ -46,14 +49,9 @@ function LinkedGoalList({ goals, unlistedCount }) {
                     <li
                         key={goal.id}
                         title={goal.completed ? `${goal.name} (complete)` : goal.name}
-                        style={{
-                            display: 'inline-flex', alignItems: 'center', gap: '6px', maxWidth: '100%',
-                            padding: '4px 10px 4px 6px', borderRadius: '999px',
-                            border: '1px solid var(--color-border)', background: 'var(--color-bg-input)',
-                            fontSize: '13px', color: 'var(--color-text-primary)',
-                        }}
+                        className={styles.inlineBlock11}
                     >
-                        <span style={{ display: 'inline-flex', flexShrink: 0 }}>
+                        <span className={styles.inlineBlock1}>
                             <GoalIcon
                                 shape={getGoalIcon(goal.type)}
                                 color={getGoalColor(level)}
@@ -62,14 +60,14 @@ function LinkedGoalList({ goals, unlistedCount }) {
                                 size={16}
                             />
                         </span>
-                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <span className={styles.inlineBlock2}>
                             {goal.name}
                         </span>
                     </li>
                 );
             })}
             {unlistedCount > 0 && (
-                <li style={{ alignSelf: 'center', fontSize: '12px', color: 'var(--color-text-muted)' }}>
+                <li className={styles.inlineBlock3}>
                     {goals.length > 0 ? '+' : ''}{unlistedCount} {unlistedCount === 1 ? 'goal' : 'goals'}
                 </li>
             )}
@@ -155,11 +153,11 @@ function GroupGoalSelectorModal({
             </ModalBody>
 
             <ModalFooter>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', width: '100%' }}>
-                    <div style={{ fontSize: '12px', color: 'var(--color-text-muted)', lineHeight: 1.4 }}>
+                <div className={styles.inlineBlock4}>
+                    <div className={styles.inlineBlock5}>
                         All activities in this group will be linked to these goals.
                     </div>
-                    <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', flexShrink: 0 }}>
+                    <div className={styles.inlineBlock12}>
                         <Button variant="secondary" onClick={onClose}>
                             Cancel
                         </Button>
@@ -288,24 +286,24 @@ function GroupBuilderModalInner({ onClose, editingGroup, rootId, activityGroups,
             stackLevel={1}
             layer={modalLayer}
         >
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+            <form onSubmit={handleSubmit} className={styles.inlineBlock6}>
                 <ModalBody>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                    <div className={styles.inlineBlock13}>
                         {error && (
-                            <div style={{ fontSize: '13px', color: 'var(--color-brand-danger)' }}>
+                            <div className={styles.inlineBlock7}>
                                 {error}
                             </div>
                         )}
 
                         {/* Name */}
                         <div>
-                            <label htmlFor="activity-group-name" style={{ display: 'block', fontSize: '12px', color: 'var(--color-text-muted)', marginBottom: '5px' }}>Name</label>
-                            <input
+                            <label htmlFor="activity-group-name" className={styles.inlineBlock14}>Name</label>
+                            <Input unstyled
                                 id="activity-group-name"
                                 type="text"
                                 value={name}
                                 onChange={e => setName(e.target.value)}
-                                style={{ width: '100%', padding: '10px', background: 'var(--color-bg-input)', border: '1px solid var(--color-border)', borderRadius: '4px', color: 'var(--color-text-primary)', boxSizing: 'border-box' }}
+                                className={styles.inlineBlock15}
                                 required
                                 autoFocus
                             />
@@ -313,7 +311,7 @@ function GroupBuilderModalInner({ onClose, editingGroup, rootId, activityGroups,
 
                         {/* Description */}
                         <div>
-                            <label htmlFor="activity-group-description" style={{ display: 'block', fontSize: '12px', color: 'var(--color-text-muted)', marginBottom: '5px' }}>Description</label>
+                            <label htmlFor="activity-group-description" className={styles.inlineBlock14}>Description</label>
                             <textarea
                                 id="activity-group-description"
                                 value={description}
@@ -324,12 +322,12 @@ function GroupBuilderModalInner({ onClose, editingGroup, rootId, activityGroups,
 
                         {/* Parent Group */}
                         <div>
-                            <label htmlFor="activity-group-parent" style={{ display: 'block', fontSize: '12px', color: 'var(--color-text-muted)', marginBottom: '5px' }}>Parent Group (Optional)</label>
-                            <select
+                            <label htmlFor="activity-group-parent" className={styles.inlineBlock14}>Parent Group (Optional)</label>
+                            <Select unstyled
                                 id="activity-group-parent"
                                 value={parentId}
                                 onChange={e => setParentId(e.target.value)}
-                                style={{ width: '100%', padding: '10px', background: 'var(--color-bg-input)', border: '1px solid var(--color-border)', borderRadius: '4px', color: 'var(--color-text-primary)', boxSizing: 'border-box' }}
+                                className={styles.inlineBlock15}
                             >
                                 <option value="">(No Parent - Root Level)</option>
                                 {availableParentGroups.map(group => (
@@ -337,31 +335,31 @@ function GroupBuilderModalInner({ onClose, editingGroup, rootId, activityGroups,
                                         {groupBreadcrumb(group.id)}
                                     </option>
                                 ))}
-                            </select>
+                            </Select>
                         </div>
 
                         {/* Linked Goals */}
                         <div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '5px' }}>
-                                <label style={{ display: 'block', fontSize: '12px', color: 'var(--color-text-muted)' }}>Linked Goals</label>
-                                <button
+                            <div className={styles.inlineBlock16}>
+                                <label className={styles.inlineBlock8}>Linked Goals</label>
+                                <Button unstyled
                                     type="button"
                                     onClick={() => setShowGoalSelector(true)}
-                                    style={{ background: 'transparent', border: 'none', color: 'var(--color-brand-primary)', cursor: 'pointer', fontSize: '12px' }}
+                                    className={styles.inlineBlock9}
                                 >
                                     {selectedGoalIds.length > 0 ? 'Edit Linked Goals' : 'Link Goals'}
-                                </button>
+                                </Button>
                             </div>
 
                             {selectedGoalIds.length === 0 ? (
-                                <div style={{ fontSize: '13px', color: 'var(--color-text-secondary)', marginBottom: '5px' }}>
+                                <div className={styles.inlineBlock17}>
                                     No linked goals
                                 </div>
                             ) : (
                                 <LinkedGoalList goals={linkedGoals} unlistedCount={unlistedGoalCount} />
                             )}
 
-                            <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '4px' }}>
+                            <div className={styles.inlineBlock18}>
                                 All activities in this group will be linked to these goals.
                             </div>
                         </div>

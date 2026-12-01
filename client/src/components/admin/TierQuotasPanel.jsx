@@ -11,6 +11,9 @@ import { formatError } from '../../utils/mutationNotify';
 import notify from '../../utils/notify';
 import LoadingState from '../common/LoadingState';
 import styles from '../../pages/Admin.module.css';
+import Button from '../atoms/Button';
+import Input from '../atoms/Input';
+import Select from '../atoms/Select';
 
 const ADMIN_USERS_KEY = ['admin', 'users'];
 const ADMIN_SUMMARY_KEY = ['admin', 'summary'];
@@ -110,17 +113,17 @@ export default function TierQuotasPanel({ tierQuotasQuery }) {
                     </div>
                     <label>
                         <span>Tier</span>
-                        <select value={selectedTier} onChange={(event) => setSelectedTier(event.target.value)}>
+                        <Select unstyled value={selectedTier} onChange={(event) => setSelectedTier(event.target.value)}>
                             {tierOptions.map((tier) => (
                                 <option key={tier} value={tier}>{tier}</option>
                             ))}
-                        </select>
+                        </Select>
                     </label>
                 </div>
 
                 <label className={styles.tierQuotaStorageField}>
                     <span>Default Storage MB</span>
-                    <input
+                    <Input unstyled
                         type="number"
                         min="0"
                         value={storageDraftMb}
@@ -146,7 +149,7 @@ export default function TierQuotasPanel({ tierQuotasQuery }) {
                 ) : (
                     <div className={styles.tierQuotaApplyPanel}>
                         <label>
-                            <input
+                            <Input unstyled
                                 type="radio"
                                 name="tier-quota-apply"
                                 checked={!applyExistingUsers}
@@ -155,7 +158,7 @@ export default function TierQuotasPanel({ tierQuotasQuery }) {
                             <span>New users only</span>
                         </label>
                         <label>
-                            <input
+                            <Input unstyled
                                 type="radio"
                                 name="tier-quota-apply"
                                 checked={applyExistingUsers}
@@ -166,13 +169,13 @@ export default function TierQuotasPanel({ tierQuotasQuery }) {
                     </div>
                 )}
 
-                <button
+                <Button unstyled
                     className={styles.tierQuotaSaveButton}
                     onClick={saveTierQuotas}
                     disabled={mutation.isPending || selectedTierIsUnlimited}
                 >
                     {mutation.isPending ? 'Saving...' : 'Save Tier Quotas'}
-                </button>
+                </Button>
             </div>
         </section>
     );

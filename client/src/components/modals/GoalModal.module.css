@@ -353,3 +353,7 @@
     .utilityRow { flex-wrap: wrap; }
     .rootActions { position: sticky; bottom: 0; padding-top: 8px; background: var(--color-bg-card-alt); }
 }
+
+.inlineBlock1 {
+    color: var(--color-brand-danger);
+}

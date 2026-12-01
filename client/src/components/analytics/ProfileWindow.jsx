@@ -303,7 +303,7 @@ function ProfileWindow({
                             title="Top Level (All Categories)"
                             variant="secondary"
                             size="sm"
-                            style={{ padding: '0 8px', minWidth: '32px' }}
+                            className={styles.inlineBlock2}
                         >
                             <HomeIcon size={15} />
                         </Button>
@@ -313,7 +313,7 @@ function ProfileWindow({
                             title="Go Back"
                             variant="secondary"
                             size="sm"
-                            style={{ padding: '0 8px', minWidth: '32px' }}
+                            className={styles.inlineBlock2}
                         >
                             <BackIcon size={15} />
                         </Button>
@@ -347,7 +347,7 @@ function ProfileWindow({
                             }}
                             variant="secondary"
                             size="sm"
-                            style={{ padding: '0 8px', minWidth: '32px' }}
+                            className={styles.inlineBlock2}
                             aria-label="Show chart query"
                             title="Show chart query"
                         >
@@ -355,7 +355,7 @@ function ProfileWindow({
                         </Button>
                     )}
                     {canSplit && (
-                        <div ref={splitMenuRef} style={{ position: 'relative' }}>
+                        <div ref={splitMenuRef} className={styles.inlineBlock1}>
                             <Button
                                 onClick={(e) => {
                                     e.stopPropagation();
@@ -363,7 +363,7 @@ function ProfileWindow({
                                 }}
                                 variant="secondary"
                                 size="sm"
-                                style={{ padding: '0 8px' }}
+                                className={styles.inlineBlock3}
                                 // Phones show only the icon, so the button needs its own name.
                                 aria-label="Split panel"
                                 aria-haspopup="menu"
@@ -374,14 +374,14 @@ function ProfileWindow({
                             </Button>
                             {showSplitMenu && (
                                 <div className={styles.splitMenu}>
-                                    <button onClick={(e) => { e.stopPropagation(); onSplit('vertical'); setShowSplitMenu(false); }}
+                                    <Button unstyled onClick={(e) => { e.stopPropagation(); onSplit('vertical'); setShowSplitMenu(false); }}
                                         className={styles.splitMenuItem}>
                                         <span className={styles.menuIcon}><SplitVerticalIcon size={15} /></span> Split Vertical
-                                    </button>
-                                    <button onClick={(e) => { e.stopPropagation(); onSplit('horizontal'); setShowSplitMenu(false); }}
+                                    </Button>
+                                    <Button unstyled onClick={(e) => { e.stopPropagation(); onSplit('horizontal'); setShowSplitMenu(false); }}
                                         className={styles.splitMenuItem}>
                                         <span className={styles.menuIcon}><SplitHorizontalIcon size={15} /></span> Split Horizontal
-                                    </button>
+                                    </Button>
                                 </div>
                             )}
                         </div>
@@ -394,7 +394,7 @@ function ProfileWindow({
                         }}
                         variant="ghost"
                         size="sm"
-                        style={{ padding: '0 8px', minWidth: '32px' }}
+                        className={styles.inlineBlock2}
                         aria-label="Minimize analytics panel header"
                         title="Minimize header"
                     >
@@ -469,15 +469,15 @@ function ProfileWindow({
                     </div>
                 )}
                 <div className={styles.queryActions}>
-                    <button type="button" onClick={handleCopyQuery}>Copy</button>
-                    <button
+                    <Button unstyled type="button" onClick={handleCopyQuery}>Copy</Button>
+                    <Button unstyled
                         type="button"
                         onClick={handleOpenQueryConsole}
                         disabled={queryExplanation.metadata.runnable === false}
                         title={queryExplanation.metadata.runnable === false ? 'This chart is produced from the analytics read model and is not directly runnable in the SQL console yet.' : 'Open in SQL console'}
                     >
                         Open Console
-                    </button>
+                    </Button>
                 </div>
             </div>
         );
@@ -487,7 +487,7 @@ function ProfileWindow({
         <div className={styles.selectionSurface}>
             <div className={styles.selectionGrid}>
                 {['goals', 'sessions', 'activities'].map(category => (
-                    <button
+                    <Button unstyled
                         key={category}
                         type="button"
                         className={styles.selectionCard}
@@ -495,7 +495,7 @@ function ProfileWindow({
                     >
                         <span className={styles.selectionIcon}>{categoryIcons[category]}</span>
                         <span className={styles.selectionName}>{CATEGORY_LABELS[category]}</span>
-                    </button>
+                    </Button>
                 ))}
             </div>
         </div>
@@ -505,7 +505,7 @@ function ProfileWindow({
         <div className={styles.selectionSurface}>
             <div className={styles.selectionGrid}>
                 {visualizations[selectedCategory]?.map(vis => (
-                    <button
+                    <Button unstyled
                         key={vis.id}
                         type="button"
                         className={styles.selectionCard}
@@ -513,7 +513,7 @@ function ProfileWindow({
                     >
                         <span className={styles.selectionIcon}>{renderVisualizationIcon(vis, 22)}</span>
                         <span className={styles.selectionName}>{vis.name}</span>
-                    </button>
+                    </Button>
                 ))}
             </div>
         </div>

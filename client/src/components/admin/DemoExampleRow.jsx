@@ -4,6 +4,9 @@ import { adminApi } from '../../utils/api';
 import { getDemoHref } from '../../utils/marketingHost';
 import LandingExampleOrderControls from './LandingExampleOrderControls';
 import styles from '../../pages/Admin.module.css';
+import Button from '../atoms/Button';
+import Input from '../atoms/Input';
+import Select from '../atoms/Select';
 
 const formatTaken = (value) => new Date(value).toLocaleString(undefined, {
     day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
@@ -53,10 +56,10 @@ export default function DemoExampleRow({ example, index, total, name, onMove, on
             />
             <label>
                 <span>Public label</span>
-                <input value={example.label} onChange={(event) => onChange(example.root_id, { label: event.target.value })} />
+                <Input unstyled value={example.label} onChange={(event) => onChange(example.root_id, { label: event.target.value })} />
             </label>
             <SnapshotStatus snapshot={example.snapshot} />
-            <button
+            <Button unstyled
                 type="button"
                 className={styles.demoTourToggle}
                 aria-expanded={picksOpen}
@@ -65,7 +68,7 @@ export default function DemoExampleRow({ example, index, total, name, onMove, on
             >
                 {picksOpen ? '▾' : '▸'} Tour picks
                 <span>{tour.session_id || tour.program_id ? 'Custom' : 'Auto'}</span>
-            </button>
+            </Button>
             {picksOpen && (
                 <div className={styles.demoTourPicks} id={picksId}>
                     {optionsQuery.isError ? (
@@ -74,7 +77,7 @@ export default function DemoExampleRow({ example, index, total, name, onMove, on
                         <>
                             <label>
                                 <span>Featured session</span>
-                                <select
+                                <Select unstyled
                                     value={tour.session_id || ''}
                                     disabled={optionsQuery.isLoading}
                                     onChange={(event) => setTour({ session_id: event.target.value || null })}
@@ -86,11 +89,11 @@ export default function DemoExampleRow({ example, index, total, name, onMove, on
                                             {session.session_start ? ` — ${new Date(session.session_start).toLocaleDateString()}` : ''}
                                         </option>
                                     ))}
-                                </select>
+                                </Select>
                             </label>
                             <label>
                                 <span>Featured program</span>
-                                <select
+                                <Select unstyled
                                     value={tour.program_id || ''}
                                     disabled={optionsQuery.isLoading}
                                     onChange={(event) => setTour({ program_id: event.target.value || null })}
@@ -99,7 +102,7 @@ export default function DemoExampleRow({ example, index, total, name, onMove, on
                                     {(options?.programs || []).map((program) => (
                                         <option value={program.id} key={program.id}>{program.name}</option>
                                     ))}
-                                </select>
+                                </Select>
                             </label>
                         </>
                     )}

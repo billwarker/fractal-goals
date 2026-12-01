@@ -8,6 +8,7 @@ import StorageProviderIcon from '../atoms/StorageProviderIcon';
 import LoadingState from '../common/LoadingState';
 import SettingsSection from './SettingsSection';
 import styles from './StorageConnectionsPanel.module.css';
+import Input from '../atoms/Input';
 
 const STATUS_BADGES = {
     active: ['Connected', 'success'],
@@ -180,7 +181,7 @@ export default function StorageConnectionsPanel() {
                     <div className={styles.destinations} role="radiogroup" aria-label="Save new uploads to">
                         {connected.map((item) => (
                             <label key={item.provider} className={styles.destination}>
-                                <input type="radio" name="storage-upload-destination" value={item.provider}
+                                <Input unstyled type="radio" name="storage-upload-destination" value={item.provider}
                                     checked={uploadDestination === item.provider} disabled={isSavingDestination}
                                     onChange={() => handleDestination(item.provider)} />
                                 <StorageProviderIcon provider={item.provider} size={20} />

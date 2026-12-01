@@ -55,8 +55,8 @@ export default function GoalDeleteConfirmSubView({ rootId, goal, goalId, childCo
             ) : null}
             <Button
                 unstyled
-                className={styles.optionButton}
-                style={{ borderColor: 'var(--color-brand-danger)', color: 'var(--color-brand-danger)' }}
+                className={`${styles.optionButton} ${styles.inlineBlock2}`}
+               
                 disabled={(needsTyping && typed !== 'delete') || (isActiveStep && sequenceQuery.isLoading)}
                 onClick={() => onConfirm(nextStep ? { beginNext } : {})}
             >

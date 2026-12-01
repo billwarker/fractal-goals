@@ -333,6 +333,7 @@ function ActivityPicker({
                         onChange={(event) => setSearchText(event.target.value)}
                         onKeyDown={handleSearchKeyDown}
                         placeholder={searchPlaceholder}
+                        aria-label={searchPlaceholder}
                     />
                 )}
 

@@ -334,6 +334,7 @@ function GoalHierarchySelector({
                         type="text"
                         value={searchTerm}
                         placeholder={searchPlaceholder}
+                        aria-label={searchPlaceholder}
                         onChange={(event) => setSearchTerm(event.target.value)}
                         className={styles.searchInput}
                         // Focusing on open would raise the phone keyboard over the tree.

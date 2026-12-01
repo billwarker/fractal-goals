@@ -14,7 +14,7 @@ function SidePaneHeader({
         <div className={`${styles.header} ${className}`.trim()}>
             {hasCopy ? (
                 <div className={styles.copy}>
-                    {title ? <div className={styles.title}>{title}</div> : null}
+                    {title ? <div role="heading" aria-level={2} className={styles.title}>{title}</div> : null}
                     {subtitle ? <div className={styles.subtitle}>{subtitle}</div> : null}
                 </div>
             ) : children ? (

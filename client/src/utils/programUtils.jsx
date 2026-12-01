@@ -1,4 +1,5 @@
-/**
+
+import styles from './programUtils.module.css';/**
  * Program utilities - Helper functions for program-related features
  */
 
@@ -26,20 +27,7 @@ export const isBlockActive = (block) => {
  * @returns {import('react').JSX.Element} - The active badge component
  */
 export const ActiveBlockBadge = () => (
-    <span style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        minHeight: '22px',
-        padding: '0 8px',
-        border: '1px solid color-mix(in srgb, var(--color-brand-success) 62%, var(--color-border))',
-        borderRadius: '999px',
-        background: 'color-mix(in srgb, var(--color-brand-success) 16%, transparent)',
-        color: 'var(--color-brand-success)',
-        fontSize: '11px',
-        fontWeight: 700,
-        lineHeight: 1,
-        whiteSpace: 'nowrap',
-    }}>
+    <span className={styles.inlineBlock1}>
         Active
     </span>
 );

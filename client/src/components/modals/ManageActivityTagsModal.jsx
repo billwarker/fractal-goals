@@ -13,6 +13,8 @@ import ModalBody from '../atoms/ModalBody';
 import ModalFooter from '../atoms/ModalFooter';
 import LoadingState from '../common/LoadingState';
 import styles from './ManageActivityTagsModal.module.css';
+import Input from '../atoms/Input';
+import Select from '../atoms/Select';
 
 const DEFAULT_COLOR = '#64748B';
 const emptyTagDraft = () => ({ kind: 'tag', id: null, version: null, name: '', color: DEFAULT_COLOR, familyId: '' });
@@ -235,10 +237,10 @@ export default function ManageActivityTagsModal({ isOpen, onClose, rootId, activ
                             </div>
                         </div>
                         <div className={styles.filters}>
-                            <input type="search" aria-label="Search tags and activities" placeholder="Search tags or activities" value={search} onChange={(event) => setSearch(event.target.value)} />
-                            <select aria-label="Filter tag status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="active">Active</option><option value="archived">Archived</option><option value="all">All status</option></select>
-                            <select aria-label="Filter by activity" value={activityFilter} onChange={(event) => setActivityFilter(event.target.value)}><option value="all">Used on any activity</option>{activities.map((activity) => <option key={activity.id} value={activity.id}>{activity.name}</option>)}</select>
-                            <select aria-label="Filter by usage" value={usageFilter} onChange={(event) => setUsageFilter(event.target.value)}><option value="all">All usage</option><option value="used">Used</option><option value="unused">Unused</option></select>
+                            <Input unstyled type="search" aria-label="Search tags and activities" placeholder="Search tags or activities" value={search} onChange={(event) => setSearch(event.target.value)} />
+                            <Select unstyled aria-label="Filter tag status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="active">Active</option><option value="archived">Archived</option><option value="all">All status</option></Select>
+                            <Select unstyled aria-label="Filter by activity" value={activityFilter} onChange={(event) => setActivityFilter(event.target.value)}><option value="all">Used on any activity</option>{activities.map((activity) => <option key={activity.id} value={activity.id}>{activity.name}</option>)}</Select>
+                            <Select unstyled aria-label="Filter by usage" value={usageFilter} onChange={(event) => setUsageFilter(event.target.value)}><option value="all">All usage</option><option value="used">Used</option><option value="unused">Unused</option></Select>
                         </div>
                         {isLoading ? <LoadingState variant="inline" label="Loading tag catalog…" /> : (
                             <div className={styles.groups}>
@@ -251,10 +253,10 @@ export default function ManageActivityTagsModal({ isOpen, onClose, rootId, activ
                                             </div>
                                             {group.family ? (
                                                 <div className={styles.actions}>
-                                                    <button type="button" aria-label={`Move ${group.label} earlier`} disabled={orderedFamilies[0]?.id === group.family.id} onClick={() => reorderFamily(group.family, -1)}>↑</button>
-                                                    <button type="button" aria-label={`Move ${group.label} later`} disabled={orderedFamilies.at(-1)?.id === group.family.id} onClick={() => reorderFamily(group.family, 1)}>↓</button>
-                                                    <button type="button" aria-label={`Edit tag family ${group.label}`} onClick={() => editFamily(group.family)}>Edit</button>
-                                                    <button type="button" aria-label={`Delete tag family ${group.label}`} className={styles.danger} onClick={() => setFamilyDelete(group.family)}>Delete</button>
+                                                    <Button unstyled type="button" aria-label={`Move ${group.label} earlier`} disabled={orderedFamilies[0]?.id === group.family.id} onClick={() => reorderFamily(group.family, -1)}>↑</Button>
+                                                    <Button unstyled type="button" aria-label={`Move ${group.label} later`} disabled={orderedFamilies.at(-1)?.id === group.family.id} onClick={() => reorderFamily(group.family, 1)}>↓</Button>
+                                                    <Button unstyled type="button" aria-label={`Edit tag family ${group.label}`} onClick={() => editFamily(group.family)}>Edit</Button>
+                                                    <Button unstyled type="button" aria-label={`Delete tag family ${group.label}`} className={styles.danger} onClick={() => setFamilyDelete(group.family)}>Delete</Button>
                                                 </div>
                                             ) : null}
                                         </header>
@@ -270,7 +272,7 @@ export default function ManageActivityTagsModal({ isOpen, onClose, rootId, activ
                                                 return (
                                                     <li key={tag.id} className={`${tag.archived ? styles.archived : ''} ${rowState}`}>
                                                         <svg className={styles.swatch} viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="6" fill={tag.color || DEFAULT_COLOR} /></svg>
-                                                        <button
+                                                        <Button unstyled
                                                             type="button"
                                                             className={styles.identity}
                                                             disabled={Boolean(mergeState) && !canTarget}
@@ -283,18 +285,18 @@ export default function ManageActivityTagsModal({ isOpen, onClose, rootId, activ
                                                         >
                                                             <strong>{tag.name}</strong>
                                                             <span>{tag.activities.length ? `Used on ${tag.activities.map((activity) => activity.name).join(', ')}` : 'Not used yet'}</span>
-                                                        </button>
+                                                        </Button>
                                                         <span className={styles.usage}>{tag.archived ? 'Archived' : usageLabel(tag.usage)}</span>
                                                         {mergeState ? (
                                                             <span className={styles.mergeRole}>{isSource ? 'Merging' : isTarget ? 'Merge into' : canTarget ? 'Choose' : ''}</span>
                                                         ) : (
                                                             <div className={styles.actions}>
-                                                                <button type="button" aria-label={`Move ${tag.name} earlier`} disabled={index === 0} onClick={() => reorderTag(group, tag, -1)}>↑</button>
-                                                                <button type="button" aria-label={`Move ${tag.name} later`} disabled={index === group.tags.length - 1} onClick={() => reorderTag(group, tag, 1)}>↓</button>
-                                                                {tag.archived ? <button type="button" aria-label={`Restore ${tag.name}`} onClick={() => restore(tag)}>Restore</button> : null}
-                                                                <button type="button" aria-label={`Merge ${tag.name} into another tag`} onClick={() => openMerge(tag)}>Merge…</button>
-                                                                {!tag.archived ? <button type="button" aria-label={`Archive ${tag.name}`} onClick={() => setArchiveTarget(tag)}>Archive</button> : null}
-                                                                <button type="button" aria-label={`Delete ${tag.name}`} className={styles.danger} onClick={() => prepareDelete(tag)}>Delete</button>
+                                                                <Button unstyled type="button" aria-label={`Move ${tag.name} earlier`} disabled={index === 0} onClick={() => reorderTag(group, tag, -1)}>↑</Button>
+                                                                <Button unstyled type="button" aria-label={`Move ${tag.name} later`} disabled={index === group.tags.length - 1} onClick={() => reorderTag(group, tag, 1)}>↓</Button>
+                                                                {tag.archived ? <Button unstyled type="button" aria-label={`Restore ${tag.name}`} onClick={() => restore(tag)}>Restore</Button> : null}
+                                                                <Button unstyled type="button" aria-label={`Merge ${tag.name} into another tag`} onClick={() => openMerge(tag)}>Merge…</Button>
+                                                                {!tag.archived ? <Button unstyled type="button" aria-label={`Archive ${tag.name}`} onClick={() => setArchiveTarget(tag)}>Archive</Button> : null}
+                                                                <Button unstyled type="button" aria-label={`Delete ${tag.name}`} className={styles.danger} onClick={() => prepareDelete(tag)}>Delete</Button>
                                                             </div>
                                                         )}
                                                     </li>
@@ -336,10 +338,10 @@ export default function ManageActivityTagsModal({ isOpen, onClose, rootId, activ
                     ) : draft.kind === 'family' ? (
                         <section className={styles.editor} aria-label={draft.id ? `Edit tag family ${draft.name}` : 'Create tag family'}>
                             <div className={styles.editorHeader}><div><strong>{draft.id ? 'Edit tag family' : 'Create a tag family'}</strong><span>Tags in a tag family appear together, in order, in every tag picker.</span></div><Button size="sm" variant="secondary" onClick={resetDraft}>Cancel</Button></div>
-                            <label><span>Name</span><input value={draft.name} maxLength={100} placeholder="e.g. Grip, Intensity, Surface" onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} /></label>
+                            <label><span>Name</span><Input unstyled value={draft.name} maxLength={100} placeholder="e.g. Grip, Intensity, Surface" onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} /></label>
                             {familyCollision ? <p className={styles.collision} role="alert">A tag family named “{familyCollision.name}” already exists.</p> : null}
                             <label className={styles.checkRow}>
-                                <input type="checkbox" checked={draft.singleSelect} onChange={(event) => setDraft((current) => ({ ...current, singleSelect: event.target.checked }))} />
+                                <Input unstyled type="checkbox" checked={draft.singleSelect} onChange={(event) => setDraft((current) => ({ ...current, singleSelect: event.target.checked }))} />
                                 <span><strong>Single select</strong> An activity or set can have only one tag from this family. Choosing another replaces it.</span>
                             </label>
                             <Button onClick={saveFamily} disabled={mutations.isPending || !familyChanged || !canonicalTagName(draft.name) || Boolean(familyCollision)}>{draft.id ? 'Save tag family' : 'Create tag family'}</Button>
@@ -347,23 +349,23 @@ export default function ManageActivityTagsModal({ isOpen, onClose, rootId, activ
                     ) : (
                         <section className={styles.editor} aria-label={draft.id ? `Edit ${draft.name}` : 'Create tag'}>
                             <div className={styles.editorHeader}><div><strong>{draft.id ? 'Edit tag' : 'Create a tag'}</strong><span>Names and colors update everywhere this tag appears.</span></div>{draft.id ? <Button size="sm" variant="secondary" onClick={resetDraft}>Cancel</Button> : null}</div>
-                            <label><span>Name</span><input value={draft.name} maxLength={100} onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} /></label>
+                            <label><span>Name</span><Input unstyled value={draft.name} maxLength={100} onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} /></label>
                             {collidesWithOther ? (
                                 <div className={styles.collision} role="alert">
                                     <span>{collidesWithOther.archived ? `An archived tag named “${collidesWithOther.name}” already exists.` : `“${collidesWithOther.name}” already exists.`}</span>
                                     {collidesWithOther.archived
-                                        ? <button type="button" onClick={() => restore(collidesWithOther)}>Restore it</button>
+                                        ? <Button unstyled type="button" onClick={() => restore(collidesWithOther)}>Restore it</Button>
                                         : editingTag
-                                            ? <button type="button" onClick={() => openMerge(editingTag, collidesWithOther.id)}>Merge into it</button>
-                                            : <button type="button" onClick={() => editTag(collidesWithOther)}>Edit it</button>}
+                                            ? <Button unstyled type="button" onClick={() => openMerge(editingTag, collidesWithOther.id)}>Merge into it</Button>
+                                            : <Button unstyled type="button" onClick={() => editTag(collidesWithOther)}>Edit it</Button>}
                                 </div>
                             ) : null}
                             <label><span>Color</span><input className={styles.color} type="color" value={draft.color} onChange={(event) => setDraft((current) => ({ ...current, color: event.target.value.toUpperCase() }))} /></label>
                             <label><span>Tag family</span>
-                                <select value={draft.familyId} onChange={(event) => setDraft((current) => ({ ...current, familyId: event.target.value }))}>
+                                <Select unstyled value={draft.familyId} onChange={(event) => setDraft((current) => ({ ...current, familyId: event.target.value }))}>
                                     <option value="">No tag family (Other tags)</option>
                                     {orderedFamilies.map((family) => <option key={family.id} value={family.id}>{family.name}{family.single_select ? ' · single select' : ''}</option>)}
-                                </select>
+                                </Select>
                             </label>
                             <Button onClick={saveTag} disabled={mutations.isPending || !tagChanged || !canonicalTagName(draft.name) || Boolean(collidesWithOther)}>{draft.id ? 'Save changes' : 'Create tag'}</Button>
                             {editingTag ? (
@@ -386,7 +388,7 @@ export default function ManageActivityTagsModal({ isOpen, onClose, rootId, activ
                 </div>
             </ModalBody>
             <Modal isOpen={Boolean(archiveTarget)} onClose={() => setArchiveTarget(null)} title="Archive tag?" size="sm" showCloseButton={false}><ModalBody><p className={styles.confirmCopy}>Archive “{archiveTarget?.name}”? Existing history keeps the tag, but it cannot be newly assigned. Its name stays reserved until you restore or delete it.</p></ModalBody><ModalFooter><Button variant="secondary" onClick={() => setArchiveTarget(null)}>Cancel</Button><Button variant="danger" onClick={performArchive} disabled={mutations.isPending}>Archive tag</Button></ModalFooter></Modal>
-            <Modal isOpen={Boolean(deleteState)} onClose={() => setDeleteState(null)} title="Permanently delete tag?" size="sm" showCloseButton={false}><ModalBody><div className={styles.deleteWarning}><p>This cannot be undone. “{deleteState?.tag.name}” will be removed from historical results, plans, and circuit scopes.</p><p>{deleteState ? usageLabel(deleteState.impact.usage) : ''}</p>{deleteState?.impact.usage.total ? <label><span>Type <strong>{deleteState.tag.name}</strong> to confirm</span><input autoComplete="off" value={deleteConfirmation} onChange={(event) => setDeleteConfirmation(event.target.value)} /></label> : null}</div></ModalBody><ModalFooter><Button variant="secondary" onClick={() => setDeleteState(null)}>Cancel</Button><Button variant="danger" onClick={performDelete} disabled={mutations.isPending || (Boolean(deleteState?.impact.usage.total) && deleteConfirmation.trim().toLocaleLowerCase() !== deleteState?.tag.name.trim().toLocaleLowerCase())}>Delete permanently</Button></ModalFooter></Modal>
+            <Modal isOpen={Boolean(deleteState)} onClose={() => setDeleteState(null)} title="Permanently delete tag?" size="sm" showCloseButton={false}><ModalBody><div className={styles.deleteWarning}><p>This cannot be undone. “{deleteState?.tag.name}” will be removed from historical results, plans, and circuit scopes.</p><p>{deleteState ? usageLabel(deleteState.impact.usage) : ''}</p>{deleteState?.impact.usage.total ? <label><span>Type <strong>{deleteState.tag.name}</strong> to confirm</span><Input unstyled autoComplete="off" value={deleteConfirmation} onChange={(event) => setDeleteConfirmation(event.target.value)} /></label> : null}</div></ModalBody><ModalFooter><Button variant="secondary" onClick={() => setDeleteState(null)}>Cancel</Button><Button variant="danger" onClick={performDelete} disabled={mutations.isPending || (Boolean(deleteState?.impact.usage.total) && deleteConfirmation.trim().toLocaleLowerCase() !== deleteState?.tag.name.trim().toLocaleLowerCase())}>Delete permanently</Button></ModalFooter></Modal>
             <Modal isOpen={confirmMerge && Boolean(mergeState)} onClose={() => setConfirmMerge(false)} title="Merge tags?" size="sm" showCloseButton={false}>
                 <ModalBody>
                     <div className={styles.deleteWarning}>

@@ -402,6 +402,7 @@ function GoalMoveSubView({
                 unstyled
                 type="text"
                 placeholder="Search eligible parents..."
+                aria-label="Search eligible parents"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 className={styles.optionsSearchInput}
@@ -439,15 +440,7 @@ function GoalMoveSubView({
                     type="button"
                     onClick={() => onSelect(selectedId)}
                     disabled={loading}
-                    className={styles.btnAction}
-                    style={{
-                        marginTop: 8,
-                        background: 'var(--color-brand-primary, #6366f1)',
-                        color: 'white',
-                        border: 'none',
-                        fontWeight: 'bold',
-                        opacity: loading ? 0.6 : 1,
-                    }}
+                    className={`${styles.btnAction} ${styles.confirmMoveButton}`}
                 >
                     {loading ? 'Moving...' : 'Confirm Move'}
                 </Button>

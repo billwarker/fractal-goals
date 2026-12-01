@@ -1,0 +1,129 @@
+.inlineBlock1 {
+    padding-bottom: var(--spacing-lg);
+}
+
+.inlineBlock2 {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    margin-bottom: var(--spacing-lg);
+}
+
+.inlineBlock3 {
+    text-align: center;
+    padding: var(--spacing-xl);
+    color: var(--color-text-muted);
+}
+
+.inlineBlock4 {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-sm);
+    padding-bottom: var(--spacing-xs);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.inlineBlock5 {
+    flex: 1;
+}
+
+.inlineBlock6 {
+    display: flex;
+    flex-direction: column;
+    gap: 6px; /* one-off: migrated inline style */
+}
+
+.inlineBlock7 {
+    font-size: 11px; /* one-off: migrated inline style */
+    color: var(--color-text-muted);
+    font-weight: normal;
+}
+
+.inlineBlock8 {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    margin-top: 2px; /* one-off: migrated inline style */
+}
+
+.inlineBlock9 {
+    font-size: 11px; /* one-off: migrated inline style */
+    color: var(--color-text-muted);
+    margin-top: var(--spacing-xs);
+    display: flex;
+    gap: var(--spacing-sm);
+    flex-wrap: wrap;
+}
+
+.inlineBlock10 {
+    background: var(--color-bg-card-alt);
+    padding: 2px 6px; /* one-off: migrated inline style */
+    border-radius: 3px; /* one-off: migrated inline style */
+}
+
+.scrollList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: var(--spacing-sm);
+}
+
+.scrollListMobile {
+    max-height: 50vh;
+}
+
+.activityCard {
+    background: var(--color-bg-card);
+    border: 2px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    padding: 10px 14px; /* one-off: migrated inline style */
+    cursor: pointer;
+    opacity: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    transition: all 0.2s;
+}
+
+.activityCardSelected {
+    background: var(--color-brand-success-soft);
+    border-color: var(--color-brand-success);
+}
+
+.activityCardAssociated {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.checkboxBox {
+    width: 20px;
+    height: 20px;
+    border-radius: var(--border-radius-sm);
+    border: 2px solid var(--color-border-hover);
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-inverse);
+    font-size: var(--font-size-md);
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.checkboxBoxSelected {
+    border-color: var(--color-brand-success);
+    background: var(--color-brand-success);
+}
+
+.activityName {
+    font-weight: bold;
+    font-size: var(--font-size-md);
+    color: var(--color-text-primary);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.activityNameActive {
+    color: var(--color-brand-success);
+}

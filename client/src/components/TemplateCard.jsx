@@ -6,6 +6,7 @@ import { ClockIcon } from './atoms/AppIcons';
 import DeleteButton from './atoms/DeleteButton';
 import SessionTemplateNameBadge from './common/SessionTemplateNameBadge';
 import styles from './TemplateCard.module.css';
+import Button from './atoms/Button';
 
 function getActivityCount(template) {
     return template.template_data?.sections?.reduce(
@@ -96,7 +97,7 @@ function TemplateCard({ template, onEdit, onDelete, onDuplicate, onArchiveToggle
 
             <div className={styles.actions}>
                 {onDuplicate && (
-                    <button
+                    <Button unstyled
                         type="button"
                         onClick={(event) => {
                             event.stopPropagation();
@@ -105,10 +106,10 @@ function TemplateCard({ template, onEdit, onDelete, onDuplicate, onArchiveToggle
                         className={styles.ghostAction}
                     >
                         Duplicate
-                    </button>
+                    </Button>
                 )}
                 {onArchiveToggle && (
-                    <button
+                    <Button unstyled
                         type="button"
                         onClick={(event) => {
                             event.stopPropagation();
@@ -117,7 +118,7 @@ function TemplateCard({ template, onEdit, onDelete, onDuplicate, onArchiveToggle
                         className={styles.ghostAction}
                     >
                         {isArchived ? 'Reactivate' : 'Archive'}
-                    </button>
+                    </Button>
                 )}
                 <DeleteButton
                     onClick={(event) => {

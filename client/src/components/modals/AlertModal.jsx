@@ -3,6 +3,7 @@ import Modal from '../atoms/Modal';
 import ModalBody from '../atoms/ModalBody';
 import ModalFooter from '../atoms/ModalFooter';
 import Button from '../atoms/Button';
+import styles from './AlertModal.module.css';
 
 const AlertModal = ({ isOpen, onClose, title, message }) => {
     if (!isOpen) return null;
@@ -15,7 +16,7 @@ const AlertModal = ({ isOpen, onClose, title, message }) => {
             size="sm"
         >
             <ModalBody>
-                <div style={{ color: 'var(--color-text-secondary)', lineHeight: '1.5', fontSize: '15px' }}>
+                <div className={styles.inlineBlock1}>
                     {message}
                 </div>
             </ModalBody>

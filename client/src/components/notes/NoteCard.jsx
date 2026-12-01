@@ -414,6 +414,7 @@ function NoteCard({
                             value={editContent}
                             onChange={(e) => { setEditContent(e.target.value); adjustHeight(e.target); }}
                             onKeyDown={handleKeyDown}
+                            aria-label="Edit note"
                             className={styles.editTextarea}
                             rows={1}
                         />

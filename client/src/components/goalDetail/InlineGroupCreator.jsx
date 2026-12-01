@@ -29,6 +29,7 @@ const InlineGroupCreator = ({
                         value={newGroupName}
                         onChange={(event) => onGroupNameChange(event.target.value)}
                         placeholder="Group name..."
+                        aria-label="Group name"
                         className={styles.groupCreatorInput}
                         autoFocus
                         onKeyDown={(event) => {
@@ -40,6 +41,7 @@ const InlineGroupCreator = ({
                         unstyled
                         value={newGroupParentId}
                         onChange={(event) => onParentChange(event.target.value)}
+                        aria-label="Parent group"
                         className={styles.groupCreatorSelect}
                     >
                         <option value="">(Root level)</option>

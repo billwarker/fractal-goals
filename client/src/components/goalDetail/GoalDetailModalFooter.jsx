@@ -51,6 +51,18 @@ function GoalDetailModalFooter({
     displayGoalSecondaryColor,
     completedTextColor,
 }) {
+    const footerShellStyle = showCompletionConfirmFooter
+        ? {
+            '--completion-accent': completionConfirmAccentColor,
+            '--completion-text': 'var(--color-text-primary)',
+            '--completion-primary-text': completionConfirmTextColor,
+        }
+        : {
+            '--completion-accent': displayGoalColor,
+            '--completion-text': 'var(--color-text-primary)',
+            '--completion-primary-text': displayTextColor,
+        };
+
     return showGoalNoteComposer ? (
         <SidePaneNotePanel
             composerOnly
@@ -60,17 +72,13 @@ function GoalDetailModalFooter({
             className={styles.modalFooterComposer}
         />
     ) : (showCreateFooter || showEditFooter) ? (
-        <div className={styles.completionFooter}>
+        <div className={styles.completionFooter} style={footerShellStyle}>
             <FooterActions>
                 <Button
                     unstyled
                     type="button"
                     onClick={handleCancel}
                     className={styles.completionFooterButton}
-                    style={{
-                        '--completion-accent': displayGoalColor,
-                        '--completion-text': 'var(--color-text-primary)',
-                    }}
                 >
                     Cancel
                 </Button>
@@ -79,27 +87,19 @@ function GoalDetailModalFooter({
                     type="button"
                     onClick={handleSave}
                     className={`${styles.completionFooterButton} ${styles.editFooterSaveButton}`}
-                    style={{
-                        '--completion-accent': displayGoalColor,
-                        '--completion-text': displayTextColor,
-                    }}
                 >
                     {showCreateFooter ? 'Create' : 'Save'}
                 </Button>
             </FooterActions>
         </div>
     ) : showCompletionConfirmFooter ? (
-        <div className={styles.completionFooter}>
+        <div className={styles.completionFooter} style={footerShellStyle}>
             <FooterActions>
                 <Button
                     unstyled
                     type="button"
                     onClick={onCancelCompletionConfirm}
                     className={styles.completionFooterButton}
-                    style={{
-                        '--completion-accent': completionConfirmAccentColor,
-                        '--completion-text': 'var(--color-text-primary)',
-                    }}
                 >
                     Cancel
                 </Button>
@@ -110,17 +110,13 @@ function GoalDetailModalFooter({
                     title={!isUncompletionConfirm && confirmCompletionBlocked ? confirmCompletionBlocked : undefined}
                     onClick={isUncompletionConfirm ? onConfirmUncompletion : onConfirmCompletion}
                     className={`${styles.completionFooterButton} ${styles.editFooterSaveButton}`}
-                    style={{
-                        '--completion-accent': completionConfirmAccentColor,
-                        '--completion-text': completionConfirmTextColor,
-                    }}
                 >
                     {isUncompletionConfirm ? 'Mark Incomplete' : 'Complete Goal'}
                 </Button>
             </FooterActions>
         </div>
     ) : showActivitiesFooter ? (
-        <div className={styles.completionFooter}>
+        <div className={styles.completionFooter} style={footerShellStyle}>
             {isAssociationFlowActive && activityPickerFooterActions ? (
                 <FooterActions>
                     <Button
@@ -128,10 +124,6 @@ function GoalDetailModalFooter({
                         type="button"
                         onClick={activityPickerFooterActions.onCancel}
                         className={styles.completionFooterButton}
-                        style={{
-                            '--completion-accent': displayGoalColor,
-                            '--completion-text': 'var(--color-text-primary)',
-                        }}
                     >
                         {activityPickerFooterActions.cancelLabel}
                     </Button>
@@ -141,10 +133,6 @@ function GoalDetailModalFooter({
                         onClick={activityPickerFooterActions.onClear}
                         className={styles.completionFooterButton}
                         disabled={!activityPickerFooterActions.canClear}
-                        style={{
-                            '--completion-accent': displayGoalColor,
-                            '--completion-text': 'var(--color-text-primary)',
-                        }}
                     >
                         {activityPickerFooterActions.clearLabel}
                     </Button>
@@ -154,12 +142,6 @@ function GoalDetailModalFooter({
                         onClick={activityPickerFooterActions.onConfirm}
                         className={`${styles.completionFooterButton} ${styles.activitiesFooterConfirmButton}`}
                         disabled={!activityPickerFooterActions.canConfirm}
-                        style={{
-                            '--completion-accent': displayGoalColor,
-                            '--completion-text': activityPickerFooterActions.canConfirm
-                                ? displayTextColor
-                                : 'var(--color-text-secondary)',
-                        }}
                     >
                         {activityPickerFooterActions.confirmLabel}
                     </Button>
@@ -171,10 +153,6 @@ function GoalDetailModalFooter({
                         type="button"
                         onClick={isAssociationFlowActive ? handleCancelActivitiesFlow : activitiesAssociateAction}
                         className={styles.completionFooterButton}
-                        style={{
-                            '--completion-accent': displayGoalColor,
-                            '--completion-text': 'var(--color-text-primary)',
-                        }}
                     >
                         {isAssociationFlowActive ? 'Cancel' : '+ Associate Activities'}
                     </Button>
@@ -182,17 +160,13 @@ function GoalDetailModalFooter({
             )}
         </div>
     ) : showOptionsFooter ? (
-        <div className={styles.completionFooter}>
+        <div className={styles.completionFooter} style={footerShellStyle}>
             <FooterActions>
                 <Button
                     unstyled
                     type="button"
                     onClick={onCancelOptions}
                     className={styles.completionFooterButton}
-                    style={{
-                        '--completion-accent': displayGoalColor,
-                        '--completion-text': 'var(--color-text-primary)',
-                    }}
                 >
                     Cancel
                 </Button>
@@ -204,10 +178,6 @@ function GoalDetailModalFooter({
                         disabled={optionsFooterAction.disabled}
                         title={optionsFooterAction.title}
                         className={`${styles.completionFooterButton} ${styles.activitiesFooterConfirmButton}`}
-                        style={{
-                            '--completion-accent': displayGoalColor,
-                            '--completion-text': optionsFooterAction.disabled ? 'var(--color-text-secondary)' : displayTextColor,
-                        }}
                     >
                         {optionsFooterAction.label}
                     </Button>
@@ -215,17 +185,13 @@ function GoalDetailModalFooter({
             </FooterActions>
         </div>
     ) : showDetailFooter ? (
-        <div className={styles.completionFooter}>
+        <div className={styles.completionFooter} style={footerShellStyle}>
             <FooterActions role="group" aria-label="Goal actions">
                 <Button
                     unstyled
                     type="button"
                     onClick={handleEditDetails}
                     className={styles.completionFooterButton}
-                    style={{
-                        '--completion-accent': displayGoalColor,
-                        '--completion-text': 'var(--color-text-primary)',
-                    }}
                 >
                     Edit
                 </Button>
@@ -234,10 +200,6 @@ function GoalDetailModalFooter({
                     type="button"
                     onClick={() => handleGoalViewNavigation('goal-options')}
                     className={styles.completionFooterButton}
-                    style={{
-                        '--completion-accent': displayGoalColor,
-                        '--completion-text': 'var(--color-text-primary)',
-                    }}
                 >
                     Options
                 </Button>
@@ -247,10 +209,6 @@ function GoalDetailModalFooter({
                         type="button"
                         onClick={handleAddChildGoal}
                         className={styles.completionFooterButton}
-                        style={{
-                            '--completion-accent': displayGoalColor,
-                            '--completion-text': 'var(--color-text-primary)',
-                        }}
                     >
                         + Add Child Goal
                     </Button>

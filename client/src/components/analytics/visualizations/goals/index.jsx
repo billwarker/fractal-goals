@@ -6,6 +6,8 @@ import GrainControl from '../shared/GrainControl';
 import StatCard from '../shared/StatCard';
 import { timeDistributionRollupRank } from './timeDistributionState';
 import styles from '../../ProfileWindow.module.css';
+import Button from '../../../atoms/Button';
+import Select from '../../../atoms/Select';
 
 const GoalAgingChart = lazyChart(() => import('../../AnalyticsExtraCharts').then((module) => ({ default: module.GoalAgingChart })));
 const GoalCompletionRateByLevel = lazyChart(() => import('../../AnalyticsExtraCharts').then((module) => ({ default: module.GoalCompletionRateByLevel })));
@@ -87,19 +89,19 @@ export function GoalTimeDistributionControls({ context }) {
                     { value: 'activity', label: 'Activities' },
                     { value: 'session', label: 'Sessions' },
                 ].map((option) => (
-                    <button
+                    <Button unstyled
                         key={option.value}
                         type="button"
                         className={`sessions-query-chip ${(state.durationMode || 'activity') === option.value ? 'active' : ''}`}
                         onClick={() => context.updateVisualizationState({ durationMode: option.value })}
                     >
                         {option.label}
-                    </button>
+                    </Button>
                 ))}
             </div>
-            <label className="sessions-query-field" style={{ marginTop: 12 }}>
+            <label className={`sessions-query-field ${styles.inlineBlock1}`}>
                 <span>Stack goals by level</span>
-                <select
+                <Select unstyled
                     value={rank ?? ''}
                     onChange={(event) => context.updateVisualizationState({
                         rollupRank: event.target.value === '' ? null : Number(event.target.value), focusGoalId: null,
@@ -109,7 +111,7 @@ export function GoalTimeDistributionControls({ context }) {
                     {levelOptions.map((option) => (
                         <option key={option.rank} value={option.rank}>{option.label}</option>
                     ))}
-                </select>
+                </Select>
             </label>
             <GrainControl context={context} />
         </>

@@ -9,6 +9,7 @@ import { demoIconProps, demoRootName } from './demoExamples';
 import { buildTourSteps } from './demoTour';
 import Spotlight from './Spotlight';
 import styles from './DemoGuide.module.css';
+import Button from '../components/atoms/Button';
 
 const STEP_KEY = 'demo-guide-step';
 const COLLAPSED_KEY = 'demo-guide-collapsed';
@@ -94,11 +95,11 @@ export default function DemoGuide({ examples, onSignup, onExit }) {
     if (collapsed) {
         return createPortal(
             <div className={`${styles.guide} ${styles.pill}`} ref={guideRef}>
-                <button type="button" className={styles.pillOpen} onClick={() => setCollapsed(false)} aria-label={`Open the demo guide, step ${position}`}>
+                <Button unstyled type="button" className={styles.pillOpen} onClick={() => setCollapsed(false)} aria-label={`Open the demo guide, step ${position}`}>
                     <span className={styles.eyebrow}>Live demo</span>
                     <span className={styles.pillStep}>{step.title}</span>
-                </button>
-                <button type="button" className={styles.signupSmall} onClick={() => onSignup('demo_guide')}>Sign up</button>
+                </Button>
+                <Button unstyled type="button" className={styles.signupSmall} onClick={() => onSignup('demo_guide')}>Sign up</Button>
             </div>,
             document.body,
         );
@@ -118,9 +119,9 @@ export default function DemoGuide({ examples, onSignup, onExit }) {
                     <span className={styles.eyebrow}>Live demo</span>
                     <div className={styles.headerTools}>
                         <ThemeToggleButton />
-                        <button type="button" className={styles.iconButton} onClick={() => setCollapsed(true)} aria-label="Minimise the demo guide">
+                        <Button unstyled type="button" className={styles.iconButton} onClick={() => setCollapsed(true)} aria-label="Minimise the demo guide">
                             <span aria-hidden="true">–</span>
-                        </button>
+                        </Button>
                     </div>
                 </header>
 
@@ -128,7 +129,7 @@ export default function DemoGuide({ examples, onSignup, onExit }) {
                     {examples.map((example) => {
                         const selected = example.root_id === activeExample.root_id;
                         return (
-                            <button
+                            <Button unstyled
                                 type="button"
                                 key={example.root_id}
                                 className={`${styles.example} ${selected ? styles.exampleActive : ''}`}
@@ -138,7 +139,7 @@ export default function DemoGuide({ examples, onSignup, onExit }) {
                                 onClick={() => !selected && goTo(stepIndex, example)}
                             >
                                 <GoalIcon {...demoIconProps(example.icon)} size={26} />
-                            </button>
+                            </Button>
                         );
                     })}
                     <span className={styles.exampleName}>{activeExample.root_name || activeExample.label}</span>
@@ -152,22 +153,22 @@ export default function DemoGuide({ examples, onSignup, onExit }) {
                     <h2 className={styles.title} aria-live="polite">{step.title}</h2>
                     <p className={styles.text}>{step.body}</p>
                     <div className={styles.nav}>
-                        <button type="button" className={styles.secondary} onClick={() => goTo(stepIndex - 1)} disabled={stepIndex === 0}>
+                        <Button unstyled type="button" className={styles.secondary} onClick={() => goTo(stepIndex - 1)} disabled={stepIndex === 0}>
                             Back
-                        </button>
+                        </Button>
                         {isLast ? (
-                            <button type="button" className={styles.primary} onClick={() => onSignup('demo_tour_end')}>Sign up</button>
+                            <Button unstyled type="button" className={styles.primary} onClick={() => onSignup('demo_tour_end')}>Sign up</Button>
                         ) : (
-                            <button type="button" className={styles.primary} onClick={() => goTo(stepIndex + 1)}>Next</button>
+                            <Button unstyled type="button" className={styles.primary} onClick={() => goTo(stepIndex + 1)}>Next</Button>
                         )}
                     </div>
                 </div>
 
                 <footer className={styles.footer}>
                     {!isLast && (
-                        <button type="button" className={styles.link} onClick={() => onSignup('demo_guide')}>Sign up to build your own</button>
+                        <Button unstyled type="button" className={styles.link} onClick={() => onSignup('demo_guide')}>Sign up to build your own</Button>
                     )}
-                    <button type="button" className={styles.link} onClick={onExit}>Exit demo</button>
+                    <Button unstyled type="button" className={styles.link} onClick={onExit}>Exit demo</Button>
                 </footer>
             </section>
         </>,

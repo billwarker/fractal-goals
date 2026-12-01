@@ -29,6 +29,7 @@ import CircuitBuilderModal from '../components/circuits/CircuitBuilderModal';
 import CircuitDefinitionCard from '../components/circuits/CircuitDefinitionCard';
 import { useCircuits, useCircuitDefinitionMutations } from '../hooks/useCircuitQueries';
 import useManageActivitiesCatalogue from '../hooks/useManageActivitiesCatalogue';
+import Button from '../components/atoms/Button';
 
 
 const CATALOGUE_VIEWS = [
@@ -319,14 +320,14 @@ function ManageActivities() {
                 onDrop={catalogueView === 'activities' ? (e) => handleDrop(e, group.id) : undefined}
             >
                 <div className={styles.groupHeader}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <button
+                    <div className={styles.inlineBlock2}>
+                        <Button unstyled
                             onClick={() => toggleGroupCollapse(group.id)}
-                            className={styles.moveBtn}
-                            style={{ fontSize: '14px', width: '24px', height: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.05)', borderRadius: '4px' }}
+                            className={`${styles.moveBtn} ${styles.inlineBlock3}`}
+                           
                         >
                             {isCollapsed ? '+' : '-'}
-                        </button>
+                        </Button>
                         <div>
                             <h2 className={styles.groupTitle} style={{ fontSize: isRoot ? '20px' : '18px' }}>
                                 {group.name}
@@ -343,38 +344,40 @@ function ManageActivities() {
                         {/* Only show reorder for root groups for now to avoid complexity */}
                         {isRoot && (
                             <div className={styles.moveButtons}>
-                                <button
+                                <Button unstyled
                                     type="button"
                                     className={styles.moveBtn}
                                     onClick={() => handleMoveGroup(group, 'up')}
                                     disabled={getSiblings(group).findIndex(g => g.id === group.id) === 0}
                                     title="Move group up"
+                                    aria-label={`Move ${group.name} up`}
                                 >
                                     ↑
-                                </button>
-                                <button
+                                </Button>
+                                <Button unstyled
                                     type="button"
                                     className={styles.moveBtn}
                                     onClick={() => handleMoveGroup(group, 'down')}
                                     disabled={getSiblings(group).findIndex(g => g.id === group.id) === getSiblings(group).length - 1}
                                     title="Move group down"
+                                    aria-label={`Move ${group.name} down`}
                                 >
                                     ↓
-                                </button>
+                                </Button>
                             </div>
                         )}
-                        <button
+                        <Button unstyled
                             onClick={() => handleEditGroup(group)}
                             className={styles.editGroupBtn}
                         >
                             Edit
-                        </button>
-                        <button
+                        </Button>
+                        <Button unstyled
                             onClick={() => handleDeleteGroupClick(group)}
                             className={styles.deleteGroupBtn}
                         >
                             Delete
-                        </button>
+                        </Button>
                     </div>
                 </div>
 
@@ -382,7 +385,7 @@ function ManageActivities() {
                     <>
                         {/* Render Subgroups */}
                         {childrenGroups.length > 0 && (
-                            <div style={{ marginBottom: '20px' }}>
+                            <div className={styles.inlineBlock1}>
                                 {childrenGroups.map(child => renderGroup(child, level + 1))}
                             </div>
                         )}
@@ -414,7 +417,7 @@ function ManageActivities() {
                             </div>
                         ) : (
                             childrenGroups.length === 0 && (
-                                <div className={`${styles.emptyGroupState} ${styles.emptyGroupDropTarget}`} style={{ padding: '15px' }}>
+                                <div className={`${`${styles.emptyGroupState} ${styles.emptyGroupDropTarget}`} ${styles.inlineBlock4}`}>
                                     {isDragOver
                                         ? 'Drop activity here'
                                         : `No ${catalogueView === 'activities' ? 'activities' : 'activity circuits'} in this group`}
@@ -527,7 +530,7 @@ function ManageActivities() {
                         ))}
                     </div>
                     {ungroupedItems.length === 0 && rootGroups.length > 0 && !filteredCatalogue.hasSearch && catalogueView === 'activities' && (
-                        <div className={styles.emptyGroupState} style={{ padding: '15px', marginTop: '10px' }}>
+                        <div className={`${styles.emptyGroupState} ${styles.inlineBlock5}`}>
                             {dragOverGroupId === 'ungrouped' ? 'Drop activity here to ungroup' : 'Drag activities here to ungroup'}
                         </div>
                     )}

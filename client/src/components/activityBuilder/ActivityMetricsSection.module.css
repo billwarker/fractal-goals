@@ -156,3 +156,17 @@
         grid-column: auto;
     }
 }
+
+.inlineBlock1 {
+    color: var(--color-text-secondary);
+    font-weight: 600;
+}
+
+.inlineBlock2 {
+    color: var(--color-brand-danger);
+    padding: var(--spacing-sm);
+}
+
+.inlineBlock3 {
+    align-self: flex-start;
+}

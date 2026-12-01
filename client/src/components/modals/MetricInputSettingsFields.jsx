@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 
 import styles from './ManageMetricsModal.module.css';
+import Select from '../atoms/Select';
 
 const INPUT_TYPES = [
     { value: 'number', label: 'Number (decimal)' },
@@ -17,7 +18,7 @@ export default function MetricInputSettingsFields({ form, setField, setInputType
             <div className={styles.formRow}>
                 <div className={styles.fieldGroup}>
                     <label className={styles.fieldLabel} htmlFor="metric-input-type">Input type</label>
-                    <select
+                    <Select unstyled
                         id="metric-input-type"
                         className={styles.select}
                         value={form.input_type}
@@ -26,11 +27,11 @@ export default function MetricInputSettingsFields({ form, setField, setInputType
                         {INPUT_TYPES.map((type) => (
                             <option key={type.value} value={type.value}>{type.label}</option>
                         ))}
-                    </select>
+                    </Select>
                 </div>
                 <div className={styles.fieldGroup}>
                     <label className={styles.fieldLabel} htmlFor="metric-precision">Precision</label>
-                    <select
+                    <Select unstyled
                         id="metric-precision"
                         className={styles.select}
                         value={form.precision}
@@ -43,7 +44,7 @@ export default function MetricInputSettingsFields({ form, setField, setInputType
                                 {places} decimal {places === 1 ? 'place' : 'places'}
                             </option>
                         ))}
-                    </select>
+                    </Select>
                 </div>
             </div>
             <div id="metric-precision-hint" className={styles.inputHint}>

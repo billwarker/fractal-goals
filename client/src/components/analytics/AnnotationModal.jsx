@@ -4,6 +4,7 @@ import { EditPencilIcon } from '../atoms/AppIcons';
 import CloseButton from '../atoms/CloseButton';
 import ModalBackdrop from '../atoms/ModalBackdrop';
 import styles from './AnnotationModal.module.css';
+import Button from '../atoms/Button';
 
 /**
  * AnnotationModal - Modal for creating/editing visualization annotations.
@@ -107,21 +108,22 @@ function AnnotationModal({
                     onChange={(e) => setDraftContent(e.target.value)}
                     onKeyDown={handleKeyDown}
                     placeholder="Add your insight or note about this data..."
+                    aria-label="Annotation note"
                 />
 
                 <div className={styles.hint}>Press ⌘+Enter to save quickly</div>
 
                 <div className={`${styles.actions} ${isMobile ? styles.actionsMobile : ''}`}>
-                    <button className={styles.cancelBtn} onClick={handleClose}>
+                    <Button unstyled className={styles.cancelBtn} onClick={handleClose}>
                         Cancel
-                    </button>
-                    <button
+                    </Button>
+                    <Button unstyled
                         className={`${styles.saveBtn} ${content.trim() ? styles.saveBtnActive : styles.saveBtnDisabled}`}
                         onClick={handleSave}
                         disabled={!content.trim()}
                     >
                         Save Annotation
-                    </button>
+                    </Button>
                 </div>
             </div>
         </ModalBackdrop>

@@ -18,6 +18,7 @@ import GoalIcon from '../atoms/GoalIcon';
 import LoadingState from '../common/LoadingState';
 import NavigationSessionAction from './NavigationSessionAction';
 import styles from '../../AppRouter.module.css';
+import Button from '../atoms/Button';
 
 function FractalSwitcher({
     rootId,
@@ -116,7 +117,7 @@ function FractalSwitcher({
 
     return (
         <div className={`${styles.fractalSwitcher} ${isMobile ? styles.fractalSwitcherMobile : ''}`} ref={switcherRef}>
-            <button
+            <Button unstyled
                 type="button"
                 className={styles.fractalSwitcherButton}
                 aria-haspopup="menu"
@@ -146,7 +147,7 @@ function FractalSwitcher({
                     <span className={`fractal-title ${styles.fractalTitle}`}>{currentDisplay.name}</span>
                 )}
                 <span className={styles.fractalSwitcherChevron} aria-hidden="true">▾</span>
-            </button>
+            </Button>
 
             {isOpen && menuPosition && createPortal(
                 <div
@@ -167,7 +168,7 @@ function FractalSwitcher({
                     {!fractalsQuery.isLoading && switchableFractals.map((fractal) => {
                         const display = getFractalDisplay(fractal, null, goalLevels);
                         return (
-                            <button
+                            <Button unstyled
                                 key={fractal.id}
                                 type="button"
                                 role="menuitem"
@@ -185,7 +186,7 @@ function FractalSwitcher({
                                 <span className={`fractal-title ${styles.fractalTitle} ${styles.fractalSwitcherItemName}`}>
                                     {display.name}
                                 </span>
-                            </button>
+                            </Button>
                         );
                     })}
                 </div>,
@@ -304,14 +305,14 @@ export const NavigationHeader = ({ onOpenSettings, onOpenAgent, onHeightChange }
                             ))}
                         </nav>
                         {!isDemo && (
-                            <button className={`nav-text-link ${styles.mobileBtn}`} onClick={handleOpenSettings}>
+                            <Button unstyled className={`nav-text-link ${styles.mobileBtn}`} onClick={handleOpenSettings}>
                                 SETTINGS
-                            </button>
+                            </Button>
                         )}
                         {showAgentAction && (
-                            <button className={`nav-text-link ${styles.mobileBtn}`} onClick={onOpenAgent}>
+                            <Button unstyled className={`nav-text-link ${styles.mobileBtn}`} onClick={onOpenAgent}>
                                 ASK AI
-                            </button>
+                            </Button>
                         )}
                         {isDemo ? (
                             <a className={`nav-text-link home-link ${styles.mobileBtn}`} href={getLandingPageHref()}>
@@ -380,15 +381,15 @@ export const NavigationHeader = ({ onOpenSettings, onOpenAgent, onHeightChange }
                     <div className={`nav-separator ${styles.navSeparator}`}></div>
                     {showAgentAction && (
                         <>
-                            <button className="nav-text-link" onClick={onOpenAgent}>ASK AI</button>
+                            <Button unstyled className="nav-text-link" onClick={onOpenAgent}>ASK AI</Button>
                             <div className={`nav-separator ${styles.navSeparator}`}></div>
                         </>
                     )}
                     {!isDemo && (
                         <>
-                            <button className="nav-text-link" onClick={handleOpenSettings}>
+                            <Button unstyled className="nav-text-link" onClick={handleOpenSettings}>
                                 {isMobile ? 'SET' : 'SETTINGS'}
-                            </button>
+                            </Button>
                             <div className={`nav-separator ${styles.navSeparator}`}></div>
                         </>
                     )}

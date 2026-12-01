@@ -66,6 +66,7 @@ const DeleteProgramModal = ({ isOpen, onClose, onConfirm, programName, sessionCo
                                 value={confirmText}
                                 onChange={(e) => setConfirmText(e.target.value)}
                                 placeholder={`Type "${requireMatchingText}"`}
+                                aria-label={`Type "${requireMatchingText}" to confirm`}
                                 autoFocus
                                 fullWidth
                             />

@@ -2,6 +2,8 @@ import React from 'react';
 
 import { useActivityTagCatalog } from '../../../../hooks/useActivityTagCatalog';
 import { GROUP_DIMENSION_LABELS, normalizeGroupBy } from '../../../../utils/analyticsGroupBy';
+import Select from '../../../atoms/Select';
+import styles from './GroupByControl.module.css';
 
 /**
  * "Group by" for charts that declare `capabilities.groupBy`: one of those dimensions, and for tags,
@@ -14,9 +16,9 @@ export default function GroupByControl({ context, dimensions }) {
     const families = catalog.families || [];
     return (
         <>
-            <label className="sessions-query-field" style={{ marginTop: 12 }}>
+            <label className={`sessions-query-field ${styles.inlineBlock1}`}>
                 <span>Group by</span>
-                <select
+                <Select unstyled
                     value={groupBy?.dimension || ''}
                     onChange={(event) => context.updateVisualizationState({
                         groupBy: event.target.value ? { dimension: event.target.value } : null,
@@ -26,12 +28,12 @@ export default function GroupByControl({ context, dimensions }) {
                     {dimensions.map((dimension) => (
                         <option key={dimension} value={dimension}>{GROUP_DIMENSION_LABELS[dimension]}</option>
                     ))}
-                </select>
+                </Select>
             </label>
             {groupBy?.dimension === 'tag' && families.length > 0 ? (
-                <label className="sessions-query-field" style={{ marginTop: 8 }}>
+                <label className={`sessions-query-field ${styles.inlineBlock2}`}>
                     <span>Tag family</span>
-                    <select
+                    <Select unstyled
                         value={groupBy.familyId || ''}
                         onChange={(event) => context.updateVisualizationState({
                             groupBy: { dimension: 'tag', familyId: event.target.value || null },
@@ -39,7 +41,7 @@ export default function GroupByControl({ context, dimensions }) {
                     >
                         <option value="">Any tag</option>
                         {families.map((family) => <option key={family.id} value={family.id}>{family.name}</option>)}
-                    </select>
+                    </Select>
                 </label>
             ) : null}
         </>

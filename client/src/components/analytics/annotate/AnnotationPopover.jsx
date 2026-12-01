@@ -5,6 +5,7 @@ import { buildConditionPayload } from '../../../utils/goalConditions';
 import { describeProgress } from '../../../utils/goalConditionText';
 import Button from '../../atoms/Button';
 import styles from './Annotation.module.css';
+import Select from '../../atoms/Select';
 
 /**
  * A pinned chart point: the goal it would set, then "Create goal…" (the goal modal, seeded) or
@@ -52,10 +53,10 @@ export default function AnnotationPopover({ rootId, pin, goals, onCreate, onUpda
                 <div className={styles.existing}>
                     <label className={styles.field}>
                         <span>Or update a goal on this activity</span>
-                        <select value={goalId} onChange={(event) => setGoalId(event.target.value)}>
+                        <Select unstyled value={goalId} onChange={(event) => setGoalId(event.target.value)}>
                             <option value="">Choose a goal…</option>
                             {goals.map((goal) => <option key={goal.goal_id} value={goal.goal_id}>{goal.goal_name}</option>)}
-                        </select>
+                        </Select>
                     </label>
                     {goalId ? (
                         <>

@@ -141,6 +141,7 @@ function NoteComposer({
                             onKeyDown={handleKeyDown}
                             onPaste={handlePaste}
                             placeholder="Write a note… (Markdown supported; paste a YouTube, Instagram, Google Drive, or direct video link to embed it. ⌘Enter to submit)"
+                            aria-label="Note content"
                             rows={4}
                         />
                     )}

@@ -62,7 +62,7 @@ function GoalEditForm({
             style={{ '--goal-edit-accent': goalColor }}
         >
             <div className={styles.fieldGroup}>
-                <label className={styles.label} style={{ color: 'var(--color-text-primary)' }} htmlFor="goal-name">
+                <label className={`${styles.label} ${styles.inlineBlock1}`} htmlFor="goal-name">
                     Name
                 </label>
                 <Input
@@ -75,7 +75,7 @@ function GoalEditForm({
             </div>
 
             <div className={styles.fieldGroup}>
-                <label className={styles.label} style={{ color: 'var(--color-text-primary)' }} htmlFor="goal-description">
+                <label className={`${styles.label} ${styles.inlineBlock1}`} htmlFor="goal-description">
                     Description
                 </label>
                 {descriptionAttachments ? (
@@ -108,7 +108,7 @@ function GoalEditForm({
             {/* Review - SMART "R" (Reviewed), on levels that review goals */}
             {usesReviews && mode !== 'create' && setReviewCadence && (
                 <div className={styles.fieldGroup}>
-                    <label className={styles.label} style={{ color: 'var(--color-text-primary)' }}>
+                    <label className={`${styles.label} ${styles.inlineBlock1}`}>
                         Review (SMART)
                     </label>
                     <GoalReviewCadence
@@ -128,7 +128,7 @@ function GoalEditForm({
 
             <div className={styles.dateRow}>
                 <div className={styles.fieldGroup}>
-                    <label className={styles.label} style={{ color: 'var(--color-text-primary)' }} htmlFor="goal-started-at">
+                    <label className={`${styles.label} ${styles.inlineBlock1}`} htmlFor="goal-started-at">
                         Start date
                     </label>
                     <Input
@@ -141,7 +141,7 @@ function GoalEditForm({
                 </div>
                 {!isExecutionGoalType(goalType) && (
                     <div className={styles.fieldGroup}>
-                        <label className={styles.label} style={{ color: 'var(--color-text-primary)' }} htmlFor="goal-deadline">
+                        <label className={`${styles.label} ${styles.inlineBlock1}`} htmlFor="goal-deadline">
                             Deadline
                         </label>
                         <Input
@@ -165,7 +165,7 @@ function GoalEditForm({
             ) : null}
 
             <div className={styles.fieldGroup}>
-                <label className={styles.label} style={{ color: 'var(--color-text-primary)' }}>
+                <label className={`${styles.label} ${styles.inlineBlock1}`}>
                     How does this goal complete?
                 </label>
                 <CompletionConditionEditor

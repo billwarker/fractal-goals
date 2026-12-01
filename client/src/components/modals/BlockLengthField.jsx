@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 
 import styles from './ProgramBlockModal.module.css';
+import Input from '../atoms/Input';
 
 const DAY_MS = 86400000;
 
@@ -27,7 +28,7 @@ export default function BlockLengthField({ startDate, endDate, programEnd, onEnd
     return (
         <div className={styles.field}>
             <label className={styles.colorLabel} htmlFor="block-length-weeks">Length (weeks)</label>
-            <input
+            <Input unstyled
                 id="block-length-weeks"
                 className={styles.numberInput}
                 type="number"

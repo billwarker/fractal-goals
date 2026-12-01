@@ -229,7 +229,7 @@ function GoalModalInner({ onClose, onSubmit, parent }) {
                                                 onMouseEnter={() => setGuidanceType(option.type)}
                                                 onMouseLeave={() => setGuidanceType(goalType)}
                                             >
-                                                <button type="button" className={styles.iconPickerTrigger}
+                                                <Button unstyled type="button" className={styles.iconPickerTrigger}
                                                     onClick={() => {
                                                         if (!selected) {
                                                             selectGoalType(option.type);
@@ -241,9 +241,9 @@ function GoalModalInner({ onClose, onSubmit, parent }) {
                                                     <PreviewIcon shape={levelStyles[option.type].icon} color={levelStyles[option.type].color}
                                                         secondaryColor={levelStyles[option.type].secondary_color}
                                                         isSmart={previewSmart} size={54} />
-                                                </button>
+                                                </Button>
                                                 <label className={styles.goalTypeChoice} onFocus={() => setGuidanceType(option.type)}>
-                                                    <input type="radio" name="goal-type" value={option.type} checked={selected}
+                                                    <Input unstyled type="radio" name="goal-type" value={option.type} checked={selected}
                                                         onChange={handleGoalTypeChange} aria-describedby="goal-type-guidance"
                                                         className={styles.visuallyHidden} required />
                                                     <span className={styles.goalTypeName} style={{
@@ -262,12 +262,12 @@ function GoalModalInner({ onClose, onSubmit, parent }) {
                                                 </div>
                                                 {openIconPickerType === option.type && (
                                                     <div className={styles.shapeTray} role="listbox" aria-label={`${option.label} icon choices`}>
-                                                        {ICON_SHAPES.map((shape) => <button type="button" key={shape.value}
+                                                        {ICON_SHAPES.map((shape) => <Button unstyled type="button" key={shape.value}
                                                             className={`${styles.shapeTrayOption} ${levelStyles[option.type].icon === shape.value ? styles.shapeTrayOptionSelected : ''}`}
                                                             onClick={() => { updateLevelStyle(option.type, { icon: shape.value }); setOpenIconPickerType(null); }}
                                                             aria-label={shape.label} aria-selected={levelStyles[option.type].icon === shape.value} role="option">
                                                             <GoalIcon shape={shape.value} color={levelStyles[option.type].color} size={24} />
-                                                        </button>)}
+                                                        </Button>)}
                                                     </div>
                                                 )}
                                             </div>
@@ -296,12 +296,12 @@ function GoalModalInner({ onClose, onSubmit, parent }) {
                             }} className={styles.randomizeButton} aria-label="Randomize all goal level icons">
                                 Shuffle Icons
                             </Button>
-                            <button type="button"
+                            <Button unstyled type="button"
                                 onMouseEnter={() => setPreviewSmart(true)} onMouseLeave={() => setPreviewSmart(false)}
                                 onFocus={() => setPreviewSmart(true)} onBlur={() => setPreviewSmart(false)}
                                 className={styles.smartPreviewButton} aria-label="Preview SMART goal styling">
                                 <SmartBadge color={levelStyles[goalType].color} />
-                            </button>
+                            </Button>
                         </div>
                       )}
                       {!parent && (
@@ -330,7 +330,7 @@ function GoalModalInner({ onClose, onSubmit, parent }) {
                     <div className={styles.formGroup}>
                         <label htmlFor="goal-description" className={styles.label}>
                             Description {!descriptionRequired && <span className={styles.optionalLabel}>Optional</span>}
-                            {descriptionRequired && <span style={{ color: 'var(--color-brand-danger)' }}>*</span>}
+                            {descriptionRequired && <span className={styles.inlineBlock1}>*</span>}
                         </label>
                         <textarea
                             id="goal-description"

@@ -639,3 +639,7 @@
     border-top: none;
     border-radius: 0 0 var(--border-radius-sm) var(--border-radius-sm);
 }
+
+.inlineBlock1 {
+    width: min(400px, 90vw);
+}

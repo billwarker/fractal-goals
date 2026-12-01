@@ -557,3 +557,20 @@
     font-size: 10px;
     color: var(--color-text-muted);
 }
+
+.inlineBlock1 {
+    position: relative;
+}
+
+.inlineBlock1 {
+    margin-top: var(--spacing-md);
+}
+
+.inlineBlock2 {
+    padding: 0 var(--spacing-sm);
+    min-width: 32px;
+}
+
+.inlineBlock3 {
+    padding: 0 var(--spacing-sm);
+}

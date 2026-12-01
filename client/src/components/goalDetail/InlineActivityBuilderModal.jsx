@@ -22,8 +22,8 @@ function InlineActivityBuilderModal({ rootId, goalId = null, activityGroups = []
         <ModalBackdrop className={styles.topLayerModalOverlay} onClose={onCancel}>
             <div className={styles.topLayerModalContent} onClick={(event) => event.stopPropagation()}>
                 <div className={styles.activityBuilderHeader}>
-                    <Button unstyled onClick={onCancel} className={styles.backButton}>←</Button>
-                    <h3 style={{ margin: 0, fontSize: '16px', color: 'var(--color-text-primary)', flex: 1 }}>
+                    <Button unstyled onClick={onCancel} className={styles.backButton} aria-label="Back">←</Button>
+                    <h3 className={styles.inlineBlock1}>
                         {draftName.trim()
                             ? `${activityTemplate ? 'Copy Activity' : 'Create New Activity'}: ${draftName.trim()}`
                             : (activityTemplate ? 'Copy Activity' : 'Create New Activity')}

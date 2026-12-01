@@ -88,8 +88,8 @@ export default function NoteOptionsMenu({ items, label = 'Note options', classNa
                     id={menuId}
                     role="menu"
                     aria-label={label}
-                    className={styles.optionsMenu}
-                    style={{ visibility: 'hidden', top: 0, right: 0 }}
+                    className={`${styles.optionsMenu} ${styles.inlineBlock1}`}
+                   
                     onClick={(event) => event.stopPropagation()}
                 >
                     {items.map((item) => (

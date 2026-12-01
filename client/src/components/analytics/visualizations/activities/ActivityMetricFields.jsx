@@ -1,6 +1,8 @@
 import React from 'react';
 
 import '../../../sessions/SessionsQuerySidebar.css';
+import Button from '../../../atoms/Button';
+import Select from '../../../atoms/Select';
 
 /**
  * Form fields for choosing what an activity chart plots, shared by Analytics' activity controls
@@ -14,11 +16,11 @@ export function SetsHandlingField({ value = 'top', onChange, allowTotal = false,
     return (
         <label className={`sessions-query-field ${className}`.trim()}>
             <span>Sets</span>
-            <select value={value} onChange={(event) => onChange(event.target.value)}>
+            <Select unstyled value={value} onChange={(event) => onChange(event.target.value)}>
                 <option value="top">Top Set</option>
                 <option value="average">Average</option>
                 {allowTotal ? <option value="total">Total</option> : null}
-            </select>
+            </Select>
         </label>
     );
 }
@@ -28,9 +30,9 @@ export function MetricSelectField({ label, value, options = [], onChange, classN
     return (
         <label className={`sessions-query-field ${className}`.trim()}>
             <span>{label}</span>
-            <select value={value || ''} onChange={(event) => onChange(options.find((metric) => metric.id === event.target.value) || null)}>
+            <Select unstyled value={value || ''} onChange={(event) => onChange(options.find((metric) => metric.id === event.target.value) || null)}>
                 {options.map((metric) => <option key={metric.id} value={metric.id}>{metricLabel(metric)}</option>)}
-            </select>
+            </Select>
         </label>
     );
 }
@@ -50,7 +52,7 @@ export function MetricChipsField({ label = 'Metrics', options = [], selected = [
             </div>
             <div className="sessions-query-chip-group">
                 {options.map((metric) => (
-                    <button
+                    <Button unstyled
                         key={metric.id}
                         type="button"
                         className={`sessions-query-chip ${selected.includes(metric.id) ? 'active' : ''}`}
@@ -58,7 +60,7 @@ export function MetricChipsField({ label = 'Metrics', options = [], selected = [
                         onClick={() => toggle(metric.id)}
                     >
                         {metric.name}
-                    </button>
+                    </Button>
                 ))}
             </div>
         </div>

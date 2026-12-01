@@ -82,7 +82,7 @@ function MembershipSection({ account }) {
                             <ul className={styles.scopeOptions}>
                                 <li>
                                     <label className={styles.scopeOption}>
-                                        <input
+                                        <Input unstyled
                                             type="checkbox"
                                             checked={selectedQuotaRootIds.length === 0}
                                             onChange={() => setSelectedQuotaRootIds([])}
@@ -94,7 +94,7 @@ function MembershipSection({ account }) {
                                 {availableFractals.map((fractal) => (
                                     <li key={fractal.id}>
                                         <label className={styles.scopeOption}>
-                                            <input
+                                            <Input unstyled
                                                 type="checkbox"
                                                 checked={selectedQuotaRootIds.includes(fractal.id)}
                                                 onChange={() => handleQuotaRootToggle(fractal.id)}

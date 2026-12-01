@@ -593,3 +593,9 @@
         margin-block: -6px;
     }
 }
+
+.inlineBlock1 {
+    visibility: hidden;
+    top: 0;
+    right: 0;
+}

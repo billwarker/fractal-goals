@@ -7,6 +7,8 @@ import notify from '../../utils/notify';
 import styles from '../../pages/Admin.module.css';
 import panelStyles from './UsageStoragePanel.module.css';
 import viewStyles from './UsageViews.module.css';
+import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 
 const QUOTA_WARNING_SHARE = 0.8;
 
@@ -162,7 +164,7 @@ function UsageStoragePanel({ storage, retention, exportState }) {
             </p>
             <div className={styles.userCreator}>
                 <label htmlFor="analytics-live-days">Keep in Postgres after export (days)</label>
-                <input
+                <Input unstyled
                     id="analytics-live-days"
                     type="number"
                     min="30"
@@ -170,20 +172,20 @@ function UsageStoragePanel({ storage, retention, exportState }) {
                     value={liveDays}
                     onChange={(event) => setRetentionDaysDraft(event.target.value)}
                 />
-                <button
+                <Button unstyled
                     type="button"
                     onClick={() => retentionMutation.mutate(Number(liveDays))}
                     disabled={retentionMutation.isPending}
                 >
                     Save Live Window
-                </button>
-                <button
+                </Button>
+                <Button unstyled
                     type="button"
                     onClick={handlePrune}
                     disabled={pruneMutation.isPending}
                 >
                     {pruneMutation.isPending ? 'Flushing...' : 'Flush Exported Events'}
-                </button>
+                </Button>
             </div>
 
             <p>

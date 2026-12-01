@@ -7,6 +7,9 @@ import notify from '../../utils/notify';
 import LoadingState from '../common/LoadingState';
 import { copyText, saveFile } from '../../platform';
 import styles from '../../pages/Admin.module.css';
+import Button from '../atoms/Button';
+import Input from '../atoms/Input';
+import Select from '../atoms/Select';
 
 const ADMIN_BETA_SIGNUPS_KEY = ['admin', 'beta-signups'];
 
@@ -88,25 +91,25 @@ export default function BetaSignupsPanel({ enabled }) {
                     {BETA_STATUS_FILTERS.map((filter) => {
                         const count = filter.key === '' ? counts.total : counts[filter.key];
                         return (
-                            <button
+                            <Button unstyled
                                 key={filter.key || 'all'}
                                 className={statusFilter === filter.key ? styles.activeTab : ''}
                                 onClick={() => setStatusFilter(filter.key)}
                             >
                                 {filter.label}{typeof count === 'number' ? ` (${count})` : ''}
-                            </button>
+                            </Button>
                         );
                     })}
                 </div>
-                <input
+                <Input unstyled
                     className={styles.search}
                     placeholder="Search email or goal"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                 />
                 <div className={styles.betaSignupActions}>
-                    <button onClick={copyAllEmails} disabled={requests.length === 0}>Copy all emails</button>
-                    <button onClick={exportCsv} disabled={requests.length === 0}>Export CSV</button>
+                    <Button unstyled onClick={copyAllEmails} disabled={requests.length === 0}>Copy all emails</Button>
+                    <Button unstyled onClick={exportCsv} disabled={requests.length === 0}>Export CSV</Button>
                 </div>
             </div>
 
@@ -134,7 +137,7 @@ export default function BetaSignupsPanel({ enabled }) {
                                 <td>{request.email}</td>
                                 <td>{request.use_case || '-'}</td>
                                 <td>
-                                    <select
+                                    <Select unstyled
                                         value={request.status}
                                         onChange={(event) => statusMutation.mutate({ id: request.id, status: event.target.value })}
                                         disabled={statusMutation.isPending}
@@ -142,20 +145,20 @@ export default function BetaSignupsPanel({ enabled }) {
                                         {BETA_NEXT_STATUS.map((status) => (
                                             <option key={status} value={status}>{status}</option>
                                         ))}
-                                    </select>
+                                    </Select>
                                 </td>
                                 <td>{request.source}</td>
                                 <td>{formatDate(request.created_at)}</td>
                                 <td>{formatDate(request.last_invite_email_sent_at)}</td>
                                 <td>{request.invite_email_status || '-'}</td>
                                 <td>
-                                    <button
+                                    <Button unstyled
                                         onClick={() => inviteMutation.mutate(request.id)}
                                         disabled={inviteMutation.isPending}
                                     >
                                         Send invite
-                                    </button>
-                                    <button onClick={() => { copyText(request.email).catch(() => {}); }}>Copy email</button>
+                                    </Button>
+                                    <Button unstyled onClick={() => { copyText(request.email).catch(() => {}); }}>Copy email</Button>
                                 </td>
                             </tr>
                         ))}

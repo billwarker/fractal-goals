@@ -8,9 +8,12 @@
 //   node client/scripts/check-web-styles.mjs [--update] [--top 15]
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const require = createRequire(path.join(root, 'client/package.json'));
+const espree = require('espree');
 const SOURCES = path.join(root, 'client/src');
 const BUDGET = path.join(root, 'client/web-style-budget.json');
 const args = process.argv.slice(2);
@@ -18,6 +21,7 @@ const args = process.argv.slice(2);
 const ONE_OFF_COMMENT = /\/\*\s*one-off:\s*\S[\s\S]*?\*\//;
 const ATOMS_DIR = /\/components\/atoms\//;
 const IGNORED_PATH = /\/(__tests__|gallery)\/|\.test\.(?:jsx?|tsx?)$/;
+const A11Y_SKIP_PATH = /\/(admin|landing|demo)\/|\/pages\/Admin\.jsx$/;
 
 const CSS_LENGTH_PROPS = {
     fontSize: /^\s*font-size\s*:\s*([^;]+)/,
@@ -117,8 +121,132 @@ function scanJsx(source, isAtom) {
     return byKind;
 }
 
+function jsxTagName(opening) {
+    const n = opening.name;
+    if (!n) return '';
+    if (n.type === 'JSXIdentifier') return n.name;
+    if (n.type === 'JSXMemberExpression') return `${n.object.name}.${n.property.name}`;
+    return '';
+}
+
+function jsxHasAttr(opening, name) {
+    return opening.attributes.some((a) => a.type === 'JSXAttribute' && a.name?.name === name);
+}
+
+function jsxGetAttrVal(opening, name, src) {
+    const a = opening.attributes.find((attr) => attr.type === 'JSXAttribute' && attr.name?.name === name);
+    if (!a || !a.value) return null;
+    if (a.value.type === 'Literal') return String(a.value.value);
+    return src.slice(a.value.start, a.value.end);
+}
+
+function jsxHasSpread(opening) {
+    return opening.attributes.some((a) => a.type === 'JSXSpreadAttribute');
+}
+
+function jsxHasVisibleText(node, src) {
+    for (const c of node.children || []) {
+        if (c.type === 'JSXText') {
+            const t = c.value.trim();
+            if (t && /[A-Za-z0-9]/.test(t)) return true;
+        } else if (c.type === 'JSXExpressionContainer' && c.expression && c.expression.type !== 'JSXEmptyExpression') {
+            if (c.expression.type === 'ConditionalExpression') {
+                // e.g. {isLoading ? <Spinner /> : 'Load more'}
+                const code = src.slice(c.expression.start, c.expression.end);
+                if (/[A-Za-z]{2,}/.test(code.replace(/<[^>]+>/g, ''))) return true;
+            } else {
+                const code = src.slice(c.expression.start, c.expression.end);
+                if (!/^<|Icon|Spinner/.test(code)) return true;
+            }
+        } else if (c.type === 'JSXElement') {
+            const t = jsxTagName(c.openingElement);
+            if (!/Icon$|Spinner$/.test(t) && jsxHasVisibleText(c, src)) return true;
+        } else if (c.type === 'JSXFragment') {
+            if (jsxHasVisibleText(c, src)) return true;
+        }
+    }
+    return false;
+}
+
+function scanUnnamedControls(source, relative) {
+    let ast;
+    try {
+        ast = espree.parse(source, { ecmaVersion: 'latest', sourceType: 'module', ecmaFeatures: { jsx: true }, loc: true });
+    } catch {
+        return [];
+    }
+    const labelFors = new Set();
+    function collect(node) {
+        if (!node || typeof node !== 'object') return;
+        if (node.type === 'JSXOpeningElement') {
+            const t = jsxTagName(node);
+            if (t === 'label') {
+                const v = jsxGetAttrVal(node, 'htmlFor', source);
+                if (v) labelFors.add(v);
+            } else if (t === 'SettingsRow') {
+                const v = jsxGetAttrVal(node, 'controlId', source);
+                if (v) labelFors.add(v);
+            }
+        }
+        for (const k of Object.keys(node)) {
+            if (k === 'loc' || k === 'parent') continue;
+            const v = node[k];
+            if (Array.isArray(v)) v.forEach(collect);
+            else if (v && typeof v === 'object' && v.type) collect(v);
+        }
+    }
+    collect(ast);
+
+    const issues = [];
+    function visit(node, inLabel) {
+        if (!node || typeof node !== 'object') return;
+        let nextInLabel = inLabel;
+        if (node.type === 'JSXElement') {
+            const opening = node.openingElement;
+            const t = jsxTagName(opening);
+            if (t === 'label') nextInLabel = true;
+            if (t === 'button' || t === 'Button' || t === 'IconButton') {
+                const named = jsxHasAttr(opening, 'aria-label')
+                    || jsxHasAttr(opening, 'aria-labelledby')
+                    || jsxHasSpread(opening)
+                    || jsxHasVisibleText(node, source);
+                if (!named) {
+                    issues.push(`${relative}:${opening.loc.start.line} <${t}> has no accessible name (add text, aria-label, or aria-labelledby)`);
+                }
+            }
+            if (t === 'input' || t === 'Input' || t === 'select' || t === 'Select' || t === 'textarea' || t === 'TextArea') {
+                const typeVal = jsxGetAttrVal(opening, 'type', source);
+                const hidden = jsxHasAttr(opening, 'hidden')
+                    || jsxGetAttrVal(opening, 'aria-hidden', source) === 'true'
+                    || typeVal === 'hidden';
+                if (!hidden) {
+                    const idVal = jsxGetAttrVal(opening, 'id', source);
+                    const named = inLabel
+                        || jsxHasAttr(opening, 'aria-label')
+                        || jsxHasAttr(opening, 'aria-labelledby')
+                        || jsxHasAttr(opening, 'label')
+                        || (idVal && (labelFors.has(idVal) || (idVal === '{id}' && labelFors.size > 0)))
+                        || jsxHasSpread(opening);
+                    if (!named) {
+                        issues.push(`${relative}:${opening.loc.start.line} <${t}> has no accessible name (add label, aria-label, aria-labelledby, or associate a <label>)`);
+                    }
+                }
+            }
+        }
+        for (const k of Object.keys(node)) {
+            if (k === 'loc' || k === 'parent') continue;
+            const v = node[k];
+            if (Array.isArray(v)) v.forEach((c) => visit(c, nextInLabel));
+            else if (v && typeof v === 'object' && v.type) visit(v, nextInLabel);
+        }
+    }
+    visit(ast, false);
+    return issues;
+}
+
 export function scanWebStyles() {
     const counts = {};
+    const unnamedControls = [];
     const totalsByKind = {
         fontSize: 0,
         padding: 0,
@@ -138,9 +266,14 @@ export function scanWebStyles() {
         if (IGNORED_PATH.test(`/${relative}`)) continue;
 
         const source = fs.readFileSync(file, 'utf8');
+        const isAtom = ATOMS_DIR.test(`/${relative}`);
         const byKind = file.endsWith('.css')
             ? scanCss(source)
-            : scanJsx(source, ATOMS_DIR.test(`/${relative}`));
+            : scanJsx(source, isAtom);
+
+        if (file.endsWith('.jsx') && !isAtom && !A11Y_SKIP_PATH.test(`/${relative}`)) {
+            unnamedControls.push(...scanUnnamedControls(source, relative));
+        }
 
         const total = Object.values(byKind).reduce((sum, count) => sum + count, 0);
         if (total > 0) {
@@ -150,17 +283,20 @@ export function scanWebStyles() {
     }
 
     const total = Object.values(counts).reduce((sum, entry) => sum + entry.total, 0);
-    return { counts, total, totalsByKind };
+    return { counts, total, totalsByKind, unnamedControls };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-    const { counts, total, totalsByKind } = scanWebStyles();
+    const { counts, total, totalsByKind, unnamedControls } = scanWebStyles();
     const hasBudget = fs.existsSync(BUDGET);
     const budget = hasBudget ? JSON.parse(fs.readFileSync(BUDGET, 'utf8')).files : {};
 
-    const problems = Object.entries(counts)
-        .filter(([file, entry]) => entry.total > (budget[file] ?? 0))
-        .map(([file, entry]) => `${file}: ${entry.total} web style literals/raw controls (budget ${budget[file] ?? 0}). Use design tokens, CSS modules, or atoms (or mark with /* one-off: reason */).`);
+    const problems = [
+        ...Object.entries(counts)
+            .filter(([file, entry]) => entry.total > (budget[file] ?? 0))
+            .map(([file, entry]) => `${file}: ${entry.total} web style literals/raw controls (budget ${budget[file] ?? 0}). Use design tokens, CSS modules, or atoms (or mark with /* one-off: reason */).`),
+        ...unnamedControls,
+    ];
 
     if (args.includes('--update')) {
         const files = Object.fromEntries(

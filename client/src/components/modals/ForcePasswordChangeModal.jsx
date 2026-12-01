@@ -82,7 +82,7 @@ function ForcePasswordChangeModal() {
         >
             <form onSubmit={handleSubmit(onSubmit)} className={styles.form}>
                 <ModalBody>
-                    <Text size="sm" color="muted" style={{ marginBottom: '12px' }}>
+                    <Text size="sm" color="muted" className={styles.inlineBlock5}>
                         An administrator requires you to set a new password before continuing.
                     </Text>
                     <div className={styles.formGroup}>
@@ -113,7 +113,7 @@ function ForcePasswordChangeModal() {
                             placeholder="••••••••"
                             fullWidth
                         />
-                        <Text size="xs" color="muted" style={{ marginTop: '4px', opacity: 0.8 }}>
+                        <Text size="xs" color="muted" className={styles.inlineBlock6}>
                             Password must be at least 8 characters long, contain an uppercase letter, and a number.
                         </Text>
                     </div>

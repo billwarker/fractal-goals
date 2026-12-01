@@ -18,6 +18,8 @@ import PrivacySettings from './PrivacySettings';
 import ReminderSettings from './ReminderSettings';
 import SettingsSection, { SettingsRow, rowDescriptionId } from './SettingsSection';
 import styles from './SettingsControls.module.css';
+import Input from '../atoms/Input';
+import Select from '../atoms/Select';
 
 const deviceTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -41,7 +43,7 @@ function RegionalSettings() {
                 />
             </SettingsRow>
             <SettingsRow label="Timezone" controlId="settings-timezone">
-                <select
+                <Select unstyled
                     id="settings-timezone"
                     className={styles.select}
                     value={matchesDevice ? deviceTimezone() : preference}
@@ -49,7 +51,7 @@ function RegionalSettings() {
                     disabled={matchesDevice}
                 >
                     {timezones.map((zone) => <option key={zone} value={zone}>{zone}</option>)}
-                </select>
+                </Select>
             </SettingsRow>
         </SettingsSection>
     );
@@ -86,7 +88,7 @@ function FractalActivitySettings({ rootId }) {
                 controlId="settings-active-goal-window"
             >
                 <span className={styles.withUnit}>
-                    <input
+                    <Input unstyled
                         id="settings-active-goal-window"
                         aria-describedby={rowDescriptionId('settings-active-goal-window')}
                         className={`${styles.input} ${styles.number}`}
@@ -120,7 +122,7 @@ function FractalActivitySettings({ rootId }) {
                 description="How the difference from the previous instance is written."
                 controlId="settings-delta-format"
             >
-                <select
+                <Select unstyled
                     id="settings-delta-format"
                     aria-describedby={rowDescriptionId('settings-delta-format')}
                     className={styles.select}
@@ -130,7 +132,7 @@ function FractalActivitySettings({ rootId }) {
                 >
                     <option value="percent">Percent (▲12%)</option>
                     <option value="absolute">Absolute (+5)</option>
-                </select>
+                </Select>
             </SettingsRow>
         </SettingsSection>
     );

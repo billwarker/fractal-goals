@@ -144,3 +144,32 @@
         margin-block: -8px;
     }
 }
+
+.inlineBlock1 {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+.inlineBlock2 {
+    margin-top: var(--spacing-xs);
+    opacity: 0.8;
+}
+
+.inlineBlock3 {
+    font-weight: bold;
+}
+
+.inlineBlock4 {
+    margin-right: var(--spacing-sm);
+}
+
+.inlineBlock5 {
+    margin-bottom: var(--spacing-md);
+}
+
+.inlineBlock6 {
+    margin-top: var(--spacing-xs);
+    opacity: 0.8;
+}

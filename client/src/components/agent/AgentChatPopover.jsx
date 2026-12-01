@@ -7,6 +7,8 @@ import LoadingState from '../common/LoadingState';
 import AgentProposalReview from './AgentProposalReview';
 import { getErrorMessage } from './agentChatFormatting';
 import styles from './AgentChatPopover.module.css';
+import Button from '../atoms/Button';
+import Select from '../atoms/Select';
 
 const EMPTY = [];
 
@@ -107,7 +109,7 @@ function AgentChatPopover({ rootId, isOpen, onClose }) {
         <aside className={styles.dialog} role="dialog" aria-modal="false" aria-labelledby="agent-chat-title">
             <header className={styles.header}>
                 <div className={styles.headerTitle}><span className={styles.statusDot} aria-hidden="true" /><div><h2 id="agent-chat-title">Ask AI</h2><p>{statusText}</p></div></div>
-                <button className={styles.minimizeButton} type="button" onClick={onClose} aria-label="Minimize AI assistant" title="Minimize"><span aria-hidden="true">−</span></button>
+                <Button unstyled className={styles.minimizeButton} type="button" onClick={onClose} aria-label="Minimize AI assistant" title="Minimize"><span aria-hidden="true">−</span></Button>
             </header>
             <div className={styles.content}>
                 {!embeddedEnabled && <p className={styles.notice} role="status">The embedded assistant is disabled for this deployment. An administrator must enable it after configuring provider keys, pricing, privacy approval, and spend limits.</p>}
@@ -119,8 +121,8 @@ function AgentChatPopover({ rootId, isOpen, onClose }) {
                     {conversationQuery.isLoading && <LoadingState variant="inline" label="Loading conversation…" />}
                     {conversationQuery.isError && <p className={styles.error} role="alert">Could not load this conversation: {getErrorMessage(conversationQuery.error)}</p>}
                 </div>
-                {proposal && <section className={styles.section} aria-labelledby="agent-review-heading"><div className={styles.sectionHeading}><h3 id="agent-review-heading">Review proposed changes</h3><span className={styles.status}>{proposal.status.replaceAll('_', ' ')}</span></div><AgentProposalReview proposal={proposal} isPending={decide.isPending} onDecision={(decision) => decide.mutate({ item: proposal, decision })} error={decide.error} />{latestRun && ['queued', 'running'].includes(latestRun.status) && <button type="button" disabled={cancelRun.isPending} onClick={() => cancelRun.mutate(latestRun.id)}>Cancel assistant turn</button>}</section>}
-                {embeddedEnabled && <form className={styles.form} onSubmit={handleSubmit}><label htmlFor="agent-provider">Provider</label><select id="agent-provider" value={selectedProvider} onChange={(event) => setProvider(event.target.value)} disabled={providers.length === 0 || sendMessage.isPending}><option value="">Choose a provider</option>{providers.map((item) => <option key={item.id} value={item.id}>{item.id === 'openai' ? 'OpenAI' : 'Anthropic'} · {item.model}</option>)}</select><div className={styles.composer}><textarea id="agent-request" ref={composerRef} aria-label="Message" rows={3} maxLength={4000} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Ask Fractal AI to create or update goals, sessions, activities, metrics, programs, notes, and more…" /><div className={styles.formFooter}><span>{message.length}/4000</span><button type="submit" disabled={!selectedProvider || !message.trim() || sendMessage.isPending}>{sendMessage.isPending ? 'Sending…' : 'Send'}</button></div></div>{sendMessage.isError && <p className={styles.error} role="alert">Could not send the message: {getErrorMessage(sendMessage.error)}</p>}</form>}
+                {proposal && <section className={styles.section} aria-labelledby="agent-review-heading"><div className={styles.sectionHeading}><h3 id="agent-review-heading">Review proposed changes</h3><span className={styles.status}>{proposal.status.replaceAll('_', ' ')}</span></div><AgentProposalReview proposal={proposal} isPending={decide.isPending} onDecision={(decision) => decide.mutate({ item: proposal, decision })} error={decide.error} />{latestRun && ['queued', 'running'].includes(latestRun.status) && <Button unstyled type="button" disabled={cancelRun.isPending} onClick={() => cancelRun.mutate(latestRun.id)}>Cancel assistant turn</Button>}</section>}
+                {embeddedEnabled && <form className={styles.form} onSubmit={handleSubmit}><label htmlFor="agent-provider">Provider</label><Select unstyled id="agent-provider" value={selectedProvider} onChange={(event) => setProvider(event.target.value)} disabled={providers.length === 0 || sendMessage.isPending}><option value="">Choose a provider</option>{providers.map((item) => <option key={item.id} value={item.id}>{item.id === 'openai' ? 'OpenAI' : 'Anthropic'} · {item.model}</option>)}</Select><div className={styles.composer}><textarea id="agent-request" ref={composerRef} aria-label="Message" rows={3} maxLength={4000} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Ask Fractal AI to create or update goals, sessions, activities, metrics, programs, notes, and more…" /><div className={styles.formFooter}><span>{message.length}/4000</span><Button unstyled type="submit" disabled={!selectedProvider || !message.trim() || sendMessage.isPending}>{sendMessage.isPending ? 'Sending…' : 'Send'}</Button></div></div>{sendMessage.isError && <p className={styles.error} role="alert">Could not send the message: {getErrorMessage(sendMessage.error)}</p>}</form>}
             </div>
         </aside>
     );

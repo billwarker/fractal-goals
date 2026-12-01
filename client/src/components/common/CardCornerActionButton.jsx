@@ -2,6 +2,7 @@ import React from 'react';
 
 import CloseIcon from '../atoms/CloseIcon';
 import styles from './CardCornerActionButton.module.css';
+import Button from '../atoms/Button';
 
 function CardCornerActionButton({
     label,
@@ -11,7 +12,7 @@ function CardCornerActionButton({
     children = <CloseIcon size={14} />,
 }) {
     return (
-        <button
+        <Button unstyled
             type="button"
             className={`${styles.button} ${className}`.trim()}
             onClick={onClick}
@@ -19,7 +20,7 @@ function CardCornerActionButton({
             title={title || label}
         >
             <span className={styles.icon}>{children}</span>
-        </button>
+        </Button>
     );
 }
 

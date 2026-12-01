@@ -2,6 +2,7 @@ import React from 'react';
 
 import { FILTER_LABELS } from './visualizations/capabilities';
 import styles from './AnalyticsFilterTray.module.css';
+import Button from '../atoms/Button';
 
 /** Optional filter choices form the bottom tray; active filters stay shown until cleared. */
 export default function AnalyticsFilterTray({ optionalFilters, isVisible, active, onToggle }) {
@@ -12,7 +13,7 @@ export default function AnalyticsFilterTray({ optionalFilters, isVisible, active
                 const set = active.includes(id);
                 return (
                     <li key={id}>
-                        <button
+                        <Button unstyled
                             type="button"
                             className={`sessions-query-chip ${isVisible(id) ? 'active' : ''}`}
                             aria-pressed={isVisible(id)}
@@ -21,7 +22,7 @@ export default function AnalyticsFilterTray({ optionalFilters, isVisible, active
                             onClick={() => onToggle(id)}
                         >
                             {FILTER_LABELS[id]}
-                        </button>
+                        </Button>
                     </li>
                 );
             })}

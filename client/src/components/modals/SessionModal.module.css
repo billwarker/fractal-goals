@@ -1,0 +1,25 @@
+.inlineBlock1 {
+    font-size: 0.8em;
+    color: #888; /* one-off: migrated inline style */
+    font-style: italic;
+    margin-top: 5px; /* one-off: migrated inline style */
+}
+
+.inlineBlock2 {
+    display: flex;
+    align-items: center;
+    gap: 6px; /* one-off: migrated inline style */
+    background: rgba(211, 47, 47, 0.1); /* one-off: migrated inline style */
+    border: 1px solid #d32f2f; /* one-off: migrated inline style */
+    color: #ff5252; /* one-off: migrated inline style */
+    padding: 10px; /* one-off: migrated inline style */
+    border-radius: var(--border-radius-sm);
+    margin-bottom: var(--spacing-xl);
+}
+
+.inlineBlock3 {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-md);
+    width: 100%;
+}

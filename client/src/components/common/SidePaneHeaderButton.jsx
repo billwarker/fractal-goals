@@ -1,5 +1,6 @@
 import React from 'react';
 import styles from './SidePaneHeaderButton.module.css';
+import Button from '../atoms/Button';
 
 function SidePaneHeaderButton({
     children,
@@ -11,13 +12,13 @@ function SidePaneHeaderButton({
     const variantClass = variant === 'reset' ? styles.reset : styles.secondary;
 
     return (
-        <button
+        <Button unstyled
             type={type}
             className={`${styles.button} ${variantClass} ${className}`.trim()}
             {...props}
         >
             {children}
-        </button>
+        </Button>
     );
 }
 

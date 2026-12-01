@@ -1,6 +1,8 @@
 import React from 'react';
 
 import ChartNumberField from '../../shared/ChartNumberField';
+import Button from '../../../../atoms/Button';
+import Input from '../../../../atoms/Input';
 
 const METRIC_OPTIONS = [
     { value: 'instances', label: 'Instances' },
@@ -20,18 +22,18 @@ export default function ActivityTotalsControls({
         <>
             <div className="sessions-query-chip-group">
                 {METRIC_OPTIONS.map((option) => (
-                    <button
+                    <Button unstyled
                         key={option.value}
                         type="button"
                         className={`sessions-query-chip ${selectedMetric === option.value ? 'active' : ''}`}
                         onClick={() => updateState({ metric: option.value })}
                     >
                         {option.label}
-                    </button>
+                    </Button>
                 ))}
             </div>
             <label className="sessions-query-checkbox-row">
-                <input
+                <Input unstyled
                     type="checkbox"
                     checked={Boolean(showGroups)}
                     onChange={(event) => updateState({ showGroups: event.target.checked })}

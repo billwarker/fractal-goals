@@ -7,6 +7,8 @@ import { getAppHref } from '../utils/marketingHost';
 import { trackPublicEvent } from '../utils/publicTelemetry';
 import { waitlistSource } from '../utils/visitAttribution';
 import styles from './DemoSignupModal.module.css';
+import Button from '../components/atoms/Button';
+import Input from '../components/atoms/Input';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -70,7 +72,7 @@ export default function DemoSignupModal({ isOpen, onClose, source = 'landing' })
                     status.state === 'success' ? (
                         <div className={styles.body}>
                             <p className={styles.success} role="status">{status.message}</p>
-                            <button type="button" className={styles.primary} onClick={onClose}>Keep exploring</button>
+                            <Button unstyled type="button" className={styles.primary} onClick={onClose}>Keep exploring</Button>
                         </div>
                     ) : (
                         <form className={styles.body} onSubmit={submitWaitlist} noValidate>
@@ -79,7 +81,7 @@ export default function DemoSignupModal({ isOpen, onClose, source = 'landing' })
                             </p>
                             <label className={styles.field}>
                                 <span>{copy.emailLabel}</span>
-                                <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required />
+                                <Input unstyled type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required />
                             </label>
                             <label className={styles.field}>
                                 <span>{copy.goalLabel}</span>
@@ -92,12 +94,12 @@ export default function DemoSignupModal({ isOpen, onClose, source = 'landing' })
                                 />
                             </label>
                             {status.state === 'error' && <p className={styles.error} role="alert">{status.message}</p>}
-                            <button type="submit" className={styles.primary} disabled={status.state === 'submitting'}>
+                            <Button unstyled type="submit" className={styles.primary} disabled={status.state === 'submitting'}>
                                 {status.state === 'submitting' ? copy.submittingLabel : copy.submitLabel}
-                            </button>
-                            <button type="button" className={styles.switch} onClick={() => setMode('invite')}>
+                            </Button>
+                            <Button unstyled type="button" className={styles.switch} onClick={() => setMode('invite')}>
                                 Have an invite key?
-                            </button>
+                            </Button>
                         </form>
                     )
                 ) : (
@@ -105,16 +107,16 @@ export default function DemoSignupModal({ isOpen, onClose, source = 'landing' })
                         <p className={styles.lead}>Enter the key from your invite email to create your account.</p>
                         <label className={styles.field}>
                             <span>Invite key</span>
-                            <input value={inviteKey} onChange={(event) => setInviteKey(event.target.value)} autoComplete="off" required />
+                            <Input unstyled value={inviteKey} onChange={(event) => setInviteKey(event.target.value)} autoComplete="off" required />
                         </label>
                         <label className={styles.field}>
                             <span>{copy.emailLabel}</span>
-                            <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" />
+                            <Input unstyled type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" />
                         </label>
-                        <button type="submit" className={styles.primary} disabled={!inviteKey.trim()}>Create my account</button>
-                        <button type="button" className={styles.switch} onClick={() => setMode('waitlist')}>
+                        <Button unstyled type="submit" className={styles.primary} disabled={!inviteKey.trim()}>Create my account</Button>
+                        <Button unstyled type="button" className={styles.switch} onClick={() => setMode('waitlist')}>
                             No key? Join the waitlist
-                        </button>
+                        </Button>
                     </form>
                 )}
             </ModalBody>

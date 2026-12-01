@@ -30,6 +30,7 @@ function SessionDetailPaneLayout({
                 >
                     <div
                         className={`${styles.mobilePaneSheet} mobile-sheet-enter`}
+                        data-parity-surface="sheet"
                         onClick={(event) => event.stopPropagation()}
                     >
                         <SheetHandle onDismiss={onCloseMobilePane} />

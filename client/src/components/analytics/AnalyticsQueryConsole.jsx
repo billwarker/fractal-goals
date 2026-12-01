@@ -5,6 +5,8 @@ import { useAnalyticsViews } from '../../hooks/useDashboardQueries';
 import notify from '../../utils/notify';
 import Button from '../atoms/Button';
 import styles from './AnalyticsQueryConsole.module.css';
+import Input from '../atoms/Input';
+import Select from '../atoms/Select';
 
 
 const DEFAULT_SQL = `SELECT name, session_start, duration_seconds
@@ -530,21 +532,21 @@ function AnalyticsQueryConsole({ rootId = null, initialSql = '' }) {
                             <span>{datasets.length} tables</span>
                         </div>
                     )}
-                    <button
+                    <Button unstyled
                         type="button"
                         className={styles.collapseButton}
                         onClick={() => setIsBrowserCollapsed((current) => !current)}
                         aria-label={isBrowserCollapsed ? 'Expand object browser' : 'Collapse object browser'}
                     >
                         {isBrowserCollapsed ? '>' : '<'}
-                    </button>
+                    </Button>
                 </div>
 
                 {!isBrowserCollapsed && (
                     <>
                         <label className={styles.searchBox}>
                             <span className={styles.searchIcon} aria-hidden="true" />
-                            <input
+                            <Input unstyled
                                 value={objectSearch}
                                 onChange={(event) => setObjectSearch(event.target.value)}
                                 placeholder="Search tables and columns"
@@ -555,9 +557,9 @@ function AnalyticsQueryConsole({ rootId = null, initialSql = '' }) {
                         {catalogErrorMessage && (
                             <div className={styles.catalogNotice} role="status">
                                 <span>{catalogErrorMessage}</span>
-                                <button type="button" onClick={() => refetchCatalog()}>
+                                <Button unstyled type="button" onClick={() => refetchCatalog()}>
                                     Retry
-                                </button>
+                                </Button>
                             </div>
                         )}
 
@@ -585,7 +587,7 @@ function AnalyticsQueryConsole({ rootId = null, initialSql = '' }) {
                                                 data-expanded={isExpanded ? 'true' : 'false'}
                                             >
                                                 <div className={`${styles.objectRow} ${isSelected ? styles.objectRowActive : ''}`}>
-                                                    <button
+                                                    <Button unstyled
                                                         type="button"
                                                         className={styles.treeToggle}
                                                         onClick={() => toggleDataset(dataset.id)}
@@ -593,8 +595,8 @@ function AnalyticsQueryConsole({ rootId = null, initialSql = '' }) {
                                                         aria-expanded={isExpanded}
                                                     >
                                                         <span aria-hidden="true" />
-                                                    </button>
-                                                    <button
+                                                    </Button>
+                                                    <Button unstyled
                                                         type="button"
                                                         className={styles.objectButton}
                                                         onClick={() => applyDatasetTemplate(dataset)}
@@ -602,13 +604,13 @@ function AnalyticsQueryConsole({ rootId = null, initialSql = '' }) {
                                                         <span className={styles.tableIcon} aria-hidden="true" />
                                                         <span className={styles.objectName}>{dataset.id}</span>
                                                         <small>{dataset.fields.length}</small>
-                                                    </button>
+                                                    </Button>
                                                 </div>
 
                                                 {isExpanded && (
                                                     <div className={styles.fieldList}>
                                                         {visibleFields.map((field) => (
-                                                            <button
+                                                            <Button unstyled
                                                                 key={field.id}
                                                                 type="button"
                                                                 className={styles.columnButton}
@@ -617,7 +619,7 @@ function AnalyticsQueryConsole({ rootId = null, initialSql = '' }) {
                                                                 <span className={styles.columnIcon} aria-hidden="true" />
                                                                 <span>{field.id}</span>
                                                                 <small>{field.type}</small>
-                                                            </button>
+                                                            </Button>
                                                         ))}
                                                     </div>
                                                 )}
@@ -630,7 +632,7 @@ function AnalyticsQueryConsole({ rootId = null, initialSql = '' }) {
 
                         <label className={`${styles.field} ${styles.savedViewControl}`}>
                             <span className={styles.label}>Query Profile</span>
-                            <select
+                            <Select unstyled
                                 className={styles.select}
                                 value={selectedProfileId}
                                 onChange={(event) => handleProfileChange(event.target.value)}
@@ -640,7 +642,7 @@ function AnalyticsQueryConsole({ rootId = null, initialSql = '' }) {
                                 {profiles.map((profile) => (
                                     <option key={profile.id} value={profile.id}>{profile.name}</option>
                                 ))}
-                            </select>
+                            </Select>
                         </label>
                     </>
                 )}
@@ -687,14 +689,14 @@ function AnalyticsQueryConsole({ rootId = null, initialSql = '' }) {
                                 </div>
                                 <div className={styles.recommendationList}>
                                     {compatibleVisualizations.slice(0, 4).map((suggestion, index) => (
-                                        <button
+                                        <Button unstyled
                                             key={`${suggestion.type}-${suggestion.label}-${suggestion.x || ''}-${suggestion.y || ''}`}
                                             type="button"
                                             className={index === selectedSuggestionIndex ? styles.suggestionActive : styles.suggestion}
                                             onClick={() => setSelectedSuggestionIndex(index)}
                                         >
                                             {suggestion.label}
-                                        </button>
+                                        </Button>
                                     ))}
                                 </div>
                                 {selectedSuggestion && (
@@ -702,7 +704,7 @@ function AnalyticsQueryConsole({ rootId = null, initialSql = '' }) {
                                         {['x', 'y', 'group'].map((field) => (
                                             <label key={field}>
                                                 <span>{field.toUpperCase()}</span>
-                                                <select
+                                                <Select unstyled
                                                     value={fieldMapping[field] || ''}
                                                     onChange={(event) => setFieldMapping((current) => ({ ...current, [field]: event.target.value }))}
                                                 >
@@ -710,7 +712,7 @@ function AnalyticsQueryConsole({ rootId = null, initialSql = '' }) {
                                                     {(result?.columns || []).map((column) => (
                                                         <option key={column.id} value={column.id}>{column.label || column.id}</option>
                                                     ))}
-                                                </select>
+                                                </Select>
                                             </label>
                                         ))}
                                         <div className={styles.previewSummary}>
@@ -773,7 +775,7 @@ function AnalyticsQueryConsole({ rootId = null, initialSql = '' }) {
 
                     <label className={styles.profileName}>
                         <span className={styles.label}>Profile Name</span>
-                        <input
+                        <Input unstyled
                             className={styles.input}
                             value={profileName}
                             onChange={(event) => setProfileName(event.target.value)}
@@ -797,7 +799,7 @@ function AnalyticsQueryConsole({ rootId = null, initialSql = '' }) {
                         {autocomplete.open && (
                             <div className={styles.autocompleteMenu} role="listbox" aria-label="SQL autocomplete suggestions">
                                 {autocomplete.items.map((item, index) => (
-                                    <button
+                                    <Button unstyled
                                         key={`${item.type}-${item.value}`}
                                         type="button"
                                         className={index === autocomplete.index ? styles.autocompleteItemActive : styles.autocompleteItem}
@@ -808,7 +810,7 @@ function AnalyticsQueryConsole({ rootId = null, initialSql = '' }) {
                                     >
                                         <span>{item.value}</span>
                                         <small>{item.detail || item.type}</small>
-                                    </button>
+                                    </Button>
                                 ))}
                             </div>
                         )}

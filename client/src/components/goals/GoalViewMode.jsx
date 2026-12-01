@@ -66,7 +66,7 @@ function GoalViewMode({
 
                 return (
                     <div>
-                        <label className={styles.label} style={{ marginBottom: '6px', color: 'var(--color-text-primary)', fontSize: 'var(--font-size-xs)' }}>
+                        <label className={`${styles.label} ${styles.inlineBlock4}`}>
                             Associated Programs
                         </label>
                         <div className={styles.associatedPrograms}>
@@ -80,7 +80,7 @@ function GoalViewMode({
                                     className={styles.programLink}
                                 >
                                     <FolderIcon size={14} />
-                                    <span style={{ fontSize: '13px', color: 'var(--color-text-primary)' }}>{prog.name}</span>
+                                    <span className={styles.inlineBlock1}>{prog.name}</span>
                                 </div>
                             ))}
                         </div>

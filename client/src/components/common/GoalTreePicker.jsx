@@ -20,6 +20,8 @@ import React, { useState, useMemo } from 'react';
 import CheckIcon from '../atoms/CheckIcon';
 import GoalIcon from '../atoms/GoalIcon';
 import styles from './GoalTreePicker.module.css';
+import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -104,13 +106,13 @@ function GoalTreePickerNode({
                 onClick={() => onNodeClick(node)}
             >
                 {children.length > 0 ? (
-                    <button
+                    <Button unstyled
                         className={styles.treeExpander}
                         onClick={e => { e.stopPropagation(); setExpanded(v => !v); }}
                         aria-label={expanded ? 'Collapse' : 'Expand'}
                     >
                         {expanded ? '▾' : '▸'}
-                    </button>
+                    </Button>
                 ) : (
                     <span className={styles.treeExpanderPlaceholder} />
                 )}
@@ -130,15 +132,15 @@ function GoalTreePickerNode({
             {/* Lineage buttons — shown below the active row */}
             {isActive && allowLineageSelection && (
                 <div className={styles.lineageButtons} style={{ paddingLeft: depth * 16 + 22 }}>
-                    <button className={styles.lineageBtn} onClick={e => { e.stopPropagation(); onJustThis(node); }}>
+                    <Button unstyled className={styles.lineageBtn} onClick={e => { e.stopPropagation(); onJustThis(node); }}>
                         Just this
-                    </button>
-                    <button className={styles.lineageBtn} onClick={e => { e.stopPropagation(); onPlusParents(node); }}>
+                    </Button>
+                    <Button unstyled className={styles.lineageBtn} onClick={e => { e.stopPropagation(); onPlusParents(node); }}>
                         + Parents
-                    </button>
-                    <button className={styles.lineageBtn} onClick={e => { e.stopPropagation(); onPlusChildren(node); }}>
+                    </Button>
+                    <Button unstyled className={styles.lineageBtn} onClick={e => { e.stopPropagation(); onPlusChildren(node); }}>
                         + Children
-                    </button>
+                    </Button>
                 </div>
             )}
 
@@ -232,7 +234,7 @@ export default function GoalTreePicker({
             {showHideCompleted && (
                 <div className={styles.toggleRow}>
                     <label className={styles.hideCompletedToggle}>
-                        <input
+                        <Input unstyled
                             type="checkbox"
                             checked={hideCompleted}
                             onChange={e => setHideCompleted(e.target.checked)}

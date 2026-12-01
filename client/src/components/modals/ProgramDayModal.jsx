@@ -329,6 +329,7 @@ const ProgramDayModalInner = ({ onClose, onSave, onDuplicate, onDelete, rootId, 
                                 <Select
                                     value=""
                                     onChange={handleAddTemplate}
+                                    aria-label="Add session template"
                                     className={styles.templateSelect}
                                     fullWidth
                                 >

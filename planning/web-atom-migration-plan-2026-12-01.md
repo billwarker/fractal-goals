@@ -80,25 +80,24 @@ Existing atoms already covering the remaining raw controls:
   - Note options `···` & attachment remove icons → `IconButton` (`variant="ghost"`, `size="sm"`) / `RemoveButton`. *Visible:* none.
   - Filter condition match-mode `<select>` & keyword `<input>` → `Select` (`size="sm"`, `bare`) and `Input` (`size="sm"`, `bare`). *Visible:* none.
 
-### 6. Analytics (`pages/Analytics.jsx`, `components/analytics/`)
-- **Counts:** ~55 raw `<button>`, 12 raw `<input>`, 9 raw `<select>`.
+### 6. Analytics (`pages/Analytics.jsx`, `components/analytics/`) — **DONE (2026-12-01)**
+- **Counts:** Migrated all raw `<button>`, `<input>`, and `<select>` controls to `Button`/`Input`/`Select` atoms and extracted static inline styles to CSS modules.
 - **Migrations:**
   - Filter sidebar chips & measure toggles → `Button` (`variant="chip"`, `size="xs"` / `sm`, `active`). *Visible:* minimal.
   - Chart toolbar actions (expand, annotate, set goal, reset) → `Button` (`variant="secondary"` / `ghost`, `size="xs"`) & `IconButton`. *Visible:* minor.
   - `ChartNumberField`, `ActivityMetricControls`, `AnalyticsQueryConsole` inputs & `<select>`s → `Input` (`size="sm"`, `bare`) and `Select` (`size="sm"`, `bare`). *Visible:* minimal.
 
-### 7. Activities & Templates (`pages/ManageActivities.jsx`, `pages/CreateSessionTemplate.jsx`, `components/activities/`, `components/activityBuilder/`, `components/modals/TemplateBuilderModal.jsx`)
-- **Counts:** ~15 raw `<button>` (in pages + modals), ~18 raw `<input>` (modals + activities), ~8 raw `<select>` (modals + activityBuilder).
+### 7. Activities & Templates (`pages/ManageActivities.jsx`, `pages/CreateSessionTemplate.jsx`, `components/activities/`, `components/activityBuilder/`, `components/modals/TemplateBuilderModal.jsx`) — **DONE (2026-12-01)**
+- **Counts:** Migrated all non-picker raw `<button>`, `<input>`, and `<select>` controls to `Button`/`Input`/`Select` atoms (keeping native `<input type="color">` pickers) and added accessible labels to ↑/↓ buttons and color inputs.
 - **Migrations:**
   - Catalogue toolbar collapse/expand & group edit/delete buttons → `Button` (`variant="secondary"`, `size="xs"`) & `IconButton`. *Visible:* minimal.
   - Builder form inputs, checkboxes, radios, and metric/group `<select>`s → `Input`, `Checkbox`, `Radio`, `Select`. *Visible:* none.
 
-### 8. Settings, Selection & Sign-in (`components/settings/`, `pages/Selection.jsx`, `components/modals/AuthModal.jsx`, `components/layout/`)
-- **Counts:** ~20 raw `<button>`, 6 raw `<input>` (settings), 2 raw `<select>` (settings).
+### 8. Settings, Selection & Sign-in (`components/settings/`, `pages/Selection.jsx`, `components/modals/AuthModal.jsx`, `components/layout/`) — **DONE (2026-12-01)**
+- **Counts:** Migrated all non-picker raw `<button>`, `<input>`, and `<select>` controls to `Button`/`Input`/`Select` atoms and extracted static inline styles (`inlineStyle` 314 → 144).
 - **Migrations:**
   - Settings inputs & `<select>`s (`GeneralSettings`, `AccountSettings`, `ReminderSettings`) → `Input` (`size="sm"`, `bare`) & `Select` (`size="sm"`, `bare`). *Visible:* none.
   - `nav-text-link` / "Forgot password?" / modal cancel/submit buttons → `Button` (`variant="link"` / `primary` / `secondary`). *Visible:* none.
 
-### 9. Lower priority (web-only: Admin, Landing, Demo, Agent, Surface)
-- **Counts:** ~43 raw `<button>` (18 admin + 14 demo + 7 agent + 3 onboarding + 1 surface), ~11 raw `<input>` (8 admin + 3 demo), ~7 raw `<select>` (4 admin + 2 surface + 1 agent).
-- Deferred until after all phone screens (W4 items 1–8) are complete.
+### 9. Lower priority (web-only: Admin, Landing, Demo, Agent, Surface) — **DONE for Admin/Demo/Agent/Surface (2026-12-01)**
+- **Counts:** Migrated Admin, Demo, Agent, and Surface raw controls too (only 3 raw `<button>` in `Landing.jsx`/`mockFullCalendar.jsx` and 11 native `<input type="color|file">` pickers remain repo-wide).

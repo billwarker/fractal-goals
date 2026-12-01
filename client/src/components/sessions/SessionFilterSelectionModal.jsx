@@ -435,6 +435,7 @@ function SessionFilterSelectionModal({
                         type="text"
                         value={searchTerm}
                         placeholder={searchPlaceholder}
+                        aria-label={searchPlaceholder}
                         onChange={(event) => setSearchTerm(event.target.value)}
                     />
                 </div>

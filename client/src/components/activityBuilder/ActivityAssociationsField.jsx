@@ -29,7 +29,7 @@ function ActivityAssociationsField({
     return (
         <div>
             <div className={styles.goalHeader}>
-                <label style={{ fontSize: '12px', color: 'var(--color-text-secondary)', fontWeight: 600 }}>
+                <label className={styles.inlineBlock1}>
                     Associated Goals ({selectedGoalIds.length})
                 </label>
                 <Button
@@ -37,7 +37,7 @@ function ActivityAssociationsField({
                     onClick={onOpenModal}
                     variant="ghost"
                     size="sm"
-                    style={{ color: 'var(--color-brand-primary)' }}
+                    className={styles.inlineBlock3}
                 >
                     Select Goals
                 </Button>
@@ -78,7 +78,7 @@ function ActivityAssociationsField({
                 </div>
             )}
 
-            <div style={{ fontSize: '10px', color: 'var(--color-text-muted)', marginTop: '8px' }}>
+            <div className={styles.inlineBlock2}>
                 Goals with associated activities meet the SMART &quot;Achievable&quot; criterion
             </div>
         </div>

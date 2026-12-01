@@ -1,13 +1,14 @@
 import React from 'react';
 import { useTheme } from '../../contexts/ThemeContext';
 import styles from './ThemeToggleButton.module.css';
+import Button from '../atoms/Button';
 
 // Flips between light and dark for this device; Settings keeps the full set of modes.
 export default function ThemeToggleButton({ className = '' }) {
     const { resolvedTheme, setPreference } = useTheme();
     const nextTheme = resolvedTheme === 'dark' ? 'light' : 'dark';
     return (
-        <button
+        <Button unstyled
             type="button"
             className={`${styles.toggle} ${className}`}
             aria-label={`Switch to ${nextTheme} theme`}
@@ -24,6 +25,6 @@ export default function ThemeToggleButton({ className = '' }) {
                     <path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z" />
                 )}
             </svg>
-        </button>
+        </Button>
     );
 }

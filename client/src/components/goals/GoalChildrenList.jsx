@@ -3,6 +3,7 @@ import { findGoalById, getTypeDisplayName } from '../../utils/goalHelpers';
 import { isSMART } from '../../utils/smartHelpers';
 import { useGoalLevels } from '../../contexts/GoalLevelsContext';;
 import GoalIcon from '../atoms/GoalIcon';
+import styles from './GoalChildrenList.module.css';
 
 /**
  * Format a date as "Feb 10th, 2026"
@@ -46,11 +47,11 @@ function GoalChildrenList({
     const completedSecondaryColor = getGoalSecondaryColor('Completed');
 
     return (
-        <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: '14px', marginTop: '4px' }}>
-            <label style={{ display: 'block', marginBottom: '8px', fontSize: '12px', color: 'var(--color-text-primary)', fontWeight: 'bold' }}>
+        <div className={styles.inlineBlock4}>
+            <label className={styles.inlineBlock1}>
                 Associated {getTypeDisplayName(childType)}s
             </label>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div className={styles.inlineBlock2}>
                 {children.map(child => {
                     const childId = child.attributes?.id || child.id;
                     const childCompleted = child.attributes?.completed || child.completed;
@@ -66,21 +67,9 @@ function GoalChildrenList({
                         <div
                             key={childId}
                             onClick={() => onGoalSelect && onGoalSelect(child)}
-                            style={{
-                                padding: '10px 12px',
-                                background: 'var(--color-bg-card-alt)',
-                                borderRadius: '4px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                opacity: childCompleted ? 0.7 : 1,
-                                cursor: 'pointer',
-                                transition: 'background-color 0.2s ease'
-                            }}
-                            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--color-bg-card-hover)'}
-                            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'var(--color-bg-card-alt)'}
+                            className={`${styles.childRow} ${childCompleted ? styles.childRowCompleted : ''}`}
                         >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div className={styles.inlineBlock3}>
                                 <GoalIcon
                                     shape={getGoalIcon(childType)}
                                     color={iconColor}

@@ -4,6 +4,7 @@ import ConfirmationModal from '../ConfirmationModal';
 import HeaderButton from '../layout/HeaderButton';
 import { viewAttachProblem } from '../../hooks/useGoalCharts';
 import styles from './AnalyticsTopBar.module.css';
+import Button from '../atoms/Button';
 
 const AddViewToGoalsModal = lazy(() => import('./AddViewToGoalsModal'));
 
@@ -73,7 +74,7 @@ function AnalyticsTopBar({
             <div className={styles.rightActions}>
                 {showQueryConsole && (
                     <div className={styles.modeSwitch} role="tablist" aria-label="Analytics page mode">
-                        <button
+                        <Button unstyled
                             type="button"
                             role="tab"
                             aria-selected={activeMode === 'dashboard'}
@@ -81,8 +82,8 @@ function AnalyticsTopBar({
                             onClick={() => onModeChange?.('dashboard')}
                         >
                             Dashboard
-                        </button>
-                        <button
+                        </Button>
+                        <Button unstyled
                             type="button"
                             role="tab"
                             aria-selected={activeMode === 'query'}
@@ -90,7 +91,7 @@ function AnalyticsTopBar({
                             onClick={() => onModeChange?.('query')}
                         >
                             Query Console
-                        </button>
+                        </Button>
                     </div>
                 )}
                 {activeMode === 'dashboard' && (

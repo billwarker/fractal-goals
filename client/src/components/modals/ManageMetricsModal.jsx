@@ -309,16 +309,16 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
                                                         </div>
                                                     </div>
                                                     <div className={styles.metricActions}>
-                                                        <button type="button" className={styles.linkButton} onClick={(e) => { e.stopPropagation(); handleCopy(m); }}>
+                                                        <Button unstyled type="button" className={styles.linkButton} onClick={(e) => { e.stopPropagation(); handleCopy(m); }}>
                                                             Copy
-                                                        </button>
-                                                        <button
+                                                        </Button>
+                                                        <Button unstyled
                                                             type="button"
                                                             className={`${styles.linkButton} ${styles.deleteButton}`}
                                                             onClick={(e) => { e.stopPropagation(); setMetricToDelete(m); }}
                                                         >
                                                             Delete
-                                                        </button>
+                                                        </Button>
                                                     </div>
                                                 </div>
                                                 <div className={styles.metricBottom}>
@@ -367,7 +367,7 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
 
                                 <div className={styles.toggleRow}>
                                     <label className={styles.toggleLabel}>
-                                        <input
+                                        <Input unstyled
                                             type="checkbox"
                                             checked={form.is_multiplicative}
                                             onChange={(e) => setField('is_multiplicative', e.target.checked)}
@@ -376,7 +376,7 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
                                         <span className={styles.hint}>Can be multiplied with other multiplicative metrics (e.g. Reps × Weight = Volume)</span>
                                     </label>
                                     <label className={styles.toggleLabel}>
-                                        <input
+                                        <Input unstyled
                                             type="checkbox"
                                             checked={form.is_additive}
                                             onChange={(e) => setField('is_additive', e.target.checked)}
@@ -395,7 +395,7 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
                                             { value: false, label: 'Lower is better' },
                                         ].map((opt) => (
                                             <label key={String(opt.value)} className={styles.radioLabel}>
-                                                <input
+                                                <Input unstyled
                                                     type="radio"
                                                     name="higher_is_better"
                                                     checked={form.higher_is_better === opt.value}

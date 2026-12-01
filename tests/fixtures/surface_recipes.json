@@ -42,6 +42,9 @@
     {
       "id": "programs.sidebar",
       "component": "layout/ResponsiveSidePane",
+      "covers": [
+        "programs/ProgramBlocksPanel"
+      ],
       "open": "programs",
       "steps": [
         {
@@ -81,6 +84,9 @@
     {
       "id": "templates.edit",
       "component": "modals/TemplateBuilderModal",
+      "covers": [
+        "modals/TemplateItemPlanEditor"
+      ],
       "open": "manage-session-templates",
       "steps": [
         {
@@ -107,6 +113,9 @@
     {
       "id": "analytics.saved",
       "component": "analytics/AnalyticsViewsModal",
+      "covers": [
+        "analytics/AnalyticsTopBar"
+      ],
       "open": "analytics",
       "steps": [
         {
@@ -146,6 +155,9 @@
     {
       "id": "analytics.sidebar",
       "component": "layout/ResponsiveSidePane",
+      "covers": [
+        "analytics/AnalyticsScopeFilters"
+      ],
       "open": "analytics",
       "steps": [
         {
@@ -198,6 +210,9 @@
     {
       "id": "activities.manage-metrics",
       "component": "modals/ManageMetricsModal",
+      "covers": [
+        "modals/MetricInputSettingsFields"
+      ],
       "open": "manage-activities",
       "steps": [
         {
@@ -332,6 +347,10 @@
     {
       "id": "programs.add-block",
       "component": "modals/ProgramBlockModal",
+      "covers": [
+        "modals/BlockLengthField",
+        "modals/BlockWeekTrackingField"
+      ],
       "open": "programs",
       "steps": [
         {
@@ -466,6 +485,9 @@
     {
       "id": "goals.detail",
       "component": "modals/GoalModal",
+      "covers": [
+        "goalDetail/ChildGoalIconRow"
+      ],
       "open": "goals",
       "steps": [
         {
@@ -507,6 +529,288 @@
         {
           "tap": {
             "button": "Edit"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "session.side-pane",
+      "component": "layout/ResponsiveSidePane",
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "button": "Details"
+          }
+        }
+      ],
+      "surface": "sheet"
+    },
+    {
+      "id": "session.options",
+      "component": "sessionDetail/SessionOptionsModal",
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "button": "Details"
+          }
+        },
+        {
+          "tap": {
+            "button": "Options"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "session.activity-menu",
+      "component": "sessionDetail/SessionActivityItemView",
+      "covers": [
+        "sessionDetail/SessionActivityItem",
+        "sessionDetail/InstanceGoalIcons"
+      ],
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "text": "Scale practice"
+          }
+        },
+        {
+          "tap": {
+            "button": "Scale practice options"
+          }
+        }
+      ],
+      "surface": "dropdown"
+    },
+    {
+      "id": "session.time-adjust",
+      "component": "sessionDetail/SessionInfoPanel",
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "button": "Details"
+          }
+        },
+        {
+          "tap": {
+            "button": "Show session details"
+          }
+        },
+        {
+          "tap": {
+            "button": "Adjust start time"
+          }
+        }
+      ],
+      "surface": "dropdown"
+    },
+    {
+      "id": "goals.detail.move",
+      "component": "goals/GoalOptionsView",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "Options"
+          }
+        },
+        {
+          "tap": {
+            "button": "Move Goal"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "goals.detail.delete",
+      "component": "goals/GoalDeleteConfirmSubView",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "Options"
+          }
+        },
+        {
+          "tap": {
+            "button": "Delete Goal"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "goals.detail.complete",
+      "component": "goals/GoalCompletionModal",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Solo one chorus over Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "Mark Complete"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "goals.detail.add-child",
+      "component": "modals/GoalModal",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "+ Add Child Goal"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "goals.detail.activities",
+      "component": "goalDetail/ActivityAssociator",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "text": "Activities"
+          }
+        },
+        {
+          "tap": {
+            "button": "+ Associate Activities"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "goals.detail.add-chart",
+      "component": "goalCharts/AddGoalChartMenu",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "+ Add chart"
+          }
+        }
+      ],
+      "surface": "dropdown"
+    },
+    {
+      "id": "programs.day-edit",
+      "component": "modals/ProgramDayModal",
+      "covers": [
+        "modals/ProgramDayActivitiesField",
+        "modals/ProgramDayCompletionRule",
+        "modals/ProgramDayEditorFooter",
+        "modals/ProgramDayScheduleField"
+      ],
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "text": "Days"
+          }
+        },
+        {
+          "tap": {
+            "button": "Show Sidebar"
+          }
+        },
+        {
+          "tap": {
+            "button": "New program day"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "programs.period-create",
+      "component": "programs/CalendarPeriodModal",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Sidebar"
+          }
+        },
+        {
+          "tap": {
+            "button": "New event"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "programs.goals",
+      "component": "programs/ProgramOptionsModal",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Program Options"
+          }
+        },
+        {
+          "tap": {
+            "button": "Program Goals"
+          }
+        }
+      ],
+      "surface": "sheet"
+    },
+    {
+      "id": "programs.other-programs",
+      "component": "programs/ProgramOptionsModal",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Program Options"
+          }
+        },
+        {
+          "tap": {
+            "button": "View Other Programs"
           }
         }
       ],

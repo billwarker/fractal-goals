@@ -232,11 +232,12 @@ const ProgramBlockModalInner = ({ onClose, onSave, initialData = null, programDa
                     )}
 
                     <div className={styles.field}>
-                        <label className={styles.colorLabel}>
+                        <label htmlFor="program-block-color" className={styles.colorLabel}>
                             Color Code
                         </label>
                         <div className={styles.colorRow}>
                             <input
+                                id="program-block-color"
                                 type="color"
                                 value={formData.color}
                                 onChange={(e) => setFormData({ ...formData, color: e.target.value })}

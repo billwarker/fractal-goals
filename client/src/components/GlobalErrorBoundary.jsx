@@ -1,4 +1,6 @@
 import React from 'react';
+import Button from './atoms/Button';
+import styles from './GlobalErrorBoundary.module.css';
 
 class GlobalErrorBoundary extends React.Component {
     constructor(props) {
@@ -22,48 +24,18 @@ class GlobalErrorBoundary extends React.Component {
         if (this.state.hasError) {
             // You can render any custom fallback UI
             return (
-                <div style={{
-                    padding: '2rem',
-                    backgroundColor: 'var(--color-bg-app)',
-                    color: 'var(--color-text-primary)',
-                    height: '100vh',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontFamily: 'system-ui, sans-serif'
-                }}>
-                    <h1 style={{ color: 'var(--color-brand-danger)' }}>Something went wrong.</h1>
+                <div className={styles.inlineBlock3}>
+                    <h1 className={styles.inlineBlock1}>Something went wrong.</h1>
                     <p>The application encountered an unexpected error.</p>
-                    <div style={{
-                        marginTop: '1rem',
-                        padding: '1rem',
-                        backgroundColor: 'var(--color-bg-card-alt)',
-                        borderRadius: '4px',
-                        maxWidth: '600px',
-                        width: '100%',
-                        overflowX: 'auto',
-                        whiteSpace: 'pre-wrap',
-                        fontFamily: 'monospace',
-                        textAlign: 'left'
-                    }}>
+                    <div className={styles.inlineBlock2}>
                         {this.state.error?.toString()}
                     </div>
-                    <button
+                    <Button unstyled
                         onClick={() => window.location.href = '/'}
-                        style={{
-                            marginTop: '2rem',
-                            padding: '0.75rem 1.5rem',
-                            backgroundColor: 'var(--color-brand-success)',
-                            color: 'white',
-                            border: 'none',
-                            borderRadius: '4px',
-                            cursor: 'pointer',
-                            fontSize: '1rem'
-                        }}
+                        className={styles.inlineBlock4}
                     >
                         Return to Home
-                    </button>
+                    </Button>
                 </div>
             );
         }

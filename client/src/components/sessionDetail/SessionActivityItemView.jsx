@@ -455,6 +455,7 @@ function SessionActivityItemView({
                                                     unstyled
                                                     type="text"
                                                     placeholder="30m"
+                                                    aria-label="Target duration"
                                                     value={targetDurationInput}
                                                     onChange={(e) => {
                                                         setTargetDurationInput(e.target.value);

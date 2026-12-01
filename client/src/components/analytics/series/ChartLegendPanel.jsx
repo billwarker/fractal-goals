@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 
 import styles from './ChartLegendPanel.module.css';
+import Button from '../../atoms/Button';
 
 /**
  * The legend for many-series charts: grouped entries with each series' total and share in range.
@@ -58,7 +59,7 @@ export default function ChartLegendPanel({
                             const hidden = hiddenKeys.has(item.key);
                             return (
                                 <li key={item.key}>
-                                    <button
+                                    <Button unstyled
                                         type="button"
                                         className={`${styles.entry} ${hidden ? styles.entryHidden : ''}`}
                                         aria-pressed={!hidden}
@@ -72,12 +73,12 @@ export default function ChartLegendPanel({
                                         <span className={styles.name}>{item.label}</span>
                                         <span className={styles.value}>{formatValue(item.total)}</span>
                                         <span className={styles.share}>{total > 0 ? `${Math.round((item.total / total) * 100)}%` : ''}</span>
-                                    </button>
+                                    </Button>
                                     {item.folded?.length ? (
                                         <>
-                                            <button type="button" className={styles.otherToggle} onClick={() => setExpandedOther((value) => !value)}>
+                                            <Button unstyled type="button" className={styles.otherToggle} onClick={() => setExpandedOther((value) => !value)}>
                                                 {expandedOther ? 'Hide what’s in Other' : 'What’s in Other?'}
-                                            </button>
+                                            </Button>
                                             {expandedOther ? (
                                                 <ul className={styles.folded}>
                                                     {item.folded.map((entry) => <li key={entry.key}>{entry.label}</li>)}
@@ -97,9 +98,9 @@ export default function ChartLegendPanel({
     if (!compact) return <div className={styles.panel}>{list}</div>;
     return (
         <div className={styles.compact}>
-            <button type="button" className={styles.compactToggle} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+            <Button unstyled type="button" className={styles.compactToggle} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
                 {series.length} series
-            </button>
+            </Button>
             {open ? <div className={styles.compactPopover}>{list}</div> : null}
         </div>
     );

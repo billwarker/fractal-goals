@@ -22,6 +22,7 @@ import { buildTemplateActivityCatalogue } from '../components/modals/templateBui
 import { useOutbox } from '../offline/OutboxContext';
 import { loadRecordOps, shouldQueueRecord } from '../offline/recordQueue';
 import { formatError } from '../utils/mutationNotify';
+import Select from '../components/atoms/Select';
 
 function readStoredSort(rootId) {
     try {
@@ -221,7 +222,7 @@ function CreateSessionTemplate() {
 
     if (loadError) {
         return (
-            <div className="page-container" style={{ padding: '40px', textAlign: 'center', color: 'var(--color-text-primary)' }}>
+            <div className={`page-container ${styles.inlineBlock1}`}>
                 Failed to load templates
             </div>
         );
@@ -241,7 +242,7 @@ function CreateSessionTemplate() {
                         {templates.length > 0 && (
                             <label className={styles.sortLabel}>
                                 Sort
-                                <select
+                                <Select unstyled
                                     className={styles.sortSelect}
                                     value={sortMode}
                                     onChange={(event) => setSortMode(event.target.value)}
@@ -250,7 +251,7 @@ function CreateSessionTemplate() {
                                     <option value="recentlyUpdated">Recently updated</option>
                                     <option value="mostUsed">Most used</option>
                                     <option value="name">Name A-Z</option>
-                                </select>
+                                </Select>
                             </label>
                         )}
                         <HeaderButton variant="primary" onClick={handleCreateClick}>

@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 import CloseButton from '../atoms/CloseButton';
 import ModalBackdrop from '../atoms/ModalBackdrop';
 import styles from './AnalyticsViewsModal.module.css';
+import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 
 function AnalyticsViewNameModal({
     initialName = '',
@@ -34,7 +36,7 @@ function AnalyticsViewNameModal({
                 >
                     <label className={styles.fieldLabel}>
                         {kind === 'dashboard' ? 'Dashboard name' : 'View name'}
-                        <input
+                        <Input unstyled
                             type="text"
                             className={styles.nameInput}
                             value={name}
@@ -44,12 +46,12 @@ function AnalyticsViewNameModal({
                         />
                     </label>
                     <div className={styles.namingActions}>
-                        <button type="button" className={styles.secondaryButton} onClick={onClose}>
+                        <Button unstyled type="button" className={styles.secondaryButton} onClick={onClose}>
                             Cancel
-                        </button>
-                        <button type="submit" className={styles.primaryButton} disabled={!name.trim()}>
+                        </Button>
+                        <Button unstyled type="submit" className={styles.primaryButton} disabled={!name.trim()}>
                             Save {kind === 'dashboard' ? 'Dashboard' : 'View'}
-                        </button>
+                        </Button>
                     </div>
                 </form>
             </div>

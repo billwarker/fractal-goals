@@ -262,3 +262,13 @@ button.accomplishmentBadge:focus-visible span {
         padding: 10px;
     }
 }
+
+.inlineBlock1 {
+    display: flex;
+    flex-direction: column;
+}
+
+.inlineBlock2 {
+    padding: var(--spacing-xl);
+    margin: 0;
+}

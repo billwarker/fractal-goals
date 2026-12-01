@@ -14,7 +14,7 @@ describe('NoteComposer save recovery', () => {
         render(<NoteComposer rootId="root" initialContent="Evidence" initialAttachments={[attachment]} onSubmit={submit} />);
         fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
         await screen.findByRole('alert');
-        expect(screen.getByRole('textbox', { name: '' })).toHaveValue('Evidence');
+        expect(screen.getByRole('textbox', { name: 'Note content' })).toHaveValue('Evidence');
         expect(screen.getByDisplayValue('Practice')).toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
         await waitFor(() => expect(screen.queryByText('Practice.mp4')).not.toBeInTheDocument());

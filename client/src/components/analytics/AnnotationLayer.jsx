@@ -1,6 +1,8 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 
 import { EditPencilIcon } from '../atoms/AppIcons';
+import Button from '../atoms/Button';
+import styles from './AnnotationLayer.module.css';
 
 /**
  * AnnotationLayer - A wrapper component that adds annotation capabilities to visualizations.
@@ -164,7 +166,7 @@ function AnnotationLayer({
             )}
 
             {/* Annotation mode toggle button */}
-            <button
+            <Button unstyled
                 onClick={onToggle}
                 style={{
                     position: 'absolute',
@@ -188,48 +190,23 @@ function AnnotationLayer({
             >
                 <EditPencilIcon size={14} />
                 <span>{enabled ? 'Done' : 'Annotate'}</span>
-            </button>
+            </Button>
 
             {/* Existing annotation indicators */}
             {annotations.length > 0 && !enabled && (
-                <div style={{
-                    position: 'absolute',
-                    top: '8px',
-                    right: '100px',
-                    display: 'flex',
-                    gap: '4px',
-                    zIndex: 50
-                }}>
+                <div className={styles.inlineBlock1}>
                     {annotations.slice(0, 3).map((annotation, i) => (
-                        <button
+                        <Button unstyled
                             key={annotation.id}
                             onClick={() => onAnnotationClick?.(annotation)}
-                            style={{
-                                width: '24px',
-                                height: '24px',
-                                borderRadius: '50%',
-                                background: 'var(--color-brand-secondary)',
-                                border: '2px solid #f57c00',
-                                color: 'white',
-                                fontSize: '10px',
-                                fontWeight: 700,
-                                cursor: 'pointer',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center'
-                            }}
+                            className={styles.inlineBlock2}
                             title={annotation.content.substring(0, 50) + '...'}
                         >
                             {i + 1}
-                        </button>
+                        </Button>
                     ))}
                     {annotations.length > 3 && (
-                        <span style={{
-                            fontSize: '11px',
-                            color: 'var(--color-text-muted)',
-                            display: 'flex',
-                            alignItems: 'center'
-                        }}>
+                        <span className={styles.inlineBlock3}>
                             +{annotations.length - 3}
                         </span>
                     )}

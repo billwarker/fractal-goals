@@ -2,6 +2,7 @@ import React from 'react';
 
 import FilterSelectionTooltip from '../common/FilterSelectionTooltip';
 import styles from './AnalyticsFilterHeader.module.css';
+import Button from '../atoms/Button';
 
 /** Selection details stay beside the heading; the tooltip is portalled beyond scrolling panes. */
 export default function AnalyticsFilterHeader({ title, summary, active, onClear, ignoredBy = null }) {
@@ -12,10 +13,10 @@ export default function AnalyticsFilterHeader({ title, summary, active, onClear,
                 <h4>{title}</h4>
                 {active ? <FilterSelectionTooltip title={title} details={details} /> : null}
             </div>
-            <button type="button" className={`sessions-query-section-toggle ${styles.clear}`}
+            <Button unstyled type="button" className={`sessions-query-section-toggle ${styles.clear}`}
                 disabled={!active} onClick={onClear} aria-label={`Clear ${title.toLowerCase()} filter`}>
                 Clear
-            </button>
+            </Button>
         </div>
     );
 }

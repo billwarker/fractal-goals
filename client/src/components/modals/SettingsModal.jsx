@@ -15,6 +15,7 @@ import SettingsSection from '../settings/SettingsSection';
 import { useVisibleSettingsSections } from '../settings/settingsSections';
 import StorageConnectionsPanel from '../settings/StorageConnectionsPanel';
 import styles from './SettingsModal.module.css';
+import Button from '../atoms/Button';
 
 const SyncConflictsPanel = lazy(() => import('../settings/SyncConflictsPanel'));
 
@@ -91,7 +92,7 @@ function SettingsTabs({ sections, activeId, onSelect }) {
                 onKeyDown={handleKeyDown}
             >
                 {sections.map(({ id, label }) => (
-                    <button
+                    <Button unstyled
                         key={id}
                         ref={(element) => {
                             if (element) tabRefs.current.set(id, element);
@@ -107,7 +108,7 @@ function SettingsTabs({ sections, activeId, onSelect }) {
                         onClick={() => onSelect(id)}
                     >
                         {label}
-                    </button>
+                    </Button>
                 ))}
             </div>
             <LegalLinks />
@@ -124,13 +125,13 @@ function MobileSettings({ sections, openId, onOpen }) {
                 <ul>
                     {sections.map(({ id, label, summary }) => (
                         <li key={id}>
-                            <button type="button" className={styles.mobileItem} onClick={() => onOpen(id)}>
+                            <Button unstyled type="button" className={styles.mobileItem} onClick={() => onOpen(id)}>
                                 <span>
                                     <span className={styles.mobileItemLabel}>{label}</span>
                                     <span className={styles.mobileItemSummary}>{summary}</span>
                                 </span>
                                 <ChevronIcon direction="right" aria-hidden="true" />
-                            </button>
+                            </Button>
                         </li>
                     ))}
                 </ul>
@@ -141,10 +142,10 @@ function MobileSettings({ sections, openId, onOpen }) {
     return (
         <div className={styles.mobileSection}>
             <div className={styles.mobileSectionHeader}>
-                <button type="button" className={styles.back} onClick={() => onOpen(null)}>
+                <Button unstyled type="button" className={styles.back} onClick={() => onOpen(null)}>
                     <ChevronIcon direction="left" aria-hidden="true" />
                     All settings
-                </button>
+                </Button>
                 {/* A breadcrumb, not a heading: the section's own header follows. */}
                 <span className={styles.mobileSectionTitle}>{open.label}</span>
             </div>
