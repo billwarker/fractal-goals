@@ -3,7 +3,7 @@
     min-height: 40px;
     padding: 0 18px;
     border-radius: 6px;
-    font-size: 14px;
+    font-size: var(--font-size-md);
     font-weight: 600;
     cursor: pointer;
 }
@@ -28,9 +28,9 @@
     filter: brightness(0.96);
 }
 .error {
-    margin-top: 12px;
+    margin-top: var(--spacing-md);
     color: var(--color-brand-danger, #ff6b6b);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 }
 
 @media (max-width: 768px) {
@@ -43,15 +43,15 @@
     }
 
     .footer {
-        gap: 8px;
-        padding: 12px;
+        gap: var(--spacing-sm);
+        padding: var(--spacing-md);
     }
 
     .footer > .secondaryButton,
     .footer > .primaryButton {
         flex: 1 1 0;
         min-height: 44px;
-        padding: 0 12px;
+        padding: 0 var(--spacing-md);
     }
 
     .footer > .primaryButton {

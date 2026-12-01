@@ -1,12 +1,12 @@
 .badge {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 1px 8px 1px 6px;
+    gap: var(--spacing-xs);
+    padding: 1px var(--spacing-sm) 1px 6px;
     border-radius: 999px;
     background: var(--color-brand-primary-soft);
     color: var(--color-brand-primary);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: 600;
     line-height: 18px;
     white-space: nowrap;

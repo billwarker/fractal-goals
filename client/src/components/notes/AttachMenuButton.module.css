@@ -13,12 +13,12 @@
 
 .item {
     display: grid;
-    gap: 2px;
+    gap: var(--spacing-2xs);
 }
 
 .detail {
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
 }
 
 /* Fields mid-form open the menu downward. */

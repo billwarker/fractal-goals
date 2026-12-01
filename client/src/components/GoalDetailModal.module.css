@@ -40,7 +40,7 @@
 
 .panelContent {
     --goal-detail-content-bg: var(--color-bg-surface);
-    padding: 24px;
+    padding: var(--spacing-xl);
     padding-bottom: var(--spacing-xl);
     color: var(--color-text-primary);
     background: var(--goal-detail-content-bg);
@@ -87,12 +87,12 @@
     min-width: 82px;
     max-width: 112px;
     min-height: 26px;
-    padding: 0 12px;
+    padding: 0 var(--spacing-md);
     border: 1px solid var(--action-accent, var(--color-border));
     border-radius: var(--border-radius-sm);
     background: transparent;
     color: var(--action-accent, var(--color-text-secondary));
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 700;
     line-height: 1;
     cursor: pointer;
@@ -123,18 +123,18 @@
 }
 
 .goalViewTabs {
-    margin-top: 4px;
+    margin-top: var(--spacing-xs);
     margin-bottom: 0;
 }
 
 .afterHeaderContent {
-    padding-top: 8px;
+    padding-top: var(--spacing-sm);
     min-width: 0;
 }
 
 .completionFooter {
     flex-shrink: 0;
-    padding: 18px 24px;
+    padding: 18px var(--spacing-xl);
     background: var(--color-bg-sidebar);
     border-top: 1px solid var(--color-border);
     min-width: 0;
@@ -143,7 +143,7 @@
 .targetSelectionBanner {
     margin-bottom: 10px;
     color: color-mix(in srgb, var(--target-selection-accent, var(--color-brand-primary)) 78%, var(--color-text-primary));
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-style: italic;
     font-weight: 600;
     line-height: 1.35;
@@ -159,7 +159,7 @@
     width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
-    padding: 2px;
+    padding: var(--spacing-2xs);
     box-sizing: border-box;
     overscroll-behavior-x: contain;
     scroll-padding-inline: 2px;
@@ -173,19 +173,19 @@
     min-width: 100%;
     width: max-content;
     margin-inline: auto;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .completionFooterButton {
     width: 100%;
     min-width: 96px;
     min-height: 44px;
-    padding: 8px 14px;
+    padding: var(--spacing-sm) 14px;
     border: 1px solid var(--completion-accent, var(--color-border));
     border-radius: var(--border-radius-sm);
     background: transparent;
     color: var(--completion-accent, var(--color-text-primary));
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
@@ -279,14 +279,14 @@
     .panelContent,
     .modalScrollArea,
     .completionFooter {
-        padding-left: 16px;
-        padding-right: 16px;
+        padding-left: var(--spacing-lg);
+        padding-right: var(--spacing-lg);
     }
 
     .headerActions {
         flex-direction: column;
         align-items: stretch;
-        gap: 8px;
+        gap: var(--spacing-sm);
         width: auto;
     }
 
@@ -334,7 +334,7 @@
     flex: 1;
     min-height: 0;
     min-width: 0;
-    padding: 24px;
+    padding: var(--spacing-xl);
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior-x: none;
@@ -366,7 +366,7 @@
     }
 
     .modalScrollArea {
-        padding: 18px 16px 24px;
+        padding: 18px var(--spacing-lg) var(--spacing-xl);
     }
 
     .modalOverlay.levelPickerOverlay {
@@ -388,7 +388,7 @@
     .levelPickerContent .levelPickerHeader {
         top: -18px;
         margin: -18px -16px 0;
-        padding: 18px 16px 0;
+        padding: 18px var(--spacing-lg) 0;
         background: transparent;
     }
 }
@@ -400,7 +400,7 @@
 
 .label {
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: var(--spacing-sm);
     font-size: var(--font-size-xs);
     font-weight: bold;
 }
@@ -415,7 +415,7 @@
     border-radius: var(--border-radius-sm);
     /* 4px */
     color: var(--color-text-primary);
-    font-size: 15px;
+    font-size: var(--font-size-base);
     /* Specific from inline */
     font-weight: bold;
 }
@@ -426,8 +426,8 @@
 
 .errorText {
     color: var(--color-brand-danger);
-    font-size: 12px;
-    margin-top: 4px;
+    font-size: var(--font-size-xs);
+    margin-top: var(--spacing-xs);
     display: block;
 }
 
@@ -438,7 +438,7 @@
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     resize: vertical;
 }
 
@@ -451,12 +451,12 @@
     border-radius: var(--border-radius-sm);
     /* 4px */
     color: var(--color-text-primary);
-    font-size: 15px;
+    font-size: var(--font-size-base);
 }
 
 /* Progress Measurement Section */
 .progressBox {
-    padding: 12px;
+    padding: var(--spacing-md);
     background: var(--color-bg-card-alt);
     /* #333 maps often to border color or surface-2 */
     border: 1px solid var(--color-border);
@@ -478,7 +478,7 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    margin-top: 12px;
+    margin-top: var(--spacing-md);
 }
 
 .infoItem {
@@ -487,7 +487,7 @@
     border: 1px solid color-mix(in srgb, var(--goal-edit-accent, var(--color-brand-primary)) 55%, var(--color-border));
     border-radius: var(--border-radius-md);
     /* 6px */
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     color: color-mix(in srgb, var(--goal-edit-accent, var(--color-brand-primary)) 85%, var(--color-text-primary));
     display: flex;
     align-items: center;
@@ -497,9 +497,9 @@
 /* Actions */
 .editActions {
     display: flex;
-    gap: 8px;
+    gap: var(--spacing-sm);
     justify-content: flex-end;
-    padding-top: 12px;
+    padding-top: var(--spacing-md);
     border-top: 1px solid var(--border-color);
     /* #333 */
 }
@@ -511,11 +511,11 @@
 }
 
 .btnAction {
-    padding: 8px 10px;
+    padding: var(--spacing-sm) 10px;
     border-radius: var(--border-radius-sm);
     /* 4px */
     cursor: pointer;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     /* Varying sizes in inline, standardizing where possible */
 }
 
@@ -528,12 +528,12 @@
 .optionsSubView {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--spacing-md);
 }
 
 .optionButton {
     width: 100%;
-    padding: 12px 14px;
+    padding: var(--spacing-md) 14px;
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
     background: var(--color-bg-card-alt);
@@ -542,7 +542,7 @@
     cursor: pointer;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--spacing-xs);
     transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
 }
 
@@ -552,12 +552,12 @@
 }
 
 .optionButtonTitle {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 700;
 }
 
 .optionButtonDescription {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
     line-height: 1.45;
 }
@@ -567,62 +567,62 @@
     background: transparent;
     border: none;
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: normal;
     cursor: pointer;
-    padding: 4px 0;
+    padding: var(--spacing-xs) 0;
     margin-top: var(--spacing-xs);
     text-align: left;
 }
 
 .optionsSectionHeader {
-    font-size: 15px;
+    font-size: var(--font-size-base);
     font-weight: 700;
     color: var(--color-text-primary);
 }
 
 .optionsSectionHint {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
     line-height: 1.45;
 }
 
 .optionsSearchInput {
     width: 100%;
-    padding: 10px 12px;
+    padding: 10px var(--spacing-md);
     border-radius: var(--border-radius-sm);
     border: 1px solid var(--color-border);
     background: var(--color-bg-input);
     color: var(--color-text-primary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
 }
 
 .optionsHierarchyPanel {
-    padding: 12px;
+    padding: var(--spacing-md);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
     background: var(--color-bg-card-alt);
 }
 
 .optionsEmptyState {
-    padding: 12px;
+    padding: var(--spacing-md);
     border: 1px dashed var(--color-border);
     border-radius: var(--border-radius-md);
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     line-height: 1.45;
     background: var(--color-bg-hover);
 }
 
 
 .btnCancel {
-    padding: 8px 14px;
+    padding: var(--spacing-sm) 14px;
     background: transparent;
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     color: var(--color-text-secondary);
     cursor: pointer;
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
@@ -632,12 +632,12 @@
 }
 
 .btnSave {
-    padding: 8px 14px;
+    padding: var(--spacing-sm) 14px;
     /* border: none;  REMOVED to add global border if needed, or specific border below */
     border: 1px solid var(--color-border-btn);
     border-radius: var(--border-radius-sm);
     cursor: pointer;
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 600;
     transition: background 0.2s;
     /* dynamic bg/color handles primary/success/danger */
@@ -652,7 +652,7 @@
 }
 
 .programLink {
-    padding: 8px 10px;
+    padding: var(--spacing-sm) 10px;
     background: var(--color-bg-card-alt);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
@@ -670,7 +670,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px;
+    padding: var(--spacing-xl);
     background: var(--color-overlay);
 }
 
@@ -692,7 +692,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding-bottom: 12px;
+    padding-bottom: var(--spacing-md);
     border-bottom: 1px solid var(--color-success);
     /* #4caf50 */
 }
@@ -700,12 +700,12 @@
 .activityBuilderError {
     margin-top: 10px;
     margin-bottom: 6px;
-    padding: 10px 12px;
+    padding: 10px var(--spacing-md);
     border: 1px solid var(--color-brand-danger);
     border-radius: var(--border-radius-sm);
     background: color-mix(in srgb, var(--color-brand-danger) 12%, transparent);
     color: var(--color-brand-danger);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     line-height: 1.4;
 }
 
@@ -713,15 +713,15 @@
     background: transparent;
     border: none;
     color: var(--color-text-secondary);
-    font-size: 18px;
+    font-size: var(--font-size-xl);
     cursor: pointer;
-    padding: 0 4px;
+    padding: 0 var(--spacing-xs);
 }
 
 .sectionLabel {
     display: block;
-    margin-bottom: 4px;
-    font-size: 12px;
+    margin-bottom: var(--spacing-xs);
+    font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
 }
 
@@ -733,37 +733,37 @@
     /* darker than standard input */
     border-radius: var(--border-radius-sm);
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 }
 
 .metricRow {
     display: flex;
-    gap: 8px;
+    gap: var(--spacing-sm);
     align-items: center;
 }
 
 .metricInput {
     flex: 1;
-    padding: 8px;
+    padding: var(--spacing-sm);
     background: var(--color-bg-input);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 }
 
 .unitInput {
     width: 80px;
-    padding: 8px;
+    padding: var(--spacing-sm);
     background: var(--color-bg-input);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 }
 
 .removeButton {
-    padding: 8px;
+    padding: var(--spacing-sm);
     background: var(--color-danger);
     /* #d32f2f */
     border: none;
@@ -773,13 +773,13 @@
 }
 
 .addMetricButton {
-    padding: 8px;
+    padding: var(--spacing-sm);
     background: var(--color-bg-card-alt);
     border: 1px dashed var(--color-border);
     border-radius: var(--border-radius-sm);
     color: var(--color-text-muted);
     cursor: pointer;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
 }
 
 /* Level picker — shown before create form when multiple child levels are valid */
@@ -796,11 +796,11 @@
     position: sticky;
     top: -24px;
     margin-top: -24px;
-    padding-top: 24px;
+    padding-top: var(--spacing-xl);
     margin-right: -24px;
-    padding-right: 24px;
+    padding-right: var(--spacing-xl);
     margin-left: -24px;
-    padding-left: 24px;
+    padding-left: var(--spacing-xl);
     background: var(--color-bg-surface);
     z-index: 20;
     display: flex;
@@ -813,7 +813,7 @@
 }
 
 .levelPickerPrompt {
-    font-size: 14px;
+    font-size: var(--font-size-md);
     color: var(--color-text-secondary);
     margin: 0;
     line-height: 1.5;
@@ -833,12 +833,12 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 12px 16px;
+    padding: var(--spacing-md) var(--spacing-lg);
     border-radius: var(--border-radius-md);
     border: 2px solid var(--level-picker-accent, transparent);
     background: var(--color-bg-surface);
     color: var(--level-picker-accent, var(--color-text-primary));
-    font-size: 14px;
+    font-size: var(--font-size-md);
     font-weight: 600;
     cursor: pointer;
     text-align: left;
@@ -860,17 +860,17 @@
     background: transparent;
     border: none;
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     cursor: pointer;
-    padding: 4px 0;
+    padding: var(--spacing-xs) 0;
     margin-top: var(--spacing-xs);
 }
 
 .autoAssociationInfo {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     color: var(--color-success);
     font-style: italic;
-    padding: 8px;
+    padding: var(--spacing-sm);
     background: var(--color-bg-card-alt);
     border: 1px solid var(--border-color);
     border-radius: var(--border-radius-sm);
@@ -946,7 +946,7 @@
 
 .deadlineWarnings {
     margin: 0;
-    padding: 6px 10px 6px 24px;
+    padding: 6px 10px 6px var(--spacing-xl);
     border: 1px solid color-mix(in srgb, var(--color-brand-warning) 55%, var(--color-border));
     border-radius: var(--border-radius-sm);
     background: var(--color-brand-warning-soft);
@@ -960,7 +960,7 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    margin: 4px 0 0;
+    margin: var(--spacing-xs) 0 0;
     padding: 0;
     list-style: none;
 }
@@ -970,11 +970,11 @@
     grid-template-columns: 14px 24px 20px minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 10px;
-    padding: 8px 10px;
+    padding: var(--spacing-sm) 10px;
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     background: var(--color-bg-input);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 }
 
 .sequenceStep[data-current='true'] {
@@ -1001,7 +1001,7 @@
 
 .sequenceDragHandle {
     color: var(--color-text-muted);
-    font-size: 14px;
+    font-size: var(--font-size-md);
     line-height: 1;
     user-select: none;
 }
@@ -1028,7 +1028,7 @@
     border-radius: 999px;
     background: color-mix(in srgb, var(--goal-detail-accent, var(--color-brand-primary)) 22%, transparent);
     color: var(--color-text-primary);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: 700;
 }
 
@@ -1042,12 +1042,12 @@
 
 .sequenceStepStatus {
     color: var(--color-text-muted);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
 }
 
 .sequenceStepActions {
     display: inline-flex;
-    gap: 2px;
+    gap: var(--spacing-2xs);
 }
 
 .sequenceStepActions button {
@@ -1073,7 +1073,7 @@
 
 .sequenceScopeNote {
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
 }
 
 .sequenceAddCard {
@@ -1082,12 +1082,12 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    padding: 8px 10px;
+    padding: var(--spacing-sm) 10px;
     border: 1px dashed var(--color-border);
     border-radius: var(--border-radius-sm);
     background: transparent;
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     text-align: left;
     cursor: pointer;
 }
@@ -1104,13 +1104,13 @@
 .sequenceActions {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .sequenceCheckbox {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 }

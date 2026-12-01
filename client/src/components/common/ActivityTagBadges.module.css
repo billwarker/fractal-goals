@@ -1,7 +1,7 @@
 .list {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--spacing-xs);
     flex-wrap: wrap;
     min-width: 0;
 }
@@ -12,7 +12,7 @@
     --badge-color: var(--color-text-secondary);
     min-height: 20px;
     max-width: 180px;
-    padding: 2px 7px;
+    padding: var(--spacing-2xs) 7px;
     overflow: hidden;
     font-size: 10px;
     font-weight: 600;

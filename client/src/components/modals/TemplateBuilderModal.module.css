@@ -19,15 +19,15 @@
 .groupsGrid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 12px;
+    gap: var(--spacing-md);
     margin-bottom: 20px;
 }
 
 .groupCard {
     background: var(--color-bg-secondary);
     border: 1px solid var(--color-border);
-    border-radius: 8px;
-    padding: 16px;
+    border-radius: var(--border-radius-md);
+    padding: var(--spacing-lg);
     cursor: pointer;
     text-align: center;
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
@@ -46,13 +46,13 @@
 
 .groupName {
     font-weight: 600;
-    font-size: 14px;
+    font-size: var(--font-size-md);
     color: var(--color-text-primary);
-    margin-bottom: 4px;
+    margin-bottom: var(--spacing-xs);
 }
 
 .groupCount {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
 }
 
@@ -66,12 +66,12 @@
     border: none;
     color: var(--color-text-secondary);
     cursor: pointer;
-    font-size: 14px;
+    font-size: var(--font-size-md);
     display: flex;
     align-items: center;
     gap: 6px;
     padding: 0;
-    margin-bottom: 16px;
+    margin-bottom: var(--spacing-lg);
 }
 
 .backButtonLink:hover {
@@ -82,15 +82,15 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 16px;
-    padding-bottom: 12px;
+    margin-bottom: var(--spacing-lg);
+    padding-bottom: var(--spacing-md);
     border-bottom: 1px solid var(--color-border);
 }
 
 .modalContent {
     background: var(--color-bg-surface);
     border: 1px solid var(--color-border);
-    border-radius: 12px;
+    border-radius: var(--border-radius-lg);
     width: 90%;
     max-width: 900px;
     max-height: 90vh;
@@ -103,7 +103,7 @@
 
 /* Header */
 .header {
-    padding: 20px 24px;
+    padding: 20px var(--spacing-xl);
     border-bottom: 1px solid var(--color-border);
     display: flex;
     justify-content: space-between;
@@ -113,7 +113,7 @@
 
 .headerTitle {
     margin: 0;
-    font-size: 22px;
+    font-size: var(--font-size-2xl);
     font-weight: 500;
     color: var(--color-text-primary);
 }
@@ -124,8 +124,8 @@
     color: var(--color-text-muted);
     font-size: 24px;
     cursor: pointer;
-    padding: 4px 8px;
-    border-radius: 4px;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--border-radius-sm);
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
     line-height: 1;
 }
@@ -152,7 +152,7 @@
 .contentArea {
     flex: 1;
     overflow-y: auto;
-    padding: 16px 20px;
+    padding: var(--spacing-lg) 20px;
 }
 
 /* Forms - Spacing only, Input Atom handles styles */
@@ -164,14 +164,14 @@
     display: block;
     margin-bottom: 6px;
     color: var(--color-text-secondary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 500;
 }
 
 .sessionMetaGrid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: var(--spacing-md);
 }
 
 .sessionTypeToggle {
@@ -196,7 +196,7 @@
 }
 
 .colorValue {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
     font-family: var(--font-family-monospace, monospace);
 }
@@ -212,7 +212,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 /* Duration & Add Section Bar */
@@ -233,13 +233,13 @@
 
 .durationValue {
     color: var(--color-text-primary);
-    font-size: 16px;
+    font-size: var(--font-size-lg);
     font-weight: 600;
 }
 
 /* Sections List */
 .sectionListTitle {
-    font-size: 15px;
+    font-size: var(--font-size-base);
     margin: 0 0 10px 0;
     color: var(--color-text-secondary);
     font-weight: 500;
@@ -250,7 +250,7 @@
     text-align: center;
     color: var(--color-text-muted);
     border: 1px dashed var(--color-border);
-    border-radius: 8px;
+    border-radius: var(--border-radius-md);
     background: var(--color-bg-secondary);
 }
 
@@ -264,7 +264,7 @@
     background: var(--color-bg-surface);
     border: 1px solid var(--color-border);
     border-radius: 6px;
-    padding: 12px 14px;
+    padding: var(--spacing-md) 14px;
     transition: transform 0.2s;
 }
 
@@ -272,7 +272,7 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    margin-bottom: 8px;
+    margin-bottom: var(--spacing-sm);
 }
 
 .sectionInfo {
@@ -283,49 +283,49 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 2px;
+    margin-bottom: var(--spacing-2xs);
 }
 
 .sectionName {
-    font-size: 15px;
+    font-size: var(--font-size-base);
     font-weight: 600;
     color: var(--color-text-primary);
 }
 
 .sectionDurationLabel {
-    padding: 2px 8px;
+    padding: var(--spacing-2xs) var(--spacing-sm);
     background: var(--color-bg-secondary);
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     border: 1px solid var(--color-border);
 }
 
 .sectionMeta {
     margin: 0;
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 }
 
 .sectionMetaStack {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--spacing-xs);
 }
 
 .sectionControls {
     display: flex;
-    gap: 4px;
+    gap: var(--spacing-xs);
 }
 
 .controlButton {
     padding: 6px 10px;
     background: var(--color-bg-secondary);
     border: 1px solid var(--color-border);
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
     color: var(--color-text-secondary);
     cursor: pointer;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
@@ -365,14 +365,14 @@
 }
 
 .inlineActivitySelector {
-    margin-top: 8px;
+    margin-top: var(--spacing-sm);
 }
 
 .activityItem {
     background: var(--color-bg-secondary);
-    padding: 10px 12px;
-    margin-bottom: 8px;
-    border-radius: 4px;
+    padding: 10px var(--spacing-md);
+    margin-bottom: var(--spacing-sm);
+    border-radius: var(--border-radius-sm);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -387,12 +387,12 @@
 .activityActions {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: var(--spacing-lg);
 }
 
 .miniMoveGroup {
     display: flex;
-    gap: 4px;
+    gap: var(--spacing-xs);
 }
 
 .activityItem:hover {
@@ -405,7 +405,7 @@
     border: 1px solid var(--color-border);
     background: var(--color-bg-surface);
     color: var(--color-text-secondary);
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
     font-size: 10px;
     display: flex;
     align-items: center;
@@ -430,24 +430,24 @@
 
 .activityName {
     font-weight: 500;
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-primary);
 }
 
 .activityType {
     color: var(--color-text-muted);
-    font-size: 11px;
-    margin-top: 2px;
+    font-size: var(--font-size-2xs);
+    margin-top: var(--spacing-2xs);
 }
 
 .removeActivityButton {
-    padding: 4px 8px;
+    padding: var(--spacing-xs) var(--spacing-sm);
     background: rgba(211, 47, 47, 0.1);
     border: none;
     border-radius: 3px;
     color: var(--color-error);
     cursor: pointer;
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
@@ -460,10 +460,10 @@
     padding: 7px 10px;
     background: transparent;
     border: 1px dashed var(--color-border);
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
     color: var(--color-text-muted);
     cursor: pointer;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     width: 100%;
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
     text-align: center;
@@ -477,10 +477,10 @@
 
 /* Footer */
 .footer {
-    padding: 16px 24px;
+    padding: var(--spacing-lg) var(--spacing-xl);
     border-top: 1px solid var(--color-border);
     display: flex;
-    gap: 12px;
+    gap: var(--spacing-md);
     justify-content: flex-end;
     background: var(--color-bg-surface);
 }
@@ -503,8 +503,8 @@
 .secondaryModalContent {
     background: var(--color-bg-surface);
     border: 1px solid var(--color-border);
-    border-radius: 8px;
-    padding: 24px;
+    border-radius: var(--border-radius-md);
+    padding: var(--spacing-xl);
     max-width: 500px;
     width: 90%;
     box-shadow: var(--shadow-xl);
@@ -528,30 +528,30 @@
 
 .secondaryActions {
     display: flex;
-    gap: 12px;
-    margin-top: 24px;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-xl);
 }
 
 /* Activity Selection */
 .activityListContainer {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--spacing-sm);
     overflow-y: auto;
     max-height: 400px;
     margin-bottom: 20px;
-    padding-right: 4px;
+    padding-right: var(--spacing-xs);
 }
 
 .activitySelectable {
     background: var(--color-bg-secondary);
     border: 2px solid var(--color-border);
     border-radius: 6px;
-    padding: 12px;
+    padding: var(--spacing-md);
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--spacing-md);
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
@@ -567,14 +567,14 @@
 .checkbox {
     width: 20px;
     height: 20px;
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
     border: 2px solid var(--color-text-muted);
     background: transparent;
     display: flex;
     align-items: center;
     justify-content: center;
     color: white;
-    font-size: 14px;
+    font-size: var(--font-size-md);
     font-weight: bold;
     flex-shrink: 0;
 }
@@ -586,8 +586,8 @@
 
 /* Alert Modal Specific */
 .alertTitle {
-    margin: 0 0 16px 0;
-    font-size: 18px;
+    margin: 0 0 var(--spacing-lg) 0;
+    font-size: var(--font-size-xl);
     color: var(--color-text-primary);
 }
 
@@ -602,7 +602,7 @@
 }
 
 .alertButton {
-    padding: 8px 14px;
+    padding: var(--spacing-sm) 14px;
     background: var(--color-brand-primary);
     border: none;
     border-radius: 6px;
@@ -618,12 +618,12 @@
     .actionBar {
         flex-direction: column;
         align-items: stretch;
-        gap: 12px;
+        gap: var(--spacing-md);
     }
 
     .sectionHeader {
         flex-direction: column;
-        gap: 12px;
+        gap: var(--spacing-md);
     }
 }
 
@@ -632,10 +632,10 @@
 }
 
 .planEditor {
-    margin: -4px 0 8px;
-    padding: 10px 12px;
+    margin: -4px 0 var(--spacing-sm);
+    padding: 10px var(--spacing-md);
     background: var(--color-bg-subtle);
     border: 1px solid var(--color-border);
     border-top: none;
-    border-radius: 0 0 4px 4px;
+    border-radius: 0 0 var(--border-radius-sm) var(--border-radius-sm);
 }

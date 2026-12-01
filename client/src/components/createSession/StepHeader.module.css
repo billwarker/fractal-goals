@@ -1,14 +1,14 @@
 .header {
     display: grid;
-    gap: 8px;
-    margin-bottom: 16px;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-lg);
 }
 
 .title {
     margin: 0;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     font-size: 20px;
     color: var(--color-text-primary);
 }
@@ -22,7 +22,7 @@
     border-radius: 999px;
     background: var(--color-brand-primary);
     color: white;
-    font-size: 14px;
+    font-size: var(--font-size-md);
     font-weight: 700;
     flex: 0 0 auto;
 }
@@ -30,7 +30,7 @@
 .subtitle {
     margin: 0 0 0 36px;
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 }
 
 /* Without a badge there is nothing to indent past. */

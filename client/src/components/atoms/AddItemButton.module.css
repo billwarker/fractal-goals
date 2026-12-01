@@ -1,6 +1,6 @@
 .button {
     width: 100%;
-    padding: 10px 16px;
+    padding: 10px var(--spacing-lg);
     border: 1px dashed var(--color-brand-primary);
     border-radius: var(--border-radius-md);
     background: color-mix(in srgb, var(--color-brand-primary) 8%, transparent);

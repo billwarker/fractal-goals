@@ -1,9 +1,9 @@
 .toast {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
+    gap: var(--spacing-md);
     max-width: min(420px, calc(100vw - 32px));
-    padding: 10px 12px;
+    padding: 10px var(--spacing-md);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
     background: var(--color-bg-card);
@@ -36,21 +36,21 @@
 
 .message {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--font-size-md);
     line-height: 1.35;
 }
 
 .details {
-    margin: 4px 0 0;
-    padding-left: 16px;
+    margin: var(--spacing-xs) 0 0;
+    padding-left: var(--spacing-lg);
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     line-height: 1.4;
 }
 
 .action {
     flex: 0 0 auto;
-    padding: 4px 10px;
+    padding: var(--spacing-xs) 10px;
     border: 1px solid var(--color-brand-primary);
     border-radius: var(--border-radius-sm);
     background: transparent;
@@ -66,11 +66,11 @@
 
 .close {
     flex: 0 0 auto;
-    padding: 0 4px;
+    padding: 0 var(--spacing-xs);
     border: none;
     background: transparent;
     color: var(--color-text-secondary);
-    font-size: 16px;
+    font-size: var(--font-size-lg);
     line-height: 1;
     cursor: pointer;
 }

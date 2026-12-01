@@ -9,6 +9,8 @@ const Select = forwardRef(({
     label,
     error,
     fullWidth = false,
+    size = 'md',
+    bare = false,
     className = '',
     id,
     children,
@@ -19,7 +21,7 @@ const Select = forwardRef(({
     const errorId = error ? `${selectId}-error` : undefined;
 
     return (
-        <div className={`${styles.container} ${fullWidth ? styles.fullWidth : ''} ${className}`}>
+        <div className={`${styles.container} ${fullWidth ? styles.fullWidth : ''} ${bare ? styles.bare : ''} ${className}`.trim()}>
             {label && (
                 <label htmlFor={selectId} className={styles.label}>
                     {label}
@@ -28,7 +30,7 @@ const Select = forwardRef(({
             <select
                 ref={ref}
                 id={selectId}
-                className={`${styles.input} ${error ? styles.hasError : ''}`}
+                className={`${styles.input} ${size === 'sm' ? styles.inputSm : ''} ${error ? styles.hasError : ''}`.trim()}
                 aria-invalid={!!error}
                 aria-describedby={errorId}
                 {...props}

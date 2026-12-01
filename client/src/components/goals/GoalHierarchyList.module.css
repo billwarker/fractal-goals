@@ -18,11 +18,11 @@
     --icon-size: 17px;
     --tree-row-height: 34px;
     --tree-item-pad-y: 6px;
-    padding: 4px 0 24px;
+    padding: var(--spacing-xs) 0 var(--spacing-xl);
 }
 
 .sessionListComfortable .sessionTreeNode {
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .sessionListComfortable .sessionNodeContent {
@@ -37,7 +37,7 @@
     min-width: 0;
     overflow: visible;
     color: var(--color-text-primary);
-    font-size: 14px;
+    font-size: var(--font-size-md);
     font-weight: 700;
     line-height: 1.25;
     text-overflow: clip;
@@ -48,7 +48,7 @@
 /* Names flow as text so markers and meta follow the last word instead of squeezing the name. */
 .sessionListComfortable .sessionNodeContent {
     display: block;
-    font-size: 14px;
+    font-size: var(--font-size-md);
     line-height: 1.25;
 }
 
@@ -67,17 +67,17 @@
 .sessionListComfortable .addSubGoalBtn {
     min-width: 28px;
     min-height: 28px;
-    font-size: 16px;
+    font-size: var(--font-size-lg);
 }
 
 .programList {
-    gap: 24px;
+    gap: var(--spacing-xl);
 }
 
 .emptyState {
     color: var(--color-text-muted, var(--text-tertiary));
     font-style: italic;
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 }
 
 .sessionTreeRoot,
@@ -103,7 +103,7 @@
     position: relative;
     display: flex;
     align-items: flex-start;
-    gap: 12px;
+    gap: var(--spacing-md);
     min-height: var(--tree-row-height);
     padding: var(--tree-item-pad-y) 0;
     width: 100%;
@@ -188,9 +188,9 @@
     flex: 0 0 auto;
     min-width: 64px;
     margin-left: auto;
-    padding-top: 2px;
+    padding-top: var(--spacing-2xs);
     text-align: right;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     line-height: 1.25;
     white-space: nowrap;
 }
@@ -254,7 +254,7 @@
     flex: 1;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     min-height: var(--icon-size);
 }
 
@@ -277,7 +277,7 @@
 .sessionNodeMeta {
     display: inline-flex;
     align-items: center;
-    padding: 2px 6px;
+    padding: var(--spacing-2xs) 6px;
     border-radius: 999px;
     background: var(--color-bg-card-alt);
     border: 1px solid var(--color-border);
@@ -295,12 +295,12 @@
     min-width: 22px;
     min-height: 22px;
     margin-left: 6px;
-    padding: 0 4px;
+    padding: 0 var(--spacing-xs);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     background: color-mix(in srgb, var(--color-bg-input) 72%, transparent);
     color: var(--color-text-secondary);
-    font-size: 14px;
+    font-size: var(--font-size-md);
     font-weight: 700;
     line-height: 1;
     cursor: pointer;
@@ -335,7 +335,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .programLineageStripes {
@@ -356,7 +356,7 @@
 
 .programCard {
     padding: 0;
-    border-radius: 0 4px 4px 0;
+    border-radius: 0 var(--border-radius-sm) var(--border-radius-sm) 0;
     position: relative;
     cursor: pointer;
     transition: transform 0.1s ease-in-out;
@@ -375,7 +375,7 @@
 }
 
 .programCardContent {
-    padding: 10px 12px;
+    padding: 10px var(--spacing-md);
     display: flex;
     flex-direction: column;
     min-height: 50px;
@@ -385,11 +385,11 @@
 .programGoalType {
     font-size: 10px;
     font-weight: 600;
-    margin-bottom: 2px;
+    margin-bottom: var(--spacing-2xs);
 }
 
 .programGoalName {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 400;
     color: var(--color-text-primary);
 }
@@ -400,9 +400,9 @@
 }
 
 .programGoalDeadline {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
-    margin-top: 2px;
+    margin-top: var(--spacing-2xs);
 }
 
 .programCheckIcon {

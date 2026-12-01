@@ -5,7 +5,7 @@
     justify-content: space-between;
     gap: 10px;
     margin-bottom: 14px;
-    padding: 10px 12px;
+    padding: 10px var(--spacing-md);
     border: 1px solid color-mix(in srgb, var(--color-brand-warning) 45%, var(--color-border));
     border-radius: var(--border-radius-md, 8px);
     background: color-mix(in srgb, var(--color-brand-warning) 10%, var(--color-bg-card));
@@ -14,14 +14,14 @@
 .text {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--spacing-2xs);
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
 }
 
 .text strong {
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 }
 
 .actions {
@@ -34,15 +34,15 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
 }
 
 .inlineAction {
     color: var(--color-brand-primary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     text-decoration: underline;
     cursor: pointer;
 }

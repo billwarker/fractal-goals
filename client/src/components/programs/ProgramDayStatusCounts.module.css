@@ -15,7 +15,7 @@
 
 .count {
     color: var(--color-text-primary);
-    font-size: 15px;
+    font-size: var(--font-size-base);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
@@ -25,10 +25,10 @@
 }
 
 .sm .status {
-    gap: 4px;
+    gap: var(--spacing-xs);
 }
 
 .sm .count {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 600;
 }

@@ -218,8 +218,8 @@
     background: transparent;
     border: 1px solid var(--color-border);
     color: var(--color-text-primary);
-    padding: 8px 12px;
-    border-radius: 4px;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--border-radius-sm);
     cursor: pointer;
     margin-bottom: 15px;
     align-self: flex-start;
@@ -258,7 +258,7 @@
     background: transparent;
     border: 1px solid var(--color-border);
     color: var(--color-text-primary);
-    padding: 12px;
+    padding: var(--spacing-md);
     text-align: left;
     border-radius: 6px;
     cursor: pointer;
@@ -362,7 +362,7 @@
     margin-right: 10px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    font-size: 0.8125rem;
+    font-size: var(--font-size-sm);
 }
 
 .nav-separator {
@@ -435,7 +435,7 @@
     /* Changed from hardcoded dark rgba */
     opacity: 0.95;
     border: 1px solid var(--color-border);
-    border-radius: 12px;
+    border-radius: var(--border-radius-lg);
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
     z-index: 900;
     display: flex;
@@ -490,7 +490,7 @@
 .fractal-card {
     background: var(--color-bg-card-alt);
     border: 1px solid var(--color-border);
-    border-radius: 16px;
+    border-radius: var(--border-radius-xl);
     padding: 30px;
     aspect-ratio: 1;
     display: flex;
@@ -571,7 +571,7 @@
     height: 100%;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 20px 32px;
+    padding: 20px var(--spacing-2xl);
     box-sizing: border-box;
 }
 
@@ -593,7 +593,7 @@
     }
 
     .page-container {
-        padding: 16px 20px 20px 20px;
+        padding: var(--spacing-lg) 20px 20px 20px;
     }
 }
 
@@ -608,11 +608,11 @@
     }
 
     .nav-group {
-        gap: 12px;
+        gap: var(--spacing-md);
     }
 
     .nav-text-link {
-        font-size: 12px;
+        font-size: var(--font-size-xs);
         min-height: 36px;
     }
 
@@ -627,7 +627,7 @@
     .page-container {
         height: 100%;
         min-height: 100%;
-        padding: 12px 12px calc(20px + env(safe-area-inset-bottom, 0px)) 12px;
+        padding: var(--spacing-md) var(--spacing-md) calc(20px + env(safe-area-inset-bottom, 0px)) var(--spacing-md);
     }
 
     .env-indicator {
@@ -643,9 +643,9 @@
     bottom: 10px;
     right: 10px;
     z-index: 9999;
-    padding: 6px 12px;
-    border-radius: 4px;
-    font-size: 11px;
+    padding: 6px var(--spacing-md);
+    border-radius: var(--border-radius-sm);
+    font-size: var(--font-size-2xs);
     font-weight: 600;
     font-family: var(--font-family-mono);
     text-transform: uppercase;

@@ -1,6 +1,6 @@
 .composer {
     border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border-radius: var(--border-radius-md);
     background: var(--color-bg-surface);
     overflow: hidden;
 }
@@ -22,16 +22,16 @@
 
 .writeToolbar {
     display: flex;
-    gap: 4px;
+    gap: var(--spacing-xs);
 }
 
 .modeBtn {
     background: transparent;
     border: 1px solid var(--color-border);
     color: var(--color-text-secondary);
-    font-size: 12px;
-    padding: 4px 12px;
-    border-radius: 4px;
+    font-size: var(--font-size-xs);
+    padding: var(--spacing-xs) var(--spacing-md);
+    border-radius: var(--border-radius-sm);
     cursor: pointer;
     transition: background 0.1s, color 0.1s;
 }
@@ -45,12 +45,12 @@
 .textarea {
     width: 100%;
     min-height: 100px;
-    padding: 10px 12px;
+    padding: 10px var(--spacing-md);
     background: var(--color-bg-input);
     border: 1px solid var(--color-border);
     border-radius: 6px;
     color: var(--color-text-primary);
-    font-size: 14px;
+    font-size: var(--font-size-md);
     font-family: inherit;
     line-height: 1.5;
     resize: none;
@@ -66,11 +66,11 @@
 
 .previewPane {
     min-height: 100px;
-    padding: 10px 12px;
+    padding: 10px var(--spacing-md);
     background: var(--color-bg-input);
     border: 1px solid var(--color-border);
     border-radius: 6px;
-    font-size: 14px;
+    font-size: var(--font-size-md);
     color: var(--color-text-primary);
     line-height: 1.5;
 }
@@ -83,24 +83,24 @@
 .markdownPreview p { margin: 0 0 6px; }
 .markdownPreview p:last-child { margin-bottom: 0; }
 .markdownPreview h1, .markdownPreview h2, .markdownPreview h3 {
-    font-size: 14px;
+    font-size: var(--font-size-md);
     font-weight: 600;
-    margin: 8px 0 4px;
+    margin: var(--spacing-sm) 0 var(--spacing-xs);
 }
 .markdownPreview ul, .markdownPreview ol { padding-left: 18px; margin: 4px 0; }
 .markdownPreview li { margin-bottom: 2px; }
 .markdownPreview code {
     font-family: monospace;
     background: var(--color-bg-surface);
-    padding: 1px 4px;
+    padding: 1px var(--spacing-xs);
     border-radius: 3px;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
 }
 
 /* Submit row */
 .submitRow {
     display: flex;
-    gap: 8px;
+    gap: var(--spacing-sm);
     align-items: center;
 }
 
@@ -109,8 +109,8 @@
     color: #fff;
     border: none;
     border-radius: 6px;
-    padding: 8px 16px;
-    font-size: 14px;
+    padding: var(--spacing-sm) var(--spacing-lg);
+    font-size: var(--font-size-md);
     cursor: pointer;
     transition: opacity 0.15s;
     display: inline-flex;
@@ -140,7 +140,7 @@
     color: var(--color-text-secondary);
     border-radius: 6px;
     padding: 7px 14px;
-    font-size: 14px;
+    font-size: var(--font-size-md);
     cursor: pointer;
     transition: background 0.1s;
 }

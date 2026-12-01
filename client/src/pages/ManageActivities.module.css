@@ -28,9 +28,9 @@
 .groupContainer {
     margin-bottom: 40px;
     background: var(--color-bg-card-alt);
-    border-radius: 12px;
+    border-radius: var(--border-radius-lg);
     border: 1px solid var(--color-border);
-    padding: 24px;
+    padding: var(--spacing-xl);
 }
 
 .groupHeader {
@@ -48,7 +48,7 @@
 }
 
 .groupDescription {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     margin: 0;
     max-width: 600px;
@@ -56,21 +56,21 @@
 
 .groupActions {
     display: flex;
-    gap: 8px;
+    gap: var(--spacing-sm);
     align-items: center;
 }
 
 .moveButtons {
     display: flex;
-    margin-right: 8px;
+    margin-right: var(--spacing-sm);
 }
 
 .moveBtn {
     background: transparent;
     border: none;
     cursor: pointer;
-    font-size: 18px;
-    padding: 0 4px;
+    font-size: var(--font-size-xl);
+    padding: 0 var(--spacing-xs);
     display: flex;
     align-items: center;
     transition: color 0.2s;
@@ -81,13 +81,13 @@
 }
 
 .editGroupBtn {
-    padding: 6px 12px;
+    padding: 6px var(--spacing-md);
     background: var(--color-bg-input);
     border: none;
     border-radius: var(--border-radius-sm);
     color: var(--color-text-primary);
     cursor: pointer;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     transition: background 0.2s;
 }
 
@@ -97,13 +97,13 @@
 }
 
 .deleteGroupBtn {
-    padding: 6px 12px;
+    padding: 6px var(--spacing-md);
     background: transparent;
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     color: var(--color-text-muted);
     cursor: pointer;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
@@ -124,7 +124,7 @@
     text-align: center;
     color: var(--color-text-muted);
     border: 1px dashed var(--color-border);
-    border-radius: 8px;
+    border-radius: var(--border-radius-md);
 }
 
 /* Ungrouped Section */
@@ -139,8 +139,8 @@
 .ungroupedTitle {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 16px;
+    gap: var(--spacing-sm);
+    font-size: var(--font-size-lg);
     font-weight: 500;
     color: var(--color-text-muted);
     margin-bottom: 20px;
@@ -154,22 +154,22 @@
     padding: 60px 20px;
     background: var(--color-bg-card);
     border: 1px dashed var(--color-border);
-    border-radius: 8px;
+    border-radius: var(--border-radius-md);
 }
 
 .emptyStateText {
     color: var(--color-text-muted);
-    font-size: 16px;
+    font-size: var(--font-size-lg);
     margin-bottom: 20px;
 }
 
 .createFirstBtn {
-    padding: 12px 24px;
+    padding: var(--spacing-md) var(--spacing-xl);
     background: var(--color-brand-success);
     border: none;
     border-radius: var(--border-radius-md);
     color: white;
-    font-size: 14px;
+    font-size: var(--font-size-md);
     font-weight: bold;
     cursor: pointer;
     transition: background 0.2s;
@@ -183,7 +183,7 @@
 .dropZone {
     min-height: 60px;
     border: 2px dashed transparent;
-    border-radius: 8px;
+    border-radius: var(--border-radius-md);
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
     position: relative;
 }
@@ -200,7 +200,7 @@
     left: 50%;
     transform: translate(-50%, -50%);
     color: var(--color-brand-success);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 500;
     pointer-events: none;
     opacity: 0.8;
@@ -214,7 +214,7 @@
 /* Ungrouped drop zone */
 .ungroupedDropZone {
     border: 2px dashed transparent;
-    border-radius: 8px;
+    border-radius: var(--border-radius-md);
     padding: 20px;
     margin-bottom: 20px;
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
@@ -241,29 +241,29 @@
     }
 
     .errorMessage {
-        margin-bottom: 12px;
+        margin-bottom: var(--spacing-md);
     }
 
     .content {
-        padding: 12px;
+        padding: var(--spacing-md);
         padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
     }
 
     .groupContainer {
         margin-bottom: 14px !important;
-        padding: 12px !important;
-        border-radius: 8px !important;
+        padding: var(--spacing-md) !important;
+        border-radius: var(--border-radius-md) !important;
     }
 
     .groupHeader {
         flex-direction: column;
         align-items: stretch;
-        gap: 8px;
-        margin-bottom: 12px;
+        gap: var(--spacing-sm);
+        margin-bottom: var(--spacing-md);
     }
 
     .groupTitle {
-        font-size: 18px !important;
+        font-size: var(--font-size-xl) !important;
         overflow-wrap: anywhere;
     }
 

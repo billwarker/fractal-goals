@@ -106,6 +106,11 @@ export const SPECIMENS = [
     })),
     { id: 'button.primary.md.disabled', component: 'atoms/Button', render: () => <Button disabled>Save</Button> },
     { id: 'button.secondary.md.fullWidth', component: 'atoms/Button', render: () => <Button variant="secondary" fullWidth>Save</Button> },
+    { id: 'button.secondary.xs', component: 'atoms/Button', render: () => <Button variant="secondary" size="xs">Copy</Button> },
+    { id: 'button.link.sm', component: 'atoms/Button', render: () => <Button variant="link" size="sm">View plan</Button> },
+    { id: 'button.dangerOutline.sm', component: 'atoms/Button', render: () => <Button variant="dangerOutline" size="sm">Remove</Button> },
+    { id: 'button.chip.sm', component: 'atoms/Button', render: () => <Button variant="chip" size="sm">Last 90 days</Button> },
+    { id: 'button.chip.sm.active', component: 'atoms/Button', render: () => <Button variant="chip" size="sm" active>Last 90 days</Button> },
 
     ...cross(['neutral', 'info', 'success', 'warning', 'danger', 'accent'], ['sm', 'md']).map(([variant, size]) => ({
         id: `badge.${variant}.${size}`, component: 'atoms/Badge',
@@ -127,7 +132,10 @@ export const SPECIMENS = [
     { id: 'input.placeholder', component: 'atoms/Input', parts: FIELD, render: () => <Input label="Name" placeholder="Goal name" /> },
     { id: 'input.error', component: 'atoms/Input', parts: FIELD, render: () => <Input label="Name" defaultValue="" error="A name is required" /> },
     { id: 'input.disabled', component: 'atoms/Input', parts: FIELD, render: () => <Input label="Name" defaultValue="Scales" disabled /> },
+    { id: 'input.sm', component: 'atoms/Input', parts: FIELD, render: () => <Input label="Value" size="sm" defaultValue="120" /> },
+    { id: 'input.bare', component: 'atoms/Input', parts: FIELD, render: () => <Input aria-label="Search" size="sm" bare placeholder="Search…" /> },
     { id: 'select.default', component: 'atoms/Select', parts: FIELD, render: () => <Select label="Level" defaultValue="a"><option value="a">Short term goal</option></Select> },
+    { id: 'select.sm', component: 'atoms/Select', parts: FIELD, render: () => <Select label="Sort" size="sm" bare defaultValue="a"><option value="a">Newest</option></Select> },
     { id: 'textArea.default', component: 'atoms/TextArea', parts: FIELD, render: () => <TextArea label="Notes" defaultValue="Practise slowly." rows={3} /> },
 
     { id: 'checkbox.checked', component: 'atoms/Checkbox', parts: { box: 'span:first-of-type', label: 'span:last-of-type' }, render: () => <Checkbox label="Completed" checked onChange={noop} /> },

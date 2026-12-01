@@ -14,7 +14,7 @@
     box-sizing: border-box;
     padding-bottom: env(safe-area-inset-bottom, 0px);
     border: none;
-    border-radius: 16px 16px 0 0;
+    border-radius: var(--border-radius-xl) var(--border-radius-xl) 0 0;
     background: var(--color-bg-sidebar);
     box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.4);
     z-index: 500;

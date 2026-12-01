@@ -27,7 +27,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--spacing-md);
     padding: 20px 22px;
     border-bottom: 1px solid var(--color-border);
 }
@@ -87,24 +87,24 @@
     display: flex;
     flex-direction: column;
     gap: 18px;
-    padding: 20px 22px 24px;
+    padding: 20px 22px var(--spacing-xl);
 }
 
 .fieldLabel {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--spacing-sm);
     color: var(--color-text-secondary);
-    font-size: 14px;
+    font-size: var(--font-size-md);
 }
 
 .nameInput {
     width: 100%;
     border: 1px solid var(--color-border);
-    border-radius: 12px;
+    border-radius: var(--border-radius-lg);
     background: var(--color-bg-input);
     color: var(--color-text-primary);
-    padding: 12px 14px;
+    padding: var(--spacing-md) 14px;
     font: inherit;
     box-sizing: border-box;
 }
@@ -112,5 +112,5 @@
 .namingActions {
     display: flex;
     justify-content: flex-end;
-    gap: 12px;
+    gap: var(--spacing-md);
 }

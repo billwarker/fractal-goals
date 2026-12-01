@@ -4,7 +4,7 @@
     height: calc(100vh - 200px);
     min-height: 500px;
     background: var(--color-bg-card);
-    padding: 32px 24px 24px;
+    padding: var(--spacing-2xl) var(--spacing-xl) var(--spacing-xl);
     border-radius: 0;
     position: relative;
     border: 1px solid var(--color-border);
@@ -13,7 +13,7 @@
 .calendarContainerCompact {
     height: 100%;
     min-height: 0;
-    padding: 8px;
+    padding: var(--spacing-sm);
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -25,7 +25,7 @@
 
 .calendarContainerCompact :global(.fc-header-toolbar) {
     height: 28px !important;
-    margin-bottom: 8px !important;
+    margin-bottom: var(--spacing-sm) !important;
 }
 
 .calendarContainerCompact :global(.fc-toolbar-title) {
@@ -35,7 +35,7 @@
 .calendarContainerCompact :global(.fc-button) {
     height: 28px !important;
     padding: 0 9px !important;
-    font-size: 11px !important;
+    font-size: var(--font-size-2xs) !important;
 }
 
 .calendarContainerCompact :global(.fc-view-harness) {
@@ -61,19 +61,19 @@
 
 .calendarContainerCompact :global(.fc-col-header-cell-cushion) {
     color: var(--color-brand-primary) !important;
-    font-size: 11px !important;
+    font-size: var(--font-size-2xs) !important;
     font-weight: 700 !important;
 }
 
 .calendarContainerCompact :global(.fc-daygrid-day-frame) {
     height: 100% !important;
     min-height: 0 !important;
-    padding: 2px !important;
+    padding: var(--spacing-2xs) !important;
 }
 
 .calendarContainerCompact :global(.fc-daygrid-day-number) {
-    padding: 2px 4px !important;
-    font-size: 11px !important;
+    padding: var(--spacing-2xs) var(--spacing-xs) !important;
+    font-size: var(--font-size-2xs) !important;
 }
 
 .calendarContainer :global(.fc-daygrid-day-top) {
@@ -104,12 +104,12 @@
 }
 
 .calendarContainerCompact :global(.fc-daygrid-day-events) {
-    margin: 0 2px !important;
+    margin: 0 var(--spacing-2xs) !important;
 }
 
 .calendarContainerCompact .eventPill {
     min-height: 16px;
-    padding: 1px 4px;
+    padding: 1px var(--spacing-xs);
 }
 
 .calendarContainerCompact .eventPillText,
@@ -159,9 +159,9 @@
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     grid-template-areas: "nav title actions";
     align-items: center;
-    gap: 12px;
+    gap: var(--spacing-md);
     min-height: 34px;
-    margin-bottom: 24px;
+    margin-bottom: var(--spacing-xl);
 }
 
 .toolbarNavigation {
@@ -185,7 +185,7 @@
 .headerActions {
     grid-area: actions;
     display: flex;
-    gap: 8px;
+    gap: var(--spacing-sm);
     align-items: center;
     justify-self: end;
 }
@@ -193,13 +193,13 @@
 .toolbarButton {
     min-width: 34px;
     height: 34px;
-    padding: 0 12px;
+    padding: 0 var(--spacing-md);
     border: 1px solid var(--color-border);
     border-radius: 0;
     background: var(--color-bg-secondary);
     color: var(--color-text-primary);
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     cursor: pointer;
 }
@@ -219,9 +219,9 @@
     align-items: center;
     gap: 6px;
     height: 34px;
-    padding: 0 8px;
+    padding: 0 var(--spacing-sm);
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     cursor: pointer;
     user-select: none;
@@ -244,7 +244,7 @@
     height: 34px;
     padding: 0 14px;
     border-radius: 0;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     cursor: pointer;
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
@@ -284,7 +284,7 @@
     border: 1px solid var(--color-border);
     background: color-mix(in srgb, var(--color-bg-input) 72%, transparent);
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     white-space: nowrap;
 }
@@ -364,14 +364,14 @@
     align-items: center;
     width: 100%;
     min-height: 18px;
-    padding: 2px 5px;
+    padding: var(--spacing-2xs) 5px;
     border-radius: 3px;
     overflow: hidden;
     cursor: pointer;
 }
 
 .eventPillText {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
@@ -383,7 +383,7 @@
     flex: 0 0 auto;
     margin-right: 3px;
     color: var(--color-text-secondary);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: 600;
     line-height: 1.3;
 }
@@ -408,7 +408,7 @@
     justify-content: center;
     width: 15px;
     height: 15px;
-    margin-right: 4px;
+    margin-right: var(--spacing-xs);
     background: transparent;
 }
 
@@ -440,7 +440,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: 800;
     font-style: italic;
     line-height: 1.2;
@@ -464,7 +464,7 @@
 .blockCellLabelWithWeek {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--spacing-xs);
 }
 
 .blockCellLabelName {
@@ -477,7 +477,7 @@
     display: inline-flex;
     flex: none;
     align-items: center;
-    padding: 0 4px;
+    padding: 0 var(--spacing-xs);
     border: 1px solid color-mix(in srgb, var(--program-block-label-color) 55%, transparent);
     border-radius: 999px;
     background: color-mix(in srgb, var(--program-block-label-color) 14%, transparent);
@@ -620,7 +620,7 @@
     padding-block: 0;
     background: transparent;
     color: var(--color-text-primary);
-    gap: 4px;
+    gap: var(--spacing-xs);
 }
 
 .completedSessionTemplateBadge {
@@ -630,7 +630,7 @@
 .completedSessionBadgeGroup {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--spacing-xs);
     max-width: 100%;
     min-width: 0;
 }
@@ -654,7 +654,7 @@
 
 /* ─── FullCalendar Header Overrides ─────────────────────────────────────── */
 :global(.fc-header-toolbar) {
-    margin-bottom: 32px !important;
+    margin-bottom: var(--spacing-2xl) !important;
     display: flex !important;
     align-items: center !important;
     position: relative !important;
@@ -665,7 +665,7 @@
 :global(.fc-toolbar-chunk) {
     display: flex !important;
     align-items: center !important;
-    gap: 8px !important;
+    gap: var(--spacing-sm) !important;
 }
 
 /* True absolute centering for the title */
@@ -683,9 +683,9 @@
 
 :global(.fc-button) {
     height: 34px !important;
-    padding: 0 12px !important;
+    padding: 0 var(--spacing-md) !important;
     border-radius: 0 !important;
-    font-size: 12px !important;
+    font-size: var(--font-size-xs) !important;
     font-weight: 600 !important;
     text-transform: capitalize !important;
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
@@ -718,7 +718,7 @@
 }
 
 :global(.fc-icon) {
-    font-size: 1rem !important;
+    font-size: var(--font-size-lg) !important;
 }
 
 /* Today's Date Highlight */
@@ -792,7 +792,7 @@
     .calendarContainer {
         min-height: 640px;
         height: auto;
-        padding: 12px;
+        padding: var(--spacing-md);
     }
 
     .pageToolbar {
@@ -800,12 +800,12 @@
         grid-template-areas:
             "nav actions"
             "title title";
-        gap: 8px;
-        margin-bottom: 8px;
+        gap: var(--spacing-sm);
+        margin-bottom: var(--spacing-sm);
     }
 
     .toolbarTitle {
-        font-size: 1rem;
+        font-size: var(--font-size-lg);
         white-space: normal;
     }
 
@@ -825,7 +825,7 @@
         min-height: 44px;
         height: 44px;
         padding: 0 10px;
-        font-size: 11px;
+        font-size: var(--font-size-2xs);
     }
 
     .selectionLabel {
@@ -833,17 +833,17 @@
     }
 
     :global(.fc-header-toolbar) {
-        margin-bottom: 8px !important;
+        margin-bottom: var(--spacing-sm) !important;
         height: auto !important;
         align-items: flex-start !important;
         flex-direction: column !important;
-        gap: 4px !important;
+        gap: var(--spacing-xs) !important;
     }
 
     :global(.fc-toolbar-title) {
         position: static !important;
         transform: none !important;
-        font-size: 1rem !important;
+        font-size: var(--font-size-lg) !important;
         white-space: normal !important;
         text-align: center !important;
     }
@@ -867,7 +867,7 @@
         min-height: 44px !important;
         height: 44px !important;
         padding: 0 10px !important;
-        font-size: 11px !important;
+        font-size: var(--font-size-2xs) !important;
     }
 
     :global(.fc),
@@ -882,7 +882,7 @@
 
     :global(.fc-col-header-cell-cushion),
     :global(.fc-daygrid-day-number) {
-        font-size: 12px !important;
+        font-size: var(--font-size-xs) !important;
     }
 }
 
@@ -934,7 +934,7 @@
     z-index: 4;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--spacing-xs);
     height: 14px;
     color: var(--color-brand-success);
     font-size: 10px;
@@ -970,7 +970,7 @@
         var(--program-calendar-cell-color) var(--program-calendar-color-weight),
         var(--color-bg-card)
     );
-    padding-inline: 4px;
+    padding-inline: var(--spacing-xs);
     background: linear-gradient(transparent 0 3px, var(--streak-number-backing) 3px);
 }
 
@@ -978,7 +978,7 @@
    streak line passes behind the text instead of through it. */
 .calendarContainer [data-calendar-background] .blockCellLabel {
     right: auto;
-    padding-right: 4px;
+    padding-right: var(--spacing-xs);
     background: color-mix(
         in srgb,
         var(--program-calendar-cell-color) var(--program-calendar-color-weight),

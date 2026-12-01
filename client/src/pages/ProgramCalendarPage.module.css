@@ -39,7 +39,7 @@
     display: inline-flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px 12px;
+    gap: var(--spacing-sm) var(--spacing-md);
 }
 
 .headerViewToggle {
@@ -62,7 +62,7 @@
     min-width: 0;
     flex: 1;
     min-height: 0;
-    margin: 32px;
+    margin: var(--spacing-2xl);
     border: 1px solid var(--color-border);
     border-radius: 0;
     overflow: auto;
@@ -76,10 +76,10 @@
     z-index: 40;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     flex-wrap: wrap;
     min-height: 52px;
-    padding: 8px 12px;
+    padding: var(--spacing-sm) var(--spacing-md);
     max-width: calc(100vw - 32px);
     transform: translateX(-50%);
     border: 1px solid var(--color-border);
@@ -92,7 +92,7 @@
     align-items: center;
     gap: 6px;
     min-height: 36px;
-    padding: 0 12px;
+    padding: 0 var(--spacing-md);
     border: 1px solid var(--color-border);
     background: var(--color-bg-secondary);
     color: var(--color-text-primary);
@@ -128,7 +128,7 @@
 .blocksPanel {
     height: 100%;
     min-height: 680px;
-    padding: 24px;
+    padding: var(--spacing-xl);
     overflow: auto;
 }
 
@@ -138,7 +138,7 @@
 }
 
 .daysModePanel .blocksPanel {
-    padding: 12px 24px 24px;
+    padding: var(--spacing-md) var(--spacing-xl) var(--spacing-xl);
 }
 
 .mainColumnBlocksMode .blocksPanel {
@@ -153,14 +153,14 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 24px;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-xl);
     text-align: center;
 }
 
 .emptyBlocksPanel h2 {
     margin: 0;
-    font-size: 22px;
+    font-size: var(--font-size-2xl);
     line-height: 1.2;
 }
 
@@ -186,10 +186,10 @@
     min-height: 32px;
     border-radius: var(--border-radius-sm);
     border: 1px solid var(--color-border);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     line-height: 1.2;
     cursor: pointer;
-    padding: 6px 16px;
+    padding: 6px var(--spacing-lg);
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
 }
 
@@ -247,7 +247,7 @@
 
     .blocksPanel {
         min-height: 520px;
-        padding: 16px;
+        padding: var(--spacing-lg);
     }
 
 }

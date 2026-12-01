@@ -1,7 +1,7 @@
 .editor {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--spacing-sm);
     min-width: 0;
 }
 
@@ -10,7 +10,7 @@
     /* Set label, one column per metric, the set's tags, then its remove button. */
     grid-template-columns: 32px repeat(var(--plan-columns, 1), minmax(72px, 1fr)) auto 28px;
     column-gap: 6px;
-    row-gap: 4px;
+    row-gap: var(--spacing-xs);
     min-width: 0;
     overflow-x: auto;
 }
@@ -23,10 +23,10 @@
     display: grid;
     grid-template-columns: subgrid;
     align-items: center;
-    row-gap: 4px;
-    padding: 3px 4px;
+    row-gap: var(--spacing-xs);
+    padding: 3px var(--spacing-xs);
     border: 1px solid transparent;
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
 }
 
 .setRow {
@@ -79,9 +79,9 @@
 }
 
 .setToggle {
-    padding: 2px 0;
+    padding: var(--spacing-2xs) 0;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     color: var(--color-text-secondary);
     font-variant-numeric: tabular-nums;
@@ -101,13 +101,13 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 8px;
+    gap: var(--spacing-xs) var(--spacing-sm);
     min-width: 0;
 }
 
 .plannedNote {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-style: italic;
     color: var(--color-text-muted);
     white-space: pre-wrap;
@@ -124,9 +124,9 @@
 .composerInput {
     width: 100%;
     min-height: 30px;
-    padding: 6px 8px;
+    padding: 6px var(--spacing-sm);
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-primary);
     background: var(--color-bg-input);
     border: 1px solid var(--color-border-input);
@@ -144,14 +144,14 @@
 }
 
 .setLabel {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     color: var(--color-text-secondary);
     font-variant-numeric: tabular-nums;
 }
 
 .columnLabel {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
     white-space: nowrap;
     overflow: hidden;
@@ -161,7 +161,7 @@
 .valueCell {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--spacing-xs);
     min-width: 0;
 }
 
@@ -169,12 +169,12 @@
     width: 100%;
     min-width: 0;
     padding: 5px 6px;
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-variant-numeric: tabular-nums;
     color: var(--color-text-primary);
     background: var(--color-bg-input);
     border: 1px solid var(--color-border-input);
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
 }
 
 .valueInput[readonly] {
@@ -200,7 +200,7 @@
 }
 
 .valueUnit {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
 }
 
@@ -213,14 +213,14 @@
 .flatRow {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 /* A flat value's name sits beside its input, on one line. */
 .flatField {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     min-width: 96px;
     flex: 1 1 96px;
 }
@@ -239,7 +239,7 @@
     container: circuit-rounds / inline-size;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 /* Circuit rounds lay out on one grid: activity name, then field columns, each a metric
@@ -252,7 +252,7 @@
     /* The trailing flexible track lets headers, dividers, and notes span the whole round. */
     grid-template-columns: minmax(96px, 28%) repeat(var(--field-columns), fit-content(140px) max-content) minmax(0, 1fr);
     gap: 6px 10px;
-    padding: 8px 10px 10px;
+    padding: var(--spacing-sm) 10px 10px;
     background: var(--color-bg-surface);
     border: 1px solid var(--color-border);
     border-radius: 6px;
@@ -267,7 +267,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .roundStatic,
@@ -282,7 +282,7 @@
 }
 
 .roundTitle {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     color: var(--color-text-secondary);
 }
@@ -298,7 +298,7 @@
 
 .roundSlotName {
     grid-column: 1;
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 500;
     color: var(--color-text-primary);
     overflow-wrap: anywhere;
@@ -316,7 +316,7 @@
     position: absolute;
     inset: -1px -5px -5px;
     border: 1px solid var(--color-brand-success);
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
     pointer-events: none;
 }
 
@@ -334,7 +334,7 @@
 .roundSlotToggle:focus-visible {
     outline: 2px solid var(--color-focus-ring);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
 }
 
 /* Round tags sit between the round's title and its remove button. */
@@ -355,7 +355,7 @@
     display: grid;
     grid-template-columns: subgrid;
     align-items: center;
-    row-gap: 8px;
+    row-gap: var(--spacing-sm);
     min-width: 0;
 }
 
@@ -370,14 +370,14 @@
 
 .roundSlotLabel {
     min-width: 0;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
     overflow-wrap: anywhere;
 }
 
 /* Breathing room before the next field's label. */
 .roundSlotField .valueCell {
-    padding-right: 8px;
+    padding-right: var(--spacing-sm);
 }
 
 @container circuit-rounds (min-width: 640px) {

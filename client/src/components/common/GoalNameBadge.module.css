@@ -2,15 +2,15 @@
     appearance: none;
     display: inline-flex;
     align-items: flex-start;
-    gap: 8px;
+    gap: var(--spacing-sm);
     max-width: min(100%, 560px);
-    padding: 5px 10px 5px 8px;
+    padding: 5px 10px 5px var(--spacing-sm);
     border: 1px solid color-mix(in srgb, var(--goal-badge-color) 45%, var(--color-border));
     border-radius: 18px;
     background: color-mix(in srgb, var(--goal-badge-color) 12%, var(--color-bg-card));
     color: var(--color-text-primary);
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 500;
     line-height: 1.3;
     min-width: 0;

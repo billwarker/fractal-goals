@@ -3,7 +3,7 @@
     position: relative;
     display: flex;
     align-items: stretch;
-    gap: 4px;
+    gap: var(--spacing-xs);
     min-width: 0;
 }
 
@@ -22,7 +22,7 @@
     background: var(--color-bg-input);
     color: var(--color-text-secondary);
     font-family: var(--font-family-mono);
-    font-size: 14px;
+    font-size: var(--font-size-md);
     touch-action: manipulation;
 }
 
@@ -37,9 +37,9 @@
     top: calc(100% + 4px);
     right: 0;
     display: flex;
-    gap: 4px;
+    gap: var(--spacing-xs);
     width: min(300px, calc(100vw - 32px));
-    padding: 4px;
+    padding: var(--spacing-xs);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     background: var(--color-bg-card);
@@ -57,7 +57,7 @@
     background: var(--color-bg-input);
     color: var(--color-text-primary);
     font-family: var(--font-family-mono);
-    font-size: 16px;
+    font-size: var(--font-size-lg);
     touch-action: manipulation;
 }
 

@@ -57,7 +57,7 @@
     padding: 0;
     color: color-mix(in srgb, var(--color-text-primary) 88%, transparent);
     font-family: var(--font-family);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: var(--font-weight-medium);
     line-height: 20px;
     letter-spacing: 0;
@@ -85,7 +85,7 @@
 
 .flowtree-options-title {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 700;
     letter-spacing: 0.08em;
     line-height: 20px;
@@ -105,7 +105,7 @@
     display: flex;
     align-items: end;
     justify-content: center;
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     line-height: 20px;
     cursor: pointer;
     padding: 0;
@@ -131,7 +131,7 @@
     max-width: min(320px, calc(100vw - 420px));
     overflow: hidden;
     color: var(--flowtree-program-color, var(--color-brand-primary));
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 700;
     line-height: 20px;
     text-overflow: ellipsis;
@@ -161,7 +161,7 @@
     min-height: 40px;
     padding: 0;
     color: color-mix(in srgb, var(--color-text-primary) 70%, transparent);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: 700;
     line-height: 20px;
     font-variant-numeric: tabular-nums;
@@ -183,7 +183,7 @@
     padding-bottom: 0;
     border-bottom: 1px solid color-mix(in srgb, var(--color-brand-primary, var(--color-primary)) 42%, transparent);
     color: color-mix(in srgb, var(--color-text-primary) 70%, transparent);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: 700;
     line-height: 20px;
     text-transform: uppercase;
@@ -191,7 +191,7 @@
 
 .flowtree-surface-mode strong {
     color: var(--color-text-primary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     line-height: 20px;
 }
 
@@ -210,7 +210,7 @@
 .flowtree-surface-target {
     display: flex;
     align-items: end;
-    gap: 16px;
+    gap: var(--spacing-lg);
     min-height: 40px;
     padding-bottom: 0;
 }
@@ -222,7 +222,7 @@
     border-bottom: 1px solid transparent;
     background: transparent;
     color: color-mix(in srgb, var(--color-text-primary) 66%, transparent);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: 700;
     line-height: 20px;
     cursor: pointer;
@@ -303,7 +303,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: end;
-    gap: 16px;
+    gap: var(--spacing-lg);
     min-height: 40px;
     padding-bottom: 0;
 }
@@ -320,7 +320,7 @@
     background: transparent;
     color: color-mix(in srgb, var(--color-text-primary) 80%, transparent);
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     line-height: 20px;
     cursor: pointer;
@@ -434,7 +434,7 @@
     }
 
     .mobile-goals-view-toolbar-integrated {
-        gap: 8px;
+        gap: var(--spacing-sm);
     }
 }
 
@@ -444,10 +444,10 @@
     left: 360px;
     z-index: 45;
     display: grid;
-    gap: 4px;
+    gap: var(--spacing-xs);
     min-width: 190px;
     max-width: min(320px, calc(100% - 320px));
-    padding: 10px 12px;
+    padding: 10px var(--spacing-md);
     border: 1px solid var(--color-border);
     border-radius: 10px;
     background: color-mix(in srgb, var(--color-bg-sidebar) 92%, transparent);
@@ -457,7 +457,7 @@
 }
 
 .type-to-zoom-label {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: 700;
     text-transform: uppercase;
     color: var(--color-text-secondary);
@@ -465,7 +465,7 @@
 
 .type-to-zoom-query {
     min-height: 22px;
-    font-size: 18px;
+    font-size: var(--font-size-xl);
     font-weight: 700;
     line-height: 1.2;
     overflow: hidden;
@@ -478,7 +478,7 @@
     align-items: center;
     gap: 10px;
     min-height: 18px;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
 }
 
@@ -522,7 +522,7 @@
         width: min(320px, calc(100% - 40px));
         min-width: 0;
         max-width: calc(100% - 40px);
-        font-size: 11px;
+        font-size: var(--font-size-2xs);
     }
 
     .flowtree-options-header {
@@ -532,7 +532,7 @@
 
     .flowtree-options-title,
     .flowtree-surface-btn {
-        font-size: 11px;
+        font-size: var(--font-size-2xs);
     }
 
     .flowtree-surface-target-btn,
@@ -563,7 +563,7 @@
     }
 
     .type-to-zoom-query {
-        font-size: 16px;
+        font-size: var(--font-size-lg);
     }
 
 }

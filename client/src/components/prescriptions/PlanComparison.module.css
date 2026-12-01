@@ -4,12 +4,12 @@
     justify-content: flex-end;
     flex: none;
     align-self: center;
-    gap: 4px 8px;
+    gap: var(--spacing-xs) var(--spacing-sm);
 }
 
 /* Inline like the session page's progress (`metricInlineProgress`), not a badge. */
 .delta {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: 600;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;

@@ -3,7 +3,7 @@
     display: flex;
     width: 100%;
     min-width: 0;
-    gap: 4px;
+    gap: var(--spacing-xs);
     padding: 3px;
     border: 1px solid var(--color-toggle-track-border);
     border-radius: 6px;
@@ -16,10 +16,10 @@
     min-height: 32px;
     padding: 5px 10px;
     border: none;
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
     background: transparent;
     color: var(--color-text-secondary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 600;
     line-height: 1.2;
     text-align: center;
@@ -56,8 +56,8 @@
 .compact .tab {
     flex: 0 0 auto;
     min-height: 28px;
-    padding: 4px 14px;
-    font-size: 12px;
+    padding: var(--spacing-xs) 14px;
+    font-size: var(--font-size-xs);
 }
 
 /* Fixed-footprint toggle for page headers, matching HeaderButton's height (32px desktop,
@@ -67,13 +67,13 @@
     min-width: 270px;
     flex: 0 0 270px;
     height: 32px;
-    padding: 2px;
+    padding: var(--spacing-2xs);
     box-sizing: border-box;
 }
 
 .header .tab {
     min-height: 26px;
-    padding-block: 2px;
+    padding-block: var(--spacing-2xs);
     white-space: nowrap;
 }
 
@@ -102,6 +102,6 @@
         min-width: auto;
         min-height: 40px;
         padding-inline: 6px;
-        font-size: 13px;
+        font-size: var(--font-size-sm);
     }
 }

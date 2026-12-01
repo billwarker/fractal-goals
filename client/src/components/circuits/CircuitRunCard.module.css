@@ -1,6 +1,6 @@
 .card {
     display: grid;
-    gap: 12px;
+    gap: var(--spacing-md);
 }
 
 .cardHeader {
@@ -28,14 +28,14 @@
 
 .rounds {
     display: grid;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .round {
     display: grid;
-    gap: 8px;
-    padding: 8px;
-    border-radius: 4px;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm);
+    border-radius: var(--border-radius-sm);
     background: var(--color-bg-input);
 }
 
@@ -43,7 +43,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     min-height: 32px;
 }
 
@@ -60,14 +60,14 @@
     flex: 1 1 auto;
     align-items: center;
     justify-content: flex-end;
-    gap: 8px;
+    gap: var(--spacing-sm);
     min-width: 0;
 }
 
 .roundNumber {
     width: 30px;
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 700;
     text-align: center;
     flex: 0 0 30px;
@@ -75,12 +75,12 @@
 
 .roundTitle {
     display: grid;
-    gap: 2px;
+    gap: var(--spacing-2xs);
     min-width: 0;
 }
 
 .roundTitle strong {
-    font-size: 14px;
+    font-size: var(--font-size-md);
 }
 
 .roundHeader span {
@@ -99,14 +99,14 @@
 }
 
 .memberCard {
-    padding: 8px 10px;
-    border-radius: 4px;
+    padding: var(--spacing-sm) 10px;
+    border-radius: var(--border-radius-sm);
     background: var(--color-bg-card-alt);
 }
 
 .memberHeader {
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     padding-right: 0;
 }
 
@@ -114,7 +114,7 @@
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
     justify-content: start;
-    gap: 8px;
+    gap: var(--spacing-sm);
     width: 100%;
 }
 
@@ -134,8 +134,8 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 4px 7px;
-    font-size: 14px;
+    gap: var(--spacing-xs) 7px;
+    font-size: var(--font-size-md);
 }
 
 .memberTags {
@@ -154,7 +154,7 @@
 }
 
 .memberMetrics {
-    margin: 8px 0 0;
+    margin: var(--spacing-sm) 0 0;
     cursor: default;
 }
 
@@ -166,7 +166,7 @@
 .memberMetricControl {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--spacing-xs);
     min-width: 0;
 }
 
@@ -184,7 +184,7 @@
     }
 
     :global([data-session-detail-content]) .roundHeader {
-        padding-inline: 8px;
+        padding-inline: var(--spacing-sm);
         min-width: 0;
     }
 
@@ -210,13 +210,13 @@
     }
 
     :global([data-session-detail-content]) .error {
-        padding-inline: 8px;
+        padding-inline: var(--spacing-sm);
     }
 }
 
 .notesSection {
     display: grid;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .notesSection > form {
@@ -260,12 +260,12 @@
     }
 
     .memberCard {
-        padding-inline: 8px;
+        padding-inline: var(--spacing-sm);
     }
 
     .memberHeader > :first-child {
         grid-template-columns: 34px minmax(0, 1fr);
-        gap: 4px;
+        gap: var(--spacing-xs);
     }
 
     .memberHeader > :nth-child(2) {

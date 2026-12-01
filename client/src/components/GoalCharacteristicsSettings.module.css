@@ -155,7 +155,7 @@
 .color input {
     width: 40px;
     height: 28px;
-    padding: 2px;
+    padding: var(--spacing-2xs);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     background: var(--color-bg-input);

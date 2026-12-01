@@ -20,7 +20,7 @@
 }
 
 .fractalTitle {
-    font-size: 18px;
+    font-size: var(--font-size-xl);
     margin-right: 0;
     min-width: 0;
     overflow: hidden;
@@ -45,10 +45,10 @@
     color: var(--color-text-primary);
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     max-width: min(42vw, 560px);
     min-height: 40px;
-    padding: 4px 8px;
+    padding: var(--spacing-xs) var(--spacing-sm);
     border-radius: var(--border-radius-sm);
     cursor: pointer;
     text-align: left;
@@ -65,9 +65,9 @@
 .fractalSwitcherChevron {
     color: var(--color-text-muted);
     flex: 0 0 auto;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     line-height: 1;
-    margin-left: 2px;
+    margin-left: var(--spacing-2xs);
 }
 
 .fractalSwitcherMenu {
@@ -100,9 +100,9 @@
     display: grid;
     grid-template-columns: 22px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     min-height: 40px;
-    padding: 4px 8px;
+    padding: var(--spacing-xs) var(--spacing-sm);
     border-radius: var(--border-radius-sm);
     cursor: pointer;
     text-align: left;
@@ -124,13 +124,13 @@
 }
 
 .fractalSwitcherItemName {
-    font-size: 18px;
+    font-size: var(--font-size-xl);
     line-height: 22px;
 }
 
 .fractalSwitcherStatus {
     color: var(--color-text-muted);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: 700;
     letter-spacing: 0.04em;
     line-height: 22px;
@@ -138,7 +138,7 @@
 }
 
 .fractalSwitcherStatus {
-    padding: 12px 10px;
+    padding: var(--spacing-md) 10px;
     text-align: center;
 }
 
@@ -152,7 +152,7 @@
     border-radius: var(--border-radius-sm);
     font-weight: bold;
     border: none;
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     margin-right: 10px;
     cursor: pointer;
     text-decoration: none;
@@ -225,7 +225,7 @@
     border-bottom: 1px solid var(--color-border);
     background: rgba(79, 156, 255, 0.16);
     color: var(--color-text-primary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -237,7 +237,7 @@
 
 .mobileBtn {
     min-height: 34px !important;
-    font-size: 11px !important;
+    font-size: var(--font-size-2xs) !important;
     padding: 6px 10px !important;
     border-radius: var(--border-radius-sm);
     flex-shrink: 0;
@@ -246,7 +246,7 @@
 .mobileTopAddBtn {
     width: clamp(150px, 42vw, 190px);
     font-size: 10px !important;
-    padding: 6px 4px !important;
+    padding: 6px var(--spacing-xs) !important;
     margin-right: 0;
     white-space: nowrap;
 }
@@ -262,7 +262,7 @@
     .mobileNav {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: var(--spacing-md);
         width: 100%;
         overflow-x: auto;
         overflow-y: hidden;
@@ -303,15 +303,15 @@
     }
 
     .fractalTitle {
-        font-size: 13px;
+        font-size: var(--font-size-sm);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
 
     .addSessionBtn {
-        font-size: 12px;
-        padding: 8px 12px;
+        font-size: var(--font-size-xs);
+        padding: var(--spacing-sm) var(--spacing-md);
         margin-right: 0;
         white-space: nowrap;
         min-height: 40px;

@@ -46,7 +46,7 @@
     background: var(--color-bg-input);
     border: 1px solid var(--color-border);
     color: var(--color-text-primary);
-    padding: 8px;
+    padding: var(--spacing-sm);
     border-radius: var(--border-radius-sm);
     margin-top: 5px;
     width: 100%;
@@ -73,7 +73,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-bottom: 12px;
+    margin-bottom: var(--spacing-md);
 }
 
 .add-target-btn {
@@ -102,7 +102,7 @@
     background: var(--color-bg-card);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
-    padding: 10px 12px;
+    padding: 10px var(--spacing-md);
     cursor: pointer;
     transition: background 0.2s, border-color 0.2s;
     font-size: var(--font-size-base);
@@ -115,7 +115,7 @@
 
 .session-item-title {
     font-weight: bold;
-    margin-bottom: 4px;
+    margin-bottom: var(--spacing-xs);
 }
 
 .session-item-date {
@@ -168,7 +168,7 @@
 }
 
 .mb-8 {
-    margin-bottom: 8px;
+    margin-bottom: var(--spacing-sm);
 }
 
 .block-display {

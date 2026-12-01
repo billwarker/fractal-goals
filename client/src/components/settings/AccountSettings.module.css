@@ -53,7 +53,7 @@
     align-items: center;
     gap: 10px;
     min-height: 40px;
-    padding: 0 12px;
+    padding: 0 var(--spacing-md);
     color: var(--color-text-primary);
     cursor: pointer;
     font-size: var(--font-size-sm);
@@ -103,7 +103,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
-    gap: 4px var(--spacing-sm);
+    gap: var(--spacing-xs) var(--spacing-sm);
     padding: 7px 0;
     border-bottom: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
     font-size: var(--font-size-sm);

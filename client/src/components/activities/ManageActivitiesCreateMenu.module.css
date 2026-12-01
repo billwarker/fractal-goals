@@ -4,7 +4,7 @@
 }
 
 .chevron {
-    margin-left: 2px;
+    margin-left: var(--spacing-2xs);
     color: var(--color-text-muted);
     font-size: 10px;
 }
@@ -19,17 +19,17 @@
 .optionCopy {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--spacing-2xs);
 }
 
 .optionCopy strong {
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
 }
 
 .optionCopy > span {
     color: var(--color-text-muted);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     line-height: 1.35;
 }

@@ -1,31 +1,31 @@
 .container {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--spacing-lg);
 }
 
 .fieldLabel {
     display: block;
     margin-bottom: 6px;
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
 }
 
 .completedDate {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 12px;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-md);
     border: 1px solid var(--color-border);
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
     background: var(--color-bg-input);
     color: var(--completion-confirm-accent, var(--color-brand-success));
-    font-size: 14px;
+    font-size: var(--font-size-md);
 }
 
 .emptyText {
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-style: italic;
 }
 
@@ -38,13 +38,13 @@
 .listItem {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 10px 12px;
+    gap: var(--spacing-sm);
+    padding: 10px var(--spacing-md);
     border: 1px solid var(--color-border);
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
     background: var(--color-bg-input);
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 }
 
 .programIcon {
@@ -59,16 +59,16 @@
 .sequenceChoice {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
-    padding: 8px 10px;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) 10px;
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     line-height: 1.4;
     cursor: pointer;
 }
 
 .sequenceChoice input {
-    margin-top: 2px;
+    margin-top: var(--spacing-2xs);
 }

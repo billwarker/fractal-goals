@@ -9,7 +9,7 @@
 
 .block {
     min-width: 0;
-    padding: 12px;
+    padding: var(--spacing-md);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
     background: color-mix(in srgb, var(--color-bg-card) 92%, var(--color-bg-sidebar));
@@ -25,7 +25,7 @@
 .blockHeader {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     min-width: 0;
 }
 
@@ -35,14 +35,14 @@
     overflow: hidden;
     /* The block colour pulled toward the ink, so its name reads in either theme. */
     color: color-mix(in srgb, var(--block-color, var(--color-text-primary)) 55%, var(--color-text-primary));
-    font-size: 14px;
+    font-size: var(--font-size-md);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .blockActions {
     display: flex;
-    gap: 4px;
+    gap: var(--spacing-xs);
     margin-left: auto;
     flex: none;
 }
@@ -79,12 +79,12 @@
 .meta {
     margin: -6px 0 0;
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
 }
 
 /* A collapsed block keeps only its header and dates. */
 .collapsed {
-    padding-block: 8px;
+    padding-block: var(--spacing-sm);
 }
 
 .collapsed article > [hidden] {
@@ -93,9 +93,9 @@
 
 .state {
     margin: 0;
-    padding: 12px 2px;
+    padding: var(--spacing-md) var(--spacing-2xs);
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
 }
 
 @media (max-width: 768px) {

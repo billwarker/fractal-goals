@@ -20,7 +20,7 @@
 
 .sm {
     min-height: 24px;
-    padding: 4px 9px;
+    padding: var(--spacing-xs) 9px;
     font-size: var(--font-size-xs);
 }
 

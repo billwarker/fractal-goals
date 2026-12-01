@@ -18,7 +18,7 @@
 .divider {
     width: 1px;
     background: var(--color-bg-input);
-    margin: 0 8px;
+    margin: 0 var(--spacing-sm);
 }
 
 /* Sessions List */
@@ -75,7 +75,7 @@
 
 @media (max-width: 1024px) {
     .sessionsList {
-        padding: 16px 20px 24px 20px;
+        padding: var(--spacing-lg) 20px var(--spacing-xl) 20px;
     }
 }
 
@@ -92,7 +92,7 @@
 
     .sessionsList {
         overflow-y: visible;
-        padding: 12px;
+        padding: var(--spacing-md);
         padding-bottom: calc(20px + var(--mobile-page-footer-height));
         background-size: 16px 16px;
     }
@@ -102,65 +102,65 @@
     .primaryButton,
     .secondaryButton {
         min-height: 44px;
-        font-size: 12px;
+        font-size: var(--font-size-xs);
     }
 }
 
 .setsContainer {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding-left: 8px;
+    gap: var(--spacing-xs);
+    padding-left: var(--spacing-sm);
     border-left: 2px solid var(--color-border);
     margin-top: 6px;
 }
 
 .setRow {
     display: flex;
-    gap: 12px;
+    gap: var(--spacing-md);
     align-items: center;
 }
 
 .setLabel {
     color: var(--color-text-muted);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     width: 40px;
 }
 
 .setLabelWithTopPadding {
-    padding-top: 2px;
+    padding-top: var(--spacing-2xs);
 }
 
 .metricsGroup {
     display: flex;
-    gap: 12px;
+    gap: var(--spacing-md);
     flex-wrap: wrap;
     flex: 1;
 }
 
 .splitGroup {
     background: var(--color-bg-secondary);
-    padding: 6px 8px;
+    padding: 6px var(--spacing-sm);
     border-radius: 3px;
     border: 1px solid var(--color-border);
 }
 
 .splitHeader {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-secondary);
     font-weight: bold;
-    margin-bottom: 4px;
+    margin-bottom: var(--spacing-xs);
 }
 
 .splitMetricsList {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--spacing-2xs);
 }
 
 .metricItem {
     display: flex;
-    gap: 4px;
+    gap: var(--spacing-xs);
 }
 
 .metricName {
@@ -173,40 +173,40 @@
 
 .singleMetricsContainer {
     display: flex;
-    gap: 12px;
+    gap: var(--spacing-md);
     flex-wrap: wrap;
-    margin-top: 4px;
+    margin-top: var(--spacing-xs);
 }
 
 .description {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
-    margin-top: 4px;
-    margin-bottom: 4px;
+    margin-top: var(--spacing-xs);
+    margin-bottom: var(--spacing-xs);
 }
 
 .notes {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     color: var(--color-brand-success);
     font-style: italic;
 }
 
 /* Session Notes */
 .sessionNotes {
-    padding: 12px;
+    padding: var(--spacing-md);
     background: var(--color-bg-card-alt);
     border-radius: 6px;
     border-left: 3px solid var(--color-mode-sets);
 }
 
 .sessionNotesHeader {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
-    margin-bottom: 4px;
+    margin-bottom: var(--spacing-xs);
 }
 
 .sessionNotesBody {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 }
 
 /* Load More */
@@ -214,28 +214,28 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     padding: 20px;
     margin-top: 10px;
 }
 
 .loadMoreText {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
 }
 
 .loadMoreButton {
-    padding: 10px 24px;
+    padding: 10px var(--spacing-xl);
     background: var(--color-brand-primary);
     border: none;
     border-radius: 6px;
     color: white;
     cursor: pointer;
-    font-size: 14px;
+    font-size: var(--font-size-md);
     font-weight: 500;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .loadMoreButtonDisabled {

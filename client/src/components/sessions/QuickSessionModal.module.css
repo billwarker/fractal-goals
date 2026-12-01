@@ -33,7 +33,7 @@
 
 @media (max-width: 768px) {
     .overlay {
-        padding: 8px;
+        padding: var(--spacing-sm);
         align-items: stretch;
     }
 

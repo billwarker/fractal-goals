@@ -36,11 +36,11 @@
 
 .axisValue {
     position: absolute;
-    padding: 2px 6px;
-    border-radius: 4px;
+    padding: var(--spacing-2xs) 6px;
+    border-radius: var(--border-radius-sm);
     background: var(--color-text-primary);
     color: var(--color-bg-surface);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -58,28 +58,28 @@
     position: absolute;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--spacing-xs);
     max-width: 260px;
-    padding: 8px 10px;
+    padding: var(--spacing-sm) 10px;
     border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border-radius: var(--border-radius-md);
     background: var(--color-bg-surface);
     box-shadow: var(--shadow-md);
     color: var(--color-text-primary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
 }
 
 .popover {
     z-index: 4;
-    gap: 8px;
+    gap: var(--spacing-sm);
     width: 260px;
     max-width: calc(100% - 8px);
-    padding: 12px;
+    padding: var(--spacing-md);
     pointer-events: auto;
 }
 
 .popoverTitle {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 }
 
 .muted {
@@ -88,21 +88,21 @@
 
 .popoverActions {
     display: flex;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .existing {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding-top: 8px;
+    padding-top: var(--spacing-sm);
     border-top: 1px solid var(--color-border);
 }
 
 .field {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--spacing-xs);
     color: var(--color-text-secondary);
 }
 
@@ -119,8 +119,8 @@
 .extendCorner {
     position: absolute;
     display: flex;
-    gap: 4px;
-    padding: 4px;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs);
     pointer-events: auto;
 }
 
@@ -128,7 +128,7 @@
     border: 1px solid var(--color-border);
     background: var(--color-bg-card);
     color: var(--color-text-secondary);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: 600;
     line-height: 1;
     white-space: nowrap;

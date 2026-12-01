@@ -7,7 +7,7 @@
     flex-direction: column;
     gap: 10px;
     margin: -24px -24px 0;
-    padding: 24px 24px 14px;
+    padding: var(--spacing-xl) var(--spacing-xl) 14px;
     border-bottom: 2px solid var(--goal-header-color);
     background: var(--color-bg-surface);
 }
@@ -55,7 +55,7 @@
     background: transparent;
     color: var(--color-text-muted);
     cursor: pointer;
-    font-size: 16px;
+    font-size: var(--font-size-lg);
 }
 
 .closeButton {
@@ -99,7 +99,7 @@
 
 .createLabel {
     color: var(--color-brand-success, #4caf50);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 700;
 }
 
@@ -110,8 +110,8 @@
     width: 76px;
     height: calc(1em * var(--line-height-base));
     min-height: 0;
-    padding: 0 8px;
-    font-size: 12px;
+    padding: 0 var(--spacing-sm);
+    font-size: var(--font-size-xs);
 }
 
 .statusBadge {
@@ -129,14 +129,14 @@
 
 .parentLabel {
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
 }
 
 .dateRow {
     display: flex;
     align-items: center;
     flex-wrap: nowrap;
-    gap: 16px;
+    gap: var(--spacing-lg);
     min-width: 0;
 }
 
@@ -144,7 +144,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     line-height: var(--line-height-base);
     min-width: 0;
     white-space: nowrap;
@@ -166,13 +166,13 @@
 @media (max-width: 768px) {
     .header {
         top: -18px;
-        gap: 8px;
+        gap: var(--spacing-sm);
         margin: -18px -16px 0;
-        padding: 16px 16px 10px;
+        padding: var(--spacing-lg) var(--spacing-lg) 10px;
     }
 
     .title {
-        font-size: 22px;
+        font-size: var(--font-size-2xl);
         line-height: 1.12;
     }
 
@@ -190,7 +190,7 @@
         flex-wrap: nowrap;
         justify-content: center;
         justify-content: safe center;
-        gap: 8px;
+        gap: var(--spacing-sm);
         overflow-x: auto;
         overflow-y: hidden;
         overscroll-behavior-x: contain;

@@ -2,8 +2,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: flex-start;
-    gap: 16px 24px;
-    padding: 18px 28px 16px;
+    gap: var(--spacing-lg) var(--spacing-xl);
+    padding: 18px 28px var(--spacing-lg);
     border-bottom: 1px solid var(--color-border);
     background: color-mix(in srgb, var(--color-bg-app) 88%, var(--color-bg-surface));
 }
@@ -13,7 +13,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: 12px;
+    gap: var(--spacing-md);
 }
 
 .rightActions {
@@ -27,7 +27,7 @@
     grid-template-columns: 1fr 1fr;
     width: 246px;
     border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border-radius: var(--border-radius-md);
     background: var(--color-bg-surface);
     padding: 3px;
 }
@@ -61,7 +61,7 @@
     margin: 0;
     color: var(--color-text-primary);
     font-family: var(--font-family);
-    font-size: 22px;
+    font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-semibold);
     line-height: var(--line-height-tight);
     letter-spacing: 0;
@@ -70,14 +70,14 @@
 .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 @media (max-width: 1024px) {
     .topBar {
         grid-template-columns: 1fr;
-        gap: 12px;
-        padding: 20px 20px 16px;
+        gap: var(--spacing-md);
+        padding: 20px 20px var(--spacing-lg);
     }
 }
 
@@ -86,11 +86,11 @@
         display: flex;
         flex-wrap: wrap;
         align-items: stretch;
-        gap: 8px;
+        gap: var(--spacing-sm);
         min-height: 0;
         max-height: none;
         overflow: hidden;
-        padding: 12px;
+        padding: var(--spacing-md);
     }
 
     .viewSection {

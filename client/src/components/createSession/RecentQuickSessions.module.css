@@ -5,16 +5,16 @@
 .empty {
     margin: 0;
     color: var(--color-text-muted);
-    font-size: 14px;
+    font-size: var(--font-size-md);
 }
 
 /* One row of cards, scrolling sideways (snapping to each card) when they don't all fit. */
 .list {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
+    gap: var(--spacing-md);
     margin: 0;
-    padding: 2px 2px 6px;
+    padding: var(--spacing-2xs) var(--spacing-2xs) 6px;
     list-style: none;
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -25,7 +25,7 @@
 .item {
     flex: 0 0 240px;
     display: grid;
-    gap: 8px;
+    gap: var(--spacing-sm);
     min-width: 0;
     scroll-snap-align: start;
 }
@@ -34,10 +34,10 @@
 .card {
     display: grid;
     align-content: start;
-    gap: 8px;
+    gap: var(--spacing-sm);
     width: 100%;
     min-height: 96px;
-    padding: 12px 14px;
+    padding: var(--spacing-md) 14px;
     font: inherit;
     text-align: left;
     color: inherit;
@@ -65,31 +65,31 @@
 
 .date {
     color: var(--color-text-primary);
-    font-size: 14px;
+    font-size: var(--font-size-md);
     font-weight: 600;
 }
 
 .pending {
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-style: italic;
 }
 
 /* Activities stack as rows, like the plan items they will become. */
 .activities {
     display: grid;
-    gap: 4px;
+    gap: var(--spacing-xs);
 }
 
 .activity {
     min-width: 0;
     overflow: hidden;
-    padding: 6px 8px;
+    padding: 6px var(--spacing-sm);
     border: 1px solid var(--color-border);
     border-radius: 6px;
     background: var(--color-bg-subtle);
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;

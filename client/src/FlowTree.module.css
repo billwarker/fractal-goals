@@ -13,8 +13,8 @@
     width: min(58vw, 340px);
     min-height: 58px;
     align-items: flex-start;
-    gap: 8px;
-    padding: 4px 0;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-xs) 0;
 }
 
 .nodeCircle {
@@ -84,7 +84,7 @@
 }
 
 .nodeTextContainer {
-    margin-left: 12px;
+    margin-left: var(--spacing-md);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -99,7 +99,7 @@
 
 .nodeLabel {
     color: var(--color-text-primary);
-    font-size: 14px;
+    font-size: var(--font-size-md);
     font-weight: 600;
     text-shadow: var(--text-shadow-default);
     white-space: nowrap;
@@ -110,7 +110,7 @@
 }
 
 .nodeLabelUltimate {
-    font-size: 16px;
+    font-size: var(--font-size-lg);
     font-weight: 700;
 }
 
@@ -125,7 +125,7 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 750;
     line-height: 1.22;
     white-space: normal;
@@ -135,19 +135,19 @@
 }
 
 .completedDateLabel {
-    font-size: 12px;
-    margin-top: 2px;
+    font-size: var(--font-size-xs);
+    margin-top: var(--spacing-2xs);
     text-shadow: var(--text-shadow-default);
     font-weight: bold;
 }
 
 .timingContainer {
     color: var(--color-text-secondary);
-    font-size: 12px;
-    margin-top: 2px;
+    font-size: var(--font-size-xs);
+    margin-top: var(--spacing-2xs);
     text-shadow: var(--text-shadow-default);
     display: flex;
-    gap: 8px;
+    gap: var(--spacing-sm);
     align-items: center;
 }
 
@@ -157,8 +157,8 @@
 
 .addChildButton {
     color: var(--color-mode-sets);
-    font-size: 11px;
-    margin-top: 4px;
+    font-size: var(--font-size-2xs);
+    margin-top: var(--spacing-xs);
     text-decoration: underline;
     cursor: pointer;
     font-weight: bold;
@@ -200,9 +200,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px;
+    padding: var(--spacing-xl);
     color: var(--color-text-secondary);
-    font-size: 18px;
+    font-size: var(--font-size-xl);
     font-weight: 600;
     letter-spacing: 0;
     text-align: center;
@@ -214,11 +214,11 @@
     .nodeContainerHierarchy {
         width: min(72vw, 270px);
         min-height: 64px;
-        padding: 4px 0;
+        padding: var(--spacing-xs) 0;
     }
 
     .nodeTextContainer {
-        margin-left: 8px;
+        margin-left: var(--spacing-sm);
     }
 
     .nodeTextContainerHierarchy {
@@ -226,23 +226,23 @@
     }
 
     .nodeLabel {
-        font-size: 12px;
+        font-size: var(--font-size-xs);
         max-width: 132px;
     }
 
     .nodeLabelHierarchy {
         max-width: none;
-        font-size: 12px;
+        font-size: var(--font-size-xs);
         line-height: 1.2;
     }
 
     .nodeLabelUltimate {
-        font-size: 13px;
+        font-size: var(--font-size-sm);
     }
 
     .timingContainer {
         font-size: 10px;
-        gap: 4px;
+        gap: var(--spacing-xs);
     }
 
     .hierarchyMetaRow {
@@ -269,7 +269,7 @@
     pointer-events: none;
     display: flex;
     flex-direction: row;
-    gap: 32px;
+    gap: var(--spacing-2xl);
     text-align: right;
     color: var(--color-text-primary);
     text-shadow: none !important;
@@ -277,17 +277,17 @@
 
 .metricsOverlayVertical {
     flex-direction: column;
-    gap: 16px;
+    gap: var(--spacing-lg);
 }
 
 .metricsRow {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--spacing-xs);
 }
 
 .metricsRowTitle {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: 700;
     text-transform: uppercase;
     color: var(--color-text-secondary);
@@ -295,7 +295,7 @@
 }
 
 .metricItem {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 500;
     pointer-events: auto;
     cursor: help;

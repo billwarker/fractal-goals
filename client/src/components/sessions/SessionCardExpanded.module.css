@@ -22,12 +22,12 @@
 
 /* Card Top Level */
 .cardTopLevel {
-    padding: 16px;
+    padding: var(--spacing-lg);
     background: var(--color-bg-card);
     border-bottom: 1px solid var(--color-border);
     display: grid;
     grid-template-columns: 1.6fr 1.2fr 1fr 1fr 1fr 0.8fr;
-    gap: 16px;
+    gap: var(--spacing-lg);
     align-items: start;
 }
 
@@ -35,7 +35,7 @@
     display: inline-flex;
     align-items: center;
     font-weight: 600;
-    font-size: 15px;
+    font-size: var(--font-size-base);
     color: var(--color-brand-primary);
     text-decoration: none;
     cursor: pointer;
@@ -74,20 +74,20 @@
 }
 
 .cardDescription {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
-    margin-top: 4px;
+    margin-top: var(--spacing-xs);
 }
 
 .topTitleBlock {
     min-width: 0;
-    padding-right: 12px;
+    padding-right: var(--spacing-md);
 }
 
 .topTitleRow {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     min-width: 0;
 }
 
@@ -98,19 +98,19 @@
 }
 
 .fieldLabel {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
-    margin-bottom: 2px;
+    margin-bottom: var(--spacing-2xs);
 }
 
 .fieldValueMuted {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
 }
 
 .programLink {
     color: var(--program-link-color, var(--color-brand-primary));
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     text-decoration: none;
     font-weight: 500;
 }
@@ -121,7 +121,7 @@
 }
 
 .programSubtext {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
     margin-top: 1px;
     overflow-wrap: anywhere;
@@ -142,7 +142,7 @@
 
 /* Session accomplishments */
 .accomplishmentsSection {
-    padding: 12px 16px;
+    padding: var(--spacing-md) var(--spacing-lg);
     background: var(--color-bg-card-alt);
     border-bottom: 1px solid var(--color-border);
 }
@@ -152,17 +152,17 @@
     letter-spacing: 0.03em;
     text-transform: uppercase;
     color: var(--color-text-muted);
-    margin-bottom: 8px;
+    margin-bottom: var(--spacing-sm);
 }
 
 .accomplishmentsList {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .accomplishmentBadge {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     max-width: min(100%, 640px);
     border-color: var(--color-border);
     background: color-mix(in srgb, var(--color-bg-card-alt) 92%, var(--color-text-muted));
@@ -184,46 +184,46 @@ button.accomplishmentBadge:focus-visible span {
 
 /* Achieved Targets */
 .achievedSection {
-    padding: 12px 16px;
+    padding: var(--spacing-md) var(--spacing-lg);
     background: color-mix(in srgb, var(--color-brand-success) 8%, var(--color-bg-card));
     border-bottom: 1px solid var(--color-border);
     border-left: 3px solid var(--color-brand-success);
 }
 
 .achievedHeader {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     color: var(--color-brand-success);
-    margin-bottom: 8px;
+    margin-bottom: var(--spacing-sm);
     font-weight: 600;
 }
 
 /* Card Bottom Level (Sections) */
 .cardBottomLevel {
-    padding: 16px;
+    padding: var(--spacing-lg);
 }
 
 /* Session Notes */
 .sessionNotes {
-    padding: 12px;
+    padding: var(--spacing-md);
     background: var(--color-bg-card-alt);
     border-radius: 6px;
     border-left: 3px solid var(--color-mode-sets);
 }
 
 .sessionNotesHeader {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
-    margin-bottom: 4px;
+    margin-bottom: var(--spacing-xs);
 }
 
 .sessionNotesBody {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 }
 
 .quickActivityList {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--spacing-md);
 }
 
 .emptyState {
@@ -242,8 +242,8 @@ button.accomplishmentBadge:focus-visible span {
 @media (max-width: 768px) {
     .cardTopLevel {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-        padding: 12px;
+        gap: var(--spacing-sm);
+        padding: var(--spacing-md);
     }
 
     .topTitleBlock {
@@ -251,11 +251,11 @@ button.accomplishmentBadge:focus-visible span {
     }
 
     .cardBottomLevel {
-        padding: 12px;
+        padding: var(--spacing-md);
     }
 
     .accomplishmentsSection {
-        padding: 10px 12px;
+        padding: 10px var(--spacing-md);
     }
 
     .sessionNotes {

@@ -3,7 +3,7 @@
 .timelinePanel {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--spacing-lg);
     min-height: 0;
     overflow: hidden;
 }
@@ -18,18 +18,18 @@
 
 .timelineSelector label {
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 700;
 }
 
 .timelineSelector select {
     width: 100%;
-    padding: 10px 12px;
+    padding: 10px var(--spacing-md);
     background: var(--color-bg-input);
     border: 1px solid var(--color-border);
     border-radius: 6px;
     color: var(--color-text-primary);
-    font-size: 14px;
+    font-size: var(--font-size-md);
     cursor: pointer;
 }
 
@@ -49,7 +49,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 10px 12px;
+    padding: 10px var(--spacing-md);
     border: 1px solid var(--color-border);
     border-radius: 6px;
     background: var(--color-bg-secondary);
@@ -61,10 +61,10 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--spacing-sm);
     width: 100%;
     margin: 0;
-    padding: 2px 0;
+    padding: var(--spacing-2xs) 0;
     border: 0;
     background: transparent;
     color: inherit;
@@ -76,7 +76,7 @@
 .compareHeader:focus-visible {
     outline: 2px solid var(--color-brand-primary);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
 }
 
 /* Holds the docked comparison bar: sticky but zero-height, so it overlays the history. */
@@ -94,7 +94,7 @@
     top: 0;
     right: calc(-1 * var(--spacing-lg, 16px));
     left: calc(-1 * var(--spacing-lg, 16px));
-    padding: 0 var(--spacing-lg, 16px) 8px;
+    padding: 0 var(--spacing-lg, 16px) var(--spacing-sm);
     background: var(--color-bg-sidebar);
 }
 
@@ -104,7 +104,7 @@
     width: 100%;
     box-sizing: border-box;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     min-width: 0;
     margin: 0;
     padding: 6px 10px;
@@ -114,7 +114,7 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     color: var(--color-text-secondary);
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     text-align: left;
     cursor: pointer;
     animation: compareDockIn 0.15s ease-out;
@@ -165,7 +165,7 @@
 /* "Last session" / "Earlier sessions" over the history. */
 .historyLabel {
     color: var(--color-text-muted);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     letter-spacing: 0.5px;
     text-transform: uppercase;
 }
@@ -173,14 +173,14 @@
 .compareSection {
     display: grid;
     gap: 6px;
-    margin-bottom: 16px;
+    margin-bottom: var(--spacing-lg);
 }
 
 /* Pane section headings ("Select Activity", "Compare with", "Past sessions") share one style. */
 .compareSectionLabel {
     margin: 0;
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 700;
 }
 
@@ -188,7 +188,7 @@
     min-width: 0;
     overflow: hidden;
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 700;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -206,7 +206,7 @@
     min-width: 0;
     overflow: hidden;
     color: var(--color-text-primary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -215,7 +215,7 @@
     display: inline-flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     color: var(--color-text-muted);
 }
 
@@ -227,13 +227,13 @@
 
 .cohortCount {
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
 }
 
 .compareModes {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
+    gap: var(--spacing-xs);
     margin: 0;
     padding: 3px;
     border: 1px solid var(--color-border);
@@ -247,10 +247,10 @@
     align-items: center;
     justify-content: center;
     min-height: 30px;
-    padding: 4px 6px;
-    border-radius: 4px;
+    padding: var(--spacing-xs) 6px;
+    border-radius: var(--border-radius-sm);
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     text-align: center;
     cursor: pointer;
@@ -286,7 +286,7 @@
     margin-bottom: 6px;
     padding: 0;
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 700;
 }
 
@@ -295,9 +295,9 @@
     display: grid;
     grid-template-columns: 16px 9.5em minmax(0, 1fr);
     align-items: center;
-    column-gap: 8px;
+    column-gap: var(--spacing-sm);
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     cursor: pointer;
 }
@@ -333,8 +333,8 @@
 .progressChart {
     display: grid;
     gap: 6px;
-    margin-bottom: 16px;
-    padding: 10px 12px 8px;
+    margin-bottom: var(--spacing-lg);
+    padding: 10px var(--spacing-md) var(--spacing-sm);
     border: 1px solid var(--color-border);
     border-radius: 6px;
     background: var(--color-bg-secondary);
@@ -360,7 +360,7 @@
 .progressChartHeader {
     padding-right: 20px;
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 700;
 }
 
@@ -371,23 +371,23 @@
     flex-wrap: wrap;
     min-height: 24px;
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
 }
 
 .timelineSection {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--spacing-sm);
     padding-bottom: 18px;
 }
 
 .loadMoreHistory {
     align-self: center;
-    margin-top: 8px;
+    margin-top: var(--spacing-sm);
 }
 
 .timelineSectionHeader {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 700;
     color: var(--color-text-primary);
 }
@@ -395,14 +395,14 @@
 .timelineContent {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .timelineEmpty,
 .timelineError {
     text-align: center;
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     padding: 20px;
     font-style: italic;
 }
@@ -420,7 +420,7 @@
 
 @media (max-width: 480px) {
     .timelinePanel {
-        gap: 12px;
+        gap: var(--spacing-md);
     }
 
     .progressViewToolbar label {

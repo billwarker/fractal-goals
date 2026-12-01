@@ -8,7 +8,7 @@
 .document {
     color: var(--color-text-primary);
     font-family: var(--font-family-base);
-    font-size: 0.9375rem;
+    font-size: var(--font-size-base);
     line-height: 1.7;
     /* Comfortable reading measure; the container centres it. */
     max-width: 68ch;
@@ -17,11 +17,11 @@
 }
 
 .meta {
-    margin: 0 0 2rem;
-    padding-bottom: 1rem;
+    margin: 0 0 var(--spacing-2xl);
+    padding-bottom: var(--spacing-lg);
     border-bottom: 1px solid var(--color-border);
     color: var(--color-text-muted);
-    font-size: 0.8125rem;
+    font-size: var(--font-size-sm);
     letter-spacing: 0.02em;
 }
 
@@ -42,8 +42,8 @@
 }
 
 .document h2 {
-    margin: 3rem 0 1rem;
-    padding-top: 1.5rem;
+    margin: var(--spacing-3xl) 0 var(--spacing-lg);
+    padding-top: var(--spacing-xl);
     border-top: 1px solid var(--color-border);
     font-size: 1.3125rem;
     letter-spacing: -0.01em;
@@ -54,17 +54,17 @@
 .document > h1 + h2 {
     padding-top: 0;
     border-top: none;
-    margin-top: 2rem;
+    margin-top: var(--spacing-2xl);
 }
 
 .document h3 {
-    margin: 2rem 0 0.75rem;
+    margin: var(--spacing-2xl) 0 var(--spacing-md);
     font-size: 1.0625rem;
 }
 
 .document h4 {
-    margin: 1.5rem 0 0.5rem;
-    font-size: 0.9375rem;
+    margin: var(--spacing-xl) 0 var(--spacing-sm);
+    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -78,11 +78,11 @@
 
 .document :where(ul, ol) {
     margin: 0 0 1.125rem;
-    padding-left: 1.5rem;
+    padding-left: var(--spacing-xl);
 }
 
 .document li {
-    margin-bottom: 0.5rem;
+    margin-bottom: var(--spacing-sm);
 }
 
 .document li::marker {
@@ -106,7 +106,7 @@
 
 .document code {
     padding: 0.1em 0.35em;
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
     background: var(--color-bg-input);
     border: 1px solid var(--color-border);
     font-family: var(--font-family-config, monospace);
@@ -124,8 +124,8 @@
 /* Callouts ---------------------------------------------------------------- */
 
 .document blockquote {
-    margin: 1.5rem 0;
-    padding: 1rem 1.25rem;
+    margin: var(--spacing-xl) 0;
+    padding: var(--spacing-lg) 1.25rem;
     border-left: 3px solid var(--color-primary);
     border-radius: 0 6px 6px 0;
     background: var(--color-bg-card-alt);
@@ -141,16 +141,16 @@
 .tableScroll {
     /* Subprocessor and retention tables scroll themselves rather than
        forcing the modal or page body to scroll sideways. */
-    margin: 0 0 1.5rem;
+    margin: 0 0 var(--spacing-xl);
     overflow-x: auto;
     border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border-radius: var(--border-radius-md);
 }
 
 .tableScroll table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.875rem;
+    font-size: var(--font-size-md);
 }
 
 .tableScroll :where(th, td) {
@@ -181,7 +181,7 @@
 
 @media (max-width: 640px) {
     .document {
-        font-size: 0.9375rem;
+        font-size: var(--font-size-base);
     }
 
     .document h1 {

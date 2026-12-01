@@ -4,7 +4,7 @@
 
 .container.embedded {
     margin: 0;
-    padding: 16px;
+    padding: var(--spacing-lg);
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -14,7 +14,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 8px;
+    margin-bottom: var(--spacing-sm);
 }
 
 .title {
@@ -25,23 +25,23 @@
 
 .optionalLabel {
     color: var(--color-text-muted);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
 }
 
 .description {
-    margin: 0 0 12px;
+    margin: 0 0 var(--spacing-md);
     color: var(--color-text-secondary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 }
 
 .scopeRow {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin: 10px 0 12px;
+    gap: var(--spacing-sm);
+    margin: 10px 0 var(--spacing-md);
 }
 
 .programSwatch {
@@ -57,13 +57,13 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin: 0 0 12px;
+    margin: 0 0 var(--spacing-md);
     padding: 9px 10px;
     border: 1px solid color-mix(in srgb, var(--color-brand-warning) 45%, var(--color-border));
-    border-radius: 8px;
+    border-radius: var(--border-radius-md);
     color: var(--color-text-secondary);
     background: color-mix(in srgb, var(--color-brand-warning) 9%, transparent);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
 }
 
 .offScopeNotice button {
@@ -107,7 +107,7 @@
 .error {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--spacing-md);
     padding: 14px;
     color: var(--color-brand-danger, #ff6b6b);
 }

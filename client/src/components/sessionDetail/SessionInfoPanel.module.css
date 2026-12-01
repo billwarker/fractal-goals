@@ -11,7 +11,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
+    margin-bottom: var(--spacing-md);
 }
 
 .sessionInfoTitle h2 {
@@ -39,12 +39,12 @@
 .sessionInfoDetails {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--spacing-xs);
 }
 
 .sessionInfoDetails {
-    margin-top: 8px;
-    padding-top: 8px;
+    margin-top: var(--spacing-sm);
+    padding-top: var(--spacing-sm);
     border-top: 1px solid var(--color-border);
 }
 
@@ -59,14 +59,14 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--spacing-md);
     font-size: var(--font-size-xs);
 }
 
 .durationSummaryItem {
     display: inline-flex;
     align-items: baseline;
-    gap: 8px;
+    gap: var(--spacing-sm);
     min-width: 0;
 }
 
@@ -106,7 +106,7 @@
 }
 
 .programContextRow {
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 /* Fitting context sits right-aligned; overflowing context pans from its start. */
@@ -126,7 +126,7 @@
     padding-top: 10px;
     border-top: 1px solid var(--color-border);
     display: flex;
-    gap: 12px;
+    gap: var(--spacing-md);
     flex-wrap: wrap;
 }
 
@@ -149,17 +149,17 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .goalsViewAllButton {
     border: 1px solid var(--color-border);
     background: var(--color-bg-card-alt);
     color: var(--color-text-secondary);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: 600;
     border-radius: var(--border-radius-sm);
-    padding: 2px 8px;
+    padding: var(--spacing-2xs) var(--spacing-sm);
     cursor: pointer;
 }
 
@@ -169,11 +169,11 @@
 }
 
 .goalBadge {
-    padding: 3px 8px;
+    padding: 3px var(--spacing-sm);
     background: var(--color-bg-card-alt);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: 500;
     cursor: pointer;
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
@@ -190,22 +190,22 @@
 .editTimeContainer {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--spacing-sm);
     width: 100%;
 }
 
 .dateTimeInput {
-    font-size: 12px;
-    padding: 6px 8px;
+    font-size: var(--font-size-xs);
+    padding: 6px var(--spacing-sm);
 }
 
 .editActions {
     display: flex;
-    gap: 4px;
+    gap: var(--spacing-xs);
 }
 
 .editActionButton {
-    padding: 0 8px;
+    padding: 0 var(--spacing-sm);
 }
 
 .iconButton {
@@ -213,8 +213,8 @@
     border: none;
     color: var(--color-text-muted);
     cursor: pointer;
-    border-radius: 4px;
-    padding: 2px 4px;
+    border-radius: var(--border-radius-sm);
+    padding: var(--spacing-2xs) var(--spacing-xs);
     line-height: 1;
 }
 
@@ -227,7 +227,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .editIcon {
@@ -242,8 +242,8 @@
     }
 
     .sessionInfoGoals {
-        margin-top: 8px;
-        padding-top: 8px;
+        margin-top: var(--spacing-sm);
+        padding-top: var(--spacing-sm);
     }
 
     .goalBadge {
