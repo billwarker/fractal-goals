@@ -4,6 +4,8 @@
 // tokens, the primitives), per file, and fails when any file's count rises above apple/literal-budget.json.
 // Budgets only fall: `--update` lowers them to today's counts (a file that got worse keeps its budget).
 // Primitives, the gallery and generated files are the place sizes belong, so they aren't counted.
+// A size moved into a named constant (`static let gap: CGFloat = 15`) still counts, unless its line cites the
+// web rule it copies (`// web: client/src/…/X.module.css .selector`) and that file exists.
 //
 //   node apple/scripts/check-native-literals.mjs [--update] [--top 15]
 import fs from 'node:fs';
@@ -25,6 +27,19 @@ const PATTERNS = {
     frame: /(?:minHeight|height|minWidth|width):\s*[\d.]+(?=[,)])/g,
     color: /Color\(hex:\s*"#|Color\(\.sRGB|\.opacity\(0\.\d+\)/g,
 };
+/** A named size or ratio, `static let name: CGFloat = 15`. */
+const NAMED = /static let \w+:\s*(?:CGFloat|Double)\s*=\s*-?[\d.]+\s*(?:\/\/\s*web:\s*(\S+))?/g;
+const citationProblems = [];
+
+/** Named constants without a citation, and citations that point at no file. */
+function named(source, relative) {
+    let count = 0;
+    for (const [, cited] of source.matchAll(NAMED)) {
+        if (!cited) count += 1;
+        else if (!fs.existsSync(path.join(root, cited))) citationProblems.push(`${relative}: cites ${cited}, which doesn't exist.`);
+    }
+    return count;
+}
 
 function files(dir) {
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -40,6 +55,7 @@ for (const file of files(SOURCES)) {
     if (EXEMPT.test(`/${relative}`)) continue;
     const source = fs.readFileSync(file, 'utf8');
     const byKind = Object.fromEntries(Object.entries(PATTERNS).map(([kind, pattern]) => [kind, (source.match(pattern) || []).length]));
+    byKind.named = named(source, relative);
     const total = Object.values(byKind).reduce((sum, count) => sum + count, 0);
     if (total) counts[relative] = { total, ...byKind };
 }
@@ -48,7 +64,8 @@ const budget = fs.existsSync(BUDGET) ? JSON.parse(fs.readFileSync(BUDGET, 'utf8'
 const total = Object.values(counts).reduce((sum, entry) => sum + entry.total, 0);
 const problems = Object.entries(counts)
     .filter(([file, entry]) => entry.total > (budget[file] ?? 0))
-    .map(([file, entry]) => `${file}: ${entry.total} hand-set sizes and colours (budget ${budget[file] ?? 0}). Take them from ComponentSpecs, the tokens or a primitive.`);
+    .map(([file, entry]) => `${file}: ${entry.total} hand-set sizes and colours (budget ${budget[file] ?? 0}). Take them from ComponentSpecs, the tokens or a primitive.`)
+    .concat(citationProblems);
 
 if (args.includes('--update')) {
     const files = Object.fromEntries(Object.keys(counts).sort().map((file) => [file, Math.min(counts[file].total, budget[file] ?? Infinity)]));

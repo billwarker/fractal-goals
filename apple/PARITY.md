@@ -56,8 +56,9 @@ and what the iPhone last matched (planning/iphone-component-parity-system-2026-1
   `SurfaceRecipeTests`), then `surface-diff.mjs` compares each panel's frame (within 2pt). Web overlays mark
   their root `data-parity-surface="modal|sheet|dropdown"`; native ones `.paritySurface(...)`, in UI tests only.
 - **Hand-set sizes:** `apple/scripts/check-native-literals.mjs` (CI) counts literal font sizes, paddings,
-  spacings, radii, frames and colours per FractalUI screen file; budgets (`apple/literal-budget.json`) only
-  fall. Use a primitive, ComponentSpecs or a token instead.
+  spacings, radii, frames, colours and named numeric constants per FractalUI screen file; budgets
+  (`apple/literal-budget.json`) only fall. Use a primitive, ComponentSpecs or a token instead. A named
+  constant counts unless its line cites the web rule it copies (`// web: <path> .selector`, path checked).
 - **Signed in once:** audits reuse one session. Browser runs share the sweep's saved state
   (`client/scripts/lib/showcaseSession.mjs`); UI tests keep theirs in a file (`FileCredentialStore`) and can
   open straight at a page (`XCUIApplication.showcase(start: "/<root>/programs")`, `FRACTAL_UI_START`).

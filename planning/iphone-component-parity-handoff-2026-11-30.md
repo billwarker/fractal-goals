@@ -1,7 +1,9 @@
 # iPhone ↔ mobile-web parity: handoff for the next agent
 
-Read this with `planning/iphone-component-parity-system-2026-11-30.md` (the plan and its progress log) and the
-"Components and the process for parity work" section of `apple/PARITY.md` (the rules every change follows).
+Read this with `planning/iphone-parity-phase-2-2026-11-30.md` (the current plan: web consistency, honest
+metrics, a fast loop, every screen native), `planning/iphone-component-parity-system-2026-11-30.md` (the
+original plan and its progress log) and the "Components and the process for parity work" section of
+`apple/PARITY.md` (the rules every change follows).
 
 The user's rule: the iPhone app should look and behave like mobile web, measured, not judged by eye. The web
 (and the Mac app, which is the web in Tauri) changes first. The iPhone follows.
@@ -76,7 +78,7 @@ After `component-diff.mjs --update`, also run:
 - `node apple/scripts/check-components.mjs --update-backlog`
 - `node apple/scripts/check-native-literals.mjs --update`
 
-## 4. Where things stand (2026-11-30, working tree on `feat/device-sync-native-apps`, base `b89b409b`)
+## 4. Where things stand (2026-11-30, `feat/device-sync-native-apps`, the fourth pass committed as `3eacf71f`)
 
 - **Components:**
   - 173/178 iPhone specimens match.
@@ -108,9 +110,9 @@ After `component-diff.mjs --update`, also run:
 
 ## 5. What to do next, in order
 
-1. **Uncommitted fourth pass ready for review/commit** when the user asks (closed all 9 failing overlay
-   recipes from the third pass, added 9 new recipes with 7 closed immediately — 62/66 on 17 Pro and 62/62 on
-   16e/390pt — and migrated `ProgramsView.swift` + `SessionActivityCard.swift`, dropping literals 1,418 → 1,133).
+1. **Follow `planning/iphone-parity-phase-2-2026-11-30.md`'s order of work.** Step 1 (honest literal count)
+   is done. Next: the fast loop (W1.1–1.3), then the web style ratchet (W2.1). The items below are the
+   recipe and screen work that phase 2's W4 takes over, screen by screen.
 2. **Close the 2 open `ActivityPickerModal` recipes** (`notes.filter-activity`, `sessions.filter-activity`)
    by matching `ActivityPickerModal.module.css` (bottom-aligned 12pt-padded sheet on mobile), then continue
    adding recipes towards 60–80:
@@ -217,6 +219,7 @@ After `component-diff.mjs --update`, also run:
 - Accessible names must match the web's. Fixing names fixed two long-failing journeys.
 
 **Process**
-- The literal ratchet will catch your own additions. Prefer a primitive or spec; failing that, name the web
-  source.
+- The literal ratchet will catch your own additions, including named constants. Prefer a primitive or
+  spec. Failing that, cite the web rule on the constant's line (`// web: client/src/…/X.module.css .selector`);
+  the check verifies the file exists. Renaming a literal doesn't lower the count.
 - `test-without-building` can run a stale UI-test bundle. Run `build-for-testing` first, as the scripts do.
