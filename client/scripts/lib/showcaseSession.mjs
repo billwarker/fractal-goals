@@ -7,6 +7,13 @@ import path from 'node:path';
 import { clientRoot } from './designTokens.mjs';
 
 export const SESSION_FILE = path.join(clientRoot, 'sweep-results', '.auth.json');
+
+/** The saved state for a server: the default one's, or one per port, so two test servers don't keep signing
+ * each other's audits out. */
+export function sessionFile(base = '') {
+    const port = base ? new URL(base).port : '';
+    return !port || port === '8012' ? SESSION_FILE : path.join(clientRoot, 'sweep-results', `.auth.${port}.json`);
+}
 const SIGNED_IN = 'Play jazz guitar at a jam session';
 
 /** Signs in on the sign-in page, as the sweep does. */
@@ -27,8 +34,9 @@ export async function stillSignedIn(page, base = '') {
 
 /** A browser context signed in as the showcase account: the saved state when it still works. */
 export async function showcaseContext(browser, base, options = {}) {
-    if (fs.existsSync(SESSION_FILE)) {
-        const context = await browser.newContext({ ...options, storageState: SESSION_FILE });
+    const file = sessionFile(base);
+    if (fs.existsSync(file)) {
+        const context = await browser.newContext({ ...options, storageState: file });
         const page = await context.newPage();
         if (await stillSignedIn(page, base)) return { context, page };
         await context.close();
@@ -36,7 +44,7 @@ export async function showcaseContext(browser, base, options = {}) {
     const context = await browser.newContext(options);
     const page = await context.newPage();
     await signIn(page, base);
-    fs.mkdirSync(path.dirname(SESSION_FILE), { recursive: true });
-    await context.storageState({ path: SESSION_FILE });
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    await context.storageState({ path: file });
     return { context, page };
 }

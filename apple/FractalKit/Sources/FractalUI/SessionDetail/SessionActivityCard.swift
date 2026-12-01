@@ -141,6 +141,9 @@ struct SessionActivityCard: View {
                         .font(Metric.font("lg", weight: .bold)).foregroundStyle(Palette.success)
                         .lineHeight(16, 24.8)
                         .fixedSize(horizontal: false, vertical: true)
+                        // VoiceOver selects the activity by its name; the header's controls keep their own actions.
+                        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+                        .accessibilityAction(.default) { select(nil) }
                     if selected { optionsMenu }
                 }
                 meta
@@ -410,6 +413,10 @@ struct SessionActivityCard: View {
         return HStack(alignment: .top, spacing: Metric.spacing("sm")) {
             Text("#\(index + 1)").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textMuted)
                 .lineHeight(12, 18.6).padding(.top, SessionCardWeb.setIndexTopPad).fixedSize()
+                // VoiceOver selects the set by its number; the row's fields and buttons keep their own actions.
+                .accessibilityLabel("Set \(index + 1)")
+                .accessibilityAddTraits(setSelected ? [.isButton, .isSelected] : .isButton)
+                .accessibilityAction(.default) { select(model.selectedSetIndex == index && selected ? nil : index) }
             VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                 VStack(alignment: .leading, spacing: Metric.spacing("md")) {
                     if splits.isEmpty {

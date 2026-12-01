@@ -21,6 +21,40 @@ const safeTop = Number(option('--safe-top', device.safeTop));
 const safeBottom = Number(option('--safe-bottom', device.safeBottom));
 const webHeight = Number(option('--web-height', device.webHeight));
 const TOLERANCE = 2;
+// A part (a heading, button, field or toggle inside the surface) may sit this far from the web's: text and
+// control boxes differ a little between Chrome and UIKit even when the layout matches.
+const PART_TOLERANCE = 4;
+
+/** The surface's parts on both sides, matched in order by kind and name. */
+function compareParts(web = [], native = []) {
+    // Names compared as words: the app joins a control's texts with commas, the web with spaces, and either may
+    // carry a description after the name ("Activity, Create a reusable…" against "Activity").
+    const words = (part) => part.name.toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, ' ').trim();
+    const key = (part) => `${part.kind}:${words(part)}`;
+    // A web <select> is a menu button in the app.
+    const kinds = (a, b) => a.kind === b.kind || [a.kind, b.kind].includes('picker') && [a.kind, b.kind].some((kind) => ['button', 'field'].includes(kind));
+    const same = (a, b) => {
+        if (!kinds(a, b)) return false;
+        const [x, y] = [words(a), words(b)];
+        return x === y || (x && y && (x.startsWith(`${y} `) || y.startsWith(`${x} `)));
+    };
+    const unmatched = [...native];
+    const missing = [];
+    const moved = [];
+    for (const part of web) {
+        let index = unmatched.findIndex((other) => key(other) === key(part) || kinds(other, part) && words(other) === words(part));
+        if (index < 0) index = unmatched.findIndex((other) => same(other, part));
+        if (index < 0) {
+            missing.push(key(part));
+            continue;
+        }
+        const [match] = unmatched.splice(index, 1);
+        const delta = ['x', 'y', 'width', 'height'].map((side) => Math.round((match[side] - part[side]) * 10) / 10);
+        if (delta.some((value) => Math.abs(value) > PART_TOLERANCE)) moved.push(`${key(part)} (${delta.map((v) => (v > 0 ? `+${v}` : v)).join(',')})`);
+    }
+    const extra = unmatched.map(key);
+    return { missing, extra, moved, passes: !missing.length && !extra.length && !moved.length };
+}
 
 // Only the recipes the file still has (and of those, --only's).
 const only = option('--only', null)?.split(',');
@@ -50,7 +84,8 @@ for (const theme of ['light', 'dark']) {
             height: Math.round((n.height - (w.y + w.height >= webHeight - 1 ? safeBottom : 0) - w.height) * 10) / 10,
         };
         const passes = Object.values(delta).every((value) => Math.abs(value) <= TOLERANCE);
-        entry[theme] = { web: { x: w.x, y: w.y, width: w.width, height: w.height }, delta, passes };
+        const parts = w.parts && n.parts ? compareParts(w.parts, n.parts) : null;
+        entry[theme] = { web: { x: w.x, y: w.y, width: w.width, height: w.height }, delta, passes, parts };
         total += 1;
         if (passes) matching += 1;
     }
@@ -62,5 +97,17 @@ for (const [id, entry] of Object.entries(report)) {
         const result = entry[theme];
         if (!result || result.passes) continue;
         console.log(`  ✗ ${id} (${theme}): ${result.error ?? Object.entries(result.delta).map(([key, value]) => `${key} ${value > 0 ? '+' : ''}${value}`).join(', ')}`);
+    }
+}
+// What each surface holds (light: the parts don't change with the theme).
+const contents = Object.entries(report).filter(([, entry]) => entry.light?.parts);
+const holding = contents.filter(([, entry]) => entry.light.parts.passes).length;
+if (contents.length) {
+    console.log(`${holding} of ${contents.length} surfaces hold the same headings, buttons, fields and toggles as on the web (within ${PART_TOLERANCE}pt).`);
+    for (const [id, entry] of contents) {
+        const { missing, extra, moved, passes } = entry.light.parts;
+        if (passes) continue;
+        const said = [missing.length && `missing ${missing.join('; ')}`, extra.length && `extra ${extra.join('; ')}`, moved.length && `moved ${moved.join('; ')}`];
+        console.log(`  ✗ ${id}: ${said.filter(Boolean).join(' | ')}`);
     }
 }

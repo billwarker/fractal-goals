@@ -54,6 +54,9 @@ struct GoalsView: View {
                             .padding(.bottom, box.safeAreaInsets.bottom)
                             .frame(width: box.size.width, height: box.size.height + box.safeAreaInsets.bottom, alignment: .top)
                             .background(Palette.appBackground)
+                            // One group, so its controls can be told from the same-named ones in the tree behind it.
+                            .accessibilityElement(children: .contain)
+                            .accessibilityIdentifier("goal-detail")
                             .paritySurface("modal")
                     }
                     .id("\(goalId)-\(openGoalCreating)")

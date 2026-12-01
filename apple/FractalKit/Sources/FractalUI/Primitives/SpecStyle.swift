@@ -208,19 +208,24 @@ private struct ParitySurface: ViewModifier {
 
     func body(content: Content) -> some View {
         if Self.testing {
-            // The panel's own layout frame on screen, as the element's value: an accessibility frame can
-            // take in a child's enlarged touch area or the layer around it. Behind the content, so the
-            // panel's controls stay hittable.
-            content.background {
-                GeometryReader { box in
-                    let frame = box.frame(in: .global)
-                    Color.clear.allowsHitTesting(false)
-                        .accessibilityElement()
-                        .accessibilityLabel(kind)
-                        .accessibilityValue("\(frame.minX),\(frame.minY),\(frame.width),\(frame.height)")
-                        .accessibilityIdentifier("parity.\(kind)")
+            content
+                .background {
+                    // The panel's own layout frame on screen, as the element's value (an accessibility frame can
+                    // take in a child's enlarged touch area or the layer around it). Behind the content, so the
+                    // panel's controls stay hittable.
+                    GeometryReader { box in
+                        let frame = box.frame(in: .global)
+                        Color.clear.allowsHitTesting(false)
+                            .accessibilityElement()
+                            .accessibilityLabel(kind)
+                            .accessibilityValue("\(frame.minX),\(frame.minY),\(frame.width),\(frame.height)")
+                            .accessibilityIdentifier("parity.\(kind)")
+                    }
                 }
-            }
+                // A group holding the panel's elements (and the marker), so the recipe driver lists only what's in
+                // the panel, not the page behind it. Only in UI tests: it changes nothing VoiceOver reads.
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("parity.panel.\(kind)")
         } else {
             content
         }

@@ -6,7 +6,7 @@ final class SignInJourneyTests: XCTestCase {
     func testSigningInOpensTheApp() throws {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing"]
-        app.launchEnvironment["FRACTAL_API_URL"] = "http://127.0.0.1:8012"
+        app.launchEnvironment["FRACTAL_API_URL"] = UITestServer.url
         // Signed out, and nothing kept: the other tests' saved session stays the showcase account's.
         app.launchEnvironment["FRACTAL_UI_SESSION"] = "memory"
         app.launch()

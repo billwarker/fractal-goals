@@ -259,6 +259,9 @@ struct SessionPlanCard: View {
                         .font(Metric.font("md", weight: .semibold))
                         .foregroundStyle(Palette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
+                        // VoiceOver selects the item by its name; its buttons keep their own actions.
+                        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+                        .accessibilityAction(.default) { selectedItemKey = isSelected ? nil : itemKey }
                     if isCircuit {
                         Text("Circuit")
                             .font(Metric.font("2xs", weight: .medium))

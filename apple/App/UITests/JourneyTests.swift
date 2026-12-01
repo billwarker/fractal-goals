@@ -5,7 +5,7 @@ import XCTest
 /// the seed back. Offline journeys take the app offline with the UI-testing network switch.
 @MainActor
 final class JourneyTests: XCTestCase {
-    nonisolated static let base = URL(string: "http://127.0.0.1:8012/api/")!
+    nonisolated static let base = URL(string: UITestServer.url + "/api/")!
     static let root = "sweep-showcase-root"
     var app: XCUIApplication!
     var token = ""
@@ -23,7 +23,7 @@ final class JourneyTests: XCTestCase {
         let goalId = "sweep-goal-ii-v-i"
         try await reset(goal: goalId)
         openFractal()
-        app.staticTexts["Improvise over ii–V–I"].firstMatch.tap()
+        app.descendants(matching: .any)["Improvise over ii–V–I"].firstMatch.tap()
         tapFooter("Mark Complete")
         tap("Complete Goal")
         try await waitFor("the goal to be completed") { try await self.goal(goalId)["completed"] as? Bool == true }
@@ -37,10 +37,11 @@ final class JourneyTests: XCTestCase {
         let name = "Offline child \(Int(Date().timeIntervalSince1970))"
         openFractal()
         setNetwork(offline: true)
-        app.staticTexts["Improvise over ii–V–I"].firstMatch.tap()
-        let add = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '+ Add Child'")).firstMatch
+        app.descendants(matching: .any)["Improvise over ii–V–I"].firstMatch.tap()
+        // Goal Detail's own: the tree behind it has a "+ Add Child Goal" link on every row.
+        let add = goalDetail.buttons.matching(NSPredicate(format: "label BEGINSWITH '+ Add Child'")).firstMatch
         XCTAssertTrue(add.waitForExistence(timeout: 10))
-        app.buttons["Options"].firstMatch.swipeLeft()
+        goalDetail.buttons["Options"].firstMatch.swipeLeft()
         sleep(1)
         add.tap()
         let level = app.buttons["Short Term Goal"].firstMatch
@@ -183,7 +184,7 @@ final class JourneyTests: XCTestCase {
 
     private func openFractal() {
         app.launchArguments = ["--ui-testing"]
-        app.launchEnvironment["FRACTAL_API_URL"] = "http://127.0.0.1:8012"
+        app.launchEnvironment["FRACTAL_API_URL"] = UITestServer.url
         app.launch()
         app.signInIfNeeded()
         app.staticTexts["Play jazz guitar at a jam session"].firstMatch.tap()
@@ -197,11 +198,14 @@ final class JourneyTests: XCTestCase {
     }
 
     /// Goal Detail's footer scrolls sideways; brings `label` into view and taps it.
+    /// The open Goal Detail (GoalsView), apart from the goals tree behind it.
+    private var goalDetail: XCUIElement { app.descendants(matching: .any)["goal-detail"].firstMatch }
+
     private func tapFooter(_ label: String) {
-        XCTAssertTrue(app.buttons["Options"].firstMatch.waitForExistence(timeout: 10))
-        app.buttons["Options"].firstMatch.swipeLeft()
+        XCTAssertTrue(goalDetail.buttons["Options"].firstMatch.waitForExistence(timeout: 10))
+        goalDetail.buttons["Options"].firstMatch.swipeLeft()
         sleep(1)
-        let button = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
+        let button = goalDetail.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
         XCTAssertTrue(button.waitForExistence(timeout: 10), "\(label) in the footer")
         button.tap()
         sleep(1)

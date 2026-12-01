@@ -143,7 +143,8 @@ struct FGTextField: View {
         let errorSpec = ComponentSpecs.inputError
         let errorGap = (errorSpec[part: "field"] ?? state).space(to: errorBox)
         VStack(alignment: .leading, spacing: 0) {
-            if let label { Text(label).specText(labelBox).padding(.bottom, labelBox.space(to: state)) }
+            // VoiceOver reads the label as the field's name (below), not twice.
+            if let label { Text(label).specText(labelBox).padding(.bottom, labelBox.space(to: state)).accessibilityHidden(true) }
             // The web's line box inside the field, whatever height the text field would take itself.
             let line = field.height - field.padding.top - field.padding.bottom - 2 * field.borderWidth
             TextField(text: $text, prompt: Text(placeholder).foregroundStyle(Palette.textMuted), axis: axis) { Text(label ?? placeholder) }
@@ -154,6 +155,8 @@ struct FGTextField: View {
                 // minimum alone lets it overflow its frame.
                 .frame(maxWidth: .infinity, minHeight: line, maxHeight: line, alignment: axis == .horizontal ? .leading : .topLeading)
                 .specFrame(state.colors(on: field))
+                // Named by its label, as the web's <label for> names its input; a placeholder is only an example.
+                .accessibilityLabel(label ?? placeholder)
             if let error { Text(error).specText(errorBox).padding(.top, errorGap).accessibilityLabel("Error: \(error)") }
         }
     }

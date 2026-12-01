@@ -330,3 +330,21 @@ target is set by the catalogue, not chosen.
   - Tried and dropped: Xcode parallel testing across simulator clones (slower: fresh clones each run, CPU
     contention). Persistent clones aren't needed now that the driver is fast.
   - Found: the test server's seed dates program days from the day it runs; restart it daily.
+- **2026-12-01, phase 3 (W3.2/W3.3) in progress.**
+  - **Second test server.** `BROWSER_SERVER_PORT` on `scripts/browser_test_server.py`; `PARITY_BASE_URL`
+    reaches the web runner, the in-app driver and the UI tests (`TEST_RUNNER_PARITY_BASE_URL`); browser
+    sessions are saved per port. `surface-capture.sh` clears the app's data when a simulator switches servers
+    (every seed's showcase account has the same id). Parity captures run on 8013 while sweeps use 8012.
+  - **VoiceOver gaps closed:** rows whose only tap was `onTapGesture` now act from their name (Goal
+    Activities group, Session Plan item, Session Activity Card name and set number, Session Side Pane goal);
+    `FGTextField` names its field by its label. The Analytics pane needs nothing (its controls focus it).
+  - **What an overlay holds (W3.3).** Both runners list each surface's headings, buttons, fields, pickers and
+    toggles by accessible name and box; `surface-diff.mjs` matches them and reports missing, extra and moved
+    (>4pt). The app side scopes to the panel through a test-only group (`parity.panel.<kind>`). First result:
+    6 of 33 surfaces hold the same parts; the rest are a worklist (unnamed fields, Settings modal contents,
+    Programs sidebar blocks, goal-filter toggles, heatmap cells, Goal Detail's footer outside its panel).
+  - **Sizes from the web's CSS (W3.2).** `apple/scripts/generate-web-css.mjs` resolves the rules Swift
+    references (`WebCSS.<Module>.<rule>.<property>`, modules in `apple/web-css.json`) at phone width into
+    `FractalDesign/WebCSS.swift`; `--check` runs in the frontend CI job. First use: ActivitySheets' six
+    CSS-backed constants (literals 1,327 → 1,321). Changed from the plan's runtime extraction: reading the CSS
+    module directly needs no browser or per-element markers, and is exactly what the hand copies came from.

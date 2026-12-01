@@ -59,6 +59,12 @@ and what the iPhone last matched (planning/iphone-component-parity-system-2026-1
   spacings, radii, frames, colours and named numeric constants per FractalUI screen file; budgets
   (`apple/literal-budget.json`) only fall. Use a primitive, ComponentSpecs or a token instead. A named
   constant counts unless its line cites the web rule it copies (`// web: <path> .selector`, path checked).
+- **Sizes from a screen's own CSS:** reference `WebCSS.<Module>.<rule>.<property>` (for example
+  `WebCSS.ActivityBuilder.formGrid.gap`) and run `node apple/scripts/generate-web-css.mjs`. It reads the rule
+  from the module named in `apple/web-css.json`, as it applies at phone width (media queries, tokens, rem), and
+  writes `FractalDesign/WebCSS.swift`; CI checks it's current. Prefer this to copying a number by hand.
+- **What an overlay holds:** `parity:surfaces` also lists each overlay's headings, buttons, fields and toggles by
+  accessible name on both platforms and reports what's missing, extra or moved more than 4pt.
 - **Signed in once:** audits reuse one session. Browser runs share the sweep's saved state
   (`client/scripts/lib/showcaseSession.mjs`); UI tests keep theirs in a file (`FileCredentialStore`) and can
   open straight at a page (`XCUIApplication.showcase(start: "/<root>/programs")`, `FRACTAL_UI_START`).

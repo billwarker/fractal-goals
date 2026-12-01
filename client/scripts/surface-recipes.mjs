@@ -49,10 +49,43 @@ function measure(selector) {
     if (!element) return null;
     const style = getComputedStyle(element);
     const box = element.getBoundingClientRect();
+    // What the surface holds, as assistive technology reads it: its headings, buttons, fields and toggles, each
+    // with its accessible name and box within the surface. The app's recipe driver lists the same from its
+    // accessibility tree, and surface-diff.mjs matches them by kind and name.
+    const kindOf = (node) => {
+        const role = node.getAttribute('role');
+        const tag = node.tagName.toLowerCase();
+        if (/^h[1-6]$/.test(tag) || role === 'heading') return 'heading';
+        if (tag === 'input' && ['checkbox', 'radio'].includes(node.type) || ['checkbox', 'radio', 'switch'].includes(role)) return 'toggle';
+        if (tag === 'select' || role === 'combobox') return 'picker';
+        if (['input', 'textarea'].includes(tag) || ['textbox', 'searchbox'].includes(role)) return 'field';
+        if (tag === 'button' || role === 'button' || tag === 'a' && node.hasAttribute('href')) return 'button';
+        return null;
+    };
+    const text = (node) => (node?.innerText ?? node?.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const nameOf = (node) => {
+        const label = node.getAttribute('aria-label');
+        if (label) return label.trim();
+        const by = node.getAttribute('aria-labelledby');
+        if (by) return by.split(/\s+/).map((id) => text(document.getElementById(id))).join(' ').trim();
+        if (node.labels?.length) return text(node.labels[0]);
+        if (['input', 'textarea', 'select'].includes(node.tagName.toLowerCase())) return node.getAttribute('placeholder') || node.getAttribute('title') || '';
+        return text(node);
+    };
+    // A checkbox or radio drawn by its label (the input itself visually hidden) is where its label is.
+    const shown = (node) => (node.checkVisibility() && node.getBoundingClientRect().width > 1 ? node : node.labels?.[0] ?? node);
+    const parts = [...element.querySelectorAll('h1,h2,h3,h4,h5,h6,[role],button,a[href],input,textarea,select')]
+        .filter((node) => kindOf(node) && shown(node).checkVisibility() && shown(node).getBoundingClientRect().width > 1
+            && !node.closest('[aria-hidden="true"]') && !(node.type === 'hidden'))
+        .map((node) => {
+            const part = shown(node).getBoundingClientRect();
+            return { kind: kindOf(node), name: nameOf(node), x: part.x - box.x, y: part.y - box.y, width: part.width, height: part.height };
+        });
     return {
         x: box.x, y: box.y, width: box.width, height: box.height,
         radius: parseFloat(style.borderTopLeftRadius), borderWidth: parseFloat(style.borderTopWidth),
         background: style.backgroundColor, border: style.borderTopColor, shadow: style.boxShadow,
+        parts,
     };
 }
 

@@ -1,0 +1,6 @@
+{
+  "about": "The web CSS modules FractalUI takes sizes from, by the name Swift uses (WebCSS.<name>.<rule>.<property>). apple/scripts/generate-web-css.mjs reads them.",
+  "modules": {
+    "ActivityBuilder": "client/src/components/ActivityBuilder.module.css"
+  }
+}

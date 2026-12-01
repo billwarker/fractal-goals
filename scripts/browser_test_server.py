@@ -268,7 +268,8 @@ def serve(app):
     class BrowserFixtureServer(BaseApplication):
         def load_config(self):
             for key, value in {
-                "bind": "127.0.0.1:8012",
+                # BROWSER_SERVER_PORT runs a second server beside the default (a parity capture while a sweep runs).
+                "bind": f"127.0.0.1:{os.environ.get('BROWSER_SERVER_PORT', '8012')}",
                 "workers": int(os.environ.get("BROWSER_SERVER_WORKERS", "3")),
                 "threads": 4,
                 "preload_app": True,

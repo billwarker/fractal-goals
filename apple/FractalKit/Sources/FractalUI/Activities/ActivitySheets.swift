@@ -68,16 +68,11 @@ struct ActivityBuilderSheet: View {
     @State private var pickingGoals = false
     @State private var removing: [String] = []
 
-    /// ActivityBuilder.module.css spacing and sizing.
+    /// Sizes the web renders from atoms and inline styles rather than ActivityBuilder.module.css's rules
+    /// (those come from WebCSS.ActivityBuilder).
     private enum Web {
-        static let gridGap: CGFloat = 15
-        static let flagsGap: CGFloat = 20
         static let flagsLineGap: CGFloat = 10
-        static let helperSize: CGFloat = 10
         static let metricUnitWidth: CGFloat = 96
-        static let metricCardPadding: CGFloat = 10
-        static let metricRadius: CGFloat = 4
-        static let metricFlagsGap: CGFloat = 16
         static let removeButtonWidth: CGFloat = 32
         static let removeButtonHeight: CGFloat = 40
     }
@@ -92,7 +87,7 @@ struct ActivityBuilderSheet: View {
         WebModal(title: title, primary: editing == nil ? "Create Activity" : "Save Activity",
                  primaryDisabled: false, working: working, footerFill: true, error: error,
                  primaryAction: submit) {
-            VStack(alignment: .leading, spacing: Web.gridGap) {
+            VStack(alignment: .leading, spacing: WebCSS.ActivityBuilder.formGrid.gap) {
                 FGTextField("Activity Name", text: $draft.name, placeholder: "e.g. Scale Practice")
                 FGTextField("Description", text: $draft.description, placeholder: "Optional description", axis: .vertical, rows: 3)
                 GroupSelect(label: "Activity Group", model: model, groupId: groupBinding)
@@ -107,10 +102,10 @@ struct ActivityBuilderSheet: View {
                             .buttonStyle(BareButtonStyle())
                     }
                     Text("Goals with associated activities meet the SMART \"Achievable\" criterion")
-                        .font(Metric.font(size: Web.helperSize)).foregroundStyle(Palette.textMuted)
+                        .font(Metric.font(size: WebCSS.ActivityBuilder.helperText.fontSize)).foregroundStyle(Palette.textMuted)
                 }
 
-                FlowLayout(spacing: Web.flagsGap, lineSpacing: Web.flagsLineGap) {
+                FlowLayout(spacing: WebCSS.ActivityBuilder.flagsContainer.gap, lineSpacing: Web.flagsLineGap) {
                     Toggle("Track Sets", isOn: $draft.hasSets).toggleStyle(.fgCheckbox)
                     Toggle("Track Splits", isOn: $draft.hasSplits).toggleStyle(.fgCheckbox)
                     Toggle("Enable Metrics", isOn: Binding(get: { draft.hasMetrics }, set: { draft.setHasMetrics($0) })).toggleStyle(.fgCheckbox)
@@ -186,7 +181,7 @@ struct ActivityBuilderSheet: View {
                         .buttonStyle(BareButtonStyle())
                         .accessibilityLabel("Remove metric \(index + 1)")
                     }
-                    FlowLayout(spacing: Web.metricFlagsGap, lineSpacing: Metric.spacing("xs")) {
+                    FlowLayout(spacing: WebCSS.ActivityBuilder.metricFlags.gap, lineSpacing: Metric.spacing("xs")) {
                         if draft.hasSets {
                             Toggle("Best set", isOn: Binding(get: { draft.metrics[index].isBestSet }, set: { draft.setBestSet(index, $0) }))
                                 .toggleStyle(.fgCheckbox)
@@ -199,9 +194,9 @@ struct ActivityBuilderSheet: View {
                         }
                     }
                 }
-                .padding(Web.metricCardPadding)
-                .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Web.metricRadius))
-                .overlay(RoundedRectangle(cornerRadius: Web.metricRadius).strokeBorder(Palette.border, lineWidth: 1))
+                .padding(WebCSS.ActivityBuilder.metricCard.padding)
+                .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: WebCSS.ActivityBuilder.metricCard.borderRadius))
+                .overlay(RoundedRectangle(cornerRadius: WebCSS.ActivityBuilder.metricCard.borderRadius).strokeBorder(Palette.border, lineWidth: 1))
             }
         }
     }

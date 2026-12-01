@@ -110,6 +110,10 @@ struct GoalActivitiesView: View {
 
     private func show(_ text: String) { model.show(text) }
 
+    private func toggle(_ id: String, _ isCollapsed: Bool) {
+        if isCollapsed { collapsed.remove(id) } else { collapsed.insert(id) }
+    }
+
     private func remove(_ activity: JSONValue, groups: [JSONValue]) {
         run { show(try await model.remove(activity, groups: groups)) }
     }
@@ -124,6 +128,10 @@ struct GoalActivitiesView: View {
                     .frame(width: 22, height: 22)
                     .background(ThemeColor("color-bg-hover"), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                 Text(node.name).font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                    // VoiceOver folds the group by its name; the row's switch keeps its own action.
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityValue(isCollapsed ? "Collapsed" : "Expanded")
+                    .accessibilityAction(.default) { toggle(node.id, isCollapsed) }
                 Text("(\(node.totalCount))").font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
                 Spacer(minLength: 6)
                 if linked || !linkedAncestor {
@@ -148,8 +156,7 @@ struct GoalActivitiesView: View {
                 }
             }
             .contentShape(Rectangle())
-            .onTapGesture { if isCollapsed { collapsed.remove(node.id) } else { collapsed.insert(node.id) } }
-            .accessibilityAddTraits(.isButton)
+            .onTapGesture { toggle(node.id, isCollapsed) }
             if !isCollapsed {
                 if !node.children.isEmpty {
                     VStack(alignment: .leading, spacing: Metric.spacing("sm")) {

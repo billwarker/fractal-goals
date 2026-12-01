@@ -397,6 +397,9 @@ struct GoalHierarchyRows: View {
                     Text(row.goal["name"]?.string ?? "").font(Metric.font("base", weight: edgeState[id] == .selected ? .semibold : .regular))
                         .foregroundStyle(Palette.textPrimary).lineHeight(15, 18)
                         .fixedSize(horizontal: false, vertical: true)
+                        // VoiceOver opens the goal by its name; the row's add button keeps its own action.
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAction(.default) { open(id) }
                     Spacer(minLength: 4)
                     if let addSubGoal, !done, GoalTree.childTypeName(for: row.goal["type"]?.string) != nil {
                         Button { addSubGoal(id) } label: {

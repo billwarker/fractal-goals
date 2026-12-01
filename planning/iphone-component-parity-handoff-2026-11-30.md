@@ -57,6 +57,7 @@ node apple/scripts/check-components.mjs --strict
 node apple/scripts/check-native-literals.mjs
 node apple/scripts/check-parity.mjs
 node apple/scripts/generate-component-specs.mjs --check
+node apple/scripts/generate-web-css.mjs --check     # WebCSS.swift: sizes taken from the web's CSS modules
 (cd client && npm run lint)
 
 # Specs after any web component, CSS or token change (~25 s)

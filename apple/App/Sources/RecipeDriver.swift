@@ -50,7 +50,7 @@ enum RecipeDriver {
             let themes = (environment["RECIPES_THEMES"] ?? "light,dark").split(separator: ",").map(String.init)
             try await signedIn(model)
             for theme in themes {
-                try await run(recipes.filter { only?.contains($0.id) ?? true }, theme: theme, to: directory.appending(path: theme))
+                try await run(recipes.filter { only?.contains($0.id) ?? true }, theme: theme, to: directory.appending(path: theme), model: model)
             }
         } catch {
             try? Data("\(error)".utf8).write(to: directory.appending(path: "error.txt"))
@@ -66,41 +66,47 @@ enum RecipeDriver {
     /// Signed in as the showcase account (the saved session when it still works), and the mirror downloaded.
     private static func signedIn(_ model: AppModel) async throws {
         try await until(seconds: 30, "the app to start") { model.phase != .starting }
+        // Synced once, so a session the server no longer knows shows now, not halfway through the recipes.
+        if model.phase == .ready { await model.syncNow() }
         if model.phase == .signedOut { try await model.signIn(identifier: "sweep_admin", password: "SweepAdmin123!") }
         try await until(seconds: 120, "the first download") { model.phase == .ready }
     }
 
-    /// `RECIPES_DUMP=1` writes the elements each recipe's page shows, for writing recipes.
+    /// `RECIPES_DUMP=1` writes the elements each recipe's page shows, and what showed when one failed, for writing
+    /// and fixing recipes.
     private static let dump = ProcessInfo.processInfo.environment["RECIPES_DUMP"] == "1"
 
     private static func describe(_ elements: [NSObject]) -> String {
         elements.map { element in
             let frame = element.accessibilityFrame.integral
-            let button = element.accessibilityTraits.contains(.button) ? "button " : ""
+            let button = kind(of: element).map { "\($0) " } ?? ""
             return "\(button)\(element.accessibilityLabel ?? "")\(identifier(element).map { " #\($0)" } ?? "") @\(Int(frame.minX)),\(Int(frame.minY)) \(Int(frame.width))×\(Int(frame.height))"
         }.joined(separator: "\n")
     }
 
-    private static func run(_ recipes: [Recipe], theme: String, to folder: URL) async throws {
+    private static func run(_ recipes: [Recipe], theme: String, to folder: URL, model: AppModel) async throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         // A run of some recipes (RECIPES_ONLY) updates theirs and keeps the rest.
         let resultsFile = folder.appending(path: "results.json")
         var results = (try? Data(contentsOf: resultsFile)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
         for recipe in recipes {
             do {
+                // A saved session another server's database doesn't know signs the app out once it syncs.
+                if model.phase != .ready { try await signedIn(model) }
                 try await open("/sweep-showcase-root/\(recipe.open)", theme: theme)
                 if dump { try describe(elements()).write(to: folder.appending(path: "\(recipe.id).before.txt"), atomically: true, encoding: .utf8) }
                 for step in recipe.steps { try await tap(step.tap) }
                 let frame = try await surface(recipe.surface)
                 let screen = window?.bounds ?? .zero
                 results[recipe.id] = ["x": frame.minX, "y": frame.minY, "width": frame.width, "height": frame.height,
-                                      "screenWidth": screen.width, "screenHeight": screen.height]
+                                      "screenWidth": screen.width, "screenHeight": screen.height, "parts": parts(in: frame)]
                 if let image = screenshot() {
                     try image.pngData()?.write(to: folder.appending(path: "\(recipe.id).screen.png"))
                     try crop(image, to: frame)?.pngData()?.write(to: folder.appending(path: "\(recipe.id).png"))
                 }
             } catch {
                 results[recipe.id] = ["error": "\(error)"]
+                if dump { try? describe(elements()).write(to: folder.appending(path: "\(recipe.id).failed.txt"), atomically: true, encoding: .utf8) }
             }
         }
         let data = try JSONSerialization.data(withJSONObject: results, options: [.prettyPrinted, .sortedKeys])
@@ -226,6 +232,34 @@ enum RecipeDriver {
 
     // MARK: The accessibility tree
 
+    /// What the surface holds, as surface-recipes.mjs lists it on the web: its headings, buttons, fields and
+    /// toggles, each with its accessible name and box within the surface.
+    /// Only the surface's own: the elements in the group `.paritySurface` makes of the panel (`parity.panel.<kind>`),
+    /// or failing that its hosting view, not the page showing through behind it.
+    private static func parts(in surface: CGRect) -> [[String: Any]] {
+        let all = hostedElements()
+        guard let marker = all.first(where: { (identifier($0.element) ?? "").hasPrefix("parity.") }) else { return [] }
+        let own = marker.panel.map { panel in all.filter { $0.panel === panel } } ?? all.filter { $0.host === marker.host }
+        return own.map(\.element).compactMap { element in
+            let frame = element.accessibilityFrame
+            guard surface.contains(CGPoint(x: frame.midX, y: frame.midY)), let kind = kind(of: element),
+                  !(identifier(element) ?? "").hasPrefix("parity."), identifier(element) != "ui-test.page" else { return nil }
+            var name = element.accessibilityLabel ?? ""
+            if name.isEmpty, let field = element as? UITextField { name = field.placeholder ?? "" }
+            return ["kind": kind, "name": name, "x": frame.minX - surface.minX, "y": frame.minY - surface.minY,
+                    "width": frame.width, "height": frame.height]
+        }
+    }
+
+    private static func kind(of element: NSObject) -> String? {
+        let traits = element.accessibilityTraits
+        if traits.contains(.header) { return "heading" }
+        if traits.contains(.toggleButton) { return "toggle" }
+        if element is UITextField || element is UITextView || traits.contains(.searchField) { return "field" }
+        if traits.contains(.button) || traits.contains(.link) { return "button" }
+        return nil
+    }
+
     /// SwiftUI builds its accessibility tree only while something is reading it (VoiceOver, a UI-test runner).
     /// Turns on the automation flag a UI-test runner would, as KIF does, so the tree is there to read in-process.
     /// Debug builds only.
@@ -241,25 +275,35 @@ enum RecipeDriver {
     }
 
     /// Every accessibility element in the app's windows, in tree order.
-    private static func elements() -> [NSObject] {
-        var found: [NSObject] = []
+    private static func elements() -> [NSObject] { hostedElements().map(\.element) }
+
+    private typealias Placed = (element: NSObject, host: UIView?, panel: NSObject?)
+
+    /// Every accessibility element in tree order, with the view hosting it (a SwiftUI hosting view: a modal's
+    /// is its own).
+    /// With the innermost panel group it's in (`parity.panel.<kind>`, SpecStyle.swift ParitySurface), if any.
+    private static func hostedElements() -> [Placed] {
+        var found: [Placed] = []
         var seen = Set<ObjectIdentifier>()
-        func walk(_ object: NSObject) {
+        func walk(_ object: NSObject, _ host: UIView?, _ panel: NSObject?) {
             guard seen.insert(ObjectIdentifier(object)).inserted else { return }
             if let view = object as? UIView, view.isHidden || view.alpha == 0 { return }
-            if object.isAccessibilityElement { found.append(object) }
+            // The nearest SwiftUI hosting view (_UIHostingView), not a scroll view inside it.
+            let host = (object as? UIView).flatMap { String(describing: type(of: $0)).contains("HostingView") ? $0 : nil } ?? host
+            let panel = (identifier(object) ?? "").hasPrefix("parity.panel.") ? object : panel
+            if object.isAccessibilityElement { found.append((object, host, panel)) }
             if let children = object.accessibilityElements as? [NSObject] {
-                children.forEach(walk)
+                children.forEach { walk($0, host, panel) }
             } else {
                 let count = object.accessibilityElementCount()
                 if count != NSNotFound {
-                    for index in 0..<count { (object.accessibilityElement(at: index) as? NSObject).map(walk) }
+                    for index in 0..<count { (object.accessibilityElement(at: index) as? NSObject).map { walk($0, host, panel) } }
                 }
             }
-            if let view = object as? UIView { view.subviews.forEach(walk) }
+            if let view = object as? UIView { view.subviews.forEach { walk($0, host, panel) } }
         }
         let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
-        windows.filter { !$0.isHidden }.forEach(walk)
+        windows.filter { !$0.isHidden }.forEach { walk($0, nil, nil) }
         return found
     }
 
