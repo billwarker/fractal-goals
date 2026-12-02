@@ -124,3 +124,30 @@ if (contents.length) {
         console.log(`  ✗ ${id}: ${said.filter(Boolean).join(' | ')}`);
     }
 }
+
+// --checklist <file>: the gaps as a to-do list by screen (the recipe id's first part), for whoever fixes them.
+const checklistPath = option('--checklist', null);
+if (checklistPath) {
+    const screens = {};
+    for (const [id, entry] of Object.entries(report)) {
+        const lines = [];
+        for (const theme of ['light', 'dark']) {
+            const result = entry[theme];
+            if (!result || result.passes) continue;
+            lines.push(`  - [ ] frame (${theme}): ${result.error ?? Object.entries(result.delta).map(([key, value]) => `${key} ${value > 0 ? '+' : ''}${value}`).join(', ')}`);
+        }
+        const parts = entry.light?.parts;
+        if (parts && !parts.passes) {
+            for (const part of parts.missing) lines.push(`  - [ ] missing ${part}`);
+            for (const part of parts.extra) lines.push(`  - [ ] extra ${part}`);
+            for (const part of parts.moved) lines.push(`  - [ ] moved ${part}`);
+        }
+        if (lines.length) (screens[id.split('.')[0]] ??= []).push(`- \`${id}\` (${entry.component})`, ...lines);
+    }
+    const body = Object.entries(screens).sort(([a], [b]) => a.localeCompare(b))
+        .map(([screen, lines]) => `## ${screen}\n\n${lines.join('\n')}\n`).join('\n');
+    fs.writeFileSync(checklistPath, `# Overlay parity checklist (${device.name}, ${new Date().toISOString().slice(0, 10)})\n\n`
+        + `Frames: ${matching} of ${total}. Contents: ${holding} of ${contents.length}. From client/scripts/surface-diff.mjs.\n\n${body}`);
+    console.log(`Wrote ${checklistPath}.`);
+}
+
