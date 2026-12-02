@@ -48,7 +48,7 @@ struct GoalDetailView: View {
     @Environment(\.colorScheme) private var scheme
 
     private var dark: Bool { scheme == .dark }
-    private static let closeSize: CGFloat = 24 // web: client/src/components/goalDetail/GoalHeader.module.css .closeButton
+    private static let closeSize: CGFloat = 24 // web: client/src/components/goals/GoalHeader.module.css .closeButton
 
     var body: some View {
         // Creating a child, the header shows the new goal's level.

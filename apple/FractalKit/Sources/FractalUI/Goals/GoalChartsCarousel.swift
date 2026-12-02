@@ -109,7 +109,7 @@ struct GoalChartsCarousel: View {
         }
     }
 
-    private static let addMenuWidth: CGFloat = 280 // web: client/src/components/goalDetail/AddGoalChartMenu.module.css .menu
+    private static let addMenuWidth: CGFloat = 280 // web: client/src/hooks/useAnchoredPortalPosition.js maxWidth
 
     private func addMenu(attached: Set<String>) -> some View {
         let candidates = (views?.value?.array ?? views?.value?["data"]?.array ?? views?.value?["dashboards"]?.array ?? [])
