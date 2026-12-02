@@ -1,6 +1,17 @@
 import FractalDesign
 import SwiftUI
 
+private struct InFGModalKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var inFGModal: Bool {
+        get { self[InFGModalKey.self] }
+        set { self[InFGModalKey.self] = newValue }
+    }
+}
+
 /// How the web's Modal shows on a phone (Modal.jsx `mobilePresentation`): a card centred over the backdrop
 /// (the default), a sheet along the bottom, or the whole screen.
 enum FGModalPresentation: String, CaseIterable { case card, sheet, fullscreen }
@@ -64,7 +75,7 @@ private struct FGModalHost<Panel: View>: View {
         let resolvedSize = fixedSize?(screen.size)
         ZStack(alignment: presentation == .sheet ? .bottom : .center) {
             FGModalBackdrop { dismiss() }.opacity(shown ? 1 : 0)
-            FGModalPanel(presentation: presentation) { panel }
+            FGModalPanel(presentation: presentation) { panel.environment(\.inFGModal, true) }
                 .frame(width: resolvedSize?.width ?? widthShare.map { screen.size.width * $0 },
                        height: resolvedSize?.height)
                 .frame(maxHeight: resolvedSize == nil ? maxHeightShare.map { screen.size.height * $0 } : nil)

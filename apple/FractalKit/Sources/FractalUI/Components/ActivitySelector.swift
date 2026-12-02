@@ -345,6 +345,7 @@ struct FGActivityPickerModal: View {
 
     @State private var selected: Set<String> = []
     @State private var seeded = false
+    @Environment(\.inFGModal) private var inFGModal
 
     private enum Layout {
         static let scrimOpacity: Double = 0.5 // web: client/src/components/atoms/ModalBackdrop.module.css .backdrop
@@ -352,77 +353,97 @@ struct FGActivityPickerModal: View {
         static let buttonRadius: CGFloat = 6 // web: client/src/components/activityPicker/ActivityPicker.module.css .footerButton
         static let closeSize: CGFloat = 36 // web: client/src/components/atoms/IconButton.module.css .md
         static let closeIconSize: CGFloat = 15 // web: client/src/components/atoms/CloseButton.jsx
-        static let maxHeightRatio: CGFloat = 0.72 // web: client/src/components/activityPicker/ActivityPickerModal.module.css .modal
+        static let headerPadding: CGFloat = 18 // web: client/src/components/activityPicker/ActivityPickerModal.module.css .header
+        static let maxHeightRatio: CGFloat = 0.88 // web: client/src/components/activityPicker/ActivityPickerModal.module.css .sheet
         static let disabledOpacity: Double = 0.5 // web: client/src/components/atoms/Button.module.css .button
     }
 
     var body: some View {
-        ZStack {
-            Color.black.opacity(Layout.scrimOpacity).ignoresSafeArea().onTapGesture(perform: close).accessibilityHidden(true)
-            GeometryReader { geo in
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack {
-                        Text(title)
-                            .font(Metric.font("sm", weight: .bold))
-                            .foregroundStyle(Palette.textPrimary)
-                            .accessibilityAddTraits(.isHeader)
-                        Spacer()
-                        Button(action: close) {
-                            Image(systemName: "xmark")
-                                .font(.system(size: Layout.closeIconSize, weight: .medium))
-                                .foregroundStyle(Palette.textSecondary)
-                                .frame(width: Layout.closeSize, height: Layout.closeSize)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Close")
-                    }
-                    .padding(.horizontal, Metric.spacing("lg"))
-                    .padding(.vertical, Metric.spacing("md"))
-                    .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: Layout.dividerHeight) }
+        let shape = UnevenRoundedRectangle(
+            topLeadingRadius: Metric.radius("lg"),
+            bottomLeadingRadius: 0,
+            bottomTrailingRadius: 0,
+            topTrailingRadius: Metric.radius("lg")
+        )
+        let card: (CGFloat) -> AnyView = { maxHeight in
+            let selectorBody = FGActivitySelector(
+                activities: activities,
+                groups: groups,
+                circuits: circuits,
+                selectedActivityIds: $selected,
+                allowGroupSelection: allowGroupSelection,
+                groupSelectionLabel: groupSelectionLabel,
+                groupSelectedLabel: groupSelectedLabel,
+                showTypeToggle: showTypeToggle
+            )
+            .padding(Metric.spacing("lg"))
 
-                    let selectorBody = FGActivitySelector(
-                        activities: activities,
-                        groups: groups,
-                        circuits: circuits,
-                        selectedActivityIds: $selected,
-                        allowGroupSelection: allowGroupSelection,
-                        groupSelectionLabel: groupSelectionLabel,
-                        groupSelectedLabel: groupSelectedLabel,
-                        showTypeToggle: showTypeToggle
-                    )
-                    .padding(Metric.spacing("lg"))
-
-                    ViewThatFits(in: .vertical) {
-                        selectorBody
-                            .fixedSize(horizontal: false, vertical: true)
-                        ScrollView { selectorBody }
-                            .frame(maxHeight: geo.size.height * Layout.maxHeightRatio)
-                    }
-
-                    VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-                        Text(selected.isEmpty ? "None selected" : "\(selected.count) selected")
-                            .font(Metric.font("sm"))
+            return AnyView(VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text(title)
+                        .font(Metric.font("sm", weight: .bold))
+                        .foregroundStyle(Palette.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    Button(action: close) {
+                        Image(systemName: "xmark")
+                            .font(.system(size: Layout.closeIconSize, weight: .medium))
                             .foregroundStyle(Palette.textSecondary)
-                        HStack(spacing: Metric.spacing("sm")) {
-                            footerButton("Clear", primary: false) { selected = [] }
-                                .disabled(selected.isEmpty)
-                                .opacity(selected.isEmpty ? Layout.disabledOpacity : 1)
-                            footerButton("Cancel", primary: false, action: close)
-                            footerButton("\(confirmLabel) (\(selected.count))", primary: true) {
-                                apply(Array(selected))
-                                close()
-                            }
+                            .frame(width: Layout.closeSize, height: Layout.closeSize)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Close")
+                }
+                .padding(.horizontal, Layout.headerPadding)
+                .padding(.vertical, Metric.spacing("md"))
+                .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: Layout.dividerHeight) }
+
+                ViewThatFits(in: .vertical) {
+                    selectorBody
+                        .fixedSize(horizontal: false, vertical: true)
+                    ScrollView { selectorBody }
+                        .frame(maxHeight: maxHeight)
+                }
+
+                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                    Text(selected.isEmpty ? "None selected" : "\(selected.count) selected")
+                        .font(Metric.font("sm"))
+                        .foregroundStyle(Palette.textSecondary)
+                    HStack(spacing: Metric.spacing("sm")) {
+                        footerButton("Clear", primary: false) { selected = [] }
+                            .disabled(selected.isEmpty)
+                            .opacity(selected.isEmpty ? Layout.disabledOpacity : 1)
+                        footerButton("Cancel", primary: false, action: close)
+                        footerButton("\(confirmLabel) (\(selected.count))", primary: true) {
+                            apply(Array(selected))
+                            close()
                         }
                     }
-                    .padding(Metric.spacing("md"))
-                    .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: Layout.dividerHeight) }
                 }
-                .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
-                .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: Layout.dividerHeight))
-                .paritySurface("modal")
-                .padding(.horizontal, Metric.spacing("md"))
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-                .accessibilityAddTraits(.isModal)
+                .padding(Metric.spacing("md"))
+                .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: Layout.dividerHeight) }
+            })
+        }
+
+        Group {
+            if inFGModal {
+                GeometryReader { geo in
+                    card(geo.size.height * Layout.maxHeightRatio)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                }
+            } else {
+                ZStack {
+                    Color.black.opacity(Layout.scrimOpacity).ignoresSafeArea().onTapGesture(perform: close).accessibilityHidden(true)
+                    GeometryReader { geo in
+                        card(geo.size.height * Layout.maxHeightRatio)
+                            .background(Palette.card, in: shape)
+                            .overlay(shape.strokeBorder(Palette.border, lineWidth: Layout.dividerHeight))
+                            .paritySurface("modal")
+                            .padding(Metric.spacing("md"))
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                            .accessibilityAddTraits(.isModal)
+                    }
+                }
             }
         }
         .onAppear {

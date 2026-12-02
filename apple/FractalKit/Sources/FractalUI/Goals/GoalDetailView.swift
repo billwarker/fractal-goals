@@ -42,6 +42,7 @@ struct GoalDetailView: View {
     @State private var reviewAnswers: [String: String] = [:]
     @State private var activities: GoalActivitiesModel?
     @State private var picking = false
+    @State private var pickingActivityIds: Set<String> = []
     /// Latched once something on screen shows the goal's notes (GoalDetailModel.observeNotes).
     @State private var notesWanted = false
     @Environment(\.colorScheme) private var scheme
@@ -92,7 +93,33 @@ struct GoalDetailView: View {
                     case .notes: composer
                     case .timeline: EmptyView()
                     case .activities:
-                        footerRow { footerButton("+ Associate Activities", color: color, filled: false) { picking = true } }
+                        if picking, let activities {
+                            footerRow {
+                                footerButton("Cancel", color: color, filled: false) {
+                                    pickingActivityIds = []
+                                    picking = false
+                                }
+                                footerButton("Clear", color: color, filled: false) {
+                                    pickingActivityIds = []
+                                }
+                                .disabled(pickingActivityIds.isEmpty)
+                                .opacity(pickingActivityIds.isEmpty ? 0.5 : 1)
+                                footerButton("Add Selected", color: color, filled: true) {
+                                    let ids = Array(pickingActivityIds)
+                                    guard !ids.isEmpty else { return }
+                                    run {
+                                        try await activities.associate(ids)
+                                        activities.show("Added \(ids.count) item\(ids.count == 1 ? "" : "s")")
+                                        pickingActivityIds = []
+                                        picking = false
+                                    }
+                                }
+                                .disabled(pickingActivityIds.isEmpty)
+                                .opacity(pickingActivityIds.isEmpty ? 0.5 : 1)
+                            }
+                        } else {
+                            footerRow { footerButton("+ Associate Activities", color: color, filled: false) { pickingActivityIds = []; picking = true } }
+                        }
                     default: footer(color: color)
                     }
                 case .complete, .uncomplete: confirmFooter(color: color)
@@ -126,13 +153,9 @@ struct GoalDetailView: View {
                             .frame(height: 4)
                     }
                     .padding(.horizontal, Metric.spacing("md"))
+                    .paritySurface("modal")
                     .accessibilityAddTraits(.isModal)
                 }
-            }
-        }
-        .overlay {
-            if picking, let activities {
-                GoalActivitiesPicker(model: activities, goalModel: model, run: run, close: { picking = false })
             }
         }
         .disabled(busy)
@@ -293,10 +316,10 @@ struct GoalDetailView: View {
                     .font(Metric.font("2xl", weight: .bold)).foregroundStyle(text)
                     .lineLimit(1).truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityAddTraits(.isHeader)
                 Button(action: close) {
                     SessionCardView.CloseMark().stroke(Palette.textSecondary, style: StrokeStyle(lineWidth: 2.4 * 20 / 24, lineCap: .round))
-                        .frame(width: 20, height: 20).frame(width: 24, height: 24)
+                        .frame(width: 20, height: 20)
+                        .frame(width: ComponentSpecs.closeButtonMd.root.width, height: ComponentSpecs.closeButtonMd.root.height)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close")
@@ -406,7 +429,12 @@ struct GoalDetailView: View {
         case .timeline: GoalTimelineView(model: model.makeTimeline(), goalModel: model, color: color, path: $path)
         case .activities:
             if let activities {
-                GoalActivitiesView(model: activities, goalModel: model, color: color, run: run)
+                VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+                    GoalActivitiesView(model: activities, goalModel: model, color: color, run: run)
+                    if picking {
+                        GoalActivitiesPicker(model: activities, goalModel: model, selectedIds: $pickingActivityIds, run: run)
+                    }
+                }
             }
         default: details(color: color)
         }

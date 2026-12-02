@@ -60,6 +60,7 @@ struct ProgramOptionsSheet: View {
     let open: (ProgramSheet) -> Void
     let planEvent: () -> Void
     let showProgram: (JSONValue) -> Void
+    let showGoals: () -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var browsing = false
     @State private var search = ""
@@ -99,7 +100,8 @@ struct ProgramOptionsSheet: View {
             }
             option("View Other Programs", "Browse active, upcoming, and completed programs.") { browsing = true }
             option("Program Goals", "View the goals associated with this program and track progress.", disabled: missing) {
-                if let program { open(.goals(program)) }
+                dismiss()
+                showGoals()
             }
         }
     }
@@ -143,7 +145,7 @@ struct ProgramOptionsSheet: View {
         let shown = model.syncedPrograms.filter { query.isEmpty || ($0["name"]?.string ?? "").lowercased().contains(query) }
             .filter { filter == "all" || group($0) == filter }
             .sorted { day($0, "start_date") > day($1, "start_date") }
-        VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
+        VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             Button("← Back to options") { browsing = false }.buttonStyle(.fg(.secondary, size: .sm))
             VStack(alignment: .leading, spacing: Web.optionsGap) {
                 WebTextField(placeholder: "Search programs", text: $search)
@@ -161,14 +163,17 @@ struct ProgramOptionsSheet: View {
                 let members = shown.filter { group($0) == key }
                 if !members.isEmpty {
                     VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-                        Text(key.capitalized).font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                        Text(key == "active" ? "Active Program" : key.capitalized)
+                            .font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                            .accessibilityAddTraits(.isHeader)
                         ForEach(members, id: \.self) { program in
                             let shape = RoundedRectangle(cornerRadius: Web.radius)
                             let selected = model.displayProgram?["id"]?.string == program["id"]?.string
                             Button { dismiss(); showProgram(program) } label: {
                                 VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                                     Text(program["name"]?.string ?? "").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                                    Text("\(day(program, "start_date")) – \(day(program, "end_date"))").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                                    Text("\(Self.displayDate(day(program, "start_date"))) - \(Self.displayDate(day(program, "end_date")))")
+                                        .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                                 }
                                 .padding(Metric.spacing("md"))
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -181,6 +186,17 @@ struct ProgramOptionsSheet: View {
                 }
             }
         }
+    }
+
+    private static func displayDate(_ iso: String) -> String {
+        let parser = DateFormatter()
+        parser.dateFormat = "yyyy-MM-dd"
+        parser.locale = Locale(identifier: "en_US_POSIX")
+        guard let date = parser.date(from: iso) else { return iso }
+        let out = DateFormatter()
+        out.dateFormat = "MMM d, yyyy"
+        out.locale = Locale(identifier: "en_US_POSIX")
+        return out.string(from: date)
     }
 }
 
@@ -621,18 +637,23 @@ struct PeriodFormSheet: View {
     @State private var error: String?
 
     var body: some View {
-        WebModal(title: period == nil ? "Plan an Event" : "Edit Event", primary: "Save", error: error, primaryAction: save) {
+        WebModal(title: period == nil ? "Plan event" : "Edit Event", primary: period == nil ? "Add event" : "Save", error: error, primaryAction: save) {
             ModalField(label: "Name") { WebTextField(placeholder: "e.g. Lisbon", text: $name) }
-            ModalField(label: "Kind") {
-                Picker("Kind", selection: $kind) {
-                    ForEach(ProgramCalendarModel.periodKinds, id: \.value) { Text($0.label).tag($0.value) }
-                }
-                .pickerStyle(.menu)
-            }
+            FGSelect(label: "Kind", options: ProgramCalendarModel.periodKinds.map { ($0.value, $0.label) }, selection: $kind)
             DayField(title: "Start date", value: $start, timeZone: model.timeZone)
             DayField(title: "End date", value: $end, timeZone: model.timeZone)
-            Toggle("Protect streaks", isOn: $protects).toggleStyle(.fgSwitch)
-            ModalField(label: "Notes") { WebTextField(placeholder: "Notes", text: $notes, multiline: true) }
+            HStack {
+                Text("Protect streaks")
+                    .font(Metric.font("sm", weight: .medium))
+                    .foregroundStyle(Palette.textPrimary)
+                Spacer()
+                Toggle("Protect streaks", isOn: $protects).toggleStyle(.fgSwitch).labelsHidden()
+            }
+            .padding(.vertical, Metric.spacing("xs"))
+            ModalField(label: "Notes") {
+                WebTextField(placeholder: "Notes", text: $notes, multiline: true)
+                    .frame(minHeight: ComponentSpecs.textAreaDefault.root.height, alignment: .topLeading)
+            }
             if let id = period?["id"]?.string {
                 Button("Delete Event", role: .destructive) { run { try await model.deletePeriod(id); dismiss() } }
                     .buttonStyle(.fg(.danger, size: .sm))

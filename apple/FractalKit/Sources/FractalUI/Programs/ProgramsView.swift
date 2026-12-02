@@ -65,6 +65,7 @@ struct ProgramsView: View {
     @Binding var path: [Route]
     @Environment(AppModel.self) private var app
     @State private var sidebar = false
+    @State private var sidebarTab = "details"
     @State private var failure: String?
     @State private var sheet: ProgramSheet?
 
@@ -117,9 +118,9 @@ struct ProgramsView: View {
                         if let date = model.selectedDate {
                             ProgramDaySheet(model: model, date: date, path: $path, run: run) { model.selectedDate = nil }
                         } else if sidebar && model.showingDays {
-                            ProgramDaysNavigator(model: model, run: run) { sidebar = false }
+                            ProgramDaysNavigator(model: model, edit: { sheet = $0 }, run: run) { sidebar = false }
                         } else if sidebar {
-                            ProgramSidebarSheet(model: model, path: $path, edit: { sheet = $0 }, run: run) { sidebar = false }
+                            ProgramSidebarSheet(model: model, path: $path, tab: $sidebarTab, edit: { sheet = $0 }, run: run) { sidebar = false }
                         }
                     }
                 }
@@ -154,8 +155,14 @@ struct ProgramsView: View {
             switch which {
             case .options:
                 ProgramOptionsSheet(model: model, open: { next in sheet = next },
-                                    planEvent: { model.selecting = true }, showProgram: { program in
+                                    planEvent: { model.selecting = true },
+                                    showProgram: { program in
                                         model.goTo(String((program["start_date"]?.string ?? "").prefix(10)))
+                                    },
+                                    showGoals: {
+                                        sheet = nil
+                                        sidebarTab = "goals"
+                                        withAnimation(.easeOut(duration: 0.25)) { sidebar = true }
                                     })
             case .program(let editing, let duplicating):
                 ProgramFormSheet(model: model, editing: editing, duplicating: duplicating, run: run)
@@ -1108,12 +1115,12 @@ private func sidebarButton(_ title: String, action: @escaping () -> Void) -> som
 struct ProgramSidebarSheet: View {
     let model: ProgramCalendarModel
     @Binding var path: [Route]
+    @Binding var tab: String
     let edit: (ProgramSheet) -> Void
     let run: (@escaping () async throws -> Void) -> Void
     let close: () -> Void
     @Environment(AppModel.self) private var app
     @Environment(\.colorScheme) private var scheme
-    @State private var tab = "details"
     @State private var showCompletedGoals = false
     /// Blocks folded the other way from their default (ProgramBlocksPanel.jsx: open unless completed or upcoming).
     @State private var flippedBlocks: Set<String> = []
@@ -1327,104 +1334,43 @@ struct ProgramSidebarSheet: View {
     @ViewBuilder private var goalsTab: some View {
         let levels = app.goalLevels(rootId: model.rootId)
         let rows = model.programGoalRows(includeCompleted: showCompletedGoals)
-        HStack {
-            Text("Select a goal's icon to add a goal under it.")
-                .font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
-            Spacer(minLength: 8)
-            Toggle("Show completed", isOn: $showCompletedGoals)
-                .toggleStyle(CheckboxStyle())
-                .font(Metric.font("2xs"))
-                .fixedSize()
-        }
         if rows.isEmpty {
-            Text("No goals attached to this program yet.")
-                .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
-                .padding(.top, Metric.spacing("sm"))
+            Text("No goals associated")
+                .font(Metric.font("sm")).italic().foregroundStyle(Palette.textMuted)
+                .padding(.top, Metric.spacing("xs"))
         } else {
-            VStack(alignment: .leading, spacing: ProgramsWeb.none) {
-                ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                    let goal = row.goal
-                    let done = goal["completed"]?.bool == true
-                    let color = done ? levels.completedColor(dark: dark) : levels.color(for: goal, dark: dark)
-                    let secondary = done ? levels.completedSecondaryColor(dark: dark) : levels.secondaryColor(for: goal, dark: dark)
-                    let due = GoalTiming.due(deadline: goal["deadline"]?.string, today: model.today)
-                    let hasNext = hasNextSibling(rows, at: index)
-                    HStack(alignment: .top, spacing: Metric.spacing("sm")) {
-                        if row.depth > 0 {
-                            goalTreeConnector(depth: row.depth, hasNextSibling: hasNext)
-                        }
-                        Button {
-                            close()
-                            path.append(.goal(rootId: model.rootId, goalId: row.id))
-                        } label: {
-                            GoalIcon(shape: levels.icon(for: goal), color: Color(hex: color),
-                                     secondaryColor: Color(hex: secondary),
-                                     isSmart: goal["is_smart"]?.bool ?? false, size: ProgramsWeb.checkSize)
-                                .padding(.top, Metric.spacing("2xs"))
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Open \(goal["name"]?.string ?? "goal")")
-                        Button {
-                            close()
-                            path.append(.goal(rootId: model.rootId, goalId: row.id))
-                        } label: {
-                            Text(goal["name"]?.string ?? "Goal")
-                                .font(Metric.font("md", weight: .medium))
-                                .foregroundStyle(done ? AnyShapeStyle(Color(hex: color)) : AnyShapeStyle(Palette.textPrimary))
-                                .multilineTextAlignment(.leading)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .buttonStyle(.plain)
-                        if let due {
-                            Text("Due: \(due.label)")
-                                .font(Metric.font("2xs", weight: .semibold)).monospacedDigit()
-                                .foregroundStyle(due.tone == .overdue ? Palette.danger : due.tone == .soon ? Palette.warning : Palette.success)
-                                .fixedSize()
-                                .padding(.top, Metric.spacing("2xs"))
-                        } else {
-                            Text("No deadline")
-                                .font(Metric.font("2xs")).italic()
-                                .foregroundStyle(Palette.textMuted)
-                                .fixedSize()
-                                .padding(.top, Metric.spacing("2xs"))
-                        }
+            HStack {
+                Text("Select a goal's icon to add a goal under it.")
+                    .font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
+                Spacer(minLength: Metric.spacing("sm"))
+                Toggle("Show completed", isOn: $showCompletedGoals)
+                    .toggleStyle(CheckboxStyle())
+                    .font(Metric.font("2xs"))
+                    .fixedSize()
+            }
+            let hierarchyRows = FGGoalHierarchy<EmptyView>.rows(from: rows.map { (goal: $0.goal, depth: $0.depth) })
+            FGGoalHierarchy(
+                rows: hierarchyRows,
+                levels: levels,
+                variant: .plan,
+                open: { id in
+                    close()
+                    path.append(.goal(rootId: model.rootId, goalId: id))
+                },
+                onGoalIconClick: { id in
+                    close()
+                    path.append(.goal(rootId: model.rootId, goalId: id))
+                },
+                getGoalIconActionLabel: { goal in
+                    "Add goal under \(goal["name"]?.string ?? "goal")"
+                },
+                getGoalMetaLabel: { goal in
+                    if let due = GoalTiming.due(deadline: goal["deadline"]?.string, today: model.today) {
+                        return "Due: \(due.label)"
                     }
-                    .padding(.vertical, ProgramsWeb.toolbarGap)
+                    return "No deadline"
                 }
-            }
-        }
-    }
-
-    private func hasNextSibling(_ rows: [ProgramCalendarModel.ProgramGoalRow], at index: Int) -> Bool {
-        let depth = rows[index].depth
-        var i = index + 1
-        while i < rows.count {
-            if rows[i].depth < depth { return false }
-            if rows[i].depth == depth { return true }
-            i += 1
-        }
-        return false
-    }
-
-    private func goalTreeConnector(depth: Int, hasNextSibling: Bool) -> some View {
-        HStack(spacing: ProgramsWeb.none) {
-            if depth > 1 {
-                ForEach(0..<(depth - 1), id: \.self) { _ in
-                    Rectangle().fill(Palette.border).frame(width: ProgramsWeb.hairline, height: ProgramsWeb.connectorHeight)
-                        .frame(width: ProgramsWeb.connectorWidth, alignment: .center)
-                }
-            }
-            Canvas { context, size in
-                var p = Path()
-                let midX = size.width / 2
-                let midY: CGFloat = ProgramsWeb.sectionGap
-                p.move(to: CGPoint(x: midX, y: 0))
-                p.addLine(to: CGPoint(x: midX, y: hasNextSibling ? size.height : midY))
-                p.move(to: CGPoint(x: midX, y: midY))
-                p.addLine(to: CGPoint(x: size.width, y: midY))
-                context.stroke(p, with: .color(Palette.border.color(dark: dark)), lineWidth: ProgramsWeb.hairline)
-            }
-            .frame(width: ProgramsWeb.connectorWidth, height: ProgramsWeb.connectorHeight)
+            )
         }
     }
 }
@@ -1631,6 +1577,7 @@ struct ProgramDaysMain: View {
 /// ProgramDaysNavigator: every program day once, in order, with its schedule and templates.
 struct ProgramDaysNavigator: View {
     let model: ProgramCalendarModel
+    let edit: (ProgramSheet) -> Void
     let run: (@escaping () async throws -> Void) -> Void
     let close: () -> Void
     @Environment(AppModel.self) private var app
@@ -1729,6 +1676,21 @@ struct ProgramDaysNavigator: View {
                     }
                 }
                 .padding(Metric.spacing("lg"))
+            }
+            if let programId = model.displayProgram?["id"]?.string {
+                Button {
+                    close()
+                    edit(.day(programId: programId, day: nil))
+                } label: {
+                    Text("+ New program day").font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.textPrimary)
+                        .frame(maxWidth: .infinity, minHeight: ProgramsWeb.bulkButtonHeight)
+                        .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: ProgramsWeb.hairline, dash: [4, 3])))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("New program day")
+                .padding(.horizontal, Metric.spacing("lg")).padding(.vertical, ProgramsWeb.navPadding)
+                .background(Palette.card)
+                .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: ProgramsWeb.hairline) }
             }
         }
     }

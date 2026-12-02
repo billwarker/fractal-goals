@@ -42,9 +42,19 @@ struct GoalChartsCarousel: View {
                     Button { index = (index + 1) % items.count } label: { Image(systemName: "chevron.right").frame(width: 32, height: 32) }
                         .accessibilityLabel("Next chart")
                 }
-                Button("+ Add chart") { adding = true }
-                    .font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textSecondary)
-                    .frame(minHeight: 44)
+                Button("+ Add chart") {
+                    if views == nil {
+                        let read = model.makeAnalyticsViews()
+                        views = read
+                        Task { await read.load() }
+                    }
+                    adding.toggle()
+                }
+                .font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textSecondary)
+                .frame(minHeight: 44)
+                .fgDropdown(isPresented: $adding, align: .right) {
+                    addMenu(attached: Set(items.compactMap(\.dashboardId)))
+                }
             }
             .buttonStyle(.plain)
             if items.isEmpty {
@@ -88,51 +98,40 @@ struct GoalChartsCarousel: View {
         .task {
             let read = model.makeCharts()
             charts = read
-            await read.load()
+            let saved = model.makeAnalyticsViews()
+            views = saved
+            async let loadCharts: Void = read.load()
+            async let loadViews: Void = saved.load()
+            _ = await (loadCharts, loadViews)
         }
-        .fgModal(isPresented: $adding) { addSheet(attached: Set(items.compactMap(\.dashboardId))) }
         .fgModal(item: $expandedItem) { item in
             ExpandedGoalChartSheet(item: item, model: model, run: run, path: $path)
         }
     }
 
-    private func addSheet(attached: Set<String>) -> some View {
-        WebModal(title: "Add chart") {
-            let candidates = (views?.value?.array ?? views?.value?["data"]?.array ?? views?.value?["dashboards"]?.array ?? [])
-                .filter { !attached.contains($0["id"]?.string ?? "") }
+    private func addMenu(attached: Set<String>) -> some View {
+        let candidates = (views?.value?.array ?? views?.value?["data"]?.array ?? views?.value?["dashboards"]?.array ?? [])
+            .filter { !attached.contains($0["id"]?.string ?? "") }
+        return FGDropdownMenu {
             if views?.value != nil && candidates.isEmpty {
                 Text("No saved views to add. Save a view in Analytics first.")
-                    .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
+                    .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                    .padding(Metric.spacing("md"))
             } else if views?.value == nil {
                 Text(views?.failure ?? "Loading…")
-                    .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
-            }
-            ForEach(candidates, id: \.self) { view in
-                let problem = GoalDetailModel.attachProblem(view)
-                Button {
-                    guard let id = view["id"]?.string else { return }
-                    adding = false
-                    run { try await model.attachChart(id); await charts?.load() }
-                } label: {
-                    VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                        Text(view["name"]?.string ?? "")
-                            .font(Metric.font("md", weight: .medium))
-                            .foregroundStyle(problem == nil ? Palette.textPrimary : Palette.textMuted)
-                        if let problem { Text(problem).font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
-                    }
+                    .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                     .padding(Metric.spacing("md"))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
+            } else {
+                ForEach(Array(candidates.enumerated()), id: \.offset) { idx, view in
+                    let problem = GoalDetailModel.attachProblem(view)
+                    FGDropdownMenuItem(view["name"]?.string ?? "", first: idx == 0) {
+                        guard problem == nil, let id = view["id"]?.string else { return }
+                        adding = false
+                        run { try await model.attachChart(id); await charts?.load() }
+                    }
+                    .disabled(problem != nil)
                 }
-                .buttonStyle(BareButtonStyle())
-                .disabled(problem != nil)
             }
-        }
-        .task {
-            let read = model.makeAnalyticsViews()
-            views = read
-            await read.load()
         }
     }
 }

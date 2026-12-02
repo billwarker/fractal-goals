@@ -300,6 +300,7 @@ struct FGGoalPickerModal: View {
 
     @State private var selected: Set<String> = []
     @State private var seeded = false
+    @Environment(\.inFGModal) private var inFGModal
 
     private enum Layout {
         static let closeSize: CGFloat = 36 // web: client/src/components/atoms/IconButton.module.css .md
@@ -317,70 +318,78 @@ struct FGGoalPickerModal: View {
 
     var body: some View {
         let rows = FGGoalHierarchy<EmptyView>.rows(from: options)
-        ZStack {
-            Color.black.opacity(Layout.scrimOpacity).ignoresSafeArea().onTapGesture(perform: close).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    Text(title)
-                        .font(Metric.font("sm", weight: .bold))
-                        .foregroundStyle(Palette.textPrimary)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer()
-                    Button(action: close) {
-                        Image(systemName: "xmark")
-                            .font(.system(size: Layout.closeIconSize, weight: .medium))
-                            .foregroundStyle(Palette.textSecondary)
-                            .frame(width: Layout.closeSize, height: Layout.closeSize)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Close")
+        let card = VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(title)
+                    .font(Metric.font("sm", weight: .bold))
+                    .foregroundStyle(Palette.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button(action: close) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: Layout.closeIconSize, weight: .medium))
+                        .foregroundStyle(Palette.textSecondary)
+                        .frame(width: Layout.closeSize, height: Layout.closeSize)
                 }
-                .padding(.horizontal, Metric.spacing("lg"))
-                .padding(.vertical, Metric.spacing("md"))
-                .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: Layout.dividerHeight) }
-
-                FGGoalPickerPanel(
-                    variant: variant,
-                    rows: rows,
-                    levels: levels,
-                    selected: $selected,
-                    lockedGoalIds: Set(lockedGoalIds),
-                    lockedGoalLabel: lockedGoalLabel,
-                    lockedGoalLegend: lockedGoalLegend,
-                    searchPlaceholder: searchPlaceholder,
-                    emptyState: emptyState,
-                    showAncestorControls: showAncestorControls,
-                    initialHideCompleted: initialHideCompleted
-                )
-                .padding(.horizontal, Metric.spacing("lg"))
-                .padding(.top, Metric.spacing("md"))
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-
-                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-                    if let footerHint {
-                        Text(footerHint).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
-                    }
-                    HStack(spacing: Metric.spacing("sm")) {
-                        if showClear {
-                            footerButton("Clear", primary: false) { selected = [] }
-                                .disabled(selected.isEmpty)
-                                .opacity(selected.isEmpty ? Layout.disabledOpacity : 1)
-                        }
-                        footerButton("Cancel", primary: false, action: close)
-                        footerButton(resolvedConfirmLabel, primary: true) {
-                            apply(Array(selected))
-                            close()
-                        }
-                    }
-                }
-                .padding(Metric.spacing("md"))
-                .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: Layout.dividerHeight) }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Close")
             }
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
-            .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: Layout.dividerHeight))
-            .paritySurface("modal")
-            .padding(ComponentSpecs.modalBackdrop.root.padding.top)
-            .accessibilityAddTraits(.isModal)
+            .padding(.horizontal, Metric.spacing("lg"))
+            .padding(.vertical, Metric.spacing("md"))
+            .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: Layout.dividerHeight) }
+
+            FGGoalPickerPanel(
+                variant: variant,
+                rows: rows,
+                levels: levels,
+                selected: $selected,
+                lockedGoalIds: Set(lockedGoalIds),
+                lockedGoalLabel: lockedGoalLabel,
+                lockedGoalLegend: lockedGoalLegend,
+                searchPlaceholder: searchPlaceholder,
+                emptyState: emptyState,
+                showAncestorControls: showAncestorControls,
+                initialHideCompleted: initialHideCompleted
+            )
+            .padding(.horizontal, Metric.spacing("lg"))
+            .padding(.top, Metric.spacing("md"))
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+
+            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                if let footerHint {
+                    Text(footerHint).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                }
+                HStack(spacing: Metric.spacing("sm")) {
+                    if showClear {
+                        footerButton("Clear", primary: false) { selected = [] }
+                            .disabled(selected.isEmpty)
+                            .opacity(selected.isEmpty ? Layout.disabledOpacity : 1)
+                    }
+                    footerButton("Cancel", primary: false, action: close)
+                    footerButton(resolvedConfirmLabel, primary: true) {
+                        apply(Array(selected))
+                        close()
+                    }
+                }
+            }
+            .padding(Metric.spacing("md"))
+            .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: Layout.dividerHeight) }
+        }
+
+        Group {
+            if inFGModal {
+                card
+            } else {
+                ZStack {
+                    Color.black.opacity(Layout.scrimOpacity).ignoresSafeArea().onTapGesture(perform: close).accessibilityHidden(true)
+                    card
+                        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: Layout.dividerHeight))
+                        .paritySurface("modal")
+                        .padding(ComponentSpecs.modalBackdrop.root.padding.top)
+                        .accessibilityAddTraits(.isModal)
+                }
+            }
         }
         .onAppear {
             if !seeded {

@@ -97,7 +97,7 @@ struct ActivityBuilderSheet: View {
                         Text("Associated Goals (\(draft.goalIds.count))")
                             .font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textSecondary)
                         Spacer()
-                        Button(draft.goalIds.isEmpty ? "Select Goals" : "Edit Goals") { pickingGoals = true }
+                        Button("Select Goals") { pickingGoals = true }
                             .font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.brand)
                             .buttonStyle(BareButtonStyle())
                     }

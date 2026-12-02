@@ -30,11 +30,23 @@ struct GoalFormView: View {
         VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
             field("Name") {
                 TextField("", text: $values.name).inputFont(15).inputBox(height: 40)
+                    .accessibilityLabel("Name")
                 if let error = errors["name"] { errorText(error) }
             }
             field("Description") {
                 TextField("Write your goal's description here.", text: $values.description, axis: .vertical)
                     .inputFont(14).lineLimit(3, reservesSpace: true).padding(.vertical, Metric.spacing("sm")).inputBox()
+                    .accessibilityLabel("Description")
+                Button {} label: {
+                    HStack(spacing: Metric.spacing("xs")) {
+                        Image(systemName: "paperclip")
+                        Text("Attach pictures, video or audio")
+                    }
+                    .font(Metric.font("xs", weight: .medium))
+                    .foregroundStyle(Palette.textSecondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Attach pictures, video or audio")
             }
             if creating == nil, model.usesReviews {
                 field("Review (SMART)") { ReviewCadenceEditor(values: $values, levelCadence: model.levelCadence) }

@@ -31,6 +31,17 @@ struct GoalCompletionScreen: View {
                     TextField("Capture what changed, what worked, or what to remember from completing this goal.",
                               text: $note, axis: .vertical)
                         .inputFont(14).lineLimit(4, reservesSpace: true).padding(.vertical, 10).inputBox()
+                        .accessibilityLabel("Goal completion note (optional)")
+                    Button {} label: {
+                        HStack(spacing: Metric.spacing("xs")) {
+                            Image(systemName: "paperclip")
+                            Text("Attach pictures, video or audio")
+                        }
+                        .font(Metric.font("xs", weight: .medium))
+                        .foregroundStyle(Palette.textSecondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Attach pictures, video or audio")
                     Text("Paste a YouTube, Instagram, Google Drive, or direct video link on its own line to embed it as evidence.")
                         .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                 }

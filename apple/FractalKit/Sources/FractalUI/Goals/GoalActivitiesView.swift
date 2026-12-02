@@ -33,8 +33,8 @@ struct GoalActivitiesCounts: View {
                                 .contentShape(Rectangle().inset(by: -15))
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Inherit activities from the parent goal")
-                        .accessibilityAddTraits(inherits ? .isSelected : [])
+                        .accessibilityLabel("")
+                        .accessibilityAddTraits(inherits ? [.isToggle, .isSelected] : .isToggle)
                     }
                 }
                 .font(Metric.font("2xs", weight: .bold))
@@ -252,10 +252,9 @@ struct GoalActivitiesView: View {
 struct GoalActivitiesPicker: View {
     let model: GoalActivitiesModel
     let goalModel: GoalDetailModel
+    @Binding var selectedIds: Set<String>
     let run: (@escaping () async throws -> Void) -> Void
-    let close: () -> Void
     @Environment(AppModel.self) private var app
-    @State private var selectedIds: Set<String> = []
     @State private var creatingActivity = false
     @State private var copySeed: JSONValue? = nil
     @State private var creatingGroup = false
@@ -263,88 +262,60 @@ struct GoalActivitiesPicker: View {
 
     private enum Layout {
         static let dividerHeight: CGFloat = 1 // web: client/src/components/atoms/Modal.module.css .header
-        static let buttonRadius: CGFloat = 6 // web: client/src/components/activityPicker/ActivityPicker.module.css .footerButton
-        static let disabledOpacity: Double = 0.5 // web: client/src/components/atoms/Button.module.css .button
     }
 
     var body: some View {
         let associated = Set(model.activities.compactMap { $0["id"]?.string })
         let available = goalModel.activities.values.filter { !associated.contains($0["id"]?.string ?? "") }
 
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             Text("Available Activities & Groups")
                 .font(Metric.font("sm", weight: .bold))
                 .foregroundStyle(Palette.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.horizontal, Metric.spacing("lg"))
-                .padding(.vertical, Metric.spacing("md"))
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: Layout.dividerHeight) }
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-                    if creatingGroup {
-                        HStack(spacing: Metric.spacing("sm")) {
-                            TextField("New group name", text: $newGroupName)
-                                .font(Metric.font("sm"))
-                                .padding(.horizontal, Metric.spacing("sm"))
-                                .frame(height: ComponentSpecs.inputSm.root.height)
-                                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border))
-                            Button("Create") {
-                                let trimmed = newGroupName.trimmingCharacters(in: .whitespacesAndNewlines)
-                                guard !trimmed.isEmpty else { return }
-                                run {
-                                    let created = try await OnlineAction.send(app, "POST", "\(goalModel.rootId)/activity-groups",
-                                                                              body: ["name": .string(trimmed)])
-                                    if let id = created?["id"]?.string { try await model.linkGroup(id) }
-                                    newGroupName = ""; creatingGroup = false
-                                    await app.syncNow()
-                                }
-                            }
-                            .font(Metric.font("xs", weight: .bold))
-                            .foregroundStyle(Palette.brand)
-                            .buttonStyle(.plain)
+            if creatingGroup {
+                HStack(spacing: Metric.spacing("sm")) {
+                    TextField("New group name", text: $newGroupName)
+                        .font(Metric.font("sm"))
+                        .padding(.horizontal, Metric.spacing("sm"))
+                        .frame(height: ComponentSpecs.inputSm.root.height)
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border))
+                    Button("Create") {
+                        let trimmed = newGroupName.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !trimmed.isEmpty else { return }
+                        run {
+                            let created = try await OnlineAction.send(app, "POST", "\(goalModel.rootId)/activity-groups",
+                                                                      body: ["name": .string(trimmed)])
+                            if let id = created?["id"]?.string { try await model.linkGroup(id) }
+                            newGroupName = ""; creatingGroup = false
+                            await app.syncNow()
                         }
                     }
-
-                    FGActivitySelector(
-                        activities: available,
-                        groups: goalModel.groups,
-                        selectedActivityIds: $selectedIds,
-                        allowGroupSelection: true,
-                        groupSelectionLabel: "Link Group",
-                        groupSelectedLabel: "Linked",
-                        columns: 1,
-                        onCreateActivity: { creatingActivity = true },
-                        onCopyActivity: { activity in copySeed = activity },
-                        onCreateGroup: { creatingGroup.toggle() }
-                    )
+                    .font(Metric.font("xs", weight: .bold))
+                    .foregroundStyle(Palette.brand)
+                    .buttonStyle(.plain)
                 }
-                .padding(Metric.spacing("lg"))
             }
 
-            HStack(spacing: Metric.spacing("sm")) {
-                footerButton("Cancel", primary: false, action: close)
-                footerButton("Clear", primary: false) { selectedIds = [] }
-                    .disabled(selectedIds.isEmpty)
-                    .opacity(selectedIds.isEmpty ? Layout.disabledOpacity : 1)
-                footerButton("Add Selected", primary: true) {
-                    let ids = Array(selectedIds)
-                    guard !ids.isEmpty else { return }
-                    run {
-                        try await model.associate(ids)
-                        model.show("Added \(ids.count) item\(ids.count == 1 ? "" : "s")")
-                        close()
-                    }
-                }
-                .disabled(selectedIds.isEmpty)
-                .opacity(selectedIds.isEmpty ? Layout.disabledOpacity : 1)
-            }
-            .padding(Metric.spacing("md"))
-            .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: Layout.dividerHeight) }
+            FGActivitySelector(
+                activities: available,
+                groups: goalModel.groups,
+                selectedActivityIds: $selectedIds,
+                allowGroupSelection: true,
+                groupSelectionLabel: "Link Group",
+                groupSelectedLabel: "Linked",
+                columns: 1,
+                onCreateActivity: { creatingActivity = true },
+                onCopyActivity: { activity in copySeed = activity },
+                onCreateGroup: { creatingGroup.toggle() }
+            )
         }
-        .background(Palette.card)
+        .padding(Metric.spacing("lg"))
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: Layout.dividerHeight))
+        .padding(.top, Metric.spacing("sm"))
         .fgModal(isPresented: $creatingActivity) {
             let actModel = ActivitiesModel(app: app, rootId: goalModel.rootId)
             ActivityBuilderSheet(model: actModel, editing: nil, seed: nil, copy: false)
@@ -357,18 +328,6 @@ struct GoalActivitiesPicker: View {
                     .task { await actModel.observe() }
             }
         }
-    }
-
-    private func footerButton(_ label: String, primary: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(label)
-                .font(Metric.font("md", weight: .semibold))
-                .foregroundStyle(primary ? AnyShapeStyle(Color.white) : AnyShapeStyle(Palette.textPrimary))
-                .frame(maxWidth: .infinity, minHeight: ComponentSpecs.buttonSecondarySm.root.height)
-                .background(primary ? Palette.brand : Palette.card, in: RoundedRectangle(cornerRadius: Layout.buttonRadius))
-                .overlay(RoundedRectangle(cornerRadius: Layout.buttonRadius).strokeBorder(primary ? Palette.brand : Palette.border, lineWidth: Layout.dividerHeight))
-        }
-        .buttonStyle(.plain)
     }
 }
 
