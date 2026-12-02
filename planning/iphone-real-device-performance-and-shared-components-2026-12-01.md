@@ -267,3 +267,37 @@ What the code shows behind each group:
     3. Per-type observation.
     4. A `DatabasePool` for concurrent reads.
     5. Paged session lists.
+- **2026-12-02, step 3: the data layer (first pass).**
+  - **What changed:**
+    - **Indexed fields on records** (migration v2): `sort_key`, `open`, `kind` and a session `summary`, which keeps each session's own fields plus a slim activity list of definition, linked goals and deleted, with no sets or sections.
+    - **Per-type observation:** `record_versions` is bumped by triggers, so an observation re-reads only when its type (in its root) changes.
+    - **`DatabasePool` on disk.**
+    - **One `Query`** for every read: ids, open, kind, summaries, newest first, limit. Queued changes still lay over correctly.
+  - **Who reads what now:**
+
+    | Reader | Reads |
+    |---|---|
+    | Header | open sessions |
+    | Session Detail | its own session, plus open summaries |
+    | Create Session | starts on the phone first; open summaries plus the latest 30 quick sessions |
+    | Notes | summaries, plus whole sessions only where activity notes point |
+    | Sessions page | summaries for the list, filters and heatmap; whole only for the shown page |
+
+  - **Results** (Release, simulator, large seed; median; budget in brackets):
+
+    | Measure | Before | Now |
+    |---|---|---|
+    | Goals | 4.6 s | 1.3 s (0.3 s) |
+    | Sessions | 11.4 s | 1.7 s (0.3 s) |
+    | Notes | 11.8 s | 2.7 s (0.3 s) |
+    | Programs | 4.1 s | 0.95 s (0.3 s) |
+    | Session Detail | 7.9 s | 1.1 s (0.3 s) |
+    | Create Session | — | 0.21 s (0.5 s) ✓ |
+    | Choosing an activity | — | 0.21 s (0.1 s) |
+    | A later sync | 6.7 s | 0.41 s |
+    | Reads while idle | — | none ✓ |
+
+  - **Left:**
+    - Pages re-read whole tables on every visit, because every visit builds a new page model. Fix: keep page models between switches (P3 app shell) and cache decoded records.
+    - The notes timeline reads all 2,000 notes.
+    - The test's Goal Detail and card taps still miss; that's the test, not the app.

@@ -27,7 +27,10 @@ public final class CreateSessionModel {
     public private(set) var activities: [JSONValue] = []
     public private(set) var groups: [JSONValue] = []
     public private(set) var goals: [JSONValue] = []
+    /// The latest quick sessions (recentQuick's window).
     public private(set) var sessions: [JSONValue] = []
+    public private(set) var openSessions: [JSONValue] = []
+    static let quickWindow = 30
     public private(set) var loaded = false
     public let serverTemplates: CachedRead
     public let dayOptions: CachedRead
@@ -75,7 +78,7 @@ public final class CreateSessionModel {
         }
         async let groups: Void = observe("activity_group") { self.groups = $0 }
         async let goals: Void = observe("goal") { self.goals = $0 }
-        async let sessions: Void = observe("session") { self.sessions = $0; self.loaded = true }
+        async let sessions: Void = observeSessions()
         _ = await (reads, templates, programs, activities, groups, goals, sessions)
     }
 
@@ -97,7 +100,35 @@ public final class CreateSessionModel {
     // MARK: What's on offer
 
     /// A session still running, which Create Session opens instead (it redirects on the web).
-    public var activeSession: JSONValue? { sessions.first(where: Self.isRunning) }
+    public var activeSession: JSONValue? { openSessions.first(where: Self.isRunning) }
+
+    /// The open sessions (as summaries), and the latest quick ones whole (to repeat their activities):
+    /// never every session with its activities.
+    private func observeSessions() async {
+        async let open: Void = observeOpenSessions()
+        async let quick: Void = observeQuickSessions()
+        _ = await (open, quick)
+    }
+
+    private func observeOpenSessions() async {
+        guard let mirror = app.account?.mirror else { return }
+        do {
+            for try await entities in mirror.observe(.init("session", rootId: rootId, open: true, summaries: true)) {
+                openSessions = entities.map(\.data)
+                loaded = true
+            }
+        } catch {}
+    }
+
+    private func observeQuickSessions() async {
+        guard let mirror = app.account?.mirror else { return }
+        do {
+            for try await entities in mirror.observe(.init("session", rootId: rootId, kind: "quick", newestFirst: true,
+                                                           limit: Self.quickWindow)) {
+                sessions = entities.map(\.data)
+            }
+        } catch {}
+    }
 
     /// Whether a session is still running: not completed, ended or deleted, and not a quick session.
     nonisolated public static func isRunning(_ session: JSONValue) -> Bool {
@@ -274,16 +305,14 @@ public final class CreateSessionModel {
         ]
     }
 
-    /// Starts the chosen template: on the server when online, else on this phone and queued. Returns the session id.
+    /// Starts the chosen template on this phone, queued to the server (sent at once when online), and returns the
+    /// new session's id at once, so it opens without waiting for the server or a sync. Only when the template
+    /// needs something this phone hasn't kept does it ask the server, which needs a connection.
     public func start() async throws -> String? {
         guard let template = selectedTemplate else { return nil }
         working = true
         defer { working = false }
         let payload = Self.payload(template: template, programContext: programContext, goalIds: goalIds, start: SessionOps.now())
-        if app.isOnline {
-            let created = try await OnlineAction.send(app, "POST", "\(rootId)/sessions", body: payload)
-            return created?["id"]?.string ?? created?["session"]?["id"]?.string
-        }
         let definitions = Dictionary(activities.compactMap { a in a["id"]?.string.map { ($0, a) } }, uniquingKeysWith: { first, _ in first })
         let circuitList = circuits.value?.array ?? []
         let circuitsById = Dictionary(circuitList.compactMap { c in c["id"]?.string.map { ($0, c) } }, uniquingKeysWith: { first, _ in first })
@@ -292,12 +321,16 @@ public final class CreateSessionModel {
         let groupNames = Dictionary(groups.compactMap { g in g["id"]?.string.map { ($0, g["name"]?.string ?? "") } },
                                     uniquingKeysWith: { first, _ in first })
         let fullTemplate = templatesStored.first { $0["id"] == template["id"] } ?? template
-        guard let op = SessionStart.offline(rootId: rootId, template: fullTemplate, payload: payload, definitions: definitions,
-                                            circuits: circuitsById, tags: tagsById, groupNames: groupNames) else {
+        if let op = SessionStart.offline(rootId: rootId, template: fullTemplate, payload: payload, definitions: definitions,
+                                         circuits: circuitsById, tags: tagsById, groupNames: groupNames) {
+            _ = try await app.submit(op)
+            return op.creates.first
+        }
+        guard app.isOnline else {
             throw OnlineAction.Failure(message: "Part of this template hasn’t been opened on this device, so it needs a connection.", offline: true)
         }
-        _ = try await app.submit(op)
-        return op.creates.first
+        let created = try await OnlineAction.send(app, "POST", "\(rootId)/sessions", body: payload)
+        return created?["id"]?.string ?? created?["session"]?["id"]?.string
     }
 
     // MARK: Quick sessions (utils/createSessionQuickDraft.js)
@@ -306,7 +339,7 @@ public final class CreateSessionModel {
     public var recentQuick: [JSONValue] {
         let quick = sessions.filter { $0["session_type"]?.string == "quick" && $0["deleted_at"]?.string == nil }
             .sorted { ($0["session_start"]?.string ?? "") > ($1["session_start"]?.string ?? "") }
-        return QuickDraft.distinct(Array(quick.prefix(30)), limit: 5)
+        return QuickDraft.distinct(Array(quick.prefix(Self.quickWindow)), limit: 5)
     }
 
     public func completeQuick() async throws {

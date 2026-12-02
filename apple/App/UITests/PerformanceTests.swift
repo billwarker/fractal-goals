@@ -97,11 +97,11 @@ final class PerformanceTests: XCTestCase {
     /// A line of our own in the app's timing log, so the report can tell the phases apart.
     private func phase(_ name: String) {
         let line = "{\"name\":\"phase\",\"detail\":\"\(name)\",\"ms\":0,\"at\":\(Int(Date().timeIntervalSince1970 * 1000))}\n"
-        if !FileManager.default.fileExists(atPath: log) { FileManager.default.createFile(atPath: log, contents: nil) }
-        guard let handle = FileHandle(forWritingAtPath: log) else { return }
-        _ = try? handle.seekToEnd()
+        // Appending, as the app does: neither overwrites the other's lines.
+        let descriptor = Darwin.open(log, O_WRONLY | O_APPEND | O_CREAT, 0o644)
+        guard descriptor >= 0 else { return }
+        let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
         handle.write(Data(line.utf8))
-        try? handle.close()
     }
 
     private func count(_ name: String) -> Int {

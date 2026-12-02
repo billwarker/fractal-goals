@@ -176,12 +176,28 @@ public final class SessionDetailModel {
     }
 
     private func observeSession() async {
+        async let own: Void = observeOwnSession()
+        async let others: Void = observeOpenSessions()
+        _ = await (own, others)
+    }
+
+    /// This session alone, not every session with its activities.
+    private func observeOwnSession() async {
         guard let mirror = app.account?.mirror else { return }
         do {
-            for try await entities in mirror.observe("session", rootId: rootId) {
-                session = entities.first { $0.id == sessionId }?.data
-                anotherRunning = entities.contains { $0.id != sessionId && CreateSessionModel.isRunning($0.data) }
+            for try await entities in mirror.observe(.init("session", rootId: rootId, ids: [sessionId])) {
+                session = entities.first?.data
                 loaded = true
+            }
+        } catch {}
+    }
+
+    /// The fractal's open sessions, as summaries: whether another is running.
+    private func observeOpenSessions() async {
+        guard let mirror = app.account?.mirror else { return }
+        do {
+            for try await entities in mirror.observe(.init("session", rootId: rootId, open: true, summaries: true)) {
+                anotherRunning = entities.contains { $0.id != sessionId && CreateSessionModel.isRunning($0.data) }
             }
         } catch {}
     }

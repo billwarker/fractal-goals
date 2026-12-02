@@ -60,7 +60,8 @@ public final class HeaderModel {
     private func observeSessions() async {
         guard let mirror = app.account?.mirror else { return }
         do {
-            for try await sessions in mirror.observe("session", rootId: rootId) {
+            // Only the open ones (an indexed column), as summaries: never every session with its activities.
+            for try await sessions in mirror.observe(.init("session", rootId: rootId, open: true, summaries: true)) {
                 activeSession = Self.active(sessions.map { ($0.id, $0.data) })
             }
         } catch {}

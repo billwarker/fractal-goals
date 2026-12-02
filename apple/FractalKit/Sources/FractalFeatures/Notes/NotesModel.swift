@@ -68,6 +68,12 @@ public final class NotesModel {
     let app: AppModel
     private var notes: [JSONValue] = []
     private var sources = NoteDisplaySources()
+    /// Every session as its summary (its name, date and template), and whole only the sessions that
+    /// activity notes point into (for the activity's sets): never every session with its activities.
+    private var sessionSummaries: [String: JSONValue] = [:]
+    private var wholeSessions: [String: JSONValue] = [:]
+    private var wholeSessionIds: Set<String> = []
+    private var wholeSessionsTask: Task<Void, Never>?
 
     public init(app: AppModel, rootId: String, restoreQuery: Bool = true) {
         self.app = app
@@ -91,7 +97,7 @@ public final class NotesModel {
 
     public func observe() async {
         async let notes: Void = observeNotes()
-        async let sessions: Void = observeSource("session") { $0.sessions = $1 }
+        async let sessions: Void = observeSessionSummaries()
         async let goals: Void = observeSource("goal") { $0.goals = $1 }
         async let activities: Void = observeSource("activity") { $0.activities = $1 }
         async let programs: Void = observeSource("program") { $0.programs = $1 }
@@ -176,9 +182,47 @@ public final class NotesModel {
             for try await entities in mirror.observe("note", rootId: rootId) {
                 notes = entities.map(\.data).sorted { ($0["created_at"]?.string ?? "") > ($1["created_at"]?.string ?? "") }
                 loaded = true
+                followWholeSessions()
                 rebuild()
             }
         } catch {}
+    }
+
+    private func observeSessionSummaries() async {
+        guard let mirror = app.account?.mirror else { return }
+        do {
+            for try await entities in mirror.observe(.init("session", rootId: rootId, summaries: true)) {
+                sessionSummaries = Dictionary(entities.map { ($0.id, $0.data) }, uniquingKeysWith: { first, _ in first })
+                mergeSessions()
+            }
+        } catch {}
+    }
+
+    /// Reads whole the sessions activity notes point into, again when that set changes.
+    private func followWholeSessions() {
+        let ids = Set(notes.compactMap { note in note["activity_instance_id"].present == nil ? nil : note["session_id"]?.string })
+        guard ids != wholeSessionIds else { return }
+        wholeSessionIds = ids
+        wholeSessionsTask?.cancel()
+        guard !ids.isEmpty, let mirror = app.account?.mirror else {
+            wholeSessions = [:]
+            mergeSessions()
+            return
+        }
+        wholeSessionsTask = Task { [weak self, rootId] in
+            do {
+                for try await entities in mirror.observe(.init("session", rootId: rootId, ids: ids)) {
+                    guard let self else { return }
+                    wholeSessions = Dictionary(entities.map { ($0.id, $0.data) }, uniquingKeysWith: { first, _ in first })
+                    mergeSessions()
+                }
+            } catch {}
+        }
+    }
+
+    private func mergeSessions() {
+        sources.sessions = sessionSummaries.merging(wholeSessions) { _, whole in whole }
+        rebuild()
     }
 
     private func observeSource(_ type: String, _ assign: (inout NoteDisplaySources, [String: JSONValue]) -> Void) async {

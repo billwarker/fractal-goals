@@ -10,8 +10,12 @@ import Observation
 @Observable
 public final class SessionsModel {
     public let rootId: String
-    /// Every session in the query, newest first.
-    public private(set) var all: [SessionCardContent] = []
+    /// Every session in the query, newest first, as summaries (`Mirror.summary(of:)`): enough to filter, count
+    /// and chart them. Only the shown page is read whole (`whole`), for its cards' activities.
+    public private(set) var all: [JSONValue] = []
+    private var whole: [String: JSONValue] = [:]
+    private var wholeIds: [String] = []
+    private var wholeTask: Task<Void, Never>?
     /// The pages loaded so far: Load More adds ten.
     public private(set) var shown = SessionsModel.pageSize
     public var selectedId: String?
@@ -42,13 +46,18 @@ public final class SessionsModel {
         if let saved = Self.savedQueries[rootId] { query = saved }
     }
 
-    public var cards: [SessionCardContent] { Array(all.prefix(shown)) }
+    public var cards: [SessionCardContent] {
+        all.prefix(shown).map { summary in SessionCardContent(session: summary["id"]?.string.flatMap { whole[$0] } ?? summary) }
+    }
     public var hasMore: Bool { all.count > shown }
     /// "Load 10 More Sessions", or fewer at the end.
     public var loadMoreLabel: String { "Load \(min(Self.pageSize, all.count - shown)) More Sessions" }
     public var showingLabel: String { "Showing \(cards.count) of \(all.count) sessions" }
 
-    public func loadMore() { shown += Self.pageSize }
+    public func loadMore() {
+        shown += Self.pageSize
+        followShown()
+    }
 
     public var timeZone: TimeZone {
         app.timeZone
@@ -65,7 +74,7 @@ public final class SessionsModel {
     private func observeSessions() async {
         guard let mirror = app.account?.mirror else { return }
         do {
-            for try await entities in mirror.observe("session", rootId: rootId) {
+            for try await entities in mirror.observe(.init("session", rootId: rootId, summaries: true)) {
                 sessions = entities.map(\.data)
                 loaded = true
                 rebuild()
@@ -110,8 +119,26 @@ public final class SessionsModel {
     }
 
     private func rebuild() {
-        all = query.apply(sessions, context: context).map(SessionCardContent.init(session:))
+        all = query.apply(sessions, context: context)
         heatmap = query.heatmap(sessions, context: context)
+        followShown()
+    }
+
+    /// Reads whole the sessions the page shows, again when they change or the page moves.
+    private func followShown() {
+        let ids = all.prefix(shown).compactMap { $0["id"]?.string }
+        guard ids != wholeIds else { return }
+        wholeIds = ids
+        wholeTask?.cancel()
+        guard !ids.isEmpty, let mirror = app.account?.mirror else { return }
+        wholeTask = Task { [weak self, rootId] in
+            do {
+                for try await entities in mirror.observe(.init("session", rootId: rootId, ids: Set(ids))) {
+                    guard let self else { return }
+                    whole = Dictionary(entities.map { ($0.id, $0.data) }, uniquingKeysWith: { first, _ in first })
+                }
+            } catch {}
+        }
     }
 
     public var today: String { SessionQuery.today(in: timeZone) }
@@ -151,7 +178,7 @@ public final class SessionsModel {
     public func delete(_ card: SessionCardContent) async throws {
         guard let api = app.account?.api else { return }
         _ = try await api.request("DELETE", "\(rootId)/sessions/\(card.id)")
-        all.removeAll { $0.id == card.id }
+        all.removeAll { $0["id"]?.string == card.id }
         if selectedId == card.id { selectedId = nil }
         await app.syncNow()
     }

@@ -7,11 +7,10 @@ import os
 /// `{"name":"page","detail":"goals","ms":182.4,"at":1764650000123}`. apple/scripts/perf-report.mjs reads them.
 public enum Perf {
     private static let signposter = OSSignposter(subsystem: "com.fractalgoals.ios", category: .pointsOfInterest)
+    /// Opened to append: the speed tests write their own lines to the same file.
     private static let log: FileHandle? = ProcessInfo.processInfo.environment["FRACTAL_PERF_LOG"].flatMap { path in
-        if !FileManager.default.fileExists(atPath: path) { FileManager.default.createFile(atPath: path, contents: nil) }
-        let handle = FileHandle(forWritingAtPath: path)
-        _ = try? handle?.seekToEnd()
-        return handle
+        let descriptor = Darwin.open(path, O_WRONLY | O_APPEND | O_CREAT, 0o644)
+        return descriptor < 0 ? nil : FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
     }
     /// Intervals begun in one place and ended in another (a tap, and the screen it leads to), by key.
     private static let open = OSAllocatedUnfairLock<[String: Interval]>(initialState: [:])

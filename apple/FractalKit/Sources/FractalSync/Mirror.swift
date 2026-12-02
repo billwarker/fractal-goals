@@ -10,7 +10,8 @@ import GRDB
 /// copy of anything not yet on the server.
 public final class Mirror: Sendable {
     public let userId: String
-    let database: DatabaseQueue
+    /// A pool on disk (reads run beside writes, so a sync never holds up a screen); a queue in memory, for tests.
+    let database: any DatabaseWriter
 
     /// Opens (or creates) the mirror at `path`; nil keeps it in memory, for tests.
     public init(userId: String, path: String?) throws {
@@ -18,7 +19,7 @@ public final class Mirror: Sendable {
         var configuration = Configuration()
         configuration.foreignKeysEnabled = true
         if let path {
-            database = try DatabaseQueue(path: path, configuration: configuration)
+            database = try DatabasePool(path: path, configuration: configuration)
         } else {
             database = try DatabaseQueue(configuration: configuration)
         }
@@ -68,6 +69,38 @@ public final class Mirror: Sendable {
                 t.column("rejected_at", .double)
             }
         }
+        // Indexed facts about each record, so a screen can ask for a few sessions, or their summaries, without
+        // decoding every one (a session holds its activities, sets and metrics: ~32KB each); and a version per
+        // type and root, so an observation re-reads only when its kind of record changes.
+        migrator.registerMigration("v2") { db in
+            for table in ["records", "staging"] {
+                try db.alter(table: table) { t in
+                    t.add(column: "sort_key", .text)
+                    t.add(column: "open", .boolean).notNull().defaults(to: false)
+                    t.add(column: "kind", .text)
+                    t.add(column: "summary", .blob)
+                }
+            }
+            try db.create(index: "records_by_sort", on: "records", columns: ["type", "root_id", "sort_key"])
+            try db.create(index: "records_open", on: "records", columns: ["type", "root_id", "open"])
+            try db.create(table: "record_versions") { t in
+                t.autoIncrementedPrimaryKey("id")
+                t.column("type", .text).notNull()
+                t.column("root_id", .text).notNull()
+                t.column("version", .integer).notNull().defaults(to: 0)
+                t.uniqueKey(["type", "root_id"])
+            }
+            for (event, row) in [("insert", "NEW"), ("update", "NEW"), ("delete", "OLD")] {
+                try db.execute(sql: """
+                    CREATE TRIGGER records_version_\(event) AFTER \(event.uppercased()) ON records BEGIN
+                        INSERT INTO record_versions (type, root_id, version) VALUES (\(row).type, IFNULL(\(row).root_id, ''), 1)
+                        ON CONFLICT (type, root_id) DO UPDATE SET version = version + 1;
+                    END
+                    """)
+            }
+            // Records already kept: the same facts `derived` gives new ones, worked out by SQLite.
+            try db.execute(sql: Self.derivedSQL)
+        }
         return migrator
     }
 
@@ -95,49 +128,201 @@ public final class Mirror: Sendable {
         try database.read { db in try Self.entities(db, type: type, rootId: nil, id: id).first }
     }
 
+    /// What a screen reads: entities of one type, and optionally only some of them, or their summaries.
+    public struct Query: Sendable, Hashable {
+        public var type: String
+        public var rootId: String?
+        /// Only these.
+        public var ids: Set<String>?
+        /// Sessions not completed and not deleted (`open`), or the rest.
+        public var open: Bool?
+        /// Sessions of this `session_type` ("quick").
+        public var kind: String?
+        /// Each as its summary (`summary(of:)`): a session without its activities and sections.
+        public var summaries = false
+        /// Latest first (session_start, else created_at), at most `limit`.
+        public var newestFirst = false
+        public var limit: Int?
+
+        public init(_ type: String, rootId: String? = nil, ids: Set<String>? = nil, open: Bool? = nil, kind: String? = nil,
+                    summaries: Bool = false, newestFirst: Bool = false, limit: Int? = nil) {
+            self.type = type
+            self.rootId = rootId
+            self.ids = ids
+            self.open = open
+            self.kind = kind
+            self.summaries = summaries
+            self.newestFirst = newestFirst
+            self.limit = limit
+        }
+
+        /// Whether an entity (with queued changes laid over) still answers the query.
+        func admits(_ data: JSONValue) -> Bool {
+            let facts = Mirror.derived(type: type, data: data)
+            return (open == nil || facts.open == open) && (kind == nil || facts.kind == kind)
+        }
+    }
+
     /// The same read, again whenever the records or the queue change.
     public func observe(_ type: String, rootId: String? = nil) -> AsyncValueObservation<[Entity]> {
-        ValueObservation.tracking { db in try Self.entities(db, type: type, rootId: rootId, id: nil) }
-            .removeDuplicates()
-            .values(in: database)
+        observe(Query(type, rootId: rootId))
+    }
+
+    /// `query`'s entities, read again only when records of its type (in its root) or the queue change.
+    public func observe(_ query: Query) -> AsyncValueObservation<[Entity]> {
+        let observation: ValueObservation<ValueReducers.Fetch<[Entity]>>
+        if let version = try? versionRow(type: query.type, rootId: query.rootId) {
+            observation = ValueObservation.tracking(region: Table("record_versions").filter(key: version), Table("ops"),
+                                                    fetch: { db in try Self.entities(db, query) })
+        } else {
+            observation = ValueObservation.tracking { db in try Self.entities(db, query) }
+        }
+        return observation.removeDuplicates().values(in: database)
+    }
+
+    /// The row the triggers bump when `type`'s records in `rootId` change (any root's, without one: the whole table).
+    private func versionRow(type: String, rootId: String?) throws -> Int64? {
+        guard let rootId else { return nil }
+        return try database.write { db in
+            try db.execute(sql: "INSERT OR IGNORE INTO record_versions (type, root_id, version) VALUES (?, ?, 0)",
+                           arguments: [type, rootId])
+            return try Int64.fetchOne(db, sql: "SELECT id FROM record_versions WHERE type = ? AND root_id = ?",
+                                      arguments: [type, rootId])
+        }
     }
 
     static func entities(_ db: Database, type: String, rootId: String?, id: String?) throws -> [Entity] {
-        let timing = Perf.begin("mirror.fetch", type)
+        try entities(db, Query(type, rootId: rootId, ids: id.map { [$0] }))
+    }
+
+    static func entities(_ db: Database, _ query: Query) throws -> [Entity] {
+        let timing = Perf.begin("mirror.fetch", query.type)
         var count = 0
         defer { Perf.end(timing, "\(count)") }
-        var sql = "SELECT id, root_id, data FROM records WHERE type = ?"
-        var arguments: StatementArguments = [type]
-        if let rootId {
+        let column = query.summaries ? "COALESCE(summary, data)" : "data"
+        var sql = "SELECT id, root_id, \(column) AS data FROM records WHERE type = ?"
+        var arguments: StatementArguments = [query.type]
+        if let rootId = query.rootId {
             sql += " AND root_id = ?"
             arguments += [rootId]
         }
-        if let id {
-            sql += " AND id = ?"
-            arguments += [id]
+        if let ids = query.ids {
+            sql += " AND id IN (\(ids.map { _ in "?" }.joined(separator: ",")))"
+            arguments += StatementArguments(Array(ids))
         }
+        if let open = query.open {
+            sql += " AND open = ?"
+            arguments += [open]
+        }
+        if let kind = query.kind {
+            sql += " AND kind = ?"
+            arguments += [kind]
+        }
+        sql += query.newestFirst ? " ORDER BY sort_key DESC, rowid DESC" : " ORDER BY rowid"
+        if let limit = query.limit { sql += " LIMIT \(limit)" }
         var byId: [String: (rootId: String?, data: JSONValue?, pending: Bool)] = [:]
         var order: [String] = []
-        for row in try Row.fetchAll(db, sql: sql + " ORDER BY rowid", arguments: arguments) {
+        for row in try Row.fetchAll(db, sql: sql, arguments: arguments) {
             let entityId: String = row["id"]
             byId[entityId] = (row["root_id"], try JSONDecoder().decode(JSONValue.self, from: row["data"] as Data), false)
             order.append(entityId)
         }
+        // Queued changes go over the whole record (a summary, or a record the query passed over, may be what they change).
+        var touched: [String: (rootId: String?, data: JSONValue?, pending: Bool)] = [:]
         for op in try QueuedOp.overlaying(db) {
-            for effect in op.effects where effect.type == type && (id == nil || effect.id == id)
-                && (rootId == nil || effect.rootId == rootId) {
-                let current = byId[effect.id]
-                if current == nil { order.append(effect.id) }
-                byId[effect.id] = (effect.rootId ?? current?.rootId, effect.apply(to: current?.data ?? nil),
-                                   op.state == .pending || current?.pending == true)
+            for effect in op.effects where effect.type == query.type && (query.ids?.contains(effect.id) ?? true)
+                && (query.rootId == nil || effect.rootId == query.rootId) {
+                let current = try touched[effect.id] ?? Self.stored(db, type: query.type, id: effect.id)
+                touched[effect.id] = (effect.rootId ?? current?.rootId, effect.apply(to: current?.data ?? nil),
+                                      op.state == .pending || current?.pending == true)
             }
         }
-        let found = order.compactMap { entityId -> Entity? in
-            guard let entry = byId[entityId], let data = entry.data else { return nil }
-            return Entity(type: type, id: entityId, rootId: entry.rootId, data: data, pending: entry.pending)
+        for (entityId, entry) in touched {
+            if byId[entityId] == nil { order.append(entityId) }
+            let admitted = entry.data.map(query.admits) ?? false
+            byId[entityId] = (entry.rootId, admitted ? entry.data.map { query.summaries ? summary(of: query.type, $0) : $0 } : nil,
+                              entry.pending)
         }
+        var found = order.compactMap { entityId -> Entity? in
+            guard let entry = byId[entityId], let data = entry.data else { return nil }
+            return Entity(type: query.type, id: entityId, rootId: entry.rootId, data: data, pending: entry.pending)
+        }
+        if query.newestFirst && !touched.isEmpty {
+            found.sort { (derived(type: query.type, data: $0.data).sortKey ?? "") > (derived(type: query.type, data: $1.data).sortKey ?? "") }
+        }
+        if let limit = query.limit, found.count > limit { found = Array(found.prefix(limit)) }
         count = found.count
         return found
+    }
+
+    /// A record as stored, before queued changes.
+    private static func stored(_ db: Database, type: String, id: String) throws -> (rootId: String?, data: JSONValue?, pending: Bool)? {
+        guard let row = try Row.fetchOne(db, sql: "SELECT root_id, data FROM records WHERE type = ? AND id = ?", arguments: [type, id])
+        else { return nil }
+        return (row["root_id"], try JSONDecoder().decode(JSONValue.self, from: row["data"] as Data), false)
+    }
+
+    // MARK: Indexed facts
+
+    /// `derived` and `summary(of:)` for every session already kept, in SQL (the v2 migration).
+    static let derivedSQL: String = {
+        let text = "CAST(data AS TEXT)"
+        let field = { (name: String) in "COALESCE(json_extract(\(text), '$.\(name)'), json_extract(\(text), '$.attributes.\(name)'))" }
+        return """
+            UPDATE records SET
+                sort_key = COALESCE(\(field("session_start")), \(field("created_at"))),
+                open = (COALESCE(\(field("completed")), 0) != 1 AND \(field("deleted_at")) IS NULL),
+                kind = \(field("session_type")),
+                summary = CAST(json_set(
+                    json_remove(\(text), '$.attributes.session_data.sections', '$.session_data.sections', '$.template_data.sections'),
+                    '$.activity_instances',
+                    json((SELECT json_group_array(json_object(
+                        'activity_definition_id', json_extract(value, '$.activity_definition_id'),
+                        'associated_goal_ids', json(json_extract(value, '$.associated_goal_ids')),
+                        'deleted_at', json_extract(value, '$.deleted_at')))
+                          FROM json_each(\(text), '$.activity_instances')))) AS BLOB)
+            WHERE type = 'session'
+            """
+    }()
+
+    struct Derived: Equatable {
+        var sortKey: String?
+        var open: Bool
+        var kind: String?
+    }
+
+    /// What the indexed columns hold for a record (the v2 migration works out the same in SQL).
+    static func derived(type: String, data: JSONValue) -> Derived {
+        guard type == "session" else { return Derived(sortKey: nil, open: false, kind: nil) }
+        let field = { (name: String) -> JSONValue? in
+            for value in [data[name], data["attributes"]?[name]] { if let value, !value.isNull { return value } }
+            return nil
+        }
+        return Derived(sortKey: field("session_start")?.string ?? field("created_at")?.string,
+                       open: field("completed")?.bool != true && field("deleted_at") == nil,
+                       kind: field("session_type")?.string)
+    }
+
+    /// A session without what makes it heavy: its activities cut to what lists filter by (which activity, the
+    /// goals it was linked to, whether deleted), and no plan sections. Other records as they are.
+    public static func summary(of type: String, _ data: JSONValue) -> JSONValue {
+        guard type == "session", var fields = data.object else { return data }
+        fields["activity_instances"] = .array((data["activity_instances"]?.array ?? []).map { instance in
+            ["activity_definition_id": instance["activity_definition_id"] ?? .null,
+             "associated_goal_ids": instance["associated_goal_ids"] ?? .null,
+             "deleted_at": instance["deleted_at"] ?? .null]
+        })
+        for key in ["attributes", "session_data", "template_data"] {
+            guard var nested = fields[key]?.object else { continue }
+            if key == "attributes", var sessionData = nested["session_data"]?.object {
+                sessionData.removeValue(forKey: "sections")
+                nested["session_data"] = .object(sessionData)
+            } else {
+                nested.removeValue(forKey: "sections")
+            }
+            fields[key] = .object(nested)
+        }
+        return .object(fields)
     }
 
     // MARK: Feed
@@ -229,10 +414,16 @@ public final class Mirror: Sendable {
     public var hasSynced: Bool { get throws { try cursor != nil } }
 
     private static func put(_ db: Database, table: String, _ change: Change) throws {
-        let data = try (change.data ?? .null).data()
+        let value = change.data ?? .null
+        let data = try value.data()
+        let facts = derived(type: change.type, data: value)
+        let summary = change.type == "session" ? try summary(of: change.type, value).data() : nil
         try db.execute(
-            sql: "INSERT OR REPLACE INTO \(table) (type, id, root_id, parent_id, data) VALUES (?, ?, ?, ?, ?)",
-            arguments: [change.type, change.id, change.rootId, parentId(change), data])
+            sql: """
+                INSERT OR REPLACE INTO \(table) (type, id, root_id, parent_id, data, sort_key, open, kind, summary)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+            arguments: [change.type, change.id, change.rootId, parentId(change), data, facts.sortKey, facts.open, facts.kind, summary])
     }
 
     /// Goals keep their parent under `attributes`; it is indexed for the tree.
