@@ -4,7 +4,7 @@ import SidePaneHeader from '../common/SidePaneHeader';
 import SidePaneHeaderButton from '../common/SidePaneHeaderButton';
 import ActivityFilterModal from '../common/ActivityFilterModal';
 import DateRangeFilter from '../common/DateRangeFilter';
-import GoalHierarchySelectionModal from '../goals/GoalHierarchySelectionModal';
+import GoalPickerModal from '../goals/GoalPicker';
 import AnalyticsFilterTray from './AnalyticsFilterTray';
 import AnalyticsFilterHeader from './AnalyticsFilterHeader';
 import { dateRangeSummary, selectionSummary } from './analyticsFilterSummaries';
@@ -310,16 +310,14 @@ function AnalyticsScopePane({
                 />
             )}
 
-            <GoalHierarchySelectionModal
+            <GoalPickerModal
+                variant="filter"
                 isOpen={isGoalModalOpen}
                 title="Filter by Goal"
                 goals={goals}
                 selectedGoalIds={normalized.goals.goalIds}
-                selectionMode="multiple"
                 searchPlaceholder="Search goals"
                 emptyState="No goals available."
-                connectorHighlightMode="bulk"
-                showGoalHighlightHalo
                 onClose={() => setIsGoalModalOpen(false)}
                 onConfirm={(goalIds) => updateFilters((current) => ({
                     ...current,

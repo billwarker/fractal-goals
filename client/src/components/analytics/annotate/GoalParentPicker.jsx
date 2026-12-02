@@ -2,7 +2,7 @@ import React, { useMemo, useRef } from 'react';
 
 import { getChildType } from '../../../utils/goalHelpers';
 import { flattenGoalTree, getGoalNodeChildren } from '../../../utils/goalNodeModel';
-import GoalHierarchySelectionModal from '../../goals/GoalHierarchySelectionModal';
+import GoalPickerModal from '../../goals/GoalPicker';
 
 const canHoldGoals = (goal) => Boolean(getChildType(goal?.type));
 
@@ -42,16 +42,14 @@ export default function GoalParentPicker({ tree, activity = null, initialGoalId 
     }, [goals, initialGoalId, scopeGoalIds]);
 
     return (
-        <GoalHierarchySelectionModal
+        <GoalPickerModal
+            variant="single"
             isOpen
             title="Which goal should this go under?"
             goals={goals}
             selectedGoalIds={selectedGoalIds}
-            selectionMode="single"
             searchPlaceholder="Search goals..."
             emptyState="No goals available."
-            connectorHighlightMode="bulk"
-            showGoalHighlightHalo
             initialHideCompletedGoals
             scopeGoalIds={scopeGoalIds}
             scopeLabel={scopeGoalIds.length ? activity.name : ''}

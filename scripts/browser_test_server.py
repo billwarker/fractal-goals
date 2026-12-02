@@ -26,6 +26,7 @@ os.environ["AGENT_EMBEDDED_PRIVACY_APPROVED"] = "true"
 
 from config import config
 from sqlalchemy import create_engine, text
+from scripts.browser_large_seed import seed_large
 from scripts.browser_showcase_seed import seed_showcase
 from sqlalchemy.engine import make_url
 
@@ -563,10 +564,15 @@ def main():
             for suffix in ("desktop", "mobile", "webkit"):
                 _seed_embedded_proposal(db, suffix, user)
             db.commit()
-            seed_showcase(db, now, config)
+            seed_mode = os.environ.get("BROWSER_SERVER_SEED", "showcase").strip().lower()
+            if seed_mode == "large":
+                seed_large(db, now, config)
+            else:
+                seed_showcase(db, now, config)
             db.commit()
-            _publish_demo_examples(db, now)
-            db.commit()
+            if seed_mode != "large":
+                _publish_demo_examples(db, now)
+                db.commit()
         from app import app
         from extensions import limiter
 

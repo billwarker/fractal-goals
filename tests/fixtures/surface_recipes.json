@@ -399,7 +399,7 @@
     },
     {
       "id": "notes.filter-goal",
-      "component": "goals/GoalHierarchySelectionModal",
+      "component": "goals/GoalPicker",
       "open": "notes",
       "steps": [
         {
@@ -852,6 +852,24 @@
         {
           "tap": {
             "button": "Edit goal associations"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "session.adjust-scope",
+      "component": "goals/GoalPicker",
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "button": "Details"
+          }
+        },
+        {
+          "tap": {
+            "button": "Adjust scope"
           }
         }
       ],

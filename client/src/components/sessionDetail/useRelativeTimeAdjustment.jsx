@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
+import useAnchoredPortalPosition from '../../hooks/useAnchoredPortalPosition';
 import { isTextEditingElement } from '../../hooks/useModalBackdropDismiss';
 import { applyRelativeTimeAdjustment } from '../../utils/dateUtils';
 import { TIME_ADJUSTMENT_HINT } from '../../utils/timeExpressions';
@@ -16,13 +18,26 @@ export default function useRelativeTimeAdjustment({ timezone, validate, onApply,
     const [drafts, setDrafts] = useState({ start: '', stop: '' });
     const [errors, setErrors] = useState({ start: '', stop: '' });
     const [applyingTarget, setApplyingTarget] = useState(null);
+    const anchorRefs = useRef({ start: null, stop: null });
+    const activeAnchorRef = useRef(null);
     const panelRef = useRef(null);
+
+    useAnchoredPortalPosition({
+        open: Boolean(activeTarget),
+        anchorRef: activeAnchorRef,
+        overlayRef: panelRef,
+        align: align === 'end' ? 'right' : 'left',
+        gap: 5,
+        margin: 8,
+        maxWidth: 176,
+        estimatedHeight: 59,
+    });
 
     useEffect(() => {
         if (!activeTarget) return undefined;
 
         const handlePointerDown = (event) => {
-            if (panelRef.current?.contains(event.target)) return;
+            if (panelRef.current?.contains(event.target) || activeAnchorRef.current?.contains(event.target)) return;
             const activeElement = event.target?.ownerDocument?.activeElement;
             if (
                 activeElement
@@ -41,6 +56,7 @@ export default function useRelativeTimeAdjustment({ timezone, validate, onApply,
 
     const toggle = (event, target) => {
         event.stopPropagation();
+        activeAnchorRef.current = event.currentTarget || anchorRefs.current[target] || null;
         setActiveTarget((current) => (current === target ? null : target));
         setErrors((current) => ({ ...current, [target]: '' }));
     };
@@ -91,11 +107,11 @@ export default function useRelativeTimeAdjustment({ timezone, validate, onApply,
 
     const renderPanel = (target, currentValue) => {
         if (activeTarget !== target) return null;
-        return (
+        const panel = (
             <div
                 ref={panelRef}
                 data-parity-surface="dropdown"
-                className={`${styles.timeAdjustmentPanel} ${align === 'end' ? styles.timeAdjustmentPanelEnd : ''}`}
+                className={`${styles.timeAdjustmentPanel} ${styles.timeAdjustmentPanelPortal} ${align === 'end' ? styles.timeAdjustmentPanelEnd : ''}`}
                 onPointerDown={(event) => event.stopPropagation()}
                 onClick={(event) => event.stopPropagation()}
             >
@@ -135,6 +151,7 @@ export default function useRelativeTimeAdjustment({ timezone, validate, onApply,
                 )}
             </div>
         );
+        return typeof document !== 'undefined' ? createPortal(panel, document.body) : panel;
     };
 
     return { activeTarget, renderToggle, renderPanel };

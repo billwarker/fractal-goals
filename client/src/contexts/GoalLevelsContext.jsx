@@ -7,7 +7,7 @@ import { adaptColorForTheme } from '../utils/themeColors';
 import { useAuth } from './AuthContext';
 import { useOptionalTheme } from './ThemeContext';
 
-const GoalLevelsContext = createContext();
+export const GoalLevelsContext = createContext();
 
 const FALLBACK_LEVELS = [
     {

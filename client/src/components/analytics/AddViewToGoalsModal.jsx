@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 
 import Modal from '../atoms/Modal';
 import Button from '../atoms/Button';
-import GoalHierarchySelectionModal from '../goals/GoalHierarchySelectionModal';
+import GoalPickerModal from '../goals/GoalPicker';
 import { useAnalyticsViews } from '../../hooks/useDashboardQueries';
 import { MAX_CHARTS_PER_GOAL, useViewGoals } from '../../hooks/useGoalCharts';
 import { useFractalTree } from '../../hooks/useGoalQueries';
@@ -55,13 +55,13 @@ export default function AddViewToGoalsModal({ rootId, view, isOpen, onClose }) {
     );
 
     return (
-        <GoalHierarchySelectionModal
+        <GoalPickerModal
+            variant="associate"
             isOpen={isOpen}
             onClose={onClose}
             title={`Show “${view?.name || 'view'}” on goals`}
             goals={goals}
             selectedGoalIds={selectedGoalIds}
-            selectionMode="multiple"
             getGoalDisabledReason={unavailable}
             getGoalSelectionMeta={(goal) => {
                 const count = counts.get(goal.id) || 0;
@@ -69,8 +69,6 @@ export default function AddViewToGoalsModal({ rootId, view, isOpen, onClose }) {
             }}
             searchPlaceholder="Search goals..."
             emptyState="No goals available."
-            highlightSelectionAncestors
-            connectorHighlightMode="lineage"
             showGoalHighlightHalo
             confirmLabel="Save"
             onConfirm={(goalIds) => {

@@ -1647,6 +1647,120 @@ public enum ComponentSpecs {
         specHash: "7b1aa75d4bca"
     )
 
+    /// goals/GoalPicker
+    public static let goalPickerAssociate = ComponentSpec(
+        id: "goalPicker.associate", component: "goals/GoalPicker",
+        root: SpecBox(
+            width: 358, height: 208,
+            fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+            lineHeight: 24.8, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: 12, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: nil
+        ),
+        parts: [
+            "hideCompleted": SpecBox(
+                width: 13, height: 13, x: 4, y: 67.5,
+                fontFamily: "DM Sans", fontSize: 13.33, fontWeight: 400,
+                lineHeight: nil, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 0,
+                background: .clear,
+                foreground: SpecColor(token: nil, light: 0x000000FF, dark: 0xFFFFFFFF),
+                border: nil
+            ),
+            "search": SpecBox(
+                width: 358, height: 44, x: 0, y: 0,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: nil, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 14, bottom: 0, trailing: 14),
+                borderWidth: 1, radius: 6, minHeight: 44, gap: nil, opacity: 1,
+                background: SpecColor(token: "color-bg-input", light: 0xFFFFFFFF, dark: 0x101820FF),
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
+            ),
+        ],
+        specHash: "fa88cd70919e"
+    )
+
+    /// goals/GoalPicker
+    public static let goalPickerFilter = ComponentSpec(
+        id: "goalPicker.filter", component: "goals/GoalPicker",
+        root: SpecBox(
+            width: 358, height: 208,
+            fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+            lineHeight: 24.8, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: 12, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: nil
+        ),
+        parts: [
+            "hideCompleted": SpecBox(
+                width: 13, height: 13, x: 4, y: 67.5,
+                fontFamily: "DM Sans", fontSize: 13.33, fontWeight: 400,
+                lineHeight: nil, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 0,
+                background: .clear,
+                foreground: SpecColor(token: nil, light: 0x000000FF, dark: 0xFFFFFFFF),
+                border: nil
+            ),
+            "search": SpecBox(
+                width: 358, height: 44, x: 0, y: 0,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: nil, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 14, bottom: 0, trailing: 14),
+                borderWidth: 1, radius: 6, minHeight: 44, gap: nil, opacity: 1,
+                background: SpecColor(token: "color-bg-input", light: 0xFFFFFFFF, dark: 0x101820FF),
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
+            ),
+        ],
+        specHash: "fa88cd70919e"
+    )
+
+    /// goals/GoalPicker
+    public static let goalPickerSingle = ComponentSpec(
+        id: "goalPicker.single", component: "goals/GoalPicker",
+        root: SpecBox(
+            width: 358, height: 208,
+            fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+            lineHeight: 24.8, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: 12, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: nil
+        ),
+        parts: [
+            "hideCompleted": SpecBox(
+                width: 13, height: 13, x: 4, y: 67.5,
+                fontFamily: "DM Sans", fontSize: 13.33, fontWeight: 400,
+                lineHeight: nil, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+                borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 0,
+                background: .clear,
+                foreground: SpecColor(token: nil, light: 0x000000FF, dark: 0xFFFFFFFF),
+                border: nil
+            ),
+            "search": SpecBox(
+                width: 358, height: 44, x: 0, y: 0,
+                fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+                lineHeight: nil, letterSpacing: nil,
+                padding: EdgeInsets(top: 0, leading: 14, bottom: 0, trailing: 14),
+                borderWidth: 1, radius: 6, minHeight: 44, gap: nil, opacity: 1,
+                background: SpecColor(token: "color-bg-input", light: 0xFFFFFFFF, dark: 0x101820FF),
+                foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+                border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
+            ),
+        ],
+        specHash: "fa88cd70919e"
+    )
+
     /// layout/HeaderButton
     public static let headerButtonDanger = ComponentSpec(
         id: "headerButton.danger", component: "layout/HeaderButton",
@@ -4468,6 +4582,9 @@ public enum ComponentSpecs {
         "goalIcon.triangle": goalIconTriangle,
         "goalIcon.twelve-point-star": goalIconTwelvePointStar,
         "goalNameBadge": goalNameBadge,
+        "goalPicker.associate": goalPickerAssociate,
+        "goalPicker.filter": goalPickerFilter,
+        "goalPicker.single": goalPickerSingle,
         "headerButton.danger": headerButtonDanger,
         "headerButton.primary": headerButtonPrimary,
         "headerButton.secondary": headerButtonSecondary,

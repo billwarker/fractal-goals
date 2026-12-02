@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
-import GoalHierarchySelector from '../GoalHierarchySelector';
+import { GoalPickerPanel as GoalHierarchySelector } from '../GoalPicker';
 
 const goalIconSpy = vi.hoisted(() => vi.fn());
 

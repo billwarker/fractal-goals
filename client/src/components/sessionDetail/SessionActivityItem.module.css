@@ -363,6 +363,11 @@
     right: 0;
 }
 
+.timeAdjustmentPanelPortal {
+    z-index: var(--z-modal-top, 6000);
+    right: auto;
+}
+
 .timeAdjustmentControls {
     display: flex;
     align-items: stretch;

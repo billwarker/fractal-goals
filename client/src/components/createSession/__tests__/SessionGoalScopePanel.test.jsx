@@ -5,8 +5,8 @@ import SessionGoalScopePanel from '../SessionGoalScopePanel';
 
 const selectorProps = vi.fn();
 
-vi.mock('../../goals/GoalHierarchySelector', () => ({
-    default: (props) => {
+vi.mock('../../goals/GoalPicker', () => ({
+    GoalPickerPanel: (props) => {
         selectorProps(props);
         return <div data-testid="goal-hierarchy-selector" />;
     },

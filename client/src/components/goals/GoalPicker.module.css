@@ -2,7 +2,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 18px; /* one-off: picker section rhythm */
 }
 
 .searchRow {
@@ -12,9 +12,9 @@
 .searchInput {
     width: 100%;
     min-height: 44px;
-    padding: 0 14px;
+    padding: 0 14px; /* one-off: matches Modal input padding */
     border: 1px solid var(--color-border);
-    border-radius: 6px;
+    border-radius: 6px; /* one-off: search field radius */
     background: var(--color-bg-input, var(--color-bg-card));
     color: var(--color-text-primary);
     font-size: var(--font-size-base);
@@ -29,7 +29,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--spacing-xs) 20px;
+    gap: var(--spacing-xs) 20px; /* one-off: option toggle column gap */
 }
 
 .hideCompletedControl,
@@ -96,15 +96,15 @@
 .treeFrame {
     max-height: min(58vh, 620px);
     overflow: auto;
-    padding: var(--spacing-sm) var(--spacing-xs) var(--spacing-sm) 156px;
+    padding: var(--spacing-sm) var(--spacing-xs) var(--spacing-sm) 156px; /* one-off: left gutter for 3 row controls */
 }
 
 .singleSelect .treeFrame {
-    padding-left: 74px;
+    padding-left: 74px; /* one-off: left gutter for single select */
 }
 
 .noAncestorControls .treeFrame {
-    padding-left: 124px;
+    padding-left: 124px; /* one-off: left gutter for 2 row controls */
 }
 
 .controlRow {
@@ -126,7 +126,7 @@
     --compact-control-width: 78px;
     height: 100%;
     min-height: 0;
-    gap: 10px;
+    gap: 10px; /* one-off: compact inline panel gap */
 }
 
 .compactLayout.noAncestorControls {
@@ -160,20 +160,10 @@
     padding: var(--spacing-sm) var(--spacing-xs) var(--spacing-sm) calc(var(--compact-control-width) + 18px);
 }
 
-.compactLayout .sessionTreeRow:first-child .sessionNodeContent {
-    padding-right: 220px;
-}
-
 .compactLayout .controlRow {
-    gap: 6px;
+    gap: 6px; /* one-off: compact control gutter */
     width: var(--compact-control-width);
     transform: translateX(calc(-100% - 8px));
-}
-
-.compactLayout .sessionList {
-    --tree-indent: 26px;
-    --tree-row-height: 31px;
-    --tree-item-pad-y: 5px;
 }
 
 .singleSelect .controlRow {
@@ -218,7 +208,8 @@
     line-height: 1;
 }
 
-.controlLabel input {
+.controlLabel input,
+.arrowControlLabel input {
     position: absolute;
     inset: 0;
     width: 22px;
@@ -228,7 +219,8 @@
     opacity: 0;
 }
 
-.controlLabel span {
+.controlLabel span,
+.arrowControlLabel span {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -239,19 +231,22 @@
     background: var(--color-bg-card);
 }
 
-.controlLabel:hover span {
+.controlLabel:hover span,
+.arrowControlLabel:hover span {
     border-color: var(--color-brand-primary);
     color: var(--color-brand-primary);
     background: var(--color-bg-card-alt);
 }
 
-.controlLabel input:checked + span {
+.controlLabel input:checked + span,
+.arrowControlLabel input:checked + span {
     border-color: var(--color-brand-primary);
     background: var(--color-brand-primary);
     color: white;
 }
 
-.controlLabel input:focus-visible + span {
+.controlLabel input:focus-visible + span,
+.arrowControlLabel input:focus-visible + span {
     outline: 2px solid var(--color-focus-ring, rgba(80, 145, 245, 0.35));
     outline-offset: 2px;
 }
@@ -270,44 +265,6 @@
     cursor: pointer;
 }
 
-.arrowControlLabel input {
-    position: absolute;
-    inset: 0;
-    width: 22px;
-    height: 22px;
-    margin: 0;
-    cursor: pointer;
-    opacity: 0;
-}
-
-.arrowControlLabel span {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-sm);
-    background: var(--color-bg-card);
-}
-
-.arrowControlLabel:hover span {
-    border-color: var(--color-brand-primary);
-    color: var(--color-brand-primary);
-    background: var(--color-bg-card-alt);
-}
-
-.arrowControlLabel input:checked + span {
-    border-color: var(--color-brand-primary);
-    background: var(--color-brand-primary);
-    color: white;
-}
-
-.arrowControlLabel input:focus-visible + span {
-    outline: 2px solid var(--color-focus-ring, rgba(80, 145, 245, 0.35));
-    outline-offset: 2px;
-}
-
 .arrowControlLabel input:disabled {
     cursor: default;
 }
@@ -316,38 +273,78 @@
     cursor: default;
 }
 
-.arrowControlDisabled span {
+.arrowControlDisabled span,
+.arrowControlDisabled:hover span {
     color: var(--color-text-muted);
     border-color: var(--color-border);
     background: var(--color-bg-card-alt);
     opacity: 0.38;
 }
 
-.arrowControlDisabled:hover span {
-    color: var(--color-text-muted);
-    border-color: var(--color-border);
+/* Modal chrome */
+.secondaryButton,
+.primaryButton {
+    min-height: 40px;
+    padding: 0 18px; /* one-off: modal footer button padding */
+    border-radius: 6px; /* one-off: modal footer button radius */
+    font-size: var(--font-size-md);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.secondaryButton {
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-card);
+    color: var(--color-text-primary);
+}
+
+.secondaryButton:hover {
     background: var(--color-bg-card-alt);
+}
+
+.primaryButton {
+    border: 1px solid var(--color-brand-primary);
+    background: var(--color-brand-primary);
+    color: white;
+}
+
+.primaryButton:hover {
+    filter: brightness(0.96);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.error {
+    margin-top: var(--spacing-md);
+    color: var(--color-brand-danger, #ff6b6b);
+    font-size: var(--font-size-sm);
+}
+
+.footerHint {
+    margin-right: auto;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
 }
 
 @media (max-width: 768px) {
     .treeFrame {
-        padding-left: 140px;
+        padding-left: 140px; /* one-off: mobile left gutter */
     }
 
     .singleSelect .treeFrame {
-        padding-left: 64px;
+        padding-left: 64px; /* one-off: mobile single gutter */
     }
 
     .noAncestorControls .treeFrame {
-        padding-left: 110px;
-    }
-
-    .compactLayout .sessionTreeRow:first-child .sessionNodeContent {
-        padding-right: 0;
+        padding-left: 110px; /* one-off: mobile 2-control gutter */
     }
 
     .controlRow {
-        gap: 6px;
+        gap: 6px; /* one-off: mobile control gap */
         width: 88px;
     }
 
@@ -355,7 +352,6 @@
         width: 60px;
     }
 
-    /* Phone layout for the full selector; the compact landing variant keeps its own layout. */
     .selector:not(.compactLayout) {
         flex: 1 1 auto;
         min-height: 0;
@@ -367,20 +363,19 @@
         min-height: 36px;
     }
 
-    /* The tree takes the modal's remaining height so search and filters stay put. */
     .selector:not(.compactLayout) .treeFrame {
         flex: 1 1 auto;
         min-height: 0;
         max-height: none;
-        padding: var(--spacing-xs) 0 var(--spacing-xs) 96px;
+        padding: var(--spacing-xs) 0 var(--spacing-xs) 96px; /* one-off: mobile phone gutter */
     }
 
     .selector:not(.compactLayout).singleSelect .treeFrame {
-        padding-left: 40px;
+        padding-left: 40px; /* one-off: mobile phone single gutter */
     }
 
     .selector:not(.compactLayout).noAncestorControls .treeFrame {
-        padding-left: 66px;
+        padding-left: 66px; /* one-off: mobile phone 2-control gutter */
     }
 
     .selector:not(.compactLayout) .controlRow {
@@ -407,5 +402,34 @@
     .selector:not(.compactLayout) .arrowControlLabel span {
         width: 26px;
         height: 26px;
+    }
+
+    .body {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        padding: 0;
+    }
+
+    .footer {
+        gap: var(--spacing-sm);
+        padding: var(--spacing-md);
+        flex-wrap: wrap;
+    }
+
+    .footerHint {
+        width: 100%;
+        margin-right: 0;
+    }
+
+    .footer > .secondaryButton,
+    .footer > .primaryButton {
+        flex: 1 1 0;
+        min-height: 44px;
+        padding: 0 var(--spacing-md);
+    }
+
+    .footer > .primaryButton {
+        flex-grow: 1.4;
     }
 }

@@ -75,6 +75,7 @@
     "common/TagChipPicker": "c024513a2c644695",
     "common/ViewToggleTabs": "09b7c7814cb21e29",
     "createSession/StepHeader": "0b1fe51bb65d202f",
+    "goals/GoalPicker": "3dee5875a9689902",
     "layout/HeaderButton": "9c559fc899c3961c",
     "layout/MobilePageFooter": "0d5605c8d6212ffd",
     "layout/PageHeader": "6bc908842ad87b22",
@@ -4567,6 +4568,345 @@
         }
       },
       "specHash": "7b1aa75d4bca"
+    },
+    "goalPicker.associate": {
+      "component": "goals/GoalPicker",
+      "root": {
+        "width": 358,
+        "height": 208,
+        "fontFamily": "DM Sans",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "lineHeight": 24.8,
+        "letterSpacing": null,
+        "padding": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "borderWidth": 0,
+        "borderStyle": "none",
+        "radius": 0,
+        "minHeight": 0,
+        "gap": 12,
+        "opacity": 1,
+        "background": {
+          "token": "clear",
+          "light": "#00000000",
+          "dark": "#00000000"
+        },
+        "foreground": {
+          "token": "color-text-primary",
+          "light": "#0a0a0aff",
+          "dark": "#e6edf5ff"
+        },
+        "border": null,
+        "shadow": null
+      },
+      "parts": {
+        "hideCompleted": {
+          "x": 4,
+          "y": 67.5,
+          "width": 13,
+          "height": 13,
+          "fontFamily": "DM Sans",
+          "fontSize": 13.33,
+          "fontWeight": 400,
+          "lineHeight": null,
+          "letterSpacing": null,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
+          "minHeight": 0,
+          "gap": null,
+          "opacity": 0,
+          "background": {
+            "token": "clear",
+            "light": "#00000000",
+            "dark": "#00000000"
+          },
+          "foreground": {
+            "token": null,
+            "light": "#000000ff",
+            "dark": "#ffffffff"
+          },
+          "border": null,
+          "shadow": null
+        },
+        "search": {
+          "x": 0,
+          "y": 0,
+          "width": 358,
+          "height": 44,
+          "fontFamily": "DM Sans",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "lineHeight": null,
+          "letterSpacing": null,
+          "padding": [
+            0,
+            14,
+            0,
+            14
+          ],
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "radius": 6,
+          "minHeight": 44,
+          "gap": null,
+          "opacity": 1,
+          "background": {
+            "token": "color-bg-input",
+            "light": "#ffffffff",
+            "dark": "#101820ff"
+          },
+          "foreground": {
+            "token": "color-text-primary",
+            "light": "#0a0a0aff",
+            "dark": "#e6edf5ff"
+          },
+          "border": {
+            "token": "color-border",
+            "light": "#c4c2bdff",
+            "dark": "#304052ff"
+          },
+          "shadow": null
+        }
+      },
+      "specHash": "fa88cd70919e"
+    },
+    "goalPicker.filter": {
+      "component": "goals/GoalPicker",
+      "root": {
+        "width": 358,
+        "height": 208,
+        "fontFamily": "DM Sans",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "lineHeight": 24.8,
+        "letterSpacing": null,
+        "padding": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "borderWidth": 0,
+        "borderStyle": "none",
+        "radius": 0,
+        "minHeight": 0,
+        "gap": 12,
+        "opacity": 1,
+        "background": {
+          "token": "clear",
+          "light": "#00000000",
+          "dark": "#00000000"
+        },
+        "foreground": {
+          "token": "color-text-primary",
+          "light": "#0a0a0aff",
+          "dark": "#e6edf5ff"
+        },
+        "border": null,
+        "shadow": null
+      },
+      "parts": {
+        "hideCompleted": {
+          "x": 4,
+          "y": 67.5,
+          "width": 13,
+          "height": 13,
+          "fontFamily": "DM Sans",
+          "fontSize": 13.33,
+          "fontWeight": 400,
+          "lineHeight": null,
+          "letterSpacing": null,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
+          "minHeight": 0,
+          "gap": null,
+          "opacity": 0,
+          "background": {
+            "token": "clear",
+            "light": "#00000000",
+            "dark": "#00000000"
+          },
+          "foreground": {
+            "token": null,
+            "light": "#000000ff",
+            "dark": "#ffffffff"
+          },
+          "border": null,
+          "shadow": null
+        },
+        "search": {
+          "x": 0,
+          "y": 0,
+          "width": 358,
+          "height": 44,
+          "fontFamily": "DM Sans",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "lineHeight": null,
+          "letterSpacing": null,
+          "padding": [
+            0,
+            14,
+            0,
+            14
+          ],
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "radius": 6,
+          "minHeight": 44,
+          "gap": null,
+          "opacity": 1,
+          "background": {
+            "token": "color-bg-input",
+            "light": "#ffffffff",
+            "dark": "#101820ff"
+          },
+          "foreground": {
+            "token": "color-text-primary",
+            "light": "#0a0a0aff",
+            "dark": "#e6edf5ff"
+          },
+          "border": {
+            "token": "color-border",
+            "light": "#c4c2bdff",
+            "dark": "#304052ff"
+          },
+          "shadow": null
+        }
+      },
+      "specHash": "fa88cd70919e"
+    },
+    "goalPicker.single": {
+      "component": "goals/GoalPicker",
+      "root": {
+        "width": 358,
+        "height": 208,
+        "fontFamily": "DM Sans",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "lineHeight": 24.8,
+        "letterSpacing": null,
+        "padding": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "borderWidth": 0,
+        "borderStyle": "none",
+        "radius": 0,
+        "minHeight": 0,
+        "gap": 12,
+        "opacity": 1,
+        "background": {
+          "token": "clear",
+          "light": "#00000000",
+          "dark": "#00000000"
+        },
+        "foreground": {
+          "token": "color-text-primary",
+          "light": "#0a0a0aff",
+          "dark": "#e6edf5ff"
+        },
+        "border": null,
+        "shadow": null
+      },
+      "parts": {
+        "hideCompleted": {
+          "x": 4,
+          "y": 67.5,
+          "width": 13,
+          "height": 13,
+          "fontFamily": "DM Sans",
+          "fontSize": 13.33,
+          "fontWeight": 400,
+          "lineHeight": null,
+          "letterSpacing": null,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "borderWidth": 0,
+          "borderStyle": "none",
+          "radius": 0,
+          "minHeight": 0,
+          "gap": null,
+          "opacity": 0,
+          "background": {
+            "token": "clear",
+            "light": "#00000000",
+            "dark": "#00000000"
+          },
+          "foreground": {
+            "token": null,
+            "light": "#000000ff",
+            "dark": "#ffffffff"
+          },
+          "border": null,
+          "shadow": null
+        },
+        "search": {
+          "x": 0,
+          "y": 0,
+          "width": 358,
+          "height": 44,
+          "fontFamily": "DM Sans",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "lineHeight": null,
+          "letterSpacing": null,
+          "padding": [
+            0,
+            14,
+            0,
+            14
+          ],
+          "borderWidth": 1,
+          "borderStyle": "solid",
+          "radius": 6,
+          "minHeight": 44,
+          "gap": null,
+          "opacity": 1,
+          "background": {
+            "token": "color-bg-input",
+            "light": "#ffffffff",
+            "dark": "#101820ff"
+          },
+          "foreground": {
+            "token": "color-text-primary",
+            "light": "#0a0a0aff",
+            "dark": "#e6edf5ff"
+          },
+          "border": {
+            "token": "color-border",
+            "light": "#c4c2bdff",
+            "dark": "#304052ff"
+          },
+          "shadow": null
+        }
+      },
+      "specHash": "fa88cd70919e"
     },
     "headerButton.danger": {
       "component": "layout/HeaderButton",

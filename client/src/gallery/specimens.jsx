@@ -41,6 +41,8 @@ import CloseButton from '../components/atoms/CloseButton';
 import CloseIcon from '../components/atoms/CloseIcon';
 import DropdownMenu, { DropdownMenuItem } from '../components/atoms/DropdownMenu';
 import Modal from '../components/atoms/Modal';
+import { GoalLevelsContext } from '../contexts/GoalLevelsContext';
+import { GoalPickerPanel } from '../components/goals/GoalPicker';
 import DeleteButton from '../components/atoms/DeleteButton';
 import AddItemButton from '../components/atoms/AddItemButton';
 import IconButton from '../components/atoms/IconButton';
@@ -324,4 +326,29 @@ export const SPECIMENS = [
         render: () => <MarkdownNoteContent content={'### Warm-up\nPlay **slowly** at first.\n\n- Scales\n- Arpeggios'} />,
     },
     { id: 'sheetHandle', component: 'layout/SheetHandle', parts: { bar: ':scope > *' }, render: () => <SheetHandle onDismiss={noop} /> },
+    ...['filter', 'associate', 'single'].map((variant) => ({
+        id: `goalPicker.${variant}`,
+        component: 'goals/GoalPicker',
+        parts: { search: 'input[type="text"]', hideCompleted: 'input[type="checkbox"]' },
+        render: () => (
+            <GoalLevelsContext.Provider
+                value={{
+                    getGoalColor: (type) => (type === 'Completed' ? '#3bc57c' : type === 'UltimateGoal' ? '#4f9cf9' : '#8b6fff'),
+                    getGoalSecondaryColor: (type) => (type === 'Completed' ? '#0f271c' : '#181329'),
+                    getGoalIcon: (type) => (type === 'UltimateGoal' ? 'twelvePointStar' : 'triangle'),
+                    getScopedCharacteristics: () => null,
+                }}
+            >
+                <GoalPickerPanel
+                    variant={variant}
+                    goals={[
+                        { id: 'g-root', name: 'Play jazz guitar', type: 'UltimateGoal', parent_id: null },
+                        { id: 'g-child', name: 'Learn Blue Bossa', type: 'ShortTermGoal', parent_id: 'g-root' },
+                    ]}
+                    selectedGoalIds={['g-child']}
+                    onSelectionChange={noop}
+                />
+            </GoalLevelsContext.Provider>
+        ),
+    })),
 ];

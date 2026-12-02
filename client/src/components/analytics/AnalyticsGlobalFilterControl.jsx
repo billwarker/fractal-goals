@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 
 import Button from '../atoms/Button';
 import ActivityFilterModal from '../common/ActivityFilterModal';
-import GoalHierarchySelectionModal from '../goals/GoalHierarchySelectionModal';
+import GoalPickerModal from '../goals/GoalPicker';
 import { normalizeGlobalFilters } from './analyticsGlobalFilters';
 import styles from './AnalyticsGlobalFilterControl.module.css';
 import Input from '../atoms/Input';
@@ -134,7 +134,8 @@ function AnalyticsGlobalFilterControl({
                 </div>
             )}
 
-            <GoalHierarchySelectionModal
+            <GoalPickerModal
+                variant="filter"
                 isOpen={activeModal === 'goals'}
                 title="Filter by Goal"
                 goals={goals}

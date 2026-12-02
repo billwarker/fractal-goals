@@ -10,7 +10,7 @@ import ModalBody from '../atoms/ModalBody';
 import ModalFooter from '../atoms/ModalFooter';
 import Button from '../atoms/Button';
 import Input from '../atoms/Input';
-import GoalHierarchySelectionModal from '../goals/GoalHierarchySelectionModal';
+import GoalPickerModal from '../goals/GoalPicker';
 import FocusConflictNotice from '../programs/FocusConflictNotice';
 import { focusError, isPrunableFocusConflict } from '../../utils/programFocus';
 import styles from './ProgramBuilder.module.css';
@@ -266,17 +266,15 @@ function ProgramBuilderInner({
                 </ModalFooter>
             </Modal>
 
-            <GoalHierarchySelectionModal
+            <GoalPickerModal
+                variant="associate"
                 isOpen={isGoalPickerOpen}
                 onClose={() => setIsGoalPickerOpen(false)}
                 title="Select Target Goals"
                 goals={goals}
                 selectedGoalIds={programData.selectedGoals}
-                selectionMode="multiple"
                 searchPlaceholder="Search target goals..."
                 emptyState="No goals available."
-                highlightSelectionAncestors
-                connectorHighlightMode="lineage"
                 showGoalHighlightHalo
                 onConfirm={handleSelectedGoalsChange}
             />

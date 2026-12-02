@@ -10,7 +10,7 @@ import ModalBody from '../atoms/ModalBody';
 import ModalFooter from '../atoms/ModalFooter';
 import Button from '../atoms/Button';
 import GoalIcon from '../atoms/GoalIcon';
-import GoalHierarchySelector from '../goals/GoalHierarchySelector';
+import GoalPickerModal from '../goals/GoalPicker';
 import { logError } from '../../utils/logger';
 import { isSMART } from '../../utils/smartHelpers';
 import Input from '../atoms/Input';
@@ -117,57 +117,24 @@ function GroupGoalSelectorModal({
     groupName,
     modalLayer,
 }) {
-    const [draftGoalIds, setDraftGoalIds] = useState(selectedGoalIds);
-
-    if (!isOpen) {
-        return null;
-    }
-
-    const handleSave = () => {
-        onSave(draftGoalIds);
-        onClose();
-    };
-    const linkedGoalCount = draftGoalIds.length;
-    const saveLabel = `Save ${linkedGoalCount} Linked ${linkedGoalCount === 1 ? 'Goal' : 'Goals'}`;
-
     return (
-        <Modal
+        <GoalPickerModal
+            variant="associate"
             isOpen={isOpen}
             onClose={onClose}
             title={`Link Goals${groupName ? `: ${groupName}` : ''}`}
-            size="lg"
+            goals={goals}
+            selectedGoalIds={selectedGoalIds}
+            searchPlaceholder="Search goals..."
+            emptyState="No goals found."
+            showAncestorControls={false}
+            showClear={false}
             stackLevel={2}
             layer={modalLayer}
-        >
-            <ModalBody>
-                <GoalHierarchySelector
-                    goals={goals}
-                    selectedGoalIds={draftGoalIds}
-                    onSelectionChange={setDraftGoalIds}
-                    selectionMode="multiple"
-                    searchPlaceholder="Search goals..."
-                    emptyState="No goals found."
-                    highlightSelectionAncestors
-                    showAncestorControls={false}
-                />
-            </ModalBody>
-
-            <ModalFooter>
-                <div className={styles.inlineBlock4}>
-                    <div className={styles.inlineBlock5}>
-                        All activities in this group will be linked to these goals.
-                    </div>
-                    <div className={styles.inlineBlock12}>
-                        <Button variant="secondary" onClick={onClose}>
-                            Cancel
-                        </Button>
-                        <Button variant="primary" onClick={handleSave}>
-                            {saveLabel}
-                        </Button>
-                    </div>
-                </div>
-            </ModalFooter>
-        </Modal>
+            footerHint="All activities in this group will be linked to these goals."
+            confirmLabel={(ids) => `Save ${ids.length} Linked ${ids.length === 1 ? 'Goal' : 'Goals'}`}
+            onConfirm={onSave}
+        />
     );
 }
 

@@ -1,7 +1,7 @@
 import React from 'react';
 
 import StepContainer from '../common/StepContainer';
-import GoalHierarchySelector from '../goals/GoalHierarchySelector';
+import { GoalPickerPanel } from '../goals/GoalPicker';
 import Button from '../atoms/Button';
 import Checkbox from '../atoms/Checkbox';
 import ProgramName from '../atoms/ProgramName';
@@ -75,15 +75,14 @@ function SessionGoalScopePanel({
                 </div>
             ) : (
                 <div className={styles.selectorFrame}>
-                    <GoalHierarchySelector
+                    <GoalPickerPanel
+                        variant="associate"
                         goals={goals}
                         selectedGoalIds={manualGoalIds}
                         lockedGoalIds={automaticGoalIds}
                         lockedGoalLabel="Included by template activities"
                         lockedGoalLegend="Included automatically through template activities and cannot be removed."
                         onSelectionChange={onChange}
-                        highlightSelectionAncestors
-                        connectorHighlightMode="lineage"
                         compactLayout
                         selectionDisabled={selectionDisabled}
                         initialHideCompletedGoals
