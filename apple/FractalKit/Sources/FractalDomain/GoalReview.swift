@@ -59,6 +59,37 @@ public enum GoalReview {
         return (next, pausedDays)
     }
 
+    /// describeNextReview (client/src/utils/goalReview.js): when the next review falls under `cadence`, counted
+    /// from the last review (else the start date, else creation, else today) with paused days left out. "Next
+    /// review Dec 31 · 1 month after the start date (Nov 30)", "Review due today · …", on hold while paused.
+    public static func describeNextReview(cadence: Cadence?, lastReviewOn: String?, deferredUntil: String?,
+                                          pauses: [(String, String?)], startedAt: String?, createdAt: String?,
+                                          paused: Bool, today: String) -> String? {
+        guard let cadence, cadence.value != 0, !cadence.unit.isEmpty, !today.isEmpty else { return nil }
+        let iso = { (value: String?) -> String? in value.flatMap { $0.count >= 10 ? String($0.prefix(10)) : nil } }
+        let last = iso(lastReviewOn)
+        let anchor = last ?? iso(startedAt) ?? iso(createdAt) ?? today
+        let (next, pausedDays) = nextReviewDate(anchor: anchor, cadence: cadence, pauses: pauses, today: today)
+        guard let next else { return nil }
+        let plural = { (count: Int, word: String) in "\(count) \(word)\(count == 1 ? "" : "s")" }
+        if paused {
+            let left = daysBetween(next, today)
+            return left > 0
+                ? "Next review on hold while the goal is paused · \(plural(left, "day")) left when it resumes"
+                : "Next review on hold while the goal is paused · due when it resumes"
+        }
+        let singular = cadence.unit.hasSuffix("s") ? String(cadence.unit.dropLast()) : cadence.unit
+        var reason = "\(plural(cadence.value, singular)) after \(last == nil ? "the start date" : "the last review") "
+            + "(\(GoalTiming.formatDueDate(anchor, today: today)))"
+        if pausedDays > 0 { reason += ", plus \(plural(pausedDays, "day")) paused" }
+        if let deferred = iso(deferredUntil), deferred > next {
+            return "Next review \(GoalTiming.formatDueDate(deferred, today: today)) · deferred from \(GoalTiming.formatDueDate(next, today: today))"
+        }
+        if next == today { return "Review due today · \(reason)" }
+        if next < today { return "Review due since \(GoalTiming.formatDueDate(next, today: today)) · \(reason)" }
+        return "Next review \(GoalTiming.formatDueDate(next, today: today)) · \(reason)"
+    }
+
     static func daysBetween(_ later: String, _ earlier: String) -> Int {
         guard let end = day(later), let start = day(earlier) else { return 0 }
         return Int((end.timeIntervalSince(start) / 86_400).rounded())

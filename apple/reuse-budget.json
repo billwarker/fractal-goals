@@ -1,9 +1,9 @@
 {
   "about": "Places FractalUI builds by hand what a shared component does, per file (apple/scripts/check-native-reuse.mjs). Budgets only fall.",
-  "total": 1144,
+  "total": 1137,
   "byKind": {
-    "handText": 902,
-    "plainButton": 210,
+    "handText": 897,
+    "plainButton": 208,
     "systemMenu": 14,
     "spinner": 9,
     "closeGlyph": 7,
@@ -27,7 +27,7 @@
     "apple/FractalKit/Sources/FractalUI/Goals/GoalChartsCarousel.swift": 21,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalDetailScreens.swift": 57,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalDetailView.swift": 35,
-    "apple/FractalKit/Sources/FractalUI/Goals/GoalFormView.swift": 36,
+    "apple/FractalKit/Sources/FractalUI/Goals/GoalFormView.swift": 29,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalTimelineView.swift": 35,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalsTreeView.swift": 5,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalsView.swift": 20,

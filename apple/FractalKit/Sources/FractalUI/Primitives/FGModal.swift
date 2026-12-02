@@ -132,7 +132,11 @@ private struct ModalCover<Layer: View>: ViewModifier {
                 withTransaction(transaction) { shown = now }
             }
             #if os(iOS)
-            .fullScreenCover(isPresented: $shown, onDismiss: { isPresented = false; onDismiss?() }, content: layer)
+            // A cover is its own presentation: it follows the app's theme itself, so a change made while it's open
+            // (Settings → Appearance) reaches it, not only the screen behind.
+            .fullScreenCover(isPresented: $shown, onDismiss: { isPresented = false; onDismiss?() }) {
+                layer().modifier(AppearanceFollower())
+            }
             #else
             .sheet(isPresented: $shown, onDismiss: { isPresented = false; onDismiss?() }, content: layer)
             #endif

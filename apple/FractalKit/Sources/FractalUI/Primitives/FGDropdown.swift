@@ -18,6 +18,7 @@ private struct FGDropdown<Panel: View>: ViewModifier {
     let margin: CGFloat
     /// The space between trigger and panel.
     let offset: CGFloat
+    var onClosed: (() -> Void)?
     let panel: () -> Panel
     @State private var anchor: CGRect = .zero
     @State private var shown = false
@@ -31,7 +32,7 @@ private struct FGDropdown<Panel: View>: ViewModifier {
                 transaction.disablesAnimations = true
                 withTransaction(transaction) { shown = now }
             }
-            .modifier(Cover(isPresented: $shown, onDismiss: { isPresented = false }) {
+            .modifier(Cover(isPresented: $shown, onDismiss: { isPresented = false; onClosed?() }) {
                 DropdownLayer(anchor: anchor, width: width, hug: hug, align: align, margin: margin, offset: offset, close: { isPresented = false }, panel: panel)
                     .presentationBackground(.clear)
             })
@@ -46,7 +47,7 @@ private struct Cover<Layer: View>: ViewModifier {
 
     func body(content: Content) -> some View {
         #if os(iOS)
-        content.fullScreenCover(isPresented: $isPresented, onDismiss: onDismiss, content: layer)
+        content.fullScreenCover(isPresented: $isPresented, onDismiss: onDismiss) { layer().modifier(AppearanceFollower()) }
         #else
         content.sheet(isPresented: $isPresented, onDismiss: onDismiss, content: layer)
         #endif
@@ -95,8 +96,12 @@ private struct DropdownLayer<Panel: View>: View {
 
 extension View {
     /// Shows `panel` anchored under this view, the web's way (see FGDropdown).
+    /// `onClosed` runs once the panel has gone: navigation from a choice waits for it, as a change made while the
+    /// cover is still closing is dropped.
     func fgDropdown(isPresented: Binding<Bool>, width: CGFloat? = nil, hug: Bool = false, align: FGDropdownAlign = .left,
-                    margin: CGFloat = 12, offset: CGFloat = 6, @ViewBuilder panel: @escaping () -> some View) -> some View {
-        modifier(FGDropdown(isPresented: isPresented, width: width, hug: hug, align: align, margin: margin, offset: offset, panel: panel))
+                    margin: CGFloat = 12, offset: CGFloat = 6, onClosed: (() -> Void)? = nil,
+                    @ViewBuilder panel: @escaping () -> some View) -> some View {
+        modifier(FGDropdown(isPresented: isPresented, width: width, hug: hug, align: align, margin: margin, offset: offset,
+                            onClosed: onClosed, panel: panel))
     }
 }

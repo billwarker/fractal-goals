@@ -169,6 +169,100 @@ struct FGTextField: View {
     }
 }
 
+/// The web's Input with `type="date"`, as a phone's browser shows it: the Input's box with the day written out
+/// ("Nov 30, 2026") or an empty field, and the calendar under it in the web's dropdown, with Clear. Not the
+/// system's compact date chip. `day` is "yyyy-MM-dd" or empty; `earliest`/`latest` are the input's min/max.
+/// @web atoms/Input
+struct FGDateField: View {
+    let label: String?
+    @Binding var day: String
+    var earliest = ""
+    var latest = ""
+    var placeholder = "mm/dd/yyyy"
+    var size: FGTextField.Size = .md
+    @State private var open = false
+
+    init(_ label: String? = nil, day: Binding<String>, earliest: String = "", latest: String = "",
+         placeholder: String = "mm/dd/yyyy", size: FGTextField.Size = .md) {
+        self.label = label
+        _day = day
+        self.earliest = earliest
+        self.latest = latest
+        self.placeholder = placeholder
+        self.size = size
+    }
+
+    private static let iso: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "UTC")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
+
+    private static let shown: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US")
+        formatter.timeZone = TimeZone(identifier: "UTC")
+        formatter.dateFormat = "MMM d, yyyy"
+        return formatter
+    }()
+
+    var body: some View {
+        let spec = size == .sm ? ComponentSpecs.inputSm : size == .bare ? ComponentSpecs.inputBare : ComponentSpecs.inputDefault
+        let labelBox = spec[part: "label"] ?? spec.root
+        let field = spec[part: "field"] ?? spec.root
+        let line = field.height - field.padding.top - field.padding.bottom - 2 * field.borderWidth
+        let date = Self.iso.date(from: day)
+        VStack(alignment: .leading, spacing: 0) {
+            if let label, size != .bare { Text(label).specText(labelBox).padding(.bottom, labelBox.space(to: field)).accessibilityHidden(true) }
+            Button { open.toggle() } label: {
+                HStack(spacing: 0) {
+                    Text(date.map(Self.shown.string(from:)) ?? placeholder)
+                        .font(field.font)
+                        .foregroundStyle(date == nil ? AnyShapeStyle(Palette.textMuted) : AnyShapeStyle(field.foreground))
+                    Spacer(minLength: 0)
+                    FGIcon(WebIcons.calendar).foregroundStyle(Palette.textMuted)
+                }
+                .frame(maxWidth: .infinity, minHeight: line, maxHeight: line)
+                .specFrame(field)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(BareButtonStyle())
+            .accessibilityLabel(label ?? placeholder)
+            .accessibilityValue(date.map(Self.shown.string(from:)) ?? "Empty")
+            .fgDropdown(isPresented: $open, hug: true, align: .left, margin: FGDateField.margin) {
+                VStack(alignment: .trailing, spacing: Metric.spacing("sm")) {
+                    DatePicker("", selection: Binding(get: { date ?? Date() }, set: { day = Self.iso.string(from: $0); open = false }),
+                               in: (Self.iso.date(from: earliest) ?? .distantPast)...(Self.iso.date(from: latest) ?? .distantFuture),
+                               displayedComponents: .date)
+                        .datePickerStyle(.graphical)
+                        .labelsHidden()
+                        .environment(\.timeZone, TimeZone(identifier: "UTC")!)
+                    if date != nil {
+                        Button("Clear") { day = ""; open = false }.buttonStyle(.fg(.link))
+                    }
+                }
+                .padding(Metric.spacing("sm"))
+                .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border))
+            }
+        }
+    }
+
+    static let margin: CGFloat = 8 // web: client/src/hooks/useAnchoredPortalPosition.js margin
+}
+
+/// The older name for a bare FGDateField, kept so every date field takes the web's look at once; new code uses
+/// FGDateField.
+struct DateField: View {
+    @Binding var day: String
+    var earliest = ""
+    var latest = ""
+
+    var body: some View { FGDateField(day: $day, earliest: earliest, latest: latest, size: .bare) }
+}
+
 /// The web's ViewToggleTabs: a segmented row of tabs on a track.
 /// @web common/ViewToggleTabs
 struct FGToggleTabs<Value: Hashable>: View {

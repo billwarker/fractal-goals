@@ -81,6 +81,19 @@ extension GoalDetailModel {
     /// The goal's level: whether it reviews, its cadence and due-date horizon.
     public var levelConfig: JSONValue? { goal.flatMap { levels.level(for: $0) } }
     public var usesReviews: Bool { levelConfig?["uses_reviews"]?.bool ?? false }
+
+    /// GoalReviewCadence's "next review" line for the cadence and start date being edited.
+    public func nextReviewLine(_ values: GoalFormValues) -> String? {
+        let pauses = (review?["pauses"]?.array ?? []).compactMap { pause -> (String, String?)? in
+            guard let on = pause["paused_on"]?.string else { return nil }
+            return (on, pause["resumed_on"]?.string)
+        }
+        return GoalReview.describeNextReview(cadence: values.reviewCadence ?? levelCadence ?? GoalReview.Cadence(value: 1, unit: "months"),
+                                             lastReviewOn: review?["last_review_on"]?.string,
+                                             deferredUntil: review?["deferred_until"]?.string, pauses: pauses,
+                                             startedAt: values.startedAt.isEmpty ? nil : values.startedAt,
+                                             createdAt: Self.field(goal, "created_at")?.string, paused: paused, today: reviewToday)
+    }
     public var levelCadence: GoalReview.Cadence? {
         guard let value = levelConfig?["review_cadence_value"]?.number, let unit = levelConfig?["review_cadence_unit"]?.string else {
             return nil

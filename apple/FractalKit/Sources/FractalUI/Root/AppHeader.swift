@@ -33,6 +33,7 @@ struct AppHeader: View {
     @Environment(\.viewport) private var viewport
     @Environment(\.switchMainPage) private var switchMainPage
     @State private var switcherOpen = false
+    @State private var switchingTo: Route?
     @State private var settingsOpen = false
 
     var body: some View {
@@ -94,7 +95,11 @@ struct AppHeader: View {
         }
         .buttonStyle(BareButtonStyle())
         .accessibilityLabel("Switch fractal")
-        .fgDropdown(isPresented: $switcherOpen, margin: 12, offset: 8) { switcherMenu }
+        .fgDropdown(isPresented: $switcherOpen, margin: 12, offset: 8, onClosed: {
+            guard let next = switchingTo else { return }
+            switchingTo = nil
+            path = [next]
+        }) { switcherMenu }
     }
 
     /// .fractalSwitcherMenu: the screen's width less 12pt each side, rows with no rules between them.
@@ -110,9 +115,11 @@ struct AppHeader: View {
                 ForEach(model.otherFractals, id: \.id) { fractal in
                     let levels = app.goalLevels(rootId: fractal.id)
                     Button {
-                        switcherOpen = false
+                        // The switch waits for the dropdown to close (fgDropdown's onClosed): made while it's
+                        // closing, the navigation was dropped and the fractal didn't change.
                         model.remember(fractal.id)
-                        path = [(current ?? .goals).route(fractal.id)]
+                        switchingTo = (current ?? .goals).route(fractal.id)
+                        switcherOpen = false
                     } label: {
                         HStack(spacing: Metric.spacing("sm")) {
                             GoalIcon(shape: levels.icon(for: fractal.goal),

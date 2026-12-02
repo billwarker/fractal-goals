@@ -10,7 +10,7 @@ private enum GoalHierarchyLayout {
     static let rowMinHeight: CGFloat = 28 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionTreeRow
     static let rowPadY: CGFloat = 6 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionNodeContent
     static let iconTopOffset: CGFloat = 1 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionIconSlot
-    static let haloPadding: CGFloat = 4 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionIconSlotBranchActive
+    static let haloPadding: CGFloat = 5 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionIconSlotBranchActive
     static let gutterGap: CGFloat = 10 // web: client/src/components/goals/GoalPicker.module.css .controlRow
     static let addIconSize: CGFloat = 14 // web: client/src/components/goals/GoalHierarchyList.module.css .addSubGoalButton
     static let titleSize: CGFloat = 15 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionNodeTitle
@@ -20,7 +20,10 @@ private enum GoalHierarchyLayout {
     static let linePlain: CGFloat = 1 // web: client/src/components/goals/GoalHierarchyList.module.css .connectorLine
     static let dashLength: CGFloat = 5 // web: client/src/components/goals/GoalHierarchyList.module.css .connectorDashed
     static let completedOpacity: Double = 0.88 // web: client/src/design-tokens.css --tree-highlight-opacity
-    static let haloOpacity: Double = 0.24 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionIconSlotBranchActive
+    static let haloRingWidth: CGFloat = 2 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionIconSlotBranchActive
+    static let haloRingOpacity: Double = 0.72 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionIconSlotBranchActive
+    static let haloGlowOpacity: Double = 0.52 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionIconSlotBranchActive
+    static let haloGlowBlur: CGFloat = 8 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionIconSlotBranchActive
 }
 
 private struct GoalHierarchyIconAnchors: PreferenceKey {
@@ -229,11 +232,16 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
             size: Layout.iconSize
         )
         .frame(width: Layout.iconSize, height: Layout.iconSize)
-        .background {
+        .overlay {
+            // .sessionIconSlotBranchActive::after: a gold ring 5pt outside the icon (2pt of the secondary brand
+            // colour at 72%) with a soft glow, over the icon.
             if showGoalHighlightHalo && isHighlighted {
+                let ring = ThemeColor("color-brand-secondary").color(dark: scheme == .dark)
                 Circle()
-                    .fill(Palette.brand.opacity(Layout.haloOpacity))
+                    .strokeBorder(ring.opacity(Layout.haloRingOpacity), lineWidth: Layout.haloRingWidth)
                     .frame(width: Layout.iconSize + Layout.haloPadding * 2, height: Layout.iconSize + Layout.haloPadding * 2)
+                    .shadow(color: ring.opacity(Layout.haloGlowOpacity), radius: Layout.haloGlowBlur / 2)
+                    .allowsHitTesting(false)
             }
         }
 

@@ -49,11 +49,13 @@ struct GoalFormView: View {
                 .accessibilityLabel("Attach pictures, video or audio")
             }
             if creating == nil, model.usesReviews {
-                field("Review (SMART)") { ReviewCadenceEditor(values: $values, levelCadence: model.levelCadence) }
+                field("Review (SMART)") {
+                    ReviewCadenceEditor(values: $values, levelCadence: model.levelCadence, next: model.nextReviewLine(values))
+                }
             }
             HStack(alignment: .top, spacing: Metric.spacing("lg")) {
-                field("Start date") { DateField(day: $values.startedAt, latest: values.deadline) }
-                field("Deadline") { DateField(day: $values.deadline, earliest: values.startedAt) }
+                field("Start date") { FGDateField(day: $values.startedAt, latest: values.deadline, size: .bare).accessibilityLabel("Start date") }
+                field("Deadline") { FGDateField(day: $values.deadline, earliest: values.startedAt, size: .bare).accessibilityLabel("Deadline") }
             }
             Text("Activity before the start date and after the deadline doesn’t count toward completion.")
                 .font(Metric.font("xs")).foregroundStyle(Palette.textMuted).padding(.top, -8)
@@ -87,68 +89,45 @@ struct GoalFormView: View {
     }
 }
 
-/// A date input as the web's: the day or empty, with a clear.
-struct DateField: View {
-    @Binding var day: String
-    var earliest = ""
-    var latest = ""
-
-    var body: some View {
-        HStack {
-            if let date = CalendarHeatmapView.date(day) {
-                DatePicker("", selection: Binding(get: { date }, set: { day = CalendarHeatmapView.format($0) }),
-                           in: (CalendarHeatmapView.date(earliest) ?? .distantPast)...(CalendarHeatmapView.date(latest) ?? .distantFuture),
-                           displayedComponents: .date)
-                    .labelsHidden()
-                    .environment(\.timeZone, TimeZone(identifier: "UTC")!)
-                Spacer(minLength: 0)
-                Button { day = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.textMuted) }
-                    .buttonStyle(.plain).accessibilityLabel("Clear date")
-            } else {
-                Button("Set date") { day = CalendarHeatmapView.format(Date()) }
-                    .font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
-                Spacer(minLength: 0)
-            }
-        }
-        .inputBox(height: 44)
-    }
-}
-
 /// GoalReviewCadence.jsx: "Review this goal", then every N days/weeks/months/years ("level default"
 /// while it follows the level's).
 struct ReviewCadenceEditor: View {
     @Binding var values: GoalFormValues
     let levelCadence: GoalReview.Cadence?
+    /// When the next review falls under the cadence shown (GoalDetailModel.nextReviewLine).
+    var next: String?
 
     var body: some View {
         let shown = values.reviewCadence ?? levelCadence ?? GoalReview.Cadence(value: 1, unit: "months")
         VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-            Button { values.reviewsOn.toggle() } label: {
-                HStack(spacing: Metric.spacing("sm")) {
-                    PickerCheck(checked: values.reviewsOn).scaleEffect(0.8).frame(width: 16, height: 16)
-                    Text("Review this goal").font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
-                }
-            }
-            .buttonStyle(.plain)
+            Toggle(isOn: $values.reviewsOn) { FGText("Review this goal", size: .sm) }
+                .toggleStyle(.fgCheckbox)
             if values.reviewsOn {
                 HStack(spacing: Metric.spacing("sm")) {
-                    Text("every").font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
-                    Stepper(value: Binding(get: { shown.value }, set: { set(GoalReview.Cadence(value: max(1, min($0, 999)), unit: shown.unit)) }),
-                            in: 1...999) {
-                        Text("\(shown.value)").font(Metric.font("md")).monospacedDigit()
-                    }
-                    .fixedSize()
-                    Picker("Unit", selection: Binding(get: { shown.unit }, set: { set(GoalReview.Cadence(value: shown.value, unit: $0)) })) {
-                        ForEach(GoalReview.cadenceUnits, id: \.self) { Text($0) }
-                    }
-                    .labelsHidden()
-                    if values.reviewCadence == nil {
-                        Text("(level default)").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
-                    }
+                    FGText("every", size: .sm, tone: .secondary)
+                    // The web's number input and Select, not a system stepper and menu.
+                    FGTextField(text: Binding(get: { String(shown.value) }, set: { text in
+                        guard let value = Int(text.filter(\.isNumber)) else { return }
+                        set(GoalReview.Cadence(value: max(1, min(value, 999)), unit: shown.unit))
+                    }), size: .sm)
+                        #if os(iOS)
+                        .keyboardType(.numberPad)
+                        #endif
+                        .frame(width: ReviewCadenceEditor.amountWidth)
+                        .accessibilityLabel("Review cadence amount")
+                    FGSelect(label: nil, options: GoalReview.cadenceUnits.map { ($0, $0) },
+                             selection: Binding(get: { shown.unit }, set: { set(GoalReview.Cadence(value: shown.value, unit: $0)) }),
+                             size: .sm)
+                        .fixedSize()
+                        .accessibilityLabel("Review cadence unit")
+                    if values.reviewCadence == nil { FGText("(level default)", size: .xs, tone: .muted) }
                 }
+                if let next { FGText(next, size: .xs, tone: .muted) }
             }
         }
     }
+
+    static let amountWidth: CGFloat = 56 // web: client/src/components/goalDetail/GoalReviewCadence.module.css .amount
 
     /// Picking the level's own cadence clears the goal's.
     private func set(_ cadence: GoalReview.Cadence) {
