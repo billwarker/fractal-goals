@@ -42,6 +42,17 @@ final class PerformanceTests: XCTestCase {
             }
         }
 
+        // Switching with the header's tabs: the pages kept from before show at once.
+        phase("switch")
+        app.openPage("/\(Self.root)/goals", theme: "light")
+        for _ in 0..<Self.runs {
+            for tab in ["SESSIONS", "NOTES", "GOALS"] {
+                let before = count("page")
+                app.buttons[tab].firstMatch.tap()
+                XCTAssertTrue(wait(for: "page", after: before), "\(tab) shows its content")
+            }
+        }
+
         phase("goal-detail")
         app.openPage("/\(Self.root)/goals", theme: "light")
         for _ in 0..<Self.runs {

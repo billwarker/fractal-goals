@@ -21,8 +21,11 @@ const median = (values) => {
     return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 };
 
-/** A page's measure name from its link: `/<root>/session/<id>` → `page:session`. */
-const pageName = (detail) => `page:${detail.split('/').filter(Boolean)[1] ?? detail}`;
+/** A page's measure name: from its link (`/<root>/session/<id>` → `page:session`), or a header tab
+ * switch (`switch/sessions` → `switch:sessions`). */
+const pageName = (detail) => (detail.startsWith('switch/')
+    ? `switch:${detail.slice('switch/'.length)}`
+    : `page:${detail.split('/').filter(Boolean)[1] ?? detail}`);
 
 const samples = {};
 const add = (name, ms) => { (samples[name] ??= []).push(ms); };

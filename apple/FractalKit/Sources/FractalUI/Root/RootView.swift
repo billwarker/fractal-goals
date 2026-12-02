@@ -104,6 +104,7 @@ struct MainView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
     @State private var path: [Route] = MainView.startPath
+    @State private var pages = PageModels()
 
     /// UI tests can open straight at a page by its web path (`FRACTAL_UI_START=/<root>/programs`, or an open
     /// link: UITestControl), rather than picking the fractal and finding the page each time.
@@ -117,12 +118,22 @@ struct MainView: View {
                 .navigationDestination(for: Route.self) { route in
                     switch route {
                     case .web(let path): WebScreen(path: path)
-                    case .goals(let rootId): GoalsView(model: GoalsModel(app: model, rootId: rootId), path: $path)
-                    case .sessions(let rootId): SessionsView(model: SessionsModel(app: model, rootId: rootId), path: $path)
-                    case .notes(let rootId): NotesView(model: NotesModel(app: model, rootId: rootId), path: $path)
-                    case .programs(let rootId): ProgramsView(model: ProgramCalendarModel(app: model, rootId: rootId), path: $path)
+                    case .goals(let rootId):
+                        GoalsView(model: pages.model("goals:\(rootId)", make: { GoalsModel(app: model, rootId: rootId) },
+                                                     reads: { await $0.observe() }), path: $path)
+                    case .sessions(let rootId):
+                        SessionsView(model: pages.model("sessions:\(rootId)", make: { SessionsModel(app: model, rootId: rootId) },
+                                                        reads: { await $0.observe() }), path: $path)
+                    case .notes(let rootId):
+                        NotesView(model: pages.model("notes:\(rootId)", make: { NotesModel(app: model, rootId: rootId) },
+                                                     reads: { await $0.observe() }), path: $path)
+                    case .programs(let rootId):
+                        ProgramsView(model: pages.model("programs:\(rootId)", make: { ProgramCalendarModel(app: model, rootId: rootId) },
+                                                        reads: { await $0.observePrograms() }), path: $path)
                     case .program(let rootId, let programId):
-                        ProgramsView(model: ProgramCalendarModel(app: model, rootId: rootId, focusProgramId: programId), path: $path)
+                        ProgramsView(model: pages.model("program:\(programId)", make: {
+                            ProgramCalendarModel(app: model, rootId: rootId, focusProgramId: programId)
+                        }, reads: { await $0.observePrograms() }), path: $path)
                     case .settings(let rootId, let section): SettingsView(model: SettingsModel(app: model, rootId: rootId), open: section, path: $path)
                     case .createSession(let rootId, let source, let activities):
                         CreateSessionView(model: CreateSessionModel(app: model, rootId: rootId,
@@ -133,7 +144,8 @@ struct MainView: View {
                     case .analytics(let rootId, let viewId):
                         AnalyticsView(model: AnalyticsModel(app: model, rootId: rootId, initialViewId: viewId), path: $path)
                     case .goal(let rootId, let goalId, let reviewNoteId):
-                        GoalsView(model: GoalsModel(app: model, rootId: rootId), path: $path,
+                        GoalsView(model: pages.model("goals:\(rootId)", make: { GoalsModel(app: model, rootId: rootId) },
+                                                     reads: { await $0.observe() }), path: $path,
                                   initialGoalId: goalId, initialReviewNoteId: reviewNoteId)
                     case .session(let rootId, let sessionId, let instanceId):
                         SessionDetailView(model: SessionDetailModel(app: model, rootId: rootId, sessionId: sessionId,
@@ -151,6 +163,7 @@ struct MainView: View {
                     .accessibilityValue("\(UITestControl.shared.generation)")
             }
         }
+        .onDisappear { pages.stopAll() }
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active { model.startPolling() } else { model.stopPolling() }
         }

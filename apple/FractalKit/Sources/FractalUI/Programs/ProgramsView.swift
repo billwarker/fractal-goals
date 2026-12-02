@@ -150,7 +150,6 @@ struct ProgramsView: View {
                 DispatchQueue.main.async { Perf.finish("page") }
             }
         }
-        .task { await model.observePrograms() }
         .fgModal(item: $sheet) { which in
             switch which {
             case .options:

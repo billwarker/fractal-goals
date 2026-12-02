@@ -2,6 +2,9 @@ import FractalAPI
 import FractalDesign
 import FractalFeatures
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// The mobile branch of components/layout/NavigationHeader.jsx, sized as AppRouter.module.css sets it
 /// at phone widths: one row that scrolls sideways, holding the fractal switcher, the session action,
@@ -179,7 +182,23 @@ struct AppHeader: View {
         let selected = section == current
         return Button {
             guard !selected else { return }
-            path.append(section.route(model.rootId))
+            // Speed tests: from the tap to the page's content (each page's `Perf.finish("page")`).
+            Perf.mark("page", "page", "switch/\(section.rawValue.lowercased())")
+            // The page swaps in place with no slide (the grid and header stay put), as the web's router does.
+            // The navigation stack's push is UIKit's, so its animation is switched off for this one change too.
+            #if canImport(UIKit)
+            UIView.setAnimationsEnabled(false)
+            #endif
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) {
+                let route = section.route(model.rootId)
+                if let last = path.last, last.isMainPage { path[path.count - 1] = route } else { path.append(route) }
+            }
+            #if canImport(UIKit)
+            // Back on once the swap is done (UI tests keep them off throughout).
+            DispatchQueue.main.async { if !UITestControl.enabled { UIView.setAnimationsEnabled(true) } }
+            #endif
         } label: {
             Text(section.rawValue.uppercased())
                 .font(Metric.font(size: 10, weight: .semibold))

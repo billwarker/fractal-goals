@@ -155,6 +155,14 @@ public final class GoalsModel {
         }
     }
 
+    /// The levels and completed colours again (they come with the user and the sync, not with the goals).
+    public func refreshLevels() {
+        let next = app.goalLevels(rootId: rootId)
+        guard next != levels else { return }
+        levels = next
+        rebuild()
+    }
+
     private func observeGoals() async {
         guard let mirror = app.account?.mirror else { return }
         do {

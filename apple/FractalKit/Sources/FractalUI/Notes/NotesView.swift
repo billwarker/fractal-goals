@@ -33,7 +33,8 @@ struct NotesView: View {
             // PageHeader with its copy visually hidden at phone width: an empty bar, 12 pt either side.
             Color.clear
                 .frame(height: 24)
-                .background(Palette.appBackground)
+                // The page's 16pt grid under all of it, loading or not.
+        .gridPaper(spacing: Metric.spacing("lg"))
                 .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
                 .accessibilityElement()
                 .accessibilityLabel("Notes, \(model.total) note\(model.total == 1 ? "" : "s")")
@@ -98,7 +99,6 @@ struct NotesView: View {
                 EmptyView()
             }
         }
-        .task { await model.observe() }
         // Speed tests: the page's content is on screen (Perf.mark("page") in UITestControl).
         .onChange(of: model.loaded, initial: true) { _, ready in
             if ready {
@@ -131,8 +131,7 @@ struct NoteTimelineList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !model.loaded {
-                Text("Loading notes…").font(Metric.font("md")).foregroundStyle(Palette.textMuted)
-                    .frame(maxWidth: .infinity).padding(.vertical, Metric.spacing("xl"))
+                FGLoadingState(label: "Loading notes…")
             } else if model.days.isEmpty {
                 Text(empty)
                     .font(Metric.font("md")).foregroundStyle(Palette.textMuted).multilineTextAlignment(.center)

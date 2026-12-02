@@ -40,7 +40,7 @@ struct GoalsView: View {
                                    open: openGoal, addChild: openAddChild)
                     }
                 } else {
-                    ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                    FGLoadingState(label: "Loading your goals…", variant: .page).frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 GoalsOptionsBar(width: viewport.width, model: model)
             }
@@ -70,7 +70,9 @@ struct GoalsView: View {
             .animation(.timingCurve(0.2, 0, 0, 1.2, duration: GoalsView.openDuration), value: openGoalId) // --ease-emphasized
         }
         .gridPaper()
-        .task { await model.observe() }
+        // Completed goals take the user's colours (Settings → Appearance) and the levels the last sync kept.
+        .onChange(of: app.user?["preferences"]) { model.refreshLevels() }
+        .onChange(of: app.syncedAt) { model.refreshLevels() }
         // Speed tests: the page's content is on screen (Perf.mark("page") in UITestControl).
         .onChange(of: model.tree != nil, initial: true) { _, ready in
             if ready {

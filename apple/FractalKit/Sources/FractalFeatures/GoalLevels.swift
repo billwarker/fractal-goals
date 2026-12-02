@@ -5,7 +5,7 @@ import Foundation
 /// Goal levels and how a goal looks, as contexts/GoalLevelsContext.jsx resolves them: the effective level
 /// for a fractal (the system's, then the user's own, then the fractal's overrides, by name, as
 /// services/_goal_helpers.py builds them), and its colours adapted to the theme.
-public struct GoalLevels: Sendable {
+public struct GoalLevels: Sendable, Equatable {
     public let levels: [JSONValue]
     /// The user's completed-goal colours (Settings → Appearance).
     public let preferences: JSONValue?

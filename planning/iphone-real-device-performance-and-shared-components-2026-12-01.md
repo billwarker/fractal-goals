@@ -301,3 +301,15 @@ What the code shows behind each group:
     - Pages re-read whole tables on every visit, because every visit builds a new page model. Fix: keep page models between switches (P3 app shell) and cache decoded records.
     - The notes timeline reads all 2,000 notes.
     - The test's Goal Detail and card taps still miss; that's the test, not the app.
+- **2026-12-02, step 4: the app shell (first pass).**
+  - **What changed:**
+    - Header tabs swap the main page in place, with no slide; the transaction and UIKit animations are off for that change.
+    - Main-page models are kept for the fractal's session (`PageModels`), their reads running while away.
+    - Sessions and Notes draw their grid on the whole page from the first frame.
+    - The web's loading states (`FGLoadingState`) on Goals, Sessions and Notes.
+    - Completed colours follow preferences and synced levels.
+  - **Tab switches:** Notes 0.30 s, Sessions 0.68 s, Goals 0.74 s (budget 0.1 s). The data is ready, but the page's views rebuild: the 300-goal tree's layout and the session cards.
+  - **Next:**
+    - lay out the goal tree once, off the main thread, and keep it;
+    - keep page views (not only models) between switches;
+    - make the cards' content cheaper.

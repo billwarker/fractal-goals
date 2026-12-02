@@ -46,7 +46,8 @@ struct SessionsView: View {
                 .gridPaper(spacing: Metric.spacing("lg"))
             }
         }
-        .background(Palette.appBackground)
+        // The page's 16pt grid under all of it, loading or not (App.css under Sessions.module.css's phone size).
+        .gridPaper(spacing: Metric.spacing("lg"))
         .overlay(alignment: .bottom) {
             if !isWide {
                 MobilePageFooter(label: filtersOpen ? "Hide Filters" : "Show Filters", expanded: filtersOpen) {
@@ -75,7 +76,6 @@ struct SessionsView: View {
                 EmptyView()
             }
         }
-        .task { await model.observe() }
         // Speed tests: the page's content is on screen (Perf.mark("page") in UITestControl).
         .onChange(of: model.loaded, initial: true) { _, ready in
             if ready {
@@ -126,8 +126,7 @@ struct SessionsView: View {
     @ViewBuilder private var list: some View {
         VStack(spacing: 20) {
             if !model.loaded {
-                Text("Loading session data...").font(Metric.font("md")).foregroundStyle(Palette.textMuted)
-                    .padding(40)
+                FGLoadingState(label: "Loading sessions…")
             } else if model.cards.isEmpty {
                 Text(model.query.hasActiveFilters
                      ? "No sessions match the current filters. Clear a filter or widen the dates."

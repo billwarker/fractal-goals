@@ -25,6 +25,15 @@ public enum Route: Hashable {
     /// Programs showing one program (`/programs/{id}`).
     case program(rootId: String, programId: String)
 
+    /// The pages the header's tabs switch between: they swap in place, as the web's router does, rather than
+    /// stacking up.
+    var isMainPage: Bool {
+        switch self {
+        case .goals, .sessions, .notes, .programs, .analytics: true
+        default: false
+        }
+    }
+
     /// A web path, as the native screen when there is one: "/{root}/session/{id}?activityInstanceId=…"
     /// opens Session Detail; anything not yet native opens the embedded web.
     static func page(_ path: String) -> Route {
