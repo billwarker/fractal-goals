@@ -305,3 +305,11 @@
     font-weight: 700;
     color: var(--color-brand-primary, #38bdf8);
 }
+
+.flowTreeVisible {
+    opacity: 1;
+}
+
+.flowTreeHidden {
+    opacity: 0;
+}

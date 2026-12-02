@@ -14,3 +14,16 @@
     position: relative;
     overflow: hidden;
 }
+
+.viewWrapper {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.viewWrapperDebug {
+    border: 2px solid var(--color-brand-danger);
+}

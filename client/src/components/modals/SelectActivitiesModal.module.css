@@ -127,3 +127,15 @@
 .activityNameActive {
     color: var(--color-brand-success);
 }
+
+.footerActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-md);
+    flex-direction: row;
+    width: 100%;
+}
+
+.footerActionsMobile {
+    flex-direction: column-reverse;
+}

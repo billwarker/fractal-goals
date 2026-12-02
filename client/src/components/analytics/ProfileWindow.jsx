@@ -405,7 +405,7 @@ function ProfileWindow({
                             event.stopPropagation();
                             if (canClose) onClose();
                         }}
-                        style={{ padding: '0 8px', minWidth: '32px' }}
+                        className={styles.inlineBlock2}
                         aria-label="Close analytics window"
                         title={canClose ? 'Close analytics window' : 'At least one analytics panel is required'}
                         disabled={!canClose}

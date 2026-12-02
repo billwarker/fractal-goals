@@ -830,15 +830,7 @@ function FractalGoals() {
         <div className={`fractal-page-container ${styles.inlineBlock1}`}>
             <div className={`fractal-main-layout ${styles.inlineBlock2}`}>
                 <div
-                    className="fractal-view-wrapper"
-                    style={{
-                        flex: 1,
-                        minWidth: 0,
-                        height: '100%',
-                        border: debugMode ? '2px solid var(--color-brand-danger)' : 'none',
-                        boxSizing: 'border-box',
-                        position: 'relative'
-                    }}
+                    className={`fractal-view-wrapper ${styles.viewWrapper} ${debugMode ? styles.viewWrapperDebug : ''}`}
                 >
                     {/* The tree's controls leave with it while an expanded goal chart replaces it. */}
                     {!expandedChart.activeChart && (

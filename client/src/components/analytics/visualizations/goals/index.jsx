@@ -99,7 +99,7 @@ export function GoalTimeDistributionControls({ context }) {
                     </Button>
                 ))}
             </div>
-            <label className={`sessions-query-field ${styles.inlineBlock1}`}>
+            <label className={`sessions-query-field ${styles.goalQueryField}`}>
                 <span>Stack goals by level</span>
                 <Select unstyled
                     value={rank ?? ''}

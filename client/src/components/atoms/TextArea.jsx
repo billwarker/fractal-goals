@@ -29,8 +29,7 @@ const TextArea = forwardRef(({
                 ref={ref}
                 id={inputId}
                 rows={rows}
-                className={`${styles.input} ${error ? styles.hasError : ''}`}
-                style={{ resize: 'vertical' }}
+                className={`${styles.input} ${styles.textarea} ${error ? styles.hasError : ''}`}
                 aria-invalid={!!error}
                 aria-describedby={errorId}
                 {...props}

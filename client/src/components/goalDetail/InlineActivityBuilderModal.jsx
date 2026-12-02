@@ -23,7 +23,7 @@ function InlineActivityBuilderModal({ rootId, goalId = null, activityGroups = []
             <div className={styles.topLayerModalContent} onClick={(event) => event.stopPropagation()}>
                 <div className={styles.activityBuilderHeader}>
                     <Button unstyled onClick={onCancel} className={styles.backButton} aria-label="Back">←</Button>
-                    <h3 className={styles.inlineBlock1}>
+                    <h3 className={styles.inlineActivityTitle}>
                         {draftName.trim()
                             ? `${activityTemplate ? 'Copy Activity' : 'Create New Activity'}: ${draftName.trim()}`
                             : (activityTemplate ? 'Copy Activity' : 'Create New Activity')}

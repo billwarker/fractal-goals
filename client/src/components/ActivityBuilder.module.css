@@ -325,19 +325,19 @@
     cursor: pointer;
 }
 
-.inlineBlock1 {
+.associationsLabel {
     font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
     font-weight: 600;
 }
 
 .inlineBlock2 {
-    font-size: var(--font-size-2xs);
+    font-size: 10px; /* one-off: migrated inline style */
     color: var(--color-text-muted);
     margin-top: var(--spacing-sm);
 }
 
-.inlineBlock1 {
+.splitsLabel {
     color: var(--color-text-secondary);
     font-weight: 600;
 }

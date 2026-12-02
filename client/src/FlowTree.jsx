@@ -332,8 +332,7 @@ const FlowTree = React.forwardRef(({
     return (
         <div
             ref={flowTreeContainerRef}
-            className={styles.flowTreeContainer}
-            style={{ opacity: isVisible ? 1 : 0 }}
+            className={`${styles.flowTreeContainer} ${isVisible ? styles.flowTreeVisible : styles.flowTreeHidden}`}
         >
             <ReactFlow
                 nodes={nodes}

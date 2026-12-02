@@ -314,3 +314,25 @@
     padding: 15px; /* one-off: migrated inline style */
     margin-top: 10px; /* one-off: migrated inline style */
 }
+
+.groupContainerCard {
+    margin-bottom: var(--spacing-xl);
+    margin-left: 0;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-bg-card-alt);
+    padding: 20px var(--spacing-xl); /* one-off: migrated inline style */
+    border-radius: var(--border-radius-md);
+}
+
+.groupContainerRoot {
+    border: none;
+    border-radius: 0;
+}
+
+.groupTitleRoot {
+    font-size: 20px; /* one-off: migrated inline style */
+}
+
+.groupTitleNested {
+    font-size: 18px; /* one-off: migrated inline style */
+}

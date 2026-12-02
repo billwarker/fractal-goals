@@ -682,8 +682,7 @@ function TemplateBuilderModalContent({
 
             {alertModal.show && createPortal(
                 <ModalBackdrop
-                    className={styles.secondaryModalOverlay}
-                    style={{ zIndex: 3400 }}
+                    className={`${styles.secondaryModalOverlay} ${styles.alertBackdrop}`}
                     onClose={closeAlertModal}
                 >
                     <div

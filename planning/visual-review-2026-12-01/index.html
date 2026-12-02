@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Web Atom Migration — Visual Review (eae90c70 → current)</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 24px; background: #0f1117; color: #e6edf3; }
+  h1, h2 { margin: 0 0 12px; }
+  .summary { display: flex; gap: 16px; flex-wrap: wrap; margin: 16px 0 24px; }
+  .stat { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px 16px; }
+  .stat strong { display: block; font-size: 22px; }
+  .pair { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+  .pair-header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+  .badge { background: #9e6a03; color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .meta { color: #8b949e; font-size: 13px; margin-bottom: 12px; }
+  .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .trio figure { margin: 0; }
+  .trio figcaption { font-size: 12px; color: #8b949e; margin-bottom: 4px; }
+  .trio img { width: 100%; height: auto; border: 1px solid #30363d; border-radius: 6px; background: #000; }
+  details { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px 16px; margin-top: 24px; }
+  summary { cursor: pointer; font-weight: 600; }
+  ul.unchanged { columns: 2; font-size: 13px; color: #8b949e; margin-top: 12px; }
+</style>
+</head>
+<body>
+  <h1>Web Atom Migration — Visual Review (<code>eae90c70</code> → current)</h1>
+  <div class="summary">
+    <div class="stat"><span>Total pairs compared</span><strong>192</strong></div>
+    <div class="stat"><span>Changed pairs</span><strong>53</strong></div>
+    <div class="stat"><span>Unchanged (0 diff px)</span><strong>139</strong></div>
+    <div class="stat"><span>New recipes (after-only)</span><strong>10</strong></div>
+    <div class="stat"><span>Max pixel diff</span><strong>24.1182%</strong></div>
+  </div>
+
+  <h2>Changed pairs (53)</h2>
+  
+  <section class="pair">
+    <div class="pair-header">
+      <strong>recipes/light/goals.detail.add-chart.png</strong>
+      <span class="badge">24.118% (27,350 px, size 840×111 → 840×135)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter<br /><strong>Reason:</strong> Capture timing: saved views finished loading ("Scales: tempo against reps", 135px) in after vs "Loading saved views..." (111px) in before.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/recipes__light__goals.detail.add-chart.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/recipes__light__goals.detail.add-chart.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/recipes__light__goals.detail.add-chart.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>recipes/dark/goals.detail.add-chart.png</strong>
+      <span class="badge">24.110% (27,341 px, size 840×111 → 840×135)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter<br /><strong>Reason:</strong> Capture timing: saved views finished loading ("Scales: tempo against reps", 135px) in after vs "Loading saved views..." (111px) in before.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/recipes__dark__goals.detail.add-chart.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/recipes__dark__goals.detail.add-chart.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/recipes__dark__goals.detail.add-chart.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>recipes/light/goals.detail.options.png</strong>
+      <span class="badge">2.734% (67,752 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter<br /><strong>Reason:</strong> Capture timing: lazy-loaded GoalOptionsView chunk settled on different frame (dark theme 0.000% diff).</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/recipes__light__goals.detail.options.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/recipes__light__goals.detail.options.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/recipes__light__goals.detail.options.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-light/goals.png</strong>
+      <span class="badge">1.653% (21,765 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter<br /><strong>Reason:</strong> Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-light__goals.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-light__goals.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-light__goals.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/desktop-light/sessions.png</strong>
+      <span class="badge">1.230% (15,937 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> Sessions, SessionsQuerySidebar, SessionCard, SessionFilterSelectionModal<br /><strong>Reason:</strong> Live wall-clock session timestamps from parity-extras; card layout and styling unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__desktop-light__sessions.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__desktop-light__sessions.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__desktop-light__sessions.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/desktop-dark/sessions.png</strong>
+      <span class="badge">1.194% (15,470 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> Sessions, SessionsQuerySidebar, SessionCard, SessionFilterSelectionModal<br /><strong>Reason:</strong> Live wall-clock session timestamps from parity-extras; card layout and styling unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__desktop-dark__sessions.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__desktop-dark__sessions.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__desktop-dark__sessions.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>recipes/light/goals.detail.activities.png</strong>
+      <span class="badge">0.955% (23,673 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter<br /><strong>Reason:</strong> Non-deterministic server order of ungrouped activities list; styling unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/recipes__light__goals.detail.activities.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/recipes__light__goals.detail.activities.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/recipes__light__goals.detail.activities.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-dark/demo-goals.png</strong>
+      <span class="badge">0.856% (11,268 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter<br /><strong>Reason:</strong> Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-dark__demo-goals.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-dark__demo-goals.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-dark__demo-goals.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>recipes/dark/goals.detail.complete.png</strong>
+      <span class="badge">0.589% (14,594 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter<br /><strong>Reason:</strong> Live wall-clock timestamp ("Completed at") and GoalHeader title marquee scroll position.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/recipes__dark__goals.detail.complete.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/recipes__dark__goals.detail.complete.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/recipes__dark__goals.detail.complete.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>recipes/light/notes.filter-activity.png</strong>
+      <span class="badge">0.375% (7,226 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> NoteCard, NoteTimeline, NotesFilterControls, FilterModal, NoteComposer<br /><strong>Reason:</strong> Live relative note timestamps / heatmap render timing; migrated controls unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/recipes__light__notes.filter-activity.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/recipes__light__notes.filter-activity.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/recipes__light__notes.filter-activity.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/desktop-light/quick-session-modal.png</strong>
+      <span class="badge">0.246% (3,189 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> Migrated atoms / CSS modules<br /><strong>Reason:</strong> Live wall-clock session timestamps from parity-extras; card layout and styling unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__desktop-light__quick-session-modal.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__desktop-light__quick-session-modal.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__desktop-light__quick-session-modal.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>recipes/light/goals.detail.png</strong>
+      <span class="badge">0.187% (4,629 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter<br /><strong>Reason:</strong> Background FlowTree animation frame / subpixel font anti-aliasing; modal content unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/recipes__light__goals.detail.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/recipes__light__goals.detail.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/recipes__light__goals.detail.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>recipes/dark/goals.detail.png</strong>
+      <span class="badge">0.184% (4,556 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter<br /><strong>Reason:</strong> Background FlowTree animation frame / subpixel font anti-aliasing; modal content unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/recipes__dark__goals.detail.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/recipes__dark__goals.detail.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/recipes__dark__goals.detail.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/desktop-dark/landing.png</strong>
+      <span class="badge">0.178% (2,311 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> Landing<br /><strong>Reason:</strong> Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__desktop-dark__landing.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__desktop-dark__landing.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__desktop-dark__landing.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-light/settings-account.png</strong>
+      <span class="badge">0.173% (2,275 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> SettingsModal, GeneralSettings, AccountSettings, AppearanceSettings<br /><strong>Reason:</strong> Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-light__settings-account.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-light__settings-account.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-light__settings-account.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-light/settings-general.png</strong>
+      <span class="badge">0.146% (1,919 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> SettingsModal, GeneralSettings, AccountSettings, AppearanceSettings<br /><strong>Reason:</strong> Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-light__settings-general.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-light__settings-general.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-light__settings-general.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-light/settings-styling.png</strong>
+      <span class="badge">0.144% (1,901 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> SettingsModal, GeneralSettings, AccountSettings, AppearanceSettings<br /><strong>Reason:</strong> Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-light__settings-styling.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-light__settings-styling.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-light__settings-styling.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-light/settings-ai-connections.png</strong>
+      <span class="badge">0.120% (1,584 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> SettingsModal, GeneralSettings, AccountSettings, AppearanceSettings<br /><strong>Reason:</strong> Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-light__settings-ai-connections.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-light__settings-ai-connections.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-light__settings-ai-connections.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/desktop-light/logs.png</strong>
+      <span class="badge">0.115% (1,493 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> Logs<br /><strong>Reason:</strong> Live wall-clock timestamps and newly seeded parity-extras UUIDs; styling unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__desktop-light__logs.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__desktop-light__logs.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__desktop-light__logs.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/desktop-dark/logs.png</strong>
+      <span class="badge">0.111% (1,433 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> Logs<br /><strong>Reason:</strong> Live wall-clock timestamps and newly seeded parity-extras UUIDs; styling unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__desktop-dark__logs.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__desktop-dark__logs.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__desktop-dark__logs.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-light/logs.png</strong>
+      <span class="badge">0.096% (1,259 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> Logs<br /><strong>Reason:</strong> Live wall-clock timestamps and newly seeded parity-extras UUIDs; styling unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-light__logs.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-light__logs.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-light__logs.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-dark/settings-styling.png</strong>
+      <span class="badge">0.093% (1,227 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> SettingsModal, GeneralSettings, AccountSettings, AppearanceSettings<br /><strong>Reason:</strong> Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-dark__settings-styling.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-dark__settings-styling.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-dark__settings-styling.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-dark/logs.png</strong>
+      <span class="badge">0.089% (1,177 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> Logs<br /><strong>Reason:</strong> Live wall-clock timestamps and newly seeded parity-extras UUIDs; styling unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-dark__logs.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-dark__logs.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-dark__logs.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-dark/settings-account.png</strong>
+      <span class="badge">0.075% (990 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> SettingsModal, GeneralSettings, AccountSettings, AppearanceSettings<br /><strong>Reason:</strong> Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-dark__settings-account.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-dark__settings-account.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-dark__settings-account.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-light/demo-goals.png</strong>
+      <span class="badge">0.067% (888 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter<br /><strong>Reason:</strong> Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-light__demo-goals.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-light__demo-goals.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-light__demo-goals.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-dark/goals.png</strong>
+      <span class="badge">0.053% (695 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter<br /><strong>Reason:</strong> Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-dark__goals.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-dark__goals.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-dark__goals.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>recipes/light/goals.detail.complete.png</strong>
+      <span class="badge">0.051% (1,255 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter<br /><strong>Reason:</strong> Live wall-clock timestamp ("Completed at") and GoalHeader title marquee scroll position.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/recipes__light__goals.detail.complete.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/recipes__light__goals.detail.complete.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/recipes__light__goals.detail.complete.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-dark/demo-signup.png</strong>
+      <span class="badge">0.046% (605 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> DemoSignupModal, FlowTree, SessionDetail<br /><strong>Reason:</strong> Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-dark__demo-signup.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-dark__demo-signup.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-dark__demo-signup.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-dark/sessions.png</strong>
+      <span class="badge">0.043% (561 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> Sessions, SessionsQuerySidebar, SessionCard, SessionFilterSelectionModal<br /><strong>Reason:</strong> Live wall-clock session timestamps from parity-extras; card layout and styling unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-dark__sessions.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-dark__sessions.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-dark__sessions.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-light/sessions.png</strong>
+      <span class="badge">0.042% (556 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> Sessions, SessionsQuerySidebar, SessionCard, SessionFilterSelectionModal<br /><strong>Reason:</strong> Live wall-clock session timestamps from parity-extras; card layout and styling unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-light__sessions.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-light__sessions.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-light__sessions.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>recipes/dark/goals.detail.edit.png</strong>
+      <span class="badge">0.027% (668 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter<br /><strong>Reason:</strong> Subpixel rendering / dynamic data timing; no intentional visual change.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/recipes__dark__goals.detail.edit.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/recipes__dark__goals.detail.edit.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/recipes__dark__goals.detail.edit.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-dark/settings-storage.png</strong>
+      <span class="badge">0.024% (317 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> SettingsModal, GeneralSettings, AccountSettings, AppearanceSettings<br /><strong>Reason:</strong> Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-dark__settings-storage.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-dark__settings-storage.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-dark__settings-storage.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>recipes/light/goals.detail.move.png</strong>
+      <span class="badge">0.019% (471 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter<br /><strong>Reason:</strong> Background FlowTree animation frame / subpixel font anti-aliasing; modal content unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/recipes__light__goals.detail.move.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/recipes__light__goals.detail.move.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/recipes__light__goals.detail.move.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-light/notes.png</strong>
+      <span class="badge">0.018% (233 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> NoteCard, NoteTimeline, NotesFilterControls, FilterModal, NoteComposer<br /><strong>Reason:</strong> Live relative note timestamps / heatmap render timing; migrated controls unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-light__notes.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-light__notes.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-light__notes.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-dark/notes.png</strong>
+      <span class="badge">0.017% (230 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> NoteCard, NoteTimeline, NotesFilterControls, FilterModal, NoteComposer<br /><strong>Reason:</strong> Live relative note timestamps / heatmap render timing; migrated controls unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-dark__notes.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-dark__notes.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-dark__notes.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-dark/settings-general.png</strong>
+      <span class="badge">0.016% (211 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> SettingsModal, GeneralSettings, AccountSettings, AppearanceSettings<br /><strong>Reason:</strong> Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-dark__settings-general.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-dark__settings-general.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-dark__settings-general.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/desktop-dark/notes.png</strong>
+      <span class="badge">0.011% (144 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> NoteCard, NoteTimeline, NotesFilterControls, FilterModal, NoteComposer<br /><strong>Reason:</strong> Live relative note timestamps / heatmap render timing; migrated controls unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__desktop-dark__notes.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__desktop-dark__notes.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__desktop-dark__notes.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/desktop-light/notes.png</strong>
+      <span class="badge">0.011% (144 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> NoteCard, NoteTimeline, NotesFilterControls, FilterModal, NoteComposer<br /><strong>Reason:</strong> Live relative note timestamps / heatmap render timing; migrated controls unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__desktop-light__notes.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__desktop-light__notes.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__desktop-light__notes.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-light/quick-session-modal.png</strong>
+      <span class="badge">0.009% (118 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> Migrated atoms / CSS modules<br /><strong>Reason:</strong> Live wall-clock session timestamps from parity-extras; card layout and styling unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-light__quick-session-modal.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-light__quick-session-modal.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-light__quick-session-modal.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>recipes/dark/analytics.sidebar.png</strong>
+      <span class="badge">0.009% (187 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> AnalyticsFiltersSidebar, AnalyticsQueryConsole, ProfileWindow, ChartLegendPanel<br /><strong>Reason:</strong> Subpixel anti-aliasing / caret blink (&lt;0.005%); no layout or styling change.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/recipes__dark__analytics.sidebar.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/recipes__dark__analytics.sidebar.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/recipes__dark__analytics.sidebar.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-dark/quick-session-modal.png</strong>
+      <span class="badge">0.008% (109 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> Migrated atoms / CSS modules<br /><strong>Reason:</strong> Live wall-clock session timestamps from parity-extras; card layout and styling unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-dark__quick-session-modal.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-dark__quick-session-modal.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-dark__quick-session-modal.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/desktop-light/goal-detail-completed.png</strong>
+      <span class="badge">0.008% (99 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> GoalDetailModalFooter, GoalOptionsView, GoalEditForm, ActivityAssociator<br /><strong>Reason:</strong> Background FlowTree animation frame / subpixel font anti-aliasing; modal content unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__desktop-light__goal-detail-completed.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__desktop-light__goal-detail-completed.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__desktop-light__goal-detail-completed.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>recipes/light/notes.filters.png</strong>
+      <span class="badge">0.008% (166 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> NoteCard, NoteTimeline, NotesFilterControls, FilterModal, NoteComposer<br /><strong>Reason:</strong> Capture timing: Notes heatmap finished loading in after capture vs "Loading heatmap..." in before.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/recipes__light__notes.filters.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/recipes__light__notes.filters.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/recipes__light__notes.filters.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>recipes/light/goals.detail.delete.png</strong>
+      <span class="badge">0.008% (187 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter<br /><strong>Reason:</strong> Background FlowTree animation frame / subpixel font anti-aliasing; modal content unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/recipes__light__goals.detail.delete.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/recipes__light__goals.detail.delete.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/recipes__light__goals.detail.delete.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>recipes/light/programs.day-status.png</strong>
+      <span class="badge">0.007% (33 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> ProgramCalendarToolbar, ProgramDayPane, ProgramSidePane, ProgramOptionsModal<br /><strong>Reason:</strong> Subpixel rendering / dynamic data timing; no intentional visual change.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/recipes__light__programs.day-status.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/recipes__light__programs.day-status.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/recipes__light__programs.day-status.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/desktop-dark/goal-detail-completed.png</strong>
+      <span class="badge">0.007% (90 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> GoalDetailModalFooter, GoalOptionsView, GoalEditForm, ActivityAssociator<br /><strong>Reason:</strong> Background FlowTree animation frame / subpixel font anti-aliasing; modal content unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__desktop-dark__goal-detail-completed.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__desktop-dark__goal-detail-completed.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__desktop-dark__goal-detail-completed.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/desktop-light/create-session.png</strong>
+      <span class="badge">0.005% (71 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> CreateSession, SessionPlanChooser, TemplatePicker, QuickSessionSection<br /><strong>Reason:</strong> Live wall-clock session timestamps from parity-extras; card layout and styling unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__desktop-light__create-session.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__desktop-light__create-session.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__desktop-light__create-session.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/desktop-light/create-session-quick.png</strong>
+      <span class="badge">0.005% (67 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> CreateSession, SessionPlanChooser, TemplatePicker, QuickSessionSection<br /><strong>Reason:</strong> Live wall-clock session timestamps from parity-extras; card layout and styling unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__desktop-light__create-session-quick.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__desktop-light__create-session-quick.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__desktop-light__create-session-quick.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>recipes/dark/goals.detail.move.png</strong>
+      <span class="badge">0.005% (116 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter<br /><strong>Reason:</strong> Background FlowTree animation frame / subpixel font anti-aliasing; modal content unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/recipes__dark__goals.detail.move.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/recipes__dark__goals.detail.move.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/recipes__dark__goals.detail.move.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/desktop-dark/create-session-quick.png</strong>
+      <span class="badge">0.004% (56 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> CreateSession, SessionPlanChooser, TemplatePicker, QuickSessionSection<br /><strong>Reason:</strong> Live wall-clock session timestamps from parity-extras; card layout and styling unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__desktop-dark__create-session-quick.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__desktop-dark__create-session-quick.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__desktop-dark__create-session-quick.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/desktop-dark/create-session.png</strong>
+      <span class="badge">0.004% (46 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> CreateSession, SessionPlanChooser, TemplatePicker, QuickSessionSection<br /><strong>Reason:</strong> Live wall-clock session timestamps from parity-extras; card layout and styling unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__desktop-dark__create-session.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__desktop-dark__create-session.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__desktop-dark__create-session.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>sweep/phone-light/demo-signup.png</strong>
+      <span class="badge">0.002% (31 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> DemoSignupModal, FlowTree, SessionDetail<br /><strong>Reason:</strong> Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/sweep__phone-light__demo-signup.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/sweep__phone-light__demo-signup.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/sweep__phone-light__demo-signup.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="pair-header">
+      <strong>recipes/dark/notes.filters.png</strong>
+      <span class="badge">0.001% (24 px)</span>
+    </div>
+    <div class="meta"><strong>Components:</strong> NoteCard, NoteTimeline, NotesFilterControls, FilterModal, NoteComposer<br /><strong>Reason:</strong> Capture timing: Notes heatmap finished loading in after capture vs "Loading heatmap..." in before.</div>
+    <div class="trio">
+      <figure><figcaption>Before (eae90c70)</figcaption><img src="img/recipes__dark__notes.filters.before.png" loading="lazy" /></figure>
+      <figure><figcaption>After (current)</figcaption><img src="img/recipes__dark__notes.filters.after.png" loading="lazy" /></figure>
+      <figure><figcaption>Diff</figcaption><img src="img/recipes__dark__notes.filters.diff.png" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <details>
+    <summary>Unchanged pairs (139) — 0 differing pixels</summary>
+    <ul class="unchanged">
+      <li>recipes/dark/activities.create-activity.png (1122×2241)</li>
+<li>recipes/dark/activities.create-circuit.png (1122×1935)</li>
+<li>recipes/dark/activities.create-group.png (1122×1737)</li>
+<li>recipes/dark/activities.create-menu.png (843×510)</li>
+<li>recipes/dark/activities.delete.png (1122×903)</li>
+<li>recipes/dark/activities.edit.png (1122×2241)</li>
+<li>recipes/dark/activities.manage-metrics.png (1122×2241)</li>
+<li>recipes/dark/activities.manage-tags.png (1122×2241)</li>
+<li>recipes/dark/analytics.saved.png (1122×1107)</li>
+<li>recipes/dark/goals.detail.activities.png (1170×2118)</li>
+<li>recipes/dark/goals.detail.add-child.png (1098×846)</li>
+<li>recipes/dark/goals.detail.delete.png (1170×2118)</li>
+<li>recipes/dark/goals.detail.options.png (1170×2118)</li>
+<li>recipes/dark/header.fractal-switcher.png (1098×156)</li>
+<li>recipes/dark/notes.create-filter.png (1122×1551)</li>
+<li>recipes/dark/notes.filter-activity.png (1098×1755)</li>
+<li>recipes/dark/notes.filter-goal.png (1122×2241)</li>
+<li>recipes/dark/programs.add-block.png (1122×2241)</li>
+<li>recipes/dark/programs.create-program.png (1122×2019)</li>
+<li>recipes/dark/programs.day-edit.png (1122×2241)</li>
+<li>recipes/dark/programs.day-status.png (900×528)</li>
+<li>recipes/dark/programs.delete-program.png (1122×1149)</li>
+<li>recipes/dark/programs.edit-program.png (1122×2241)</li>
+<li>recipes/dark/programs.goals.png (1170×1878)</li>
+<li>recipes/dark/programs.options.png (1122×2061)</li>
+<li>recipes/dark/programs.other-programs.png (1122×1059)</li>
+<li>recipes/dark/programs.period-create.png (1122×2241)</li>
+<li>recipes/dark/session.activity-menu.png (723×471)</li>
+<li>recipes/dark/session.options.png (1122×1635)</li>
+<li>recipes/dark/sessions.delete.png (1122×837)</li>
+<li>recipes/dark/sessions.filter-activity.png (1098×1755)</li>
+<li>recipes/dark/sessions.filter-goal.png (1122×2241)</li>
+<li>recipes/dark/sessions.filters.png (1170×1878)</li>
+<li>recipes/dark/templates.create.png (1080×1971)</li>
+<li>recipes/dark/templates.delete.png (1122×903)</li>
+<li>recipes/dark/templates.edit.png (1080×1971)</li>
+<li>recipes/light/activities.create-activity.png (1122×2241)</li>
+<li>recipes/light/activities.create-circuit.png (1122×1935)</li>
+<li>recipes/light/activities.create-group.png (1122×1737)</li>
+<li>recipes/light/activities.create-menu.png (843×510)</li>
+<li>recipes/light/activities.delete.png (1122×903)</li>
+<li>recipes/light/activities.edit.png (1122×2241)</li>
+<li>recipes/light/activities.manage-metrics.png (1122×2241)</li>
+<li>recipes/light/activities.manage-tags.png (1122×2241)</li>
+<li>recipes/light/analytics.saved.png (1122×1107)</li>
+<li>recipes/light/analytics.sidebar.png (1170×1878)</li>
+<li>recipes/light/goals.detail.add-child.png (1098×846)</li>
+<li>recipes/light/goals.detail.edit.png (1170×2118)</li>
+<li>recipes/light/header.fractal-switcher.png (1098×156)</li>
+<li>recipes/light/notes.create-filter.png (1122×1551)</li>
+<li>recipes/light/notes.filter-goal.png (1122×2241)</li>
+<li>recipes/light/programs.add-block.png (1122×2241)</li>
+<li>recipes/light/programs.create-program.png (1122×2019)</li>
+<li>recipes/light/programs.day-edit.png (1122×2241)</li>
+<li>recipes/light/programs.delete-program.png (1122×1149)</li>
+<li>recipes/light/programs.edit-program.png (1122×2241)</li>
+<li>recipes/light/programs.goals.png (1170×1878)</li>
+<li>recipes/light/programs.options.png (1122×2061)</li>
+<li>recipes/light/programs.other-programs.png (1122×1059)</li>
+<li>recipes/light/programs.period-create.png (1122×2241)</li>
+<li>recipes/light/programs.sidebar.png (1170×1878)</li>
+<li>recipes/light/session.activity-menu.png (723×471)</li>
+<li>recipes/light/session.options.png (1122×1635)</li>
+<li>recipes/light/sessions.delete.png (1122×837)</li>
+<li>recipes/light/sessions.filter-activity.png (1098×1755)</li>
+<li>recipes/light/sessions.filter-goal.png (1122×2241)</li>
+<li>recipes/light/sessions.filters.png (1170×1878)</li>
+<li>recipes/light/settings.modal.png (1074×1863)</li>
+<li>recipes/light/templates.create.png (1080×1971)</li>
+<li>recipes/light/templates.delete.png (1122×903)</li>
+<li>recipes/light/templates.edit.png (1080×1971)</li>
+<li>sweep/desktop-dark/analytics.png (1440×900)</li>
+<li>sweep/desktop-dark/auth-login.png (1440×900)</li>
+<li>sweep/desktop-dark/demo-goals.png (1440×900)</li>
+<li>sweep/desktop-dark/demo-session.png (1440×900)</li>
+<li>sweep/desktop-dark/demo-signup.png (1440×900)</li>
+<li>sweep/desktop-dark/goals.png (1440×900)</li>
+<li>sweep/desktop-dark/landing-waitlist.png (1440×900)</li>
+<li>sweep/desktop-dark/manage-activities.png (1440×900)</li>
+<li>sweep/desktop-dark/manage-templates.png (1440×900)</li>
+<li>sweep/desktop-dark/program-calendar.png (1440×900)</li>
+<li>sweep/desktop-dark/programs.png (1440×900)</li>
+<li>sweep/desktop-dark/selection.png (1440×900)</li>
+<li>sweep/desktop-dark/settings-account.png (1440×900)</li>
+<li>sweep/desktop-dark/settings-ai-connections.png (1440×900)</li>
+<li>sweep/desktop-dark/settings-general.png (1440×900)</li>
+<li>sweep/desktop-dark/settings-storage.png (1440×900)</li>
+<li>sweep/desktop-dark/settings-styling.png (1440×900)</li>
+<li>sweep/desktop-light/analytics.png (1440×900)</li>
+<li>sweep/desktop-light/auth-login.png (1440×900)</li>
+<li>sweep/desktop-light/demo-goals.png (1440×900)</li>
+<li>sweep/desktop-light/demo-session.png (1440×900)</li>
+<li>sweep/desktop-light/demo-signup.png (1440×900)</li>
+<li>sweep/desktop-light/goal-detail.png (1440×900)</li>
+<li>sweep/desktop-light/goals.png (1440×900)</li>
+<li>sweep/desktop-light/landing-waitlist.png (1440×900)</li>
+<li>sweep/desktop-light/landing.png (1440×900)</li>
+<li>sweep/desktop-light/manage-activities.png (1440×900)</li>
+<li>sweep/desktop-light/manage-templates.png (1440×900)</li>
+<li>sweep/desktop-light/program-calendar.png (1440×900)</li>
+<li>sweep/desktop-light/programs.png (1440×900)</li>
+<li>sweep/desktop-light/selection.png (1440×900)</li>
+<li>sweep/desktop-light/settings-account.png (1440×900)</li>
+<li>sweep/desktop-light/settings-ai-connections.png (1440×900)</li>
+<li>sweep/desktop-light/settings-general.png (1440×900)</li>
+<li>sweep/desktop-light/settings-storage.png (1440×900)</li>
+<li>sweep/desktop-light/settings-styling.png (1440×900)</li>
+<li>sweep/phone-dark/analytics.png (780×1688)</li>
+<li>sweep/phone-dark/auth-login.png (780×1688)</li>
+<li>sweep/phone-dark/create-session-quick.png (780×1688)</li>
+<li>sweep/phone-dark/create-session.png (780×1688)</li>
+<li>sweep/phone-dark/demo-session.png (780×1688)</li>
+<li>sweep/phone-dark/goal-detail-completed.png (780×1688)</li>
+<li>sweep/phone-dark/goal-detail.png (780×1688)</li>
+<li>sweep/phone-dark/landing-waitlist.png (780×1688)</li>
+<li>sweep/phone-dark/landing.png (780×1688)</li>
+<li>sweep/phone-dark/manage-activities.png (780×1688)</li>
+<li>sweep/phone-dark/manage-templates.png (780×1688)</li>
+<li>sweep/phone-dark/program-calendar.png (780×1688)</li>
+<li>sweep/phone-dark/programs.png (780×1688)</li>
+<li>sweep/phone-dark/selection.png (780×1688)</li>
+<li>sweep/phone-dark/session-detail.png (780×1688)</li>
+<li>sweep/phone-dark/settings-ai-connections.png (780×1688)</li>
+<li>sweep/phone-light/analytics.png (780×1688)</li>
+<li>sweep/phone-light/auth-login.png (780×1688)</li>
+<li>sweep/phone-light/create-session-quick.png (780×1688)</li>
+<li>sweep/phone-light/create-session.png (780×1688)</li>
+<li>sweep/phone-light/demo-session.png (780×1688)</li>
+<li>sweep/phone-light/goal-detail-completed.png (780×1688)</li>
+<li>sweep/phone-light/goal-detail.png (780×1688)</li>
+<li>sweep/phone-light/landing-waitlist.png (780×1688)</li>
+<li>sweep/phone-light/landing.png (780×1688)</li>
+<li>sweep/phone-light/manage-activities.png (780×1688)</li>
+<li>sweep/phone-light/manage-templates.png (780×1688)</li>
+<li>sweep/phone-light/program-calendar.png (780×1688)</li>
+<li>sweep/phone-light/programs.png (780×1688)</li>
+<li>sweep/phone-light/selection.png (780×1688)</li>
+<li>sweep/phone-light/session-detail.png (780×1688)</li>
+<li>sweep/phone-light/settings-storage.png (780×1688)</li>
+    </ul>
+  </details>
+  <details><summary>New recipes (after-only: 10)</summary><ul class="unchanged"><li>recipes/dark/programs.sidebar.png</li>
+<li>recipes/dark/session.side-pane.png</li>
+<li>recipes/dark/session.time-adjust.png</li>
+<li>recipes/dark/settings.modal.png</li>
+<li>recipes/light/session.side-pane.png</li>
+<li>recipes/light/session.time-adjust.png</li>
+<li>sweep/desktop-dark/goal-detail.png</li>
+<li>sweep/desktop-dark/quick-session-modal.png</li>
+<li>sweep/desktop-dark/session-detail.png</li>
+<li>sweep/desktop-light/session-detail.png</li></ul></details>
+</body>
+</html>

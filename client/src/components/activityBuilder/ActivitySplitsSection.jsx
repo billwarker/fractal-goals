@@ -13,7 +13,7 @@ function ActivitySplitsSection({
 }) {
     return (
         <div>
-            <label className={`${styles.label} ${styles.inlineBlock1}`}>
+            <label className={`${styles.label} ${styles.splitsLabel}`}>
                 Splits (Min 2, Max 5)
             </label>
             <div className={styles.splitsContainer}>

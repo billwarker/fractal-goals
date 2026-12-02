@@ -80,7 +80,7 @@ function GoalViewMode({
                                     className={styles.programLink}
                                 >
                                     <FolderIcon size={14} />
-                                    <span className={styles.inlineBlock1}>{prog.name}</span>
+                                    <span className={styles.programNameText}>{prog.name}</span>
                                 </div>
                             ))}
                         </div>

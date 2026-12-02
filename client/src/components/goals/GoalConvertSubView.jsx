@@ -45,7 +45,7 @@ export default function GoalConvertSubView({
                 <div className={styles.optionsSectionHint}>
                     This will change the goal&apos;s level. Any children will remain at their current levels.
                 </div>
-                <div className={`${styles.levelPickerGrid} ${styles.inlineBlock1}`}>
+                <div className={`${styles.levelPickerGrid} ${styles.convertGrid}`}>
                     <Button
                         unstyled
                         type="button"

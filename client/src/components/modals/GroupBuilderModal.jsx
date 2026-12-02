@@ -316,7 +316,7 @@ function GroupBuilderModalInner({ onClose, editingGroup, rootId, activityGroups,
                                 id="activity-group-description"
                                 value={description}
                                 onChange={e => setDescription(e.target.value)}
-                                style={{ width: '100%', padding: '10px', background: 'var(--color-bg-input)', border: '1px solid var(--color-border)', borderRadius: '4px', color: 'var(--color-text-primary)', minHeight: '60px', fontFamily: 'inherit', boxSizing: 'border-box' }}
+                                className={styles.descriptionInput}
                             />
                         </div>
 
@@ -367,7 +367,7 @@ function GroupBuilderModalInner({ onClose, editingGroup, rootId, activityGroups,
                 </ModalBody>
 
                 <ModalFooter>
-                    <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', flexDirection: isMobile ? 'column-reverse' : 'row', width: '100%' }}>
+                    <div className={`${styles.footerActions} ${isMobile ? styles.footerActionsMobile : ''}`}>
                         <Button variant="secondary" onClick={onClose} fullWidth={isMobile}>
                             Cancel
                         </Button>

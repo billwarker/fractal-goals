@@ -133,7 +133,7 @@ function SelectActivitiesModal({
             </ModalBody>
 
             <ModalFooter>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', flexDirection: isMobile ? 'column-reverse' : 'row', width: '100%' }}>
+                <div className={`${styles.footerActions} ${isMobile ? styles.footerActionsMobile : ''}`}>
                     <Button variant="secondary" onClick={handleClose} fullWidth={isMobile}>
                         Cancel
                     </Button>

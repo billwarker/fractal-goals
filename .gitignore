@@ -81,3 +81,4 @@ client/lint-errors.txt
 
 client/playwright-report/
 client/test-results/
+planning/visual-review-*/img/

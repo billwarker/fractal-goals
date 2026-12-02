@@ -1,0 +1,446 @@
+{
+  "baselineCommit": "eae90c70",
+  "totalPairs": 192,
+  "changedCount": 53,
+  "unchangedCount": 139,
+  "onlyAfterCount": 10,
+  "maxPct": 24.1182,
+  "changed": [
+    {
+      "rel": "recipes/light/goals.detail.add-chart.png",
+      "pct": 24.1182,
+      "diffPixels": 27350,
+      "sizeChanged": true,
+      "components": "FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter",
+      "reason": "Capture timing: saved views finished loading (\"Scales: tempo against reps\", 135px) in after vs \"Loading saved views...\" (111px) in before."
+    },
+    {
+      "rel": "recipes/dark/goals.detail.add-chart.png",
+      "pct": 24.1102,
+      "diffPixels": 27341,
+      "sizeChanged": true,
+      "components": "FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter",
+      "reason": "Capture timing: saved views finished loading (\"Scales: tempo against reps\", 135px) in after vs \"Loading saved views...\" (111px) in before."
+    },
+    {
+      "rel": "recipes/light/goals.detail.options.png",
+      "pct": 2.7341,
+      "diffPixels": 67752,
+      "sizeChanged": false,
+      "components": "FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter",
+      "reason": "Capture timing: lazy-loaded GoalOptionsView chunk settled on different frame (dark theme 0.000% diff)."
+    },
+    {
+      "rel": "sweep/phone-light/goals.png",
+      "pct": 1.6531,
+      "diffPixels": 21765,
+      "sizeChanged": false,
+      "components": "FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter",
+      "reason": "Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged."
+    },
+    {
+      "rel": "sweep/desktop-light/sessions.png",
+      "pct": 1.2297,
+      "diffPixels": 15937,
+      "sizeChanged": false,
+      "components": "Sessions, SessionsQuerySidebar, SessionCard, SessionFilterSelectionModal",
+      "reason": "Live wall-clock session timestamps from parity-extras; card layout and styling unchanged."
+    },
+    {
+      "rel": "sweep/desktop-dark/sessions.png",
+      "pct": 1.1937,
+      "diffPixels": 15470,
+      "sizeChanged": false,
+      "components": "Sessions, SessionsQuerySidebar, SessionCard, SessionFilterSelectionModal",
+      "reason": "Live wall-clock session timestamps from parity-extras; card layout and styling unchanged."
+    },
+    {
+      "rel": "recipes/light/goals.detail.activities.png",
+      "pct": 0.9553,
+      "diffPixels": 23673,
+      "sizeChanged": false,
+      "components": "FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter",
+      "reason": "Non-deterministic server order of ungrouped activities list; styling unchanged."
+    },
+    {
+      "rel": "sweep/phone-dark/demo-goals.png",
+      "pct": 0.8558,
+      "diffPixels": 11268,
+      "sizeChanged": false,
+      "components": "FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter",
+      "reason": "Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged."
+    },
+    {
+      "rel": "recipes/dark/goals.detail.complete.png",
+      "pct": 0.5889,
+      "diffPixels": 14594,
+      "sizeChanged": false,
+      "components": "FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter",
+      "reason": "Live wall-clock timestamp (\"Completed at\") and GoalHeader title marquee scroll position."
+    },
+    {
+      "rel": "recipes/light/notes.filter-activity.png",
+      "pct": 0.375,
+      "diffPixels": 7226,
+      "sizeChanged": false,
+      "components": "NoteCard, NoteTimeline, NotesFilterControls, FilterModal, NoteComposer",
+      "reason": "Live relative note timestamps / heatmap render timing; migrated controls unchanged."
+    },
+    {
+      "rel": "sweep/desktop-light/quick-session-modal.png",
+      "pct": 0.2461,
+      "diffPixels": 3189,
+      "sizeChanged": false,
+      "components": "Migrated atoms / CSS modules",
+      "reason": "Live wall-clock session timestamps from parity-extras; card layout and styling unchanged."
+    },
+    {
+      "rel": "recipes/light/goals.detail.png",
+      "pct": 0.1868,
+      "diffPixels": 4629,
+      "sizeChanged": false,
+      "components": "FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter",
+      "reason": "Background FlowTree animation frame / subpixel font anti-aliasing; modal content unchanged."
+    },
+    {
+      "rel": "recipes/dark/goals.detail.png",
+      "pct": 0.1839,
+      "diffPixels": 4556,
+      "sizeChanged": false,
+      "components": "FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter",
+      "reason": "Background FlowTree animation frame / subpixel font anti-aliasing; modal content unchanged."
+    },
+    {
+      "rel": "sweep/desktop-dark/landing.png",
+      "pct": 0.1783,
+      "diffPixels": 2311,
+      "sizeChanged": false,
+      "components": "Landing",
+      "reason": "Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged."
+    },
+    {
+      "rel": "sweep/phone-light/settings-account.png",
+      "pct": 0.1728,
+      "diffPixels": 2275,
+      "sizeChanged": false,
+      "components": "SettingsModal, GeneralSettings, AccountSettings, AppearanceSettings",
+      "reason": "Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged."
+    },
+    {
+      "rel": "sweep/phone-light/settings-general.png",
+      "pct": 0.1457,
+      "diffPixels": 1919,
+      "sizeChanged": false,
+      "components": "SettingsModal, GeneralSettings, AccountSettings, AppearanceSettings",
+      "reason": "Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged."
+    },
+    {
+      "rel": "sweep/phone-light/settings-styling.png",
+      "pct": 0.1444,
+      "diffPixels": 1901,
+      "sizeChanged": false,
+      "components": "SettingsModal, GeneralSettings, AccountSettings, AppearanceSettings",
+      "reason": "Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged."
+    },
+    {
+      "rel": "sweep/phone-light/settings-ai-connections.png",
+      "pct": 0.1203,
+      "diffPixels": 1584,
+      "sizeChanged": false,
+      "components": "SettingsModal, GeneralSettings, AccountSettings, AppearanceSettings",
+      "reason": "Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged."
+    },
+    {
+      "rel": "sweep/desktop-light/logs.png",
+      "pct": 0.1152,
+      "diffPixels": 1493,
+      "sizeChanged": false,
+      "components": "Logs",
+      "reason": "Live wall-clock timestamps and newly seeded parity-extras UUIDs; styling unchanged."
+    },
+    {
+      "rel": "sweep/desktop-dark/logs.png",
+      "pct": 0.1106,
+      "diffPixels": 1433,
+      "sizeChanged": false,
+      "components": "Logs",
+      "reason": "Live wall-clock timestamps and newly seeded parity-extras UUIDs; styling unchanged."
+    },
+    {
+      "rel": "sweep/phone-light/logs.png",
+      "pct": 0.0956,
+      "diffPixels": 1259,
+      "sizeChanged": false,
+      "components": "Logs",
+      "reason": "Live wall-clock timestamps and newly seeded parity-extras UUIDs; styling unchanged."
+    },
+    {
+      "rel": "sweep/phone-dark/settings-styling.png",
+      "pct": 0.0932,
+      "diffPixels": 1227,
+      "sizeChanged": false,
+      "components": "SettingsModal, GeneralSettings, AccountSettings, AppearanceSettings",
+      "reason": "Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged."
+    },
+    {
+      "rel": "sweep/phone-dark/logs.png",
+      "pct": 0.0894,
+      "diffPixels": 1177,
+      "sizeChanged": false,
+      "components": "Logs",
+      "reason": "Live wall-clock timestamps and newly seeded parity-extras UUIDs; styling unchanged."
+    },
+    {
+      "rel": "sweep/phone-dark/settings-account.png",
+      "pct": 0.0752,
+      "diffPixels": 990,
+      "sizeChanged": false,
+      "components": "SettingsModal, GeneralSettings, AccountSettings, AppearanceSettings",
+      "reason": "Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged."
+    },
+    {
+      "rel": "sweep/phone-light/demo-goals.png",
+      "pct": 0.0674,
+      "diffPixels": 888,
+      "sizeChanged": false,
+      "components": "FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter",
+      "reason": "Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged."
+    },
+    {
+      "rel": "sweep/phone-dark/goals.png",
+      "pct": 0.0528,
+      "diffPixels": 695,
+      "sizeChanged": false,
+      "components": "FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter",
+      "reason": "Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged."
+    },
+    {
+      "rel": "recipes/light/goals.detail.complete.png",
+      "pct": 0.0506,
+      "diffPixels": 1255,
+      "sizeChanged": false,
+      "components": "FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter",
+      "reason": "Live wall-clock timestamp (\"Completed at\") and GoalHeader title marquee scroll position."
+    },
+    {
+      "rel": "sweep/phone-dark/demo-signup.png",
+      "pct": 0.046,
+      "diffPixels": 605,
+      "sizeChanged": false,
+      "components": "DemoSignupModal, FlowTree, SessionDetail",
+      "reason": "Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged."
+    },
+    {
+      "rel": "sweep/phone-dark/sessions.png",
+      "pct": 0.0426,
+      "diffPixels": 561,
+      "sizeChanged": false,
+      "components": "Sessions, SessionsQuerySidebar, SessionCard, SessionFilterSelectionModal",
+      "reason": "Live wall-clock session timestamps from parity-extras; card layout and styling unchanged."
+    },
+    {
+      "rel": "sweep/phone-light/sessions.png",
+      "pct": 0.0422,
+      "diffPixels": 556,
+      "sizeChanged": false,
+      "components": "Sessions, SessionsQuerySidebar, SessionCard, SessionFilterSelectionModal",
+      "reason": "Live wall-clock session timestamps from parity-extras; card layout and styling unchanged."
+    },
+    {
+      "rel": "recipes/dark/goals.detail.edit.png",
+      "pct": 0.027,
+      "diffPixels": 668,
+      "sizeChanged": false,
+      "components": "FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter",
+      "reason": "Subpixel rendering / dynamic data timing; no intentional visual change."
+    },
+    {
+      "rel": "sweep/phone-dark/settings-storage.png",
+      "pct": 0.0241,
+      "diffPixels": 317,
+      "sizeChanged": false,
+      "components": "SettingsModal, GeneralSettings, AccountSettings, AppearanceSettings",
+      "reason": "Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged."
+    },
+    {
+      "rel": "recipes/light/goals.detail.move.png",
+      "pct": 0.019,
+      "diffPixels": 471,
+      "sizeChanged": false,
+      "components": "FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter",
+      "reason": "Background FlowTree animation frame / subpixel font anti-aliasing; modal content unchanged."
+    },
+    {
+      "rel": "sweep/phone-light/notes.png",
+      "pct": 0.0177,
+      "diffPixels": 233,
+      "sizeChanged": false,
+      "components": "NoteCard, NoteTimeline, NotesFilterControls, FilterModal, NoteComposer",
+      "reason": "Live relative note timestamps / heatmap render timing; migrated controls unchanged."
+    },
+    {
+      "rel": "sweep/phone-dark/notes.png",
+      "pct": 0.0175,
+      "diffPixels": 230,
+      "sizeChanged": false,
+      "components": "NoteCard, NoteTimeline, NotesFilterControls, FilterModal, NoteComposer",
+      "reason": "Live relative note timestamps / heatmap render timing; migrated controls unchanged."
+    },
+    {
+      "rel": "sweep/phone-dark/settings-general.png",
+      "pct": 0.016,
+      "diffPixels": 211,
+      "sizeChanged": false,
+      "components": "SettingsModal, GeneralSettings, AccountSettings, AppearanceSettings",
+      "reason": "Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged."
+    },
+    {
+      "rel": "sweep/desktop-dark/notes.png",
+      "pct": 0.0111,
+      "diffPixels": 144,
+      "sizeChanged": false,
+      "components": "NoteCard, NoteTimeline, NotesFilterControls, FilterModal, NoteComposer",
+      "reason": "Live relative note timestamps / heatmap render timing; migrated controls unchanged."
+    },
+    {
+      "rel": "sweep/desktop-light/notes.png",
+      "pct": 0.0111,
+      "diffPixels": 144,
+      "sizeChanged": false,
+      "components": "NoteCard, NoteTimeline, NotesFilterControls, FilterModal, NoteComposer",
+      "reason": "Live relative note timestamps / heatmap render timing; migrated controls unchanged."
+    },
+    {
+      "rel": "sweep/phone-light/quick-session-modal.png",
+      "pct": 0.009,
+      "diffPixels": 118,
+      "sizeChanged": false,
+      "components": "Migrated atoms / CSS modules",
+      "reason": "Live wall-clock session timestamps from parity-extras; card layout and styling unchanged."
+    },
+    {
+      "rel": "recipes/dark/analytics.sidebar.png",
+      "pct": 0.0085,
+      "diffPixels": 187,
+      "sizeChanged": false,
+      "components": "AnalyticsFiltersSidebar, AnalyticsQueryConsole, ProfileWindow, ChartLegendPanel",
+      "reason": "Subpixel anti-aliasing / caret blink (<0.005%); no layout or styling change."
+    },
+    {
+      "rel": "sweep/phone-dark/quick-session-modal.png",
+      "pct": 0.0083,
+      "diffPixels": 109,
+      "sizeChanged": false,
+      "components": "Migrated atoms / CSS modules",
+      "reason": "Live wall-clock session timestamps from parity-extras; card layout and styling unchanged."
+    },
+    {
+      "rel": "sweep/desktop-light/goal-detail-completed.png",
+      "pct": 0.0076,
+      "diffPixels": 99,
+      "sizeChanged": false,
+      "components": "GoalDetailModalFooter, GoalOptionsView, GoalEditForm, ActivityAssociator",
+      "reason": "Background FlowTree animation frame / subpixel font anti-aliasing; modal content unchanged."
+    },
+    {
+      "rel": "recipes/light/notes.filters.png",
+      "pct": 0.0076,
+      "diffPixels": 166,
+      "sizeChanged": false,
+      "components": "NoteCard, NoteTimeline, NotesFilterControls, FilterModal, NoteComposer",
+      "reason": "Capture timing: Notes heatmap finished loading in after capture vs \"Loading heatmap...\" in before."
+    },
+    {
+      "rel": "recipes/light/goals.detail.delete.png",
+      "pct": 0.0075,
+      "diffPixels": 187,
+      "sizeChanged": false,
+      "components": "FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter",
+      "reason": "Background FlowTree animation frame / subpixel font anti-aliasing; modal content unchanged."
+    },
+    {
+      "rel": "recipes/light/programs.day-status.png",
+      "pct": 0.0069,
+      "diffPixels": 33,
+      "sizeChanged": false,
+      "components": "ProgramCalendarToolbar, ProgramDayPane, ProgramSidePane, ProgramOptionsModal",
+      "reason": "Subpixel rendering / dynamic data timing; no intentional visual change."
+    },
+    {
+      "rel": "sweep/desktop-dark/goal-detail-completed.png",
+      "pct": 0.0069,
+      "diffPixels": 90,
+      "sizeChanged": false,
+      "components": "GoalDetailModalFooter, GoalOptionsView, GoalEditForm, ActivityAssociator",
+      "reason": "Background FlowTree animation frame / subpixel font anti-aliasing; modal content unchanged."
+    },
+    {
+      "rel": "sweep/desktop-light/create-session.png",
+      "pct": 0.0055,
+      "diffPixels": 71,
+      "sizeChanged": false,
+      "components": "CreateSession, SessionPlanChooser, TemplatePicker, QuickSessionSection",
+      "reason": "Live wall-clock session timestamps from parity-extras; card layout and styling unchanged."
+    },
+    {
+      "rel": "sweep/desktop-light/create-session-quick.png",
+      "pct": 0.0052,
+      "diffPixels": 67,
+      "sizeChanged": false,
+      "components": "CreateSession, SessionPlanChooser, TemplatePicker, QuickSessionSection",
+      "reason": "Live wall-clock session timestamps from parity-extras; card layout and styling unchanged."
+    },
+    {
+      "rel": "recipes/dark/goals.detail.move.png",
+      "pct": 0.0047,
+      "diffPixels": 116,
+      "sizeChanged": false,
+      "components": "FractalGoals, FlowTreeOptionsPane, GoalHeader, GoalDetailModalFooter",
+      "reason": "Background FlowTree animation frame / subpixel font anti-aliasing; modal content unchanged."
+    },
+    {
+      "rel": "sweep/desktop-dark/create-session-quick.png",
+      "pct": 0.0043,
+      "diffPixels": 56,
+      "sizeChanged": false,
+      "components": "CreateSession, SessionPlanChooser, TemplatePicker, QuickSessionSection",
+      "reason": "Live wall-clock session timestamps from parity-extras; card layout and styling unchanged."
+    },
+    {
+      "rel": "sweep/desktop-dark/create-session.png",
+      "pct": 0.0035,
+      "diffPixels": 46,
+      "sizeChanged": false,
+      "components": "CreateSession, SessionPlanChooser, TemplatePicker, QuickSessionSection",
+      "reason": "Live wall-clock session timestamps from parity-extras; card layout and styling unchanged."
+    },
+    {
+      "rel": "sweep/phone-light/demo-signup.png",
+      "pct": 0.0024,
+      "diffPixels": 31,
+      "sizeChanged": false,
+      "components": "DemoSignupModal, FlowTree, SessionDetail",
+      "reason": "Background ReactFlow fitView animation timing behind modal / page canvas; migrated controls unchanged."
+    },
+    {
+      "rel": "recipes/dark/notes.filters.png",
+      "pct": 0.0011,
+      "diffPixels": 24,
+      "sizeChanged": false,
+      "components": "NoteCard, NoteTimeline, NotesFilterControls, FilterModal, NoteComposer",
+      "reason": "Capture timing: Notes heatmap finished loading in after capture vs \"Loading heatmap...\" in before."
+    }
+  ],
+  "onlyAfter": [
+    "recipes/dark/programs.sidebar.png",
+    "recipes/dark/session.side-pane.png",
+    "recipes/dark/session.time-adjust.png",
+    "recipes/dark/settings.modal.png",
+    "recipes/light/session.side-pane.png",
+    "recipes/light/session.time-adjust.png",
+    "sweep/desktop-dark/goal-detail.png",
+    "sweep/desktop-dark/quick-session-modal.png",
+    "sweep/desktop-dark/session-detail.png",
+    "sweep/desktop-light/session-detail.png"
+  ]
+}

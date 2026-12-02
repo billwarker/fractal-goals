@@ -643,3 +643,7 @@
 .inlineBlock1 {
     width: min(400px, 90vw);
 }
+
+.alertBackdrop {
+    z-index: 3400;
+}

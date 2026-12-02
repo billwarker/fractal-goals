@@ -29,7 +29,7 @@ function ActivityAssociationsField({
     return (
         <div>
             <div className={styles.goalHeader}>
-                <label className={styles.inlineBlock1}>
+                <label className={styles.associationsLabel}>
                     Associated Goals ({selectedGoalIds.length})
                 </label>
                 <Button

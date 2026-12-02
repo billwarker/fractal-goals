@@ -1119,22 +1119,22 @@
     font-size: var(--font-size-sm);
 }
 
-.inlineBlock1 {
+.inlineActivityTitle {
     margin: 0;
     font-size: var(--font-size-lg);
     color: var(--color-text-primary);
     flex: 1;
 }
 
-.inlineBlock1 {
+.convertGrid {
     margin-top: var(--spacing-sm);
 }
 
-.inlineBlock1 {
+.labelPrimary {
     color: var(--color-text-primary);
 }
 
-.inlineBlock1 {
+.programNameText {
     font-size: var(--font-size-sm);
     color: var(--color-text-primary);
 }

@@ -306,15 +306,7 @@ function ManageActivities() {
         return (
             <div
                 key={group.id}
-                className={`${styles.groupContainer} ${catalogueView === 'activities' ? styles.dropZone : ''} ${isDragOver ? styles.dropZoneActive : ''}`}
-                style={{
-                    marginBottom: '24px',
-                    marginLeft: 0,
-                    border: isRoot ? 'none' : '1px solid var(--color-border)',
-                    backgroundColor: 'var(--color-bg-card-alt)',
-                    padding: '20px 24px',
-                    borderRadius: isRoot ? '0' : '8px'
-                }}
+                className={`${styles.groupContainer} ${styles.groupContainerCard} ${isRoot ? styles.groupContainerRoot : ''} ${catalogueView === 'activities' ? styles.dropZone : ''} ${isDragOver ? styles.dropZoneActive : ''}`}
                 onDragOver={catalogueView === 'activities' ? (e) => handleDragOver(e, group.id) : undefined}
                 onDragLeave={catalogueView === 'activities' ? handleDragLeave : undefined}
                 onDrop={catalogueView === 'activities' ? (e) => handleDrop(e, group.id) : undefined}
@@ -329,7 +321,7 @@ function ManageActivities() {
                             {isCollapsed ? '+' : '-'}
                         </Button>
                         <div>
-                            <h2 className={styles.groupTitle} style={{ fontSize: isRoot ? '20px' : '18px' }}>
+                            <h2 className={`${styles.groupTitle} ${isRoot ? styles.groupTitleRoot : styles.groupTitleNested}`}>
                                 {group.name}
                             </h2>
                             {group.description && (
