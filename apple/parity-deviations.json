@@ -13,6 +13,12 @@
       "extra": ["^button:sync pending and refused changes on this device$"],
       "kind": "affordance",
       "reason": "Sync settings exist only on devices that keep data offline (the iPhone app); the web has no queue to show."
+    },
+    {
+      "recipes": ["^session\\.activity-menu$"],
+      "extra": ["^button:link to goals$"],
+      "kind": "deviation",
+      "reason": "Until the side pane scopes activities to a goal (its 'Scope activities to …' buttons), the iPhone links an activity to goals from this menu; the web shows InstanceGoalLinkControl beside the menu only while a goal scope is set."
     }
   ]
 }

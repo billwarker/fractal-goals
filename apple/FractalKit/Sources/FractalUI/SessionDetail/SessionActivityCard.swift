@@ -8,6 +8,8 @@ import SwiftUI
 private enum SessionCardWeb {
     static let none: CGFloat = 0
     static let hairline: CGFloat = 1
+    static let optionsMenuWidth: CGFloat = 240 // web: client/src/components/sessionDetail/SessionActivityItemView.jsx useAnchoredMenuController maxWidth
+    static let optionsMenuMargin: CGFloat = 8 // web: client/src/hooks/useAnchoredPortalPosition.js margin
     static let closeGlyphSize: CGFloat = 14
     static let touchTarget: CGFloat = 44
     static let removeSetTarget: CGFloat = 40
@@ -43,11 +45,8 @@ private enum SessionCardWeb {
     static let mathKeyWidth: CGFloat = 30
     static let mathKeyHeight: CGFloat = 32
     static let mathToggleWidth: CGFloat = 36
-    static let adjustToggleWidth: CGFloat = 20
     static let adjustRowHeight: CGFloat = 14
     static let timeFieldFontSize: CGFloat = 16
-    static let adjustInputHeight: CGFloat = 32
-    static let applyPadH: CGFloat = 10
 }
 
 /// SessionActivityItem(View).jsx at phone width: the order rail and name, the start/stop/duration
@@ -66,6 +65,7 @@ struct SessionActivityCard: View {
     @State private var confirmingDelete = false
     @State private var autoCompleted = false
     @State private var linkingGoals = false
+    @State private var showingOptions = false
     @Environment(\.colorScheme) private var scheme
 
     private var id: String { instance["id"]?.string ?? "" }
@@ -219,23 +219,43 @@ struct SessionActivityCard: View {
         }
     }
 
-    /// "···": Duplicate instance, Clear logged values, Delete from session.
+    /// "···": the web's DropdownMenu (SessionActivityItemView .instanceOptionsMenu), 240pt at the button's
+    /// right edge (useAnchoredMenuController). "Link to goals…" stands in for the web's InstanceGoalLinkControl
+    /// until the side pane scopes activities to a goal (apple/parity-deviations.json).
     private var optionsMenu: some View {
-        Menu {
-            Button("Duplicate instance") { run { try await model.duplicate(instance, section: sectionIndex) } }
-            Button("Clear logged values") { run { try await model.clearValues(instance) } }
-            Button("Link to goals…") { linkingGoals = true }
-            if !model.isQuick {
-                Button("Delete from session", role: .destructive) { run { try await model.removeActivity(id) } }
-            }
-        } label: {
+        let definitionId = instance["activity_definition_id"]?.string ?? ""
+        let loadingPrevious = model.loadingPrevious.contains(definitionId) || model.previousInstance[definitionId] == nil
+        let previous = model.previousInstance[definitionId] ?? nil
+        return Button { showingOptions.toggle() } label: {
             Text("···").font(Metric.font("md", weight: .bold)).foregroundStyle(Palette.textSecondary)
                 .frame(width: SessionCardWeb.optionsWidth, height: SessionCardWeb.optionsHeight)
                 .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: SessionCardWeb.hairline))
                 .frame(minWidth: SessionCardWeb.touchTarget, minHeight: SessionCardWeb.touchTarget).contentShape(Rectangle())
                 .padding(.vertical, SessionCardWeb.optionsOffsetV)
         }
+        .buttonStyle(BareButtonStyle())
         .accessibilityLabel("\(definition?["name"]?.string ?? "Activity") options")
+        .task(id: definitionId) { await model.loadPrevious(for: definitionId) }
+        .fgDropdown(isPresented: $showingOptions, width: SessionCardWeb.optionsMenuWidth, align: .right, margin: SessionCardWeb.optionsMenuMargin) {
+            FGDropdownMenu {
+                FGDropdownMenuItem("Duplicate instance", first: true) { choose { try await model.duplicate(instance, section: sectionIndex) } }
+                FGDropdownMenuItem(loadingPrevious ? "Loading previous values…" : "Copy values from previous instance") {
+                    choose { try await model.copyPreviousValues(into: instance) }
+                }
+                .disabled(previous == nil)
+                FGDropdownMenuItem("Clear logged values") { choose { try await model.clearValues(instance) } }
+                FGDropdownMenuItem("Link to goals…") { showingOptions = false; linkingGoals = true }
+                if !model.isQuick {
+                    FGDropdownMenuItem("Delete from session", danger: true) { choose { try await model.removeActivity(id) } }
+                }
+            }
+        }
+    }
+
+    /// An option closes the menu, then acts (handleOptionAction).
+    private func choose(_ action: @escaping () async throws -> Void) {
+        showingOptions = false
+        run(action)
     }
 
     // MARK: Timer
@@ -771,8 +791,6 @@ struct SessionTimeField: View {
     @State private var draft = ""
     @State private var error: String?
     @State private var adjusting = false
-    @State private var adjustment = ""
-    @State private var adjustmentError: String?
     @FocusState private var focused: Bool
 
     private var formatter: DateFormatter {
@@ -800,15 +818,7 @@ struct SessionTimeField: View {
             HStack(spacing: SessionCardWeb.metaGap) {
                 Text(label.uppercased()).font(Metric.font(size: SessionCardWeb.fieldLabelSize)).foregroundStyle(Palette.textMuted).lineHeight(9, 10.8)
                 if adjustable && current != nil {
-                    Button { adjusting.toggle(); adjustmentError = nil } label: {
-                        Text("±").font(Metric.font("2xs", weight: .semibold)).foregroundStyle(Palette.textSecondary)
-                            .frame(width: SessionCardWeb.adjustToggleWidth, height: SessionCardWeb.adjustRowHeight)
-                            .overlay(RoundedRectangle(cornerRadius: SessionCardWeb.tightRadius).strokeBorder(Palette.border, lineWidth: SessionCardWeb.hairline))
-                            .contentShape(Rectangle().inset(by: -14))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Adjust \(label.lowercased()) time")
-                    .accessibilityAddTraits(adjusting ? .isSelected : [])
+                    TimeAdjustmentToggle(target: isStart ? "start" : "stop", open: $adjusting)
                 }
             }
             .frame(height: SessionCardWeb.adjustRowHeight, alignment: .leading)
@@ -822,25 +832,10 @@ struct SessionTimeField: View {
                 .onSubmit { focused = false }
                 .accessibilityLabel("Activity \(label.lowercased()) time")
             if let error { Text(error).font(Metric.font("2xs")).foregroundStyle(Palette.danger) }
-            if adjusting {
-                HStack(spacing: SessionCardWeb.metaGap) {
-                    TextField("+10m or now", text: $adjustment)
-                        .inputFont(12)
-                        .padding(.horizontal, SessionCardWeb.inputPadH).frame(height: SessionCardWeb.adjustInputHeight)
-                        .background(Palette.input, in: RoundedRectangle(cornerRadius: SessionCardWeb.tightRadius))
-                        .overlay(RoundedRectangle(cornerRadius: SessionCardWeb.tightRadius).strokeBorder(adjustmentError == nil ? Palette.border : Palette.danger, lineWidth: SessionCardWeb.hairline))
-                        .onSubmit(apply)
-                        .onChange(of: adjustment) { adjustmentError = nil }
-                        .accessibilityLabel("Relative \(label.lowercased()) adjustment")
-                    Button("Apply", action: apply)
-                        .font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textPrimary)
-                        .padding(.horizontal, SessionCardWeb.applyPadH).frame(minHeight: SessionCardWeb.adjustInputHeight)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: SessionCardWeb.hairline))
-                }
-                if let adjustmentError { Text(adjustmentError).font(Metric.font("2xs")).foregroundStyle(Palette.danger) }
-            }
         }
+        // useRelativeTimeAdjustment: the panel under the whole field (.timerFieldContainer), at its left edge.
+        .timeAdjustment(isPresented: $adjusting, target: isStart ? "start" : "stop", current: current,
+                        validate: rangeError, apply: { save($0) })
         .onAppear { draft = shown }
         .onChange(of: shown) { _, next in if !focused { draft = next } }
         .onChange(of: focused) { _, now in
@@ -851,20 +846,6 @@ struct SessionTimeField: View {
             if let range = rangeError(date) { error = range; return }
             error = nil
             save(date)
-        }
-    }
-
-    /// applyRelativeTimeAdjustment from the field's time (or now), then the range check.
-    private func apply() {
-        do {
-            let date = try TimeExpression.resolve(adjustment, base: current)
-            if let range = rangeError(date) { adjustmentError = range; return }
-            save(date)
-            adjusting = false
-            adjustment = ""
-            adjustmentError = nil
-        } catch {
-            adjustmentError = error.localizedDescription
         }
     }
 }

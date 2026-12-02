@@ -22,6 +22,98 @@ public enum WebCSS {
             public static let gap: CGFloat = 16
         }
     }
+    /// client/src/components/sessionDetail/SessionActivityItem.module.css
+    public enum SessionActivityItem {
+        public enum timeAdjustmentApplyButton {
+            public static let borderRadius: CGFloat = 3
+            public static let borderWidth: CGFloat = 1
+            public static let fontSize: CGFloat = 11
+            public static let paddingHorizontal: CGFloat = 7
+        }
+        public enum timeAdjustmentControls {
+            public static let gap: CGFloat = 6
+        }
+        public enum timeAdjustmentInput {
+            public static let borderRadius: CGFloat = 3
+            public static let borderWidth: CGFloat = 1
+            public static let fontSize: CGFloat = 11
+            public static let paddingHorizontal: CGFloat = 6
+        }
+        public enum timeAdjustmentPanel {
+            public static let borderRadius: CGFloat = 4
+            public static let borderWidth: CGFloat = 1
+            public static let paddingBottom: CGFloat = 7
+            public static let paddingHorizontal: CGFloat = 6
+            public static let paddingTop: CGFloat = 6
+            public static let width: CGFloat = 176
+        }
+        public enum timeAdjustmentToggle {
+            public static let borderRadius: CGFloat = 3
+            public static let borderWidth: CGFloat = 1
+            public static let fontSize: CGFloat = 10
+            public static let height: CGFloat = 14
+            public static let width: CGFloat = 18
+        }
+    }
+    /// client/src/pages/SessionDetail.module.css
+    public enum SessionDetail {
+        public enum mobilePaneClose {
+            public static let borderRadius: CGFloat = 4
+            public static let borderWidth: CGFloat = 1
+            public static let height: CGFloat = 30
+            public static let width: CGFloat = 30
+        }
+        public enum mobilePaneHeader {
+            public static let borderBottomWidth: CGFloat = 1
+            public static let paddingHorizontal: CGFloat = 16
+            public static let paddingVertical: CGFloat = 12
+        }
+        public enum mobilePaneTitle {
+            public static let fontSize: CGFloat = 15
+        }
+    }
+    /// client/src/components/sessionDetail/SessionInfoPanel.module.css
+    public enum SessionInfoPanel {
+        public enum durationSummaryItem {
+            public static let gap: CGFloat = 8
+        }
+        public enum durationSummaryRow {
+            public static let fontSize: CGFloat = 12
+            public static let gap: CGFloat = 12
+        }
+        public enum editActions {
+            public static let gap: CGFloat = 4
+        }
+        public enum editTimeContainer {
+            public static let gap: CGFloat = 8
+        }
+        public enum iconButton {
+            public static let paddingHorizontal: CGFloat = 4
+            public static let paddingVertical: CGFloat = 2
+        }
+        public enum sessionInfoDetails {
+            public static let borderTopWidth: CGFloat = 1
+            public static let gap: CGFloat = 4
+            public static let marginTop: CGFloat = 8
+            public static let paddingTop: CGFloat = 8
+        }
+        public enum sessionInfoPanel {
+            public static let borderBottomWidth: CGFloat = 1
+            public static let paddingVertical: CGFloat = 8
+        }
+        public enum sessionInfoRow {
+            public static let fontSize: CGFloat = 12
+        }
+        public enum sessionInfoSummary {
+            public static let gap: CGFloat = 4
+        }
+        public enum sessionInfoTitle {
+            public static let marginBottom: CGFloat = 12
+        }
+        public enum valueWithEdit {
+            public static let gap: CGFloat = 8
+        }
+    }
     /// client/src/components/sessionDetail/SessionOptionsModal.module.css
     public enum SessionOptions {
         public enum content {

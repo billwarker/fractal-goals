@@ -118,7 +118,7 @@ final class ParityCaptureTests: XCTestCase {
         app.buttons["Progress"].firstMatch.tap()
         app.settle(limit: 4)
         save("session-progress", to: directory)
-        app.buttons["Close"].firstMatch.tap()
+        app.buttons["Close panel"].firstMatch.tap()
         app.settle(limit: 2)
         // Programs: the month, a day's sheet, and the sidebar.
         let header = app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.09))

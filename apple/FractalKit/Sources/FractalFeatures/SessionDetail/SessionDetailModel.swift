@@ -53,6 +53,10 @@ public final class SessionDetailModel {
     /// GET …/activity-instances/{id}/progress: live comparison for in-progress instances without a saved comparison.
     public private(set) var liveProgress: [String: JSONValue] = [:]
     private var loadingProgress: Set<String> = []
+    /// GET …/activities/{id}/history?limit=1: each activity's latest instance from another session
+    /// (useActivityHistory), for Copy values from previous instance. A missing key: not asked yet.
+    public private(set) var previousInstance: [String: JSONValue?] = [:]
+    public private(set) var loadingPrevious: Set<String> = []
     public var selectedSetIndex: Int?
     public var pane: Pane?
     let app: AppModel
@@ -125,6 +129,38 @@ public final class SessionDetailModel {
         await read.load()
         if let value = read.value {
             liveProgress[instanceId] = value
+        }
+    }
+
+    /// Asks for the activity's latest instance in another session, once.
+    public func loadPrevious(for definitionId: String) async {
+        guard !definitionId.isEmpty, previousInstance[definitionId] == nil, !loadingPrevious.contains(definitionId) else { return }
+        loadingPrevious.insert(definitionId)
+        defer { loadingPrevious.remove(definitionId) }
+        let read = CachedRead(app: app, path: "\(rootId)/activities/\(definitionId)/history",
+                              query: ["limit": "1", "exclude_session": sessionId])
+        await read.load()
+        previousInstance[definitionId] = .some(read.value?.array?.first)
+    }
+
+    /// Copy values from previous instance: its sets (done as they were) and metrics, as copyActivityValuesFromSource.
+    public func copyPreviousValues(into instance: JSONValue) async throws {
+        guard let id = instance["id"]?.string, let definitionId = instance["activity_definition_id"]?.string,
+              case let source?? = previousInstance[definitionId], source["id"]?.string != id else { return }
+        let rows: [JSONValue] = (source["sets"]?.array ?? []).map { set in
+            ["instance_id": .string(RecordOps.newId()), "completed": .bool(set["completed"]?.bool ?? false),
+             "metrics": .array(Self.copiedMetrics(set["metrics"]?.array ?? []))]
+        }
+        if !rows.isEmpty || instance["sets"]?.array != nil { try await update(id, ["sets": .array(rows)]) }
+        try await update(id, ["metrics": .array(Self.copiedMetrics(source["metrics"]?.array ?? source["metric_values"]?.array ?? []))])
+    }
+
+    /// cloneMetricRows: metric, split and value, leaving out the empty ones.
+    nonisolated static func copiedMetrics(_ metrics: [JSONValue]) -> [JSONValue] {
+        metrics.compactMap { metric in
+            guard let metricId = metric["metric_id"].present ?? metric["metric_definition_id"].present,
+                  let value = metric["value"].present, value != "" else { return nil }
+            return ["metric_id": metricId, "split_id": metric["split_id"].present ?? metric["split_definition_id"].present ?? .null, "value": value]
         }
     }
 

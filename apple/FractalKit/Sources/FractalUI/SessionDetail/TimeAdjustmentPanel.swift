@@ -1,0 +1,134 @@
+import FractalDesign
+import FractalDomain
+import FractalFeatures
+import SwiftUI
+
+/// useRelativeTimeAdjustment's "±": a small square beside a start or stop time.
+/// @web sessionDetail/useRelativeTimeAdjustment
+struct TimeAdjustmentToggle: View {
+    /// "start" or "stop".
+    let target: String
+    @Binding var open: Bool
+
+    var body: some View {
+        let css = WebCSS.SessionActivityItem.timeAdjustmentToggle.self
+        let shape = RoundedRectangle(cornerRadius: css.borderRadius)
+        Button { open.toggle() } label: {
+            Text("±").font(.system(size: css.fontSize, design: .monospaced))
+                .foregroundStyle(open ? Palette.brand : Palette.textMuted)
+                .frame(width: css.width, height: css.height)
+                .background(Palette.cardAlt, in: shape)
+                .overlay(shape.strokeBorder(open ? Palette.brand : Palette.border, lineWidth: css.borderWidth))
+                // A finger's reach around the 18×14 square, as the web's coarse-pointer hit area.
+                .contentShape(Rectangle().inset(by: -14))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Adjust \(target) time")
+        .accessibilityAddTraits(open ? .isSelected : [])
+    }
+}
+
+/// useRelativeTimeAdjustment's panel (.timeAdjustmentPanel): "+10m", "-1h30m", "now" or "now - 30m" and
+/// Apply, in a dropdown under the time it changes. Saving closes it; a refusal shows under the field.
+struct TimeAdjustmentPanel: View {
+    let target: String
+    /// The time it adjusts from (now when there's none).
+    let current: Date?
+    /// validateTimerRange: why the result can't be saved, if it can't.
+    let validate: (Date) -> String?
+    let apply: (Date) async throws -> Void
+    let close: () -> Void
+    @State private var draft = ""
+    @State private var error: String?
+    @State private var applying = false
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        let panelCSS = WebCSS.SessionActivityItem.timeAdjustmentPanel.self
+        let inputCSS = WebCSS.SessionActivityItem.timeAdjustmentInput.self
+        let applyCSS = WebCSS.SessionActivityItem.timeAdjustmentApplyButton.self
+        let inputShape = RoundedRectangle(cornerRadius: inputCSS.borderRadius)
+        VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+            HStack(spacing: WebCSS.SessionActivityItem.timeAdjustmentControls.gap) {
+                TextField("+10m or now", text: $draft)
+                    .font(.system(size: inputCSS.fontSize, design: .monospaced)).foregroundStyle(Palette.textPrimary)
+                    .autocorrectionDisabled()
+                    #if os(iOS)
+                    .textInputAutocapitalization(.never)
+                    #endif
+                    .focused($focused)
+                    .padding(.horizontal, inputCSS.paddingHorizontal)
+                    .frame(maxHeight: .infinity)
+                    .background(Palette.input, in: inputShape)
+                    .overlay(inputShape.strokeBorder(error == nil ? Palette.border : Palette.danger, lineWidth: inputCSS.borderWidth))
+                    .onSubmit(submit)
+                    .onChange(of: draft) { error = nil }
+                    .accessibilityLabel("Relative \(target) adjustment")
+                Button(applying ? "Applying…" : "Apply", action: submit)
+                    .font(.system(size: applyCSS.fontSize)).foregroundStyle(Palette.textSecondary)
+                    .padding(.horizontal, applyCSS.paddingHorizontal)
+                    .frame(maxHeight: .infinity)
+                    .background(Palette.input, in: RoundedRectangle(cornerRadius: applyCSS.borderRadius))
+                    .overlay(RoundedRectangle(cornerRadius: applyCSS.borderRadius).strokeBorder(Palette.border, lineWidth: applyCSS.borderWidth))
+                    .buttonStyle(.plain)
+                    .disabled(applying)
+            }
+            // The Apply button is Button size sm: on a phone, 44pt tall.
+            .frame(height: ComponentSpecs.named("button.secondary.sm").root.height)
+            if let error {
+                Text(error).font(Metric.font("2xs")).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.top, panelCSS.paddingTop).padding(.horizontal, panelCSS.paddingHorizontal).padding(.bottom, panelCSS.paddingBottom)
+        .padding(panelCSS.borderWidth)
+        .frame(width: panelCSS.width, alignment: .leading)
+        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: panelCSS.borderRadius))
+        .overlay(RoundedRectangle(cornerRadius: panelCSS.borderRadius).strokeBorder(Palette.border, lineWidth: panelCSS.borderWidth))
+        .shadow(color: .black.opacity(Self.shadowOpacity), radius: Self.shadowBlur / 2, y: Self.shadowY)
+        .onAppear { focused = true }
+    }
+
+    static let shadowOpacity = 0.28 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .timeAdjustmentPanel
+    static let shadowBlur: CGFloat = 24 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .timeAdjustmentPanel
+    static let shadowY: CGFloat = 10 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .timeAdjustmentPanel
+
+    /// applyRelativeTimeAdjustment from the time (or now), then the range check, then save.
+    private func submit() {
+        let date: Date
+        do {
+            date = try TimeExpression.resolve(draft, base: current)
+        } catch {
+            self.error = error.localizedDescription
+            return
+        }
+        if let refusal = validate(date) { error = refusal; return }
+        applying = true
+        Task {
+            defer { applying = false }
+            do {
+                try await apply(date)
+                close()
+            } catch {
+                self.error = error.localizedDescription
+            }
+        }
+    }
+}
+
+extension View {
+    /// Opens a TimeAdjustmentPanel under this view, the web's way: 5pt below it, at its left edge (`align:
+    /// 'start'`) or its right (`'end'`, for a time at a row's right edge), kept on the screen.
+    func timeAdjustment(isPresented: Binding<Bool>, target: String, current: Date?, align: FGDropdownAlign = .left,
+                        validate: @escaping (Date) -> String?, apply: @escaping (Date) async throws -> Void) -> some View {
+        fgDropdown(isPresented: isPresented, hug: true, align: align, margin: TimeAdjustmentPanel.margin,
+                   offset: TimeAdjustmentPanel.offset) {
+            TimeAdjustmentPanel(target: target, current: current, validate: validate, apply: apply,
+                                close: { isPresented.wrappedValue = false })
+        }
+    }
+}
+
+extension TimeAdjustmentPanel {
+    static let offset: CGFloat = 5 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .timeAdjustmentPanel
+    static let margin: CGFloat = 8 // web: client/src/hooks/useAnchoredPortalPosition.js margin
+}

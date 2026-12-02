@@ -20,11 +20,11 @@ const args = process.argv.slice(2);
 
 /** What counts as a hand-set value. */
 const PATTERNS = {
-    fontSize: /Metric\.font\(size:\s*[\d.]+|\.font\(\.system\(size:\s*[\d.]+/g,
-    padding: /\.padding\((?:\.[a-zA-Z]+,\s*)?-?[\d.]+\)/g,
-    spacing: /spacing:\s*[\d.]+/g,
-    radius: /cornerRadius:\s*[\d.]+/g,
-    frame: /(?:minHeight|height|minWidth|width):\s*[\d.]+(?=[,)])/g,
+    fontSize: /Metric\.font\(size:\s*\d[\d.]*|\.font\(\.system\(size:\s*\d[\d.]*/g,
+    padding: /\.padding\((?:\.[a-zA-Z]+,\s*)?-?\d[\d.]*\)/g,
+    spacing: /spacing:\s*\d[\d.]*/g,
+    radius: /cornerRadius:\s*\d[\d.]*/g,
+    frame: /(?:minHeight|height|minWidth|width):\s*\d[\d.]*(?=[,)])/g,
     color: /Color\(hex:\s*"#|Color\(\.sRGB|\.opacity\(0\.\d+\)/g,
 };
 /** A named size or ratio, `static let name: CGFloat = 15`. */

@@ -32,11 +32,28 @@ function references() {
         if (!entry.name.endsWith('.swift')) return;
         for (const [, module, rule, property] of fs.readFileSync(full, 'utf8').matchAll(/WebCSS\.(\w+)\.(\w+)\.(\w+)/g)) {
             const rules = found.get(module) ?? new Map();
+            // `WebCSS.Module.rule.self` names the rule (`let css = …self`); its properties are read through it.
+            if (property === 'self') continue;
             rules.set(rule, new Set([...(rules.get(rule) ?? []), property]));
             found.set(module, rules);
         }
     });
     walk(SOURCES);
+    // Properties read through a `let css = WebCSS.Module.rule.self` name: `css.gap` and the like.
+    const walkAliases = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) return walkAliases(full);
+        if (!entry.name.endsWith('.swift')) return;
+        const text = fs.readFileSync(full, 'utf8');
+        for (const [, alias, module, rule] of text.matchAll(/let (\w+) = WebCSS\.(\w+)\.(\w+)\.self/g)) {
+            const rules = found.get(module) ?? new Map();
+            const wanted = new Set(rules.get(rule) ?? []);
+            for (const [, property] of text.matchAll(new RegExp(`\\b${alias}\\.(\\w+)`, 'g'))) wanted.add(property);
+            rules.set(rule, wanted);
+            found.set(module, rules);
+        }
+    });
+    walkAliases(SOURCES);
     return found;
 }
 

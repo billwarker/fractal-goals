@@ -362,3 +362,12 @@ target is set by the catalogue, not chosen.
   - Open (from `iphone-parity-native-gaps-2026-12-01.md`): the activity "···" menu and time adjust are
     dropdowns on the web; add-chart is a dropdown and Program Goals a sheet; Program Days lacks "New program
     day"; add-child and period-create size differently.
+- **2026-12-01, Session Detail: menus and side pane.**
+  - The activity "···" menu and time adjust are the web's dropdowns (were a system Menu and an inline
+    editor); "Copy values from previous instance" added (GET …/activities/{id}/history?limit=1).
+  - The side pane's SessionInfoPanel rebuilt as the web's (heading, Started/Ended rows with ± and edit,
+    Created, Planned), sized from `WebCSS`; pane header and Completed button named as the web names them.
+  - Literals 1,321 → 1,299 (all removed values; the checker no longer counts `spacing: .zero`).
+  - Web bug handed over: the session time panel overflows the sheet's left edge on phones.
+  - Next: goal scoping (the side pane's "Scope activities to …" buttons, the scoped picker, the card's goal
+    link control), which retires the "Link to goals…" deviation.

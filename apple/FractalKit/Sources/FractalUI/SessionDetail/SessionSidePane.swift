@@ -16,22 +16,25 @@ struct SessionSidePane: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            // .mobilePaneHeader: the view's name (not a heading on the web) and CloseButton "Close panel".
             HStack {
-                Text(pane.rawValue).font(Metric.font("lg", weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
+                Text(pane.rawValue).font(Metric.font(size: WebCSS.SessionDetail.mobilePaneTitle.fontSize, weight: .bold))
+                    .foregroundStyle(Palette.textPrimary)
                 Spacer()
                 Button(action: close) {
-                    CloseGlyph().stroke(Palette.textPrimary, style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                        .frame(width: 14, height: 14).frame(width: 32, height: 32)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
-                        .frame(width: 44, height: 44).contentShape(Rectangle())
+                    FGIcon(WebIcons.close).foregroundStyle(Palette.textPrimary)
+                        .frame(width: WebCSS.SessionDetail.mobilePaneClose.width, height: WebCSS.SessionDetail.mobilePaneClose.height)
+                        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: WebCSS.SessionDetail.mobilePaneClose.borderRadius))
+                        .overlay(RoundedRectangle(cornerRadius: WebCSS.SessionDetail.mobilePaneClose.borderRadius)
+                            .strokeBorder(Palette.border, lineWidth: WebCSS.SessionDetail.mobilePaneClose.borderWidth))
+                        .contentShape(Rectangle().inset(by: -7))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Close")
+                .accessibilityLabel("Close panel")
             }
-            .padding(.leading, Metric.spacing("lg")).padding(.trailing, 6).padding(.vertical, 6)
-            .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
+            .padding(.vertical, WebCSS.SessionDetail.mobilePaneHeader.paddingVertical)
+            .padding(.horizontal, WebCSS.SessionDetail.mobilePaneHeader.paddingHorizontal)
+            .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: WebCSS.SessionDetail.mobilePaneHeader.borderBottomWidth) }
             switch pane {
             case .details:
                 ScrollView {
@@ -51,7 +54,6 @@ struct SessionDetailsPane: View {
     let model: SessionDetailModel
     let run: (@escaping () async throws -> Void) -> Void
     @Binding var path: [Route]
-    @State private var expanded = false
     @State private var showNotes = false
     @State private var options = false
     @State private var confirmingDelete = false
@@ -62,7 +64,7 @@ struct SessionDetailsPane: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
-            info
+            SessionInfoPanel(model: model, run: run)
             VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                 HStack(spacing: Metric.spacing("sm")) {
                     completion
@@ -124,83 +126,6 @@ struct SessionDetailsPane: View {
         return formatter.string(from: date)
     }
 
-    private func date(_ text: String?) -> String {
-        guard let date = text.flatMap(SessionCardContent.parseDate) else { return "—" }
-        let formatter = DateFormatter()
-        formatter.timeZone = model.timeZone
-        formatter.dateFormat = "MMM d, yyyy h:mm a"
-        return formatter.string(from: date)
-    }
-
-    /// SessionInfoPanel: the template badge, the activity and session clocks, and more when expanded.
-    private var info: some View {
-        VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-            HStack {
-                if let template = model.templateName {
-                    TemplateNameBadge(name: template, color: model.templateColor, size: .xl)
-                } else {
-                    Text(model.name).font(Metric.font(size: 20, weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                }
-                Spacer()
-                Button { expanded.toggle() } label: {
-                    Image(systemName: expanded ? "chevron.up" : "chevron.down").font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Palette.textSecondary).frame(width: 44, height: 44)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(expanded ? "Hide session details" : "Show session details")
-            }
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        clock("Activity", SessionTime.clock(model.activitySeconds(at: context.date), empty: "—"))
-                        Spacer()
-                        clock("Session", SessionTime.clock(model.sessionSeconds(at: context.date)))
-                    }
-                    if let pausedAt = model.pausedAt {
-                        HStack(spacing: 6) {
-                            Text("Status:").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
-                            Text("PAUSED \(SessionTime.clock(context.date.timeIntervalSince(pausedAt)))")
-                                .font(.system(size: 13, weight: .bold, design: .monospaced)).foregroundStyle(Palette.warning)
-                        }
-                    }
-                }
-            }
-            if expanded {
-                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-                    SessionTimeField(label: "Start", value: model.session?["session_start"]?.string,
-                                     counterpart: model.session?["session_end"]?.string, timeZone: model.timeZone, enabled: true,
-                                     adjustable: true) { date in
-                        run { try await model.updateSession(["session_start": date.map { .string(Self.iso($0)) } ?? .null]) }
-                    }
-                    SessionTimeField(label: "Stop", value: model.session?["session_end"]?.string,
-                                     counterpart: model.session?["session_start"]?.string, timeZone: model.timeZone,
-                                     enabled: model.session?["session_start"]?.string != nil, adjustable: true) { date in
-                        run { try await model.updateSession(["session_end": date.map { .string(Self.iso($0)) } ?? .null]) }
-                    }
-                    if (model.session?["total_paused_seconds"]?.number ?? 0) > 0 || model.paused {
-                        row("Paused Time:", SessionTime.clock(model.session?["total_paused_seconds"]?.number))
-                    }
-                    row("Created:", date(model.session?["created_at"]?.string))
-                    row("Planned:", "\(model.session?["attributes"]?["session_data"]?["total_duration_minutes"]?.number.map { String(Int($0)) } ?? "—") min")
-                }
-            }
-        }
-    }
-
-    private func clock(_ label: String, _ value: String) -> some View {
-        HStack(spacing: 6) {
-            Text(label).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
-            Text(value).font(.system(size: 13, weight: .bold, design: .monospaced)).foregroundStyle(Palette.success)
-        }
-    }
-
-    private func row(_ label: String, _ value: String) -> some View {
-        HStack(spacing: 6) {
-            Text(label).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
-            Text(value).font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
-        }
-    }
-
     /// SessionCompletionButton: "Complete" filled green, or "Completed" with its check once done.
     private var completion: some View {
         Button { run { try await model.setCompleted(!model.completed) } } label: {
@@ -220,7 +145,9 @@ struct SessionDetailsPane: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(model.completed ? "Mark session incomplete" : "Complete session")
+        // CompletionButton: named by its text, pressed once done (its title says what a tap does).
+        .accessibilityAddTraits(model.completed ? .isSelected : [])
+        .accessibilityHint(model.completed ? "Mark Session Incomplete" : "Mark Session Complete")
     }
 
     // MARK: Goal hierarchy
@@ -230,7 +157,8 @@ struct SessionDetailsPane: View {
             HStack {
                 Text("SESSION GOALS").font(Metric.font("xs", weight: .bold)).tracking(0.6).foregroundStyle(Palette.textSecondary)
                 Spacer()
-                if !model.completed {
+                // onAdjustScope: while no activity is chosen (the web's side pane is never read-only here).
+                if model.selectedInstanceId == nil {
                     Button("Adjust scope") { adjustingScope = true }
                         .font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.brand)
                         .buttonStyle(.plain)
@@ -242,7 +170,7 @@ struct SessionDetailsPane: View {
                 let rows = Self.rows(tree, shown: shown)
                 GoalHierarchyRows(rows: rows, levels: model.levels, edgeState: Self.edgeStates(rows, view: view, model: model),
                                   open: { id in path.append(.goal(rootId: model.rootId, goalId: id)) },
-                                  addSubGoal: model.completed ? nil : { id in subGoalName = ""; addingSubGoalFor = id })
+                                  addSubGoal: { id in subGoalName = ""; addingSubGoalFor = id })
             } else {
                 Text("Goals need a connection the first time.")
                     .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
