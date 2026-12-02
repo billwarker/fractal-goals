@@ -22,4 +22,29 @@ public enum WebCSS {
             public static let gap: CGFloat = 16
         }
     }
+    /// client/src/components/sessionDetail/SessionOptionsModal.module.css
+    public enum SessionOptions {
+        public enum content {
+            public static let gap: CGFloat = 8
+        }
+        public enum inlineActions {
+            public static let gap: CGFloat = 8
+        }
+        public enum inlineForm {
+            public static let borderTopWidth: CGFloat = 1
+            public static let gap: CGFloat = 8
+            public static let paddingTop: CGFloat = 8
+        }
+        public enum optionCard {
+            public static let borderRadius: CGFloat = 8
+            public static let gap: CGFloat = 8
+            public static let padding: CGFloat = 12
+        }
+        public enum optionCopy {
+            public static let gap: CGFloat = 4
+        }
+        public enum optionHeader {
+            public static let gap: CGFloat = 8
+        }
+    }
 }

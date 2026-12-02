@@ -144,6 +144,7 @@ public final class SessionDetailModel {
         do {
             for try await entities in mirror.observe("session", rootId: rootId) {
                 session = entities.first { $0.id == sessionId }?.data
+                anotherRunning = entities.contains { $0.id != sessionId && CreateSessionModel.isRunning($0.data) }
                 loaded = true
             }
         } catch {}
@@ -157,6 +158,10 @@ public final class SessionDetailModel {
 
     public var name: String { session?["name"]?.string ?? "" }
     public var completed: Bool { Self.field(session, "completed")?.bool ?? false }
+    /// Another session in the fractal still running: none can be duplicated meanwhile.
+    public private(set) var anotherRunning = false
+    /// useSessionDetailController's canDuplicateSession: completed, and no other session running.
+    public var canDuplicate: Bool { completed && !anotherRunning }
     public var paused: Bool { Self.field(session, "is_paused")?.bool ?? false }
     public var isQuick: Bool { session.map(SessionOps.isQuick) ?? false }
     public var instances: [JSONValue] { session.map(SessionOps.instances) ?? [] }

@@ -52,7 +52,9 @@ function compareParts(id, web = [], native = []) {
             continue;
         }
         const [match] = unmatched.splice(index, 1);
-        const delta = ['x', 'y', 'width', 'height'].map((side) => Math.round((match[side] - part[side]) * 10) / 10);
+        // A heading's box on the web spans its block; the app's hugs its text: its width says nothing.
+        const delta = ['x', 'y', 'width', 'height'].map((side) => (side === 'width' && part.kind === 'heading' ? 0
+            : Math.round((match[side] - part[side]) * 10) / 10));
         if (delta.some((value) => Math.abs(value) > PART_TOLERANCE)) moved.push(`${key(part)} (${delta.map((v) => (v > 0 ? `+${v}` : v)).join(',')})`);
     }
     const declared = DEVIATIONS.filter((entry) => entry.recipes.some((pattern) => new RegExp(pattern).test(id)));

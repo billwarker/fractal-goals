@@ -348,3 +348,17 @@ target is set by the catalogue, not chosen.
     `FractalDesign/WebCSS.swift`; `--check` runs in the frontend CI job. First use: ActivitySheets' six
     CSS-backed constants (literals 1,327 → 1,321). Changed from the plan's runtime extraction: reading the CSS
     module directly needs no browser or per-element markers, and is exactly what the hand copies came from.
+- **2026-12-01, step 6 (W4, Session Detail) under way.**
+  - Overlay contents named as on the web (`233dbb54`, `ec3f25c1`): labelled fields, filter toggles, Settings
+    opening on its list, Programs sidebar block headings, the active block expanded; declared deviations in
+    `apple/parity-deviations.json` for controls that are system pickers by design.
+  - The web's new atom variants built natively (`879105f6`): Button chip/dangerOutline/link and xs, Input
+    sm/bare, Select sm; 7 of 8 new specimens match (select.sm 0.90, the existing text-placement near miss).
+  - **Session Options is the web's modal** (was a system action sheet): option cards, the inline Save as
+    Template form, Duplicate only when the session is completed and no other session is running. First full
+    surface sized from `WebCSS` (`SessionOptionsModal.module.css`); the generator now reads border widths.
+  - Headings compare by position and height, not width (the web's heading box spans its block; the app's
+    hugs its text).
+  - Open (from `iphone-parity-native-gaps-2026-12-01.md`): the activity "···" menu and time adjust are
+    dropdowns on the web; add-chart is a dropdown and Program Goals a sheet; Program Days lacks "New program
+    day"; add-child and period-create size differently.

@@ -97,9 +97,12 @@ public final class CreateSessionModel {
     // MARK: What's on offer
 
     /// A session still running, which Create Session opens instead (it redirects on the web).
-    public var activeSession: JSONValue? {
-        sessions.first { $0["completed"]?.bool != true && $0["session_end"]?.string == nil && $0["deleted_at"]?.string == nil
-            && $0["session_type"]?.string != "quick" }
+    public var activeSession: JSONValue? { sessions.first(where: Self.isRunning) }
+
+    /// Whether a session is still running: not completed, ended or deleted, and not a quick session.
+    nonisolated public static func isRunning(_ session: JSONValue) -> Bool {
+        session["completed"]?.bool != true && session["session_end"]?.string == nil && session["deleted_at"]?.string == nil
+            && session["session_type"]?.string != "quick"
     }
 
     /// The fractal's templates with the server's stats, most recently used first; archived ones a running

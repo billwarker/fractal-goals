@@ -55,8 +55,6 @@ struct SessionDetailsPane: View {
     @State private var showNotes = false
     @State private var options = false
     @State private var confirmingDelete = false
-    @State private var naming = false
-    @State private var templateName = ""
     @State private var adjustingScope = false
     @State private var addingSubGoalFor: String?
     @State private var subGoalName = ""
@@ -90,35 +88,15 @@ struct SessionDetailsPane: View {
                 hierarchy
             }
         }
-        .confirmationDialog("Session Options", isPresented: $options, titleVisibility: .visible) {
-            if !model.completed {
-                if model.paused {
-                    Button("Resume Session") { run { try await model.resume() } }
-                } else {
-                    Button("Pause Session") { run { try await model.pause() } }
-                }
-            }
-            Button("Save as Template") { templateName = model.name; naming = true }
-            if model.completed {
-                Button("Duplicate Session") {
-                    run {
-                        if let id = try await model.duplicateSession() {
-                            path.append(.session(rootId: model.rootId, sessionId: id))
-                        }
+        // SessionOptionsModal, as the web shows it, not a system action sheet.
+        .fgModal(isPresented: $options) {
+            SessionOptionsSheet(model: model, run: run, duplicate: {
+                run {
+                    if let id = try await model.duplicateSession() {
+                        path.append(.session(rootId: model.rootId, sessionId: id))
                     }
                 }
-            }
-            Button("Delete Session", role: .destructive) { confirmingDelete = true }
-            Button("Cancel", role: .cancel) {}
-        }
-        .alert("Save as Template", isPresented: $naming) {
-            TextField("Template name", text: $templateName)
-            Button("Create Template") {
-                let name = templateName
-                run { try await model.saveAsTemplate(name) }
-            }
-            .disabled(templateName.trimmingCharacters(in: .whitespaces).isEmpty)
-            Button("Cancel", role: .cancel) {}
+            }, delete: { confirmingDelete = true })
         }
         .alert("Delete this session?", isPresented: $confirmingDelete) {
             Button("Delete", role: .destructive) {

@@ -111,6 +111,10 @@ function properties(found) {
             if (new Set([top, right, bottom, left]).size === 1) offered[camel] = top;
             if (top === bottom) offered[`${camel}Vertical`] = top;
             if (right === left) offered[`${camel}Horizontal`] = right;
+        } else if (/^border(-(top|right|bottom|left))?$/.test(prop)) {
+            // A border shorthand's width (`1px solid var(--color-border)` → 1), as border(Top…)Width.
+            const width = value.trim().split(/\s+(?![^(]*\))/).find((part) => /^(-?[\d.]+(px|rem)|var\(--[\w-]+\))$/.test(part));
+            if (width) offered[`${camel}Width`] = width;
         } else if (prop === 'gap') {
             const [row, column = row] = value.trim().split(/\s+(?![^(]*\))/);
             Object.assign(offered, { rowGap: row, columnGap: column });
