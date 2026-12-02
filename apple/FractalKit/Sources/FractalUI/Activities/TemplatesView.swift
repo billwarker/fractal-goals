@@ -268,11 +268,12 @@ struct TemplateBuilderSheet: View {
         }
         .overlay {
             if let index = addingTo {
-                ActivityPicker(activities: model.activities + model.circuitList.map(Self.circuitEntry), groups: model.groups, initial: [],
-                               apply: { ids in
-                                   let catalogue = model.activities + model.circuitList.map(Self.circuitEntry)
-                                   for id in ids { if let entry = catalogue.first(where: { $0["id"]?.string == id }) { draft.add(entry, toSection: index) } }
-                               }, close: { addingTo = nil }, title: "Add to \(draft.sections[safe: index]?.name ?? "section")")
+                FGActivityPickerModal(activities: model.activities + model.circuitList.map(Self.circuitEntry), groups: model.groups, initial: [],
+                                      apply: { ids in
+                                          let catalogue = model.activities + model.circuitList.map(Self.circuitEntry)
+                                          for id in ids { if let entry = catalogue.first(where: { $0["id"]?.string == id }) { draft.add(entry, toSection: index) } }
+                                      }, close: { addingTo = nil }, title: "Add to \(draft.sections[safe: index]?.name ?? "section")",
+                                      groupSelectionLabel: "Use Group", groupSelectedLabel: "Selected")
             }
         }
     }

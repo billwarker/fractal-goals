@@ -227,6 +227,25 @@ public enum ComponentGallery {
         add("activityTagBadges") {
             TagBadges(tags: [["id": "tag-a", "name": "Technique", "color": "#4f9cf9"], ["id": "tag-b", "name": "Speed"]])
         }
+        let sampleGoals: [JSONValue] = [
+            ["id": "g-root", "name": "Play jazz guitar", "type": "UltimateGoal"],
+            ["id": "g-child", "name": "Learn Blue Bossa", "type": "ShortTermGoal", "parent_id": "g-root"],
+        ]
+        let sampleRows = FGGoalHierarchy<EmptyView>.rows(from: [
+            (goal: sampleGoals[0], depth: 0),
+            (goal: sampleGoals[1], depth: 1),
+        ])
+        let sampleLevels = GoalLevels(levels: GoalLevels.fallback)
+        for (name, variant) in [("filter", FGGoalPickerPanel.Variant.filter), ("associate", .associate), ("single", .single)] {
+            add("goalPicker.\(name)") {
+                FGGoalPickerPanel(
+                    variant: variant,
+                    rows: sampleRows,
+                    levels: sampleLevels,
+                    selected: .constant(["g-child"])
+                )
+            }
+        }
         return list
     }
 }

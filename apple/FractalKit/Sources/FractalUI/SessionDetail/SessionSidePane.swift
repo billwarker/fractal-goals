@@ -168,9 +168,10 @@ struct SessionDetailsPane: View {
             if let view = model.goalsView, let tree = view["goal_tree"].present {
                 let shown = Set(["automatic_goal_ids", "manual_goal_ids", "session_goal_ids"].flatMap { view[$0]?.array?.compactMap(\.string) ?? [] })
                 let rows = Self.rows(tree, shown: shown)
-                GoalHierarchyRows(rows: rows, levels: model.levels, edgeState: Self.edgeStates(rows, view: view, model: model),
-                                  open: { id in path.append(.goal(rootId: model.rootId, goalId: id)) },
-                                  addSubGoal: { id in subGoalName = ""; addingSubGoalFor = id })
+                FGGoalHierarchy(rows: rows, levels: model.levels, edgeState: Self.edgeStates(rows, view: view, model: model),
+                                variant: .session,
+                                open: { id in path.append(.goal(rootId: model.rootId, goalId: id)) },
+                                addSubGoal: { id in subGoalName = ""; addingSubGoalFor = id })
             } else {
                 Text("Goals need a connection the first time.")
                     .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
@@ -179,9 +180,15 @@ struct SessionDetailsPane: View {
         .fgModal(isPresented: $adjustingScope) {
             let currentIds = model.goalsView?["manual_goal_ids"]?.array?.compactMap(\.string)
                 ?? model.session?["attributes"]?["goal_ids"]?.array?.compactMap(\.string) ?? []
-            let tree = model.goalsView?["goal_tree"]
-            let allRows = tree.map { Self.allTreeOptions($0) } ?? []
-            GoalPicker(options: allRows, levels: model.levels, initial: currentIds, apply: { chosen in
+            let lockedIds = model.goalsView?["automatic_goal_ids"]?.array?.compactMap(\.string) ?? []
+            let fromModel = model.goals.isEmpty ? [] : GoalTree(rootId: model.rootId, goals: Array(model.goals.values), levels: model.levels).nodes.map { ($0.goal, $0.depth) }
+            let allRows = fromModel.isEmpty ? (model.goalsView?["goal_tree"].map { Self.allTreeOptions($0) } ?? []) : fromModel
+            FGGoalPickerModal(variant: .associate, title: "Adjust Session Goal Scope", options: allRows,
+                              levels: model.levels, initial: currentIds, lockedGoalIds: lockedIds,
+                              lockedGoalLabel: "Included by session activities",
+                              lockedGoalLegend: "Included automatically through this session's activities and cannot be removed.",
+                              initialHideCompleted: true,
+                              apply: { chosen in
                 run {
                     _ = try await OnlineAction.send(app, "PUT", "\(model.rootId)/sessions/\(model.sessionId)",
                                                     body: ["goal_ids": .array(chosen.map(JSONValue.string))])
@@ -217,7 +224,7 @@ struct SessionDetailsPane: View {
     /// useGoalHierarchyHighlights' getGoalConnectorEdgeState, by child goal: "selected" along the chosen
     /// activity's goals and their ancestors, "completed" where a completed activity counts, "solid"
     /// where any of the session's activities counts, else "dashed".
-    static func edgeStates(_ rows: [GoalHierarchyRows.Row], view: JSONValue, model: SessionDetailModel) -> [String: GoalHierarchyRows.Edge] {
+    static func edgeStates(_ rows: [FGGoalHierarchy<EmptyView>.Row], view: JSONValue, model: SessionDetailModel) -> [String: FGGoalHierarchy<EmptyView>.Edge] {
         let parent = Dictionary(rows.compactMap { row in row.goal["id"]?.string.map { ($0, row.parentId) } }, uniquingKeysWith: { a, _ in a })
         let withAncestors = { (ids: Set<String>) -> Set<String> in
             var all = ids
@@ -236,7 +243,7 @@ struct SessionDetailsPane: View {
         let completed = withAncestors(goalsFor(instances.filter { $0["completed"]?.bool == true }.compactMap { $0["activity_definition_id"]?.string }))
         let chosen = model.selectedInstanceId.flatMap(model.instance)?["activity_definition_id"]?.string
         let selected = chosen.map { withAncestors(goalsFor([$0])) } ?? []
-        var states: [String: GoalHierarchyRows.Edge] = [:]
+        var states: [String: FGGoalHierarchy<EmptyView>.Edge] = [:]
         for row in rows {
             guard let id = row.goal["id"]?.string else { continue }
             states[id] = selected.contains(id) ? .selected : completed.contains(id) ? .completed : evidence.contains(id) ? .solid : .dashed
@@ -246,127 +253,17 @@ struct SessionDetailsPane: View {
 
     /// The tree's goals this session reaches (and the goals above them), in order, with each row's
     /// parent for its connector.
-    static func rows(_ tree: JSONValue, shown: Set<String>) -> [GoalHierarchyRows.Row] {
+    static func rows(_ tree: JSONValue, shown: Set<String>) -> [FGGoalHierarchy<EmptyView>.Row] {
         func keep(_ node: JSONValue) -> Bool {
             shown.contains(node["id"]?.string ?? "") || (node["children"]?.array ?? []).contains(where: keep)
         }
-        var rows: [GoalHierarchyRows.Row] = []
+        var rows: [FGGoalHierarchy<EmptyView>.Row] = []
         func visit(_ node: JSONValue, depth: Int, parent: String?) {
             rows.append(.init(goal: node, depth: depth, parentId: parent))
             for child in (node["children"]?.array ?? []).filter(keep) { visit(child, depth: depth + 1, parent: node["id"]?.string) }
         }
         if keep(tree) { visit(tree, depth: 0, parent: nil) }
         return rows
-    }
-}
-
-/// GoalHierarchyList's session variant: a 16pt icon per goal, indented 24pt a level, each joined to
-/// its parent by a line from the parent icon's centre straight down and across to the child's, cut
-/// back 2pt around every icon (renderConnectorEdges).
-struct GoalHierarchyRows: View {
-    struct Row: Hashable {
-        let goal: JSONValue
-        let depth: Int
-        let parentId: String?
-    }
-
-    enum Edge { case selected, completed, solid, dashed }
-
-    let rows: [Row]
-    let levels: GoalLevels
-    let edgeState: [String: Edge]
-    let open: (String) -> Void
-    var addSubGoal: ((String) -> Void)? = nil
-    @Environment(\.colorScheme) private var scheme
-
-    struct IconAnchors: PreferenceKey {
-        static let defaultValue: [String: Anchor<CGRect>] = [:]
-        static func reduce(value: inout [String: Anchor<CGRect>], nextValue: () -> [String: Anchor<CGRect>]) {
-            value.merge(nextValue()) { $1 }
-        }
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(rows, id: \.self) { row in
-                let id = row.goal["id"]?.string ?? ""
-                let dark = scheme == .dark
-                let done = row.goal["completed"]?.bool == true
-                HStack(alignment: .top, spacing: Metric.spacing("md")) {
-                    GoalIcon(shape: levels.icon(for: row.goal),
-                             color: Color(hex: done ? levels.completedColor(dark: dark) : levels.color(for: row.goal, dark: dark)),
-                             secondaryColor: Color(hex: done ? levels.completedSecondaryColor(dark: dark) : levels.secondaryColor(for: row.goal, dark: dark)),
-                             isSmart: row.goal["is_smart"]?.bool ?? false, size: 16)
-                        .frame(width: 16, height: 16)
-                        .anchorPreference(key: IconAnchors.self, value: .bounds) { [id: $0] }
-                        .padding(.top, 1)
-                    Text(row.goal["name"]?.string ?? "").font(Metric.font("base", weight: edgeState[id] == .selected ? .semibold : .regular))
-                        .foregroundStyle(Palette.textPrimary).lineHeight(15, 18)
-                        .fixedSize(horizontal: false, vertical: true)
-                        // VoiceOver opens the goal by its name; the row's add button keeps its own action.
-                        .accessibilityAddTraits(.isButton)
-                        .accessibilityAction(.default) { open(id) }
-                    Spacer(minLength: 4)
-                    if let addSubGoal, !done, GoalTree.childTypeName(for: row.goal["type"]?.string) != nil {
-                        Button { addSubGoal(id) } label: {
-                            Image(systemName: "plus.circle").font(.system(size: 14)).foregroundStyle(Palette.textMuted)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Add sub-goal")
-                    }
-                }
-                .padding(.leading, CGFloat(row.depth) * 24)
-                .padding(.vertical, 6)
-                .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
-                .contentShape(Rectangle())
-                .onTapGesture { open(id) }
-            }
-        }
-        .backgroundPreferenceValue(IconAnchors.self) { anchors in
-            GeometryReader { box in
-                let dark = scheme == .dark
-                let centre = { (id: String) -> (point: CGPoint, radius: CGFloat)? in
-                    anchors[id].map { anchor in
-                        let rect = box[anchor]
-                        return (CGPoint(x: rect.midX, y: rect.midY), max(rect.width, rect.height) / 2)
-                    }
-                }
-                let edges: [(from: CGPoint, to: CGPoint, state: Edge)] = rows.compactMap { row in
-                    guard let id = row.goal["id"]?.string, let parent = row.parentId,
-                          let from = centre(parent)?.point, let to = centre(id)?.point else { return nil }
-                    return (from, to, edgeState[id] ?? .dashed)
-                }
-                let cutouts = rows.compactMap { $0.goal["id"]?.string.flatMap(centre) }
-                Canvas { context, _ in
-                    // Plain edges first, highlighted ones on top.
-                    for state in [Edge.dashed, .solid, .completed, .selected] {
-                        for edge in edges where edge.state == state {
-                            var path = Path()
-                            path.move(to: edge.from)
-                            path.addLine(to: CGPoint(x: edge.from.x, y: edge.to.y))
-                            path.addLine(to: edge.to)
-                            let color: Color, width: CGFloat, dash: [CGFloat], opacity: Double
-                            switch state {
-                            case .selected: (color, width, dash, opacity) = (ThemeColor("color-brand-secondary").color(dark: dark), 2, [], 1)
-                            case .completed: (color, width, dash, opacity) = (ThemeColor("color-active-branch-line").color(dark: dark), 2.25, [], 0.88)
-                            case .solid: (color, width, dash, opacity) = (Palette.border.color(dark: dark), 1, [], 1)
-                            case .dashed: (color, width, dash, opacity) = (Palette.border.color(dark: dark), 1, [5, 5], 1)
-                            }
-                            context.opacity = opacity
-                            context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .square, lineJoin: .miter, dash: dash))
-                        }
-                    }
-                    // The 2pt gap round every icon.
-                    context.opacity = 1
-                    context.blendMode = .destinationOut
-                    for cutout in cutouts {
-                        let r = cutout.radius + 2
-                        context.fill(Path(ellipseIn: CGRect(x: cutout.point.x - r, y: cutout.point.y - r, width: r * 2, height: r * 2)), with: .color(.black))
-                    }
-                }
-                .allowsHitTesting(false)
-            }
-        }
     }
 }
 

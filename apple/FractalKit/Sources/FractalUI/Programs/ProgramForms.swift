@@ -311,8 +311,10 @@ struct ProgramFormSheet: View {
         }
         .overlay {
             if pickingGoals {
-                GoalPicker(options: goalOptions, levels: app.goalLevels(rootId: model.rootId), initial: values.goalIds,
-                           apply: { values.goalIds = $0 }, close: { pickingGoals = false })
+                FGGoalPickerModal(variant: .associate, title: "Select Target Goals",
+                                  options: goalOptions, levels: app.goalLevels(rootId: model.rootId), initial: values.goalIds,
+                                  searchPlaceholder: "Search target goals...",
+                                  apply: { values.goalIds = $0 }, close: { pickingGoals = false })
             }
         }
         .onAppear {
@@ -721,27 +723,35 @@ struct DeleteProgramSheet: View {
     }
 }
 
-/// Program Goals: the program's goals, done or not.
+/// Program Goals: the program's goals rendered with the shared `FGGoalHierarchy`.
 struct ProgramGoalsSheet: View {
     let model: ProgramCalendarModel
     let program: JSONValue
+    @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         let ids = Set(program["goal_ids"]?.array?.compactMap(\.string) ?? [])
-        let goals = model.goals.filter { ids.contains($0["id"]?.string ?? "") }
+        let levels = app.goalLevels(rootId: model.rootId)
+        let treeNodes = GoalTree(rootId: model.rootId, goals: model.goals, levels: levels).nodes
+        let rows = FGGoalHierarchy<EmptyView>.rows(from: treeNodes.map { ($0.goal, $0.depth) })
+            .filter { ids.contains($0.goal["id"]?.string ?? "") }
+        let matched = model.goals.filter { ids.contains($0["id"]?.string ?? "") }
         WebModal(title: "Program Goals") {
-            if goals.isEmpty {
+            if matched.isEmpty {
                 Text("No goals on this program yet.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
+            } else {
+                FGGoalHierarchy(
+                    rows: rows,
+                    levels: levels,
+                    edgeState: Dictionary(uniqueKeysWithValues: rows.compactMap { row in
+                        row.goal["id"]?.string.map { ($0, row.goal["completed"]?.bool == true ? .completed : .solid) }
+                    }),
+                    variant: .plan,
+                    open: { _ in }
+                )
             }
-            ForEach(goals, id: \.self) { goal in
-                HStack {
-                    Text(goal["name"]?.string ?? "").font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
-                    Spacer()
-                    if goal["completed"]?.bool == true { Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.success) }
-                }
-            }
-            Text("\(goals.filter { $0["completed"]?.bool == true }.count) of \(goals.count) complete")
+            Text("\(matched.filter { $0["completed"]?.bool == true }.count) of \(matched.count) complete")
                 .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
         }
     }

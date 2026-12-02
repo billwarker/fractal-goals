@@ -62,12 +62,14 @@ struct AnalyticsView: View {
         .overlay {
             switch picker {
             case .goals:
-                GoalPicker(options: GoalTree(rootId: model.rootId, goals: goalRecords, levels: app.goalLevels(rootId: model.rootId)).nodes
-                    .map { ($0.goal, $0.depth) }, levels: app.goalLevels(rootId: model.rootId), initial: activeModel.filters.goalIds,
-                           apply: { activeModel.filters.goalIds = $0 }, close: { picker = nil })
+                FGGoalPickerModal(variant: .filter, title: "Filter by Goal",
+                                  options: GoalTree(rootId: model.rootId, goals: goalRecords, levels: app.goalLevels(rootId: model.rootId)).nodes.map { ($0.goal, $0.depth) },
+                                  levels: app.goalLevels(rootId: model.rootId), initial: activeModel.filters.goalIds,
+                                  searchPlaceholder: "Search goals",
+                                  apply: { activeModel.filters.goalIds = $0 }, close: { picker = nil })
             case .activities:
-                ActivityPicker(activities: activeModel.activities, groups: activeModel.groups, initial: activeModel.filters.activityIds,
-                               apply: { activeModel.filters.activityIds = $0.sorted() }, close: { picker = nil })
+                FGActivityPickerModal(activities: activeModel.activities, groups: activeModel.groups, initial: activeModel.filters.activityIds,
+                                      apply: { activeModel.filters.activityIds = $0.sorted() }, close: { picker = nil })
             case .tags, nil:
                 EmptyView()
             }

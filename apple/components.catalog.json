@@ -465,10 +465,15 @@
         "atoms/Input"
       ],
       "webHash": "edf87baa80dd4ae5",
-      "native": null,
+      "native": "FractalUI/Components/ActivitySelector.swift#FGActivitySelector",
       "coveredBy": "common/FilterPickerModals",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "edf87baa80dd4ae5",
+        "commit": "9332a1b56531",
+        "method": "mapped",
+        "date": "2026-12-02"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -499,10 +504,15 @@
         "atoms/ModalBackdrop"
       ],
       "webHash": "657449888893116d",
-      "native": null,
+      "native": "FractalUI/Components/ActivitySelector.swift#FGActivityPickerModal",
       "coveredBy": "common/FilterPickerModals",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "657449888893116d",
+        "commit": "9332a1b56531",
+        "method": "mapped",
+        "date": "2026-12-02"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -3441,9 +3451,14 @@
       "usedBy": 5,
       "imports": [],
       "webHash": "276044dca36a51ca",
-      "native": null,
+      "native": "FractalUI/Components/ActivitySelector.swift#FGActivityPickerModal",
       "status": "missing",
-      "verified": null,
+      "verified": {
+        "webHash": "276044dca36a51ca",
+        "commit": "9332a1b56531",
+        "method": "mapped",
+        "date": "2026-12-02"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -3473,9 +3488,14 @@
         "common/ViewToggleTabs"
       ],
       "webHash": "99b0971986904f2e",
-      "native": null,
+      "native": "FractalUI/Components/ActivitySelector.swift#FGActivitySelector",
       "status": "missing",
-      "verified": null,
+      "verified": {
+        "webHash": "99b0971986904f2e",
+        "commit": "9332a1b56531",
+        "method": "mapped",
+        "date": "2026-12-02"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -3748,7 +3768,7 @@
         "goals/GoalPicker"
       ],
       "webHash": "23d68cb1f43e6ae5",
-      "native": "FractalUI/Components/FilterPane.swift#PickerDialog",
+      "native": "FractalUI/Components/ActivitySelector.swift#FGActivityPickerModal",
       "status": "partial",
       "verified": {
         "webHash": "b953960038af0247",
@@ -3898,12 +3918,17 @@
         "atoms/ModalFooter"
       ],
       "webHash": "099d88b1ee7059fd",
-      "native": "FractalUI/Components/FilterPane.swift#ActivityPicker",
+      "native": "FractalUI/Components/ActivitySelector.swift#FGActivityPickerModal",
       "status": "partial",
       "recipes": [
         "notes.filter-activity"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "099d88b1ee7059fd",
+        "commit": "9332a1b56531",
+        "method": "mapped",
+        "date": "2026-12-02"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -5399,9 +5424,14 @@
         "goals/GoalHierarchyIconAction"
       ],
       "webHash": "0e7c23c80fc23545",
-      "native": null,
+      "native": "FractalUI/Components/GoalHierarchy.swift#FGGoalHierarchy",
       "status": "missing",
-      "verified": null,
+      "verified": {
+        "webHash": "0e7c23c80fc23545",
+        "commit": "9332a1b56531",
+        "method": "mapped",
+        "date": "2026-12-02"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -5448,7 +5478,7 @@
         "goals/GoalHierarchyList"
       ],
       "webHash": "e3ac45c74027195e",
-      "native": null,
+      "native": "FractalUI/Components/GoalPicker.swift#FGGoalPickerPanel",
       "status": "missing",
       "recipes": [
         "notes.filter-goal",
@@ -5459,7 +5489,12 @@
         "goalPicker.filter",
         "goalPicker.single"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "e3ac45c74027195e",
+        "commit": "9332a1b56531",
+        "method": "mapped",
+        "date": "2026-12-02"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -8753,13 +8788,18 @@
         "contexts/GoalLevelsContext"
       ],
       "webHash": "feca23543cb69a02",
-      "native": "FractalUI/Components/FilterPane.swift#ActivityPicker",
+      "native": "FractalUI/Components/ActivitySelector.swift#FGActivityPickerModal",
       "status": "partial",
       "recipes": [
         "sessions.filter-activity",
         "sessions.filter-goal"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "feca23543cb69a02",
+        "commit": "9332a1b56531",
+        "method": "mapped",
+        "date": "2026-12-02"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []

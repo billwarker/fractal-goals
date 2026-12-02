@@ -126,8 +126,10 @@ struct ActivityBuilderSheet: View {
         }
         .overlay {
             if pickingGoals {
-                GoalPicker(options: model.goalOptions, levels: model.goalLevels, initial: draft.goalIds,
-                           apply: { draft.goalIds = $0 }, close: { pickingGoals = false })
+                FGGoalPickerModal(variant: .associate, title: "Associate \"\(draft.name)\"",
+                                  options: model.goalOptions, levels: model.goalLevels, initial: draft.goalIds,
+                                  showAncestorControls: false, showClear: false,
+                                  apply: { draft.goalIds = $0 }, close: { pickingGoals = false })
             }
         }
         .fgModal(isPresented: Binding(get: { !removing.isEmpty }, set: { if !$0 { removing = [] } })) {
@@ -324,8 +326,11 @@ struct GroupBuilderSheet: View {
         }
         .overlay {
             if pickingGoals {
-                GoalPicker(options: model.goalOptions, levels: model.goalLevels, initial: goalIds,
-                           apply: { goalIds = $0; goalsChanged = true }, close: { pickingGoals = false })
+                FGGoalPickerModal(variant: .associate, title: name.isEmpty ? "Link Goals" : "Link Goals: \(name)",
+                                  options: model.goalOptions, levels: model.goalLevels, initial: goalIds,
+                                  showAncestorControls: false, showClear: false,
+                                  footerHint: "All activities in this group will be linked to these goals.",
+                                  apply: { goalIds = $0; goalsChanged = true }, close: { pickingGoals = false })
             }
         }
     }
@@ -455,9 +460,9 @@ struct CircuitBuilderSheet: View {
         }
         .overlay {
             if picking {
-                ActivityPicker(activities: model.activities, groups: model.groups, initial: [], apply: { ids in
+                FGActivityPickerModal(activities: model.activities, groups: model.groups, initial: [], apply: { ids in
                     for id in ids where slots.count < Self.maxSlots { slots.append(["activity_definition_id": .string(id)]) }
-                }, close: { picking = false }, title: "Select an activity")
+                }, close: { picking = false }, title: "Select an activity", allowGroupSelection: false)
             }
         }
     }

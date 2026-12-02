@@ -48,14 +48,16 @@ struct CreateSessionView: View {
         .onAppear { openActive(model.activeSession?["id"]?.string) }
         .overlay {
             if pickingGoals {
-                GoalPicker(options: goalOptions, levels: app.goalLevels(rootId: model.rootId), initial: model.goalIds,
-                           apply: { model.goalIds = $0 }, close: { pickingGoals = false })
+                FGGoalPickerModal(variant: .associate, title: "Session Goals", options: goalOptions,
+                                  levels: app.goalLevels(rootId: model.rootId), initial: model.goalIds,
+                                  initialHideCompleted: true,
+                                  apply: { model.goalIds = $0 }, close: { pickingGoals = false })
             }
             if addingActivity {
-                ActivityPicker(activities: model.activities, groups: model.groups, initial: [], apply: { ids in
+                FGActivityPickerModal(activities: model.activities, groups: model.groups, initial: [], apply: { ids in
                     let byId = Dictionary(model.activities.compactMap { a in a["id"]?.string.map { ($0, a) } }, uniquingKeysWith: { a, _ in a })
                     model.quick.add(ids.compactMap { byId[$0] }.map { ($0, nil) })
-                }, close: { addingActivity = false }, title: "Add activities")
+                }, close: { addingActivity = false }, title: "Add activities", allowGroupSelection: false)
             }
         }
         .alert(failure ?? "", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {

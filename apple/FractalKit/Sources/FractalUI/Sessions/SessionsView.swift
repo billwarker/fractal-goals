@@ -64,11 +64,13 @@ struct SessionsView: View {
         .overlay {
             switch picker {
             case .activities:
-                ActivityPicker(activities: Array(model.activities.values), groups: model.groups, initial: model.query.activityIds,
-                               apply: { model.query.activityIds = $0.sorted() }, close: { picker = nil })
+                FGActivityPickerModal(activities: Array(model.activities.values), groups: model.groups, initial: model.query.activityIds,
+                                      apply: { model.query.activityIds = $0.sorted() }, close: { picker = nil })
             case .goals:
-                GoalPicker(options: model.goalOptions, levels: app.goalLevels(rootId: model.rootId), initial: model.query.goalIds,
-                           apply: { model.query.goalIds = $0.sorted() }, close: { picker = nil })
+                FGGoalPickerModal(variant: .filter, title: "Filter By Goal", options: model.goalOptions,
+                                  levels: app.goalLevels(rootId: model.rootId), initial: model.query.goalIds,
+                                  searchPlaceholder: "Search goals",
+                                  apply: { model.query.goalIds = $0.sorted() }, close: { picker = nil })
             case nil:
                 EmptyView()
             }
