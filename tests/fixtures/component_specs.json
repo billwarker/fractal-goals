@@ -33,7 +33,7 @@
     "atoms/GoalIcon": "1aa5724a0acbece6",
     "atoms/IconButton": "9e9ec321fbfd0a7c",
     "atoms/InheritanceArrowIcon": "b4c3266e2fe17421",
-    "atoms/Input": "c49731033a1329e7",
+    "atoms/Input": "b7726020954106e0",
     "atoms/LinkIcon": "91315763d19747c8",
     "atoms/Linkify": "16b7da737b5ad1e9",
     "atoms/Modal": "355804de0d10dc47",
@@ -45,42 +45,42 @@
     "atoms/ProgramName": "23429e19410b69fa",
     "atoms/Radio": "6b649bba73603c22",
     "atoms/RemoveButton": "2092183ac01a73a3",
-    "atoms/Select": "a61d9f47474c8b03",
+    "atoms/Select": "bd668f54595b881b",
     "atoms/SmartBadge": "1057bd33916022fd",
     "atoms/Spinner": "18d88cf4d5201768",
     "atoms/StorageProviderIcon": "f34731394e32ad09",
     "atoms/Switch": "427ad32c3cac8a51",
-    "atoms/TextArea": "dc7ebdb36e8f4c20",
+    "atoms/TextArea": "7e78c8f5f282555d",
     "atoms/TrashIcon": "de9926c24256fa49",
     "atoms/Typography": "a1ea0d0d07f0079e",
     "atoms/goalIcons/IllusionIconBody": "e5915bcb35dcea06",
-    "common/ActivitySummaryRail": "4adf2f957118bb85",
-    "common/ActivityTagBadges": "cd25c032bde1eb69",
+    "common/ActivitySummaryRail": "3b53dd36d2ab2e70",
+    "common/ActivityTagBadges": "c3aeec11d6ae85da",
     "common/CardCornerActionButton": "cb5d2d123736bd20",
     "common/CompletionButton": "6d75999aaf5e7e68",
     "common/CompletionCheckBadge": "36505fc875741fbe",
     "common/EmptyState": "3c84140e72b0f78e",
     "common/FilterPickerField": "53242287e4eb3bf9",
-    "common/GoalNameBadge": "7b6bbba3921ab48e",
+    "common/GoalNameBadge": "0f83a0c0a42bc7ab",
     "common/LoadingState": "f521638cd16f2f6e",
     "common/MetaField": "4e9b40070c7aa71c",
     "common/SectionHeader": "1d6a1f2d255dcefd",
     "common/SelectableCard": "dcd17b540db9aa68",
-    "common/SessionTemplateNameBadge": "6dedde5ad7392947",
+    "common/SessionTemplateNameBadge": "ff685bc33a29c214",
     "common/SessionTemplateTypePill": "b341afb68b1a570a",
-    "common/SidePaneHeader": "adebf164f8e75136",
+    "common/SidePaneHeader": "cb215943a0ce1170",
     "common/SidePaneHeaderButton": "8d826cd4465bc7df",
     "common/StatusState": "5a10e2429307859a",
     "common/StepContainer": "b6ceb40d9d267d0a",
-    "common/TagChipPicker": "e6c6f271208a951d",
-    "common/ViewToggleTabs": "2fe052d258f98358",
+    "common/TagChipPicker": "c024513a2c644695",
+    "common/ViewToggleTabs": "09b7c7814cb21e29",
     "createSession/StepHeader": "0b1fe51bb65d202f",
     "layout/HeaderButton": "9c559fc899c3961c",
     "layout/MobilePageFooter": "0d5605c8d6212ffd",
     "layout/PageHeader": "6bc908842ad87b22",
     "layout/ResponsiveSidePane": "6fd114b9bbc408a1",
     "layout/SheetHandle": "cb480a5353725264",
-    "notes/MarkdownNoteContent": "a31a8e6c91d4f40a",
+    "notes/MarkdownNoteContent": "c3da2fd80ccfa98c",
     "programs/ProgramDayStatusMark": "517fb6a66f2ba95d",
     "settings/SettingsSection": "cf0ddcb8790d72b9"
   },
@@ -723,14 +723,14 @@
       "component": "common/ActivitySummaryRail",
       "root": {
         "width": 358,
-        "height": 23.05,
+        "height": 22.05,
         "fontFamily": "DM Sans",
         "fontSize": 11,
         "fontWeight": 400,
         "lineHeight": 17.05,
         "letterSpacing": null,
         "padding": [
-          5,
+          4,
           0,
           0,
           0
@@ -761,7 +761,7 @@
       "parts": {
         "label": {
           "x": 0,
-          "y": 6,
+          "y": 5,
           "width": 22.45,
           "height": 17.05,
           "fontFamily": "DM Sans",
@@ -796,7 +796,7 @@
         },
         "value": {
           "x": 28.45,
-          "y": 6,
+          "y": 5,
           "width": 6.69,
           "height": 17.05,
           "fontFamily": "DM Sans",
@@ -830,12 +830,12 @@
           "shadow": null
         }
       },
-      "specHash": "e3f741ef6edc"
+      "specHash": "81bfc82eb163"
     },
     "activityTagBadges": {
       "component": "common/ActivityTagBadges",
       "root": {
-        "width": 117,
+        "width": 129.03,
         "height": 20,
         "fontFamily": "DM Sans",
         "fontSize": 16,
@@ -871,18 +871,18 @@
         "tag": {
           "x": 0,
           "y": 0,
-          "width": 66.27,
+          "width": 73.22,
           "height": 20,
           "fontFamily": "DM Sans",
-          "fontSize": 10,
+          "fontSize": 11,
           "fontWeight": 600,
-          "lineHeight": 12,
+          "lineHeight": 13.2,
           "letterSpacing": null,
           "padding": [
             2,
-            7,
+            8,
             2,
-            7
+            8
           ],
           "borderWidth": 1,
           "borderStyle": "solid",
@@ -908,7 +908,7 @@
           "shadow": null
         }
       },
-      "specHash": "df74dd8f2036"
+      "specHash": "909c0c79dba5"
     },
     "addItemButton": {
       "component": "atoms/AddItemButton",
@@ -4459,16 +4459,16 @@
       "component": "common/GoalNameBadge",
       "root": {
         "width": 129.98,
-        "height": 27.59,
+        "height": 26,
         "fontFamily": "DM Sans",
         "fontSize": 12,
         "fontWeight": 500,
         "lineHeight": 15.6,
         "letterSpacing": null,
         "padding": [
-          5,
+          4,
           10,
-          5,
+          4,
           8
         ],
         "borderWidth": 1,
@@ -4532,7 +4532,7 @@
         },
         "name": {
           "x": 31,
-          "y": 6,
+          "y": 5,
           "width": 87.98,
           "height": 15.59,
           "fontFamily": "DM Sans",
@@ -4566,7 +4566,7 @@
           "shadow": null
         }
       },
-      "specHash": "af6c1bd8340d"
+      "specHash": "7b1aa75d4bca"
     },
     "headerButton.danger": {
       "component": "layout/HeaderButton",
@@ -6868,7 +6868,7 @@
       "component": "notes/MarkdownNoteContent",
       "root": {
         "width": 358,
-        "height": 107.98,
+        "height": 107.59,
         "fontFamily": "DM Sans",
         "fontSize": 16,
         "fontWeight": 400,
@@ -6940,7 +6940,7 @@
           "x": 0,
           "y": 57.59,
           "width": 358,
-          "height": 50.39,
+          "height": 50,
           "fontFamily": "DM Sans",
           "fontSize": 16,
           "fontWeight": 400,
@@ -7043,7 +7043,7 @@
           "shadow": null
         }
       },
-      "specHash": "8d734a7e5247"
+      "specHash": "4bb74b551169"
     },
     "metaField": {
       "component": "common/MetaField",
@@ -10886,8 +10886,8 @@
     "templateNameBadge.feed": {
       "component": "common/SessionTemplateNameBadge",
       "root": {
-        "width": 107.48,
-        "height": 18.3,
+        "width": 109.48,
+        "height": 20.3,
         "fontFamily": "DM Sans",
         "fontSize": 11,
         "fontWeight": 600,
@@ -10896,9 +10896,9 @@
         "letterSpacing": null,
         "padding": [
           0,
-          7,
+          8,
           0,
-          7
+          8
         ],
         "borderWidth": 1,
         "borderStyle": "solid",
@@ -10923,13 +10923,13 @@
         },
         "shadow": null
       },
-      "specHash": "087147a079cd"
+      "specHash": "35d2763abf65"
     },
     "templateNameBadge.lg": {
       "component": "common/SessionTemplateNameBadge",
       "root": {
         "width": 141.56,
-        "height": 28,
+        "height": 28.19,
         "fontFamily": "DM Sans",
         "fontSize": 14,
         "fontWeight": 600,
@@ -10965,13 +10965,13 @@
         },
         "shadow": null
       },
-      "specHash": "915f182213c4"
+      "specHash": "da53e3b59f8b"
     },
     "templateNameBadge.md": {
       "component": "common/SessionTemplateNameBadge",
       "root": {
         "width": 121.56,
-        "height": 24,
+        "height": 25.59,
         "fontFamily": "DM Sans",
         "fontSize": 12,
         "fontWeight": 600,
@@ -10979,9 +10979,9 @@
         "lineHeight": 15.6,
         "letterSpacing": null,
         "padding": [
-          1,
+          2,
           10,
-          1,
+          2,
           10
         ],
         "borderWidth": 1,
@@ -11007,13 +11007,13 @@
         },
         "shadow": null
       },
-      "specHash": "8bfc6f1531ac"
+      "specHash": "26ae84c9c0da"
     },
     "templateNameBadge.sm": {
       "component": "common/SessionTemplateNameBadge",
       "root": {
         "width": 109.48,
-        "height": 20,
+        "height": 20.3,
         "fontFamily": "DM Sans",
         "fontSize": 11,
         "fontWeight": 600,
@@ -11049,7 +11049,7 @@
         },
         "shadow": null
       },
-      "specHash": "5aa1db61a82a"
+      "specHash": "f8e745ecce6e"
     },
     "templateNameBadge.xl": {
       "component": "common/SessionTemplateNameBadge",
@@ -11736,17 +11736,17 @@
       "component": "common/ViewToggleTabs",
       "root": {
         "width": 358,
-        "height": 48,
+        "height": 46,
         "fontFamily": "DM Sans",
         "fontSize": 16,
         "fontWeight": 400,
         "lineHeight": 24.8,
         "letterSpacing": null,
         "padding": [
-          3,
-          3,
-          3,
-          3
+          2,
+          2,
+          2,
+          2
         ],
         "borderWidth": 1,
         "borderStyle": "solid",
@@ -11773,9 +11773,9 @@
       },
       "parts": {
         "selected": {
-          "x": 4,
-          "y": 4,
-          "width": 107.05,
+          "x": 3,
+          "y": 3,
+          "width": 107.7,
           "height": 40,
           "fontFamily": "DM Sans",
           "fontSize": 13,
@@ -11808,9 +11808,9 @@
           "shadow": null
         },
         "tab": {
-          "x": 115.05,
-          "y": 4,
-          "width": 126.63,
+          "x": 114.7,
+          "y": 3,
+          "width": 127.3,
           "height": 40,
           "fontFamily": "DM Sans",
           "fontSize": 13,
@@ -11843,23 +11843,23 @@
           "shadow": null
         }
       },
-      "specHash": "fa4c767488d1"
+      "specHash": "8bee4bf8970a"
     },
     "toggleTabs.fill": {
       "component": "common/ViewToggleTabs",
       "root": {
         "width": 358,
-        "height": 40,
+        "height": 38,
         "fontFamily": "DM Sans",
         "fontSize": 16,
         "fontWeight": 400,
         "lineHeight": 24.8,
         "letterSpacing": null,
         "padding": [
-          3,
-          3,
-          3,
-          3
+          2,
+          2,
+          2,
+          2
         ],
         "borderWidth": 1,
         "borderStyle": "solid",
@@ -11886,9 +11886,9 @@
       },
       "parts": {
         "selected": {
-          "x": 4,
-          "y": 4,
-          "width": 114,
+          "x": 3,
+          "y": 3,
+          "width": 114.66,
           "height": 32,
           "fontFamily": "DM Sans",
           "fontSize": 13,
@@ -11896,9 +11896,9 @@
           "lineHeight": 15.6,
           "letterSpacing": null,
           "padding": [
-            5,
+            4,
             10,
-            5,
+            4,
             10
           ],
           "borderWidth": 0,
@@ -11921,9 +11921,9 @@
           "shadow": null
         },
         "tab": {
-          "x": 122,
-          "y": 4,
-          "width": 114,
+          "x": 121.66,
+          "y": 3,
+          "width": 114.67,
           "height": 32,
           "fontFamily": "DM Sans",
           "fontSize": 13,
@@ -11931,9 +11931,9 @@
           "lineHeight": 15.6,
           "letterSpacing": null,
           "padding": [
-            5,
+            4,
             10,
-            5,
+            4,
             10
           ],
           "borderWidth": 0,
@@ -11956,7 +11956,7 @@
           "shadow": null
         }
       },
-      "specHash": "cf0d7ec00b2a"
+      "specHash": "a749dd3a72c5"
     },
     "toggleTabs.header": {
       "component": "common/ViewToggleTabs",

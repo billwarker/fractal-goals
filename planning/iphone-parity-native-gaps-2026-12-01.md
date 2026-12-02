@@ -24,3 +24,9 @@ Grouped by screen in W4 order. One line per finding: surface/recipe, what is wro
 - `programs.period-create`: modal height is `-192.3pt` shorter (`y +96.2`), heading says `Plan an event` instead of `Plan event`, submit button says `Save` instead of `Add event`, and `Kind` picker / `Protect streaks` toggle widths differ (`-209.7pt` / `-268pt`) — `client/src/components/programs/CalendarPeriodModal.jsx:1`
 - `programs.goals`: tapping `Program Goals` inside `Program Options` timed out waiting 5s for a sheet — `ProgramGoalsSheet` either lacks `.paritySurface("sheet")` or presents as a modal instead of a bottom sheet — `client/src/components/programs/ProgramMobileSidePane.jsx:76`
 - `programs.other-programs`: missing `Active Program` group heading, program row dates format as raw ISO (`2026-11-17 – 2027-01-12`) instead of `Nov 17, 2026 - Jan 12, 2027`, and filter buttons (`All`, `Active`, `Upcoming`, `Completed`) sit `+20.2pt` lower — `client/src/components/programs/ProgramOptionsModal.jsx:31`
+
+## 4. Analytics
+- `analytics.add-to-goals`: `SavedAnalyticsSheet` is missing the `Edit goal associations` button to open the `AddViewToGoalsModal` equivalent (`Tap(button: "Edit goal associations")` timed out after 10s in both light and dark) — `client/src/components/analytics/SavedAnalyticsPreview.jsx:75`
+
+## 5. Activities
+- `activities.associate-goals`: `ActivityBuilderSheet` is missing the `Select Goals` button to open the `ActivityAssociationModal` equivalent (`Tap(button: "Select Goals")` timed out after 10s in both light and dark) — `client/src/components/activityBuilder/ActivityAssociationsField.jsx:42`

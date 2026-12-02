@@ -815,6 +815,47 @@
         }
       ],
       "surface": "modal"
+    },
+    {
+      "id": "activities.associate-goals",
+      "component": "sessionDetail/ActivityAssociationModal",
+      "open": "manage-activities",
+      "steps": [
+        {
+          "tap": {
+            "text": "Scale practice"
+          }
+        },
+        {
+          "tap": {
+            "button": "Select Goals"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "analytics.add-to-goals",
+      "component": "analytics/AddViewToGoalsModal",
+      "open": "analytics",
+      "steps": [
+        {
+          "tap": {
+            "button": "Saved Analytics"
+          }
+        },
+        {
+          "tap": {
+            "text": "Scales: tempo against reps"
+          }
+        },
+        {
+          "tap": {
+            "button": "Edit goal associations"
+          }
+        }
+      ],
+      "surface": "modal"
     }
   ]
 }

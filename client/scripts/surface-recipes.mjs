@@ -94,6 +94,11 @@ function measure(selector) {
 async function settled(page, selector) {
     const surface = page.locator(selector).last();
     await surface.waitFor({ timeout: 5000 });
+    // Wait for lazy JS chunks (e.g. GoalOptionsView) and API calls (e.g. saved views, heatmaps) to finish.
+    await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
+    // Wait for any inline loading states ("Loading saved views...", "Loading heatmap...", spinners) inside the surface to clear.
+    await surface.getByText(/^Loading\b/i).first().waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
+    await surface.locator('[aria-busy="true"]').first().waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
     // The opening transitions, once they have started (two frames on), to their end.
     // Content that arrives later starts its own, so look again until none is left: not the ones that never
     // end (a spinner), and never longer than a second in all.
@@ -147,7 +152,7 @@ for (const recipe of queue) results[recipe.id] = { ...results[recipe.id], compon
 try {
     await Promise.all(['light', 'dark'].map(async (theme) => {
         // Signed in as the showcase account from the saved state (lib/showcaseSession.mjs): no sign-in per run.
-        const { context, page: first } = await showcaseContext(browser, BASE, { viewport: VIEWPORT, deviceScaleFactor: 3, isMobile: true, hasTouch: true, colorScheme: theme });
+        const { context, page: first } = await showcaseContext(browser, BASE, { viewport: VIEWPORT, deviceScaleFactor: 3, isMobile: true, hasTouch: true, colorScheme: theme, reducedMotion: 'reduce' });
         // The account's appearance setting would override the theme; pin it, as the sweep does.
         await context.route('**/api/auth/me', async (route) => {
             const response = await route.fetch();

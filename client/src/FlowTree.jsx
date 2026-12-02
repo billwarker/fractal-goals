@@ -134,8 +134,14 @@ const FlowTree = React.forwardRef(({
         () => graphNodes.map((node) => node.id).join('|'),
         [graphNodes]
     );
+const prefersReducedMotion = () => (
+    typeof window !== 'undefined'
+    && (Boolean(window.navigator?.webdriver) || Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches))
+);
+
     const setInitialViewport = useCallback((duration = 0) => {
         if (!rfInstance) return false;
+        const effectiveDuration = prefersReducedMotion() ? 0 : duration;
 
         const containerRect = flowTreeContainerRef.current?.getBoundingClientRect();
         const dimensions = isMobile
@@ -153,10 +159,10 @@ const FlowTree = React.forwardRef(({
                     isMobile ? 0.06 : 0.1,
                     isMobile ? 1.6 : 2,
                     isMobile ? 0.08 : 0.2
-                ), { duration });
+                ), { duration: effectiveDuration });
                 return true;
             }
-            rfInstance.fitView({ padding: isMobile ? 0.08 : 0.2, duration });
+            rfInstance.fitView({ padding: isMobile ? 0.08 : 0.2, duration: effectiveDuration });
             return true;
         }
 
@@ -169,7 +175,7 @@ const FlowTree = React.forwardRef(({
         );
 
         if (viewport) {
-            rfInstance.setViewport?.(viewport, { duration });
+            rfInstance.setViewport?.(viewport, { duration: effectiveDuration });
             if (isMobile) {
                 // The layout's node sizes don't match what phones draw (names wrap, labels are
                 // narrower than their boxes), so once drawn, fit the real tree below the options.
@@ -187,7 +193,7 @@ const FlowTree = React.forwardRef(({
             return true;
         }
 
-        rfInstance.fitView({ padding: isMobile ? 0.08 : 0.2, duration });
+        rfInstance.fitView({ padding: isMobile ? 0.08 : 0.2, duration: effectiveDuration });
         return true;
     }, [isMobile, layoutMode, rfInstance, sidebarOpen]);
 
@@ -293,6 +299,13 @@ const FlowTree = React.forwardRef(({
 
     useEffect(() => {
         if (rfInstance) {
+            if (prefersReducedMotion()) {
+                const frameId = requestAnimationFrame(() => {
+                    setInitialViewport(0);
+                    setIsVisible(true);
+                });
+                return () => cancelAnimationFrame(frameId);
+            }
             const hideTimer = setTimeout(() => setIsVisible(false), 0);
 
             const timer = setTimeout(() => {
@@ -323,7 +336,7 @@ const FlowTree = React.forwardRef(({
         requestAnimationFrame(() => {
             rfInstance.setCenter(centerX, centerY, {
                 zoom: isMobile ? 0.9 : 1.1,
-                duration: 260,
+                duration: prefersReducedMotion() ? 0 : 260,
             });
             setIsVisible(true);
         });

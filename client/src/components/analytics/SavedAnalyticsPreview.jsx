@@ -117,7 +117,7 @@ export default function SavedAnalyticsPreview({ rootId, item, chartLabel, onBack
             </fieldset>
 
             {attaching ? (
-                <Suspense fallback={null}>
+                <Suspense fallback={<div aria-busy="true" />}>
                     <AddViewToGoalsModal rootId={rootId} view={item} isOpen onClose={() => setAttaching(false)} />
                 </Suspense>
             ) : null}

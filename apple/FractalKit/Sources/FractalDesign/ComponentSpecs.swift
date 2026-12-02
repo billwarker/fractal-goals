@@ -203,10 +203,10 @@ public enum ComponentSpecs {
     public static let activitySummaryRailCompact = ComponentSpec(
         id: "activitySummaryRail.compact", component: "common/ActivitySummaryRail",
         root: SpecBox(
-            width: 358, height: 23.05,
+            width: 358, height: 22.05,
             fontFamily: "DM Sans", fontSize: 11, fontWeight: 400,
             lineHeight: 17.05, letterSpacing: nil,
-            padding: EdgeInsets(top: 5, leading: 0, bottom: 0, trailing: 0),
+            padding: EdgeInsets(top: 4, leading: 0, bottom: 0, trailing: 0),
             borderWidth: 1, radius: 0, minHeight: 0, gap: 0, opacity: 1,
             background: .clear,
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
@@ -214,7 +214,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "label": SpecBox(
-                width: 22.45, height: 17.05, x: 0, y: 6,
+                width: 22.45, height: 17.05, x: 0, y: 5,
                 fontFamily: "DM Sans", fontSize: 11, fontWeight: 400,
                 lineHeight: 17.05, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -224,7 +224,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
             "value": SpecBox(
-                width: 6.69, height: 17.05, x: 28.45, y: 6,
+                width: 6.69, height: 17.05, x: 28.45, y: 5,
                 fontFamily: "DM Sans", fontSize: 11, fontWeight: 600,
                 lineHeight: 17.05, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -234,14 +234,14 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "e3f741ef6edc"
+        specHash: "81bfc82eb163"
     )
 
     /// common/ActivityTagBadges
     public static let activityTagBadges = ComponentSpec(
         id: "activityTagBadges", component: "common/ActivityTagBadges",
         root: SpecBox(
-            width: 117, height: 20,
+            width: 129.03, height: 20,
             fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
             lineHeight: 24.8, letterSpacing: nil,
             padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -252,17 +252,17 @@ public enum ComponentSpecs {
         ),
         parts: [
             "tag": SpecBox(
-                width: 66.27, height: 20, x: 0, y: 0,
-                fontFamily: "DM Sans", fontSize: 10, fontWeight: 600,
-                lineHeight: 12, letterSpacing: nil,
-                padding: EdgeInsets(top: 2, leading: 7, bottom: 2, trailing: 7),
+                width: 73.22, height: 20, x: 0, y: 0,
+                fontFamily: "DM Sans", fontSize: 11, fontWeight: 600,
+                lineHeight: 13.2, letterSpacing: nil,
+                padding: EdgeInsets(top: 2, leading: 8, bottom: 2, trailing: 8),
                 borderWidth: 1, radius: 999, minHeight: 20, gap: 6, opacity: 1,
                 background: SpecColor(token: nil, light: 0x4F9CF924, dark: 0x4F9CF924),
                 foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
                 border: SpecColor(token: nil, light: 0x77A9E5FF, dark: 0x447DC0FF)
             ),
         ],
-        specHash: "df74dd8f2036"
+        specHash: "909c0c79dba5"
     )
 
     /// atoms/AddItemButton
@@ -1613,10 +1613,10 @@ public enum ComponentSpecs {
     public static let goalNameBadge = ComponentSpec(
         id: "goalNameBadge", component: "common/GoalNameBadge",
         root: SpecBox(
-            width: 129.98, height: 27.59,
+            width: 129.98, height: 26,
             fontFamily: "DM Sans", fontSize: 12, fontWeight: 500,
             lineHeight: 15.6, letterSpacing: nil,
-            padding: EdgeInsets(top: 5, leading: 8, bottom: 5, trailing: 10),
+            padding: EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 10),
             borderWidth: 1, radius: 18, minHeight: 0, gap: 8, opacity: 1,
             background: SpecColor(token: nil, light: 0xE5EFF9FF, dark: 0x223246FF),
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
@@ -1634,7 +1634,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
             "name": SpecBox(
-                width: 87.98, height: 15.59, x: 31, y: 6,
+                width: 87.98, height: 15.59, x: 31, y: 5,
                 fontFamily: "DM Sans", fontSize: 12, fontWeight: 500,
                 lineHeight: 15.6, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -1644,7 +1644,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "af6c1bd8340d"
+        specHash: "7b1aa75d4bca"
     )
 
     /// layout/HeaderButton
@@ -2547,7 +2547,7 @@ public enum ComponentSpecs {
     public static let markdownNote = ComponentSpec(
         id: "markdownNote", component: "notes/MarkdownNoteContent",
         root: SpecBox(
-            width: 358, height: 107.98,
+            width: 358, height: 107.59,
             fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
             lineHeight: 24, letterSpacing: nil,
             padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -2568,7 +2568,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
             "list": SpecBox(
-                width: 358, height: 50.39, x: 0, y: 57.59,
+                width: 358, height: 50, x: 0, y: 57.59,
                 fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
                 lineHeight: 24, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 0),
@@ -2598,7 +2598,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "8d734a7e5247"
+        specHash: "4bb74b551169"
     )
 
     /// common/MetaField
@@ -3935,23 +3935,23 @@ public enum ComponentSpecs {
     public static let templateNameBadgeFeed = ComponentSpec(
         id: "templateNameBadge.feed", component: "common/SessionTemplateNameBadge",
         root: SpecBox(
-            width: 107.48, height: 18.3,
+            width: 109.48, height: 20.3,
             fontFamily: "DM Sans", fontSize: 11, fontWeight: 600,
             lineHeight: 14.3, letterSpacing: nil,
-            padding: EdgeInsets(top: 0, leading: 7, bottom: 0, trailing: 7),
+            padding: EdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8),
             borderWidth: 1, radius: 4, minHeight: 18, gap: nil, opacity: 1,
             background: SpecColor(token: nil, light: 0xE8F0F8FF, dark: 0x213042FF),
             foreground: SpecColor(token: nil, light: 0x005BB1FF, dark: 0x4F9CF9FF),
             border: SpecColor(token: nil, light: 0x4592EFFF, dark: 0x4F9CF9FF)
         ),
-        specHash: "087147a079cd"
+        specHash: "35d2763abf65"
     )
 
     /// common/SessionTemplateNameBadge
     public static let templateNameBadgeLg = ComponentSpec(
         id: "templateNameBadge.lg", component: "common/SessionTemplateNameBadge",
         root: SpecBox(
-            width: 141.56, height: 28,
+            width: 141.56, height: 28.19,
             fontFamily: "DM Sans", fontSize: 14, fontWeight: 600,
             lineHeight: 18.2, letterSpacing: nil,
             padding: EdgeInsets(top: 2, leading: 12, bottom: 2, trailing: 12),
@@ -3960,30 +3960,30 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: nil, light: 0x005BB1FF, dark: 0x4F9CF9FF),
             border: SpecColor(token: nil, light: 0x4592EFFF, dark: 0x4F9CF9FF)
         ),
-        specHash: "915f182213c4"
+        specHash: "da53e3b59f8b"
     )
 
     /// common/SessionTemplateNameBadge
     public static let templateNameBadgeMd = ComponentSpec(
         id: "templateNameBadge.md", component: "common/SessionTemplateNameBadge",
         root: SpecBox(
-            width: 121.56, height: 24,
+            width: 121.56, height: 25.59,
             fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
             lineHeight: 15.6, letterSpacing: nil,
-            padding: EdgeInsets(top: 1, leading: 10, bottom: 1, trailing: 10),
+            padding: EdgeInsets(top: 2, leading: 10, bottom: 2, trailing: 10),
             borderWidth: 1, radius: 4, minHeight: 24, gap: nil, opacity: 1,
             background: SpecColor(token: nil, light: 0xE8F0F8FF, dark: 0x213042FF),
             foreground: SpecColor(token: nil, light: 0x005BB1FF, dark: 0x4F9CF9FF),
             border: SpecColor(token: nil, light: 0x4592EFFF, dark: 0x4F9CF9FF)
         ),
-        specHash: "8bfc6f1531ac"
+        specHash: "26ae84c9c0da"
     )
 
     /// common/SessionTemplateNameBadge
     public static let templateNameBadgeSm = ComponentSpec(
         id: "templateNameBadge.sm", component: "common/SessionTemplateNameBadge",
         root: SpecBox(
-            width: 109.48, height: 20,
+            width: 109.48, height: 20.3,
             fontFamily: "DM Sans", fontSize: 11, fontWeight: 600,
             lineHeight: 14.3, letterSpacing: nil,
             padding: EdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8),
@@ -3992,7 +3992,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: nil, light: 0x005BB1FF, dark: 0x4F9CF9FF),
             border: SpecColor(token: nil, light: 0x4592EFFF, dark: 0x4F9CF9FF)
         ),
-        specHash: "5aa1db61a82a"
+        specHash: "f8e745ecce6e"
     )
 
     /// common/SessionTemplateNameBadge
@@ -4277,10 +4277,10 @@ public enum ComponentSpecs {
     public static let toggleTabsCompact = ComponentSpec(
         id: "toggleTabs.compact", component: "common/ViewToggleTabs",
         root: SpecBox(
-            width: 358, height: 48,
+            width: 358, height: 46,
             fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
             lineHeight: 24.8, letterSpacing: nil,
-            padding: EdgeInsets(top: 3, leading: 3, bottom: 3, trailing: 3),
+            padding: EdgeInsets(top: 2, leading: 2, bottom: 2, trailing: 2),
             borderWidth: 1, radius: 6, minHeight: 0, gap: 4, opacity: 1,
             background: SpecColor(token: "color-toggle-track", light: 0xDDDCD8FF, dark: 0x11171FFF),
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
@@ -4288,7 +4288,7 @@ public enum ComponentSpecs {
         ),
         parts: [
             "selected": SpecBox(
-                width: 107.05, height: 40, x: 4, y: 4,
+                width: 107.7, height: 40, x: 3, y: 3,
                 fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
                 lineHeight: 15.6, letterSpacing: nil,
                 padding: EdgeInsets(top: 4, leading: 6, bottom: 4, trailing: 6),
@@ -4298,7 +4298,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
             "tab": SpecBox(
-                width: 126.63, height: 40, x: 115.05, y: 4,
+                width: 127.3, height: 40, x: 114.7, y: 3,
                 fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
                 lineHeight: 15.6, letterSpacing: nil,
                 padding: EdgeInsets(top: 4, leading: 6, bottom: 4, trailing: 6),
@@ -4308,17 +4308,17 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "fa4c767488d1"
+        specHash: "8bee4bf8970a"
     )
 
     /// common/ViewToggleTabs
     public static let toggleTabsFill = ComponentSpec(
         id: "toggleTabs.fill", component: "common/ViewToggleTabs",
         root: SpecBox(
-            width: 358, height: 40,
+            width: 358, height: 38,
             fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
             lineHeight: 24.8, letterSpacing: nil,
-            padding: EdgeInsets(top: 3, leading: 3, bottom: 3, trailing: 3),
+            padding: EdgeInsets(top: 2, leading: 2, bottom: 2, trailing: 2),
             borderWidth: 1, radius: 6, minHeight: 0, gap: 4, opacity: 1,
             background: SpecColor(token: "color-toggle-track", light: 0xDDDCD8FF, dark: 0x11171FFF),
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
@@ -4326,27 +4326,27 @@ public enum ComponentSpecs {
         ),
         parts: [
             "selected": SpecBox(
-                width: 114, height: 32, x: 4, y: 4,
+                width: 114.66, height: 32, x: 3, y: 3,
                 fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
                 lineHeight: 15.6, letterSpacing: nil,
-                padding: EdgeInsets(top: 5, leading: 10, bottom: 5, trailing: 10),
+                padding: EdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 10),
                 borderWidth: 0, radius: 4, minHeight: 32, gap: nil, opacity: 1,
                 background: SpecColor(token: "color-bg-card", light: 0xFAFAF9FF, dark: 0x1C242EFF),
                 foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
                 border: nil
             ),
             "tab": SpecBox(
-                width: 114, height: 32, x: 122, y: 4,
+                width: 114.67, height: 32, x: 121.66, y: 3,
                 fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
                 lineHeight: 15.6, letterSpacing: nil,
-                padding: EdgeInsets(top: 5, leading: 10, bottom: 5, trailing: 10),
+                padding: EdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 10),
                 borderWidth: 0, radius: 4, minHeight: 32, gap: nil, opacity: 1,
                 background: .clear,
                 foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
                 border: nil
             ),
         ],
-        specHash: "cf0d7ec00b2a"
+        specHash: "a749dd3a72c5"
     )
 
     /// common/ViewToggleTabs
