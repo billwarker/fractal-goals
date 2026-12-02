@@ -282,7 +282,7 @@
 .addIcon {
     font-size: 48px;
     color: var(--color-text-muted);
-    margin-bottom: 15px;
+    margin-bottom: var(--spacing-lg);
     font-weight: 300;
 }
 
@@ -299,7 +299,7 @@
     .adminTopButton {
         top: 14px;
         right: 14px;
-        padding: 7px 14px;
+        padding: var(--spacing-sm) 14px;
     }
 
     .titleOverlay {

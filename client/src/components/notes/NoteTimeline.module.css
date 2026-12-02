@@ -112,7 +112,7 @@
     height: var(--tree-node);
     place-items: center;
     border: 1px solid color-mix(in srgb, var(--node-color) 55%, var(--color-border));
-    border-radius: 5px;
+    border-radius: var(--border-radius-sm);
     background: transparent;
     color: var(--node-color);
 }

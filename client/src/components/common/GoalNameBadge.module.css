@@ -4,7 +4,7 @@
     align-items: flex-start;
     gap: var(--spacing-sm);
     max-width: min(100%, 560px);
-    padding: 5px 10px 5px var(--spacing-sm);
+    padding: var(--spacing-xs) 10px var(--spacing-xs) var(--spacing-sm);
     border: 1px solid color-mix(in srgb, var(--goal-badge-color) 45%, var(--color-border));
     border-radius: 18px;
     background: color-mix(in srgb, var(--goal-badge-color) 12%, var(--color-bg-card));
@@ -29,7 +29,7 @@ button.badge:hover {
 
 .badge svg {
     flex: 0 0 auto;
-    margin-top: 1px;
+    margin-top: var(--spacing-2xs);
 }
 
 .name {

@@ -19,7 +19,7 @@
 .renameForm input {
     min-width: 0;
     min-height: 38px;
-    padding: 7px 9px;
+    padding: var(--spacing-sm) var(--spacing-sm);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     background: var(--color-bg-input);
@@ -35,7 +35,7 @@
 .segments {
     display: flex;
     gap: var(--spacing-2xs);
-    padding: 3px;
+    padding: var(--spacing-2xs);
     overflow-x: auto;
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);

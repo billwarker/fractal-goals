@@ -26,7 +26,7 @@
 
 .copy {
     display: grid;
-    gap: 3px;
+    gap: var(--spacing-2xs);
     min-width: 0;
 }
 

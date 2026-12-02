@@ -140,7 +140,7 @@
 }
 
 .sessions-query-chip {
-    padding: 7px 10px;
+    padding: var(--spacing-sm) 10px;
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     background: var(--color-bg-card);
@@ -204,7 +204,7 @@
 }
 
 .sessions-query-sort-toggle {
-    padding: 7px 10px;
+    padding: var(--spacing-sm) 10px;
     border: 1px solid var(--color-brand-primary);
     border-radius: var(--border-radius-sm);
     background: var(--color-brand-primary);
@@ -251,7 +251,7 @@
 
 .sessions-query-duration-operator {
     min-width: 88px;
-    padding: 7px 10px;
+    padding: var(--spacing-sm) 10px;
     border: 1px solid var(--color-brand-primary);
     border-radius: var(--border-radius-sm);
     background: var(--color-brand-primary);
@@ -289,7 +289,7 @@
 }
 
 .sessions-query-clear-inline {
-    padding: 7px 10px;
+    padding: var(--spacing-sm) 10px;
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     background: var(--color-bg-card);

@@ -70,7 +70,7 @@
     align-items: center;
     gap: var(--spacing-sm);
     min-height: 16px;
-    margin-top: 1px;
+    margin-top: var(--spacing-2xs);
     /* Vertical adjustment for baseline match */
 }
 
@@ -108,7 +108,7 @@
 }
 
 .activityGoalType {
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     color: var(--text-tertiary);
     line-height: 1;
     margin-bottom: var(--spacing-2xs);
@@ -159,7 +159,7 @@
 }
 
 .creationLabel {
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     text-transform: uppercase;
     color: var(--text-tertiary);
     font-weight: 600;

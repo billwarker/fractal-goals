@@ -282,7 +282,7 @@
     background: var(--color-bg-card-alt);
     border: 1px solid var(--color-border);
     color: var(--color-text-muted);
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     font-weight: 600;
     letter-spacing: 0.02em;
 }
@@ -383,7 +383,7 @@
 }
 
 .programGoalType {
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     font-weight: 600;
     margin-bottom: var(--spacing-2xs);
 }
@@ -416,7 +416,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     color: white;
 }
 
@@ -434,11 +434,11 @@
     min-width: 16px;
     height: 16px;
     margin-right: 6px;
-    padding: 0 3px;
+    padding: 0 var(--spacing-2xs);
     border: 1px solid var(--color-border);
     border-radius: 999px;
     color: var(--color-text-secondary);
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     font-weight: 700;
     line-height: 1;
     font-variant-numeric: tabular-nums;
@@ -489,7 +489,7 @@
 }
 
 .sessionList:not(.sessionListComfortable) .sessionNodeMeta {
-    margin-top: 1px;
+    margin-top: var(--spacing-2xs);
 }
 
 .sessionList:not(.sessionListComfortable) .sessionRightSlot {

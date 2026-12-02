@@ -207,7 +207,7 @@
     justify-content: center;
     width: 28px;
     height: 28px;
-    margin-top: 3px;
+    margin-top: var(--spacing-2xs);
     padding: 0;
     border: 1px solid transparent;
     border-radius: 6px;

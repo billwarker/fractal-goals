@@ -15,7 +15,7 @@
 
 .title {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: var(--font-size-xl);
     font-weight: 600;
     color: var(--color-text-primary);
 }
@@ -87,7 +87,7 @@
     border: none;
     border-top: 1px solid var(--color-border);
     padding: var(--spacing-sm);
-    font-size: 0.8rem;
+    font-size: var(--font-size-sm);
     font-weight: 600;
     color: var(--color-text-secondary);
     cursor: pointer;
@@ -133,7 +133,7 @@
 }
 
 .groupMeta {
-    font-size: 0.8rem;
+    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
 }
 
@@ -156,7 +156,7 @@
 
 .activeGroupName {
     font-weight: 600;
-    font-size: 1.1rem;
+    font-size: var(--font-size-xl);
     margin-bottom: var(--spacing-sm);
     color: var(--color-text-primary);
 }
@@ -210,7 +210,7 @@
 }
 
 .activityRowType {
-    font-size: 0.8rem;
+    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
 }
 

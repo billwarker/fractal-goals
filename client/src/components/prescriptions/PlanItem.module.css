@@ -95,7 +95,7 @@
 
 .addPlanItem {
     align-self: flex-start;
-    padding: 5px 10px;
+    padding: var(--spacing-xs) 10px;
     font: inherit;
     font-size: var(--font-size-xs);
     color: var(--color-text-secondary);

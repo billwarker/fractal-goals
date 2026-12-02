@@ -86,8 +86,8 @@
 }
 
 .session-card-goal-tag {
-    font-size: 10px;
-    padding: 3px var(--spacing-sm);
+    font-size: var(--font-size-2xs);
+    padding: var(--spacing-2xs) var(--spacing-sm);
     border-radius: 10px;
     font-weight: 500;
     max-width: 150px;
@@ -97,9 +97,9 @@
 }
 
 .session-card-goals-more {
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
-    padding: 3px 6px;
+    padding: var(--spacing-2xs) 6px;
 }
 
 .session-card-open-btn {

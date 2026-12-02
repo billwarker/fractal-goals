@@ -25,7 +25,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     line-height: inherit;
-    padding-block: 1px;
+    padding-block: var(--spacing-2xs);
 }
 
 .wrap {
@@ -50,14 +50,14 @@
 }
 
 .sizeFeed {
-    padding: 0 7px;
+    padding: 0 var(--spacing-sm);
     min-height: 18px;
     font-size: var(--font-size-2xs);
     font-weight: 650;
 }
 
 .sizeMd {
-    padding: 1px 10px;
+    padding: var(--spacing-2xs) 10px;
     min-height: 24px;
     font-size: var(--font-size-xs);
 }

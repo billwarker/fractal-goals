@@ -24,7 +24,7 @@
     grid-template-columns: subgrid;
     align-items: center;
     row-gap: var(--spacing-xs);
-    padding: 3px var(--spacing-xs);
+    padding: var(--spacing-2xs) var(--spacing-xs);
     border: 1px solid transparent;
     border-radius: var(--border-radius-sm);
 }
@@ -94,7 +94,7 @@
 .setToggle:focus-visible {
     outline: 2px solid var(--color-focus-ring);
     outline-offset: 1px;
-    border-radius: 3px;
+    border-radius: var(--border-radius-sm);
 }
 
 .itemMeta {
@@ -118,7 +118,7 @@
 .composer {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: var(--spacing-2xs);
 }
 
 .composerInput {
@@ -168,7 +168,7 @@
 .valueInput {
     width: 100%;
     min-width: 0;
-    padding: 5px 6px;
+    padding: var(--spacing-xs) 6px;
     font-size: var(--font-size-sm);
     font-variant-numeric: tabular-nums;
     color: var(--color-text-primary);

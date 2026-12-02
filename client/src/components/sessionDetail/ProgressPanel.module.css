@@ -235,7 +235,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--spacing-xs);
     margin: 0;
-    padding: 3px;
+    padding: var(--spacing-2xs);
     border: 1px solid var(--color-border);
     border-radius: 6px;
     background: var(--color-bg-input);

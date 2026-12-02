@@ -12,9 +12,9 @@
     --badge-color: var(--color-text-secondary);
     min-height: 20px;
     max-width: 180px;
-    padding: var(--spacing-2xs) 7px;
+    padding: var(--spacing-2xs) var(--spacing-sm);
     overflow: hidden;
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;

@@ -100,7 +100,7 @@
 .badge {
     font-size: var(--font-size-2xs);
     font-weight: 600;
-    padding: 1px 6px;
+    padding: var(--spacing-2xs) 6px;
     border-radius: var(--border-radius-sm);
     background: color-mix(in srgb, var(--color-brand-primary) 15%, transparent);
     color: var(--color-brand-primary);

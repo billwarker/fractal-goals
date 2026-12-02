@@ -90,7 +90,7 @@
     /* Red with opacity */
     padding: 10px;
     border-radius: var(--border-radius-sm);
-    margin-top: 5px;
+    margin-top: var(--spacing-xs);
 }
 
 .rememberMe {
@@ -118,7 +118,7 @@
     background: none;
     border: none;
     cursor: pointer;
-    padding: 0 5px;
+    padding: 0 var(--spacing-xs);
     font-weight: bold;
 }
 

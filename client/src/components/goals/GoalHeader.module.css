@@ -152,7 +152,7 @@
 
 .dateLabel {
     color: var(--goal-header-text, var(--goal-header-color));
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     font-weight: 700;
     letter-spacing: 0.5px;
     text-transform: uppercase;

@@ -161,7 +161,7 @@
 
     .metricsList {
         font-size: var(--font-size-sm);
-        gap: 3px;
+        gap: var(--spacing-2xs);
     }
 
     .metricValuePrimary {

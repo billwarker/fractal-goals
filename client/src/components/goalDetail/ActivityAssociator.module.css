@@ -33,7 +33,7 @@
     font-size: var(--font-size-2xs);
     background: var(--color-bg-input);
     color: var(--color-text-muted);
-    padding: 1px 7px;
+    padding: var(--spacing-2xs) var(--spacing-sm);
     border-radius: 10px;
     font-weight: 500;
 }
@@ -43,7 +43,7 @@
     border: 1px solid var(--color-border);
     color: var(--color-text-muted);
     cursor: pointer;
-    padding: 3px var(--spacing-sm);
+    padding: var(--spacing-2xs) var(--spacing-sm);
     border-radius: var(--border-radius-sm);
     font-size: var(--font-size-md);
     line-height: 1;
@@ -370,7 +370,7 @@
 }
 
 .groupBadge {
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-secondary);
     line-height: 1.2;
 }
@@ -524,8 +524,8 @@
     font-size: 9px;
     color: var(--color-text-muted);
     background: var(--color-bg-input);
-    padding: 1px 5px;
-    border-radius: 3px;
+    padding: var(--spacing-2xs) var(--spacing-xs);
+    border-radius: var(--border-radius-sm);
     align-self: flex-start;
 }
 
@@ -534,8 +534,8 @@
     font-size: 9px;
     color: var(--color-text-muted);
     background: rgba(0, 0, 0, 0.04);
-    padding: 1px 5px;
-    border-radius: 3px;
+    padding: var(--spacing-2xs) var(--spacing-xs);
+    border-radius: var(--border-radius-sm);
     align-self: flex-start;
 }
 
@@ -543,15 +543,15 @@
 /* Reuses ActivityCard design language */
 .indicatorList {
     display: flex;
-    gap: 3px;
+    gap: var(--spacing-2xs);
     flex-wrap: wrap;
     align-items: center;
 }
 
 .indicator {
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     background: var(--color-bg-input);
-    padding: var(--spacing-2xs) 7px;
+    padding: var(--spacing-2xs) var(--spacing-sm);
     border-radius: 10px;
     border: 1px solid var(--color-border);
     font-weight: 500;
@@ -789,7 +789,7 @@
 
 .groupSelectBtn {
     font-size: var(--font-size-2xs);
-    padding: 3px var(--spacing-sm);
+    padding: var(--spacing-2xs) var(--spacing-sm);
     border-radius: var(--border-radius-sm);
     border: 1px solid var(--color-border);
     background: transparent;
@@ -936,7 +936,7 @@
         flex: 0 0 auto;
         min-height: 20px;
         padding: 0 var(--spacing-md);
-        gap: 5px;
+        gap: var(--spacing-xs);
         border-right-color: color-mix(in srgb, var(--color-border) 72%, transparent);
     }
 
@@ -955,7 +955,7 @@
     }
 
     .embeddedHeader .metricLabelRow {
-        gap: 5px;
+        gap: var(--spacing-xs);
     }
 
     .embeddedHeader .inheritCheckboxInput {

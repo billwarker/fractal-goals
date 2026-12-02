@@ -134,7 +134,7 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--spacing-xs) 7px;
+    gap: var(--spacing-xs) var(--spacing-sm);
     font-size: var(--font-size-md);
 }
 

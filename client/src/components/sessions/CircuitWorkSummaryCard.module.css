@@ -8,7 +8,7 @@
 }
 
 .round {
-    padding-bottom: 7px;
+    padding-bottom: var(--spacing-sm);
     border-bottom: 1px dashed var(--color-border);
 }
 
@@ -18,7 +18,7 @@
 }
 
 .roundLabel {
-    margin-bottom: 5px;
+    margin-bottom: var(--spacing-xs);
     color: var(--color-text-muted);
     font-size: var(--font-size-2xs);
     font-weight: 600;
@@ -28,7 +28,7 @@
 .members {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: var(--spacing-xs);
     margin: 0;
     padding: 0;
     list-style: none;

@@ -406,7 +406,7 @@
     background: var(--color-bg-surface);
     color: var(--color-text-secondary);
     border-radius: var(--border-radius-sm);
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -444,7 +444,7 @@
     padding: var(--spacing-xs) var(--spacing-sm);
     background: rgba(211, 47, 47, 0.1);
     border: none;
-    border-radius: 3px;
+    border-radius: var(--border-radius-sm);
     color: var(--color-error);
     cursor: pointer;
     font-size: var(--font-size-2xs);
@@ -457,7 +457,7 @@
 }
 
 .addActivityPrompt {
-    padding: 7px 10px;
+    padding: var(--spacing-sm) 10px;
     background: transparent;
     border: 1px dashed var(--color-border);
     border-radius: var(--border-radius-sm);

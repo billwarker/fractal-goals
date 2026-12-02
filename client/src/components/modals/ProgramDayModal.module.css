@@ -253,8 +253,8 @@
     display: inline-grid;
     grid-template-columns: 1fr 1fr;
     align-self: flex-start;
-    padding: 3px;
-    gap: 3px;
+    padding: var(--spacing-2xs);
+    gap: var(--spacing-2xs);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
     background: var(--color-bg-input);

@@ -29,12 +29,12 @@
 }
 
 .calendarContainerCompact :global(.fc-toolbar-title) {
-    font-size: 0.95rem !important;
+    font-size: var(--font-size-base) !important;
 }
 
 .calendarContainerCompact :global(.fc-button) {
     height: 28px !important;
-    padding: 0 9px !important;
+    padding: 0 var(--spacing-sm) !important;
     font-size: var(--font-size-2xs) !important;
 }
 
@@ -56,7 +56,7 @@
 }
 
 .calendarContainerCompact :global(.fc-col-header-cell) {
-    padding: 3px 0 !important;
+    padding: var(--spacing-2xs) 0 !important;
 }
 
 .calendarContainerCompact :global(.fc-col-header-cell-cushion) {
@@ -109,13 +109,13 @@
 
 .calendarContainerCompact .eventPill {
     min-height: 16px;
-    padding: 1px var(--spacing-xs);
+    padding: var(--spacing-2xs) var(--spacing-xs);
 }
 
 .calendarContainerCompact .eventPillText,
 .calendarContainerCompact .eventGoalPrefix,
 .calendarContainerCompact .blockCellLabel {
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
 }
 
 .calendarContainer [data-calendar-background] {
@@ -176,7 +176,7 @@
     grid-area: title;
     margin: 0;
     color: var(--color-text-primary);
-    font-size: 1.15rem;
+    font-size: var(--font-size-xl);
     font-weight: 700;
     white-space: nowrap;
     text-align: center;
@@ -342,8 +342,8 @@
     background: transparent !important;
     border: none !important;
     border-radius: 0 !important;
-    padding: 0 1px !important;
-    margin: 1px 0 !important;
+    padding: 0 var(--spacing-2xs) !important;
+    margin: var(--spacing-2xs) 0 !important;
 }
 
 :global(.fc-daygrid-event-dot) {
@@ -364,8 +364,8 @@
     align-items: center;
     width: 100%;
     min-height: 18px;
-    padding: var(--spacing-2xs) 5px;
-    border-radius: 3px;
+    padding: var(--spacing-2xs) var(--spacing-xs);
+    border-radius: var(--border-radius-sm);
     overflow: hidden;
     cursor: pointer;
 }
@@ -381,7 +381,7 @@
 
 .eventGoalPrefix {
     flex: 0 0 auto;
-    margin-right: 3px;
+    margin-right: var(--spacing-2xs);
     color: var(--color-text-secondary);
     font-size: var(--font-size-2xs);
     font-weight: 600;
@@ -418,7 +418,7 @@
 }
 
 .eventPillGoal:focus-visible {
-    border-radius: 3px;
+    border-radius: var(--border-radius-sm);
     outline: 2px solid var(--color-brand-primary);
     outline-offset: 1px;
 }
@@ -483,7 +483,7 @@
     background: color-mix(in srgb, var(--program-block-label-color) 14%, transparent);
     /* Block colour pulled toward the theme's ink: keeps the hue, reads on the block tint. */
     color: color-mix(in srgb, var(--program-block-label-color) 35%, var(--color-text-primary));
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     font-style: normal;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -518,9 +518,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 5px;
+    gap: var(--spacing-xs);
     min-height: 24px;
-    padding-right: 3px;
+    padding-right: var(--spacing-2xs);
     overflow: visible;
     background: var(--program-day-pill-bg);
     color: var(--color-text-primary);
@@ -536,7 +536,7 @@
     z-index: 2;
     min-width: 0;
     flex: 1 1 auto;
-    padding-right: 3px;
+    padding-right: var(--spacing-2xs);
     background: var(--program-day-pill-bg);
 }
 
@@ -577,7 +577,7 @@
 .dateNoteEvent {
     min-width: 0;
     border-left: 2px solid color-mix(in srgb, var(--color-text-muted) 70%, transparent);
-    border-radius: 0 3px 3px 0;
+    border-radius: 0 var(--border-radius-sm) var(--border-radius-sm) 0;
     background: color-mix(in srgb, var(--color-text-muted) 8%, transparent);
     color: var(--color-text-secondary);
     font-style: italic;
@@ -674,7 +674,7 @@
     left: 50% !important;
     top: 50% !important;
     transform: translate(-50%, -50%) !important;
-    font-size: 1.15rem !important;
+    font-size: var(--font-size-xl) !important;
     font-weight: 700 !important;
     color: var(--color-text-primary);
     margin: 0 !important;
@@ -937,7 +937,7 @@
     gap: var(--spacing-xs);
     height: 14px;
     color: var(--color-brand-success);
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     font-weight: 700;
     line-height: 1;
     white-space: nowrap;
@@ -1076,7 +1076,7 @@
         left: 2px;
         max-width: none;
         min-height: 24px;
-        font-size: 10px;
+        font-size: var(--font-size-2xs);
         line-height: 22px;
     }
 }

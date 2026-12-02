@@ -34,14 +34,14 @@
 }
 
 .browserHeader {
-    padding: 0 0 0 1px;
+    padding: 0 0 0 var(--spacing-2xs);
 }
 
 .browserHeader h2,
 .paneHeader h2 {
     margin: 0;
     color: var(--color-text-primary);
-    font-size: 0.98rem;
+    font-size: var(--font-size-lg);
     line-height: 1.2;
 }
 
@@ -49,7 +49,7 @@
 .paneHeader span,
 .editorFooter {
     color: var(--color-text-muted);
-    font-size: 0.78rem;
+    font-size: var(--font-size-xs);
 }
 
 .collapseButton {
@@ -76,9 +76,9 @@
     border: 1px solid var(--color-border);
     background: var(--color-bg-input);
     color: var(--color-text);
-    border-radius: 5px;
+    border-radius: var(--border-radius-sm);
     padding: 6px var(--spacing-sm) 6px 27px;
-    font-size: 0.78rem;
+    font-size: var(--font-size-xs);
 }
 
 .searchBox input::placeholder {
@@ -116,7 +116,7 @@
 }
 
 .label {
-    font-size: 0.72rem;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     font-weight: 700;
 }
@@ -129,8 +129,8 @@
     background: var(--color-bg-input);
     color: var(--color-text);
     border-radius: 6px;
-    padding: var(--spacing-sm) 9px;
-    font-size: 0.84rem;
+    padding: var(--spacing-sm) var(--spacing-sm);
+    font-size: var(--font-size-sm);
 }
 
 .objectList {
@@ -145,7 +145,7 @@
     background: var(--color-bg-elevated);
     color: var(--color-text-muted);
     padding: 10px;
-    font-size: 0.78rem;
+    font-size: var(--font-size-xs);
     line-height: 1.35;
     display: flex;
     flex-direction: column;
@@ -158,15 +158,15 @@
     border-radius: 6px;
     background: var(--color-bg-input);
     color: var(--color-text);
-    padding: 5px var(--spacing-sm);
-    font-size: 0.76rem;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: var(--font-size-xs);
     cursor: pointer;
 }
 
 .resourceTree {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: var(--spacing-2xs);
 }
 
 .workspaceRow {
@@ -177,7 +177,7 @@
     align-items: center;
     gap: var(--spacing-xs);
     color: var(--color-text-primary);
-    font-size: 0.78rem;
+    font-size: var(--font-size-xs);
     font-weight: 700;
 }
 
@@ -207,7 +207,7 @@
 .workspaceIcon {
     width: 13px;
     height: 13px;
-    border-radius: 3px;
+    border-radius: var(--border-radius-sm);
 }
 
 .objectNode {
@@ -219,7 +219,7 @@
     display: grid;
     grid-template-columns: 18px minmax(0, 1fr);
     align-items: center;
-    border-radius: 3px;
+    border-radius: var(--border-radius-sm);
 }
 
 .objectRowActive {
@@ -254,8 +254,8 @@
     text-align: left;
     cursor: pointer;
     min-height: 26px;
-    padding: 0 7px 0 var(--spacing-2xs);
-    border-radius: 3px;
+    padding: 0 var(--spacing-sm) 0 var(--spacing-2xs);
+    border-radius: var(--border-radius-sm);
 }
 
 .tableIcon {
@@ -273,39 +273,39 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 0.78rem;
+    font-size: var(--font-size-xs);
     font-weight: 650;
 }
 
 .objectButton small,
 .columnButton small {
     color: var(--color-text-muted);
-    font-size: 0.68rem;
+    font-size: var(--font-size-2xs);
 }
 
 .fieldList {
-    padding: 1px 0 3px 35px;
+    padding: var(--spacing-2xs) 0 var(--spacing-2xs) 35px;
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: var(--spacing-2xs);
 }
 
 .columnButton {
     width: 100%;
     min-height: 24px;
     border: 0;
-    border-radius: 3px;
+    border-radius: var(--border-radius-sm);
     background: transparent;
     color: var(--color-text);
     display: grid;
     grid-template-columns: 12px minmax(0, 1fr) auto;
     align-items: center;
     gap: 6px;
-    padding: 0 7px 0 1px;
+    padding: 0 var(--spacing-sm) 0 var(--spacing-2xs);
     text-align: left;
     cursor: pointer;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.72rem;
+    font-size: var(--font-size-xs);
 }
 
 .columnButton span:not(.columnIcon) {
@@ -410,7 +410,7 @@
     background: var(--color-bg-elevated);
     color: var(--color-text-muted);
     padding: var(--spacing-xs) var(--spacing-sm);
-    font-size: 0.76rem;
+    font-size: var(--font-size-xs);
 }
 
 .sqlEditorShell {
@@ -430,7 +430,7 @@
     color: var(--color-text-primary);
     padding: 14px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.9rem;
+    font-size: var(--font-size-md);
     line-height: 1.55;
     tab-size: 4;
 }
@@ -443,7 +443,7 @@
     max-height: 290px;
     overflow: auto;
     border: 1px solid var(--color-border);
-    border-radius: 7px;
+    border-radius: var(--border-radius-md);
     background: var(--color-bg-elevated);
     box-shadow: 0 14px 34px rgb(0 0 0 / 32%);
     padding: var(--spacing-xs);
@@ -455,7 +455,7 @@
     width: 100%;
     min-height: 30px;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--border-radius-sm);
     background: transparent;
     color: var(--color-text);
     display: grid;
@@ -466,7 +466,7 @@
     text-align: left;
     cursor: pointer;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.78rem;
+    font-size: var(--font-size-xs);
 }
 
 .autocompleteItem span,
@@ -481,7 +481,7 @@
 .autocompleteItemActive small {
     color: var(--color-text-muted);
     font-family: var(--font-family-base, system-ui, sans-serif);
-    font-size: 0.68rem;
+    font-size: var(--font-size-2xs);
     text-transform: uppercase;
 }
 
@@ -530,7 +530,7 @@
     gap: var(--spacing-sm);
     flex-wrap: wrap;
     padding: var(--spacing-md);
-    font-size: 0.84rem;
+    font-size: var(--font-size-sm);
 }
 
 .recommendationHeader {
@@ -586,17 +586,17 @@
 
 .mappingGrid label span {
     color: var(--color-text-muted);
-    font-size: 0.68rem;
+    font-size: var(--font-size-2xs);
     font-weight: 700;
 }
 
 .mappingGrid select {
     min-width: 0;
     border: 1px solid var(--color-border);
-    border-radius: 7px;
+    border-radius: var(--border-radius-md);
     background: var(--color-bg-input);
     color: var(--color-text-primary);
-    padding: 7px;
+    padding: var(--spacing-sm);
 }
 
 .previewSummary {
@@ -618,7 +618,7 @@
 .table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.82rem;
+    font-size: var(--font-size-sm);
 }
 
 .table th,
@@ -644,7 +644,7 @@
     align-items: center;
     justify-content: center;
     color: var(--color-text-muted);
-    font-size: 0.9rem;
+    font-size: var(--font-size-md);
 }
 
 @media (max-width: 980px) {

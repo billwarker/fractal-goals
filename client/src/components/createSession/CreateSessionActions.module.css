@@ -99,7 +99,7 @@
         grid-template-areas:
             "heading action"
             "summary action";
-        gap: 3px var(--spacing-md);
+        gap: var(--spacing-2xs) var(--spacing-md);
         padding: 10px var(--spacing-md);
     }
 

@@ -13,41 +13,41 @@ No CSS files were modified (`--write` was not run).
 
 ## Summary
 
-- **Total literal length occurrences scanned:** 1865
-- **Snappable (tolerance 1px):** 537 (28.8%) — **143** exact matches, **394** within ±1px
+- **Total literal length occurrences scanned:** 1472
+- **Snappable (tolerance 1px):** 144 (9.8%) — **50** exact matches, **94** within ±1px
 - **Non-snappable / one-offs:** 1328 across 46 distinct (category, px) values
 
 ## Per-directory breakdown
 
 | Directory | CSS files | Literals | Exact | ±1px | Snappable % | One-offs |
 |---|---:|---:|---:|---:|---:|---:|
-| `pages` | 14 | 272 | 93 | 7 | 37% | 172 |
-| `components/sessionDetail` | 15 | 204 | 0 | 56 | 27% | 148 |
-| `components/analytics` | 23 | 185 | 0 | 59 | 32% | 126 |
+| `pages` | 13 | 172 | 0 | 0 | 0% | 172 |
 | `src (root)` | 4 | 153 | 0 | 47 | 31% | 106 |
-| `components/common` | 20 | 121 | 0 | 42 | 35% | 79 |
-| `components/notes` | 10 | 114 | 0 | 32 | 28% | 82 |
-| `components/modals` | 9 | 95 | 0 | 12 | 13% | 83 |
-| `components/goalDetail` | 11 | 94 | 0 | 22 | 23% | 72 |
+| `components/sessionDetail` | 14 | 148 | 0 | 0 | 0% | 148 |
+| `components/analytics` | 23 | 126 | 0 | 0 | 0% | 126 |
 | `components` | 7 | 85 | 0 | 7 | 8% | 78 |
-| `components/programs` | 10 | 85 | 0 | 25 | 29% | 60 |
-| `components/sessions` | 9 | 83 | 0 | 19 | 23% | 64 |
-| `components/goals` | 9 | 61 | 0 | 12 | 20% | 49 |
+| `components/modals` | 9 | 83 | 0 | 0 | 0% | 83 |
+| `components/notes` | 10 | 82 | 0 | 0 | 0% | 82 |
+| `components/common` | 19 | 79 | 0 | 0 | 0% | 79 |
+| `components/goalDetail` | 10 | 72 | 0 | 0 | 0% | 72 |
+| `components/sessions` | 9 | 64 | 0 | 0 | 0% | 64 |
+| `components/programs` | 10 | 60 | 0 | 0 | 0% | 60 |
 | `demo` | 2 | 51 | 29 | 0 | 57% | 22 |
-| `components/createSession` | 10 | 47 | 0 | 5 | 11% | 42 |
+| `components/goals` | 9 | 49 | 0 | 0 | 0% | 49 |
+| `components/createSession` | 10 | 42 | 0 | 0 | 0% | 42 |
 | `components/agent` | 2 | 41 | 0 | 24 | 59% | 17 |
 | `components/admin` | 2 | 22 | 15 | 1 | 73% | 6 |
 | `components/atoms` | 8 | 19 | 0 | 7 | 37% | 12 |
-| `components/prescriptions` | 2 | 19 | 0 | 5 | 26% | 14 |
 | `components/activityPicker` | 2 | 18 | 0 | 4 | 22% | 14 |
 | `components/layout` | 3 | 15 | 0 | 0 | 0% | 15 |
 | `components/legal` | 1 | 15 | 0 | 3 | 20% | 12 |
-| `components/activityBuilder` | 1 | 14 | 0 | 1 | 7% | 13 |
+| `components/prescriptions` | 2 | 14 | 0 | 0 | 0% | 14 |
 | `components/surface` | 1 | 14 | 0 | 1 | 7% | 13 |
+| `components/activityBuilder` | 1 | 13 | 0 | 0 | 0% | 13 |
 | `components/logs` | 1 | 12 | 6 | 0 | 50% | 6 |
-| `components/circuits` | 3 | 11 | 0 | 1 | 9% | 10 |
-| `components/settings` | 3 | 7 | 0 | 1 | 14% | 6 |
-| `components/activities` | 3 | 4 | 0 | 1 | 25% | 3 |
+| `components/circuits` | 3 | 10 | 0 | 0 | 0% | 10 |
+| `components/settings` | 3 | 6 | 0 | 0 | 0% | 6 |
+| `components/activities` | 2 | 3 | 0 | 0 | 0% | 3 |
 | `components/goalCharts` | 1 | 3 | 0 | 0 | 0% | 3 |
 | `offline` | 1 | 1 | 0 | 0 | 0% | 1 |
 
@@ -55,26 +55,24 @@ No CSS files were modified (`--write` was not run).
 
 | Target token | Count |
 |---|---:|
-| spacing → --spacing-sm (8px) | 103 |
-| spacing → --spacing-2xs (2px) | 89 |
-| spacing → --spacing-xs (4px) | 86 |
-| fontSize → --font-size-2xs (11px) | 58 |
-| spacing → --spacing-lg (16px) | 46 |
-| spacing → --spacing-md (12px) | 42 |
-| radius → --border-radius-sm (4px) | 39 |
-| fontSize → --font-size-xs (12px) | 14 |
-| fontSize → --font-size-md (14px) | 11 |
-| fontSize → --font-size-sm (13px) | 10 |
-| fontSize → --font-size-xl (18px) | 8 |
-| radius → --border-radius-md (8px) | 8 |
-| spacing → --spacing-xl (24px) | 7 |
-| fontSize → --font-size-2xl (22px) | 5 |
-| fontSize → --font-size-base (15px) | 3 |
-| fontSize → --font-size-lg (16px) | 3 |
-| radius → --border-radius-xl (16px) | 2 |
+| spacing → --spacing-xs (4px) | 31 |
+| spacing → --spacing-sm (8px) | 25 |
+| spacing → --spacing-lg (16px) | 23 |
+| spacing → --spacing-md (12px) | 17 |
+| spacing → --spacing-2xs (2px) | 11 |
+| fontSize → --font-size-2xs (11px) | 8 |
+| fontSize → --font-size-md (14px) | 7 |
+| spacing → --spacing-xl (24px) | 3 |
+| fontSize → --font-size-xl (18px) | 3 |
+| fontSize → --font-size-2xl (22px) | 3 |
+| radius → --border-radius-sm (4px) | 3 |
+| fontSize → --font-size-base (15px) | 2 |
+| fontSize → --font-size-sm (13px) | 2 |
+| fontSize → --font-size-lg (16px) | 2 |
+| radius → --border-radius-md (8px) | 1 |
+| fontSize → --font-size-xs (12px) | 1 |
 | radius → --border-radius-lg (12px) | 1 |
 | spacing → --spacing-3xl (48px) | 1 |
-| spacing → --spacing-2xl (32px) | 1 |
 
 ## True one-offs (ranked by frequency)
 

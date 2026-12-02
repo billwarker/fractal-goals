@@ -31,7 +31,7 @@
     .banner {
         align-items: center;
         min-height: 52px;
-        padding: 7px 10px;
+        padding: var(--spacing-sm) 10px;
     }
 
     .content {

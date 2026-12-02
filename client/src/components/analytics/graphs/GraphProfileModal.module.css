@@ -58,7 +58,7 @@
 .subtitle {
     margin-top: var(--spacing-xs);
     color: var(--color-text-muted);
-    font-size: 0.85rem;
+    font-size: var(--font-size-md);
     font-weight: 600;
 }
 

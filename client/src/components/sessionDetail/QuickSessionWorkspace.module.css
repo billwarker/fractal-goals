@@ -53,7 +53,7 @@
 }
 
 .completedBadge {
-    margin-top: 1px;
+    margin-top: var(--spacing-2xs);
 }
 
 /* Start and last modified against the close button, as far apart as the last is from it; dates stay on one line. */

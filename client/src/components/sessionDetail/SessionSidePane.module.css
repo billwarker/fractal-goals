@@ -77,7 +77,7 @@
 .detailsPanelToggle {
     display: flex;
     gap: var(--spacing-xs);
-    padding: 3px;
+    padding: var(--spacing-2xs);
     margin-top: var(--spacing-lg);
     margin-bottom: var(--spacing-sm);
     border: 1px solid color-mix(in srgb, var(--color-border) 45%, transparent);

@@ -53,7 +53,7 @@
 .card {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: var(--spacing-xs);
     min-width: 0;
 }
 
@@ -83,7 +83,7 @@
 }
 
 .levelBadge {
-    padding: 3px 6px;
+    padding: var(--spacing-2xs) 6px;
     border: 1px solid color-mix(in srgb, var(--timeline-goal-color, var(--color-border-hover)) 72%, transparent);
     border-radius: var(--border-radius-sm);
     color: var(--timeline-goal-color, var(--color-text-muted));
@@ -95,7 +95,7 @@
 .metrics {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: var(--spacing-xs);
     margin-top: var(--spacing-2xs);
 }
 

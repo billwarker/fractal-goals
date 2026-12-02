@@ -83,7 +83,7 @@
 .stripDate {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--spacing-xs);
     height: 30px;
     padding: 0 var(--spacing-sm);
     font: inherit;

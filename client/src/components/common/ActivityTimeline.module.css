@@ -119,7 +119,7 @@
 .timelineCardSessionLink:focus-visible {
     outline: 2px solid var(--color-brand-primary);
     outline-offset: 2px;
-    border-radius: 3px;
+    border-radius: var(--border-radius-sm);
 }
 
 .timelineCardActivityName {
@@ -142,7 +142,7 @@
 }
 
 .timelineInstanceTags {
-    margin: 1px 0 var(--spacing-sm);
+    margin: var(--spacing-2xs) 0 var(--spacing-sm);
 }
 
 .timelineCardTitleDuration {
@@ -244,7 +244,7 @@
 }
 
 .timelineMetric {
-    padding: 3px var(--spacing-sm);
+    padding: var(--spacing-2xs) var(--spacing-sm);
     background: var(--color-bg-input);
     border-radius: var(--border-radius-sm);
     font-size: var(--font-size-xs);
@@ -311,10 +311,10 @@
 }
 
 .noteSetBadge {
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     background: var(--color-bg-input);
-    padding: 1px var(--spacing-xs);
-    border-radius: 3px;
+    padding: var(--spacing-2xs) var(--spacing-xs);
+    border-radius: var(--border-radius-sm);
     color: var(--color-text-secondary);
     flex-shrink: 0;
 }

@@ -35,7 +35,7 @@
     align-items: center;
     gap: 6px;
     min-height: 44px;
-    padding: 9px var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-sm);
     border: 0;
     border-bottom: 2px solid transparent;
     background: transparent;

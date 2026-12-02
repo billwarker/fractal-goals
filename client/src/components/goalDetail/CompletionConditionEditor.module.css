@@ -61,7 +61,7 @@
 }
 
 .checkRow input {
-    margin-top: 3px;
+    margin-top: var(--spacing-2xs);
 }
 
 .checkRow input:disabled + span {

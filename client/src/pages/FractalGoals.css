@@ -199,7 +199,7 @@
     justify-self: end;
     font-style: normal;
     color: color-mix(in srgb, var(--color-text-primary) 68%, transparent);
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     line-height: 20px;
 }
 
@@ -538,7 +538,7 @@
     .flowtree-surface-target-btn,
     .flowtree-cell-tracker,
     .flowtree-surface-mode {
-        font-size: 10px;
+        font-size: var(--font-size-2xs);
     }
 
     .flowtree-options-pane-mobile {
@@ -559,7 +559,7 @@
         right: auto;
         min-width: 156px;
         max-width: calc(100% - 40px);
-        padding: 9px 10px;
+        padding: var(--spacing-sm) 10px;
     }
 
     .type-to-zoom-query {

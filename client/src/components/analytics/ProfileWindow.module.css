@@ -206,7 +206,7 @@
     max-height: 190px;
     overflow: auto;
     border: 1px solid var(--color-border);
-    border-radius: 7px;
+    border-radius: var(--border-radius-md);
     background: var(--color-bg-input);
     color: var(--color-text-primary);
     padding: 10px;
@@ -226,18 +226,18 @@
 .queryMeta div {
     min-width: 0;
     border: 1px solid var(--color-border);
-    border-radius: 7px;
-    padding: 7px;
+    border-radius: var(--border-radius-md);
+    padding: var(--spacing-sm);
 }
 
 .queryMeta dt {
     color: var(--color-text-muted);
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     text-transform: uppercase;
 }
 
 .queryMeta dd {
-    margin: 3px 0 0;
+    margin: var(--spacing-2xs) 0 0;
     color: var(--color-text-primary);
     font-size: var(--font-size-xs);
     overflow: hidden;
@@ -259,10 +259,10 @@
 
 .queryActions button {
     border: 1px solid var(--color-border);
-    border-radius: 7px;
+    border-radius: var(--border-radius-md);
     background: var(--color-bg-surface);
     color: var(--color-text-primary);
-    padding: 7px 10px;
+    padding: var(--spacing-sm) 10px;
     cursor: pointer;
 }
 
@@ -288,7 +288,7 @@
     height: 34px;
     padding: 0;
     border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
-    border-radius: 9px;
+    border-radius: var(--border-radius-md);
     background: color-mix(in srgb, var(--color-bg-surface) 58%, transparent);
     color: var(--color-text-muted);
     cursor: pointer;
@@ -554,7 +554,7 @@
 }
 
 .statSubLabel {
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
 }
 

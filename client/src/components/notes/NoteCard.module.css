@@ -50,7 +50,7 @@
 
 .noteCard.timeline .headerActions {
     min-width: 0;
-    padding-top: 1px;
+    padding-top: var(--spacing-2xs);
 }
 
 /* The heading's line is one rail node tall, so its name centres on the node beside it (NoteTimeline's --tree-node). */
@@ -176,7 +176,7 @@
     border: 1px solid var(--color-border);
     background: var(--color-bg-input);
     color: var(--color-text-secondary);
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -262,7 +262,7 @@
 .pastSessionBadge {
     min-height: 16px;
     padding: 0 6px;
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
 }
 
 /* Options button + menu — pinned to the card's top-right corner */
@@ -364,10 +364,10 @@
 }
 
 .contextBadge {
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     background: var(--color-bg-input);
     color: var(--color-text-secondary);
-    padding: var(--spacing-2xs) 7px;
+    padding: var(--spacing-2xs) var(--spacing-sm);
     border-radius: 10px;
     white-space: nowrap;
     overflow: hidden;
@@ -416,7 +416,7 @@
 .markdownContent h3 {
     font-size: var(--font-size-md);
     font-weight: 600;
-    margin: 6px 0 3px;
+    margin: 6px 0 var(--spacing-2xs);
     line-height: 1.3;
 }
 
@@ -439,8 +439,8 @@
 .markdownContent code {
     font-family: monospace;
     background: var(--color-bg-input);
-    padding: 1px var(--spacing-xs);
-    border-radius: 3px;
+    padding: var(--spacing-2xs) var(--spacing-xs);
+    border-radius: var(--border-radius-sm);
     font-size: var(--font-size-xs);
 }
 
@@ -477,7 +477,7 @@
 @container (max-width: 480px) {
     .noteCard.timeline .topRow {
         grid-template-columns: minmax(0, 1fr);
-        gap: 7px;
+        gap: var(--spacing-sm);
         padding-right: 0;
         margin-bottom: var(--spacing-xs);
     }
@@ -485,7 +485,7 @@
     .noteCard.timeline .headerActions {
         min-width: 0;
         flex-wrap: wrap;
-        gap: 5px;
+        gap: var(--spacing-xs);
     }
 
     .noteCard.timeline .metaStack,
@@ -506,13 +506,13 @@
     .noteCard.timeline .timestamp,
     .noteCard.timeline .noteTypeText,
     .noteCard.timeline .metaSep {
-        font-size: 10px;
+        font-size: var(--font-size-2xs);
     }
 }
 
 @media (max-width: 640px) {
     .noteCard.timeline {
-        padding: 13px 34px 15px var(--hover-bleed);
+        padding: var(--spacing-md) 34px var(--spacing-lg) var(--hover-bleed);
     }
 }
 
@@ -559,7 +559,7 @@
     background: transparent;
     border: 1px solid var(--color-border);
     color: var(--color-text-secondary);
-    padding: 3px var(--spacing-sm);
+    padding: var(--spacing-2xs) var(--spacing-sm);
     border-radius: var(--border-radius-sm);
     cursor: pointer;
     display: inline-flex;

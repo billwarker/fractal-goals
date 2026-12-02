@@ -150,7 +150,7 @@
 }
 
 .session-filter-modal-goal-icon {
-    margin-top: 1px;
+    margin-top: var(--spacing-2xs);
 }
 
 .session-filter-modal-text {

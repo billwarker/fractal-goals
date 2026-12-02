@@ -229,7 +229,7 @@
 }
 
 .groupCardCount {
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
 }
 
