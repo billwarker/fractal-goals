@@ -92,23 +92,26 @@ struct FGGoalPickerPanel: View {
                     .foregroundStyle(Palette.textMuted)
                     .padding(.vertical, Metric.spacing("md"))
             } else {
-                ScrollView {
-                    FGGoalHierarchy(
-                        rows: filtered,
-                        levels: levels,
-                        edgeState: edges,
-                        variant: variant == .filter ? .filter : .selector,
-                        showGoalHighlightHalo: resolvedShowHalo,
-                        highlightedIds: effectiveSelected,
-                        leftSlotWidth: leftSlotWidth,
-                        open: { id in toggle(id) },
-                        getGoalMetaLabel: { goal in
-                            let id = goal["id"]?.string ?? ""
-                            return lockedGoalIds.contains(id) ? "*" : nil
-                        },
-                        leftSlot: { row in leftControls(for: row, effectiveSelected: effectiveSelected) }
-                    )
-                    .padding(.vertical, Metric.spacing("xs"))
+                let tree = FGGoalHierarchy(
+                    rows: filtered,
+                    levels: levels,
+                    edgeState: edges,
+                    variant: variant == .filter ? .filter : .selector,
+                    showGoalHighlightHalo: resolvedShowHalo,
+                    highlightedIds: effectiveSelected,
+                    leftSlotWidth: leftSlotWidth,
+                    open: { id in toggle(id) },
+                    getGoalMetaLabel: { goal in
+                        let id = goal["id"]?.string ?? ""
+                        return lockedGoalIds.contains(id) ? "*" : nil
+                    },
+                    leftSlot: { row in leftControls(for: row, effectiveSelected: effectiveSelected) }
+                )
+                .padding(.vertical, Metric.spacing("xs"))
+
+                ViewThatFits(in: .vertical) {
+                    tree.fixedSize(horizontal: false, vertical: true)
+                    ScrollView { tree }
                 }
             }
         }
@@ -353,7 +356,7 @@ struct FGGoalPickerModal: View {
             )
             .padding(.horizontal, Metric.spacing("lg"))
             .padding(.top, Metric.spacing("md"))
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
 
             VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                 if let footerHint {

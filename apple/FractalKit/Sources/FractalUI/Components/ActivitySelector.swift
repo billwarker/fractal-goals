@@ -34,8 +34,8 @@ struct FGActivitySelector: View {
         static let searchRadius: CGFloat = 6 // web: client/src/components/activityPicker/ActivityPicker.module.css .searchInput
         static let searchPadX: CGFloat = 14 // web: client/src/components/activityPicker/ActivityPicker.module.css .searchInput
         static let rowRadius: CGFloat = 8 // web: client/src/components/activityPicker/ActivityPicker.module.css .activityRow
-        static let cardMinHeight: CGFloat = 72 // web: client/src/components/activityPicker/ActivityPicker.module.css .activityCard
-        static let cardMinWidth: CGFloat = 160 // web: client/src/components/activityPicker/ActivityPicker.module.css .grid
+        static let cardMinHeight: CGFloat = 76.5 // web: client/src/components/activityPicker/ActivityPicker.module.css .activityCard
+        static let cardMinWidth: CGFloat = 170 // web: client/src/components/activityPicker/ActivityPicker.module.css .grid
         static let rowMinHeight: CGFloat = 44 // web: client/src/components/activityPicker/ActivityPicker.module.css .activityRow
         static let borderWidth: CGFloat = 1 // web: client/src/components/activityPicker/ActivityPicker.module.css .activityRow
         static let sectionTracking: CGFloat = 0.8 // web: client/src/components/activityPicker/ActivityPicker.module.css .sectionLabel

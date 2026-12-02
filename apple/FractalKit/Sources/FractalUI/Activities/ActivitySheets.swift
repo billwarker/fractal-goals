@@ -866,7 +866,7 @@ struct ManageTagsSheet: View {
                 Button("New tag") { draft = Draft() }.buttonStyle(.fg(.primary, size: .sm))
             }
             VStack(spacing: Metric.spacing("sm")) {
-                FGTextField(text: $search, placeholder: "Search tags or activities")
+                FGTextField(text: $search, placeholder: "Search tags and activities")
                 FGSelect(label: nil, options: [("active", "Active"), ("archived", "Archived"), ("all", "All status")], selection: $statusFilter)
                 FGSelect(label: nil, options: [("all", "Used on any activity")] + model.activities.compactMap { a in
                     a["id"]?.string.map { ($0, a["name"]?.string ?? "") }

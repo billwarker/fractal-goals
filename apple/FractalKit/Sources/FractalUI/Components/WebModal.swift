@@ -16,6 +16,8 @@ struct WebModal<Content: View>: View {
     var error: String?
     /// True when the web modal wraps its contents in `<ModalBody>` (adds 16pt inner padding).
     var usesModalBody = true
+    /// True when the web modal fills the available modal height rather than hugging its content.
+    var fillHeight = false
     var primaryAction: () -> Void = {}
     @ViewBuilder let content: Content
     @Environment(\.dismiss) private var dismiss
@@ -41,29 +43,34 @@ struct WebModal<Content: View>: View {
             .padding(EdgeInsets(top: header.padding.top, leading: header.padding.leading,
                                 bottom: header.padding.bottom, trailing: header.padding.trailing))
             Rectangle().fill(panel.border ?? .clear).frame(height: panel.borderWidth)
-            FittingScroll {
-                VStack(alignment: .leading, spacing: 0) {
-                    VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-                        if let error {
-                            Text(error).font(Metric.font("sm")).foregroundStyle(Palette.danger)
-                                .padding(Metric.spacing("sm")).frame(maxWidth: .infinity, alignment: .leading)
-                                .background(Palette.danger.opacity(0.08), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                        }
-                        content
+            let bodyStack = VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+                    if let error {
+                        Text(error).font(Metric.font("sm")).foregroundStyle(Palette.danger)
+                            .padding(Metric.spacing("sm")).frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Palette.danger.opacity(0.08), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(modalBody)
-                    if let primary {
-                        FGModalFooter {
-                            Button(secondaryTitle) { dismiss() }.buttonStyle(.fg(.secondary, fullWidth: footerFill))
-                            Button(working ? "Saving…" : primary, action: primaryAction)
-                                .buttonStyle(.fg(actionVariant, fullWidth: footerFill))
-                                .disabled(primaryDisabled || working)
-                        }
+                    content
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(modalBody)
+                if let primary {
+                    FGModalFooter {
+                        Button(secondaryTitle) { dismiss() }.buttonStyle(.fg(.secondary, fullWidth: footerFill))
+                        Button(working ? "Saving…" : primary, action: primaryAction)
+                            .buttonStyle(.fg(actionVariant, fullWidth: footerFill))
+                            .disabled(primaryDisabled || working)
                     }
                 }
-                .padding(EdgeInsets(top: body.padding.top, leading: body.padding.leading,
-                                    bottom: body.padding.bottom, trailing: body.padding.trailing))
+            }
+            .padding(EdgeInsets(top: body.padding.top, leading: body.padding.leading,
+                                bottom: body.padding.bottom, trailing: body.padding.trailing))
+
+            if fillHeight {
+                ScrollView { bodyStack }
+                    .frame(maxHeight: .infinity)
+            } else {
+                FittingScroll { bodyStack }
             }
         }
     }

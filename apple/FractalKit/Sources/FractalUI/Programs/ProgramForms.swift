@@ -478,7 +478,7 @@ struct DayFormSheet: View {
     @State private var error: String?
 
     var body: some View {
-        WebModal(title: day == nil ? "New Program Day" : "Edit Day", primary: "Save", error: error, primaryAction: save) {
+        WebModal(title: day == nil ? "New Program Day" : "Edit Day", primary: day == nil ? "Create Day" : "Save", error: error, fillHeight: true, primaryAction: save) {
             ModalField(label: "Day name") { WebTextField(placeholder: "Day name", text: $values.name) }
             ModalField(label: "Session templates") {
                 VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
@@ -638,7 +638,7 @@ struct PeriodFormSheet: View {
     @State private var error: String?
 
     var body: some View {
-        WebModal(title: period == nil ? "Plan event" : "Edit Event", primary: period == nil ? "Add event" : "Save", error: error, primaryAction: save) {
+        WebModal(title: period == nil ? "Plan event" : "Edit Event", primary: period == nil ? "Add event" : "Save", error: error, fillHeight: true, primaryAction: save) {
             ModalField(label: "Name") { WebTextField(placeholder: "e.g. Lisbon", text: $name) }
             FGSelect(label: "Kind", options: ProgramCalendarModel.periodKinds.map { ($0.value, $0.label) }, selection: $kind)
             DayField(title: "Start date", value: $start, timeZone: model.timeZone)

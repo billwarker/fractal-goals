@@ -52,11 +52,11 @@ struct GoalChartsCarousel: View {
                 }
                 .font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textSecondary)
                 .frame(minHeight: 44)
-                .fgDropdown(isPresented: $adding, width: Self.addMenuWidth, align: .left) {
-                    addMenu(attached: Set(items.compactMap(\.dashboardId)))
-                }
             }
             .buttonStyle(.plain)
+            .fgDropdown(isPresented: $adding, width: Self.addMenuWidth, align: .left, margin: 8) {
+                addMenu(attached: Set(items.compactMap(\.dashboardId)))
+            }
             if items.isEmpty {
                 Text("Track this goal with a saved analytics chart.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             } else {

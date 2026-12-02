@@ -48,6 +48,7 @@ struct GoalDetailView: View {
     @Environment(\.colorScheme) private var scheme
 
     private var dark: Bool { scheme == .dark }
+    private static let closeSize: CGFloat = 24 // web: client/src/components/goalDetail/GoalHeader.module.css .closeButton
 
     var body: some View {
         // Creating a child, the header shows the new goal's level.
@@ -132,7 +133,8 @@ struct GoalDetailView: View {
             }
         }
         .background(ThemeColor("color-bg-surface"))
-        .fgModal(isPresented: Binding(get: { screen == .levelPicker }, set: { if !$0 && screen == .levelPicker { screen = .goal } })) {
+        .fgModal(isPresented: Binding(get: { screen == .levelPicker }, set: { if !$0 && screen == .levelPicker { screen = .goal } }),
+                 widthShare: 366.0 / 390.0) {
             VStack(alignment: .trailing, spacing: Metric.spacing("sm")) {
                 Button { screen = .goal } label: {
                     SessionCardView.CloseMark().stroke(Palette.textSecondary, style: StrokeStyle(lineWidth: 2, lineCap: .round))
@@ -298,7 +300,7 @@ struct GoalDetailView: View {
     private func header(goal: JSONValue, color: String) -> some View {
         let levels = model.levels
         let text = Color(hex: ThemeColors.adapt(color, dark: dark, minContrast: ThemeColors.textContrast))
-        return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+        return VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
             HStack(spacing: 10) {
                 GoalIcon(shape: levels.icon(for: goal), color: Color(hex: color),
                          secondaryColor: Color(hex: model.completed ? levels.completedSecondaryColor(dark: dark)
@@ -312,7 +314,7 @@ struct GoalDetailView: View {
                 Button(action: close) {
                     SessionCardView.CloseMark().stroke(Palette.textSecondary, style: StrokeStyle(lineWidth: 2.4 * 20 / 24, lineCap: .round))
                         .frame(width: 20, height: 20)
-                        .frame(width: ComponentSpecs.closeButtonMd.root.width, height: ComponentSpecs.closeButtonMd.root.height)
+                        .frame(width: Self.closeSize, height: Self.closeSize)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close")
@@ -335,7 +337,7 @@ struct GoalDetailView: View {
                 }
             }
         }
-        .padding(.top, Metric.spacing("lg"))
+        .padding(.top, Metric.spacing("xs"))
         .padding(.horizontal, Metric.spacing("lg"))
         .padding(.bottom, screen == .goal && model.tab == .activities ? 14 : 10)
         .background(ThemeColor("color-bg-surface"))

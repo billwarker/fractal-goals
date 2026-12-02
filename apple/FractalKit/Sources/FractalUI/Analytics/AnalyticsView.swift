@@ -769,11 +769,13 @@ struct SavedAnalyticsSheet: View {
                 let initialIds = (view["goals"]?.array ?? []).compactMap { $0["id"]?.string }
                 FGGoalPickerModal(
                     variant: .associate,
-                    title: "Show on goals",
+                    title: "Show \"\(view["name"]?.string ?? "")\" on goals",
                     options: options,
                     levels: app.goalLevels(rootId: model.rootId),
                     initial: initialIds,
                     searchPlaceholder: "Search goals",
+                    showClear: false,
+                    confirmLabel: "Save",
                     apply: { chosen in
                         guard let viewId = view["id"]?.string else { return }
                         run {

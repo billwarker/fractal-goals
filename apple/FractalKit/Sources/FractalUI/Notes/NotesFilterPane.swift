@@ -430,7 +430,7 @@ struct SavedFilterDialog: View {
                             .disabled(busy || name.trimmingCharacters(in: .whitespaces).isEmpty || spec.isEmpty)
                     }
                     .padding(.horizontal, Metric.spacing("lg"))
-                    .padding(.vertical, Metric.spacing("md"))
+                    .padding(.vertical, ComponentSpecs.modalFooterRight.root.padding.top + Metric.spacing("2xs"))
                 }
             }
             .paritySurface("modal")
