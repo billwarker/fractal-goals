@@ -101,6 +101,9 @@ struct SessionActivityCard: View {
         // handleActivityCardClick: a tap anywhere on the card chooses the activity (its controls keep their own taps).
         .contentShape(Rectangle())
         .onTapGesture { select(nil) }
+        .onChange(of: selected) { _, now in
+            if now { DispatchQueue.main.async { Perf.finish("select-activity") } }
+        }
         .overlay(alignment: .topTrailing) {
             if !model.isQuick {
                 Button {
@@ -165,6 +168,7 @@ struct SessionActivityCard: View {
     }
 
     private func select(_ set: Int?) {
+        if !selected { Perf.mark("select-activity", "select-activity") }
         model.selectedInstanceId = id
         model.selectedSetIndex = set
     }

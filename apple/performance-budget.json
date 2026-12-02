@@ -1,0 +1,15 @@
+{
+  "about": "Speed budgets on the large seed (apple/scripts/perf-run.sh, Release, simulator), in milliseconds unless named otherwise. Medians of each run. They only tighten. Plan: planning/iphone-real-device-performance-and-shared-components-2026-12-01.md P1.",
+  "budgets": {
+    "page:goals": 300,
+    "page:sessions": 300,
+    "page:notes": 300,
+    "page:programs": 300,
+    "page:session": 300,
+    "goal-detail": 200,
+    "select-activity": 100,
+    "create-session": 500,
+    "idle:fetch-ms": 50,
+    "idle:fetches": 0
+  }
+}

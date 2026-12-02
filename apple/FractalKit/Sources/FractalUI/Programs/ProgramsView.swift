@@ -143,6 +143,12 @@ struct ProgramsView: View {
         }
         .background(Palette.appBackground)
         .task { await model.load() }
+        // Speed tests: the page's content is on screen (Perf.mark("page") in UITestControl).
+        .onChange(of: model.feed != nil, initial: true) { _, ready in
+            if ready {
+                DispatchQueue.main.async { Perf.finish("page") }
+            }
+        }
         .task { await model.observePrograms() }
         .fgModal(item: $sheet) { which in
             switch which {

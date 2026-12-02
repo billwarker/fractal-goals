@@ -241,3 +241,29 @@ What the code shows behind each group:
   - It opens as the web's modal does (fade in plus a 4 pt rise, 200 ms, emphasized ease), not by sliding up.
   - Its reads wait for the opening.
   - Its notes reader (every note, session, goal, activity, program, template and group) starts only when notes show: the Notes tab, a completed goal, or a review link.
+- **2026-12-01, step 2: measurement and the baseline.**
+  - **Tooling:**
+    - `FractalAPI/Perf` (signposts, plus a JSON-lines log under test);
+    - `PerformanceTests`;
+    - `apple/scripts/perf-run.sh`, which uses its own simulator and the large seed on 8014;
+    - `perf-report.mjs` against `apple/performance-budget.json`.
+  - **Baseline** (Release, iPhone 17 Pro simulator, large seed; link → content, median of 5):
+
+    | Measure | Baseline | Budget |
+    |---|---|---|
+    | Goals | 4.6 s | 0.3 s |
+    | Sessions | 11.4 s | 0.3 s |
+    | Notes | 11.8 s | 0.3 s |
+    | Programs | 4.1 s | 0.3 s |
+    | Session Detail | 7.9 s | 0.3 s |
+    | A later sync (median) | 6.7 s | — |
+    | First sign-in download | 39 s | — |
+
+    Goal Detail, choosing an activity and Create Session weren't reached in the baseline run (the test tapped an off-screen goal; fixed).
+  - **Cause, measured.** The 1,095 session records are 35 MB (about 32 KB each, with their activities, sets and metrics inside). One read of all sessions takes 3.3 s. The header reads all sessions to show "SESSION IN PROGRESS", and so do Goals, Session Detail, Notes and Create Session. The table-wide observation re-runs these reads on every write.
+  - **Step 3 order, from this:**
+    1. Index columns for sessions (start, end, running) and small summaries, so the header, lists and notes never decode whole sessions.
+    2. Session Detail reads its session by id.
+    3. Per-type observation.
+    4. A `DatabasePool` for concurrent reads.
+    5. Paged session lists.

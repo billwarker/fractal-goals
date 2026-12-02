@@ -497,6 +497,8 @@ struct CreateSessionView: View {
         Task {
             do {
                 failure = nil
+                // Speed tests: from the tap to the new session on screen (SessionDetailView finishes it).
+                if model.source != .quick { Perf.mark("create-session", "create-session") }
                 if model.source == .quick {
                     let online = model.isOnline
                     try await model.completeQuick()

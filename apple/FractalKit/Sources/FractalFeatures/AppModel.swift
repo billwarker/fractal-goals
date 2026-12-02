@@ -108,6 +108,8 @@ public final class AppModel {
     /// Sends what is waiting and reads what changed. Failures are shown, never thrown: the next sync retries.
     public func syncNow() async {
         guard let account else { return }
+        let timing = Perf.begin("sync")
+        defer { Perf.end(timing) }
         do {
             try await account.sync()
             if user == nil { user = await auth.user }

@@ -65,6 +65,8 @@ public actor Puller {
             let sentAt = Date()
             let response: APIResponse
             do {
+                let timing = Perf.begin("sync.page", "snapshot")
+                defer { Perf.end(timing) }
                 response = try await api.request("GET", "sync/snapshot", query: query)
             } catch let error as APIError where error.status == 410 && !restarted {
                 // The server's history changed under the download: begin it again.
@@ -73,7 +75,7 @@ public actor Puller {
             }
             clock.observe(response, sentAt: sentAt)
             let body = try JSONDecoder().decode(SnapshotPage.self, from: response.data)
-            try mirror.stage(body.changes, nextPage: body.nextPage)
+            try Perf.measure("sync.apply", "\(body.changes.count)") { try mirror.stage(body.changes, nextPage: body.nextPage) }
             downloaded += body.changes.count
             onProgress(Progress(downloaded: downloaded))
             if let cursor = body.cursor {
@@ -94,7 +96,7 @@ public actor Puller {
             let response = try await api.request("GET", "sync/changes", query: ["cursor": cursor, "limit": String(pageSize)])
             clock.observe(response, sentAt: sentAt)
             let body = try JSONDecoder().decode(ChangesPage.self, from: response.data)
-            try mirror.apply(body.changes, cursor: body.cursor)
+            try Perf.measure("sync.apply", "\(body.changes.count)") { try mirror.apply(body.changes, cursor: body.cursor) }
             if !body.hasMore { return }
         }
     }

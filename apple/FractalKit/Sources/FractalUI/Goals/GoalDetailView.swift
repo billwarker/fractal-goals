@@ -141,6 +141,9 @@ struct GoalDetailView: View {
             try? await Task.sleep(for: GoalDetailView.opening)
             await model.observe()
         }
+        .onChange(of: model.loaded, initial: true) { _, loaded in
+            if loaded { DispatchQueue.main.async { Perf.finish("goal-detail") } }
+        }
         .task(id: notesWanted) {
             guard notesWanted else { return }
             await model.observeNotes()

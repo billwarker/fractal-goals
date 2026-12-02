@@ -1,3 +1,4 @@
+import FractalAPI
 import Observation
 import SwiftUI
 
@@ -33,6 +34,8 @@ public final class UITestControl {
         let value = { (name: String) in items.first { $0.name == name }?.value }
         if let theme = value("theme") { self.theme = Self.scheme(theme) }
         start = value("path").flatMap { $0.isEmpty ? nil : $0 }
+        // The speed tests time a page from its link to its content (each page's `Perf.finish("page")`).
+        Perf.mark("page", "page", start ?? "")
         generation += 1
         return true
     }

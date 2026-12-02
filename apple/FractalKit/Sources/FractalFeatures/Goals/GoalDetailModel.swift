@@ -21,6 +21,9 @@ public final class GoalDetailModel {
     public private(set) var activities: [String: JSONValue] = [:]
     public private(set) var groups: [JSONValue] = []
     public var tab = Tab.details
+    /// The Details tab's reads have all arrived (goals, programs, activities and groups).
+    public var loaded: Bool { arrived.isSuperset(of: ["goal", "program", "activity", "activity_group"]) }
+    private var arrived: Set<String> = []
     /// The goal's notes, as the Notes page's timeline draws them.
     public let notes: NotesModel
     let app: AppModel
@@ -68,6 +71,7 @@ public final class GoalDetailModel {
         do {
             for try await entities in mirror.observe("activity", rootId: rootId) {
                 activities = Dictionary(entities.map { ($0.id, $0.data) }, uniquingKeysWith: { first, _ in first })
+                arrived.insert("activity")
             }
         } catch {}
     }
@@ -76,6 +80,7 @@ public final class GoalDetailModel {
         guard let mirror = app.account?.mirror else { return }
         do {
             for try await entities in mirror.observe("activity_group", rootId: rootId) { groups = entities.map(\.data) }
+                arrived.insert("activity_group")
         } catch {}
     }
 
@@ -84,6 +89,7 @@ public final class GoalDetailModel {
         do {
             for try await entities in mirror.observe("goal", rootId: rootId) {
                 goals = Dictionary(entities.map { ($0.id, $0.data) }, uniquingKeysWith: { first, _ in first })
+                arrived.insert("goal")
                 goal = goals[goalId]
             }
         } catch {}
@@ -93,6 +99,7 @@ public final class GoalDetailModel {
         guard let mirror = app.account?.mirror else { return }
         do {
             for try await entities in mirror.observe("program", rootId: rootId) { programs = entities.map(\.data) }
+                arrived.insert("program")
         } catch {}
     }
 

@@ -71,6 +71,12 @@ struct GoalsView: View {
         }
         .gridPaper()
         .task { await model.observe() }
+        // Speed tests: the page's content is on screen (Perf.mark("page") in UITestControl).
+        .onChange(of: model.tree != nil, initial: true) { _, ready in
+            if ready {
+                DispatchQueue.main.async { Perf.finish("page") }
+            }
+        }
         .onAppear {
             guard !openedInitial, let initialGoalId else { return }
             openedInitial = true
@@ -83,6 +89,7 @@ struct GoalsView: View {
     }
 
     private func openGoal(_ id: String) {
+        Perf.mark("goal-detail", "goal-detail")
         openGoalCreating = false
         openGoalId = id
     }

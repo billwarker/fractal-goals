@@ -59,6 +59,13 @@ struct SessionDetailView: View {
         }
         .background(Palette.appBackground)
         .task { await model.observe() }
+        // Speed tests: the page's content is on screen (Perf.mark("page") in UITestControl).
+        .onChange(of: model.loaded, initial: true) { _, ready in
+            if ready {
+                DispatchQueue.main.async { Perf.finish("page") }
+                DispatchQueue.main.async { Perf.finish("create-session") }
+            }
+        }
         .alert(failure ?? "", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
             Button("OK", role: .cancel) {}
         }

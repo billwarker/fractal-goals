@@ -103,6 +103,9 @@ public final class Mirror: Sendable {
     }
 
     static func entities(_ db: Database, type: String, rootId: String?, id: String?) throws -> [Entity] {
+        let timing = Perf.begin("mirror.fetch", type)
+        var count = 0
+        defer { Perf.end(timing, "\(count)") }
         var sql = "SELECT id, root_id, data FROM records WHERE type = ?"
         var arguments: StatementArguments = [type]
         if let rootId {
@@ -129,10 +132,12 @@ public final class Mirror: Sendable {
                                    op.state == .pending || current?.pending == true)
             }
         }
-        return order.compactMap { entityId in
+        let found = order.compactMap { entityId -> Entity? in
             guard let entry = byId[entityId], let data = entry.data else { return nil }
             return Entity(type: type, id: entityId, rootId: entry.rootId, data: data, pending: entry.pending)
         }
+        count = found.count
+        return found
     }
 
     // MARK: Feed
