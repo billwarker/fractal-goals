@@ -52,7 +52,7 @@ struct GoalChartsCarousel: View {
                 }
                 .font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textSecondary)
                 .frame(minHeight: 44)
-                .fgDropdown(isPresented: $adding, align: .right) {
+                .fgDropdown(isPresented: $adding, width: Self.addMenuWidth, align: .left) {
                     addMenu(attached: Set(items.compactMap(\.dashboardId)))
                 }
             }
@@ -108,6 +108,8 @@ struct GoalChartsCarousel: View {
             ExpandedGoalChartSheet(item: item, model: model, run: run, path: $path)
         }
     }
+
+    private static let addMenuWidth: CGFloat = 280 // web: client/src/components/goalDetail/AddGoalChartMenu.module.css .menu
 
     private func addMenu(attached: Set<String>) -> some View {
         let candidates = (views?.value?.array ?? views?.value?["data"]?.array ?? views?.value?["dashboards"]?.array ?? [])

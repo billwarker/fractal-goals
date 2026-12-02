@@ -35,6 +35,7 @@ struct FGActivitySelector: View {
         static let searchPadX: CGFloat = 14 // web: client/src/components/activityPicker/ActivityPicker.module.css .searchInput
         static let rowRadius: CGFloat = 8 // web: client/src/components/activityPicker/ActivityPicker.module.css .activityRow
         static let cardMinHeight: CGFloat = 72 // web: client/src/components/activityPicker/ActivityPicker.module.css .activityCard
+        static let cardMinWidth: CGFloat = 160 // web: client/src/components/activityPicker/ActivityPicker.module.css .grid
         static let rowMinHeight: CGFloat = 44 // web: client/src/components/activityPicker/ActivityPicker.module.css .activityRow
         static let borderWidth: CGFloat = 1 // web: client/src/components/activityPicker/ActivityPicker.module.css .activityRow
         static let sectionTracking: CGFloat = 0.8 // web: client/src/components/activityPicker/ActivityPicker.module.css .sectionLabel
@@ -159,7 +160,7 @@ struct FGActivitySelector: View {
                     .padding(.top, childGroups.isEmpty ? 0 : Metric.spacing("xs"))
             }
             if columns > 1 {
-                let gridColumns = Array(repeating: GridItem(.flexible(), spacing: Metric.spacing("sm")), count: columns)
+                let gridColumns = [GridItem(.adaptive(minimum: Layout.cardMinWidth), spacing: Metric.spacing("sm"))]
                 LazyVGrid(columns: gridColumns, spacing: Metric.spacing("sm")) {
                     ForEach(directActivities, id: \.self) { activityRow($0) }
                 }

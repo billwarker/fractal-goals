@@ -132,30 +132,23 @@ struct GoalDetailView: View {
             }
         }
         .background(ThemeColor("color-bg-surface"))
-        .overlay {
-            if screen == .levelPicker {
-                ZStack {
-                    Color.black.opacity(0.5).ignoresSafeArea().onTapGesture { screen = .goal }.accessibilityHidden(true)
-                    VStack(alignment: .trailing, spacing: Metric.spacing("sm")) {
-                        Button { screen = .goal } label: {
-                            SessionCardView.CloseMark().stroke(Palette.textSecondary, style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                                .frame(width: 18, height: 18).frame(width: 32, height: 32)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Close")
-                        GoalLevelPicker(model: model, pick: { startCreate($0) }, back: { screen = .goal })
-                    }
-                    .padding(Metric.spacing("lg"))
-                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 10))
-                    .overlay(alignment: .top) {
-                        UnevenRoundedRectangle(topLeadingRadius: 10, topTrailingRadius: 10)
-                            .fill(Color(hex: model.levels.color(for: ["type": .string(model.childTypes.first ?? "")], dark: dark)))
-                            .frame(height: 4)
-                    }
-                    .padding(.horizontal, Metric.spacing("md"))
-                    .paritySurface("modal")
-                    .accessibilityAddTraits(.isModal)
+        .fgModal(isPresented: Binding(get: { screen == .levelPicker }, set: { if !$0 && screen == .levelPicker { screen = .goal } })) {
+            VStack(alignment: .trailing, spacing: Metric.spacing("sm")) {
+                Button { screen = .goal } label: {
+                    SessionCardView.CloseMark().stroke(Palette.textSecondary, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                        .frame(width: 18, height: 18)
+                        .frame(width: ComponentSpecs.closeButtonMd.root.width, height: ComponentSpecs.closeButtonMd.root.height)
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Close")
+                GoalLevelPicker(model: model, pick: { startCreate($0) }, back: { screen = .goal })
+            }
+            .padding(Metric.spacing("lg"))
+            .padding(.vertical, Metric.spacing("sm"))
+            .overlay(alignment: .top) {
+                Rectangle()
+                    .fill(Color(hex: model.levels.color(for: ["type": .string(model.childTypes.first ?? "")], dark: dark)))
+                    .frame(height: 4)
             }
         }
         .disabled(busy)

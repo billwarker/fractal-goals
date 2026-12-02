@@ -68,10 +68,10 @@ struct ProgramOptionsSheet: View {
 
     /// ProgramOptionsModal.module.css spacing and sizing.
     private enum Web {
-        static let optionsGap: CGFloat = 10
-        static let optionPadding: CGFloat = 14.2
-        static let optionGap: CGFloat = 5
-        static let radius: CGFloat = 6
+        static let optionsGap: CGFloat = 9.5 // web: client/src/components/programs/ProgramOptionsModal.module.css .options
+        static let optionPadding: CGFloat = 13.85 // web: client/src/components/programs/ProgramOptionsModal.module.css .option
+        static let optionGap: CGFloat = 5 // web: client/src/components/programs/ProgramOptionsModal.module.css .option
+        static let radius: CGFloat = 6 // web: client/src/components/programs/ProgramOptionsModal.module.css .option
     }
 
     var body: some View {
@@ -186,6 +186,7 @@ struct ProgramOptionsSheet: View {
                 }
             }
         }
+        .padding(.bottom, Metric.spacing("sm"))
     }
 
     private static func displayDate(_ iso: String) -> String {
@@ -697,7 +698,7 @@ struct DeleteProgramSheet: View {
         static let copyLineHeight: CGFloat = 24
         static let promptSize: CGFloat = 13
         static let contentPadV: CGFloat = 24
-        static let contentPadH: CGFloat = 16
+        static let contentPadH: CGFloat = 12 // web: client/src/components/modals/DeleteProgramModal.module.css .content
         static let contentGap: CGFloat = 16
         static let warningOpacity: Double = 0.1
     }

@@ -1,6 +1,6 @@
 {
   "about": "Hand-set sizes and colours per FractalUI file (apple/scripts/check-native-literals.mjs). Budgets only fall.",
-  "total": 1249,
+  "total": 1240,
   "files": {
     "apple/FractalKit/Sources/FractalUI/Activities/ActivitiesView.swift": 25,
     "apple/FractalKit/Sources/FractalUI/Activities/ActivitySheets.swift": 34,
@@ -21,7 +21,7 @@
     "apple/FractalKit/Sources/FractalUI/Goals/GoalActivitiesView.swift": 41,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalChartsCarousel.swift": 21,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalDetailScreens.swift": 49,
-    "apple/FractalKit/Sources/FractalUI/Goals/GoalDetailView.swift": 65,
+    "apple/FractalKit/Sources/FractalUI/Goals/GoalDetailView.swift": 61,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalFormView.swift": 28,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalTimelineView.swift": 43,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalsTreeView.swift": 10,
@@ -29,7 +29,7 @@
     "apple/FractalKit/Sources/FractalUI/Notes/NoteCardView.swift": 47,
     "apple/FractalKit/Sources/FractalUI/Notes/NotesFilterPane.swift": 27,
     "apple/FractalKit/Sources/FractalUI/Notes/NotesView.swift": 38,
-    "apple/FractalKit/Sources/FractalUI/Programs/ProgramForms.swift": 29,
+    "apple/FractalKit/Sources/FractalUI/Programs/ProgramForms.swift": 24,
     "apple/FractalKit/Sources/FractalUI/Programs/ProgramsView.swift": 47,
     "apple/FractalKit/Sources/FractalUI/Programs/SessionPlanEditor.swift": 47,
     "apple/FractalKit/Sources/FractalUI/Root/AppHeader.swift": 28,

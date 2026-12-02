@@ -180,7 +180,7 @@ struct FilterPickerField: View {
         let trigger = ComponentSpecs.iconButtonGhostSm.root
         VStack(alignment: .leading, spacing: chooseBox.y - trigger.height) {
             HStack(spacing: Metric.spacing("xs")) {
-                Text(title).specText(titleBox)
+                Text(title).specText(titleBox).accessibilityAddTraits(.isHeader)
                 if count > 0 {
                     FGIcon(WebIcons.filter).foregroundStyle(trigger.foreground)
                         .frame(width: trigger.width, height: trigger.height)

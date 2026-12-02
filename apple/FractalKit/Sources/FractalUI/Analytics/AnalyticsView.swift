@@ -667,7 +667,9 @@ struct SavedAnalyticsSheet: View {
     @State private var previewId: String?
     @State private var showingPreview = false
     @State private var deleting: JSONValue?
+    @State private var attaching: JSONValue?
     @State private var error: String?
+    @Environment(AppModel.self) private var app
 
     /// SavedAnalyticsModal.module.css layout metrics.
     private enum Web {
@@ -714,6 +716,7 @@ struct SavedAnalyticsSheet: View {
                     }
                     VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                         WebTextField(placeholder: "Search names, charts or goals", text: $search)
+                            .accessibilityLabel("Search saved analytics")
                             .frame(minHeight: Web.inputHeight)
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: Metric.spacing("2xs")) {
@@ -755,6 +758,34 @@ struct SavedAnalyticsSheet: View {
             Button("Delete", role: .destructive) { run { try await model.delete(view: view); showingPreview = false } }
             Button("Cancel", role: .cancel) {}
         } message: { view in Text("Delete \"\(view["name"]?.string ?? "")\"? Goals showing it lose the chart.") }
+        .fgModal(isPresented: Binding(get: { attaching != nil }, set: { if !$0 { attaching = nil } })) {
+            if let view = attaching {
+                let goalRecords: [JSONValue] = model.allGoalRows.map { row in
+                    var object = row.object ?? [:]
+                    object["attributes"] = ["parent_id": row["parent_id"] ?? .null, "type": row["type"] ?? .null]
+                    return .object(object)
+                }
+                let options = GoalTree(rootId: model.rootId, goals: goalRecords, levels: app.goalLevels(rootId: model.rootId)).nodes.map { ($0.goal, $0.depth) }
+                let initialIds = (view["goals"]?.array ?? []).compactMap { $0["id"]?.string }
+                FGGoalPickerModal(
+                    variant: .associate,
+                    title: "Show on goals",
+                    options: options,
+                    levels: app.goalLevels(rootId: model.rootId),
+                    initial: initialIds,
+                    searchPlaceholder: "Search goals",
+                    apply: { chosen in
+                        guard let viewId = view["id"]?.string else { return }
+                        run {
+                            _ = try await OnlineAction.send(app, "PUT", "\(model.rootId)/dashboards/\(viewId)/goals",
+                                                            body: ["goal_ids": .array(chosen.map(JSONValue.string))])
+                            await app.syncNow()
+                        }
+                    },
+                    close: { attaching = nil }
+                )
+            }
+        }
     }
 
     private func row(_ view: JSONValue, selected: Bool) -> some View {
@@ -808,6 +839,7 @@ struct SavedAnalyticsSheet: View {
             Text(view["name"]?.string ?? "").font(Metric.font("base", weight: .semibold)).foregroundStyle(Palette.textPrimary)
             Text([category, name].compactMap { $0 }.joined(separator: " · ")).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             HStack(spacing: Metric.spacing("sm")) {
+                Button("Edit goal associations") { attaching = view }.buttonStyle(.fg(.secondary, size: .sm))
                 Button("Open") { model.open(view: view); dismiss() }.buttonStyle(.fg(.primary, size: .sm))
                 Button("Duplicate") { run { try await model.duplicate(view: view) } }.buttonStyle(.fg(.secondary, size: .sm))
                 Spacer()

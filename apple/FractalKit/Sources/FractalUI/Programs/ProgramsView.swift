@@ -1153,15 +1153,9 @@ struct ProgramSidebarSheet: View {
         let programId = program?["id"]?.string
         VStack(spacing: ProgramsWeb.none) {
             HStack(spacing: ProgramsWeb.sectionGap) {
-                ToggleTabs(items: [("details", "Details"), ("goals", "Goals")], value: $tab)
+                FGToggleTabs(items: [("details", "Details"), ("goals", "Goals")], selection: $tab, size: .fill)
                 Button("Collapse", action: close)
-                    .font(Metric.font("sm", weight: .medium))
-                    .foregroundStyle(Palette.textPrimary)
-                    .padding(.horizontal, Metric.spacing("md"))
-                    .frame(height: ProgramsWeb.collapseHeight)
-                    .background(Palette.card, in: RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius))
-                    .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
-                    .buttonStyle(.plain)
+                    .buttonStyle(.fg(.secondary, size: .sm))
             }
             .padding(.horizontal, Metric.spacing("lg")).padding(.vertical, ProgramsWeb.navPadding)
             .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: ProgramsWeb.hairline) }

@@ -429,7 +429,8 @@ struct SavedFilterDialog: View {
                         Button(filter == nil ? "Create filter" : "Save changes", action: save).buttonStyle(.fg(.primary))
                             .disabled(busy || name.trimmingCharacters(in: .whitespaces).isEmpty || spec.isEmpty)
                     }
-                    .padding(Metric.spacing("lg"))
+                    .padding(.horizontal, Metric.spacing("lg"))
+                    .padding(.vertical, Metric.spacing("md"))
                 }
             }
             .paritySurface("modal")

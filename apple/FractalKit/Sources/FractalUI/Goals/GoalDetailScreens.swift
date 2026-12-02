@@ -209,7 +209,7 @@ struct OptionsHeading: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             Button("← Back", action: back).font(Metric.font("sm")).foregroundStyle(Palette.textMuted).padding(.vertical, Metric.spacing("xs"))
-            Text(title).font(Metric.font("base", weight: .bold)).foregroundStyle(Palette.textPrimary).accessibilityAddTraits(.isHeader)
+            Text(title).font(Metric.font("base", weight: .bold)).foregroundStyle(Palette.textPrimary)
             if let hint {
                 Text(hint).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary).lineHeight(12, 12 * 1.45)
             }

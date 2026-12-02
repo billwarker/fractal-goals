@@ -86,6 +86,7 @@ struct GoalActivitiesView: View {
                 if !tree.ungrouped.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("UNGROUPED").font(Metric.font("sm", weight: .medium)).tracking(0.5).foregroundStyle(Palette.textMuted)
+                            .accessibilityAddTraits(.isHeader)
                         grid(tree.ungrouped, groups: groups)
                     }
                     .padding(.vertical, 15).padding(.horizontal, 17)
@@ -205,6 +206,7 @@ struct GoalActivitiesView: View {
                     Text(activity["name"]?.string ?? "").font(Metric.font("sm", weight: .semibold))
                         .foregroundStyle(inheritedOnly ? Palette.textSecondary : Palette.textPrimary)
                         .lineHeight(13, 16.9).lineLimit(1).truncationMode(.tail)
+                        .accessibilityAddTraits(.isHeader)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if direct && !protected {
@@ -221,7 +223,7 @@ struct GoalActivitiesView: View {
                             .contentShape(Rectangle().inset(by: -15))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(fromChildren ? "Remove direct association" : "Remove association")
+                    .accessibilityLabel("Remove \(activity["name"]?.string ?? "activity")")
                 }
             }
             if protected { note("Included via linked group", fill: Palette.input) }

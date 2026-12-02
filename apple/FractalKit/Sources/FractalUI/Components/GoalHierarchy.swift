@@ -187,12 +187,20 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
                         .accessibilityAddTraits(.isButton)
                         .accessibilityAction(.default) { open(id) }
                 }
-                if let meta = getGoalMetaLabel?(row.goal), !meta.isEmpty {
+                if isPicker, let meta = getGoalMetaLabel?(row.goal), !meta.isEmpty {
                     Text(meta)
                         .font(Metric.font("xs", weight: .semibold))
                         .foregroundStyle(Palette.brand)
                 }
                 Spacer(minLength: Metric.spacing("xs"))
+                if !isPicker, let meta = getGoalMetaLabel?(row.goal), !meta.isEmpty {
+                    let isNone = meta == "No deadline"
+                    Text(meta)
+                        .font(Metric.font("2xs", weight: isNone ? .regular : .semibold)).monospacedDigit()
+                        .italic(isNone)
+                        .foregroundStyle(isNone ? Palette.textMuted : Palette.textSecondary)
+                        .fixedSize()
+                }
                 if let addSubGoal, !done, GoalTree.childTypeName(for: row.goal["type"]?.string) != nil {
                     Button { addSubGoal(id) } label: {
                         Image(systemName: "plus.circle")
