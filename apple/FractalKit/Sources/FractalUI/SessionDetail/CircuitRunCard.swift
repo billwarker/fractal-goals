@@ -7,6 +7,9 @@ import SwiftUI
 /// components/circuits/CircuitRunCard.jsx at phone width: the run's name and round count, its timer,
 /// then each round's members and their metrics, + Add Round, and removing a round or the circuit.
 struct CircuitRunCard: View {
+    static let optionsMenuWidth: CGFloat = 240 // web: client/src/hooks/useAnchoredMenuController.js maxWidth
+    static let optionsMenuMargin: CGFloat = 8 // web: client/src/hooks/useAnchoredPortalPosition.js margin
+
     let model: SessionDetailModel
     let run: JSONValue
     let sectionIndex: Int
@@ -16,6 +19,7 @@ struct CircuitRunCard: View {
     let run_: (@escaping () async throws -> Void) -> Void
     @Environment(AppModel.self) private var app
     @State private var editingDefinition = false
+    @State private var showingOptions = false
     @State private var roundNoteDrafts: [String: String] = [:]
     @State private var expandedRoundNotes: Set<String> = []
 
@@ -34,7 +38,7 @@ struct CircuitRunCard: View {
             }
             if !disabled {
                 Button { run_ { try await model.addRound(id) } } label: {
-                    Text("+ Add Round").font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textSecondary)
+                    FGText("+ Add Round", size: .xs, tone: .secondary, weight: .medium)
                         .padding(.horizontal, 13).frame(minHeight: 44)
                         .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                         .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
@@ -50,17 +54,26 @@ struct CircuitRunCard: View {
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
         .overlay(alignment: .topTrailing) {
             if !disabled {
-                Menu {
-                    Button("Duplicate circuit") {
-                        run_ { try await model.addCircuit(section: sectionIndex, definition: run) }
-                    }
-                    Button("Edit circuit definition") { editingDefinition = true }
-                    Button("Delete circuit", role: .destructive) { run_ { try await model.deleteCircuit(id) } }
-                } label: {
-                    Text("···").font(Metric.font("lg", weight: .bold)).foregroundStyle(Palette.textSecondary)
+                // CircuitRunCard's options: the web's DropdownMenu, at the button's right edge.
+                Button { showingOptions.toggle() } label: {
+                    FGText("···", size: .lg, tone: .secondary, weight: .bold)
                         .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
+                .buttonStyle(BareButtonStyle())
                 .accessibilityLabel("Circuit options for \(run["name"]?.string ?? "")")
+                .fgDropdown(isPresented: $showingOptions, width: CircuitRunCard.optionsMenuWidth, align: .right, margin: CircuitRunCard.optionsMenuMargin) {
+                    FGDropdownMenu {
+                        FGDropdownMenuItem("Duplicate circuit", first: true) {
+                            showingOptions = false
+                            run_ { try await model.addCircuit(section: sectionIndex, definition: run) }
+                        }
+                        FGDropdownMenuItem("Edit circuit definition") { showingOptions = false; editingDefinition = true }
+                        FGDropdownMenuItem("Delete circuit", danger: true) {
+                            showingOptions = false
+                            run_ { try await model.deleteCircuit(id) }
+                        }
+                    }
+                }
                 .padding(.top, -3).padding(.trailing, Metric.spacing("sm"))
             }
         }
@@ -88,7 +101,7 @@ struct CircuitRunCard: View {
                 }
                 .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                 if let description = run["description"]?.string, !description.isEmpty {
-                    Text(description).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                    FGText(description, size: .xs, tone: .muted)
                 }
                 CircuitTagRow(model: model, runId: id, tags: run["tags"]?.array ?? [], editable: !disabled, run: run_)
                     .padding(.top, Metric.spacing("xs"))
@@ -140,7 +153,7 @@ struct CircuitRunCard: View {
                         .buttonStyle(.plain)
                     } else {
                         Button { run_ { try await model.circuit(id, .reset) } } label: {
-                            Text("↺ Reset").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
+                            FGText("↺ Reset", size: .sm, tone: .muted)
                                 .frame(maxWidth: .infinity, minHeight: 36)
                                 .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.textMuted, lineWidth: 1))
                                 .contentShape(Rectangle())
@@ -148,7 +161,7 @@ struct CircuitRunCard: View {
                         .buttonStyle(.plain)
                     }
                     if status == "completed" {
-                        Text("Completed").font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.success)
+                        FGText("Completed", size: .sm, tone: .success, weight: .medium)
                             .frame(maxWidth: .infinity, minHeight: 36)
                             .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.success, lineWidth: 1))
                     } else {
@@ -193,8 +206,8 @@ struct CircuitRunCard: View {
         let laterRounds = rounds.filter { ($0["round_number"]?.number ?? 0) > Double(number) }
         return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             HStack {
-                Text("#\(number)").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textMuted)
-                Text("Round \(number)").font(Metric.font("md", weight: .bold)).foregroundStyle(Palette.textPrimary)
+                FGText("#\(number)", size: .xs, tone: .muted, weight: .bold)
+                FGText("Round \(number)", weight: .bold)
                 Spacer()
                 if !disabled {
                     Button { run_ { try await model.removeRound(id, roundId: round["id"]?.string ?? "") } } label: {

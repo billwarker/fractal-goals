@@ -69,7 +69,7 @@ struct SessionDetailsPane: View {
                 HStack(spacing: Metric.spacing("sm")) {
                     completion
                     Button { options = true } label: {
-                        Text("Options").font(Metric.font("md", weight: .medium)).foregroundStyle(Palette.brand)
+                        FGText("Options", tone: .brand, weight: .medium)
                             .frame(maxWidth: .infinity, minHeight: 38)
                             .background(ColorMix("color-brand-primary", 18, "color-bg-card"), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                             .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(ColorMix("color-brand-primary", 55, "color-border"), lineWidth: 1))
@@ -164,13 +164,25 @@ struct SessionDetailsPane: View {
                         .buttonStyle(.plain)
                 }
             }
-            if model.goalsViewStale { Text("Showing what this phone kept. Connect to refresh.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
+            if model.goalsViewStale { FGText("Showing what this phone kept. Connect to refresh.", size: .xs, tone: .muted) }
             if let view = model.goalsView, let tree = view["goal_tree"].present {
                 let shown = Set(["automatic_goal_ids", "manual_goal_ids", "session_goal_ids"].flatMap { view[$0]?.array?.compactMap(\.string) ?? [] })
                 let rows = Self.rows(tree, shown: shown)
+                let scopedId = model.scopedGoal?["id"]?.string
+                // useGoalHierarchyHighlights: a goal's icon scopes the session's activities to it, or clears that.
                 FGGoalHierarchy(rows: rows, levels: model.levels, edgeState: Self.edgeStates(rows, view: view, model: model),
                                 variant: .session,
+                                showGoalHighlightHalo: scopedId != nil,
+                                highlightedIds: scopedId.map { [$0] } ?? [],
                                 open: { id in path.append(.goal(rootId: model.rootId, goalId: id)) },
+                                onGoalIconClick: { id in
+                                    guard let goal = model.goals[id] ?? rows.first(where: { $0.goal["id"]?.string == id })?.goal else { return }
+                                    Task { await model.toggleGoalScope(goal) }
+                                },
+                                getGoalIconActionLabel: { goal in
+                                    let name = goal["name"]?.string ?? "goal"
+                                    return goal["id"]?.string == scopedId ? "Clear activity scope for \(name)" : "Scope activities to \(name)"
+                                },
                                 addSubGoal: { id in subGoalName = ""; addingSubGoalFor = id })
             } else {
                 Text("Goals need a connection the first time.")
@@ -281,7 +293,7 @@ struct SessionNotesList: View {
             let carried = SessionDetailModel.carried(model.carriedNotes, sessionId: model.sessionId)
             ForEach(carried, id: \.self) { note in SessionNoteRow(model: model, note: note, carried: true, run: run) }
             if model.sessionNotes.isEmpty && carried.isEmpty {
-                Text("No session notes yet.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
+                FGText("No session notes yet.", size: .sm, tone: .muted)
             }
             ForEach(model.sessionNotes, id: \.self) { note in SessionNoteRow(model: model, note: note, run: run) }
         }
@@ -323,25 +335,14 @@ struct SessionProgressPane: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-                Text("Select Activity").font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                Menu {
-                    ForEach(activityOptions, id: \.id) { option in
-                        Button(option.name) {
-                            model.selectedInstanceId = option.id
-                            model.selectedSetIndex = nil
-                        }
-                    }
-                } label: {
-                    HStack {
-                        Text(selectedActivityName).font(Metric.font("base")).foregroundStyle(Palette.textPrimary)
-                            .lineLimit(1)
-                        Spacer()
-                        Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.textSecondary)
-                    }
-                    .padding(.horizontal, Metric.spacing("md")).frame(minHeight: 40)
-                    .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
-                }
+                // ProgressPanel's activity select: the shared Select, as the web's.
+                FGSelect(label: "Select Activity",
+                         options: activityOptions.isEmpty ? [("", selectedActivityName)] : activityOptions.map { ($0.id, $0.name) },
+                         selection: Binding(get: { instance?["id"]?.string ?? "" }, set: { id in
+                             guard !id.isEmpty else { return }
+                             model.selectedInstanceId = id
+                             model.selectedSetIndex = nil
+                         }))
             }
             .padding(.horizontal, Metric.spacing("lg")).padding(.vertical, Metric.spacing("md"))
             .background(ThemeColor("color-bg-surface"))
@@ -386,7 +387,7 @@ struct SessionProgressPane: View {
                     HStack {
                         Text(scope.isEmpty ? "Any session" : scope).font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.textPrimary)
                         Spacer()
-                        if let total, let all { Text("\(total) of \(all)").font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
+                        if let total, let all { FGText("\(total) of \(all)", size: .xs, tone: .muted) }
                         Image(systemName: showCompare ? "chevron.up" : "chevron.down").font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(Palette.textSecondary)
                     }
@@ -474,13 +475,13 @@ struct SessionProgressPane: View {
     @ViewBuilder private var pastSessions: some View {
         VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             Text("Past sessions").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
-            if let notice = timeline?.staleNotice { Text(notice).font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
+            if let notice = timeline?.staleNotice { FGText(notice, size: .xs, tone: .muted) }
             let items = timeline?.value?["items"]?.array ?? []
             if timeline?.value == nil {
                 Text(timeline?.failure == nil ? "Loading…" : "Past sessions need a connection the first time.")
                     .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
             } else if items.isEmpty {
-                Text("No past sessions to compare with yet.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
+                FGText("No past sessions to compare with yet.", size: .sm, tone: .muted)
             }
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 if index == 0 { heading("LAST SESSION") }
@@ -870,7 +871,7 @@ struct ProgressChartCard: View {
                 Text(read?.failure == nil ? "Loading chart…" : "The chart needs a connection the first time.")
                     .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
             } else {
-                Text("Nothing to chart yet.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
+                FGText("Nothing to chart yet.", size: .sm, tone: .muted)
             }
         }
         .padding(Metric.spacing("md"))
@@ -903,7 +904,7 @@ private struct SpecificTagsPickerSheet: View {
         WebModal(title: "Specific Tags", primary: "Apply", primaryAction: { apply(Array(selected)) }) {
             VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                 if tags.isEmpty {
-                    Text("No tags yet.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
+                    FGText("No tags yet.", size: .sm, tone: .muted)
                 }
                 ForEach(tags, id: \.self) { tag in
                     let tid = tag["id"]?.string ?? ""

@@ -8,6 +8,7 @@ import SwiftUI
 private enum SessionCardWeb {
     static let none: CGFloat = 0
     static let hairline: CGFloat = 1
+    static let goalLinkIconSize: CGFloat = 14 // web: client/src/components/sessionDetail/InstanceGoalLinkControl.jsx GoalIcon size
     static let optionsMenuWidth: CGFloat = 240 // web: client/src/components/sessionDetail/SessionActivityItemView.jsx useAnchoredMenuController maxWidth
     static let optionsMenuMargin: CGFloat = 8 // web: client/src/hooks/useAnchoredPortalPosition.js margin
     static let closeGlyphSize: CGFloat = 14
@@ -64,7 +65,6 @@ struct SessionActivityCard: View {
     @State private var targetError: String?
     @State private var confirmingDelete = false
     @State private var autoCompleted = false
-    @State private var linkingGoals = false
     @State private var showingOptions = false
     @Environment(\.colorScheme) private var scheme
 
@@ -118,9 +118,6 @@ struct SessionActivityCard: View {
                 .padding(.top, SessionCardWeb.closeTopOffset).padding(.trailing, Metric.spacing("sm"))
             }
         }
-        .fgModal(isPresented: $linkingGoals) {
-            GoalLinkPicker(model: model, instance: instance, run: run)
-        }
         .confirmationDialog("Delete this activity and its notes?", isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) { run { try await model.removeActivity(id) } }
         }
@@ -151,6 +148,7 @@ struct SessionActivityCard: View {
                         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
                         .accessibilityAction(.default) { select(nil) }
                     if selected { optionsMenu }
+                    if selected, let scope = model.goalScope { goalLinkControl(scope) }
                 }
                 meta
                 let tags = instance["tags"]?.array ?? []
@@ -225,14 +223,13 @@ struct SessionActivityCard: View {
     }
 
     /// "···": the web's DropdownMenu (SessionActivityItemView .instanceOptionsMenu), 240pt at the button's
-    /// right edge (useAnchoredMenuController). "Link to goals…" stands in for the web's InstanceGoalLinkControl
-    /// until the side pane scopes activities to a goal (apple/parity-deviations.json).
+    /// right edge (useAnchoredMenuController).
     private var optionsMenu: some View {
         let definitionId = instance["activity_definition_id"]?.string ?? ""
         let loadingPrevious = model.loadingPrevious.contains(definitionId) || model.previousInstance[definitionId] == nil
         let previous = model.previousInstance[definitionId] ?? nil
         return Button { showingOptions.toggle() } label: {
-            Text("···").font(Metric.font("md", weight: .bold)).foregroundStyle(Palette.textSecondary)
+            FGText("···", tone: .secondary, weight: .bold)
                 .frame(width: SessionCardWeb.optionsWidth, height: SessionCardWeb.optionsHeight)
                 .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: SessionCardWeb.hairline))
                 .frame(minWidth: SessionCardWeb.touchTarget, minHeight: SessionCardWeb.touchTarget).contentShape(Rectangle())
@@ -249,12 +246,32 @@ struct SessionActivityCard: View {
                 }
                 .disabled(previous == nil)
                 FGDropdownMenuItem("Clear logged values") { choose { try await model.clearValues(instance) } }
-                FGDropdownMenuItem("Link to goals…") { showingOptions = false; linkingGoals = true }
                 if !model.isQuick {
                     FGDropdownMenuItem("Delete from session", danger: true) { choose { try await model.removeActivity(id) } }
                 }
             }
         }
+    }
+
+    /// InstanceGoalLinkControl: with activities scoped to a goal, the chosen activity links itself to that goal
+    /// (this instance only), or drops the link.
+    private func goalLinkControl(_ scope: SessionDetailModel.GoalScope) -> some View {
+        let goal = scope.goal
+        let goalId = goal["id"]?.string ?? ""
+        let name = goal["name"]?.string ?? "goal"
+        let linked = (instance["associated_goal_ids"]?.array ?? []).contains { $0.string == goalId }
+        let dark = scheme == .dark
+        return Button {
+            run { try await model.setGoalLink(instance, goalId: goalId, linked: !linked) }
+        } label: {
+            GoalIcon(shape: model.levels.icon(for: goal), color: Color(hex: model.levels.color(for: goal, dark: dark)),
+                     secondaryColor: Color(hex: model.levels.secondaryColor(for: goal, dark: dark)), isSmart: false,
+                     size: SessionCardWeb.goalLinkIconSize)
+                .opacity(linked ? 1 : 0.45)
+        }
+        .buttonStyle(.fgIcon(.subtle, size: .sm))
+        .accessibilityLabel(linked ? "Remove instance association with \(name)" : "Associate with \(name)")
+        .accessibilityAddTraits(linked ? .isSelected : [])
     }
 
     /// An option closes the menu, then acts (handleOptionAction).
@@ -345,7 +362,7 @@ struct SessionActivityCard: View {
                 target = ""
                 run { try await model.resetTimer(id) }
             } label: {
-                Text("↺ Reset").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
+                FGText("↺ Reset", size: .sm, tone: .muted)
                     .frame(maxWidth: .infinity, minHeight: SessionCardWeb.fieldHeight)
                     .overlay(RoundedRectangle(cornerRadius: SessionCardWeb.tightRadius).strokeBorder(Palette.textMuted, lineWidth: SessionCardWeb.hairline))
                     .contentShape(Rectangle())
@@ -371,7 +388,7 @@ struct SessionActivityCard: View {
                 .overlay(Circle().strokeBorder(ColorMix("color-brand-success", 55, "transparent"), lineWidth: SessionCardWeb.hairline))
                 .overlay(Image(systemName: "checkmark").font(.system(size: SessionCardWeb.checkIconSize, weight: .bold)).foregroundStyle(Palette.success))
                 .frame(width: SessionCardWeb.closeGlyphSize, height: SessionCardWeb.closeGlyphSize)
-            Text("Completed").font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.success)
+            FGText("Completed", size: .sm, tone: .success, weight: .medium)
         }
         .frame(maxWidth: .infinity, minHeight: SessionCardWeb.fieldHeight)
         .overlay(RoundedRectangle(cornerRadius: SessionCardWeb.tightRadius).strokeBorder(Palette.success, lineWidth: SessionCardWeb.hairline))
@@ -386,7 +403,7 @@ struct SessionActivityCard: View {
             if let note = instance["prescription"]?["notes"]?.string, !note.isEmpty {
                 VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                     Text("From plan").font(Metric.font(size: SessionCardWeb.planLabelSize, weight: .bold)).tracking(0.4).foregroundStyle(Palette.brand)
-                    Text(note).font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
+                    FGText(note, size: .sm)
                 }
                 .padding(Metric.spacing("sm"))
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -398,7 +415,7 @@ struct SessionActivityCard: View {
                     ForEach(Array(model.sets(instance).enumerated()), id: \.offset) { index, set in setRow(set, index: index) }
                 }
                 Button { run { try await model.addSet(instance) } } label: {
-                    Text("+ Add Set").font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textSecondary)
+                    FGText("+ Add Set", size: .xs, tone: .secondary, weight: .medium)
                         .padding(.horizontal, SessionCardWeb.addSetPadH).frame(minHeight: SessionCardWeb.touchTarget)
                         .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                         .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: SessionCardWeb.hairline, dash: [3, 3])))
@@ -436,7 +453,7 @@ struct SessionActivityCard: View {
         let setSelected = selected && model.selectedSetIndex == index
         let yields = setYields
         return HStack(alignment: .top, spacing: Metric.spacing("sm")) {
-            Text("#\(index + 1)").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textMuted)
+            FGText("#\(index + 1)", size: .xs, tone: .muted, weight: .bold)
                 .lineHeight(12, 18.6).padding(.top, SessionCardWeb.setIndexTopPad).fixedSize()
                 // VoiceOver selects the set by its number; the row's fields and buttons keep their own actions.
                 .accessibilityLabel("Set \(index + 1)")
@@ -699,29 +716,15 @@ struct MetricField: View {
         let options = predefinedValues
         VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
             if !options.isEmpty {
-                Menu {
-                    Button("Clear") { draft = ""; commit("") }
-                    ForEach(options, id: \.self) { option in
-                        Button(option) {
-                            focus()
-                            draft = option
-                            commit(option)
-                        }
-                    }
-                } label: {
-                    HStack(spacing: Metric.spacing("xs")) {
-                        Text(draft.isEmpty ? "Select…" : draft)
-                            .font(Metric.font("sm"))
-                            .foregroundStyle(draft.isEmpty ? Palette.textMuted : Palette.textPrimary)
-                            .lineLimit(1)
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.up.chevron.down").font(.system(size: SessionCardWeb.chevronSize)).foregroundStyle(Palette.textMuted)
-                    }
-                    .padding(.horizontal, SessionCardWeb.inputPadH).frame(width: SessionCardWeb.selectWidth, height: SessionCardWeb.metricFieldHeight)
-                    .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: SessionCardWeb.hairline))
-                }
-                .accessibilityLabel(definition["name"]?.string ?? "Metric")
+                // MetricValueEditor's predefined values: the shared Select, with an empty choice that clears it.
+                FGSelect(label: nil, options: [("", "Select…")] + options.map { ($0, $0) },
+                         selection: Binding(get: { draft }, set: { value in
+                             focus()
+                             draft = value
+                             commit(value)
+                         }), size: .sm)
+                    .frame(width: SessionCardWeb.selectWidth)
+                    .accessibilityLabel(definition["name"]?.string ?? "Metric")
             } else {
                 HStack(spacing: Metric.spacing("xs")) {
                     TextField("", text: $draft)
@@ -735,7 +738,7 @@ struct MetricField: View {
                         .accessibilityLabel(definition["name"]?.string ?? "Metric")
                     if definition["input_type"]?.string != "duration" {
                         Button { showKeys.toggle(); focused = true } label: {
-                            Text("+−").font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
+                            FGText("+−", tone: .secondary)
                                 .frame(width: SessionCardWeb.mathToggleWidth, height: SessionCardWeb.metricFieldHeight)
                                 .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                                 .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: SessionCardWeb.hairline))
@@ -823,7 +826,10 @@ struct SessionTimeField: View {
             HStack(spacing: SessionCardWeb.metaGap) {
                 Text(label.uppercased()).font(Metric.font(size: SessionCardWeb.fieldLabelSize)).foregroundStyle(Palette.textMuted).lineHeight(9, 10.8)
                 if adjustable && current != nil {
+                    // useRelativeTimeAdjustment: the panel under the ± itself, at its left edge.
                     TimeAdjustmentToggle(target: isStart ? "start" : "stop", open: $adjusting)
+                        .timeAdjustment(isPresented: $adjusting, target: isStart ? "start" : "stop", current: current,
+                                        validate: rangeError, apply: { save($0) })
                 }
             }
             .frame(height: SessionCardWeb.adjustRowHeight, alignment: .leading)
@@ -838,9 +844,6 @@ struct SessionTimeField: View {
                 .accessibilityLabel("Activity \(label.lowercased()) time")
             if let error { Text(error).font(Metric.font("2xs")).foregroundStyle(Palette.danger) }
         }
-        // useRelativeTimeAdjustment: the panel under the whole field (.timerFieldContainer), at its left edge.
-        .timeAdjustment(isPresented: $adjusting, target: isStart ? "start" : "stop", current: current,
-                        validate: rangeError, apply: { save($0) })
         .onAppear { draft = shown }
         .onChange(of: shown) { _, next in if !focused { draft = next } }
         .onChange(of: focused) { _, now in

@@ -101,7 +101,7 @@ The parity checks measure how things look, not whether they're built from the sh
 
 **Consolidation work:**
 - **Native, the agent on speed:**
-  - one modal system (merge `WebModal` into `FGModal`);
+  - every modal's frame from `WebModal` (title, close button, body, footer; `.fgModal` presents it). `WebModal` gains the footer variant the pickers need (Clear / Cancel / Apply), and the goal and activity picker modals and Settings move onto it. Correction: an earlier note called these two modal systems; they're one system, with some modals drawing their own frame;
   - the 19 system menus become the web's dropdown;
   - the CloseButton and loading state everywhere;
   - Session Detail and Root on the shared text and buttons.
@@ -360,3 +360,14 @@ The parity checks measure how things look, not whether they're built from the sh
     | Session Detail | 1.12 s | 1.0 s | 0.3 s |
     | Choosing an activity | 0.21 s | 0.099 s ✓ | 0.1 s |
     | Goal Detail by link (includes building Goals) | — | 1.5 s | 0.2 s |
+- **2026-12-02, Session Detail goal scoping and consolidation.**
+  - **Goal scoping (P4.3):**
+    - the side pane's goal icons say "Scope activities to …" or "Clear activity scope for …" (`toggleGoalScope`, which reads `goals/{id}/activities` and `instance-linked-activities`);
+    - add-activity is the shared `FGActivitySelector`, narrowed to the scope, with the scope banner (Clear scope, Retry) and auto-linking of activities that one-off links offer;
+    - the selected card shows the goal-link control;
+    - "Link to goals…" and its deviation are gone.
+  - **Session Detail's five system menus** are now the web's dropdown (circuit options, note options, the composer's attach menu) or the shared select (the Progress activity select, predefined metric values).
+  - **The time-adjust panel** is anchored on the ± (the web's `useAnchoredPortalPosition`, 6 pt gap): x off by 1 (was 29).
+  - **27 hand-styled texts → FGText.**
+  - **Ratchets:** reuse 1,194 → 1,144, literals 1,240 → 1,223.
+  - **Fresh 8013, iPhone 17 Pro:** frames 82/100, contents 10/50; journeys pass.

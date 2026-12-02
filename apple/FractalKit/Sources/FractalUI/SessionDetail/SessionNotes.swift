@@ -14,6 +14,29 @@ struct SessionNoteRow: View {
     let run: (@escaping () async throws -> Void) -> Void
     @State private var editing = false
     @State private var draft = ""
+    @State private var showingOptions = false
+
+    static let menuMargin: CGFloat = 8 // web: client/src/hooks/useAnchoredPortalPosition.js margin
+
+    /// What the note's "···" offers: Edit, Pin or Unpin to next time, Delete (carried notes only pin).
+    private var options: [(title: String, danger: Bool, action: () -> Void)] {
+        let id = note["id"]?.string ?? ""
+        var list: [(title: String, danger: Bool, action: () -> Void)] = []
+        if !carried {
+            list.append(("Edit", false, { draft = note["content"]?.string ?? ""; editing = true }))
+        }
+        if SessionDetailModel.canCarry(note) {
+            let pinned = note["carry_forward"]?.string == "pending"
+            let target = note["context_type"]?.string == "session" ? "session" : note["activity_definition_name"]?.string ?? "activity"
+            list.append((pinned ? "Unpin from next \(target)" : "Pin to next \(target)", false, {
+                run { try await model.setCarryForward(id, on: !pinned) }
+            }))
+        }
+        if !carried {
+            list.append(("Delete", true, { run { try await model.deleteNote(id) } }))
+        }
+        return list
+    }
 
     var body: some View {
         let id = note["id"]?.string ?? ""
@@ -50,28 +73,23 @@ struct SessionNoteRow: View {
                     }
                 }
                 Spacer(minLength: 0)
-                Menu {
-                    if !carried {
-                        Button("Edit") {
-                            draft = note["content"]?.string ?? ""
-                            editing = true
-                        }
-                    }
-                    if SessionDetailModel.canCarry(note) {
-                        let pinned = note["carry_forward"]?.string == "pending"
-                        let target = note["context_type"]?.string == "session" ? "session" : note["activity_definition_name"]?.string ?? "activity"
-                        Button(pinned ? "Unpin from next \(target)" : "Pin to next \(target)") {
-                            run { try await model.setCarryForward(id, on: !pinned) }
-                        }
-                    }
-                    if !carried {
-                        Button("Delete", role: .destructive) { run { try await model.deleteNote(id) } }
-                    }
-                } label: {
-                    Text("···").font(Metric.font("md", weight: .bold)).foregroundStyle(Palette.textMuted)
+                // NoteCard's options: the web's DropdownMenu.
+                Button { showingOptions.toggle() } label: {
+                    FGText("···", tone: .muted, weight: .bold)
                         .frame(width: 44, height: 30).contentShape(Rectangle())
                 }
+                .buttonStyle(BareButtonStyle())
                 .accessibilityLabel("Note options")
+                .fgDropdown(isPresented: $showingOptions, hug: true, align: .right, margin: SessionNoteRow.menuMargin) {
+                    FGDropdownMenu {
+                        ForEach(Array(options.enumerated()), id: \.offset) { index, option in
+                            FGDropdownMenuItem(option.title, danger: option.danger, first: index == 0) {
+                                showingOptions = false
+                                option.action()
+                            }
+                        }
+                    }
+                }
             }
             let attachments = note["attachments"]?.array ?? []
             if !attachments.isEmpty { AttachmentStrip(model: model, attachments: attachments) }
@@ -138,6 +156,7 @@ struct SessionNoteComposer: View {
     @State private var text = ""
     @State private var picks: [PhotosPickerItem] = []
     @State private var importing = false
+    @State private var attaching = false
     @State private var uploads: [Upload] = []
     @State private var connections: CachedRead?
     @State private var notice: String?
@@ -195,25 +214,28 @@ struct SessionNoteComposer: View {
                 .buttonStyle(.plain)
                 .disabled(!canSend)
                 .accessibilityLabel("Add note")
-                Menu {
-                    Button { pickingPhotos = true } label: { Label("Photos or videos", systemImage: "photo.on.rectangle") }
-                    Button { importing = true } label: { Label("Audio or files", systemImage: "waveform") }
-                    Divider()
-                    Menu("Note Templates") {
-                        ForEach(Self.builtInTemplates, id: \.title) { tmpl in
-                            Button(tmpl.title) {
-                                text = text.isEmpty ? tmpl.body : "\(text)\n\(tmpl.body)"
-                            }
-                        }
-                    }
-                } label: {
+                // The composer's attach menu: the web's DropdownMenu, with the note templates as its last section.
+                Button { attaching.toggle() } label: {
                     Image(systemName: "paperclip").font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.brand)
                         .frame(width: 38, height: 38)
                         .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
                         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
                 }
+                .buttonStyle(BareButtonStyle())
                 .disabled(uploads.count >= Media.maxAttachments)
                 .accessibilityLabel("Attach pictures, video or audio")
+                .fgDropdown(isPresented: $attaching, hug: true, align: .right, margin: SessionNoteRow.menuMargin) {
+                    FGDropdownMenu {
+                        FGDropdownMenuItem("Photos or videos", first: true) { attaching = false; pickingPhotos = true }
+                        FGDropdownMenuItem("Audio or files") { attaching = false; importing = true }
+                        ForEach(Self.builtInTemplates, id: \.title) { template in
+                            FGDropdownMenuItem("Template: \(template.title)") {
+                                attaching = false
+                                text = text.isEmpty ? template.body : "\(text)\n\(template.body)"
+                            }
+                        }
+                    }
+                }
             }
         }
         .photosPicker(isPresented: $pickingPhotos, selection: $picks, maxSelectionCount: Media.maxAttachments - uploads.count,

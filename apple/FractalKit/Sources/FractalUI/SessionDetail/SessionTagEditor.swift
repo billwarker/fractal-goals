@@ -78,7 +78,7 @@ struct TagPicker: View {
     var body: some View {
         WebModal(title: "Choose tags") {
             WebTextField(placeholder: "Search tags", text: $search)
-            if let notice = catalog?.staleNotice { Text(notice).font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
+            if let notice = catalog?.staleNotice { FGText(notice, size: .xs, tone: .muted) }
             let inheritedIds = Set(inherited.compactMap { $0["id"]?.string })
             let query = TagNames.normalized(search)
             let options = allTags.filter { !inheritedIds.contains($0["id"]?.string ?? "") }
@@ -92,7 +92,7 @@ struct TagPicker: View {
                         HStack {
                             Text(family?["name"]?.string ?? "Tags").font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textSecondary)
                             if family?["single_select"]?.bool == true {
-                                Text("Single select").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                                FGText("Single select", size: .xs, tone: .muted)
                             }
                         }
                         ForEach(Array(members.enumerated()), id: \.offset) { _, tag in
@@ -162,41 +162,3 @@ struct TagPicker: View {
     }
 }
 
-/// Which session goals this instance counts toward directly (InstanceGoalLinkControl's choices).
-struct GoalLinkPicker: View {
-    let model: SessionDetailModel
-    let instance: JSONValue
-    let run: (@escaping () async throws -> Void) -> Void
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        WebModal(title: "Link to goals") {
-            let current = instance["id"]?.string.flatMap(model.instance) ?? instance
-            let linked = Set(current["associated_goal_ids"]?.array?.compactMap(\.string) ?? [])
-            let ids = Set(["automatic_goal_ids", "manual_goal_ids", "session_goal_ids"]
-                .flatMap { model.goalsView?[$0]?.array?.compactMap(\.string) ?? [] })
-            let goals = ids.compactMap { model.goals[$0] }.sorted { ($0["name"]?.string ?? "") < ($1["name"]?.string ?? "") }
-            if goals.isEmpty { Text("No session goals yet.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted) }
-            ForEach(goals, id: \.self) { goal in
-                let id = goal["id"]?.string ?? ""
-                let on = linked.contains(id)
-                Button { run { try await model.setGoalLink(instance, goalId: id, linked: !on) } } label: {
-                    HStack(spacing: Metric.spacing("sm")) {
-                        let dark = scheme == .dark
-                        GoalIcon(shape: model.levels.icon(for: goal), color: Color(hex: model.levels.color(for: goal, dark: dark)),
-                                 secondaryColor: Color(hex: model.levels.secondaryColor(for: goal, dark: dark)), isSmart: false, size: 14)
-                            .frame(width: 14, height: 14)
-                        Text(goal["name"]?.string ?? "").font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
-                        Spacer()
-                        if on { Image(systemName: "checkmark").foregroundStyle(Palette.brand) }
-                    }
-                    .padding(.vertical, Metric.spacing("xs"))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(BareButtonStyle())
-                .accessibilityAddTraits(on ? .isSelected : [])
-            }
-        }
-    }
-}

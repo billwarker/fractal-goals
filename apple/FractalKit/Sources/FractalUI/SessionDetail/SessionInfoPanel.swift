@@ -110,8 +110,13 @@ struct SessionInfoPanel: View {
                 HStack(spacing: WebCSS.SessionInfoPanel.valueWithEdit.gap) {
                     Text(Self.date(value, in: model.timeZone)).font(Metric.font("xs")).foregroundStyle(Palette.textPrimary)
                     if date != nil {
+                        // useRelativeTimeAdjustment({ align: 'end' }): the panel under the ± itself, at its right edge.
                         TimeAdjustmentToggle(target: target, open: Binding(get: { adjusting == target },
                                                                             set: { adjusting = $0 ? target : nil }))
+                            .timeAdjustment(isPresented: Binding(get: { adjusting == target }, set: { adjusting = $0 ? target : nil }),
+                                            target: target, current: date, align: .right,
+                                            validate: { rangeError(target: target, $0, counterpart: counterpart) },
+                                            apply: { date in try await model.updateSession([field == "start" ? "session_start" : "session_end": .string(SessionDetailsPane.iso(date))]) })
                     }
                     Button {
                         editValue = date ?? .now
@@ -126,11 +131,6 @@ struct SessionInfoPanel: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("Edit \(field) time")
                 }
-                // useRelativeTimeAdjustment({ align: 'end' }): under the row's value, at its right edge.
-                .timeAdjustment(isPresented: Binding(get: { adjusting == target }, set: { adjusting = $0 ? target : nil }),
-                                target: target, current: date, align: .right,
-                                validate: { rangeError(target: target, $0, counterpart: counterpart) },
-                                apply: { date in try await model.updateSession([field == "start" ? "session_start" : "session_end": .string(SessionDetailsPane.iso(date))]) })
             }
         }
     }

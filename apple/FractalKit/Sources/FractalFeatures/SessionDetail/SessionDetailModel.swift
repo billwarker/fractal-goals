@@ -59,6 +59,11 @@ public final class SessionDetailModel {
     public private(set) var loadingPrevious: Set<String> = []
     public var selectedSetIndex: Int?
     public var pane: Pane?
+    /// The goal the side pane scoped activities to (useSessionDetailUiState's goalScopeState), and its reads.
+    public private(set) var scopedGoal: JSONValue?
+    private var scopeCatalog: [JSONValue]?
+    private var scopeInstanceLinked: [JSONValue] = []
+    public private(set) var scopeFailed = false
     let app: AppModel
 
     public init(app: AppModel, rootId: String, sessionId: String, selectedInstanceId: String? = nil) {
@@ -673,6 +678,79 @@ extension SessionDetailModel {
     }
 
     /// Links or unlinks a goal for this instance, queued (a link and an unlink offline cancel out).
+    // MARK: Goal scope (useSessionDetailController's activityGoalScope)
+
+    /// What a scoped goal offers: its catalog (definition, group and inherited links) plus definitions whose
+    /// instances were linked one-off to it or a goal under it; `instanceLinkedIds` are those only one-off links
+    /// give (buildGoalScopeActivityIds).
+    public struct GoalScope: Sendable {
+        public let goal: JSONValue
+        public let activityIds: Set<String>
+        public let instanceLinkedIds: Set<String>
+        public let loading: Bool
+        public let failed: Bool
+    }
+
+    public var goalScope: GoalScope? {
+        guard let goal = scopedGoal, let goalId = goal["id"]?.string else { return nil }
+        let catalog = Set((scopeCatalog ?? []).compactMap { $0["id"]?.string })
+        var linked = Set(scopeInstanceLinked.compactMap { $0["id"]?.string })
+        let scopeIds = Self.scopeGoalIds(goalsView?["goal_tree"], goalId: goalId)
+        for instance in instances where (instance["associated_goal_ids"]?.array ?? []).contains(where: { scopeIds.contains($0.string ?? "") }) {
+            if let definition = instance["activity_definition_id"]?.string { linked.insert(definition) }
+        }
+        let instanceLinked = linked.subtracting(catalog)
+        return GoalScope(goal: goal, activityIds: catalog.union(instanceLinked), instanceLinkedIds: instanceLinked,
+                         loading: scopeCatalog == nil && !scopeFailed, failed: scopeFailed)
+    }
+
+    /// Scopes activities to the goal, or clears the scope when it's the scoped one (handleToggleGoalScope).
+    public func toggleGoalScope(_ goal: JSONValue) async {
+        guard let goalId = goal["id"]?.string else { return }
+        if scopedGoal?["id"]?.string == goalId {
+            clearGoalScope()
+            return
+        }
+        scopedGoal = goal
+        scopeCatalog = nil
+        scopeInstanceLinked = []
+        scopeFailed = false
+        let catalog = CachedRead(app: app, path: "\(rootId)/goals/\(goalId)/activities")
+        let linked = CachedRead(app: app, path: "\(rootId)/goals/\(goalId)/instance-linked-activities")
+        async let a: Void = catalog.load()
+        async let b: Void = linked.load()
+        _ = await (a, b)
+        guard scopedGoal?["id"]?.string == goalId else { return }
+        scopeCatalog = catalog.value?.array ?? catalog.value?["activities"]?.array
+        scopeFailed = scopeCatalog == nil
+        // One-off links only widen the picker: without them, the catalog alone.
+        scopeInstanceLinked = linked.value?.array ?? linked.value?["activities"]?.array ?? []
+    }
+
+    public func clearGoalScope() {
+        scopedGoal = nil
+        scopeCatalog = nil
+        scopeInstanceLinked = []
+        scopeFailed = false
+    }
+
+    /// collectGoalScopeIds: the goal and every goal under it in the session's tree (just the goal when absent).
+    nonisolated static func scopeGoalIds(_ tree: JSONValue?, goalId: String) -> Set<String> {
+        func find(_ node: JSONValue?) -> JSONValue? {
+            guard let node else { return nil }
+            if node["id"]?.string == goalId { return node }
+            for child in node["children"]?.array ?? [] { if let found = find(child) { return found } }
+            return nil
+        }
+        var ids: Set<String> = [goalId]
+        var stack = [find(tree)].compactMap { $0 }
+        while let node = stack.popLast() {
+            if let id = node["id"]?.string { ids.insert(id) }
+            stack.append(contentsOf: node["children"]?.array ?? [])
+        }
+        return ids
+    }
+
     public func setGoalLink(_ instance: JSONValue, goalId: String, linked: Bool) async throws {
         guard let instanceId = instance["id"]?.string, let session else { return }
         try await app.submit(SessionOps.goalLink(rootId: rootId, session: session, instanceId: instanceId, goalId: goalId, remove: !linked))

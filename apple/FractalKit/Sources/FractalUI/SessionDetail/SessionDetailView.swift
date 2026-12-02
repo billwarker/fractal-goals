@@ -26,7 +26,7 @@ struct SessionDetailView: View {
                                 SyncIndicator(model: SyncStatusModel(app: app, scope: model.sessionId))
                                 if model.session == nil {
                                     if model.loaded {
-                                        Text("This session isn't on this phone yet.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
+                                        FGText("This session isn't on this phone yet.", size: .sm, tone: .muted)
                                             .padding(.top, 40)
                                     } else {
                                         ProgressView().padding(.top, 40)
@@ -195,14 +195,14 @@ struct SessionAddActivityButton: View {
     let run: (@escaping () async throws -> Void) -> Void
     @Environment(AppModel.self) private var app
     @State private var picking = false
-    @State private var search = ""
+    @State private var chosen: Set<String> = []
     @State private var circuits: CachedRead?
     @State private var creatingActivity = false
     @State private var creatingCircuit = false
 
     var body: some View {
         Button { picking = true } label: {
-            Text("+ Add Activity").font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.textSecondary)
+            FGText("+ Add Activity", size: .sm, tone: .secondary, weight: .medium)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
@@ -212,70 +212,36 @@ struct SessionAddActivityButton: View {
         .fgModal(isPresented: $picking) {
             WebModal(title: "Add Activity") {
                 VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-                    TextField("Search activities...", text: $search)
-                        .inputFont(14).inputBox(height: 38)
-                    HStack(spacing: Metric.spacing("sm")) {
-                        Button("+ Create Activity") { creatingActivity = true }
-                            .font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.brand)
-                            .padding(.horizontal, 10).padding(.vertical, 6)
-                            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border))
-                        Button("+ Create Circuit") { creatingCircuit = true }
-                            .font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.success)
-                            .padding(.horizontal, 10).padding(.vertical, 6)
-                            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border))
-                        Spacer()
+                    if let scope = model.goalScope { GoalScopeIndicator(model: model, scope: scope) }
+                    let scope = model.goalScope
+                    // ActivitySelectorPanel: the shared selector; a scoped goal narrows it to that goal's activities.
+                    let offered = model.definitions.values.filter { definition in
+                        guard let scope, let id = definition["id"]?.string else { return true }
+                        return scope.activityIds.contains(id)
                     }
-                    .buttonStyle(.plain)
-                    let query = search.trimmingCharacters(in: .whitespaces).lowercased()
-                    let definitions = model.definitions.values
-                        .filter { query.isEmpty || ($0["name"]?.string ?? "").lowercased().contains(query) }
-                        .sorted { ($0["name"]?.string ?? "").localizedCompare($1["name"]?.string ?? "") == .orderedAscending }
-                    let circuitDefinitions = (circuits?.value?.array ?? circuits?.value?["items"]?.array ?? [])
-                        .filter { $0["archived_at"].present == nil && (query.isEmpty || ($0["name"]?.string ?? "").lowercased().contains(query)) }
-                    if !circuitDefinitions.isEmpty {
-                        Text("CIRCUITS").font(Metric.font("2xs", weight: .bold)).tracking(0.5).foregroundStyle(Palette.textMuted)
-                        VStack(spacing: 6) {
-                            ForEach(circuitDefinitions, id: \.self) { definition in
-                                Button {
-                                    picking = false
-                                    run { try await model.addCircuit(section: sectionIndex, definition: definition) }
-                                } label: {
-                                    VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                                        Text(definition["name"]?.string ?? "").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.success)
-                                        Text("\((definition["slots"]?.array ?? []).count) activities").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
-                                    }
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(10)
-                                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
-                                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border))
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                    }
-                    Text("ACTIVITIES").font(Metric.font("2xs", weight: .bold)).tracking(0.5).foregroundStyle(Palette.textMuted)
-                    VStack(spacing: 6) {
-                        ForEach(definitions, id: \.self) { definition in
-                            Button {
-                                picking = false
-                                run { _ = try await model.addActivity(section: sectionIndex, definition: definition) }
-                            } label: {
-                                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                                    Text(definition["name"]?.string ?? "").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                                    if let group = definition["group_id"]?.string {
-                                        Text(ActivityCardContent.breadcrumb(group, groups: model.groups)).font(Metric.font("xs"))
-                                            .foregroundStyle(Palette.textMuted)
-                                    }
-                                }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(10)
-                                .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
-                                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border))
-                            }
-                            .buttonStyle(.plain)
-                        }
+                    FGActivitySelector(activities: Array(offered), groups: model.groups,
+                                       circuits: (circuits?.value?.array ?? circuits?.value?["items"]?.array ?? [])
+                                           .filter { $0["archived_at"].present == nil },
+                                       selectedActivityIds: $chosen, allowGroupSelection: false, showTypeToggle: true,
+                                       onSelectCircuit: { definition in
+                                           picking = false
+                                           run { try await model.addCircuit(section: sectionIndex, definition: definition) }
+                                       },
+                                       onCreateActivity: { creatingActivity = true })
+                    Button("+ Create Circuit") { creatingCircuit = true }.buttonStyle(.fg(.chip, size: .xs))
+                }
+            }
+            .onChange(of: chosen) { _, ids in
+                guard let id = ids.first, let definition = model.definitions[id] else { return }
+                chosen = []
+                picking = false
+                let scope = model.goalScope
+                run {
+                    let instanceId = try await model.addActivity(section: sectionIndex, definition: definition)
+                    // shouldAutoLinkToScopedGoal: an activity only one-off links offer joins the scoped goal too.
+                    if let scope, scope.instanceLinkedIds.contains(id), let goalId = scope.goal["id"]?.string,
+                       let instance = model.instance(instanceId) {
+                        try await model.setGoalLink(instance, goalId: goalId, linked: true)
                     }
                 }
             }
@@ -299,3 +265,33 @@ struct SessionAddActivityButton: View {
         }
     }
 }
+
+/// ActivitySelectorPanel's GoalScopeIndicator: the goal activities are scoped to, with Clear scope (and Retry when
+/// its activities couldn't be read).
+struct GoalScopeIndicator: View {
+    let model: SessionDetailModel
+    let scope: SessionDetailModel.GoalScope
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let goal = scope.goal
+        let dark = scheme == .dark
+        HStack(spacing: Metric.spacing("sm")) {
+            GoalIcon(shape: model.levels.icon(for: goal), color: Color(hex: model.levels.color(for: goal, dark: dark)),
+                     secondaryColor: Color(hex: model.levels.secondaryColor(for: goal, dark: dark)), isSmart: false,
+                     size: GoalScopeIndicator.iconSize)
+                .frame(width: GoalScopeIndicator.iconSize, height: GoalScopeIndicator.iconSize)
+            FGText(goal["name"]?.string ?? "", weight: .bold)
+            Spacer(minLength: 0)
+            if scope.failed {
+                Button("Retry") { Task { await model.toggleGoalScope(goal); await model.toggleGoalScope(goal) } }
+                    .buttonStyle(.fg(.secondary, size: .sm))
+            }
+            Button("Clear scope") { model.clearGoalScope() }.buttonStyle(.fg(.link))
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    static let iconSize: CGFloat = 16 // web: client/src/components/common/ActivitySelectorPanel.jsx GoalIcon size
+}
+

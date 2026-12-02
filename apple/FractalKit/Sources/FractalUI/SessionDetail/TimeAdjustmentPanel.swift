@@ -116,8 +116,8 @@ struct TimeAdjustmentPanel: View {
 }
 
 extension View {
-    /// Opens a TimeAdjustmentPanel under this view, the web's way: 5pt below it, at its left edge (`align:
-    /// 'start'`) or its right (`'end'`, for a time at a row's right edge), kept on the screen.
+    /// Opens a TimeAdjustmentPanel under this view (the ±), the web's way (useAnchoredPortalPosition): 6pt below it,
+    /// at its left edge (`align: 'start'`) or its right (`'end'`, for a time at a row's right edge), kept on screen.
     func timeAdjustment(isPresented: Binding<Bool>, target: String, current: Date?, align: FGDropdownAlign = .left,
                         validate: @escaping (Date) -> String?, apply: @escaping (Date) async throws -> Void) -> some View {
         fgDropdown(isPresented: isPresented, hug: true, align: align, margin: TimeAdjustmentPanel.margin,
@@ -129,6 +129,6 @@ extension View {
 }
 
 extension TimeAdjustmentPanel {
-    static let offset: CGFloat = 5 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .timeAdjustmentPanel
+    static let offset: CGFloat = 6 // web: client/src/hooks/useAnchoredPortalPosition.js gap
     static let margin: CGFloat = 8 // web: client/src/hooks/useAnchoredPortalPosition.js margin
 }
