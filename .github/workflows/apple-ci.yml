@@ -38,6 +38,7 @@ jobs:
           node apple/scripts/check-parity.mjs
           node apple/scripts/check-components.mjs --strict
           node apple/scripts/check-native-literals.mjs
+          node apple/scripts/check-native-reuse.mjs
           node client/scripts/check-web-styles.mjs
           node client/scripts/export-design-tokens.mjs --check
           node client/scripts/export-goal-icons.mjs --check

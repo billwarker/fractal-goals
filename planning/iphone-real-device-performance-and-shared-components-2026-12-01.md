@@ -83,6 +83,34 @@ What the code shows behind each group:
 
 **Rollout:** Goal Detail, then measurement (step 2), storage and sync (step 3), the shell (step 4), then a speed pass in every screen's definition of done.
 
+## Consolidation (added 2026-12-02): one way to build each thing, on both sides
+
+The parity checks measure how things look, not whether they're built from the shared parts. So a gap can be fixed with a one-off and still pass. From here on, consolidation is part of every fix.
+
+**The rule (both agents):**
+- A parity or speed fix uses the shared component, or adds the variant that component lacks; a one-off needs a stated reason.
+- The same applies on the web: the atoms, one loading pattern, tokens.
+
+**The ratchets (budgets only fall; they run in apple-ci and frontend-ci):**
+
+| Check | Counts | Start |
+|---|---|---|
+| `check-native-literals.mjs` | hand-set sizes and colours | 1,240 |
+| `check-native-reuse.mjs` (new) | hand-styled text (FGText/FGHeading), `.plain` buttons (FGButton styles), system menus (FGDropdown), system spinners (FGLoadingState), hand-drawn close glyphs (CloseButton), system confirmation dialogs (web confirm modals) | 1,194: text 944, buttons 213, menus 19, spinners 9, close 7, dialogs 2 |
+| `check-web-styles.mjs` | the web's literal CSS, inline styles, raw controls | 1,685 |
+
+**Consolidation work:**
+- **Native, the agent on speed:**
+  - one modal system (merge `WebModal` into `FGModal`);
+  - the 19 system menus become the web's dropdown;
+  - the CloseButton and loading state everywhere;
+  - Session Detail and Root on the shared text and buttons.
+- **Native, the agent on parity:** their screens' text and buttons move to FGText/FGHeading and the FGButton styles as part of the contents work (the same lines); missing composites (NoteCard, heatmap, legend) are built once, in `Components/`.
+- **Web:**
+  - resume token snapping (padding 558, gap 348, radius 218 left);
+  - the user to choose the one loading pattern (`planning/web-loading-states-2026-12-01.md`), then apply it;
+  - any page-level duplicate of an atom goes to the atom.
+
 ## S+ plan
 
 ### P1. Measure first, and on real-sized data (so we can prove each fix)

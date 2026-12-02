@@ -45,6 +45,7 @@ jobs:
         run: |
           node ../apple/scripts/check-components.mjs
           node ../apple/scripts/check-native-literals.mjs
+          node ../apple/scripts/check-native-reuse.mjs
           node ../apple/scripts/generate-web-css.mjs --check
           node ../apple/scripts/check-parity.mjs
           if [ -n "${{ github.base_ref }}" ]; then
