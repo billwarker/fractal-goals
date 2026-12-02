@@ -7,6 +7,9 @@ import SwiftUI
 /// The Goals page in hierarchy mode, phones' default (pages/FractalGoals.jsx): the options bar over the
 /// goal tree, which is drawn as FlowTree.jsx draws it, fitted to the screen and then pinched and panned.
 struct GoalsView: View {
+    static let openRise: CGFloat = 4 // web: client/src/components/atoms/Modal.module.css scaleIn
+    static let openDuration = 0.2 // web: client/src/components/atoms/Modal.module.css scaleIn
+
     @State var model: GoalsModel
     @Binding var path: [Route]
     @Environment(AppModel.self) private var app
@@ -45,7 +48,7 @@ struct GoalsView: View {
             .overlay {
                 if let goalId = openGoalId {
                     GeometryReader { box in
-                        GoalDetailView(model: GoalDetailModel(app: app, rootId: model.rootId, goalId: goalId),
+                        GoalDetailView(model: GoalDetailModel(app: app, rootId: model.rootId, goalId: goalId, goals: model.goals),
                                        activeLineage: model.activeLineage, path: $path,
                                        close: { openGoalId = nil; openGoalCreating = false },
                                        openGoal: { openGoalCreating = false; openGoalId = $0 },
@@ -60,10 +63,11 @@ struct GoalsView: View {
                             .paritySurface("modal")
                     }
                     .id("\(goalId)-\(openGoalCreating)")
-                    .transition(.move(edge: .bottom))
+                    // As the web's modal opens (and FGModalHost): fading in as it rises 4pt, not sliding up.
+                    .transition(.opacity.combined(with: .offset(y: GoalsView.openRise)))
                 }
             }
-            .animation(.spring(duration: 0.3), value: openGoalId)
+            .animation(.timingCurve(0.2, 0, 0, 1.2, duration: GoalsView.openDuration), value: openGoalId) // --ease-emphasized
         }
         .gridPaper()
         .task { await model.observe() }

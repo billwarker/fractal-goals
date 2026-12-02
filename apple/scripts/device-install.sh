@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build and install a Debug build of Fractal Goals on a connected physical iPhone
+# Build and install Fractal Goals on a connected physical iPhone: an optimised Release build (as people will
+# run it), or Debug with --debug
 # (planning/iphone-parity-phase-2-2026-11-30.md W5).
 #
 # Signing prerequisites (one-time setup):
@@ -18,7 +19,7 @@
 #      (e.g. http://192.168.1.42:8001), not 127.0.0.1.
 #
 # Usage:
-#   DEVELOPMENT_TEAM=ABCDE12345 apple/scripts/device-install.sh <server-url> [--device <id-or-name>] [--no-launch]
+#   DEVELOPMENT_TEAM=ABCDE12345 apple/scripts/device-install.sh <server-url> [--device <id-or-name>] [--no-launch] [--debug]
 #
 # Examples:
 #   DEVELOPMENT_TEAM=ABCDE12345 apple/scripts/device-install.sh http://192.168.1.42:8001
@@ -31,7 +32,7 @@ DERIVED="$ROOT/apple/.build/device/derived"
 BUNDLE_ID="${BUNDLE_ID:-com.fractalgoals.ios}"
 
 usage() {
-    sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'
     exit 1
 }
 
@@ -41,6 +42,7 @@ shift
 
 DEVICE_ARG=""
 LAUNCH=1
+CONFIGURATION=Release
 while [ $# -gt 0 ]; do
     case "$1" in
         --device)
@@ -49,6 +51,10 @@ while [ $# -gt 0 ]; do
             ;;
         --no-launch)
             LAUNCH=0
+            shift
+            ;;
+        --debug)
+            CONFIGURATION=Debug
             shift
             ;;
         -h|--help)
@@ -125,13 +131,13 @@ IFS=$'\t' read -r DEVICE_ID DEVICE_UDID DEVICE_NAME <<<"$DEVICE_INFO"
 echo "Target device: $DEVICE_NAME (UDID: $DEVICE_UDID)"
 echo "Server URL:    $SERVER_URL"
 
-echo "Building Debug app..."
+echo "Building $CONFIGURATION app..."
 (
     cd "$APP_DIR"
     xcodebuild \
         -project FractalGoals.xcodeproj \
         -scheme FractalGoals \
-        -configuration Debug \
+        -configuration "$CONFIGURATION" \
         -destination "id=$DEVICE_UDID" \
         -derivedDataPath "$DERIVED" \
         CODE_SIGN_STYLE=Automatic \
@@ -142,7 +148,7 @@ echo "Building Debug app..."
         build
 )
 
-APP_PATH="$DERIVED/Build/Products/Debug-iphoneos/FractalGoals.app"
+APP_PATH="$DERIVED/Build/Products/$CONFIGURATION-iphoneos/FractalGoals.app"
 if [ ! -d "$APP_PATH" ]; then
     echo "error: built app not found at $APP_PATH" >&2
     exit 1

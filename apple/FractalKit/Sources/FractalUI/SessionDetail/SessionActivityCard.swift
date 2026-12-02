@@ -98,6 +98,9 @@ struct SessionActivityCard: View {
         .background(selected ? AnyShapeStyle(ColorMix("color-brand-primary", 6, "color-bg-card-alt")) : AnyShapeStyle(Palette.cardAlt))
         .overlay(alignment: .top) { Rectangle().fill(selected ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.border)).frame(height: SessionCardWeb.hairline) }
         .overlay(alignment: .bottom) { Rectangle().fill(selected ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.border)).frame(height: SessionCardWeb.hairline) }
+        // handleActivityCardClick: a tap anywhere on the card chooses the activity (its controls keep their own taps).
+        .contentShape(Rectangle())
+        .onTapGesture { select(nil) }
         .overlay(alignment: .topTrailing) {
             if !model.isQuick {
                 Button {
@@ -156,8 +159,6 @@ struct SessionActivityCard: View {
                     Text(description).font(Metric.font("xs")).foregroundStyle(Palette.textMuted).lineLimit(3)
                 }
             }
-            .contentShape(Rectangle())
-            .onTapGesture { select(nil) }
             Spacer(minLength: 0)
         }
         .padding(.trailing, SessionCardWeb.headerTrailingClearance)

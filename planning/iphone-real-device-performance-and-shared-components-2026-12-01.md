@@ -1,0 +1,243 @@
+# iPhone: fast and responsive on real data, then one goal hierarchy, one goal picker and one activity picker
+
+## Context
+
+The first install on a real phone (iPhone 13 Pro, iOS 26.6.1, a production account) turned up 11 problems,
+logged in `apple/dogfood.md` (2026-12-01). They fall into three groups:
+
+| Group | What you saw |
+|---|---|
+| **Speed** | The app feels unresponsive; creating a session shows a long spinner; Goal Detail stops at the bottom of the screen with placeholder data |
+| **Page shell** | Switching pages wipes across; the grid background jumps while a session loads; no empty state while a page loads |
+| **Shared components** | Activity instances can't be selected by tapping; goal hierarchies differ (Programs, the goal filter); goal picker modals differ; the activity picker has no groups; Goal Detail → Associate Activities doesn't match the web |
+
+What the code shows behind each group:
+
+1. **Speed.** There are four causes, and they compound:
+   - **The install is a Debug build.** Swift runs without optimisation, which slows SwiftUI and JSON decoding several times over. `device-install.sh` builds `-configuration Debug`.
+   - **Every screen re-reads whole tables on any write.** `Mirror.observe(type:)` (`FractalSync/Mirror.swift:99`) builds a GRDB `ValueObservation` that tracks the entire `records` and `ops` tables.
+     - Any write (each 15 s poll, each sync page, each acked-op cleanup in `Puller.run`) re-runs all 23 observations on every open screen.
+     - Each re-run decodes every row of its type with `JSONDecoder`.
+     - On a real account that's thousands of rows decoded every few seconds.
+   - **Screens observe more than they show.** Goal Detail watches every goal, activity, group and program before it can draw one goal (`GoalDetailModel.observe`).
+   - **Online actions wait for a full sync.** `OnlineAction.send` (`Common/Online.swift:68`) awaits `app.syncNow()` after the request. So creating a session spins through a whole pull and the re-run of every observation, even though a local-first path already exists (`SessionStart.offline`).
+2. **Page shell.**
+   - Top-level pages are pushed onto a `NavigationStack` (`Root/RootView.swift:115`), so every switch is a sideways push.
+   - Each page draws its own `.gridPaper()`, so the grid slides with the page. The web keeps the grid still and swaps only the content.
+3. **Shared components.**
+   - **Tapping an activity:** only a card's name column has the tap (`SessionActivityCard.swift:160`), where the web selects on a tap anywhere on the card.
+   - **Goal hierarchy:** one hierarchy component is right, `GoalHierarchyRows` (Session Detail's Details pane). Nothing else uses it: Programs, the filters and the pickers draw goal trees their own way.
+   - **Goal picker:** one `GoalPicker` (`Components/FilterPane.swift:561`) serves 8 callers but isn't the web's.
+   - **Activity picker:** `ActivityPicker` (`FilterPane.swift:484`) is a flat, sectioned list. The web's `ActivitySelectorPanel` browses groups first.
+
+## Grade: where things stand, for "an app that feels native and matches the web on real data"
+
+| Area | Grade | Why |
+|---|---|---|
+| Speed on a real account | **D** | Whole-table re-decodes on any write; online actions wait for a full sync; Debug build on device |
+| Measuring speed | **F** | No speed numbers, no large test account; the parity runs use a small seed, so none of this showed |
+| Page shell and loading states | **D** | Pages push and slide with their grid; most screens show a spinner or placeholders, not the web's empty states |
+| Shared goal and activity components | **C−** | The hierarchy is right in one place only; one picker serves 8 callers but isn't the web's; the activity picker has no groups |
+| Visual parity, per overlay | **B−** | 72/94 frames; the contents comparison is in place and working through the gaps |
+| Dogfood loop | **C** | Install works; issues are logged; nothing yet turns them into guards |
+
+**Overall: D+.** Parity is improving, but the app isn't fast enough to use daily, and the tests never showed it.
+
+## Performance strategy (all screens)
+
+### Targets
+
+| Moment | Target |
+|---|---|
+| Tap → visible response | < 100 ms |
+| Open a page or modal → real content | < 300 ms, from what's on the phone |
+| Animations and scrolling | no dropped frames (16 ms per frame; 8 ms at 120 Hz) |
+| Launch → your data | < 1 s warm, cached data first |
+| Idle | near-zero CPU |
+| Saving | instant on screen; the server catches up in the background |
+
+### Five layers, fixed from the bottom up
+
+1. **Storage reads only what changed, and only what's shown.**
+   - Per-type observation.
+   - Decode each row once and keep it.
+   - Indexed columns for the fields screens query by (session, goal, date).
+   - Paged long lists.
+   - Sync writes one transaction per page, and nothing when nothing changed.
+2. **View models compute derived data once, off the main thread.** Tree layout, groupings, stats and filters are computed when the data changes and cached. Views get small typed values, not raw JSON.
+3. **Views redraw only what changed.**
+   - Small views with narrow dependencies.
+   - Lazy lists.
+   - Canvas drawing for the goal tree and charts.
+   - No layout feedback loops.
+4. **The person never waits.**
+   - Every action updates the screen at once and syncs in the background, through the op queue.
+   - Pages keep their state between switches; the shell and grid stay still; the last visit's data shows instantly.
+   - Animations run on content that's ready; reads start after a transition, never during it.
+5. **Measurement keeps it fast.**
+   - A large seed.
+   - XCTest metrics (clock, CPU, signpost hitches) with budgets in the nightly run.
+   - `os_signpost` markers.
+   - A main-thread watchdog in test builds (stalls over 100 ms).
+   - MetricKit (launch, hangs, hitches) from TestFlight onward.
+
+**Rollout:** Goal Detail, then measurement (step 2), storage and sync (step 3), the shell (step 4), then a speed pass in every screen's definition of done.
+
+## S+ plan
+
+### P1. Measure first, and on real-sized data (so we can prove each fix)
+
+1. **A large test account.** Add `scripts/browser_large_seed.py` beside `browser_showcase_seed.py`: about 3 years of daily sessions, about 8,000 activity instances, 300 goals, 150 activities in groups, 2,000 notes, and programs.
+   - It runs from `BROWSER_SERVER_SEED=large` on `browser_test_server.py`.
+   - Sizes are set from your production account's counts. I read them once, read-only, through the app's sync snapshot, and record them in the plan.
+2. **Speed tests** (`apple/App/UITests/PerformanceTests.swift`, XCTest metrics against the large seed, Release build):
+   - time to first content for Goals, Sessions, Session Detail, Programs and Notes;
+   - Goal Detail open-to-content;
+   - Create Session tap-to-session;
+   - tap-to-select on an activity card;
+   - CPU while idle for 30 s on Session Detail. It should be close to zero; today the 15 s poll re-runs everything.
+3. **Signposts** (`os_signpost`) around mirror fetches, decodes and sync pages, so Instruments shows where time goes on the phone.
+4. **Budgets** in `apple/performance-budget.json`, checked by the tests. They only tighten:
+   - first content under 300 ms;
+   - Goal Detail under 200 ms;
+   - Create Session under 500 ms;
+   - selecting an activity under 100 ms;
+   - idle CPU under 2%.
+
+### P2. Make the data layer fast (the root cause)
+
+1. **Observe by type, not by table.**
+   - A `record_versions(type, root_id, version)` table, bumped by SQLite triggers on `records` insert, update and delete.
+   - `Mirror.observe` uses `ValueObservation.tracking(region:fetch:)` with the region set to that type's version row plus `ops`.
+   - A write to sessions no longer re-runs the goal tree.
+   - `ops` writes that change nothing don't count: `Puller.run`'s acked-op cleanup runs only when there are acked ops.
+2. **Decode once.**
+   - Cache each decoded record by `(id, rowid, hash(data))` in `Mirror`, so a re-run decodes only the rows that changed.
+   - Keep `.removeDuplicates()`.
+3. **Narrow observations to what a screen shows.**
+   - Add `observe(type:id:)` (the `id` filter already exists in `Mirror.entities`) and `observe(type:where:)` for indexed fields (`session_id`, `goal_id`), with an index on `json_extract(data,'$.session_id')`.
+   - **Goal Detail:** its goal by id plus what it lists. It also starts from the goal the tree already holds, so the first frame is real data, not placeholders.
+   - **Session Detail:** its session by id; its instances by `session_id`. The "another session is running" check becomes one `EXISTS` query.
+4. **Don't make the person wait for sync.**
+   - `OnlineAction.send` starts `syncNow()` in the background and returns once the server has answered.
+   - It writes the server's echoed record into the mirror straight away (`Mirror.apply` of the response), so the next screen has it.
+   - **Create Session** goes local-first whenever `SessionStart.offline` can build the op (the template's activities are on the phone), and online only when it can't. It opens the session at once; the queue sends it. The existing journey `testStartASessionOfflineThenReconnect` already covers that path.
+5. **Release builds on the phone.**
+   - `device-install.sh` builds `-configuration Release` with dev signing, keeping `FRACTAL_API_URL` from its argument.
+   - `--debug` keeps the old behaviour.
+
+### P3. One page shell, as the web has it
+
+1. **An `AppShell`** owns the static `GridPaper` and `AppHeader` once, behind and above every page.
+   - Top-level pages (Goals, Sessions, Notes, Programs, Analytics, Activities, Templates, Settings) switch by replacing the shell's page with no animation, as the web's router does.
+   - The `NavigationStack` keeps only true drill-ins: Session Detail, Create Session, a program.
+   - Pages drop their own `.gridPaper()`.
+2. **Empty states while loading**, matching the web's loading text and layout:
+   - each page model exposes `loaded` (several already do);
+   - pages show the web's empty or loading state on the still grid until their first data arrives;
+   - no full-page spinners.
+3. **Goal Detail opens like the web's modal:** it fades and rises into place over 200 ms (as `FGModalHost` does) and is filled from the start (P2.3).
+
+### P4. Shared goal components, standardised (with the other agent on the web side)
+
+1. **One hierarchy view**, generalised from `GoalHierarchyRows` (Session Detail's, the one that's right). It becomes `FGGoalHierarchy`, the native `GoalHierarchyList`, with the web's variants: `session`, `selector`/picker (checkbox per row, select-all ancestors and descendants), `plan` (Programs) and `filter`.
+   - **Native users:** the Session Detail pane, Programs' goal panel and Program Goals sheet, the goal filter in Notes, Sessions and Analytics, and every goal picker.
+   - Added to the component catalogue with specimens per variant.
+2. **One goal picker modal.** The other agent unifies the web's four (`GoalTreePicker`, `GoalAssociationPicker`, `GoalHierarchySelectionModal`, `GoalHierarchySelector`) into one, which is their suggestion. I then rebuild the native `GoalPicker` as that one, on `FGGoalHierarchy`, for all 8 callers.
+   - Order: the web component lands first, then native follows it the same day, so neither copies a version about to change.
+3. **Goal scoping on Session Detail** (planned last pass):
+   - the hierarchy's goal icons become "Scope activities to …";
+   - the activity picker narrows to the scoped goal;
+   - the chosen card shows the goal-link control;
+   - "Link to goals…" leaves the activity menu, retiring its deviation.
+
+### P5. One activity picker, as the web's
+
+1. **`FGActivitySelector`**, the native `ActivitySelectorPanel` plus `ActivitySearchWidget`:
+   - group browsing (groups first, ungrouped last, drill in and back);
+   - search across all;
+   - "Use Group" where the web allows it;
+   - circuits mode;
+   - the scope indicator from P4.3.
+   - Card or sheet presentation, sized as the web's (the filter-activity recipes are 341 pt too tall today).
+2. **Callers move onto it:**
+   - the Notes and Sessions activity filters;
+   - Session Detail's add-activity;
+   - Create Session's activity list;
+   - Goal Detail → Associate Activities: `GoalActivitiesPicker` is rebuilt as the web's `ActivityAssociator` (tabs, groups, "Create New Activity Definition", "Copy Existing…", "Create New Group", Cancel / Clear / Add Selected), which closes the `goals.detail.activities` contents gap.
+3. **Selecting an activity instance:** a tap anywhere on a card selects it, as `handleActivityCardClick` does. The card's own controls keep their actions, and VoiceOver keeps the name's action. A journey step taps the card body.
+
+### P6. Make the dogfood loop stick
+
+- **Every logged issue gets a guard** (a speed test, recipe, journey or specimen) named in its row in `dogfood.md`, and the row closes only when that guard passes.
+- **The phone is checked at the end of each phase:** reinstall with `device-install.sh` (Release), go through the log, and check the four on-device items.
+- **The speed tests run nightly** with the parity run, and a budget miss fails it.
+
+## Order of work
+
+| Step | What | Done when |
+|---|---|---|
+| 1 | P2.5 Release on device + P3.3/P5.3 quick fixes (card tap, Goal Detail filled from the tree) | Reinstalled; tapping a card selects it; Goal Detail opens with its data |
+| 2 | P1 large seed, speed tests, signposts, budgets | Baseline numbers recorded in this plan |
+| 3 | P2.1–2.4 data layer | Budgets met on the large seed; idle CPU near zero; Create Session under 500 ms |
+| 4 | P3 app shell and empty states | No slide on page switches; grid still; loading states match the web |
+| 5 | P4 hierarchy, then the unified picker (with the other agent), then goal scoping | Programs, filters and pickers use `FGGoalHierarchy`; one picker; "Link to goals…" deviation gone |
+| 6 | P5 activity selector and its callers | Filter-activity and goal-activities recipes pass; groups browse as on the web |
+| 7 | P6 on-device pass | Every 2026-12-01 dogfood row has a passing guard |
+
+**The other agent, in parallel:** unify the web goal pickers (P4.2) and the web activity selector variants if they differ; fix the session time panel overflow; regenerate the catalogue; extend recipes to the unified pickers.
+
+## Critical files
+
+- **Data layer:**
+  - `apple/FractalKit/Sources/FractalSync/Mirror.swift`: observe regions, version triggers, decode cache, narrow observes, and a migration for `record_versions`.
+  - `FractalSync/Puller.swift`: conditional cleanup.
+  - `FractalFeatures/Common/Online.swift`: background sync, apply the echo.
+  - `FractalFeatures/Sessions/CreateSessionModel.swift`: local-first start.
+  - `FractalFeatures/Goals/GoalDetailModel.swift`, `FractalFeatures/SessionDetail/SessionDetailModel.swift`: narrow observes.
+- **Shell:** `FractalUI/Root/RootView.swift` (new `AppShell`), `FractalUI/Components/GridPaper.swift`, and the page views that drop `.gridPaper()` (for example `Goals/GoalsView.swift`, `Sessions/SessionsView.swift`).
+- **Components:**
+  - new `FractalUI/Components/GoalHierarchy.swift` (from `GoalHierarchyRows`) and `FractalUI/Components/ActivitySelector.swift`;
+  - `FilterPane.swift` (`GoalPicker` and `ActivityPicker` become thin callers);
+  - `SessionDetail/SessionActivityCard.swift` (card tap);
+  - `Goals/GoalDetailScreens.swift` (`GoalActivitiesPicker` → ActivityAssociator).
+- **Tests and tooling:**
+  - new `scripts/browser_large_seed.py` and `apple/App/UITests/PerformanceTests.swift`;
+  - new `apple/performance-budget.json`;
+  - `apple/scripts/device-install.sh`;
+  - `apple/dogfood.md`.
+- **Reused:**
+  - `Mirror.entities(_:type:rootId:id:)` and its id filter;
+  - `SessionStart.offline` and the op log's overlays;
+  - `GoalHierarchyRows`;
+  - `FGModalHost`'s presentation;
+  - `ComponentSpecs` and `WebCSS` for sizes;
+  - the recipe driver and `surface-diff` for parity;
+  - `check-native-literals` and `check-components`.
+
+## Verification
+
+- **Speed:**
+  - `PerformanceTests` on the large seed, Release, before and after step 3, with the numbers recorded in this plan;
+  - budgets enforced;
+  - Instruments (Time Profiler plus signposts) on the phone confirms idle CPU and Goal Detail's open time.
+- **Correctness:**
+  - `swift test`, plus new unit tests: the observe region fires only for its type, the decode cache returns equal values, the echo applies, and a local-first start queues the right op;
+  - all journeys, plus new ones: tap a card body to select it, start a session from a template and land in it, and scope activities to a goal.
+- **Parity:**
+  - the full recipe run on both servers;
+  - `goals.detail.activities`, `*.filter-activity`, `*.filter-goal`, `programs.goals` and `session.side-pane` move to passing;
+  - new specimens for `FGGoalHierarchy` variants and `FGActivitySelector`.
+- **On the phone:** a Release reinstall after steps 1, 3, 4 and 6; every 2026-12-01 row in `apple/dogfood.md` is closed by a named, passing guard.
+- **Ratchets:** native literals and web styles only fall; `check-components` is clean once the other agent regenerates the catalogue.
+
+## Progress
+
+- **2026-12-01, step 1 done.**
+  - `device-install.sh` builds Release (`--debug` for Debug).
+  - A tap anywhere on an activity card selects it (`testTapAnActivityCardToChooseIt`, which fails without the fix).
+  - Goal Detail starts from the Goals page's goals.
+- **2026-12-01, Goal Detail opening.**
+  - It opens as the web's modal does (fade in plus a 4 pt rise, 200 ms, emphasized ease), not by sliding up.
+  - Its reads wait for the opening.
+  - Its notes reader (every note, session, goal, activity, program, template and group) starts only when notes show: the Notes tab, a completed goal, or a review link.

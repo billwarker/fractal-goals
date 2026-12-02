@@ -10,6 +10,9 @@ import UniformTypeIdentifiers
 /// colour — the header (icon, name, SMART, status, dates) and its tabs, the tab's content, and the
 /// footer's Edit, Options and "+ Add …".
 struct GoalDetailView: View {
+    /// How long the panel takes to open (GoalsView's transition, as FGModalHost's): reads wait for it.
+    static let opening: Duration = .milliseconds(200)
+
     @State var model: GoalDetailModel
     let activeLineage: Set<String>?
     @Binding var path: [Route]
@@ -39,6 +42,8 @@ struct GoalDetailView: View {
     @State private var reviewAnswers: [String: String] = [:]
     @State private var activities: GoalActivitiesModel?
     @State private var picking = false
+    /// Latched once something on screen shows the goal's notes (GoalDetailModel.observeNotes).
+    @State private var notesWanted = false
     @Environment(\.colorScheme) private var scheme
 
     private var dark: Bool { scheme == .dark }
@@ -131,7 +136,18 @@ struct GoalDetailView: View {
             }
         }
         .disabled(busy)
-        .task { await model.observe() }
+        // Read once the panel is in place, so its opening isn't interrupted by the reads landing.
+        .task {
+            try? await Task.sleep(for: GoalDetailView.opening)
+            await model.observe()
+        }
+        .task(id: notesWanted) {
+            guard notesWanted else { return }
+            await model.observeNotes()
+        }
+        .onChange(of: model.tab == .notes || model.completed || initialReviewNoteId != nil, initial: true) { _, wanted in
+            if wanted { notesWanted = true }
+        }
         .onChange(of: model.tab, initial: true) { _, tab in
             if tab == .activities && activities == nil { activities = model.makeActivities() }
         }

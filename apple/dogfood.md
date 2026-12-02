@@ -19,3 +19,14 @@ Check these on hardware (simulators hide or soften them):
 | Date | Screen | Device / iOS | What happened | Severity | Guard (recipe / journey / backlog) |
 |---|---|---|---|---|---|
 | _YYYY-MM-DD_ | _e.g. Session Detail_ | _iPhone 12 / iOS 18.x_ | _Short factual description of what went wrong and how to reproduce._ | _P0 / P1 / P2_ | _e.g. `surface_recipes.json#...`, `JourneyTests`, or `open`_ |
+| 2026-12-01 | Goal Detail | iPhone 13 Pro / iOS 26.6.1, prod, Debug | Opening the modal is slow: it stops at the bottom of the screen showing placeholder data until the goal loads. | P1 | open |
+| 2026-12-01 | Goal Detail → Activities | iPhone 13 Pro / iOS 26.6.1, prod | Associate activities doesn't match the web. | P1 | `goals.detail.activities` (contents) |
+| 2026-12-01 | Programs | iPhone 13 Pro / iOS 26.6.1, prod | The goal hierarchy component looks off. | P1 | open |
+| 2026-12-01 | Session Detail | iPhone 13 Pro / iOS 26.6.1, prod | While session data loads, the grid background is temporarily wrong. | P2 | open |
+| 2026-12-01 | Filters (by goal) | iPhone 13 Pro / iOS 26.6.1, prod | The goal hierarchy in goal filtering looks off. | P1 | `notes.filter-goal`, `sessions.filter-goal` |
+| 2026-12-01 | All goal pickers | iPhone 13 Pro / iOS 26.6.1, prod | Goal picker modals differ from each other; the hierarchy should be one component everywhere, as Session Detail's Details pane has it. | P1 | open |
+| 2026-12-01 | Navigation | iPhone 13 Pro / iOS 26.6.1, prod | Switching pages wipes across; the grid should stay still, with an empty state until the new page's data loads. | P1 | open |
+| 2026-12-01 | Create Session | iPhone 13 Pro / iOS 26.6.1, prod, Debug | A spinner shows for a very long time when creating a session. | P0 | open |
+| 2026-12-01 | Activity picker | iPhone 13 Pro / iOS 26.6.1, prod | Activity groups aren't shown; the picker doesn't match the web. | P1 | `notes.filter-activity`, `sessions.filter-activity` |
+| 2026-12-01 | Session Detail | iPhone 13 Pro / iOS 26.6.1, prod | Tapping an activity instance doesn't select or focus it. | P0 | `JourneyTests.testTapAnActivityCardToChooseIt` (fixed: the whole card takes the tap) |
+| 2026-12-01 | Whole app | iPhone 13 Pro / iOS 26.6.1, prod, Debug | The app feels slow and unresponsive overall. | P0 | open |

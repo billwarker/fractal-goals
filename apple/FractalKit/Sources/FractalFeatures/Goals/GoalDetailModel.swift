@@ -25,12 +25,16 @@ public final class GoalDetailModel {
     public let notes: NotesModel
     let app: AppModel
 
-    public init(app: AppModel, rootId: String, goalId: String) {
+    /// `goals`: the goals the opening page already has, so the first frame shows this goal, not placeholders,
+    /// while the phone's copy is read.
+    public init(app: AppModel, rootId: String, goalId: String, goals: [JSONValue] = []) {
         self.app = app
         self.rootId = rootId
         self.goalId = goalId
         notes = NotesModel(app: app, rootId: rootId)
         notes.goalScope = GoalNoteScope(goalId: goalId)
+        self.goals = Self.byId(goals)
+        goal = self.goals[goalId]
     }
 
     public var levels: GoalLevels { app.goalLevels(rootId: rootId) }
@@ -38,12 +42,19 @@ public final class GoalDetailModel {
     /// The Timeline tab's reads.
     public func makeTimeline() -> GoalTimelineModel { GoalTimelineModel(app: app, rootId: rootId, goalId: goalId) }
 
+    /// What the Details tab shows: the goal and those around it, programs, activities.
     public func observe() async {
         async let goals: Void = observeGoals()
         async let programs: Void = observePrograms()
-        async let notes: Void = self.notes.observe()
         async let activities: Void = observeActivities()
-        _ = await (goals, programs, notes, activities)
+        _ = await (goals, programs, activities)
+    }
+
+    /// The goal's notes. They read every note and the sessions, goals and activities notes mention, which
+    /// is heavy on a long history, so only once something shows them (the Notes tab, a completed goal's
+    /// completion note, a review opened from a link).
+    public func observeNotes() async {
+        await notes.observe()
     }
 
     private func observeActivities() async {
@@ -83,6 +94,10 @@ public final class GoalDetailModel {
         do {
             for try await entities in mirror.observe("program", rootId: rootId) { programs = entities.map(\.data) }
         } catch {}
+    }
+
+    nonisolated static func byId(_ rows: [JSONValue]) -> [String: JSONValue] {
+        Dictionary(rows.compactMap { row in row["id"]?.string.map { ($0, row) } }, uniquingKeysWith: { first, _ in first })
     }
 
     nonisolated public static func field(_ goal: JSONValue?, _ key: String) -> JSONValue? {

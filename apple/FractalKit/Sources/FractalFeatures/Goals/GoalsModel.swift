@@ -53,7 +53,8 @@ public final class GoalsModel {
         public let payload: JSONValue
     }
 
-    private var goals: [JSONValue] = []
+    /// Every goal under the root, as the phone has them (Goal Detail starts from these).
+    public private(set) var goals: [JSONValue] = []
     private var programs: [JSONValue] = []
 
     public init(app: AppModel, rootId: String) {

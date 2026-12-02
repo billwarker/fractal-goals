@@ -88,6 +88,24 @@ final class JourneyTests: XCTestCase {
         for id in instanceIds { try await resetTimer(id, session: sessionId) }
     }
 
+    /// Session Detail: a tap on an activity card's body, not its name, chooses it (handleActivityCardClick),
+    /// as the phone first showed it didn't (apple/dogfood.md, 2026-12-01).
+    func testTapAnActivityCardToChooseIt() {
+        app.launchArguments = ["--ui-testing"]
+        app.launchEnvironment["FRACTAL_API_URL"] = UITestServer.url
+        app.launchEnvironment["FRACTAL_UI_START"] = "/\(Self.root)/session/sweep-session-0"
+        app.launch()
+        app.signInIfNeeded(expecting: nil)
+        let options = app.buttons["Scale practice options"].firstMatch
+        // The name is a button to VoiceOver (it chooses the activity); its frame is the name's text.
+        let card = app.buttons["Scale practice"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 15))
+        XCTAssertFalse(options.exists, "no activity is chosen yet")
+        // The blank of the header to the right of the name (before the remove ×): the card itself, not a control.
+        card.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: 110, dy: 0)).tap()
+        XCTAssertTrue(options.waitForExistence(timeout: 5), "tapping the card's body chooses the activity")
+    }
+
     /// Programs: today's day marked complete from its sheet.
     func testMarkAProgramDayComplete() async throws {
         openFractal()
