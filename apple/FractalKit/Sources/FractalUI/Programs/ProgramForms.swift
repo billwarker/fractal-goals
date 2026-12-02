@@ -30,26 +30,14 @@ enum ProgramSheet: Identifiable {
     }
 }
 
-/// Dates as the forms keep them: "yyyy-MM-dd" in the user's zone.
+/// Dates as the forms keep them: "yyyy-MM-dd" in the user's zone, drawn as the web's FGDateField.
 struct DayField: View {
     let title: String
     @Binding var value: String
     let timeZone: TimeZone
 
-    private var formatter: DateFormatter {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = timeZone
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter
-    }
-
     var body: some View {
-        DatePicker(title, selection: Binding(get: { formatter.date(from: value) ?? Date() }, set: { value = formatter.string(from: $0) }),
-                   displayedComponents: .date)
-            .environment(\.timeZone, timeZone)
-            // Its name to VoiceOver, as the web's date input has: the visible label sits above it, apart.
-            .accessibilityLabel(title)
+        FGDateField(title, day: $value, size: .bare)
     }
 }
 
@@ -72,6 +60,8 @@ struct ProgramOptionsSheet: View {
         static let optionPadding: CGFloat = 13.85 // web: client/src/components/programs/ProgramOptionsModal.module.css .option
         static let optionGap: CGFloat = 5 // web: client/src/components/programs/ProgramOptionsModal.module.css .option
         static let radius: CGFloat = 6 // web: client/src/components/programs/ProgramOptionsModal.module.css .option
+        static let filterPillHeight: CGFloat = 30 // web: client/src/components/programs/ProgramOptionsModal.module.css .filterPill
+        static let programCardMinHeight: CGFloat = 91 // web: client/src/components/programs/ProgramOptionsModal.module.css .programCard
     }
 
     var body: some View {
@@ -145,38 +135,52 @@ struct ProgramOptionsSheet: View {
         let shown = model.syncedPrograms.filter { query.isEmpty || ($0["name"]?.string ?? "").lowercased().contains(query) }
             .filter { filter == "all" || group($0) == filter }
             .sorted { day($0, "start_date") > day($1, "start_date") }
-        VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-            Button("← Back to options") { browsing = false }.buttonStyle(.fg(.secondary, size: .sm))
+        VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
+            Button { browsing = false } label: {
+                FGText("← Back to Options", size: .xs, tone: .primary, weight: .medium)
+                    .padding(.horizontal, Metric.spacing("md"))
+                    .frame(minHeight: Web.filterPillHeight)
+                    .background(Palette.card, in: RoundedRectangle(cornerRadius: Web.radius))
+                    .overlay(RoundedRectangle(cornerRadius: Web.radius).strokeBorder(Palette.border, lineWidth: 1))
+            }
+            .buttonStyle(BareButtonStyle())
             VStack(alignment: .leading, spacing: Web.optionsGap) {
-                WebTextField(placeholder: "Search programs", text: $search)
+                FGTextField(text: $search, placeholder: "Search programs", size: .sm)
                 HStack(spacing: Metric.spacing("sm")) {
                     ForEach([("all", "All"), ("active", "Active"), ("upcoming", "Upcoming"), ("completed", "Completed")], id: \.0) { id, label in
-                        Button(label) { filter = id }
-                            .buttonStyle(.fg(filter == id ? .primary : .secondary, size: .sm))
+                        let on = filter == id
+                        Button { filter = id } label: {
+                            FGText(label, size: .sm, tone: .primary, weight: .medium)
+                                .foregroundStyle(on ? AnyShapeStyle(Color.white) : AnyShapeStyle(Palette.textPrimary))
+                                .padding(.horizontal, Metric.spacing("md") + Metric.spacing("2xs"))
+                                .frame(minHeight: Web.filterPillHeight)
+                                .background(on ? Palette.brand : Palette.card, in: RoundedRectangle(cornerRadius: Web.radius))
+                                .overlay(RoundedRectangle(cornerRadius: Web.radius).strokeBorder(on ? Palette.brand : Palette.border, lineWidth: 1))
+                        }
+                        .buttonStyle(BareButtonStyle())
                     }
                 }
             }
             if shown.isEmpty {
-                Text("No programs match your filters.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
+                FGText("No programs match your filters.", size: .sm, tone: .muted)
             }
             ForEach(["active", "upcoming", "completed"], id: \.self) { key in
                 let members = shown.filter { group($0) == key }
                 if !members.isEmpty {
                     VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-                        Text(key == "active" ? "Active Program" : key.capitalized)
-                            .font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                        FGText(key == "active" ? "Active Program" : key.capitalized, size: .sm, weight: .bold)
                             .accessibilityAddTraits(.isHeader)
                         ForEach(members, id: \.self) { program in
                             let shape = RoundedRectangle(cornerRadius: Web.radius)
                             let selected = model.displayProgram?["id"]?.string == program["id"]?.string
                             Button { dismiss(); showProgram(program) } label: {
                                 VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                                    Text(program["name"]?.string ?? "").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                                    Text("\(Self.displayDate(day(program, "start_date"))) - \(Self.displayDate(day(program, "end_date")))")
-                                        .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                                    FGText(program["name"]?.string ?? "", size: .md, weight: .bold)
+                                    FGText("\(Self.displayDate(day(program, "start_date"))) - \(Self.displayDate(day(program, "end_date")))", size: .xs, tone: .muted)
+                                    FGBadge(key.capitalized, variant: key == "active" ? .success : .neutral, size: .sm)
                                 }
                                 .padding(Metric.spacing("md"))
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .frame(maxWidth: .infinity, minHeight: Web.programCardMinHeight, alignment: .leading)
                                 .background(Palette.input, in: shape)
                                 .overlay(shape.strokeBorder(selected ? Palette.brand : Palette.border, lineWidth: 1))
                             }
@@ -186,7 +190,7 @@ struct ProgramOptionsSheet: View {
                 }
             }
         }
-        .padding(.bottom, Metric.spacing("sm"))
+        .padding(.bottom, Metric.spacing("xs"))
     }
 
     private static func displayDate(_ iso: String) -> String {
@@ -218,7 +222,8 @@ struct ProgramFormSheet: View {
     /// ProgramBuilder.module.css layout metrics.
     private enum Web {
         static let defaultColorHex = "#3A86FF"
-        static let formPadding: CGFloat = 24
+        static let formPadding: CGFloat = 16 // web: client/src/components/modals/ProgramBuilder.module.css .form
+        static let formPaddingBottom: CGFloat = 30 // web: client/src/components/modals/ProgramBuilder.module.css .form
         static let formGap: CGFloat = 16
         static let labelSize: CGFloat = 12
         static let swatchWidth: CGFloat = 60
@@ -263,14 +268,11 @@ struct ProgramFormSheet: View {
                 FGTextField("Description", text: $values.description, placeholder: "What is this program about? (Optional)", axis: .vertical, rows: 3)
 
                 VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                    Text("Target Goals * (Select at least one)")
-                        .font(Metric.font(size: Web.labelSize, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                    FGText("Target Goals * (Select at least one)", size: .xs, tone: .secondary, weight: .medium)
                     HStack(spacing: Metric.spacing("md")) {
                         VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                            Text("\(values.goalIds.count) / \(model.goals.count) selected")
-                                .font(Metric.font("sm", weight: .bold)).foregroundStyle(Palette.textPrimary)
-                            Text(selectedGoalSummary)
-                                .font(Metric.font("xs")).foregroundStyle(Palette.textMuted).lineLimit(1)
+                            FGText("\(values.goalIds.count) / \(model.goals.count) selected", size: .sm, weight: .bold)
+                            FGText(selectedGoalSummary, size: .xs, tone: .muted).lineLimit(1)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         Button("Select Goals") { pickingGoals = true }
@@ -283,8 +285,7 @@ struct ProgramFormSheet: View {
                 }
 
                 VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                    Text("Color Code")
-                        .font(Metric.font(size: Web.labelSize, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                    FGText("Color Code", size: .xs, tone: .secondary, weight: .medium)
                     HStack(spacing: Metric.spacing("md")) {
                         ColorPicker("Program color", selection: $color, supportsOpacity: false)
                             .labelsHidden()
@@ -297,25 +298,16 @@ struct ProgramFormSheet: View {
                 }
 
                 HStack(spacing: Metric.spacing("md")) {
-                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                        Text("Start Date *").font(Metric.font(size: Web.labelSize, weight: .semibold)).foregroundStyle(Palette.textSecondary)
-                        DayField(title: "Start Date", value: $values.startDate, timeZone: model.timeZone).labelsHidden()
-                            .frame(minHeight: Web.dateFieldHeight)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                        Text("End Date *").font(Metric.font(size: Web.labelSize, weight: .semibold)).foregroundStyle(Palette.textSecondary)
-                        DayField(title: "End Date", value: $values.endDate, timeZone: model.timeZone).labelsHidden()
-                            .frame(minHeight: Web.dateFieldHeight)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    FGDateField("Start Date *", day: $values.startDate)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    FGDateField("End Date *", day: $values.endDate)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
                 if durationWeeks > 0 {
                     VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                        Text("Program Duration").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
-                        Text("\(durationWeeks) \(durationWeeks == 1 ? "Week" : "Weeks")")
-                            .font(Metric.font(size: Web.durationValueSize, weight: .semibold)).foregroundStyle(Palette.brand)
+                        FGText("Program Duration", size: .xs, tone: .muted)
+                        FGText("\(durationWeeks) \(durationWeeks == 1 ? "Week" : "Weeks")", size: .xl, tone: .brand, weight: .bold)
                     }
                     .padding(Metric.spacing("md"))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -324,7 +316,9 @@ struct ProgramFormSheet: View {
                     .padding(.top, Metric.spacing("sm"))
                 }
             }
-            .padding(Web.formPadding)
+            .padding(.horizontal, Web.formPadding)
+            .padding(.top, Web.formPadding)
+            .padding(.bottom, Web.formPaddingBottom)
         }
         .overlay {
             if pickingGoals {
@@ -389,8 +383,8 @@ struct BlockFormSheet: View {
         static let swatchRadius: CGFloat = 4
         static let lengthFieldWidth: CGFloat = 160
         static let containerGap: CGFloat = 20
-        static let containerPadV: CGFloat = 32
-        static let containerPadH: CGFloat = 16
+        static let containerPadV: CGFloat = 40 // web: client/src/components/modals/ProgramBlockModal.module.css .container
+        static let containerPadH: CGFloat = 12 // web: client/src/components/modals/ProgramBlockModal.module.css .container
         static let dateFieldHeight: CGFloat = 46
     }
 
@@ -399,31 +393,21 @@ struct BlockFormSheet: View {
                  primaryAction: save) {
             VStack(alignment: .leading, spacing: Web.containerGap) {
                 FGTextField("Block Name", text: $name, placeholder: "e.g., Base Build Phase 1")
-                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                    Text("Start Date").font(Metric.font(size: Web.labelSize, weight: .semibold)).foregroundStyle(Palette.textSecondary)
-                    DayField(title: "Start Date", value: $startDate, timeZone: model.timeZone).labelsHidden()
-                        .frame(minHeight: Web.dateFieldHeight)
-                }
-                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                    Text("End Date").font(Metric.font(size: Web.labelSize, weight: .semibold)).foregroundStyle(Palette.textSecondary)
-                    DayField(title: "End Date", value: $endDate, timeZone: model.timeZone).labelsHidden()
-                        .frame(minHeight: Web.dateFieldHeight)
-                }
+                FGDateField("Start Date", day: $startDate)
+                FGDateField("End Date", day: $endDate)
                 FGTextField("Length (weeks)", text: $weeksText, placeholder: "1")
                     .frame(maxWidth: Web.lengthFieldWidth)
                 if let program = model.syncedProgram(programId),
                    let pStart = program["start_date"]?.string?.prefix(10),
                    let pEnd = program["end_date"]?.string?.prefix(10) {
-                    Text("Blocks must stay between \(pStart) and \(pEnd).")
-                        .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                    FGText("Blocks must stay between \(pStart) and \(pEnd).", size: .xs, tone: .muted)
                 }
                 VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                     Toggle("Track weeks", isOn: $trackWeeks).toggleStyle(.fgCheckbox)
-                    Text("Numbers Week 1, 2, 3… across the block on the calendar.")
-                        .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                    FGText("Numbers Week 1, 2, 3… across the block on the calendar.", size: .xs, tone: .muted)
                 }
                 VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                    Text("Color Code").font(Metric.font(size: Web.labelSize, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                    FGText("Color Code", size: .xs, tone: .secondary, weight: .medium)
                     HStack(spacing: Metric.spacing("md")) {
                         ColorPicker("Color Code", selection: $color, supportsOpacity: false)
                             .labelsHidden()
@@ -638,27 +622,29 @@ struct PeriodFormSheet: View {
     @State private var error: String?
 
     var body: some View {
-        WebModal(title: period == nil ? "Plan event" : "Edit Event", primary: period == nil ? "Add event" : "Save", error: error, fillHeight: true, primaryAction: save) {
-            ModalField(label: "Name") { WebTextField(placeholder: "e.g. Lisbon", text: $name) }
-            FGSelect(label: "Kind", options: ProgramCalendarModel.periodKinds.map { ($0.value, $0.label) }, selection: $kind)
-            DayField(title: "Start date", value: $start, timeZone: model.timeZone)
-            DayField(title: "End date", value: $end, timeZone: model.timeZone)
-            HStack {
-                Text("Protect streaks")
-                    .font(Metric.font("sm", weight: .medium))
-                    .foregroundStyle(Palette.textPrimary)
-                Spacer()
-                Toggle("Protect streaks", isOn: $protects).toggleStyle(.fgSwitch).labelsHidden()
+        WebModal(title: period == nil ? "Plan event" : "Edit event", primary: period == nil ? "Add event" : "Save event", error: error, primaryAction: save) {
+            VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
+                FGTextField("Name", text: $name, placeholder: "e.g. Lisbon")
+                FGSelect(label: "Kind", options: ProgramCalendarModel.periodKinds.map { ($0.value, $0.label) }, selection: $kind)
+                FGDateField("Start date", day: $start)
+                FGDateField("End date", day: $end)
+                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                    Toggle(isOn: $protects) {
+                        FGText("Protect streaks", size: .sm).frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .toggleStyle(.fgCheckbox)
+                    FGText("Scheduled days you don’t complete become rest days and won’t break your streak. Days you do complete still count.",
+                           size: .xs, tone: .secondary)
+                        .padding(.bottom, Metric.spacing("lg"))
+                }
+                FGTextField("Notes", text: $notes, axis: .vertical, rows: 3)
+                if let id = period?["id"]?.string {
+                    Button("Delete Event", role: .destructive) { run { try await model.deletePeriod(id); dismiss() } }
+                        .buttonStyle(.fg(.danger, size: .sm))
+                }
             }
-            .padding(.vertical, Metric.spacing("xs"))
-            ModalField(label: "Notes") {
-                WebTextField(placeholder: "Notes", text: $notes, multiline: true)
-                    .frame(minHeight: ComponentSpecs.textAreaDefault.root.height, alignment: .topLeading)
-            }
-            if let id = period?["id"]?.string {
-                Button("Delete Event", role: .destructive) { run { try await model.deletePeriod(id); dismiss() } }
-                    .buttonStyle(.fg(.danger, size: .sm))
-            }
+            .padding(.top, Metric.spacing("md"))
+            .padding(.bottom, Metric.spacing("xl"))
         }
         .onAppear {
             name = period?["name"]?.string ?? ""

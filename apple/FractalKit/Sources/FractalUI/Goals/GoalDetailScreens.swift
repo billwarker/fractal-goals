@@ -20,6 +20,11 @@ struct GoalCompletionScreen: View {
     let sequenceStep: JSONValue?
     @Environment(\.colorScheme) private var scheme
 
+    private enum Web {
+        static let attachIconSize: CGFloat = 16 // web: client/src/components/notes/AttachableField.jsx
+        static let attachButtonSize: CGFloat = 38 // web: client/src/components/notes/AttachableField.module.css .attachButton
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
             if completing {
@@ -28,23 +33,25 @@ struct GoalCompletionScreen: View {
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     sectionLabel("Goal Completion Note (optional):")
-                    TextField("Capture what changed, what worked, or what to remember from completing this goal.",
-                              text: $note, axis: .vertical)
-                        .inputFont(14).lineLimit(4, reservesSpace: true).padding(.vertical, 10).inputBox()
-                        .accessibilityLabel("Goal completion note (optional)")
-                    Button {} label: {
-                        HStack(spacing: Metric.spacing("xs")) {
+                    HStack(alignment: .top, spacing: Metric.spacing("sm")) {
+                        FGTextField("Goal Completion Note (optional):", text: $note,
+                                    placeholder: "Capture what changed, what worked, or what to remember from completing this goal.",
+                                    axis: .vertical, rows: 5, size: .bare)
+                        Button {} label: {
                             Image(systemName: "paperclip")
-                            Text("Attach pictures, video or audio")
+                                .font(.system(size: Web.attachIconSize, weight: .medium))
+                                .foregroundStyle(Palette.textSecondary)
+                                .frame(width: Web.attachButtonSize, height: Web.attachButtonSize)
+                                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                         }
-                        .font(Metric.font("xs", weight: .medium))
-                        .foregroundStyle(Palette.textSecondary)
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Attach pictures, video or audio")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Attach pictures, video or audio")
-                    Text("Paste a YouTube, Instagram, Google Drive, or direct video link on its own line to embed it as evidence.")
-                        .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                    FGText("Paste a YouTube, Instagram, Google Drive, or direct video link on its own line to embed it as evidence.",
+                           size: .xs, tone: .muted)
                 }
+                .padding(.top, Metric.spacing("md"))
             } else if let completedAt = model.goal?["completed_at"]?.string.flatMap(SessionCardContent.parseDate) {
                 section("Was completed on:") {
                     infoBox { Image(systemName: "calendar"); Text(Self.webDate(completedAt, seconds: false)) }
@@ -186,7 +193,7 @@ struct OptionCard: View {
                 Text(title).font(Metric.font("sm", weight: .bold))
                     .foregroundStyle(tint.map { AnyShapeStyle(ColorMix($0, 100, "transparent")) } ?? AnyShapeStyle(Palette.textPrimary))
                 if let description {
-                    Text(description).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary).lineHeight(12, 12 * 1.45)
+                    Text(description).font(Metric.font("sm")).foregroundStyle(Palette.textSecondary).lineHeight(13, 13 * 1.45)
                         .multilineTextAlignment(.leading)
                 }
             }
@@ -208,7 +215,15 @@ struct OptionsHeading: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-            Button("← Back", action: back).font(Metric.font("sm")).foregroundStyle(Palette.textMuted).padding(.vertical, Metric.spacing("xs"))
+            Button(action: back) {
+                FGText("← Back", size: .sm, tone: .muted)
+                    .padding(.vertical, Metric.spacing("xs"))
+                    .padding(.horizontal, Metric.spacing("xs"))
+                    .background(Color.clear)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.top, Metric.spacing("2xs"))
             Text(title).font(Metric.font("base", weight: .bold)).foregroundStyle(Palette.textPrimary)
             if let hint {
                 Text(hint).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary).lineHeight(12, 12 * 1.45)

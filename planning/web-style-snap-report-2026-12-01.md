@@ -13,29 +13,29 @@ No CSS files were modified (`--write` was not run).
 
 ## Summary
 
-- **Total literal length occurrences scanned:** 1472
-- **Snappable (tolerance 1px):** 144 (9.8%) — **50** exact matches, **94** within ±1px
-- **Non-snappable / one-offs:** 1328 across 46 distinct (category, px) values
+- **Total literal length occurrences scanned:** 1469
+- **Snappable (tolerance 1px):** 169 (11.5%) — **50** exact matches, **119** within ±1px
+- **Non-snappable / one-offs:** 1300 across 38 distinct (category, px) values
 
 ## Per-directory breakdown
 
 | Directory | CSS files | Literals | Exact | ±1px | Snappable % | One-offs |
 |---|---:|---:|---:|---:|---:|---:|
 | `pages` | 13 | 172 | 0 | 0 | 0% | 172 |
+| `components/sessionDetail` | 13 | 166 | 0 | 25 | 15% | 141 |
 | `src (root)` | 4 | 153 | 0 | 47 | 31% | 106 |
-| `components/sessionDetail` | 14 | 148 | 0 | 0 | 0% | 148 |
 | `components/analytics` | 23 | 126 | 0 | 0 | 0% | 126 |
 | `components` | 7 | 85 | 0 | 7 | 8% | 78 |
 | `components/modals` | 9 | 83 | 0 | 0 | 0% | 83 |
 | `components/notes` | 10 | 82 | 0 | 0 | 0% | 82 |
-| `components/common` | 19 | 79 | 0 | 0 | 0% | 79 |
+| `components/common` | 18 | 78 | 0 | 0 | 0% | 78 |
 | `components/goalDetail` | 10 | 72 | 0 | 0 | 0% | 72 |
 | `components/sessions` | 9 | 64 | 0 | 0 | 0% | 64 |
 | `components/programs` | 10 | 60 | 0 | 0 | 0% | 60 |
 | `demo` | 2 | 51 | 29 | 0 | 57% | 22 |
-| `components/goals` | 9 | 49 | 0 | 0 | 0% | 49 |
 | `components/createSession` | 10 | 42 | 0 | 0 | 0% | 42 |
 | `components/agent` | 2 | 41 | 0 | 24 | 59% | 17 |
+| `components/goals` | 6 | 29 | 0 | 0 | 0% | 29 |
 | `components/admin` | 2 | 22 | 15 | 1 | 73% | 6 |
 | `components/atoms` | 8 | 19 | 0 | 7 | 37% | 12 |
 | `components/activityPicker` | 2 | 18 | 0 | 4 | 22% | 14 |
@@ -55,17 +55,17 @@ No CSS files were modified (`--write` was not run).
 
 | Target token | Count |
 |---|---:|
-| spacing → --spacing-xs (4px) | 31 |
-| spacing → --spacing-sm (8px) | 25 |
-| spacing → --spacing-lg (16px) | 23 |
+| spacing → --spacing-xs (4px) | 32 |
+| spacing → --spacing-sm (8px) | 27 |
+| spacing → --spacing-lg (16px) | 25 |
 | spacing → --spacing-md (12px) | 17 |
-| spacing → --spacing-2xs (2px) | 11 |
-| fontSize → --font-size-2xs (11px) | 8 |
+| spacing → --spacing-2xs (2px) | 15 |
+| fontSize → --font-size-2xs (11px) | 14 |
+| radius → --border-radius-sm (4px) | 13 |
 | fontSize → --font-size-md (14px) | 7 |
 | spacing → --spacing-xl (24px) | 3 |
 | fontSize → --font-size-xl (18px) | 3 |
 | fontSize → --font-size-2xl (22px) | 3 |
-| radius → --border-radius-sm (4px) | 3 |
 | fontSize → --font-size-base (15px) | 2 |
 | fontSize → --font-size-sm (13px) | 2 |
 | fontSize → --font-size-lg (16px) | 2 |
@@ -80,13 +80,13 @@ Values with no token within tolerance — candidates to either add to `design-to
 
 | Rank | Category | Value (px) | Raw forms | Occurrences | Files | Example files |
 |---:|---|---:|---|---:|---:|---|
-| 1 | spacing | 10px | `0.625rem`, `10px` | 364 | 126 | `App.css`, `AppRouter.module.css`, `app-shell-and-session.css` |
-| 2 | spacing | 6px | `6px` | 328 | 114 | `AppRouter.module.css`, `FlowTree.module.css`, `app-shell-and-session.css` |
-| 3 | spacing | 20px | `1.25rem`, `20px` | 145 | 40 | `App.css`, `AppRouter.module.css`, `app-shell-and-session.css` |
-| 4 | spacing | 14px | `0.875rem`, `14px` | 124 | 62 | `AppRouter.module.css`, `components/ActivityBuilder.module.css`, `components/ActivityCard.module.css` |
-| 5 | radius | 6px | `6px` | 122 | 56 | `App.css`, `app-shell-and-session.css`, `components/ActivityBuilder.module.css` |
-| 6 | spacing | 18px | `1.125rem`, `18px` | 49 | 26 | `App.css`, `components/GoalDetailModal.module.css`, `components/activityBuilder/ActivityMetricsSection.module.css` |
-| 7 | spacing | 40px | `2.5rem`, `40px` | 36 | 21 | `app-shell-and-session.css`, `components/Sidebar.css`, `components/analytics/StreakTimeline.module.css` |
+| 1 | spacing | 10px | `0.625rem`, `10px` | 363 | 125 | `App.css`, `AppRouter.module.css`, `app-shell-and-session.css` |
+| 2 | spacing | 6px | `6px` | 323 | 110 | `AppRouter.module.css`, `FlowTree.module.css`, `app-shell-and-session.css` |
+| 3 | spacing | 20px | `1.25rem`, `20px` | 144 | 39 | `App.css`, `AppRouter.module.css`, `app-shell-and-session.css` |
+| 4 | spacing | 14px | `0.875rem`, `14px` | 122 | 60 | `AppRouter.module.css`, `components/ActivityBuilder.module.css`, `components/ActivityCard.module.css` |
+| 5 | radius | 6px | `6px` | 116 | 53 | `App.css`, `app-shell-and-session.css`, `components/ActivityBuilder.module.css` |
+| 6 | spacing | 18px | `1.125rem`, `18px` | 47 | 24 | `App.css`, `components/GoalDetailModal.module.css`, `components/activityBuilder/ActivityMetricsSection.module.css` |
+| 7 | spacing | 40px | `2.5rem`, `40px` | 35 | 20 | `app-shell-and-session.css`, `components/Sidebar.css`, `components/analytics/StreakTimeline.module.css` |
 | 8 | radius | 10px | `10px` | 22 | 16 | `components/agent/AgentChatPopover.module.css`, `components/agent/AgentConnectionsPanel.module.css`, `components/analytics/AnalyticsViewsModal.module.css` |
 | 9 | fontSize | 24px | `1.5rem`, `24px` | 16 | 13 | `app-shell-and-session.css`, `components/Sidebar.css`, `components/analytics/ProfileWindow.module.css` |
 | 10 | spacing | 28px | `28px` | 16 | 11 | `components/activityPicker/ActivityPickerModal.module.css`, `components/analytics/AnalyticsTopBar.module.css`, `components/analytics/graphs/GraphProfileModal.module.css` |
@@ -104,25 +104,17 @@ Values with no token within tolerance — candidates to either add to `design-to
 | 22 | fontSize | 48px | `3rem`, `48px` | 3 | 3 | `app-shell-and-session.css`, `components/analytics/ScatterPlot.module.css`, `pages/Selection.module.css` |
 | 23 | spacing | 34px | `34px` | 2 | 2 | `components/notes/NoteCard.module.css`, `components/surface/PageSurface.css` |
 | 24 | spacing | 35px | `35px` | 2 | 2 | `App.css`, `components/analytics/AnalyticsQueryConsole.module.css` |
-| 25 | spacing | 64px | `4rem`, `64px` | 2 | 2 | `components/goals/GoalHierarchySelector.module.css`, `pages/Legal.module.css` |
-| 26 | spacing | 72px | `72px` | 2 | 2 | `components/sessions/SessionsQuerySidebar.css`, `pages/Admin.module.css` |
-| 27 | spacing | 96px | `96px` | 2 | 2 | `components/goals/GoalHierarchySelector.module.css`, `components/logs/Logs.module.css` |
-| 28 | spacing | 0.8px | `0.05rem` | 1 | 1 | `components/notes/MarkdownNoteContent.module.css` |
-| 29 | spacing | 5.6px | `0.35rem` | 1 | 1 | `components/notes/MarkdownNoteContent.module.css` |
-| 30 | fontSize | 20.8px | `1.3rem` | 1 | 1 | `App.css` |
-| 31 | fontSize | 26px | `26px` | 1 | 1 | `components/layout/PageHeader.module.css` |
-| 32 | spacing | 27px | `27px` | 1 | 1 | `components/analytics/AnalyticsQueryConsole.module.css` |
-| 33 | radius | 30px | `30px` | 1 | 1 | `app-shell-and-session.css` |
-| 34 | fontSize | 34px | `34px` | 1 | 1 | `pages/Admin.module.css` |
-| 35 | spacing | 38px | `38px` | 1 | 1 | `components/notes/NoteCard.module.css` |
-| 36 | radius | 44px | `44px` | 1 | 1 | `components/sessionDetail/ActivityAssociationModal.module.css` |
-| 37 | spacing | 44px | `44px` | 1 | 1 | `components/sessionDetail/QuickSessionWorkspace.module.css` |
-| 38 | spacing | 52px | `52px` | 1 | 1 | `components/sessions/ActivityCard.module.css` |
-| 39 | spacing | 66px | `66px` | 1 | 1 | `components/goals/GoalHierarchySelector.module.css` |
-| 40 | spacing | 74px | `74px` | 1 | 1 | `components/goals/GoalHierarchySelector.module.css` |
-| 41 | spacing | 110px | `110px` | 1 | 1 | `components/goals/GoalHierarchySelector.module.css` |
-| 42 | spacing | 120px | `120px` | 1 | 1 | `pages/SessionDetail.module.css` |
-| 43 | spacing | 124px | `124px` | 1 | 1 | `components/goals/GoalHierarchySelector.module.css` |
-| 44 | spacing | 140px | `140px` | 1 | 1 | `components/goals/GoalHierarchySelector.module.css` |
-| 45 | spacing | 156px | `156px` | 1 | 1 | `components/goals/GoalHierarchySelector.module.css` |
-| 46 | spacing | 220px | `220px` | 1 | 1 | `components/goals/GoalHierarchySelector.module.css` |
+| 25 | spacing | 72px | `72px` | 2 | 2 | `components/sessions/SessionsQuerySidebar.css`, `pages/Admin.module.css` |
+| 26 | spacing | 0.8px | `0.05rem` | 1 | 1 | `components/notes/MarkdownNoteContent.module.css` |
+| 27 | spacing | 5.6px | `0.35rem` | 1 | 1 | `components/notes/MarkdownNoteContent.module.css` |
+| 28 | fontSize | 20.8px | `1.3rem` | 1 | 1 | `App.css` |
+| 29 | fontSize | 26px | `26px` | 1 | 1 | `components/layout/PageHeader.module.css` |
+| 30 | spacing | 27px | `27px` | 1 | 1 | `components/analytics/AnalyticsQueryConsole.module.css` |
+| 31 | radius | 30px | `30px` | 1 | 1 | `app-shell-and-session.css` |
+| 32 | fontSize | 34px | `34px` | 1 | 1 | `pages/Admin.module.css` |
+| 33 | spacing | 38px | `38px` | 1 | 1 | `components/notes/NoteCard.module.css` |
+| 34 | spacing | 44px | `44px` | 1 | 1 | `components/sessionDetail/QuickSessionWorkspace.module.css` |
+| 35 | spacing | 52px | `52px` | 1 | 1 | `components/sessions/ActivityCard.module.css` |
+| 36 | spacing | 64px | `4rem` | 1 | 1 | `pages/Legal.module.css` |
+| 37 | spacing | 96px | `96px` | 1 | 1 | `components/logs/Logs.module.css` |
+| 38 | spacing | 120px | `120px` | 1 | 1 | `pages/SessionDetail.module.css` |

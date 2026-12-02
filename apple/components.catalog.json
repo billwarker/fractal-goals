@@ -68,7 +68,7 @@
         "atoms/DeleteButton",
         "atoms/Linkify"
       ],
-      "webHash": "8af61fcf3a96492e",
+      "webHash": "953da0850ef161f0",
       "native": null,
       "coveredBy": "pages/ManageActivities",
       "status": "partial",
@@ -177,7 +177,7 @@
         "contexts/ThemeContext",
         "settings/SettingsSection"
       ],
-      "webHash": "f2131d0760dbec70",
+      "webHash": "77e1c035a88f93ba",
       "native": null,
       "coveredBy": "modals/SettingsModal",
       "status": "partial",
@@ -217,7 +217,7 @@
         "atoms/Switch",
         "settings/SettingsSection"
       ],
-      "webHash": "d8de7c75942c5ea3",
+      "webHash": "cccaa46afce9866e",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -286,7 +286,7 @@
         "atoms/Linkify",
         "common/SessionTemplateNameBadge"
       ],
-      "webHash": "f46ca5a275e3c553",
+      "webHash": "78869ef4611b45a6",
       "native": null,
       "coveredBy": "pages/CreateSessionTemplate",
       "status": "partial",
@@ -354,7 +354,7 @@
         "atoms/Button",
         "atoms/GoalIcon"
       ],
-      "webHash": "9204cbfa86d71367",
+      "webHash": "9b9de2377af48cc2",
       "native": null,
       "coveredBy": "activityBuilder/ActivityBuilderForm",
       "status": "partial",
@@ -384,7 +384,7 @@
         "modals/GroupBuilderModal",
         "sessionDetail/ActivityAssociationModal"
       ],
-      "webHash": "d0ffe682a9a5fb91",
+      "webHash": "6d5d72c4954ed3da",
       "native": "FractalUI/Activities/ActivitySheets.swift#ActivityBuilderSheet",
       "status": "partial",
       "recipes": [
@@ -407,7 +407,7 @@
       "imports": [
         "atoms/Select"
       ],
-      "webHash": "6a6876a8e4a55bbf",
+      "webHash": "0ef41493f695c036",
       "native": null,
       "coveredBy": "activityBuilder/ActivityBuilderForm",
       "status": "partial",
@@ -427,7 +427,7 @@
         "atoms/Input",
         "atoms/Select"
       ],
-      "webHash": "b6a074459445a4cd",
+      "webHash": "38d948b512749311",
       "native": null,
       "coveredBy": "activityBuilder/ActivityBuilderForm",
       "status": "partial",
@@ -445,7 +445,7 @@
         "atoms/CloseIcon",
         "atoms/Input"
       ],
-      "webHash": "82be08ea53f28f4a",
+      "webHash": "47c37b6d04943adb",
       "native": null,
       "coveredBy": "activityBuilder/ActivityBuilderForm",
       "status": "partial",
@@ -464,7 +464,7 @@
         "atoms/Button",
         "atoms/Input"
       ],
-      "webHash": "edf87baa80dd4ae5",
+      "webHash": "c76571848ef50ea7",
       "native": "FractalUI/Components/ActivitySelector.swift#FGActivitySelector",
       "coveredBy": "common/FilterPickerModals",
       "status": "partial",
@@ -486,7 +486,7 @@
         "atoms/Button",
         "atoms/CloseButton"
       ],
-      "webHash": "0d66fdeddac80283",
+      "webHash": "021ddd9b88af2cd6",
       "native": null,
       "coveredBy": "common/FilterPickerModals",
       "status": "partial",
@@ -524,7 +524,7 @@
       "imports": [
         "atoms/Button"
       ],
-      "webHash": "e634f3a309f93a9a",
+      "webHash": "f97393b2a67ede39",
       "native": null,
       "coveredBy": "common/FilterPickerModals",
       "status": "partial",
@@ -542,7 +542,7 @@
         "admin/LiveSinceNote",
         "admin/usageParts"
       ],
-      "webHash": "e7aca104ef6c5f52",
+      "webHash": "08714c1aeb2f4c08",
       "native": null,
       "status": "web-only",
       "reason": "Admin tools stay on the web",
@@ -614,7 +614,7 @@
         "admin/LiveSinceNote",
         "admin/usageParts"
       ],
-      "webHash": "1ec6f8a65630f136",
+      "webHash": "f90e5cea3cccb610",
       "native": null,
       "status": "web-only",
       "reason": "Admin tools stay on the web",
@@ -631,7 +631,7 @@
         "atoms/Button",
         "atoms/Input"
       ],
-      "webHash": "9184647a5de0d32f",
+      "webHash": "bed9452f54333b43",
       "native": null,
       "status": "web-only",
       "reason": "Admin tools stay on the web",
@@ -712,7 +712,7 @@
       "imports": [
         "admin/usageParts"
       ],
-      "webHash": "fe4cd88f2dd78601",
+      "webHash": "3dee6251aa082295",
       "native": null,
       "status": "web-only",
       "reason": "Admin tools stay on the web",
@@ -755,7 +755,7 @@
         "common/LoadingState",
         "common/ViewToggleTabs"
       ],
-      "webHash": "4d246172215f77e0",
+      "webHash": "0d87320c9da3c342",
       "native": null,
       "status": "web-only",
       "reason": "Admin tools stay on the web",
@@ -772,7 +772,7 @@
         "atoms/Button",
         "atoms/Input"
       ],
-      "webHash": "1b9c9ee3f4c1e41a",
+      "webHash": "cb4519372ad2359b",
       "native": null,
       "status": "web-only",
       "reason": "Admin tools stay on the web",
@@ -789,7 +789,7 @@
         "admin/DauBarChart",
         "admin/usageParts"
       ],
-      "webHash": "be36ddbe78d346d9",
+      "webHash": "53f4e924d4a63ac4",
       "native": null,
       "status": "web-only",
       "reason": "Admin tools stay on the web",
@@ -807,7 +807,7 @@
         "admin/UsageStoragePanel",
         "common/LoadingState"
       ],
-      "webHash": "7c234e2b478ce9ea",
+      "webHash": "59e73a7ad68d7212",
       "native": null,
       "status": "web-only",
       "reason": "Admin tools stay on the web",
@@ -825,7 +825,7 @@
         "atoms/Button",
         "atoms/Input"
       ],
-      "webHash": "bf05730e9abf48d2",
+      "webHash": "1f9d67d7418c52df",
       "native": null,
       "status": "web-only",
       "reason": "Admin tools stay on the web",
@@ -841,7 +841,7 @@
       "imports": [
         "atoms/Button"
       ],
-      "webHash": "fb7367c4468f7333",
+      "webHash": "5cd53dd8d35c1b9e",
       "native": null,
       "status": "web-only",
       "reason": "Admin tools stay on the web",
@@ -873,7 +873,7 @@
         "atoms/Select",
         "common/LoadingState"
       ],
-      "webHash": "86a15a1e8f7aaf0a",
+      "webHash": "0b970afe876420c9",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -890,7 +890,7 @@
         "common/LoadingState",
         "settings/SettingsSection"
       ],
-      "webHash": "e76c127fa1d50008",
+      "webHash": "4c1c3bc908b55799",
       "native": null,
       "coveredBy": "modals/SettingsModal",
       "status": "partial",
@@ -906,7 +906,7 @@
       "imports": [
         "atoms/Button"
       ],
-      "webHash": "fc4cdea010bf69e9",
+      "webHash": "d132eca1bf76fbb0",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -2201,7 +2201,7 @@
       "layer": "primitive",
       "usedBy": 13,
       "imports": [],
-      "webHash": "429eeb9e3fb3c83f",
+      "webHash": "c43014dc596ec4db",
       "native": "FractalUI/Primitives/FGControls.swift#FGBadge",
       "status": "matched",
       "gallery": [
@@ -2253,7 +2253,7 @@
       "imports": [
         "atoms/Spinner"
       ],
-      "webHash": "bfb76dc0b80b52c8",
+      "webHash": "14f399351fe9b1a2",
       "native": "FractalUI/Primitives/FGButton.swift#FGButtonStyle",
       "status": "matched",
       "gallery": [
@@ -2567,7 +2567,7 @@
       "layer": "primitive",
       "usedBy": 6,
       "imports": [],
-      "webHash": "cec7d3f272a5eec4",
+      "webHash": "a12ad95e7a6f8c18",
       "native": "FractalUI/Primitives/FGModal.swift#FGDropdownMenu",
       "status": "matched",
       "gallery": [
@@ -3019,7 +3019,7 @@
       "layer": "primitive",
       "usedBy": 2,
       "imports": [],
-      "webHash": "16d618f135260ca4",
+      "webHash": "5fee36fe7191cea4",
       "native": "FractalUI/Primitives/FGChrome.swift#FGSmartBadge",
       "status": "matched",
       "gallery": [
@@ -3163,7 +3163,7 @@
       "layer": "primitive",
       "usedBy": 12,
       "imports": [],
-      "webHash": "c99dbd863c3b6f9f",
+      "webHash": "3b3ad105c5e57cf3",
       "native": "FractalUI/Primitives/FGContainers.swift#FGText",
       "status": "matched",
       "gallery": [
@@ -3173,6 +3173,8 @@
         "heading.h4",
         "heading.h5",
         "heading.h6",
+        "text.2xs",
+        "text.base",
         "text.lg",
         "text.md",
         "text.md.bold",
@@ -3181,6 +3183,7 @@
         "text.md.medium",
         "text.md.muted",
         "text.md.secondary",
+        "text.md.semibold",
         "text.md.success",
         "text.sm",
         "text.xl",
@@ -3278,7 +3281,7 @@
         "circuits/CircuitBuilderModal",
         "modals/DeleteConfirmModal"
       ],
-      "webHash": "d8a996c3213f0556",
+      "webHash": "0531e10df0e71016",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -3295,7 +3298,7 @@
         "sessionDetail/InstanceGoalLinkControl",
         "sessionDetail/SessionItemCardPrimitives"
       ],
-      "webHash": "b62ad4923820fbf6",
+      "webHash": "d510e1feb1d5fd02",
       "native": null,
       "coveredBy": "circuits/CircuitRunCard",
       "status": "partial",
@@ -3314,7 +3317,7 @@
         "sessionDetail/MetricValueEditor",
         "sessionDetail/PlannedValueChip"
       ],
-      "webHash": "80be3de8719e6c55",
+      "webHash": "6b402fa9549124cf",
       "native": null,
       "coveredBy": "circuits/CircuitRunCard",
       "status": "partial",
@@ -3341,7 +3344,7 @@
         "circuits/CircuitTagControls",
         "sessionDetail/SessionItemCardPrimitives"
       ],
-      "webHash": "d1a2b14aeaaaa10f",
+      "webHash": "dacf73abc2d44ed3",
       "native": "FractalUI/SessionDetail/CircuitRunCard.swift#CircuitRunCard",
       "status": "partial",
       "verified": {
@@ -3384,7 +3387,7 @@
         "sessionDetail/SessionItemCardPrimitives",
         "sessionDetail/useRelativeTimeAdjustment"
       ],
-      "webHash": "67cd186e9284259d",
+      "webHash": "1960ea1379346d9f",
       "native": null,
       "coveredBy": "circuits/CircuitRunCard",
       "status": "partial",
@@ -3635,7 +3638,7 @@
         "atoms/Button",
         "common/CompletionCheckBadge"
       ],
-      "webHash": "e2c3a306fd09981e",
+      "webHash": "a1f7a6e49f5870c0",
       "native": null,
       "status": "missing",
       "gallery": [
@@ -4532,7 +4535,7 @@
         "contexts/TimezoneContext",
         "goals/GoalDueText"
       ],
-      "webHash": "90ca08e09b9ee0f0",
+      "webHash": "6a8b3b2877303f00",
       "native": "FractalUI/Goals/GoalsTreeView.swift#FlowTreeNode",
       "status": "partial",
       "verified": {
@@ -5405,7 +5408,7 @@
       "imports": [
         "atoms/IconButton"
       ],
-      "webHash": "bc6748e088d33b2b",
+      "webHash": "4954a3b9b11a0476",
       "native": null,
       "coveredBy": "pages/FractalGoals",
       "status": "partial",
@@ -5423,7 +5426,7 @@
         "atoms/GoalIcon",
         "goals/GoalHierarchyIconAction"
       ],
-      "webHash": "0e7c23c80fc23545",
+      "webHash": "68c293f820931701",
       "native": "FractalUI/Components/GoalHierarchy.swift#FGGoalHierarchy",
       "status": "missing",
       "verified": {
@@ -5685,7 +5688,7 @@
         "contexts/HeaderContext",
         "layout/NavigationSessionAction"
       ],
-      "webHash": "412e72f6f6b063f0",
+      "webHash": "892c142700811203",
       "native": "FractalUI/Root/AppHeader.swift#AppHeader",
       "status": "partial",
       "recipes": [
@@ -5708,7 +5711,7 @@
       "imports": [
         "common/CompletionCheckBadge"
       ],
-      "webHash": "8b2f6adb2fb9bde8",
+      "webHash": "6aa680ffe588023b",
       "native": null,
       "coveredBy": "layout/NavigationHeader",
       "status": "partial",
@@ -5799,7 +5802,7 @@
       "layer": "feature",
       "usedBy": 2,
       "imports": [],
-      "webHash": "da4a309fdbb2e8de",
+      "webHash": "0954ad8db7281f54",
       "native": null,
       "status": "web-only",
       "reason": "Legal pages open on the web",
@@ -5815,7 +5818,7 @@
       "imports": [
         "analytics/ChartJSWrapper"
       ],
-      "webHash": "50b1ce9bea8e552e",
+      "webHash": "f885a37933e8f240",
       "native": null,
       "status": "web-only",
       "reason": "Admin logs stay on the web",
@@ -5831,7 +5834,7 @@
       "imports": [
         "atoms/Linkify"
       ],
-      "webHash": "2765c3e4ad5494cc",
+      "webHash": "87aac47ec35ebe3f",
       "native": null,
       "status": "web-only",
       "reason": "Admin logs stay on the web",
@@ -7986,7 +7989,7 @@
         "atoms/IconButton",
         "atoms/Tooltip"
       ],
-      "webHash": "a8c77a08adf5b584",
+      "webHash": "92049bb1d92d27b1",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -8003,7 +8006,7 @@
         "atoms/Select",
         "common/MathKeyBar"
       ],
-      "webHash": "bed312e474b24463",
+      "webHash": "12aca68f64cb163a",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -8065,7 +8068,7 @@
       "layer": "feature",
       "usedBy": 2,
       "imports": [],
-      "webHash": "2d4824a9a2fb2f40",
+      "webHash": "7e18cd4e9c0f2989",
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
@@ -8222,7 +8225,7 @@
         "sessionDetail/SessionActivityProgressSummary",
         "sessionDetail/usePlannedValues"
       ],
-      "webHash": "5452224cb109f588",
+      "webHash": "c349fa168f17b3be",
       "native": "FractalUI/SessionDetail/SessionActivityCard.swift#SessionActivityCard",
       "status": "partial",
       "recipes": [
@@ -8259,7 +8262,7 @@
         "sessionDetail/useRelativeTimeAdjustment",
         "ui/DeletedEntityFallback"
       ],
-      "webHash": "7d0f1d4cd84f3d1d",
+      "webHash": "7b93909ec661a7b1",
       "native": "FractalUI/SessionDetail/SessionActivityCard.swift#SessionActivityCard",
       "status": "partial",
       "recipes": [
@@ -8278,7 +8281,7 @@
         "common/ActivitySummaryRail",
         "common/activitySummaryMetrics"
       ],
-      "webHash": "a58e15e0d2c254d3",
+      "webHash": "b13e9a743079f237",
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
@@ -8383,7 +8386,7 @@
         "goals/GoalPicker",
         "sessionDetail/HierarchySection"
       ],
-      "webHash": "657c286acde75f9d",
+      "webHash": "57678cdd70edf755",
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
@@ -8410,7 +8413,7 @@
         "contexts/TimezoneContext",
         "sessionDetail/useRelativeTimeAdjustment"
       ],
-      "webHash": "88d6fa2f92f88b2c",
+      "webHash": "2b64f1d7ff6cdc10",
       "native": "FractalUI/SessionDetail/SessionInfoPanel.swift#SessionInfoPanel",
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
@@ -8435,7 +8438,7 @@
         "atoms/AppIcons",
         "atoms/Button"
       ],
-      "webHash": "64e05d9d3fe99904",
+      "webHash": "9c060b9e90c4a693",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -8581,7 +8584,7 @@
         "atoms/Button",
         "atoms/CloseIcon"
       ],
-      "webHash": "07105e2d021fe660",
+      "webHash": "bbfbccc8ad1032ec",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -8612,7 +8615,7 @@
         "atoms/Button",
         "atoms/Input"
       ],
-      "webHash": "f70c5e4aa07ace44",
+      "webHash": "85e0a4640807930d",
       "native": "FractalUI/SessionDetail/TimeAdjustmentPanel.swift#TimeAdjustmentToggle",
       "status": "missing",
       "verified": {
@@ -9420,7 +9423,7 @@
         "logs/LogsList",
         "modals/DeleteConfirmModal"
       ],
-      "webHash": "0b5441fd5be3a59c",
+      "webHash": "777f5504ff3486ab",
       "native": null,
       "status": "web-only",
       "reason": "Not part of the signed-in phone app",

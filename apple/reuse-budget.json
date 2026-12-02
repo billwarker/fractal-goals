@@ -1,12 +1,12 @@
 {
   "about": "Places FractalUI builds by hand what a shared component does, per file (apple/scripts/check-native-reuse.mjs). Budgets only fall.",
-  "total": 1137,
+  "total": 1100,
   "byKind": {
-    "handText": 897,
-    "plainButton": 208,
+    "handText": 865,
+    "plainButton": 204,
     "systemMenu": 14,
     "spinner": 9,
-    "closeGlyph": 7,
+    "closeGlyph": 6,
     "systemDialog": 2
   },
   "files": {
@@ -15,18 +15,18 @@
     "apple/FractalKit/Sources/FractalUI/Activities/TemplatesView.swift": 37,
     "apple/FractalKit/Sources/FractalUI/Analytics/AnalyticsFiltersPane.swift": 17,
     "apple/FractalKit/Sources/FractalUI/Analytics/AnalyticsView.swift": 42,
-    "apple/FractalKit/Sources/FractalUI/Components/ActivitySelector.swift": 29,
+    "apple/FractalKit/Sources/FractalUI/Components/ActivitySelector.swift": 22,
     "apple/FractalKit/Sources/FractalUI/Components/FilterPane.swift": 11,
     "apple/FractalKit/Sources/FractalUI/Components/GoalHierarchy.swift": 6,
-    "apple/FractalKit/Sources/FractalUI/Components/GoalPicker.swift": 15,
+    "apple/FractalKit/Sources/FractalUI/Components/GoalPicker.swift": 9,
     "apple/FractalKit/Sources/FractalUI/Components/MediaAttachmentsView.swift": 14,
     "apple/FractalKit/Sources/FractalUI/Components/SyncIndicator.swift": 7,
     "apple/FractalKit/Sources/FractalUI/Components/WebComponents.swift": 1,
     "apple/FractalKit/Sources/FractalUI/Components/WebModal.swift": 7,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalActivitiesView.swift": 21,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalChartsCarousel.swift": 21,
-    "apple/FractalKit/Sources/FractalUI/Goals/GoalDetailScreens.swift": 57,
-    "apple/FractalKit/Sources/FractalUI/Goals/GoalDetailView.swift": 35,
+    "apple/FractalKit/Sources/FractalUI/Goals/GoalDetailScreens.swift": 56,
+    "apple/FractalKit/Sources/FractalUI/Goals/GoalDetailView.swift": 34,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalFormView.swift": 29,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalTimelineView.swift": 35,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalsTreeView.swift": 5,
@@ -34,7 +34,7 @@
     "apple/FractalKit/Sources/FractalUI/Notes/NoteCardView.swift": 27,
     "apple/FractalKit/Sources/FractalUI/Notes/NotesFilterPane.swift": 33,
     "apple/FractalKit/Sources/FractalUI/Notes/NotesView.swift": 9,
-    "apple/FractalKit/Sources/FractalUI/Programs/ProgramForms.swift": 35,
+    "apple/FractalKit/Sources/FractalUI/Programs/ProgramForms.swift": 17,
     "apple/FractalKit/Sources/FractalUI/Programs/ProgramsView.swift": 130,
     "apple/FractalKit/Sources/FractalUI/Programs/SessionPlanEditor.swift": 49,
     "apple/FractalKit/Sources/FractalUI/Root/AppHeader.swift": 10,
@@ -54,6 +54,6 @@
     "apple/FractalKit/Sources/FractalUI/Sessions/CreateSessionView.swift": 45,
     "apple/FractalKit/Sources/FractalUI/Sessions/SessionsFilterPane.swift": 12,
     "apple/FractalKit/Sources/FractalUI/Sessions/SessionsView.swift": 25,
-    "apple/FractalKit/Sources/FractalUI/Settings/SettingsView.swift": 52
+    "apple/FractalKit/Sources/FractalUI/Settings/SettingsView.swift": 48
   }
 }

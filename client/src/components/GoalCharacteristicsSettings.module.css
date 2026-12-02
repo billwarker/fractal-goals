@@ -50,7 +50,7 @@
 
 .badge,
 .unsaved {
-    padding: 1px 6px;
+    padding: var(--spacing-2xs) 6px;
     border-radius: var(--border-radius-sm);
     font-size: var(--font-size-2xs, 11px);
     white-space: nowrap;

@@ -300,7 +300,7 @@ struct GoalDetailView: View {
     private func header(goal: JSONValue, color: String) -> some View {
         let levels = model.levels
         let text = Color(hex: ThemeColors.adapt(color, dark: dark, minContrast: ThemeColors.textContrast))
-        return VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+        return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             HStack(spacing: 10) {
                 GoalIcon(shape: levels.icon(for: goal), color: Color(hex: color),
                          secondaryColor: Color(hex: model.completed ? levels.completedSecondaryColor(dark: dark)
@@ -312,11 +312,14 @@ struct GoalDetailView: View {
                     .lineLimit(1).truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button(action: close) {
-                    SessionCardView.CloseMark().stroke(Palette.textSecondary, style: StrokeStyle(lineWidth: 2.4 * 20 / 24, lineCap: .round))
-                        .frame(width: 20, height: 20)
+                    FGIcon(WebIcons.close, size: 20)
+                        .foregroundStyle(Palette.textSecondary)
                         .frame(width: Self.closeSize, height: Self.closeSize)
+                        .background(Color.clear)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .frame(width: Self.closeSize, height: Self.closeSize)
                 .accessibilityLabel("Close")
             }
             if screen == .create {
@@ -337,7 +340,7 @@ struct GoalDetailView: View {
                 }
             }
         }
-        .padding(.top, Metric.spacing("xs"))
+        .padding(.top, Metric.spacing("md"))
         .padding(.horizontal, Metric.spacing("lg"))
         .padding(.bottom, screen == .goal && model.tab == .activities ? 14 : 10)
         .background(ThemeColor("color-bg-surface"))

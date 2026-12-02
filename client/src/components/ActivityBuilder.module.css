@@ -11,7 +11,7 @@
 /* Form Layout */
 .formGrid {
     display: grid;
-    gap: 15px;
+    gap: var(--spacing-lg);
 }
 
 .builderForm {
@@ -68,7 +68,7 @@
 .summaryItemContent {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: var(--spacing-2xs);
 }
 
 .summaryLabel {
@@ -170,7 +170,7 @@
 }
 
 .helperText {
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
     margin-top: var(--spacing-xs);
 }

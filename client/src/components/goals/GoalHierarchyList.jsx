@@ -336,13 +336,25 @@ function GoalHierarchyList({
                                 {node.sequence_position}
                             </span>
                         ) : null}
-                        <span
-                            className={`${styles.sessionNodeName} ${node.isLinked ? styles.sessionNodeNameActive : ''} ${!isSelectable ? styles.sessionNodeNameDisabled : ''} ${node.paused ? styles.sessionNodeNamePaused : ''}`}
-                            style={getGoalNameStyle ? getGoalNameStyle(originalNode) : undefined}
-                            onClick={() => handleGoalClick(node)}
-                        >
-                            {node.name}
-                        </span>
+                        {variant === 'session' && onGoalClick && isSelectable ? (
+                            <Button
+                                unstyled
+                                type="button"
+                                className={`${styles.sessionNodeName} ${node.isLinked ? styles.sessionNodeNameActive : ''} ${node.paused ? styles.sessionNodeNamePaused : ''}`}
+                                style={getGoalNameStyle ? getGoalNameStyle(originalNode) : undefined}
+                                onClick={() => handleGoalClick(node)}
+                            >
+                                {node.name}
+                            </Button>
+                        ) : (
+                            <span
+                                className={`${styles.sessionNodeName} ${node.isLinked ? styles.sessionNodeNameActive : ''} ${!isSelectable ? styles.sessionNodeNameDisabled : ''} ${node.paused ? styles.sessionNodeNamePaused : ''}`}
+                                style={getGoalNameStyle ? getGoalNameStyle(originalNode) : undefined}
+                                onClick={() => handleGoalClick(node)}
+                            >
+                                {node.name}
+                            </span>
+                        )}
                         {node.paused ? <span className={styles.assistive}>{pausedLabel(node)}</span> : null}
                         {metaLabel && (
                             typeof metaLabel === 'string' ? (

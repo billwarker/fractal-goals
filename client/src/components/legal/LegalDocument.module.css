@@ -45,7 +45,7 @@
     margin: var(--spacing-3xl) 0 var(--spacing-lg);
     padding-top: var(--spacing-xl);
     border-top: 1px solid var(--color-border);
-    font-size: 1.3125rem;
+    font-size: var(--font-size-2xl);
     letter-spacing: -0.01em;
 }
 
@@ -59,7 +59,7 @@
 
 .document h3 {
     margin: var(--spacing-2xl) 0 var(--spacing-md);
-    font-size: 1.0625rem;
+    font-size: var(--font-size-lg);
 }
 
 .document h4 {
@@ -190,7 +190,7 @@
 
     .document h2 {
         margin-top: 2.25rem;
-        font-size: 1.1875rem;
+        font-size: var(--font-size-xl);
     }
 }
 

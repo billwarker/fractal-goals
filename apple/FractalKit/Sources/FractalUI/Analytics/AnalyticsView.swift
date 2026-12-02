@@ -676,6 +676,7 @@ struct SavedAnalyticsSheet: View {
         static let filtersTop: CGFloat = 14
         static let inputHeight: CGFloat = 38
         static let segmentPadding: CGFloat = 4
+        static let segmentPadH: CGFloat = 10 // web: client/src/components/analytics/SavedAnalyticsModal.module.css .segment
         static let segmentHeight: CGFloat = 30
         static let listGap: CGFloat = 7
         static let rowMinHeight: CGFloat = 52
@@ -726,7 +727,7 @@ struct SavedAnalyticsSheet: View {
                                         Text(filter.label)
                                             .font(Metric.font("xs", weight: active ? .semibold : .regular))
                                             .foregroundStyle(active ? Palette.textPrimary : Palette.textSecondary)
-                                            .padding(.horizontal, Metric.spacing("sm"))
+                                            .padding(.horizontal, Web.segmentPadH)
                                             .frame(minHeight: Web.segmentHeight)
                                             .background(active ? AnyShapeStyle(Palette.card) : AnyShapeStyle(.clear),
                                                         in: RoundedRectangle(cornerRadius: Metric.radius("xs")))
@@ -794,7 +795,7 @@ struct SavedAnalyticsSheet: View {
         let chart = SavedViewChart(layout: view["layout"])
         let category = AnalyticsModel.categories.first { $0.id == chart.category }?.name
         let name = chart.category.flatMap { AnalyticsModel.registry[$0] }?.first { $0.id == chart.visualization }?.name
-        return HStack(alignment: .center, spacing: Metric.spacing("sm")) {
+        return HStack(alignment: .center, spacing: Metric.spacing("md")) {
             Button {
                 previewId = view["id"]?.string
                 showingPreview = true

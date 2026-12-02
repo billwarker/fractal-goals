@@ -40,7 +40,7 @@
 
 .sm {
     font-size: var(--font-size-xs);
-    padding: 5px var(--spacing-md);
+    padding: var(--spacing-xs) var(--spacing-md);
     min-height: 32px;
 }
 

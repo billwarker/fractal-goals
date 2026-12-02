@@ -6,6 +6,7 @@ import SwiftUI
 /// the primary action. Present it with `.fgModal`, which draws the panel and backdrop.
 struct WebModal<Content: View>: View {
     let title: String
+    var closeLabel = "Close"
     var primary: String?
     var secondaryTitle = "Cancel"
     var primaryVariant: FGButtonStyle.Variant?
@@ -18,9 +19,25 @@ struct WebModal<Content: View>: View {
     var usesModalBody = true
     /// True when the web modal fills the available modal height rather than hugging its content.
     var fillHeight = false
+    /// True when `content` manages its own scrolling (e.g. a pinned search bar over a scrolling tree).
+    var customScroll = false
+    /// True when the footer stays pinned beneath the scroll area rather than scrolling with the body.
+    var pinFooter = false
+    /// Optional status/hint line above the footer buttons (e.g. "2 selected" or a picker hint).
+    var footerNote: String? = nil
+    /// Optional leading secondary action in the footer (e.g. "Clear" in filter/goal/activity pickers).
+    var leadingActionTitle: String? = nil
+    var leadingActionDisabled = false
+    var leadingAction: (() -> Void)? = nil
+    /// Override for closing the modal (defaults to SwiftUI `dismiss`).
+    var onClose: (() -> Void)? = nil
     var primaryAction: () -> Void = {}
     @ViewBuilder let content: Content
     @Environment(\.dismiss) private var dismiss
+
+    private func closeModal() {
+        if let onClose { onClose() } else { dismiss() }
+    }
 
     var body: some View {
         let spec = ComponentSpecs.modalCard
@@ -31,14 +48,35 @@ struct WebModal<Content: View>: View {
         let panel = spec[part: "panel"] ?? spec.root
         let modalBody = usesModalBody ? ComponentSpecs.modalBody.root.padding : EdgeInsets()
         let actionVariant = primaryVariant ?? (danger ? .danger : .primary)
+        let footerView = Group {
+            if let primary {
+                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                    if let footerNote {
+                        FGText(footerNote, size: .sm, tone: .secondary)
+                    }
+                    FGModalFooter {
+                        if let leadingActionTitle, let leadingAction {
+                            Button(leadingActionTitle, action: leadingAction)
+                                .buttonStyle(.fg(.secondary, fullWidth: footerFill))
+                                .disabled(leadingActionDisabled)
+                        }
+                        Button(secondaryTitle, action: closeModal)
+                            .buttonStyle(.fg(.secondary, fullWidth: footerFill))
+                        Button(working ? "Saving…" : primary, action: primaryAction)
+                            .buttonStyle(.fg(actionVariant, fullWidth: footerFill))
+                            .disabled(primaryDisabled || working)
+                    }
+                }
+            }
+        }
         VStack(spacing: 0) {
             HStack(alignment: .center) {
                 Text(title).specText(titleBox).lineLimit(2).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
-                Button { dismiss() } label: { FGIcon(WebIcons.close, size: 18) }
+                Button(action: closeModal) { FGIcon(WebIcons.close, size: 18) }
                     .buttonStyle(.fgIcon(.danger))
                     .foregroundStyle(close.foreground)
-                    .accessibilityLabel("Close")
+                    .accessibilityLabel(closeLabel)
             }
             .padding(EdgeInsets(top: header.padding.top, leading: header.padding.leading,
                                 bottom: header.padding.bottom, trailing: header.padding.trailing))
@@ -54,23 +92,26 @@ struct WebModal<Content: View>: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(modalBody)
-                if let primary {
-                    FGModalFooter {
-                        Button(secondaryTitle) { dismiss() }.buttonStyle(.fg(.secondary, fullWidth: footerFill))
-                        Button(working ? "Saving…" : primary, action: primaryAction)
-                            .buttonStyle(.fg(actionVariant, fullWidth: footerFill))
-                            .disabled(primaryDisabled || working)
-                    }
+                if !pinFooter {
+                    footerView
                 }
             }
             .padding(EdgeInsets(top: body.padding.top, leading: body.padding.leading,
                                 bottom: body.padding.bottom, trailing: body.padding.trailing))
 
-            if fillHeight {
+            if customScroll {
+                bodyStack
+                    .frame(maxHeight: fillHeight ? .infinity : nil, alignment: .top)
+            } else if fillHeight {
                 ScrollView { bodyStack }
                     .frame(maxHeight: .infinity)
             } else {
                 FittingScroll { bodyStack }
+            }
+            if pinFooter, primary != nil {
+                Rectangle().fill(panel.border ?? .clear).frame(height: panel.borderWidth)
+                footerView
+                    .padding(.horizontal, body.padding.leading)
             }
         }
     }

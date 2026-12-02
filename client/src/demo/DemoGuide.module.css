@@ -20,7 +20,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-sm);
-    padding: 10px 12px 0 16px;
+    padding: 10px var(--spacing-md) 0 var(--spacing-lg);
 }
 
 .headerTools {
@@ -47,7 +47,7 @@
     border-radius: 50%;
     background: transparent;
     color: var(--color-text-secondary);
-    font-size: 18px;
+    font-size: var(--font-size-xl);
     cursor: pointer;
 }
 
@@ -60,7 +60,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    padding: 10px 16px 0;
+    padding: 10px var(--spacing-lg) 0;
 }
 
 .example {
@@ -96,7 +96,7 @@
 }
 
 .step {
-    padding: 12px 16px 14px;
+    padding: var(--spacing-md) var(--spacing-lg) 14px;
 }
 
 .progress {
@@ -121,7 +121,7 @@
 }
 
 .title {
-    margin: 2px 0 0;
+    margin: var(--spacing-2xs) 0 0;
     font-size: var(--font-size-lg);
     font-weight: 800;
     line-height: var(--line-height-snug);
@@ -137,14 +137,14 @@
 .nav {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: var(--spacing-sm);
     margin-top: 14px;
 }
 
 .primary,
 .secondary {
     min-height: 44px;
-    padding: 8px 14px;
+    padding: var(--spacing-sm) 14px;
     border-radius: var(--border-radius-sm);
     font: inherit;
     font-weight: 800;
@@ -176,8 +176,8 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 4px;
-    padding: 4px 8px;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs) var(--spacing-sm);
     border-top: 1px solid var(--color-border);
     background: var(--color-bg-card-alt);
     border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg);
@@ -185,7 +185,7 @@
 
 .link {
     min-height: 40px;
-    padding: 8px;
+    padding: var(--spacing-sm);
     border: 0;
     background: none;
     color: var(--color-text-secondary);
@@ -214,10 +214,10 @@
 .pill {
     flex-direction: row;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     width: auto;
     max-width: calc(100vw - 32px);
-    padding: 4px 4px 4px 0;
+    padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs) 0;
     border-radius: 999px;
 }
 
@@ -225,7 +225,7 @@
     display: grid;
     min-width: 0;
     min-height: 44px;
-    padding: 4px 8px 4px 18px;
+    padding: var(--spacing-xs) var(--spacing-sm) var(--spacing-xs) 18px;
     border: 0;
     background: none;
     color: inherit;
@@ -245,7 +245,7 @@
 .signupSmall {
     flex: 0 0 auto;
     min-height: 40px;
-    padding: 6px 16px;
+    padding: 6px var(--spacing-lg);
     border: 1px solid var(--color-border-btn);
     border-radius: 999px;
     background: var(--color-brand-primary);
@@ -270,11 +270,11 @@
     }
 
     .header {
-        padding: 6px 8px 0 14px;
+        padding: 6px var(--spacing-sm) 0 14px;
     }
 
     .examples {
-        padding: 4px 14px 0;
+        padding: var(--spacing-xs) 14px 0;
     }
 
     .example {
@@ -287,11 +287,11 @@
     }
 
     .step {
-        padding: 8px 14px 10px;
+        padding: var(--spacing-sm) 14px 10px;
     }
 
     .position {
-        margin-top: 8px;
+        margin-top: var(--spacing-sm);
     }
 
     .title {
@@ -299,7 +299,7 @@
     }
 
     .text {
-        margin-top: 4px;
+        margin-top: var(--spacing-xs);
         font-size: var(--font-size-xs);
         line-height: var(--line-height-base);
     }

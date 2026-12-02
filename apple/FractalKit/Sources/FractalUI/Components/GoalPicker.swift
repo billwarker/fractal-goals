@@ -57,9 +57,9 @@ struct FGGoalPickerPanel: View {
 
         VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             TextField(searchPlaceholder, text: $search)
-                .inputFont(ComponentSpecs.inputDefault.root.fontSize!)
+                .inputFont(ComponentSpecs.inputSm.root.fontSize!)
                 .padding(.horizontal, Layout.searchPadX)
-                .frame(height: ComponentSpecs.inputDefault.parts["field"]!.height)
+                .frame(height: ComponentSpecs.inputSm.parts["field"]!.height)
                 .background(Palette.input, in: RoundedRectangle(cornerRadius: Layout.searchRadius))
                 .overlay(RoundedRectangle(cornerRadius: Layout.searchRadius).strokeBorder(Palette.border, lineWidth: Layout.controlBorder))
                 .accessibilityLabel(searchPlaceholder)
@@ -109,10 +109,8 @@ struct FGGoalPickerPanel: View {
                 )
                 .padding(.vertical, Metric.spacing("xs"))
 
-                ViewThatFits(in: .vertical) {
-                    tree.fixedSize(horizontal: false, vertical: true)
-                    ScrollView { tree }
-                }
+                ScrollView { tree }
+                    .scrollBounceBehavior(.basedOnSize)
             }
         }
         .onAppear {
@@ -321,26 +319,23 @@ struct FGGoalPickerModal: View {
 
     var body: some View {
         let rows = FGGoalHierarchy<EmptyView>.rows(from: options)
-        let card = VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text(title)
-                    .font(Metric.font("sm", weight: .bold))
-                    .foregroundStyle(Palette.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                Button(action: close) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: Layout.closeIconSize, weight: .medium))
-                        .foregroundStyle(Palette.textSecondary)
-                        .frame(width: Layout.closeSize, height: Layout.closeSize)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Close")
+        let card = WebModal(
+            title: title,
+            primary: resolvedConfirmLabel,
+            footerFill: true,
+            usesModalBody: false,
+            customScroll: true,
+            pinFooter: true,
+            footerNote: footerHint,
+            leadingActionTitle: showClear ? "Clear" : nil,
+            leadingActionDisabled: selected.isEmpty,
+            leadingAction: { selected = [] },
+            onClose: close,
+            primaryAction: {
+                apply(Array(selected))
+                close()
             }
-            .padding(.horizontal, Metric.spacing("lg"))
-            .padding(.vertical, Metric.spacing("md"))
-            .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: Layout.dividerHeight) }
-
+        ) {
             FGGoalPickerPanel(
                 variant: variant,
                 rows: rows,
@@ -354,29 +349,9 @@ struct FGGoalPickerModal: View {
                 showAncestorControls: showAncestorControls,
                 initialHideCompleted: initialHideCompleted
             )
-            .padding(.horizontal, Metric.spacing("lg"))
-            .padding(.top, Metric.spacing("md"))
+            .padding(.horizontal, Metric.spacing("xs"))
+            .padding(.top, Metric.spacing("xs"))
             .frame(maxWidth: .infinity, alignment: .topLeading)
-
-            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-                if let footerHint {
-                    Text(footerHint).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
-                }
-                HStack(spacing: Metric.spacing("sm")) {
-                    if showClear {
-                        footerButton("Clear", primary: false) { selected = [] }
-                            .disabled(selected.isEmpty)
-                            .opacity(selected.isEmpty ? Layout.disabledOpacity : 1)
-                    }
-                    footerButton("Cancel", primary: false, action: close)
-                    footerButton(resolvedConfirmLabel, primary: true) {
-                        apply(Array(selected))
-                        close()
-                    }
-                }
-            }
-            .padding(Metric.spacing("md"))
-            .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: Layout.dividerHeight) }
         }
 
         Group {
@@ -400,17 +375,5 @@ struct FGGoalPickerModal: View {
                 seeded = true
             }
         }
-    }
-
-    private func footerButton(_ label: String, primary: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(label)
-                .font(Metric.font("md", weight: .semibold))
-                .foregroundStyle(primary ? AnyShapeStyle(Color.white) : AnyShapeStyle(Palette.textPrimary))
-                .frame(maxWidth: .infinity, minHeight: ComponentSpecs.buttonSecondarySm.root.height)
-                .background(primary ? Palette.brand : Palette.card, in: RoundedRectangle(cornerRadius: Layout.buttonRadius))
-                .overlay(RoundedRectangle(cornerRadius: Layout.buttonRadius).strokeBorder(primary ? Palette.brand : Palette.border, lineWidth: Layout.dividerHeight))
-        }
-        .buttonStyle(.plain)
     }
 }

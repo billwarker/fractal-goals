@@ -1,6 +1,6 @@
 # Overlay parity checklist (iPhone 16e, 2026-12-02)
 
-Frames: 86 of 100. Contents: 9 of 50. From client/scripts/surface-diff.mjs.
+Frames: 90 of 100. Contents: 17 of 50. From client/scripts/surface-diff.mjs.
 
 ## activities
 
@@ -14,23 +14,23 @@ Frames: 86 of 100. Contents: 9 of 50. From client/scripts/surface-diff.mjs.
   - [ ] extra field:name
   - [ ] extra field:unit
   - [ ] extra toggle:multiplicative
-  - [ ] moved field:description (+13,-172.9,-26,-39.7)
+  - [ ] moved field:description (0,-190.2,0,-21)
   - [ ] moved picker:activity group (0,-36.8,0,-3)
   - [ ] moved button:select goals (+20.2,-47.8,-20.2,-27)
-  - [ ] moved toggle:track sets (0,-143.6,-4,0)
-  - [ ] moved toggle:track splits (-4,-143.6,-3.9,0)
-  - [ ] moved toggle:enable metrics (0,-153.6,-3.7,+0.3)
-  - [ ] moved toggle:track progress (-3.7,-153.6,-3.8,+0.3)
-  - [ ] moved picker:delta display overrides root setting (0,-153.2,0,-3)
-  - [ ] moved button:remove metric (+1,-164,0,+2)
-  - [ ] moved toggle:track progress (-16,-155.8,-3.1,0)
-  - [ ] moved toggle:best set metric (-16,-221.2,-50.2,0)
-  - [ ] moved button:remove metric (+1,-207,0,+2)
-  - [ ] moved toggle:track progress (-16,-198.5,-3.1,0)
-  - [ ] moved toggle:best set metric (-16,-264.2,-50.2,+0.3)
-  - [ ] moved button:+ add metric (+237.3,-512.9,-19.9,-27)
-  - [ ] moved button:cancel (0,+174,-2,0)
-  - [ ] moved button:save activity (+2,+174,-2,0)
+  - [ ] moved toggle:track sets (0,-142.3,-4,0)
+  - [ ] moved toggle:track splits (-4,-142.3,-3.9,0)
+  - [ ] moved toggle:enable metrics (0,-152.3,-3.7,+0.3)
+  - [ ] moved toggle:track progress (-3.7,-152.3,-3.8,+0.3)
+  - [ ] moved picker:delta display overrides root setting (0,-151.9,0,-3)
+  - [ ] moved button:remove metric (+1,-162.7,0,+2)
+  - [ ] moved toggle:track progress (-16,-154.5,-3.1,0)
+  - [ ] moved toggle:best set metric (-16,-219.8,-50.2,0)
+  - [ ] moved button:remove metric (+1,-205.7,0,+2)
+  - [ ] moved toggle:track progress (-16,-197.2,-3.1,0)
+  - [ ] moved toggle:best set metric (-16,-262.9,-50.2,+0.3)
+  - [ ] moved button:+ add metric (+237.3,-511.6,-19.9,-27)
+  - [ ] moved button:cancel (0,+182.3,-2,0)
+  - [ ] moved button:save activity (+2,+182.3,-2,0)
 - `activities.manage-metrics` (modals/ManageMetricsModal)
   - [ ] extra button:precision
   - [ ] extra toggle:multiplicative can be multiplied with other multiplicative metrics e g reps weight volume
@@ -49,7 +49,7 @@ Frames: 86 of 100. Contents: 9 of 50. From client/scripts/surface-diff.mjs.
   - [ ] moved field:predefined values (+9,+26.3,-17,0)
   - [ ] moved field:min value (+9,+31,-17,0)
   - [ ] moved field:max value (+9,+23.1,-17,0)
-  - [ ] moved field:description (+22,+24.1,-43,-39.7)
+  - [ ] moved field:description (+9,+15.1,-17,-21)
   - [ ] moved button:close (-4.5,+2.1,+0.2,0)
 - `activities.manage-tags` (modals/ManageActivityTagsModal)
   - [ ] missing picker:filter tag status
@@ -71,45 +71,63 @@ Frames: 86 of 100. Contents: 9 of 50. From client/scripts/surface-diff.mjs.
   - [ ] extra field:name
   - [ ] extra field:unit
   - [ ] extra toggle:multiplicative
-  - [ ] moved field:description (+13,+1.1,-26,-39.7)
+  - [ ] moved field:description (0,-7.9,0,-21)
   - [ ] moved picker:activity group (0,-36.8,0,-3)
   - [ ] moved button:select goals (+20.2,-47.8,-20.2,-27)
-  - [ ] moved toggle:track sets (0,-83.4,-4,0)
-  - [ ] moved toggle:track splits (-4,-83.4,-3.9,0)
-  - [ ] moved toggle:enable metrics (0,-93.5,-3.7,+0.3)
-  - [ ] moved toggle:track progress (-3.7,-93.5,-3.8,+0.3)
-  - [ ] moved picker:delta display overrides root setting (0,-93.1,0,-3)
-  - [ ] moved toggle:track progress (+114.3,-121.3,-3.1,0)
-  - [ ] moved button:+ add metric (+237.3,-250.7,-19.9,-27)
-  - [ ] moved button:cancel (0,+28.7,-2,0)
-  - [ ] moved button:create activity (+2,+28.7,-2,0)
+  - [ ] moved toggle:track sets (0,-81.1,-4,0)
+  - [ ] moved toggle:track splits (-4,-81.1,-3.9,0)
+  - [ ] moved toggle:enable metrics (0,-91.1,-3.7,+0.3)
+  - [ ] moved toggle:track progress (-3.7,-91.1,-3.8,+0.3)
+  - [ ] moved picker:delta display overrides root setting (0,-90.7,0,-3)
+  - [ ] moved toggle:track progress (+114.3,-119,-3.1,0)
+  - [ ] moved button:+ add metric (+237.3,-248.4,-19.9,-27)
+  - [ ] moved button:cancel (0,+37,-2,0)
+  - [ ] moved button:create activity (+2,+37,-2,0)
 - `activities.create-group` (modals/GroupBuilderModal)
   - [ ] moved field:name (0,+7.2,0,-4)
-  - [ ] moved field:description (+13,+11.3,-26,-1.7)
+  - [ ] moved field:description (0,+2.3,0,+17)
   - [ ] moved picker:parent group optional (0,+10.6,0,-7)
   - [ ] moved button:link goals (+12,+3.3,-12,-2.3)
 - `activities.create-circuit` (circuits/CircuitBuilderModal)
   - [ ] moved field:name (0,+28.7,0,-7.8)
-  - [ ] moved field:description (+13,+26.4,-26,-34.1)
+  - [ ] moved field:description (0,+17.4,0,-15.4)
   - [ ] moved picker:activity group no group (0,-1.4,0,-10.8)
   - [ ] moved heading:activity order (0,-13.3,0,+2.6)
   - [ ] moved button:+ add activity (0,-13.6,0,0)
 - `activities.associate-goals` (sessionDetail/ActivityAssociationModal)
+  - [ ] missing button:play jazz guitar at a jam session
+  - [ ] missing button:understand jazz harmony
+  - [ ] missing button:drop 2 voicings in every key
+  - [ ] missing button:drop 2 inversions in c f and b
+  - [ ] missing button:drop 2 inversions in the remaining keys
+  - [ ] missing button:improvise over ii v i
+  - [ ] missing button:guide tone lines through ii v i
+  - [ ] missing button:guide tones in c this week
+  - [ ] missing button:guide tones in f
+  - [ ] missing button:build a standards repertoire
+  - [ ] missing button:learn autumn leaves
+  - [ ] missing button:learn blue bossa
+  - [ ] missing button:memorise the blue bossa head
+  - [ ] missing toggle:select bars 1 8 from memory
+  - [ ] missing toggle:select all descendants of bars 1 8 from memory
+  - [ ] missing button:bars 1 8 from memory
   - [ ] missing toggle:select solo one chorus over blue bossa
   - [ ] missing toggle:select all descendants of solo one chorus over blue bossa
+  - [ ] missing button:solo one chorus over blue bossa
   - [ ] missing toggle:select clean relaxed technique
   - [ ] missing toggle:select all descendants of clean relaxed technique
+  - [ ] missing button:clean relaxed technique
   - [ ] missing toggle:select alternate picking at 160 bpm
   - [ ] missing toggle:select all descendants of alternate picking at 160 bpm
+  - [ ] missing button:alternate picking at 160 bpm
   - [ ] missing button:associate 2 goals
-  - [ ] extra heading:edit activity scale practice
-  - [ ] extra button:close
   - [ ] extra field:description
+  - [ ] extra heading:edit activity scale practice
   - [ ] extra field:activity name
   - [ ] extra field:description
   - [ ] extra field:search goals
-  - [ ] extra toggle:hide completed goals
   - [ ] extra button:activity group
+  - [ ] extra toggle:hide completed goals
   - [ ] extra toggle:select play jazz guitar at a jam session
   - [ ] extra toggle:select all descendants of play jazz guitar at a jam session
   - [ ] extra button:select goals
@@ -126,20 +144,20 @@ Frames: 86 of 100. Contents: 9 of 50. From client/scripts/surface-diff.mjs.
   - [ ] extra button:delta display overrides root setting
   - [ ] extra toggle:select drop 2 inversions in the remaining keys
   - [ ] extra toggle:select all descendants of drop 2 inversions in the remaining keys
+  - [ ] extra button:+ add metric
   - [ ] extra toggle:select improvise over ii v i
   - [ ] extra toggle:select all descendants of improvise over ii v i
-  - [ ] extra button:+ add metric
-  - [ ] extra toggle:select guide tone lines through ii v i
-  - [ ] extra toggle:select all descendants of guide tone lines through ii v i
   - [ ] extra button:remove metric 1
   - [ ] extra field:name
   - [ ] extra field:unit
+  - [ ] extra toggle:select guide tone lines through ii v i
+  - [ ] extra toggle:select all descendants of guide tone lines through ii v i
   - [ ] extra toggle:best set
   - [ ] extra toggle:multiplicative
   - [ ] extra toggle:select guide tones in c this week
   - [ ] extra toggle:select all descendants of guide tones in c this week
-  - [ ] extra toggle:track progress
   - [ ] extra button:apply 2
+  - [ ] extra toggle:track progress
   - [ ] extra toggle:select guide tones in f
   - [ ] extra toggle:select all descendants of guide tones in f
   - [ ] extra button:remove metric 2
@@ -154,60 +172,57 @@ Frames: 86 of 100. Contents: 9 of 50. From client/scripts/surface-diff.mjs.
   - [ ] extra toggle:track progress
   - [ ] extra toggle:select learn blue bossa
   - [ ] extra toggle:select all descendants of learn blue bossa
-  - [ ] extra button:cancel
   - [ ] extra button:save activity
-  - [ ] extra toggle:select memorise the blue bossa head
-  - [ ] extra toggle:select all descendants of memorise the blue bossa head
   - [ ] extra button:cancel
   - [ ] extra button:apply 2
-  - [ ] extra toggle:select bars 1 8 from memory
-  - [ ] extra toggle:select all descendants of bars 1 8 from memory
-  - [ ] moved field:search goals (+4,-9,-8,-5)
-  - [ ] moved toggle:hide completed goals (0,-17.5,+148.3,+7)
-  - [ ] moved toggle:select play jazz guitar at a jam session (+4,-13.5,0,0)
-  - [ ] moved toggle:select all descendants of play jazz guitar at a jam session (+4,-13.5,0,0)
-  - [ ] moved toggle:select understand jazz harmony (+4,-7.5,0,0)
-  - [ ] moved toggle:select all descendants of understand jazz harmony (+4,-7.5,0,0)
-  - [ ] moved toggle:select drop 2 inversions in c f and b (+4,+4.5,0,0)
-  - [ ] moved toggle:select all descendants of drop 2 inversions in c f and b (+4,+4.5,0,0)
-  - [ ] moved toggle:select guide tone lines through ii v i (+4,+8.5,0,0)
-  - [ ] moved toggle:select all descendants of guide tone lines through ii v i (+4,+8.5,0,0)
-  - [ ] moved toggle:select guide tones in c this week (+4,+7.5,0,0)
-  - [ ] moved toggle:select all descendants of guide tones in c this week (+4,+7.5,0,0)
-  - [ ] moved toggle:select guide tones in f (+4,+6.5,0,0)
-  - [ ] moved toggle:select all descendants of guide tones in f (+4,+6.5,0,0)
-  - [ ] moved toggle:select build a standards repertoire (+4,+12.5,0,0)
-  - [ ] moved toggle:select all descendants of build a standards repertoire (+4,+12.5,0,0)
-  - [ ] moved toggle:select learn autumn leaves (+4,+18.5,0,0)
-  - [ ] moved toggle:select all descendants of learn autumn leaves (+4,+18.5,0,0)
-  - [ ] moved toggle:select learn blue bossa (+4,+24.5,0,0)
-  - [ ] moved toggle:select all descendants of learn blue bossa (+4,+24.5,0,0)
-  - [ ] moved toggle:select memorise the blue bossa head (+4,+30.5,0,0)
-  - [ ] moved toggle:select all descendants of memorise the blue bossa head (+4,+30.5,0,0)
-  - [ ] moved toggle:select bars 1 8 from memory (+4,+29.5,0,0)
-  - [ ] moved toggle:select all descendants of bars 1 8 from memory (+4,+29.5,0,0)
-  - [ ] moved button:cancel (-12,+12,+34,0)
+  - [ ] extra toggle:select memorise the blue bossa head
+  - [ ] extra toggle:select all descendants of memorise the blue bossa head
+  - [ ] moved field:search goals (+4,+4,-8,-13)
+  - [ ] moved toggle:hide completed goals (0,-12.5,+148.3,+7)
+  - [ ] moved toggle:select play jazz guitar at a jam session (+4,-8.5,0,0)
+  - [ ] moved toggle:select all descendants of play jazz guitar at a jam session (+4,-8.5,0,0)
+  - [ ] moved toggle:select drop 2 inversions in c f and b (+4,+9.5,0,0)
+  - [ ] moved toggle:select all descendants of drop 2 inversions in c f and b (+4,+9.5,0,0)
+  - [ ] moved toggle:select drop 2 inversions in the remaining keys (+4,+8.5,0,0)
+  - [ ] moved toggle:select all descendants of drop 2 inversions in the remaining keys (+4,+8.5,0,0)
+  - [ ] moved toggle:select improvise over ii v i (+4,+7.5,0,0)
+  - [ ] moved toggle:select all descendants of improvise over ii v i (+4,+7.5,0,0)
+  - [ ] moved toggle:select guide tone lines through ii v i (+4,+13.5,0,0)
+  - [ ] moved toggle:select all descendants of guide tone lines through ii v i (+4,+13.5,0,0)
+  - [ ] moved toggle:select guide tones in c this week (+4,+12.5,0,0)
+  - [ ] moved toggle:select all descendants of guide tones in c this week (+4,+12.5,0,0)
+  - [ ] moved toggle:select guide tones in f (+4,+11.5,0,0)
+  - [ ] moved toggle:select all descendants of guide tones in f (+4,+11.5,0,0)
+  - [ ] moved toggle:select build a standards repertoire (+4,+17.5,0,0)
+  - [ ] moved toggle:select all descendants of build a standards repertoire (+4,+17.5,0,0)
+  - [ ] moved toggle:select learn autumn leaves (+4,+23.5,0,0)
+  - [ ] moved toggle:select all descendants of learn autumn leaves (+4,+23.5,0,0)
+  - [ ] moved toggle:select learn blue bossa (+4,+29.5,0,0)
+  - [ ] moved toggle:select all descendants of learn blue bossa (+4,+29.5,0,0)
+  - [ ] moved toggle:select memorise the blue bossa head (+4,+35.5,0,0)
+  - [ ] moved toggle:select all descendants of memorise the blue bossa head (+4,+35.5,0,0)
+  - [ ] moved button:cancel (+4,+6,+16,-6)
 
 ## analytics
 
-- `analytics.saved` (analytics/AnalyticsViewsModal)
-  - [ ] moved button:all (+1,-1.6,-4.2,0)
-  - [ ] moved button:views (-3.2,-1.6,-4.5,0)
-  - [ ] moved button:dashboards (-7.7,-1.6,-4.4,0)
-  - [ ] moved button:on goals (-12.1,-1.6,-4.3,0)
-  - [ ] moved button:pinned (-16.4,-1.6,-4.3,0)
-  - [ ] moved button:scales tempo against reps activities metric scatter plot updated dec 1 2026 never opened (-1,-1.6,+4.8,+2.1)
-- `analytics.sidebar` (layout/ResponsiveSidePane)
-  - [ ] missing button:collapse filters panel
-  - [ ] missing button:tags
-  - [ ] moved button:hide (-4.7,+1,+4.7,-1)
-  - [ ] moved button:time range (0,-6,+12.4,+2)
-  - [ ] moved button:goals (+14.4,-6,+7.4,+2)
-  - [ ] moved button:activities (+23.8,-6,+10.5,+2)
-  - [ ] moved button:session template (0,-2,+17.9,+2)
-  - [ ] moved button:program day (+19.9,-2,+13.5,+2)
-  - [ ] moved button:hide (-33.4,-214,+33.4,+26)
 - `analytics.add-to-goals` (analytics/AddViewToGoalsModal)
+  - [ ] missing button:play jazz guitar at a jam session
+  - [ ] missing button:understand jazz harmony
+  - [ ] missing button:drop 2 voicings in every key
+  - [ ] missing button:drop 2 inversions in c f and b
+  - [ ] missing button:drop 2 inversions in the remaining keys
+  - [ ] missing button:improvise over ii v i
+  - [ ] missing button:guide tone lines through ii v i
+  - [ ] missing button:guide tones in c this week
+  - [ ] missing button:guide tones in f
+  - [ ] missing button:build a standards repertoire
+  - [ ] missing button:learn autumn leaves
+  - [ ] missing button:learn blue bossa
+  - [ ] missing button:memorise the blue bossa head
+  - [ ] missing button:bars 1 8 from memory
+  - [ ] missing button:solo one chorus over blue bossa
+  - [ ] missing button:clean relaxed technique
+  - [ ] missing button:alternate picking at 160 bpm
   - [ ] missing button:clear
   - [ ] extra toggle:select improvise over ii v i
   - [ ] extra toggle:select all ancestors of improvise over ii v i
@@ -221,126 +236,79 @@ Frames: 86 of 100. Contents: 9 of 50. From client/scripts/surface-diff.mjs.
   - [ ] extra toggle:select guide tones in c this week
   - [ ] extra toggle:select all ancestors of guide tones in c this week
   - [ ] extra toggle:select all descendants of guide tones in c this week
-  - [ ] moved heading:show scales tempo against reps on goals (+4,+8.2,0,-24.4)
-  - [ ] moved button:close (+16,+12,-32,-32)
-  - [ ] moved field:search goals (+4,-9,-8,-5)
-  - [ ] moved toggle:hide completed goals (0,-17.5,+148.3,+7)
-  - [ ] moved toggle:select play jazz guitar at a jam session (+4,-13.5,0,0)
-  - [ ] moved toggle:select all ancestors of play jazz guitar at a jam session (+4,-13.5,0,0)
-  - [ ] moved toggle:select all descendants of play jazz guitar at a jam session (+4,-13.5,0,0)
-  - [ ] moved toggle:select understand jazz harmony (+4,-20.5,0,0)
-  - [ ] moved toggle:select all ancestors of understand jazz harmony (+4,-20.5,0,0)
-  - [ ] moved toggle:select all descendants of understand jazz harmony (+4,-20.5,0,0)
-  - [ ] moved toggle:select drop 2 voicings in every key (+4,+144.5,0,0)
-  - [ ] moved toggle:select all ancestors of drop 2 voicings in every key (+4,+144.5,0,0)
-  - [ ] moved toggle:select all descendants of drop 2 voicings in every key (+4,+144.5,0,0)
-  - [ ] moved toggle:select drop 2 inversions in c f and b (+4,+189.5,0,0)
-  - [ ] moved toggle:select all ancestors of drop 2 inversions in c f and b (+4,+189.5,0,0)
-  - [ ] moved toggle:select all descendants of drop 2 inversions in c f and b (+4,+189.5,0,0)
-  - [ ] moved toggle:select drop 2 inversions in the remaining keys (+4,+96.5,0,0)
-  - [ ] moved toggle:select all ancestors of drop 2 inversions in the remaining keys (+4,+96.5,0,0)
-  - [ ] moved toggle:select all descendants of drop 2 inversions in the remaining keys (+4,+96.5,0,0)
-  - [ ] moved toggle:select improvise over ii v i (+4,-422,0,0)
-  - [ ] moved toggle:select all ancestors of improvise over ii v i (+4,-422,0,0)
-  - [ ] moved toggle:select all descendants of improvise over ii v i (+4,-422,0,0)
-  - [ ] moved toggle:select guide tone lines through ii v i (+4,-416,0,0)
-  - [ ] moved toggle:select all ancestors of guide tone lines through ii v i (+4,-416,0,0)
-  - [ ] moved toggle:select all descendants of guide tone lines through ii v i (+4,-416,0,0)
-  - [ ] moved toggle:select guide tones in c this week (+4,-377,0,0)
-  - [ ] moved toggle:select all ancestors of guide tones in c this week (+4,-377,0,0)
-  - [ ] moved toggle:select all descendants of guide tones in c this week (+4,-377,0,0)
-  - [ ] moved toggle:select guide tones in f (+4,-464,0,0)
-  - [ ] moved toggle:select all ancestors of guide tones in f (+4,-464,0,0)
-  - [ ] moved toggle:select all descendants of guide tones in f (+4,-464,0,0)
-  - [ ] moved toggle:select build a standards repertoire (+4,-51,0,0)
-  - [ ] moved toggle:select all ancestors of build a standards repertoire (+4,-51,0,0)
-  - [ ] moved toggle:select all descendants of build a standards repertoire (+4,-51,0,0)
-  - [ ] moved toggle:select learn autumn leaves (+4,-58,0,0)
-  - [ ] moved toggle:select all ancestors of learn autumn leaves (+4,-58,0,0)
-  - [ ] moved toggle:select all descendants of learn autumn leaves (+4,-58,0,0)
-  - [ ] moved toggle:select learn blue bossa (+4,-65,0,0)
-  - [ ] moved toggle:select all ancestors of learn blue bossa (+4,-65,0,0)
-  - [ ] moved toggle:select all descendants of learn blue bossa (+4,-65,0,0)
-  - [ ] moved toggle:select memorise the blue bossa head (+4,-59,0,0)
-  - [ ] moved toggle:select all ancestors of memorise the blue bossa head (+4,-59,0,0)
-  - [ ] moved toggle:select all descendants of memorise the blue bossa head (+4,-59,0,0)
-  - [ ] moved toggle:select bars 1 8 from memory (+4,-60,0,0)
-  - [ ] moved toggle:select all ancestors of bars 1 8 from memory (+4,-60,0,0)
-  - [ ] moved toggle:select all descendants of bars 1 8 from memory (+4,-60,0,0)
-  - [ ] moved toggle:select solo one chorus over blue bossa (+4,-61,0,0)
-  - [ ] moved toggle:select all ancestors of solo one chorus over blue bossa (+4,-61,0,0)
-  - [ ] moved toggle:select all descendants of solo one chorus over blue bossa (+4,-61,0,0)
-  - [ ] moved toggle:select clean relaxed technique (+4,-62,0,0)
-  - [ ] moved toggle:select all ancestors of clean relaxed technique (+4,-62,0,0)
-  - [ ] moved toggle:select all descendants of clean relaxed technique (+4,-62,0,0)
-  - [ ] moved toggle:select alternate picking at 160 bpm (+4,-69,0,0)
-  - [ ] moved toggle:select all ancestors of alternate picking at 160 bpm (+4,-69,0,0)
-  - [ ] moved toggle:select all descendants of alternate picking at 160 bpm (+4,-69,0,0)
-  - [ ] moved button:cancel (-113.6,+12,+76.3,0)
-  - [ ] moved button:save (-37.3,+12,+49.3,0)
+  - [ ] moved heading:show scales tempo against reps on goals (0,-2.7,0,+5.6)
+  - [ ] moved field:search goals (+4,+4.3,-8,-13)
+  - [ ] moved toggle:hide completed goals (0,-12.2,+148.3,+7)
+  - [ ] moved toggle:select play jazz guitar at a jam session (+4,-8.2,0,0)
+  - [ ] moved toggle:select all ancestors of play jazz guitar at a jam session (+4,-8.2,0,0)
+  - [ ] moved toggle:select all descendants of play jazz guitar at a jam session (+4,-8.2,0,0)
+  - [ ] moved toggle:select understand jazz harmony (+4,-15.2,0,0)
+  - [ ] moved toggle:select all ancestors of understand jazz harmony (+4,-15.2,0,0)
+  - [ ] moved toggle:select all descendants of understand jazz harmony (+4,-15.2,0,0)
+  - [ ] moved toggle:select drop 2 voicings in every key (+4,+149.8,0,0)
+  - [ ] moved toggle:select all ancestors of drop 2 voicings in every key (+4,+149.8,0,0)
+  - [ ] moved toggle:select all descendants of drop 2 voicings in every key (+4,+149.8,0,0)
+  - [ ] moved toggle:select drop 2 inversions in c f and b (+4,+177.3,0,0)
+  - [ ] moved toggle:select all ancestors of drop 2 inversions in c f and b (+4,+177.3,0,0)
+  - [ ] moved toggle:select all descendants of drop 2 inversions in c f and b (+4,+177.3,0,0)
+  - [ ] moved toggle:select drop 2 inversions in the remaining keys (+4,+66.8,0,0)
+  - [ ] moved toggle:select all ancestors of drop 2 inversions in the remaining keys (+4,+66.8,0,0)
+  - [ ] moved toggle:select all descendants of drop 2 inversions in the remaining keys (+4,+66.8,0,0)
+  - [ ] moved toggle:select improvise over ii v i (+4,-489,0,0)
+  - [ ] moved toggle:select all ancestors of improvise over ii v i (+4,-489,0,0)
+  - [ ] moved toggle:select all descendants of improvise over ii v i (+4,-489,0,0)
+  - [ ] moved toggle:select guide tone lines through ii v i (+4,-483,0,0)
+  - [ ] moved toggle:select all ancestors of guide tone lines through ii v i (+4,-483,0,0)
+  - [ ] moved toggle:select all descendants of guide tone lines through ii v i (+4,-483,0,0)
+  - [ ] moved toggle:select guide tones in c this week (+4,-461.5,0,0)
+  - [ ] moved toggle:select all ancestors of guide tones in c this week (+4,-461.5,0,0)
+  - [ ] moved toggle:select all descendants of guide tones in c this week (+4,-461.5,0,0)
+  - [ ] moved toggle:select guide tones in f (+4,-566,0,0)
+  - [ ] moved toggle:select all ancestors of guide tones in f (+4,-566,0,0)
+  - [ ] moved toggle:select all descendants of guide tones in f (+4,-566,0,0)
+  - [ ] moved toggle:select build a standards repertoire (+4,-115.7,0,0)
+  - [ ] moved toggle:select all ancestors of build a standards repertoire (+4,-115.7,0,0)
+  - [ ] moved toggle:select all descendants of build a standards repertoire (+4,-115.7,0,0)
+  - [ ] moved toggle:select learn autumn leaves (+4,-122.7,0,0)
+  - [ ] moved toggle:select all ancestors of learn autumn leaves (+4,-122.7,0,0)
+  - [ ] moved toggle:select all descendants of learn autumn leaves (+4,-122.7,0,0)
+  - [ ] moved toggle:select learn blue bossa (+4,-129.7,0,0)
+  - [ ] moved toggle:select all ancestors of learn blue bossa (+4,-129.7,0,0)
+  - [ ] moved toggle:select all descendants of learn blue bossa (+4,-129.7,0,0)
+  - [ ] moved toggle:select memorise the blue bossa head (+4,-123.7,0,0)
+  - [ ] moved toggle:select all ancestors of memorise the blue bossa head (+4,-123.7,0,0)
+  - [ ] moved toggle:select all descendants of memorise the blue bossa head (+4,-123.7,0,0)
+  - [ ] moved toggle:select bars 1 8 from memory (+4,-142.2,0,0)
+  - [ ] moved toggle:select all ancestors of bars 1 8 from memory (+4,-142.2,0,0)
+  - [ ] moved toggle:select all descendants of bars 1 8 from memory (+4,-142.2,0,0)
+  - [ ] moved toggle:select solo one chorus over blue bossa (+4,-160.7,0,0)
+  - [ ] moved toggle:select all ancestors of solo one chorus over blue bossa (+4,-160.7,0,0)
+  - [ ] moved toggle:select all descendants of solo one chorus over blue bossa (+4,-160.7,0,0)
+  - [ ] moved toggle:select clean relaxed technique (+4,-179.2,0,0)
+  - [ ] moved toggle:select all ancestors of clean relaxed technique (+4,-179.2,0,0)
+  - [ ] moved toggle:select all descendants of clean relaxed technique (+4,-179.2,0,0)
+  - [ ] moved toggle:select alternate picking at 160 bpm (+4,-186.2,0,0)
+  - [ ] moved toggle:select all ancestors of alternate picking at 160 bpm (+4,-186.2,0,0)
+  - [ ] moved toggle:select all descendants of alternate picking at 160 bpm (+4,-186.2,0,0)
+  - [ ] moved button:cancel (-97.6,+6,+58.3,-6)
+  - [ ] moved button:save (-35.3,+6,+31.3,-6)
 
 ## goals
 
 - `goals.detail` (modals/GoalModal)
   - [ ] missing button:mark complete
   - [ ] extra button:+ add chart
-  - [ ] moved button:close (+6,-5.7,-12,-12)
-  - [ ] moved button:details (0,-15.9,0,0)
-  - [ ] moved button:timeline (0,-15.9,0,0)
-  - [ ] moved button:activities (0,-15.9,0,0)
-  - [ ] moved button:notes (0,-15.9,0,0)
-- `goals.detail.options` (modals/GoalModal)
-  - [ ] moved button:close (+6,-5.7,-12,-12)
-  - [ ] moved button:details (0,-15.9,0,0)
-  - [ ] moved button:timeline (0,-15.9,0,0)
-  - [ ] moved button:activities (0,-15.9,0,0)
-  - [ ] moved button:notes (0,-15.9,0,0)
-  - [ ] moved button:copy goal duplicate the current goal and open the copy in edit mode (0,-15.9,0,-19.4)
-  - [ ] moved button:pause goal pause progress tracking and block completion until resumed (0,-35.4,0,-1.4)
-  - [ ] moved button:move goal choose any eligible parent from the hierarchy (0,-36.8,0,-2.1)
-  - [ ] moved button:sequence order this goal with same level siblings so each begins when the one before completes (0,-38.9,0,-1.8)
-  - [ ] moved button:convert level no compatible level changes are available for this goal (0,-40.7,0,-1.7)
-  - [ ] moved button:delete goal remove this goal and its descendants (0,-42.4,0,-2.1)
 - `goals.detail.edit` (modals/GoalModal)
-  - [ ] moved button:close (+6,-5.7,-12,-12)
-  - [ ] moved button:details (0,-15.9,0,0)
-  - [ ] moved button:timeline (0,-15.9,0,0)
-  - [ ] moved button:activities (0,-15.9,0,0)
-  - [ ] moved button:notes (0,-15.9,0,0)
-  - [ ] moved field:name (0,-18.9,0,+1)
-  - [ ] moved field:description (+10,-16.8,+26,-18.7)
-  - [ ] moved button:attach pictures video or audio (-319,+61.6,+153.3,-22.3)
-  - [ ] moved button:activity threshold (0,-8.5,0,-5.2)
-  - [ ] moved button:all child goals (0,-8.5,0,-7.2)
-  - [ ] moved button:manually (0,-8.5,0,-7.2)
+  - [ ] moved picker:start date (0,+0.3,-2,-10)
+  - [ ] moved picker:deadline (+2,+0.3,-2,-10)
+  - [ ] moved button:activity threshold (0,-14.5,0,-0.2)
+  - [ ] moved button:all child goals (0,-14.5,0,-0.2)
+  - [ ] moved button:manually (0,-14.5,0,-0.2)
 - `goals.detail.move` (goals/GoalOptionsView)
   - [ ] extra button:build a standards repertoire
-  - [ ] extra button:clean relaxed technique
-  - [ ] extra button:understand jazz harmony
-  - [ ] moved button:close (+6,-5.7,-12,-12)
-  - [ ] moved button:details (0,-15.9,0,0)
-  - [ ] moved button:timeline (0,-15.9,0,0)
-  - [ ] moved button:activities (0,-15.9,0,0)
-  - [ ] moved button:notes (0,-15.9,0,0)
-  - [ ] moved button:back (0,-15.9,-1.4,-8)
-  - [ ] moved field:search eligible parents (+10,-14.6,-20,-21)
-- `goals.detail.delete` (goals/GoalDeleteConfirmSubView)
-  - [ ] moved button:close (+6,-5.7,-12,-12)
-  - [ ] moved button:details (0,-15.9,0,0)
-  - [ ] moved button:timeline (0,-15.9,0,0)
-  - [ ] moved button:activities (0,-15.9,0,0)
-  - [ ] moved button:notes (0,-15.9,0,0)
-  - [ ] moved button:back (0,-15.9,-1.4,-8)
-  - [ ] moved field:type delete to confirm (0,-19,0,-3)
-  - [ ] moved button:delete goal (0,-22,0,-2)
-- `goals.detail.complete` (goals/GoalCompletionModal)
-  - [ ] moved button:close (+6,-5.7,-12,-12)
-  - [ ] moved button:details (0,-15.9,0,0)
-  - [ ] moved button:timeline (0,-15.9,0,0)
-  - [ ] moved button:activities (0,-15.9,0,0)
-  - [ ] moved button:notes (0,-15.9,0,0)
-  - [ ] moved field:goal completion note optional (+10,-17.1,+26,-38.7)
-  - [ ] moved button:attach pictures video or audio (-319,+82.2,+153.3,-22.3)
+  - [ ] moved field:search eligible parents (+10,+5.1,-20,-21)
+  - [ ] moved button:understand jazz harmony (-64,+43.8,+166.8,+10.3)
+  - [ ] moved button:clean relaxed technique (-64,-58.6,+172,+10.3)
 - `goals.detail.add-child` (modals/GoalModal)
   - [ ] frame (light): x 0, y -27.3, width 0, height -2.3
   - [ ] frame (dark): x 0, y -27.3, width 0, height -2.3
@@ -353,28 +321,20 @@ Frames: 86 of 100. Contents: 9 of 50. From client/scripts/surface-diff.mjs.
   - [ ] extra heading:comping with backing track
   - [ ] extra heading:available activities groups
   - [ ] extra field:search activities
-  - [ ] moved button:close (+6,-5.7,-12,-12)
-  - [ ] moved button:details (0,-15.9,0,0)
-  - [ ] moved button:timeline (0,-15.9,0,0)
-  - [ ] moved button:activities (0,-15.9,0,0)
-  - [ ] moved button:notes (0,-15.9,0,0)
-  - [ ] moved toggle: (-12.2,-34.9,+30,+30)
-  - [ ] moved heading:available activities groups (+1,-110.5,0,+0.8)
-  - [ ] moved field:search activities (+1,-115.8,-2,+5)
-  - [ ] moved button:select scale practice (+1,+74.1,-2,+2.7)
-  - [ ] moved button:select transcription (+1,+76.8,-2,+2.3)
-  - [ ] moved button:select voicing drill (+1,+79.1,-2,+2.7)
-  - [ ] moved button:+ create new activity definition (+1,+64.8,-2,+10)
-  - [ ] moved button:+ copy existing activity definition (+1,+70.8,-2,+10)
-  - [ ] moved button:+ create new group (+1,+76.8,-2,+10)
-  - [ ] moved heading:ungrouped (0,-576.1,0,+2.1)
-  - [ ] moved heading:comping with backing track (-13,-792.8,0,+27.1)
+  - [ ] moved toggle: (-12.2,-14.9,+30,+30)
+  - [ ] moved heading:available activities groups (+1,-113.6,0,+0.8)
+  - [ ] moved field:search activities (+1,-118.8,-2,-3)
+  - [ ] moved button:select scale practice (+1,+104.8,-2,0)
+  - [ ] moved button:select transcription (+1,+104.8,-2,0)
+  - [ ] moved button:select voicing drill (+1,+104.8,-2,0)
+  - [ ] moved button:+ create new activity definition (+1,+87.8,-2,+10)
+  - [ ] moved button:+ copy existing activity definition (+1,+93.8,-2,+10)
+  - [ ] moved button:+ create new group (+1,+99.8,-2,+10)
+  - [ ] moved heading:ungrouped (0,-556.3,0,+2.1)
+  - [ ] moved heading:comping with backing track (-13,-795.8,0,+27.1)
   - [ ] moved button:cancel (-2,+3,-104.4,0)
   - [ ] moved button:clear (-106.4,+3,-104.4,0)
   - [ ] moved button:add selected none selected (-210.7,+3,-104.4,0)
-- `goals.detail.add-chart` (goalCharts/AddGoalChartMenu)
-  - [ ] frame (light): x +8, y -4.7, width 0, height +0.1
-  - [ ] frame (dark): x +8, y -4.7, width 0, height +0.1
 
 ## notes
 
@@ -417,19 +377,33 @@ Frames: 86 of 100. Contents: 9 of 50. From client/scripts/surface-diff.mjs.
   - [ ] moved heading:goals (0,-12.9,0,+2.1)
   - [ ] moved button:choose goals (0,-12,0,0)
 - `notes.filter-activity` (common/OptionSelectionModal)
-  - [ ] moved heading:filter by activity (+3,-7.4,0,+0.8)
-  - [ ] moved button:close activity picker (+17,+9,-32,-32)
-  - [ ] moved field:search activities (+1,+3,-2,+5)
-  - [ ] moved button:select comping with backing track (+1,-10.7,-2,+2.7)
-  - [ ] moved button:select scale practice (+1,-8,-2,+2.3)
-  - [ ] moved button:select transcription (+1,-5.7,-2,+2.7)
-  - [ ] moved button:clear (-7,-7.3,+6,+10)
-  - [ ] moved button:cancel (-3,-7.3,+6,+10)
-  - [ ] moved button:apply 0 (+1,-7.3,+6,+10)
+  - [ ] moved heading:filter by activity (-3,-6.7,0,+7.4)
+  - [ ] moved field:search activities (-1,+8,+2,-3)
+  - [ ] moved button:select comping with backing track (-1,+5,+2,0)
+  - [ ] moved button:select scale practice (-1,+5,+2,0)
+  - [ ] moved button:select transcription (-1,+5,+2,0)
+  - [ ] moved button:select voicing drill (-1,+5,+2,0)
+  - [ ] moved button:clear (+9,-1.9,-7.3,+4)
+  - [ ] moved button:cancel (+3.7,-1.9,-7.3,+4)
+  - [ ] moved button:apply 0 (-1.7,-1.9,-7.3,+4)
 - `notes.filter-goal` (goals/GoalPicker)
-  - [ ] extra toggle:select understand jazz harmony
-  - [ ] extra toggle:select all ancestors of understand jazz harmony
-  - [ ] extra toggle:select all descendants of understand jazz harmony
+  - [ ] missing button:play jazz guitar at a jam session
+  - [ ] missing button:understand jazz harmony
+  - [ ] missing button:drop 2 voicings in every key
+  - [ ] missing button:drop 2 inversions in c f and b
+  - [ ] missing button:drop 2 inversions in the remaining keys
+  - [ ] missing button:improvise over ii v i
+  - [ ] missing button:guide tone lines through ii v i
+  - [ ] missing button:guide tones in c this week
+  - [ ] missing button:guide tones in f
+  - [ ] missing button:build a standards repertoire
+  - [ ] missing button:learn autumn leaves
+  - [ ] missing button:learn blue bossa
+  - [ ] missing button:memorise the blue bossa head
+  - [ ] missing button:bars 1 8 from memory
+  - [ ] missing button:solo one chorus over blue bossa
+  - [ ] missing button:clean relaxed technique
+  - [ ] missing button:alternate picking at 160 bpm
   - [ ] extra toggle:select drop 2 voicings in every key
   - [ ] extra toggle:select all ancestors of drop 2 voicings in every key
   - [ ] extra toggle:select all descendants of drop 2 voicings in every key
@@ -439,64 +413,69 @@ Frames: 86 of 100. Contents: 9 of 50. From client/scripts/surface-diff.mjs.
   - [ ] extra toggle:select drop 2 inversions in the remaining keys
   - [ ] extra toggle:select all ancestors of drop 2 inversions in the remaining keys
   - [ ] extra toggle:select all descendants of drop 2 inversions in the remaining keys
-  - [ ] moved button:close (+17,+11,-32,-32)
-  - [ ] moved field:search goals (+3,-10,-6,-5)
-  - [ ] moved toggle:hide completed goals (-1,-18.5,+148.3,+7)
-  - [ ] moved toggle:select play jazz guitar at a jam session (+3,-14.5,0,0)
-  - [ ] moved toggle:select all ancestors of play jazz guitar at a jam session (+3,-14.5,0,0)
-  - [ ] moved toggle:select all descendants of play jazz guitar at a jam session (+3,-14.5,0,0)
-  - [ ] moved toggle:select understand jazz harmony (+3,-242.5,0,0)
-  - [ ] moved toggle:select all ancestors of understand jazz harmony (+3,-242.5,0,0)
-  - [ ] moved toggle:select all descendants of understand jazz harmony (+3,-242.5,0,0)
-  - [ ] moved toggle:select drop 2 voicings in every key (+3,-236.5,0,0)
-  - [ ] moved toggle:select all ancestors of drop 2 voicings in every key (+3,-236.5,0,0)
-  - [ ] moved toggle:select all descendants of drop 2 voicings in every key (+3,-236.5,0,0)
-  - [ ] moved toggle:select drop 2 inversions in c f and b (+3,-237.5,0,0)
-  - [ ] moved toggle:select all ancestors of drop 2 inversions in c f and b (+3,-237.5,0,0)
-  - [ ] moved toggle:select all descendants of drop 2 inversions in c f and b (+3,-237.5,0,0)
-  - [ ] moved toggle:select drop 2 inversions in the remaining keys (+3,-238.5,0,0)
-  - [ ] moved toggle:select all ancestors of drop 2 inversions in the remaining keys (+3,-238.5,0,0)
-  - [ ] moved toggle:select all descendants of drop 2 inversions in the remaining keys (+3,-238.5,0,0)
-  - [ ] moved toggle:select improvise over ii v i (+3,-5.5,0,0)
-  - [ ] moved toggle:select all ancestors of improvise over ii v i (+3,-5.5,0,0)
-  - [ ] moved toggle:select all descendants of improvise over ii v i (+3,-5.5,0,0)
-  - [ ] moved toggle:select build a standards repertoire (+3,+4.5,0,0)
-  - [ ] moved toggle:select all ancestors of build a standards repertoire (+3,+4.5,0,0)
-  - [ ] moved toggle:select all descendants of build a standards repertoire (+3,+4.5,0,0)
-  - [ ] moved toggle:select learn autumn leaves (+3,+10.5,0,0)
-  - [ ] moved toggle:select all ancestors of learn autumn leaves (+3,+10.5,0,0)
-  - [ ] moved toggle:select all descendants of learn autumn leaves (+3,+10.5,0,0)
-  - [ ] moved toggle:select learn blue bossa (+3,+16.5,0,0)
-  - [ ] moved toggle:select all ancestors of learn blue bossa (+3,+16.5,0,0)
-  - [ ] moved toggle:select all descendants of learn blue bossa (+3,+16.5,0,0)
-  - [ ] moved toggle:select memorise the blue bossa head (+3,+22.5,0,0)
-  - [ ] moved toggle:select all ancestors of memorise the blue bossa head (+3,+22.5,0,0)
-  - [ ] moved toggle:select all descendants of memorise the blue bossa head (+3,+22.5,0,0)
-  - [ ] moved toggle:select bars 1 8 from memory (+3,+21.5,0,0)
-  - [ ] moved toggle:select all ancestors of bars 1 8 from memory (+3,+21.5,0,0)
-  - [ ] moved toggle:select all descendants of bars 1 8 from memory (+3,+21.5,0,0)
-  - [ ] moved toggle:select solo one chorus over blue bossa (+3,+20.5,0,0)
-  - [ ] moved toggle:select all ancestors of solo one chorus over blue bossa (+3,+20.5,0,0)
-  - [ ] moved toggle:select all descendants of solo one chorus over blue bossa (+3,+20.5,0,0)
-  - [ ] moved toggle:select clean relaxed technique (+3,+19.5,0,0)
-  - [ ] moved toggle:select all ancestors of clean relaxed technique (+3,+19.5,0,0)
-  - [ ] moved toggle:select all descendants of clean relaxed technique (+3,+19.5,0,0)
-  - [ ] moved toggle:select alternate picking at 160 bpm (+3,+25.5,0,0)
-  - [ ] moved toggle:select all ancestors of alternate picking at 160 bpm (+3,+25.5,0,0)
-  - [ ] moved toggle:select all descendants of alternate picking at 160 bpm (+3,+25.5,0,0)
-  - [ ] moved button:clear (-13,+13,+17.7,0)
-  - [ ] moved button:cancel (+4.7,+13,+17.7,0)
-  - [ ] moved button:apply 0 (+22.4,+13,-9.4,0)
+  - [ ] extra toggle:select improvise over ii v i
+  - [ ] extra toggle:select all ancestors of improvise over ii v i
+  - [ ] extra toggle:select all descendants of improvise over ii v i
+  - [ ] moved field:search goals (+3,+3,-6,-13)
+  - [ ] moved toggle:hide completed goals (-1,-13.5,+148.3,+7)
+  - [ ] moved toggle:select play jazz guitar at a jam session (+3,-9.5,0,0)
+  - [ ] moved toggle:select all ancestors of play jazz guitar at a jam session (+3,-9.5,0,0)
+  - [ ] moved toggle:select all descendants of play jazz guitar at a jam session (+3,-9.5,0,0)
+  - [ ] moved toggle:select drop 2 voicings in every key (+3,-268.5,0,0)
+  - [ ] moved toggle:select all ancestors of drop 2 voicings in every key (+3,-268.5,0,0)
+  - [ ] moved toggle:select all descendants of drop 2 voicings in every key (+3,-268.5,0,0)
+  - [ ] moved toggle:select drop 2 inversions in c f and b (+3,-269.5,0,0)
+  - [ ] moved toggle:select all ancestors of drop 2 inversions in c f and b (+3,-269.5,0,0)
+  - [ ] moved toggle:select all descendants of drop 2 inversions in c f and b (+3,-269.5,0,0)
+  - [ ] moved toggle:select drop 2 inversions in the remaining keys (+3,-270.5,0,0)
+  - [ ] moved toggle:select all ancestors of drop 2 inversions in the remaining keys (+3,-270.5,0,0)
+  - [ ] moved toggle:select all descendants of drop 2 inversions in the remaining keys (+3,-270.5,0,0)
+  - [ ] moved toggle:select improvise over ii v i (+3,-271.5,0,0)
+  - [ ] moved toggle:select all ancestors of improvise over ii v i (+3,-271.5,0,0)
+  - [ ] moved toggle:select all descendants of improvise over ii v i (+3,-271.5,0,0)
+  - [ ] moved toggle:select guide tone lines through ii v i (+3,+5.5,0,0)
+  - [ ] moved toggle:select all ancestors of guide tone lines through ii v i (+3,+5.5,0,0)
+  - [ ] moved toggle:select all descendants of guide tone lines through ii v i (+3,+5.5,0,0)
+  - [ ] moved toggle:select guide tones in c this week (+3,+4.5,0,0)
+  - [ ] moved toggle:select all ancestors of guide tones in c this week (+3,+4.5,0,0)
+  - [ ] moved toggle:select all descendants of guide tones in c this week (+3,+4.5,0,0)
+  - [ ] moved toggle:select build a standards repertoire (+3,+9.5,0,0)
+  - [ ] moved toggle:select all ancestors of build a standards repertoire (+3,+9.5,0,0)
+  - [ ] moved toggle:select all descendants of build a standards repertoire (+3,+9.5,0,0)
+  - [ ] moved toggle:select learn autumn leaves (+3,+15.5,0,0)
+  - [ ] moved toggle:select all ancestors of learn autumn leaves (+3,+15.5,0,0)
+  - [ ] moved toggle:select all descendants of learn autumn leaves (+3,+15.5,0,0)
+  - [ ] moved toggle:select learn blue bossa (+3,+21.5,0,0)
+  - [ ] moved toggle:select all ancestors of learn blue bossa (+3,+21.5,0,0)
+  - [ ] moved toggle:select all descendants of learn blue bossa (+3,+21.5,0,0)
+  - [ ] moved toggle:select memorise the blue bossa head (+3,+27.5,0,0)
+  - [ ] moved toggle:select all ancestors of memorise the blue bossa head (+3,+27.5,0,0)
+  - [ ] moved toggle:select all descendants of memorise the blue bossa head (+3,+27.5,0,0)
+  - [ ] moved toggle:select bars 1 8 from memory (+3,+26.5,0,0)
+  - [ ] moved toggle:select all ancestors of bars 1 8 from memory (+3,+26.5,0,0)
+  - [ ] moved toggle:select all descendants of bars 1 8 from memory (+3,+26.5,0,0)
+  - [ ] moved toggle:select solo one chorus over blue bossa (+3,+25.5,0,0)
+  - [ ] moved toggle:select all ancestors of solo one chorus over blue bossa (+3,+25.5,0,0)
+  - [ ] moved toggle:select all descendants of solo one chorus over blue bossa (+3,+25.5,0,0)
+  - [ ] moved toggle:select clean relaxed technique (+3,+24.5,0,0)
+  - [ ] moved toggle:select all ancestors of clean relaxed technique (+3,+24.5,0,0)
+  - [ ] moved toggle:select all descendants of clean relaxed technique (+3,+24.5,0,0)
+  - [ ] moved toggle:select alternate picking at 160 bpm (+3,+30.5,0,0)
+  - [ ] moved toggle:select all ancestors of alternate picking at 160 bpm (+3,+30.5,0,0)
+  - [ ] moved toggle:select all descendants of alternate picking at 160 bpm (+3,+30.5,0,0)
+  - [ ] moved button:clear (+3,+7,+4.4,-6)
+  - [ ] moved button:cancel (+11.4,+7,+4.3,-6)
+  - [ ] moved button:apply 0 (+19.7,+7,-22.7,-6)
 - `notes.create-filter` (notes/page/FilterModal)
-  - [ ] moved field:name (-12,-7.5,+24,-6.8)
-  - [ ] moved picker:condition 1 match (-12,-17.4,-42,0)
-  - [ ] moved field:condition 1 text (-54,-17.4,+66,0)
-  - [ ] moved button:+ add condition (-12,-12.1,+7.5,-11)
-  - [ ] moved button:goals (-12,-23.3,+8.8,0)
-  - [ ] moved button:sessions (-1.2,-23.3,+10.1,0)
-  - [ ] moved button:programs (+10.8,-23.3,+10.3,0)
-  - [ ] moved button:cancel (-4.4,-3.4,+0.3,0)
-  - [ ] moved button:create filter (-4.2,-3.4,+0.2,0)
+  - [ ] moved field:name (0,-27.3,0,-3.8)
+  - [ ] moved picker:condition 1 match (0,-34.2,+2,0)
+  - [ ] moved field:condition 1 text (+2,-34.2,-2,0)
+  - [ ] moved button:+ add condition (0,-28.9,+7.5,-11)
+  - [ ] moved button:goals (0,-40.1,+8.8,0)
+  - [ ] moved button:sessions (+10.8,-40.1,+10.1,0)
+  - [ ] moved button:programs (-194.5,-4.1,+10.3,0)
+  - [ ] moved button:cancel (-4.4,-3.9,+0.3,0)
+  - [ ] moved button:create filter (-4.2,-3.9,+0.2,0)
 
 ## programs
 
@@ -508,33 +487,32 @@ Frames: 86 of 100. Contents: 9 of 50. From client/scripts/surface-diff.mjs.
   - [ ] extra button:practice day
   - [ ] extra button:practice day
   - [ ] extra button:practice day
-  - [ ] moved button:details (-1,-6,+2.3,-12)
-  - [ ] moved button:goals (+1.3,-6,+2,-12)
-  - [ ] moved button:collapse (+1.3,-12,-0.3,0)
-  - [ ] moved heading:blocks (-3,-22.9,0,+0.1)
-  - [ ] moved heading:foundations (-2,-35.7,0,+2.2)
-  - [ ] moved button:collapse foundations (+30.7,-7.7,-29.3,-33.7)
-  - [ ] moved button:edit foundations (+14,-20.7,-8,-8)
-  - [ ] moved button:delete foundations (+10,-20.7,-8,-8)
-  - [ ] moved heading:repertoire (-2,+34.1,0,+2.2)
-  - [ ] moved button:expand repertoire (+30.7,+62,-29.3,-33.7)
-  - [ ] moved button:edit repertoire (+14,+49,-8,-8)
-  - [ ] moved button:delete repertoire (+10,+49,-8,-8)
+  - [ ] moved heading:blocks (-3,-8.9,0,+0.1)
+  - [ ] moved heading:foundations (-2,-21.7,0,+2.2)
+  - [ ] moved button:collapse foundations (+30.7,+6.3,-29.3,-33.7)
+  - [ ] moved button:edit foundations (+14,-6.7,-8,-8)
+  - [ ] moved button:delete foundations (+10,-6.7,-8,-8)
+  - [ ] moved heading:repertoire (-2,+48.1,0,+2.2)
+  - [ ] moved button:expand repertoire (+30.7,+76,-29.3,-33.7)
+  - [ ] moved button:edit repertoire (+14,+63,-8,-8)
+  - [ ] moved button:delete repertoire (+10,+63,-8,-8)
 - `programs.edit-program` (modals/ProgramBuilder)
-  - [ ] moved field:program name (+8,+8.1,-16,0)
-  - [ ] moved field:description (+21,+13.1,-42,-18.7)
-  - [ ] moved button:select goals (-5.3,+1.9,-1.7,0)
-  - [ ] moved button:cancel (-0.6,-6,+0.3,0)
-  - [ ] moved button:save changes (-0.3,-6,+0.3,0)
+  - [ ] moved picker:start date (0,-4,-50,-2)
+  - [ ] moved picker:end date (-50,-4,-50,-2)
+  - [ ] moved button:cancel (-0.6,-6.3,+0.3,0)
+  - [ ] moved button:save changes (-0.3,-6.3,+0.3,0)
 - `programs.create-program` (modals/ProgramBuilder)
-  - [ ] moved field:program name (+8,+8.1,-16,0)
-  - [ ] moved field:description (+21,+13.1,-42,-18.7)
-  - [ ] moved button:select goals (-5.3,+1.9,-1.7,0)
+  - [ ] moved picker:start date (0,-3.9,-50,-2)
+  - [ ] moved picker:end date (-50,-3.9,-50,-2)
 - `programs.add-block` (modals/ProgramBlockModal)
-  - [ ] moved field:block name (+4,+16.1,-8,0)
-  - [ ] moved field:length weeks (+4,+20.3,0,-1)
-  - [ ] moved toggle:track weeks (+4,+39,+90.7,+5.7)
-  - [ ] moved picker:color code (+20,-8.9,-32,-12)
+  - [ ] moved field:block name (0,+24.1,0,0)
+  - [ ] moved picker:start date (0,+24.1,0,-2)
+  - [ ] moved picker:end date (0,+22.2,0,-2)
+  - [ ] moved field:length weeks (0,+20.3,0,-1)
+  - [ ] moved toggle:track weeks (0,+24.6,+90.7,+5.7)
+  - [ ] moved picker:color code (+16,-35.9,-32,-12)
+  - [ ] moved button:cancel (-0.4,-17.9,+0.3,0)
+  - [ ] moved button:save block (-0.2,-17.9,+0.2,0)
 - `programs.day-edit` (modals/ProgramDayModal)
   - [ ] missing button:choose goals
   - [ ] missing toggle:weekly
@@ -542,6 +520,7 @@ Frames: 86 of 100. Contents: 9 of 50. From client/scripts/surface-diff.mjs.
   - [ ] missing field:repeat every weeks
   - [ ] missing button:+ new
   - [ ] extra button:daily practice
+  - [ ] extra button:add date
   - [ ] moved field:day name (+11.5,+9.9,-23,+2)
   - [ ] moved button:monday taken by practice day (+12,-237.7,+28.8,-25)
   - [ ] moved button:tuesday taken by practice day (-40.9,-214.7,+34.2,-25)
@@ -555,74 +534,53 @@ Frames: 86 of 100. Contents: 9 of 50. From client/scripts/surface-diff.mjs.
   - [ ] moved button:cancel (-16.4,-67.3,+0.3,0)
   - [ ] moved button:create day (-12.2,-67.3,+0.2,0)
 - `programs.period-create` (programs/CalendarPeriodModal)
-  - [ ] moved field:name (-0.5,-14.1,+1,+2)
-  - [ ] moved picker:kind (0,-20.5,0,-3)
-  - [ ] moved toggle:protect streaks (+268,-102,-268,+6.3)
-  - [ ] moved field:notes (+12,-143.3,-24,-26.3)
-  - [ ] moved button:cancel (-0.4,-148.7,+0.3,0)
-  - [ ] moved button:add event (-0.1,-148.7,+0.1,0)
-- `programs.goals` (programs/ProgramOptionsModal)
-  - [ ] moved button:details (-1,-6,+2.3,-12)
-  - [ ] moved button:goals (+1.3,-6,+2,-12)
-  - [ ] moved button:collapse (+1.3,-12,-0.3,0)
-- `programs.other-programs` (programs/ProgramOptionsModal)
-  - [ ] moved button:back to options (0,0,+8.2,+14)
-  - [ ] moved field:search programs (-0.5,+9.5,+1,+7)
-  - [ ] moved button:all (0,+15,-0.5,+14)
-  - [ ] moved button:active (-0.5,+15,-1.4,+14)
-  - [ ] moved button:upcoming (-1.9,+15,-1.2,+14)
-  - [ ] moved button:completed (-3.1,+15,-1.4,+14)
-  - [ ] moved heading:active program (0,+25,0,+0.8)
-  - [ ] moved button:winter woodshed nov 18 2026 jan 13 2027 active (0,+25.8,0,-35.7)
+  - [ ] frame (light): x 0, y +8.7, width 0, height -17.3
+  - [ ] frame (dark): x 0, y +8.7, width 0, height -17.3
+  - [ ] moved picker:start date (0,-10.8,0,-2)
+  - [ ] moved picker:end date (0,-16.7,0,-2)
+  - [ ] moved toggle:protect streaks (0,-22.7,0,+0.3)
+  - [ ] moved field:notes (0,-22,0,0)
+  - [ ] moved button:cancel (-0.4,-18,+0.3,0)
+  - [ ] moved button:add event (-0.1,-18,+0.1,0)
 
 ## session
 
 - `session.side-pane` (layout/ResponsiveSidePane)
-  - [ ] frame (light): x 0, y 0, width +3.7, height 0
-  - [ ] frame (dark): x 0, y 0, width +3.7, height 0
-  - [ ] missing button:scope activities to play jazz guitar at a jam session
-  - [ ] missing button:scope activities to understand jazz harmony
-  - [ ] missing button:scope activities to improvise over ii v i
-  - [ ] missing button:scope activities to build a standards repertoire
-  - [ ] missing button:scope activities to learn blue bossa
-  - [ ] extra button:play jazz guitar at a jam session
-  - [ ] extra button:add sub goal
-  - [ ] extra button:understand jazz harmony
-  - [ ] extra button:add sub goal
-  - [ ] extra button:improvise over ii v i
-  - [ ] extra button:add sub goal
-  - [ ] extra button:build a standards repertoire
-  - [ ] extra button:add sub goal
-  - [ ] extra button:learn blue bossa
-  - [ ] extra button:add sub goal
-  - [ ] moved button:close panel (-2.3,-8,+14,+14)
-  - [ ] moved button:show session details (+4.7,-2,0,0)
-  - [ ] moved button:completed (-1,-5.9,+3,0)
-  - [ ] moved button:options (+2,-5.9,+2.7,0)
-  - [ ] moved button:goal hierarchy (-1,-13.9,+3,+4)
-  - [ ] moved button:session notes (+2,-13.9,+2.7,+4)
-  - [ ] moved button:adjust scope (-4,-10.9,+8.7,+1.7)
+  - [ ] moved button:close panel (-4,-8,+14,+14)
+  - [ ] moved button:completed (-1,-5.9,+2,0)
+  - [ ] moved button:options (+1,-5.9,+2,0)
+  - [ ] moved button:goal hierarchy (-1,-13.9,+2,+4)
+  - [ ] moved button:session notes (+1,-13.9,+2,+4)
+  - [ ] moved button:adjust scope (-5.7,-10.9,+8.7,+1.7)
+  - [ ] moved button:scope activities to play jazz guitar at a jam session (+1,+4,-28,-28)
+  - [ ] moved button:play jazz guitar at a jam session (-13,-9.1,+11.2,-0.3)
+  - [ ] moved button:scope activities to understand jazz harmony (+1,+14,-28,-28)
+  - [ ] moved button:understand jazz harmony (-13,+0.9,+8.9,-0.3)
+  - [ ] moved button:scope activities to improvise over ii v i (+1,+24,-28,-28)
+  - [ ] moved button:improvise over ii v i (-13,+10.9,+7.1,-0.3)
+  - [ ] moved button:scope activities to build a standards repertoire (+1,+34,-28,-28)
+  - [ ] moved button:build a standards repertoire (-13,+20.9,+9.3,-0.3)
+  - [ ] moved button:scope activities to learn blue bossa (+1,+44,-28,-28)
+  - [ ] moved button:learn blue bossa (-13,+30.9,+6.1,-0.3)
 - `session.options` (sessionDetail/SessionOptionsModal)
   - [ ] frame (light): x 0, y +2.5, width 0, height -5
   - [ ] frame (dark): x 0, y +2.5, width 0, height -5
   - [ ] moved heading:delete session (-1,-5.6,0,+3)
 - `session.activity-menu` (sessionDetail/SessionActivityItemView)
-  - [ ] frame (light): x -1.9, y -10.8, width 0, height +38.4
-  - [ ] frame (dark): x -1.9, y -10.8, width 0, height +38.4
-  - [ ] moved button:delete from session (0,+39.3,0,-0.9)
+  - [ ] frame (light): x -1.9, y -10.8, width 0, height +1
+  - [ ] frame (dark): x -1.9, y -10.8, width 0, height +1
 - `session.time-adjust` (sessionDetail/SessionInfoPanel)
-  - [ ] frame (light): x +32.7, y -6.2, width 0, height 0
-  - [ ] frame (dark): x +32.7, y -6.2, width 0, height 0
-  - [ ] moved button:apply (+8.6,+15.3,-15.6,-30.7)
+  - [ ] frame (light): x +3, y -6.2, width 0, height 0
+  - [ ] frame (dark): x +3, y -6.2, width 0, height 0
+  - [ ] moved button:apply (+9.6,+15.3,-17.6,-30.7)
 - `session.adjust-scope` (goals/GoalPicker)
-  - [ ] frame (light): x -0.2, y -199.8, width +0.3, height +399.7
-  - [ ] frame (dark): x -0.2, y -199.8, width +0.3, height +399.7
-  - [ ] extra toggle:play jazz guitar at a jam session included by session activities
-  - [ ] extra toggle:select all ancestors of play jazz guitar at a jam session
-  - [ ] extra toggle:select all descendants of play jazz guitar at a jam session
-  - [ ] extra toggle:understand jazz harmony included by session activities
-  - [ ] extra toggle:select all ancestors of understand jazz harmony
-  - [ ] extra toggle:select all descendants of understand jazz harmony
+  - [ ] missing button:drop 2 voicings in every key
+  - [ ] missing button:drop 2 inversions in the remaining keys
+  - [ ] missing button:guide tone lines through ii v i
+  - [ ] missing button:guide tones in f
+  - [ ] missing button:memorise the blue bossa head
+  - [ ] missing button:bars 1 8 from memory
+  - [ ] missing button:solo one chorus over blue bossa
   - [ ] extra toggle:play jazz guitar at a jam session included by session activities
   - [ ] extra toggle:select all ancestors of play jazz guitar at a jam session
   - [ ] extra toggle:select all descendants of play jazz guitar at a jam session
@@ -632,39 +590,47 @@ Frames: 86 of 100. Contents: 9 of 50. From client/scripts/surface-diff.mjs.
   - [ ] extra toggle:select drop 2 voicings in every key
   - [ ] extra toggle:select all ancestors of drop 2 voicings in every key
   - [ ] extra toggle:select all descendants of drop 2 voicings in every key
-  - [ ] extra toggle:select drop 2 inversions in the remaining keys
-  - [ ] extra toggle:select all ancestors of drop 2 inversions in the remaining keys
-  - [ ] extra toggle:select all descendants of drop 2 inversions in the remaining keys
-  - [ ] extra toggle:improvise over ii v i included by session activities
-  - [ ] extra toggle:select all ancestors of improvise over ii v i
-  - [ ] extra toggle:select all descendants of improvise over ii v i
-  - [ ] extra toggle:select guide tone lines through ii v i
-  - [ ] extra toggle:select all ancestors of guide tone lines through ii v i
-  - [ ] extra toggle:select all descendants of guide tone lines through ii v i
-  - [ ] extra toggle:select guide tones in f
-  - [ ] extra toggle:select all ancestors of guide tones in f
-  - [ ] extra toggle:select all descendants of guide tones in f
-  - [ ] extra toggle:build a standards repertoire included by session activities
-  - [ ] extra toggle:select all ancestors of build a standards repertoire
-  - [ ] extra toggle:select all descendants of build a standards repertoire
-  - [ ] extra toggle:learn blue bossa included by session activities
-  - [ ] extra toggle:select all ancestors of learn blue bossa
-  - [ ] extra toggle:select all descendants of learn blue bossa
-  - [ ] extra toggle:select memorise the blue bossa head
-  - [ ] extra toggle:select all ancestors of memorise the blue bossa head
-  - [ ] extra toggle:select all descendants of memorise the blue bossa head
-  - [ ] extra toggle:select bars 1 8 from memory
-  - [ ] extra toggle:select all ancestors of bars 1 8 from memory
-  - [ ] extra toggle:select all descendants of bars 1 8 from memory
-  - [ ] extra toggle:select solo one chorus over blue bossa
-  - [ ] extra toggle:select all ancestors of solo one chorus over blue bossa
-  - [ ] extra toggle:select all descendants of solo one chorus over blue bossa
-  - [ ] moved button:close (+16.2,+12,-32,-32)
-  - [ ] moved field:search goals (+4.2,-9,-7.7,-5)
-  - [ ] moved toggle:hide completed goals (+0.2,-17.5,+148.2,+7)
-  - [ ] moved button:clear (-11.8,+411.7,+17,0)
-  - [ ] moved button:cancel (+5.2,+411.7,+17,0)
-  - [ ] moved button:apply 0 (+22.2,+411.7,-9.7,0)
+  - [ ] moved field:search goals (+4.2,+4,-7.7,-13)
+  - [ ] moved toggle:hide completed goals (+0.2,-12.5,+148.2,+7)
+  - [ ] moved toggle:play jazz guitar at a jam session included by session activities (+4.2,-132.7,0,0)
+  - [ ] moved toggle:select all ancestors of play jazz guitar at a jam session (+4.2,-132.7,0,0)
+  - [ ] moved toggle:select all descendants of play jazz guitar at a jam session (+4.2,-132.7,0,0)
+  - [ ] moved toggle:understand jazz harmony included by session activities (+4.2,-133.7,0,0)
+  - [ ] moved toggle:select all ancestors of understand jazz harmony (+4.2,-133.7,0,0)
+  - [ ] moved toggle:select all descendants of understand jazz harmony (+4.2,-133.7,0,0)
+  - [ ] moved toggle:select drop 2 voicings in every key (+4.2,-121.7,0,0)
+  - [ ] moved toggle:select all ancestors of drop 2 voicings in every key (+4.2,-121.7,0,0)
+  - [ ] moved toggle:select all descendants of drop 2 voicings in every key (+4.2,-121.7,0,0)
+  - [ ] moved toggle:select drop 2 inversions in the remaining keys (+4.2,-4.4,0,0)
+  - [ ] moved toggle:select all ancestors of drop 2 inversions in the remaining keys (+4.2,-4.4,0,0)
+  - [ ] moved toggle:select all descendants of drop 2 inversions in the remaining keys (+4.2,-4.4,0,0)
+  - [ ] moved toggle:improvise over ii v i included by session activities (+4.2,-5.4,0,0)
+  - [ ] moved toggle:select all ancestors of improvise over ii v i (+4.2,-5.4,0,0)
+  - [ ] moved toggle:select all descendants of improvise over ii v i (+4.2,-5.4,0,0)
+  - [ ] moved toggle:select guide tone lines through ii v i (+4.2,+0.6,0,0)
+  - [ ] moved toggle:select all ancestors of guide tone lines through ii v i (+4.2,+0.6,0,0)
+  - [ ] moved toggle:select all descendants of guide tone lines through ii v i (+4.2,+0.6,0,0)
+  - [ ] moved toggle:select guide tones in f (+4.2,-0.4,0,0)
+  - [ ] moved toggle:select all ancestors of guide tones in f (+4.2,-0.4,0,0)
+  - [ ] moved toggle:select all descendants of guide tones in f (+4.2,-0.4,0,0)
+  - [ ] moved toggle:build a standards repertoire included by session activities (+4.2,+5.6,0,0)
+  - [ ] moved toggle:select all ancestors of build a standards repertoire (+4.2,+5.6,0,0)
+  - [ ] moved toggle:select all descendants of build a standards repertoire (+4.2,+5.6,0,0)
+  - [ ] moved toggle:learn blue bossa included by session activities (+4.2,+4.6,0,0)
+  - [ ] moved toggle:select all ancestors of learn blue bossa (+4.2,+4.6,0,0)
+  - [ ] moved toggle:select all descendants of learn blue bossa (+4.2,+4.6,0,0)
+  - [ ] moved toggle:select memorise the blue bossa head (+4.2,+10.6,0,0)
+  - [ ] moved toggle:select all ancestors of memorise the blue bossa head (+4.2,+10.6,0,0)
+  - [ ] moved toggle:select all descendants of memorise the blue bossa head (+4.2,+10.6,0,0)
+  - [ ] moved toggle:select bars 1 8 from memory (+4.2,+9.6,0,0)
+  - [ ] moved toggle:select all ancestors of bars 1 8 from memory (+4.2,+9.6,0,0)
+  - [ ] moved toggle:select all descendants of bars 1 8 from memory (+4.2,+9.6,0,0)
+  - [ ] moved toggle:select solo one chorus over blue bossa (+4.2,+8.6,0,0)
+  - [ ] moved toggle:select all ancestors of solo one chorus over blue bossa (+4.2,+8.6,0,0)
+  - [ ] moved toggle:select all descendants of solo one chorus over blue bossa (+4.2,+8.6,0,0)
+  - [ ] moved button:clear (+4.2,+6,+3.7,-6)
+  - [ ] moved button:cancel (+11.9,+6,+3.7,-6)
+  - [ ] moved button:apply 0 (+19.5,+6,-23,-6)
 
 ## sessions
 
@@ -728,19 +694,33 @@ Frames: 86 of 100. Contents: 9 of 50. From client/scripts/surface-diff.mjs.
   - [ ] moved heading:goals via activity (0,-5.2,0,+2.1)
   - [ ] moved button:choose goals (0,-4.3,0,0)
 - `sessions.filter-activity` (sessions/SessionFilterSelectionModal)
-  - [ ] moved heading:filter by activity (+3,-7.4,0,+0.8)
-  - [ ] moved button:close activity picker (+17,+9,-32,-32)
-  - [ ] moved field:search activities (+1,+3,-2,+5)
-  - [ ] moved button:select comping with backing track (+1,-10.7,-2,+2.7)
-  - [ ] moved button:select scale practice (+1,-8,-2,+2.3)
-  - [ ] moved button:select transcription (+1,-5.7,-2,+2.7)
-  - [ ] moved button:clear (-7,-7.3,+6,+10)
-  - [ ] moved button:cancel (-3,-7.3,+6,+10)
-  - [ ] moved button:apply 0 (+1,-7.3,+6,+10)
+  - [ ] moved heading:filter by activity (-3,-6.7,0,+7.4)
+  - [ ] moved field:search activities (-1,+8,+2,-3)
+  - [ ] moved button:select comping with backing track (-1,+5,+2,0)
+  - [ ] moved button:select scale practice (-1,+5,+2,0)
+  - [ ] moved button:select transcription (-1,+5,+2,0)
+  - [ ] moved button:select voicing drill (-1,+5,+2,0)
+  - [ ] moved button:clear (+9,-1.9,-7.3,+4)
+  - [ ] moved button:cancel (+3.7,-1.9,-7.3,+4)
+  - [ ] moved button:apply 0 (-1.7,-1.9,-7.3,+4)
 - `sessions.filter-goal` (sessions/SessionFilterSelectionModal)
-  - [ ] extra toggle:select understand jazz harmony
-  - [ ] extra toggle:select all ancestors of understand jazz harmony
-  - [ ] extra toggle:select all descendants of understand jazz harmony
+  - [ ] missing button:play jazz guitar at a jam session
+  - [ ] missing button:understand jazz harmony
+  - [ ] missing button:drop 2 voicings in every key
+  - [ ] missing button:drop 2 inversions in c f and b
+  - [ ] missing button:drop 2 inversions in the remaining keys
+  - [ ] missing button:improvise over ii v i
+  - [ ] missing button:guide tone lines through ii v i
+  - [ ] missing button:guide tones in c this week
+  - [ ] missing button:guide tones in f
+  - [ ] missing button:build a standards repertoire
+  - [ ] missing button:learn autumn leaves
+  - [ ] missing button:learn blue bossa
+  - [ ] missing button:memorise the blue bossa head
+  - [ ] missing button:bars 1 8 from memory
+  - [ ] missing button:solo one chorus over blue bossa
+  - [ ] missing button:clean relaxed technique
+  - [ ] missing button:alternate picking at 160 bpm
   - [ ] extra toggle:select drop 2 voicings in every key
   - [ ] extra toggle:select all ancestors of drop 2 voicings in every key
   - [ ] extra toggle:select all descendants of drop 2 voicings in every key
@@ -750,67 +730,65 @@ Frames: 86 of 100. Contents: 9 of 50. From client/scripts/surface-diff.mjs.
   - [ ] extra toggle:select drop 2 inversions in the remaining keys
   - [ ] extra toggle:select all ancestors of drop 2 inversions in the remaining keys
   - [ ] extra toggle:select all descendants of drop 2 inversions in the remaining keys
-  - [ ] moved button:close (+17,+11,-32,-32)
-  - [ ] moved field:search goals (+3,-10,-6,-5)
-  - [ ] moved toggle:hide completed goals (-1,-18.5,+148.3,+7)
-  - [ ] moved toggle:select play jazz guitar at a jam session (+3,-14.5,0,0)
-  - [ ] moved toggle:select all ancestors of play jazz guitar at a jam session (+3,-14.5,0,0)
-  - [ ] moved toggle:select all descendants of play jazz guitar at a jam session (+3,-14.5,0,0)
-  - [ ] moved toggle:select understand jazz harmony (+3,-242.5,0,0)
-  - [ ] moved toggle:select all ancestors of understand jazz harmony (+3,-242.5,0,0)
-  - [ ] moved toggle:select all descendants of understand jazz harmony (+3,-242.5,0,0)
-  - [ ] moved toggle:select drop 2 voicings in every key (+3,-236.5,0,0)
-  - [ ] moved toggle:select all ancestors of drop 2 voicings in every key (+3,-236.5,0,0)
-  - [ ] moved toggle:select all descendants of drop 2 voicings in every key (+3,-236.5,0,0)
-  - [ ] moved toggle:select drop 2 inversions in c f and b (+3,-237.5,0,0)
-  - [ ] moved toggle:select all ancestors of drop 2 inversions in c f and b (+3,-237.5,0,0)
-  - [ ] moved toggle:select all descendants of drop 2 inversions in c f and b (+3,-237.5,0,0)
-  - [ ] moved toggle:select drop 2 inversions in the remaining keys (+3,-238.5,0,0)
-  - [ ] moved toggle:select all ancestors of drop 2 inversions in the remaining keys (+3,-238.5,0,0)
-  - [ ] moved toggle:select all descendants of drop 2 inversions in the remaining keys (+3,-238.5,0,0)
-  - [ ] moved toggle:select improvise over ii v i (+3,-5.5,0,0)
-  - [ ] moved toggle:select all ancestors of improvise over ii v i (+3,-5.5,0,0)
-  - [ ] moved toggle:select all descendants of improvise over ii v i (+3,-5.5,0,0)
-  - [ ] moved toggle:select build a standards repertoire (+3,+4.5,0,0)
-  - [ ] moved toggle:select all ancestors of build a standards repertoire (+3,+4.5,0,0)
-  - [ ] moved toggle:select all descendants of build a standards repertoire (+3,+4.5,0,0)
-  - [ ] moved toggle:select learn autumn leaves (+3,+10.5,0,0)
-  - [ ] moved toggle:select all ancestors of learn autumn leaves (+3,+10.5,0,0)
-  - [ ] moved toggle:select all descendants of learn autumn leaves (+3,+10.5,0,0)
-  - [ ] moved toggle:select learn blue bossa (+3,+16.5,0,0)
-  - [ ] moved toggle:select all ancestors of learn blue bossa (+3,+16.5,0,0)
-  - [ ] moved toggle:select all descendants of learn blue bossa (+3,+16.5,0,0)
-  - [ ] moved toggle:select memorise the blue bossa head (+3,+22.5,0,0)
-  - [ ] moved toggle:select all ancestors of memorise the blue bossa head (+3,+22.5,0,0)
-  - [ ] moved toggle:select all descendants of memorise the blue bossa head (+3,+22.5,0,0)
-  - [ ] moved toggle:select bars 1 8 from memory (+3,+21.5,0,0)
-  - [ ] moved toggle:select all ancestors of bars 1 8 from memory (+3,+21.5,0,0)
-  - [ ] moved toggle:select all descendants of bars 1 8 from memory (+3,+21.5,0,0)
-  - [ ] moved toggle:select solo one chorus over blue bossa (+3,+20.5,0,0)
-  - [ ] moved toggle:select all ancestors of solo one chorus over blue bossa (+3,+20.5,0,0)
-  - [ ] moved toggle:select all descendants of solo one chorus over blue bossa (+3,+20.5,0,0)
-  - [ ] moved toggle:select clean relaxed technique (+3,+19.5,0,0)
-  - [ ] moved toggle:select all ancestors of clean relaxed technique (+3,+19.5,0,0)
-  - [ ] moved toggle:select all descendants of clean relaxed technique (+3,+19.5,0,0)
-  - [ ] moved toggle:select alternate picking at 160 bpm (+3,+25.5,0,0)
-  - [ ] moved toggle:select all ancestors of alternate picking at 160 bpm (+3,+25.5,0,0)
-  - [ ] moved toggle:select all descendants of alternate picking at 160 bpm (+3,+25.5,0,0)
-  - [ ] moved button:clear (-13,+13,+17.7,0)
-  - [ ] moved button:cancel (+4.7,+13,+17.7,0)
-  - [ ] moved button:apply 0 (+22.4,+13,-9.4,0)
+  - [ ] extra toggle:select improvise over ii v i
+  - [ ] extra toggle:select all ancestors of improvise over ii v i
+  - [ ] extra toggle:select all descendants of improvise over ii v i
+  - [ ] moved field:search goals (+3,+3,-6,-13)
+  - [ ] moved toggle:hide completed goals (-1,-13.5,+148.3,+7)
+  - [ ] moved toggle:select play jazz guitar at a jam session (+3,-9.5,0,0)
+  - [ ] moved toggle:select all ancestors of play jazz guitar at a jam session (+3,-9.5,0,0)
+  - [ ] moved toggle:select all descendants of play jazz guitar at a jam session (+3,-9.5,0,0)
+  - [ ] moved toggle:select drop 2 voicings in every key (+3,-268.5,0,0)
+  - [ ] moved toggle:select all ancestors of drop 2 voicings in every key (+3,-268.5,0,0)
+  - [ ] moved toggle:select all descendants of drop 2 voicings in every key (+3,-268.5,0,0)
+  - [ ] moved toggle:select drop 2 inversions in c f and b (+3,-269.5,0,0)
+  - [ ] moved toggle:select all ancestors of drop 2 inversions in c f and b (+3,-269.5,0,0)
+  - [ ] moved toggle:select all descendants of drop 2 inversions in c f and b (+3,-269.5,0,0)
+  - [ ] moved toggle:select drop 2 inversions in the remaining keys (+3,-270.5,0,0)
+  - [ ] moved toggle:select all ancestors of drop 2 inversions in the remaining keys (+3,-270.5,0,0)
+  - [ ] moved toggle:select all descendants of drop 2 inversions in the remaining keys (+3,-270.5,0,0)
+  - [ ] moved toggle:select improvise over ii v i (+3,-271.5,0,0)
+  - [ ] moved toggle:select all ancestors of improvise over ii v i (+3,-271.5,0,0)
+  - [ ] moved toggle:select all descendants of improvise over ii v i (+3,-271.5,0,0)
+  - [ ] moved toggle:select guide tone lines through ii v i (+3,+5.5,0,0)
+  - [ ] moved toggle:select all ancestors of guide tone lines through ii v i (+3,+5.5,0,0)
+  - [ ] moved toggle:select all descendants of guide tone lines through ii v i (+3,+5.5,0,0)
+  - [ ] moved toggle:select guide tones in c this week (+3,+4.5,0,0)
+  - [ ] moved toggle:select all ancestors of guide tones in c this week (+3,+4.5,0,0)
+  - [ ] moved toggle:select all descendants of guide tones in c this week (+3,+4.5,0,0)
+  - [ ] moved toggle:select build a standards repertoire (+3,+9.5,0,0)
+  - [ ] moved toggle:select all ancestors of build a standards repertoire (+3,+9.5,0,0)
+  - [ ] moved toggle:select all descendants of build a standards repertoire (+3,+9.5,0,0)
+  - [ ] moved toggle:select learn autumn leaves (+3,+15.5,0,0)
+  - [ ] moved toggle:select all ancestors of learn autumn leaves (+3,+15.5,0,0)
+  - [ ] moved toggle:select all descendants of learn autumn leaves (+3,+15.5,0,0)
+  - [ ] moved toggle:select learn blue bossa (+3,+21.5,0,0)
+  - [ ] moved toggle:select all ancestors of learn blue bossa (+3,+21.5,0,0)
+  - [ ] moved toggle:select all descendants of learn blue bossa (+3,+21.5,0,0)
+  - [ ] moved toggle:select memorise the blue bossa head (+3,+27.5,0,0)
+  - [ ] moved toggle:select all ancestors of memorise the blue bossa head (+3,+27.5,0,0)
+  - [ ] moved toggle:select all descendants of memorise the blue bossa head (+3,+27.5,0,0)
+  - [ ] moved toggle:select bars 1 8 from memory (+3,+26.5,0,0)
+  - [ ] moved toggle:select all ancestors of bars 1 8 from memory (+3,+26.5,0,0)
+  - [ ] moved toggle:select all descendants of bars 1 8 from memory (+3,+26.5,0,0)
+  - [ ] moved toggle:select solo one chorus over blue bossa (+3,+25.5,0,0)
+  - [ ] moved toggle:select all ancestors of solo one chorus over blue bossa (+3,+25.5,0,0)
+  - [ ] moved toggle:select all descendants of solo one chorus over blue bossa (+3,+25.5,0,0)
+  - [ ] moved toggle:select clean relaxed technique (+3,+24.5,0,0)
+  - [ ] moved toggle:select all ancestors of clean relaxed technique (+3,+24.5,0,0)
+  - [ ] moved toggle:select all descendants of clean relaxed technique (+3,+24.5,0,0)
+  - [ ] moved toggle:select alternate picking at 160 bpm (+3,+30.5,0,0)
+  - [ ] moved toggle:select all ancestors of alternate picking at 160 bpm (+3,+30.5,0,0)
+  - [ ] moved toggle:select all descendants of alternate picking at 160 bpm (+3,+30.5,0,0)
+  - [ ] moved button:clear (+3,+7,+4.4,-6)
+  - [ ] moved button:cancel (+11.4,+7,+4.3,-6)
+  - [ ] moved button:apply 0 (+19.7,+7,-22.7,-6)
 
 ## settings
 
 - `settings.modal` (modals/SettingsModal)
-  - [ ] extra button:getting started your onboarding checklist
-  - [ ] moved heading:settings (+4,-5.5,0,+3)
-  - [ ] moved button:general timezone theme and this fractal (-12,-19.8,+24,-6.9)
-  - [ ] moved button:goal characteristics levels colours and icons (-12,-26.8,+24,-6.9)
-  - [ ] moved button:account membership sign in and your data (-12,-33.7,+24,-6.9)
-  - [ ] moved button:ai connections assistants that can use fractal (-12,-40.6,+24,-6.9)
-  - [ ] moved button:cloud storage where your media is kept (-12,-47.6,+24,-6.9)
-  - [ ] moved button:privacy policy (-12,+71.5,+4.5,-25.6)
-  - [ ] moved button:terms of service (-7.5,+71.5,+5.6,-25.6)
+  - [ ] moved button:privacy policy (0,+74.5,-1.8,+0.1)
+  - [ ] moved button:terms of service (-1.8,+74.5,-2,+0.1)
 
 ## templates
 

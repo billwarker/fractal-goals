@@ -46,7 +46,7 @@
 .headerTitle p {
     margin-top: var(--spacing-2xs);
     color: var(--color-text-secondary);
-    font-size: 0.8rem;
+    font-size: var(--font-size-sm);
 }
 
 .statusDot {
@@ -72,7 +72,7 @@
 }
 
 .minimizeButton span {
-    font-size: 1.4rem;
+    font-size: var(--font-size-2xl);
     line-height: 1;
 }
 
@@ -97,7 +97,7 @@
 .message {
     width: fit-content;
     max-width: 94%;
-    padding: 11px 13px;
+    padding: var(--spacing-md) var(--spacing-md);
     border: 1px solid var(--color-border-card);
     border-radius: 14px;
     overflow-wrap: anywhere;
@@ -105,12 +105,12 @@
 
 .message > strong {
     display: block;
-    margin-bottom: 5px;
-    font-size: 0.82rem;
+    margin-bottom: var(--spacing-xs);
+    font-size: var(--font-size-sm);
 }
 
 .message p {
-    margin: 5px 0 0;
+    margin: var(--spacing-xs) 0 0;
     line-height: 1.45;
     white-space: pre-wrap;
 }
@@ -135,7 +135,7 @@
 }
 
 .form label {
-    font-size: 0.85rem;
+    font-size: var(--font-size-md);
     font-weight: 650;
 }
 
@@ -143,16 +143,16 @@
 .form textarea {
     width: 100%;
     border: 1px solid var(--color-border-card);
-    border-radius: 9px;
+    border-radius: var(--border-radius-md);
     background: var(--color-bg-elevated);
     color: inherit;
     font: inherit;
-    padding: 9px 11px;
+    padding: var(--spacing-sm) var(--spacing-md);
 }
 
 .composer {
     display: grid;
-    gap: 7px;
+    gap: var(--spacing-sm);
 }
 
 .form textarea {
@@ -168,19 +168,19 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 9px;
+    gap: var(--spacing-sm);
 }
 
 .formFooter span {
     color: var(--color-text-secondary);
-    font-size: 0.73rem;
+    font-size: var(--font-size-xs);
 }
 
 .dialog button {
     min-height: 38px;
     border: 1px solid var(--color-border-card);
     border-radius: var(--border-radius-md);
-    padding: 7px 11px;
+    padding: var(--spacing-sm) var(--spacing-md);
     background: var(--color-bg-elevated);
     color: inherit;
     font: inherit;
@@ -236,14 +236,14 @@
 
 .status {
     color: var(--color-text-secondary);
-    font-size: 0.85rem;
+    font-size: var(--font-size-md);
     text-transform: capitalize;
 }
 
 .previewItem {
     display: grid;
     gap: var(--spacing-xs);
-    padding: 9px 0;
+    padding: var(--spacing-sm) 0;
     border-top: 1px solid var(--color-border-card);
 }
 
@@ -256,9 +256,9 @@
 .changeList {
     display: grid;
     grid-template-columns: minmax(95px, 0.35fr) minmax(0, 1fr);
-    gap: var(--spacing-xs) 9px;
+    gap: var(--spacing-xs) var(--spacing-sm);
     margin: 6px 0 0;
-    font-size: 0.86rem;
+    font-size: var(--font-size-md);
 }
 
 .changeList dt {
@@ -294,15 +294,15 @@
         width: calc(100vw - 16px);
         height: calc(100dvh - var(--app-nav-height, 0px) - 16px);
         min-height: 250px;
-        border-radius: 13px;
+        border-radius: var(--border-radius-lg);
     }
 
     .messageList {
-        padding: 11px;
+        padding: var(--spacing-md);
     }
 
     .form {
-        padding: 10px 11px max(10px, env(safe-area-inset-bottom, 0px));
+        padding: 10px var(--spacing-md) max(10px, env(safe-area-inset-bottom, 0px));
     }
 
     .sectionHeading {

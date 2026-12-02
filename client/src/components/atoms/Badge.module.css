@@ -20,13 +20,13 @@
 
 .sm {
     min-height: 24px;
-    padding: var(--spacing-xs) 9px;
+    padding: var(--spacing-xs) var(--spacing-sm);
     font-size: var(--font-size-xs);
 }
 
 .md {
     min-height: 28px;
-    padding: 5px 11px;
+    padding: var(--spacing-xs) var(--spacing-md);
     font-size: var(--font-size-sm);
 }
 

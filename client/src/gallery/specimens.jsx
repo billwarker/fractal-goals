@@ -152,13 +152,13 @@ export const SPECIMENS = [
     ...[1, 2, 3, 4, 5, 6].map((level) => ({
         id: `heading.h${level}`, component: 'atoms/Typography', render: () => <Heading level={level}>Heading</Heading>,
     })),
-    ...cross(['xs', 'sm', 'md', 'lg', 'xl'], ['normal']).map(([size]) => ({
+    ...cross(['2xs', 'xs', 'sm', 'md', 'base', 'lg', 'xl'], ['normal']).map(([size]) => ({
         id: `text.${size}`, component: 'atoms/Typography', render: () => <Text size={size}>Body text</Text>,
     })),
     ...['secondary', 'muted', 'brand', 'success', 'danger'].map((color) => ({
         id: `text.md.${color}`, component: 'atoms/Typography', render: () => <Text color={color}>Body text</Text>,
     })),
-    ...['medium', 'bold'].map((weight) => ({
+    ...['medium', 'semibold', 'bold'].map((weight) => ({
         id: `text.md.${weight}`, component: 'atoms/Typography', render: () => <Text weight={weight}>Body text</Text>,
     })),
 

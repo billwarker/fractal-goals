@@ -26,6 +26,11 @@ struct GoalFormView: View {
     @Binding var values: GoalFormValues
     @Binding var errors: [String: String]
 
+    private enum Web {
+        static let attachIconSize: CGFloat = 16 // web: client/src/components/notes/AttachableField.jsx
+        static let attachButtonSize: CGFloat = 38 // web: client/src/components/notes/AttachableField.module.css .attachButton
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
             field("Name") {
@@ -34,20 +39,22 @@ struct GoalFormView: View {
                 if let error = errors["name"] { errorText(error) }
             }
             field("Description") {
-                TextField("Write your goal's description here.", text: $values.description, axis: .vertical)
-                    .inputFont(14).lineLimit(3, reservesSpace: true).padding(.vertical, Metric.spacing("sm")).inputBox()
-                    .accessibilityLabel("Description")
-                Button {} label: {
-                    HStack(spacing: Metric.spacing("xs")) {
+                HStack(alignment: .top, spacing: Metric.spacing("sm")) {
+                    FGTextField("Description", text: $values.description, placeholder: "Write your goal's description here.",
+                                axis: .vertical, rows: 3, size: .bare)
+                    Button {} label: {
                         Image(systemName: "paperclip")
-                        Text("Attach pictures, video or audio")
+                            .font(.system(size: Web.attachIconSize, weight: .medium))
+                            .foregroundStyle(Palette.textSecondary)
+                            .frame(width: Web.attachButtonSize, height: Web.attachButtonSize)
+                            .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                     }
-                    .font(Metric.font("xs", weight: .medium))
-                    .foregroundStyle(Palette.textSecondary)
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Attach pictures, video or audio")
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Attach pictures, video or audio")
             }
+            .padding(.top, Metric.spacing("sm"))
             if creating == nil, model.usesReviews {
                 field("Review (SMART)") {
                     ReviewCadenceEditor(values: $values, levelCadence: model.levelCadence, next: model.nextReviewLine(values))
@@ -73,6 +80,7 @@ struct GoalFormView: View {
             field("How does this goal complete?") {
                 CompletionConditionEditor(values: $values, model: model, creatingType: creating, errors: errors)
             }
+            .padding(.top, Metric.spacing("xs"))
         }
     }
 
@@ -159,8 +167,9 @@ struct CompletionConditionEditor: View {
             model.associatedActivityIds.contains(activity["id"]?.string ?? "") || activity["id"]?.string == values.conditionDraft?.activityId
         }.sorted { ($0["name"]?.string ?? "") < ($1["name"]?.string ?? "") }
         VStack(alignment: .leading, spacing: 10) {
-            ToggleTabs(items: options.map { ($0, GoalCondition.completionLabels[$0] ?? $0) },
-                       value: Binding(get: { values.completionCondition }, set: { choose($0, choices: choices) }))
+            FGToggleTabs(items: options.map { ($0, GoalCondition.completionLabels[$0] ?? $0) },
+                         selection: Binding(get: { values.completionCondition }, set: { choose($0, choices: choices) }),
+                         minTabHeight: ComponentSpecs.inputDefault.parts["field"]!.height)
             Text((Self.hints[values.completionCondition] ?? "") + (values.completionCondition != "manual" ? " You can always complete it yourself." : ""))
                 .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             if values.completionCondition == "activity_threshold" {

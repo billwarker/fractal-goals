@@ -66,9 +66,9 @@ struct FGEmptyState: View {
 /// The web's Typography atoms: Text and Heading.
 /// @web atoms/Typography
 struct FGText: View {
-    enum Size: String, CaseIterable { case xs, sm, md, lg, xl }
+    enum Size: String, CaseIterable { case xxs = "2xs", xs, sm, md, base, lg, xl }
     enum Tone: String, CaseIterable { case primary, secondary, muted, brand, success, danger }
-    enum Weight: String, CaseIterable { case normal, medium, bold }
+    enum Weight: String, CaseIterable { case normal, medium, semibold, bold }
 
     let text: String
     var size: Size = .md

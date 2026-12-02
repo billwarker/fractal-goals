@@ -16,6 +16,7 @@ private enum NotesFilterWeb {
     static let inputHeight: CGFloat = 36
     static let inputButtonWidth: CGFloat = 34
     static let compactInputHeight: CGFloat = 34
+    static let conditionMatchWidth: CGFloat = 112 // web: client/src/components/notes/page/FilterModal.module.css .opSelect
     static let chipHeight: CGFloat = 30
     static let linkHeight: CGFloat = 28
     static let savedChipHeight: CGFloat = 26
@@ -352,10 +353,8 @@ struct SavedFilterDialog: View {
                     Rectangle().fill(panel.border ?? .clear).frame(height: panel.borderWidth)
                     FittingScroll {
                         VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
-                            field("Name") {
-                                TextField("e.g. Form cues", text: $name).inputFont(14).inputBox().accessibilityLabel("Name")
-                                    .onChange(of: name) { _, text in if text.count > 60 { name = String(text.prefix(60)) } }
-                            }
+                            FGTextField("Name", text: $name, placeholder: "e.g. Form cues")
+                                .onChange(of: name) { _, text in if text.count > 60 { name = String(text.prefix(60)) } }
                             field("Note text") {
                                 VStack(alignment: .leading, spacing: NotesFilterWeb.chipGap) {
                                     ForEach($rows) { $row in
@@ -368,7 +367,7 @@ struct SavedFilterDialog: View {
                                             } label: {
                                                 Text(row.op).font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
                                                     .padding(.horizontal, Metric.spacing("sm"))
-                                                    .frame(minHeight: NotesFilterWeb.compactInputHeight)
+                                                    .frame(minWidth: NotesFilterWeb.conditionMatchWidth, minHeight: NotesFilterWeb.compactInputHeight, alignment: .leading)
                                                     .background(Palette.input, in: RoundedRectangle(cornerRadius: NotesFilterWeb.radius))
                                                     .overlay(RoundedRectangle(cornerRadius: NotesFilterWeb.radius)
                                                         .strokeBorder(Palette.border, lineWidth: 1))
@@ -421,8 +420,8 @@ struct SavedFilterDialog: View {
                             }
                             if let error { Text(error).font(Metric.font("xs")).foregroundStyle(Palette.danger) }
                         }
-                        .padding(Metric.spacing("lg"))
-                        .padding(.vertical, NotesFilterWeb.dialogBodyExtra)
+                        .padding(.horizontal, Metric.spacing("lg") + Metric.spacing("md"))
+                        .padding(.vertical, Metric.spacing("xs"))
                     }
                     FGModalFooter {
                         Button("Cancel", action: close).buttonStyle(.fg(.secondary)).disabled(busy)

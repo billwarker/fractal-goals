@@ -79,13 +79,14 @@ struct SidePaneHeader: View {
     let title: String
     let subtitle: String
     let canReset: Bool
+    var hideLabel: String = "Hide filters panel"
     let reset: () -> Void
     let hide: () -> Void
 
     var body: some View {
         FGSidePaneHeader(title: title, subtitle: subtitle) {
             Button("Reset Filters", action: reset).buttonStyle(.fgSidePane(primary: true)).disabled(!canReset)
-            Button("Hide", action: hide).buttonStyle(.fgSidePane()).accessibilityLabel("Hide filters panel")
+            Button("Hide", action: hide).buttonStyle(.fgSidePane()).accessibilityLabel(hideLabel)
         }
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
     }

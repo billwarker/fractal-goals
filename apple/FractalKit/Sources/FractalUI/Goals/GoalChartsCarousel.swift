@@ -29,6 +29,10 @@ struct GoalChartsCarousel: View {
         VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             HStack(spacing: Metric.spacing("sm")) {
                 Text("Analytics").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textPrimary)
+                    .frame(minHeight: ComponentSpecs.buttonSecondarySm.root.height)
+                    .fgDropdown(isPresented: $adding, width: Self.addMenuWidth, align: .right, margin: 8) {
+                        addMenu(attached: Set(items.compactMap(\.dashboardId)))
+                    }
                 Spacer()
                 if items.count > 1 {
                     Button { index = (index - 1 + items.count) % items.count } label: { Image(systemName: "chevron.left").frame(width: 32, height: 32) }
@@ -54,9 +58,6 @@ struct GoalChartsCarousel: View {
                 .frame(minHeight: 44)
             }
             .buttonStyle(.plain)
-            .fgDropdown(isPresented: $adding, width: Self.addMenuWidth, align: .left, margin: 8) {
-                addMenu(attached: Set(items.compactMap(\.dashboardId)))
-            }
             if items.isEmpty {
                 Text("Track this goal with a saved analytics chart.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             } else {

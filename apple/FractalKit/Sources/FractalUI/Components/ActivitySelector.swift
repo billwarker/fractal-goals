@@ -34,8 +34,8 @@ struct FGActivitySelector: View {
         static let searchRadius: CGFloat = 6 // web: client/src/components/activityPicker/ActivityPicker.module.css .searchInput
         static let searchPadX: CGFloat = 14 // web: client/src/components/activityPicker/ActivityPicker.module.css .searchInput
         static let rowRadius: CGFloat = 8 // web: client/src/components/activityPicker/ActivityPicker.module.css .activityRow
-        static let cardMinHeight: CGFloat = 76.5 // web: client/src/components/activityPicker/ActivityPicker.module.css .activityCard
-        static let cardMinWidth: CGFloat = 170 // web: client/src/components/activityPicker/ActivityPicker.module.css .grid
+        static let cardMinHeight: CGFloat = 74 // web: client/src/components/activityPicker/ActivityPicker.module.css .activityCard
+        static let cardMinWidth: CGFloat = 169 // web: client/src/components/activityPicker/ActivityPicker.module.css .grid
         static let rowMinHeight: CGFloat = 44 // web: client/src/components/activityPicker/ActivityPicker.module.css .activityRow
         static let borderWidth: CGFloat = 1 // web: client/src/components/activityPicker/ActivityPicker.module.css .activityRow
         static let sectionTracking: CGFloat = 0.8 // web: client/src/components/activityPicker/ActivityPicker.module.css .sectionLabel
@@ -74,9 +74,9 @@ struct FGActivitySelector: View {
             }
 
             TextField(searchPlaceholder, text: $search)
-                .inputFont(ComponentSpecs.inputDefault.root.fontSize!)
+                .inputFont(ComponentSpecs.inputSm.root.fontSize!)
                 .padding(.horizontal, Layout.searchPadX)
-                .frame(height: ComponentSpecs.inputDefault.parts["field"]!.height)
+                .frame(height: ComponentSpecs.inputSm.parts["field"]!.height)
                 .background(Palette.input, in: RoundedRectangle(cornerRadius: Layout.searchRadius))
                 .overlay(RoundedRectangle(cornerRadius: Layout.searchRadius).strokeBorder(Palette.border, lineWidth: Layout.borderWidth))
                 .accessibilityLabel(searchPlaceholder)
@@ -153,11 +153,9 @@ struct FGActivitySelector: View {
 
         if !directActivities.isEmpty {
             if parentGroupId == nil {
-                Text("UNGROUPED")
-                    .font(Metric.font("2xs", weight: .bold))
+                FGText("UNGROUPED", size: .xs, tone: .muted, weight: .bold)
                     .tracking(Layout.sectionTracking)
-                    .foregroundStyle(Palette.textMuted)
-                    .padding(.top, childGroups.isEmpty ? 0 : Metric.spacing("xs"))
+                    .padding(.vertical, Metric.spacing("sm"))
             }
             if columns > 1 {
                 let gridColumns = [GridItem(.adaptive(minimum: Layout.cardMinWidth), spacing: Metric.spacing("sm"))]
@@ -355,6 +353,8 @@ struct FGActivityPickerModal: View {
         static let closeSize: CGFloat = 36 // web: client/src/components/atoms/IconButton.module.css .md
         static let closeIconSize: CGFloat = 15 // web: client/src/components/atoms/CloseButton.jsx
         static let headerPadding: CGFloat = 18 // web: client/src/components/activityPicker/ActivityPickerModal.module.css .header
+        static let footerGap: CGFloat = 10 // web: client/src/components/common/OptionSelectionModal.module.css .footerActions
+        static let footerButtonHeight: CGFloat = 34 // web: client/src/components/common/OptionSelectionModal.module.css .footerButton
         static let maxHeightRatio: CGFloat = 0.88 // web: client/src/components/activityPicker/ActivityPickerModal.module.css .sheet
         static let disabledOpacity: Double = 0.5 // web: client/src/components/atoms/Button.module.css .button
     }
@@ -377,52 +377,32 @@ struct FGActivityPickerModal: View {
                 groupSelectedLabel: groupSelectedLabel,
                 showTypeToggle: showTypeToggle
             )
-            .padding(Metric.spacing("lg"))
+            .padding(.horizontal, Metric.spacing("2xs"))
 
-            return AnyView(VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    Text(title)
-                        .font(Metric.font("sm", weight: .bold))
-                        .foregroundStyle(Palette.textPrimary)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer()
-                    Button(action: close) {
-                        Image(systemName: "xmark")
-                            .font(.system(size: Layout.closeIconSize, weight: .medium))
-                            .foregroundStyle(Palette.textSecondary)
-                            .frame(width: Layout.closeSize, height: Layout.closeSize)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Close")
+            return AnyView(WebModal(
+                title: title,
+                closeLabel: "Close activity picker",
+                primary: "\(confirmLabel) (\(selected.count))",
+                footerFill: true,
+                usesModalBody: false,
+                customScroll: true,
+                pinFooter: true,
+                footerNote: selected.isEmpty ? "None selected" : "\(selected.count) selected",
+                leadingActionTitle: "Clear",
+                leadingActionDisabled: selected.isEmpty,
+                leadingAction: { selected = [] },
+                onClose: close,
+                primaryAction: {
+                    apply(Array(selected))
+                    close()
                 }
-                .padding(.horizontal, Layout.headerPadding)
-                .padding(.vertical, Metric.spacing("md"))
-                .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: Layout.dividerHeight) }
-
+            ) {
                 ViewThatFits(in: .vertical) {
                     selectorBody
                         .fixedSize(horizontal: false, vertical: true)
                     ScrollView { selectorBody }
                         .frame(maxHeight: maxHeight)
                 }
-
-                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-                    Text(selected.isEmpty ? "None selected" : "\(selected.count) selected")
-                        .font(Metric.font("sm"))
-                        .foregroundStyle(Palette.textSecondary)
-                    HStack(spacing: Metric.spacing("sm")) {
-                        footerButton("Clear", primary: false) { selected = [] }
-                            .disabled(selected.isEmpty)
-                            .opacity(selected.isEmpty ? Layout.disabledOpacity : 1)
-                        footerButton("Cancel", primary: false, action: close)
-                        footerButton("\(confirmLabel) (\(selected.count))", primary: true) {
-                            apply(Array(selected))
-                            close()
-                        }
-                    }
-                }
-                .padding(Metric.spacing("md"))
-                .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: Layout.dividerHeight) }
             })
         }
 
@@ -453,17 +433,5 @@ struct FGActivityPickerModal: View {
                 seeded = true
             }
         }
-    }
-
-    private func footerButton(_ label: String, primary: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(label)
-                .font(Metric.font("md", weight: .semibold))
-                .foregroundStyle(primary ? AnyShapeStyle(Color.white) : AnyShapeStyle(Palette.textPrimary))
-                .frame(maxWidth: .infinity, minHeight: ComponentSpecs.buttonSecondarySm.root.height)
-                .background(primary ? Palette.brand : Palette.card, in: RoundedRectangle(cornerRadius: Layout.buttonRadius))
-                .overlay(RoundedRectangle(cornerRadius: Layout.buttonRadius).strokeBorder(primary ? Palette.brand : Palette.border, lineWidth: Layout.dividerHeight))
-        }
-        .buttonStyle(.plain)
     }
 }

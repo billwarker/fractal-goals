@@ -317,208 +317,208 @@ public enum ComponentSpecs {
     public static let badgeAccentMd = ComponentSpec(
         id: "badge.accent.md", component: "atoms/Badge",
         root: SpecBox(
-            width: 58.05, height: 28,
+            width: 60.05, height: 28,
             fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
             lineHeight: 15.6, letterSpacing: nil,
-            padding: EdgeInsets(top: 5, leading: 11, bottom: 5, trailing: 11),
+            padding: EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12),
             borderWidth: 1, radius: 999, minHeight: 28, gap: 6, opacity: 1,
             background: SpecColor(token: "color-brand-accent-soft", light: 0x6A2FB824, dark: 0x8B6FFF24),
             foreground: SpecColor(token: "color-mode-splits", light: 0x6A2FB8FF, dark: 0x8B6FFFFF),
             border: SpecColor(token: "color-brand-accent-muted", light: 0x6A2FB842, dark: 0x8B6FFF42)
         ),
-        specHash: "1c663f293104"
+        specHash: "7c72b07bdd1e"
     )
 
     /// atoms/Badge
     public static let badgeAccentSm = ComponentSpec(
         id: "badge.accent.sm", component: "atoms/Badge",
         root: SpecBox(
-            width: 51.47, height: 24.39,
+            width: 49.47, height: 24.39,
             fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
             lineHeight: 14.4, letterSpacing: nil,
-            padding: EdgeInsets(top: 4, leading: 9, bottom: 4, trailing: 9),
+            padding: EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8),
             borderWidth: 1, radius: 999, minHeight: 24, gap: 6, opacity: 1,
             background: SpecColor(token: "color-brand-accent-soft", light: 0x6A2FB824, dark: 0x8B6FFF24),
             foreground: SpecColor(token: "color-mode-splits", light: 0x6A2FB8FF, dark: 0x8B6FFFFF),
             border: SpecColor(token: "color-brand-accent-muted", light: 0x6A2FB842, dark: 0x8B6FFF42)
         ),
-        specHash: "009db02a95af"
+        specHash: "8f7ab0f9dc8c"
     )
 
     /// atoms/Badge
     public static let badgeDangerMd = ComponentSpec(
         id: "badge.danger.md", component: "atoms/Badge",
         root: SpecBox(
-            width: 58.05, height: 28,
+            width: 60.05, height: 28,
             fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
             lineHeight: 15.6, letterSpacing: nil,
-            padding: EdgeInsets(top: 5, leading: 11, bottom: 5, trailing: 11),
+            padding: EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12),
             borderWidth: 1, radius: 999, minHeight: 28, gap: 6, opacity: 1,
             background: SpecColor(token: "color-brand-danger-soft", light: 0xC5060B24, dark: 0xEF6A6A24),
             foreground: SpecColor(token: "color-error", light: 0xC5060BFF, dark: 0xEF6A6AFF),
             border: SpecColor(token: "color-brand-danger-muted", light: 0xC5060B42, dark: 0xEF6A6A42)
         ),
-        specHash: "ce1e87b49bd9"
+        specHash: "838aa3cb8052"
     )
 
     /// atoms/Badge
     public static let badgeDangerSm = ComponentSpec(
         id: "badge.danger.sm", component: "atoms/Badge",
         root: SpecBox(
-            width: 51.47, height: 24.39,
+            width: 49.47, height: 24.39,
             fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
             lineHeight: 14.4, letterSpacing: nil,
-            padding: EdgeInsets(top: 4, leading: 9, bottom: 4, trailing: 9),
+            padding: EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8),
             borderWidth: 1, radius: 999, minHeight: 24, gap: 6, opacity: 1,
             background: SpecColor(token: "color-brand-danger-soft", light: 0xC5060B24, dark: 0xEF6A6A24),
             foreground: SpecColor(token: "color-error", light: 0xC5060BFF, dark: 0xEF6A6AFF),
             border: SpecColor(token: "color-brand-danger-muted", light: 0xC5060B42, dark: 0xEF6A6A42)
         ),
-        specHash: "28c738ec3e92"
+        specHash: "8ab80b5b6b1b"
     )
 
     /// atoms/Badge
     public static let badgeInfoMd = ComponentSpec(
         id: "badge.info.md", component: "atoms/Badge",
         root: SpecBox(
-            width: 58.05, height: 28,
+            width: 60.05, height: 28,
             fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
             lineHeight: 15.6, letterSpacing: nil,
-            padding: EdgeInsets(top: 5, leading: 11, bottom: 5, trailing: 11),
+            padding: EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12),
             borderWidth: 1, radius: 999, minHeight: 28, gap: 6, opacity: 1,
             background: SpecColor(token: "color-bg-selected", light: 0x0058D624, dark: 0x4F9CF924),
             foreground: SpecColor(token: "color-link", light: 0x0058D6FF, dark: 0x4F9CF9FF),
             border: SpecColor(token: "color-brand-primary-muted", light: 0x0058D642, dark: 0x4F9CF942)
         ),
-        specHash: "f0e8f94bda5b"
+        specHash: "1f9758f62814"
     )
 
     /// atoms/Badge
     public static let badgeInfoSm = ComponentSpec(
         id: "badge.info.sm", component: "atoms/Badge",
         root: SpecBox(
-            width: 51.47, height: 24.39,
+            width: 49.47, height: 24.39,
             fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
             lineHeight: 14.4, letterSpacing: nil,
-            padding: EdgeInsets(top: 4, leading: 9, bottom: 4, trailing: 9),
+            padding: EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8),
             borderWidth: 1, radius: 999, minHeight: 24, gap: 6, opacity: 1,
             background: SpecColor(token: "color-bg-selected", light: 0x0058D624, dark: 0x4F9CF924),
             foreground: SpecColor(token: "color-link", light: 0x0058D6FF, dark: 0x4F9CF9FF),
             border: SpecColor(token: "color-brand-primary-muted", light: 0x0058D642, dark: 0x4F9CF942)
         ),
-        specHash: "c00c4a62ca74"
+        specHash: "1ff6e69ebc30"
     )
 
     /// atoms/Badge
     public static let badgeNeutralMd = ComponentSpec(
         id: "badge.neutral.md", component: "atoms/Badge",
         root: SpecBox(
-            width: 58.05, height: 28,
+            width: 60.05, height: 28,
             fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
             lineHeight: 15.6, letterSpacing: nil,
-            padding: EdgeInsets(top: 5, leading: 11, bottom: 5, trailing: 11),
+            padding: EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12),
             borderWidth: 1, radius: 999, minHeight: 28, gap: 6, opacity: 1,
             background: SpecColor(token: "color-bg-input", light: 0xFFFFFFFF, dark: 0x101820FF),
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "259d19a003c2"
+        specHash: "43a7d3858e85"
     )
 
     /// atoms/Badge
     public static let badgeNeutralMdSquare = ComponentSpec(
         id: "badge.neutral.md.square", component: "atoms/Badge",
         root: SpecBox(
-            width: 58.05, height: 28,
+            width: 60.05, height: 28,
             fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
             lineHeight: 15.6, letterSpacing: nil,
-            padding: EdgeInsets(top: 5, leading: 11, bottom: 5, trailing: 11),
+            padding: EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12),
             borderWidth: 1, radius: 4, minHeight: 28, gap: 6, opacity: 1,
             background: SpecColor(token: "color-bg-input", light: 0xFFFFFFFF, dark: 0x101820FF),
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "4eed41e31f4d"
+        specHash: "13b8b8989925"
     )
 
     /// atoms/Badge
     public static let badgeNeutralSm = ComponentSpec(
         id: "badge.neutral.sm", component: "atoms/Badge",
         root: SpecBox(
-            width: 51.47, height: 24.39,
+            width: 49.47, height: 24.39,
             fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
             lineHeight: 14.4, letterSpacing: nil,
-            padding: EdgeInsets(top: 4, leading: 9, bottom: 4, trailing: 9),
+            padding: EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8),
             borderWidth: 1, radius: 999, minHeight: 24, gap: 6, opacity: 1,
             background: SpecColor(token: "color-bg-input", light: 0xFFFFFFFF, dark: 0x101820FF),
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "75f0cbf87e84"
+        specHash: "742073c53170"
     )
 
     /// atoms/Badge
     public static let badgeSuccessMd = ComponentSpec(
         id: "badge.success.md", component: "atoms/Badge",
         root: SpecBox(
-            width: 58.05, height: 28,
+            width: 60.05, height: 28,
             fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
             lineHeight: 15.6, letterSpacing: nil,
-            padding: EdgeInsets(top: 5, leading: 11, bottom: 5, trailing: 11),
+            padding: EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12),
             borderWidth: 1, radius: 999, minHeight: 28, gap: 6, opacity: 1,
             background: SpecColor(token: "color-brand-success-soft", light: 0x13802B24, dark: 0x3BC57C24),
             foreground: SpecColor(token: "color-success", light: 0x13802BFF, dark: 0x3BC57CFF),
             border: SpecColor(token: "color-brand-success-muted", light: 0x13802B42, dark: 0x3BC57C42)
         ),
-        specHash: "557d24ee7323"
+        specHash: "56717724cfd6"
     )
 
     /// atoms/Badge
     public static let badgeSuccessSm = ComponentSpec(
         id: "badge.success.sm", component: "atoms/Badge",
         root: SpecBox(
-            width: 51.47, height: 24.39,
+            width: 49.47, height: 24.39,
             fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
             lineHeight: 14.4, letterSpacing: nil,
-            padding: EdgeInsets(top: 4, leading: 9, bottom: 4, trailing: 9),
+            padding: EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8),
             borderWidth: 1, radius: 999, minHeight: 24, gap: 6, opacity: 1,
             background: SpecColor(token: "color-brand-success-soft", light: 0x13802B24, dark: 0x3BC57C24),
             foreground: SpecColor(token: "color-success", light: 0x13802BFF, dark: 0x3BC57CFF),
             border: SpecColor(token: "color-brand-success-muted", light: 0x13802B42, dark: 0x3BC57C42)
         ),
-        specHash: "7f6d18d5583d"
+        specHash: "4a235ffbc224"
     )
 
     /// atoms/Badge
     public static let badgeWarningMd = ComponentSpec(
         id: "badge.warning.md", component: "atoms/Badge",
         root: SpecBox(
-            width: 58.05, height: 28,
+            width: 60.05, height: 28,
             fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
             lineHeight: 15.6, letterSpacing: nil,
-            padding: EdgeInsets(top: 5, leading: 11, bottom: 5, trailing: 11),
+            padding: EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12),
             borderWidth: 1, radius: 999, minHeight: 28, gap: 6, opacity: 1,
             background: SpecColor(token: "color-brand-warning-soft", light: 0xB8560024, dark: 0xF59F4D24),
             foreground: SpecColor(token: "color-warning", light: 0xB85600FF, dark: 0xF59F4DFF),
             border: SpecColor(token: "color-brand-warning-muted", light: 0xB8560042, dark: 0xF59F4D42)
         ),
-        specHash: "eebda691e954"
+        specHash: "21d909e92c85"
     )
 
     /// atoms/Badge
     public static let badgeWarningSm = ComponentSpec(
         id: "badge.warning.sm", component: "atoms/Badge",
         root: SpecBox(
-            width: 51.47, height: 24.39,
+            width: 49.47, height: 24.39,
             fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
             lineHeight: 14.4, letterSpacing: nil,
-            padding: EdgeInsets(top: 4, leading: 9, bottom: 4, trailing: 9),
+            padding: EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8),
             borderWidth: 1, radius: 999, minHeight: 24, gap: 6, opacity: 1,
             background: SpecColor(token: "color-brand-warning-soft", light: 0xB8560024, dark: 0xF59F4D24),
             foreground: SpecColor(token: "color-warning", light: 0xB85600FF, dark: 0xF59F4DFF),
             border: SpecColor(token: "color-brand-warning-muted", light: 0xB8560042, dark: 0xF59F4D42)
         ),
-        specHash: "a72df255f01c"
+        specHash: "0f99ecdfb51c"
     )
 
     /// atoms/BrandMark
@@ -1306,7 +1306,7 @@ public enum ComponentSpecs {
     public static let dropdownMenu = ComponentSpec(
         id: "dropdownMenu", component: "atoms/DropdownMenu",
         root: SpecBox(
-            width: 168, height: 118.75,
+            width: 168, height: 112.75,
             fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
             lineHeight: 24.8, letterSpacing: nil,
             padding: EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4),
@@ -1318,27 +1318,27 @@ public enum ComponentSpecs {
         ),
         parts: [
             "danger": SpecBox(
-                width: 158, height: 35.25, x: 5, y: 78.5,
+                width: 158, height: 33.25, x: 5, y: 74.5,
                 fontFamily: "DM Sans", fontSize: 13, fontWeight: 400,
                 lineHeight: 16.25, letterSpacing: nil,
-                padding: EdgeInsets(top: 9, leading: 12, bottom: 9, trailing: 12),
-                borderWidth: 1, radius: 3, minHeight: nil, gap: 10, opacity: 1,
+                padding: EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12),
+                borderWidth: 1, radius: 4, minHeight: nil, gap: 10, opacity: 1,
                 background: .clear,
                 foreground: SpecColor(token: "color-brand-danger", light: 0xC5060BFF, dark: 0xEF6A6AFF),
                 border: SpecColor(token: nil, light: 0xC4C2BDB8, dark: 0x304052B8)
             ),
             "item": SpecBox(
-                width: 158, height: 34.25, x: 5, y: 5,
+                width: 158, height: 32.25, x: 5, y: 5,
                 fontFamily: "DM Sans", fontSize: 13, fontWeight: 400,
                 lineHeight: 16.25, letterSpacing: nil,
-                padding: EdgeInsets(top: 9, leading: 12, bottom: 9, trailing: 12),
-                borderWidth: 0, radius: 3, minHeight: nil, gap: 10, opacity: 1,
+                padding: EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12),
+                borderWidth: 0, radius: 4, minHeight: nil, gap: 10, opacity: 1,
                 background: .clear,
                 foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
                 border: nil
             ),
         ],
-        specHash: "35bfabc83120"
+        specHash: "3232be64eb56"
     )
 
     /// common/EmptyState
@@ -3700,11 +3700,11 @@ public enum ComponentSpecs {
     public static let smartBadgeAll = ComponentSpec(
         id: "smartBadge.all", component: "atoms/SmartBadge",
         root: SpecBox(
-            width: 65.08, height: 22,
+            width: 69.08, height: 22,
             fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
             lineHeight: 12, letterSpacing: 0.5,
             padding: EdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8),
-            borderWidth: 1, radius: 999, minHeight: 22, gap: 1, opacity: 1,
+            borderWidth: 1, radius: 999, minHeight: 22, gap: 2, opacity: 1,
             background: SpecColor(token: nil, light: 0xFAFAF9B8, dark: 0x1C242EB8),
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: nil, light: 0x4F9CF9FF, dark: 0x4F9CF9FF)
@@ -3721,18 +3721,18 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "913616713a7d"
+        specHash: "89035429e049"
     )
 
     /// atoms/SmartBadge
     public static let smartBadgePartial = ComponentSpec(
         id: "smartBadge.partial", component: "atoms/SmartBadge",
         root: SpecBox(
-            width: 65.08, height: 22,
+            width: 69.08, height: 22,
             fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
             lineHeight: 12, letterSpacing: 0.5,
             padding: EdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8),
-            borderWidth: 1, radius: 999, minHeight: 22, gap: 1, opacity: 1,
+            borderWidth: 1, radius: 999, minHeight: 22, gap: 2, opacity: 1,
             background: SpecColor(token: nil, light: 0xFAFAF9B8, dark: 0x1C242EB8),
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
@@ -3749,7 +3749,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
             "unmet": SpecBox(
-                width: 8.88, height: 12, x: 29.64, y: 5,
+                width: 8.88, height: 12, x: 31.64, y: 5,
                 fontFamily: "DM Sans", fontSize: 12, fontWeight: 600,
                 lineHeight: 12, letterSpacing: 0.5,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -3759,7 +3759,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "9213926c438a"
+        specHash: "037f3ea512d4"
     )
 
     /// atoms/Spinner
@@ -4129,32 +4129,64 @@ public enum ComponentSpecs {
     public static let templateTypePillNormal = ComponentSpec(
         id: "templateTypePill.normal", component: "common/SessionTemplateTypePill",
         root: SpecBox(
-            width: 120.77, height: 28,
+            width: 122.77, height: 28,
             fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
             lineHeight: 15.6, letterSpacing: nil,
-            padding: EdgeInsets(top: 5, leading: 11, bottom: 5, trailing: 11),
+            padding: EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12),
             borderWidth: 1, radius: 999, minHeight: 28, gap: 6, opacity: 1,
             background: SpecColor(token: "color-bg-input", light: 0xFFFFFFFF, dark: 0x101820FF),
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "631bcf442068"
+        specHash: "ee3c9ec59257"
     )
 
     /// common/SessionTemplateTypePill
     public static let templateTypePillQuick = ComponentSpec(
         id: "templateTypePill.quick", component: "common/SessionTemplateTypePill",
         root: SpecBox(
-            width: 111.89, height: 28,
+            width: 113.89, height: 28,
             fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
             lineHeight: 15.6, letterSpacing: nil,
-            padding: EdgeInsets(top: 5, leading: 11, bottom: 5, trailing: 11),
+            padding: EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12),
             borderWidth: 1, radius: 999, minHeight: 28, gap: 6, opacity: 1,
             background: SpecColor(token: "color-bg-input", light: 0xFFFFFFFF, dark: 0x101820FF),
             foreground: SpecColor(token: "color-text-secondary", light: 0x3A3A3AFF, dark: 0xBCC9D8FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "1ab17c3197a9"
+        specHash: "a2e4519c4e48"
+    )
+
+    /// atoms/Typography
+    public static let text2xs = ComponentSpec(
+        id: "text.2xs", component: "atoms/Typography",
+        root: SpecBox(
+            width: 358, height: 17.05,
+            fontFamily: "DM Sans", fontSize: 11, fontWeight: 400,
+            lineHeight: 17.05, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: nil
+        ),
+        specHash: "b57888bb0e50"
+    )
+
+    /// atoms/Typography
+    public static let textBase = ComponentSpec(
+        id: "text.base", component: "atoms/Typography",
+        root: SpecBox(
+            width: 358, height: 23.25,
+            fontFamily: "DM Sans", fontSize: 15, fontWeight: 400,
+            lineHeight: 23.25, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: nil
+        ),
+        specHash: "ccda5f940096"
     )
 
     /// atoms/Typography
@@ -4202,7 +4234,7 @@ public enum ComponentSpecs {
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
-        specHash: "e86acfa1230d"
+        specHash: "3d6afebd75dc"
     )
 
     /// atoms/Typography
@@ -4283,6 +4315,22 @@ public enum ComponentSpecs {
             border: nil
         ),
         specHash: "980c4ab2edb2"
+    )
+
+    /// atoms/Typography
+    public static let textMdSemibold = ComponentSpec(
+        id: "text.md.semibold", component: "atoms/Typography",
+        root: SpecBox(
+            width: 358, height: 21.69,
+            fontFamily: "DM Sans", fontSize: 14, fontWeight: 600,
+            lineHeight: 21.7, letterSpacing: nil,
+            padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+            borderWidth: 0, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: .clear,
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: nil
+        ),
+        specHash: "e86acfa1230d"
     )
 
     /// atoms/Typography
@@ -4687,6 +4735,8 @@ public enum ComponentSpecs {
         "templateNameBadge.xl": templateNameBadgeXl,
         "templateTypePill.normal": templateTypePillNormal,
         "templateTypePill.quick": templateTypePillQuick,
+        "text.2xs": text2xs,
+        "text.base": textBase,
         "text.lg": textLg,
         "text.md": textMd,
         "text.md.bold": textMdBold,
@@ -4695,6 +4745,7 @@ public enum ComponentSpecs {
         "text.md.medium": textMdMedium,
         "text.md.muted": textMdMuted,
         "text.md.secondary": textMdSecondary,
+        "text.md.semibold": textMdSemibold,
         "text.md.success": textMdSuccess,
         "text.sm": textSm,
         "text.xl": textXl,

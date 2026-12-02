@@ -61,7 +61,7 @@ function SessionGoalHierarchyPanel({
     const { data: selectableGoalTree = null } = useQuery({
         queryKey: queryKeys.goalsTree(rootId),
         queryFn: async () => (await fractalApi.getGoals(rootId)).data || null,
-        enabled: Boolean(rootId && scopeModalOpen && !readOnly),
+        enabled: Boolean(rootId && !readOnly),
     });
     const { data: program = null } = useQuery({
         queryKey: queryKeys.program(rootId, programId),

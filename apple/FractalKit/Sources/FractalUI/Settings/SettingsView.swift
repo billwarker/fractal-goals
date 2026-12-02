@@ -20,6 +20,7 @@ struct SettingsView: View {
         static let maxWidth: CGFloat = 800
         static let maxHeight: CGFloat = 620
         static let edgeInset: CGFloat = 32
+        static let mobileRowMinHeight: CGFloat = 63 // web: client/src/components/modals/SettingsModal.module.css .mobileItem
     }
 
     static func modalSize(in container: CGSize) -> CGSize {
@@ -30,7 +31,11 @@ struct SettingsView: View {
     static let native: Set<String> = ["general", "styling", "account", "ai-connections", "storage", "getting-started", "sync"]
 
     private var sections: [(id: String, label: String, summary: String)] {
-        SettingsModel.sections.filter { $0.id != "styling" || model.rootId != nil }
+        SettingsModel.sections.filter {
+            if $0.id == "styling" { return model.rootId != nil }
+            if $0.id == "getting-started" { return model.onboarding?["enabled"]?.bool == true }
+            return true
+        }
     }
 
     private func close() {
@@ -43,35 +48,24 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Text("Settings").font(Metric.font("xl", weight: .bold)).foregroundStyle(Palette.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                Button(action: close) {
-                    Image(systemName: "xmark").font(.system(size: 18, weight: .medium)).foregroundStyle(Palette.danger)
-                        .frame(width: 44, height: 44).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Close")
-            }
-            .padding(.leading, Metric.spacing("lg")).padding(.trailing, Metric.spacing("sm")).padding(.vertical, Metric.spacing("sm"))
-            Rectangle().fill(Palette.border).frame(height: 1)
+        WebModal(title: "Settings", usesModalBody: false, fillHeight: true, customScroll: true, onClose: close) {
             if let open, let section = sections.first(where: { $0.id == open }) {
-                sectionHeader(section.label)
-                ScrollView {
-                    Group {
-                        switch open {
-                        case "general": GeneralSettingsPage(model: model)
-                        case "styling": GoalCharacteristicsPage(model: model)
-                        case "account": AccountSettingsPage(model: model)
-                        case "ai-connections": AIConnectionsPage(model: model)
-                        case "getting-started": GettingStartedPage(model: model)
-                        case "sync": SyncSettingsPage()
-                        default: StorageSettingsPage(model: model)
+                VStack(spacing: 0) {
+                    sectionHeader(section.label)
+                    ScrollView {
+                        Group {
+                            switch open {
+                            case "general": GeneralSettingsPage(model: model)
+                            case "styling": GoalCharacteristicsPage(model: model)
+                            case "account": AccountSettingsPage(model: model)
+                            case "ai-connections": AIConnectionsPage(model: model)
+                            case "getting-started": GettingStartedPage(model: model)
+                            case "sync": SyncSettingsPage()
+                            default: StorageSettingsPage(model: model)
+                            }
                         }
+                        .padding(.horizontal, Metric.spacing("lg")).padding(.top, Metric.spacing("md")).padding(.bottom, Metric.spacing("xl"))
                     }
-                    .padding(.horizontal, Metric.spacing("lg")).padding(.top, Metric.spacing("md")).padding(.bottom, Metric.spacing("xl"))
                 }
             } else {
                 list
@@ -79,6 +73,7 @@ struct SettingsView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Palette.card)
+        .task { await model.loadOnboarding() }
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
         #endif
@@ -105,20 +100,29 @@ struct SettingsView: View {
                             Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.textSecondary)
                         }
                         .padding(.horizontal, Metric.spacing("lg")).padding(.vertical, Metric.spacing("sm"))
-                        .frame(minHeight: 56).contentShape(Rectangle())
+                        .frame(minHeight: Web.mobileRowMinHeight).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
                 Rectangle().fill(Palette.border).frame(height: 1).padding(.top, Metric.spacing("md"))
                 HStack(spacing: Metric.spacing("lg")) {
-                    Button("Privacy Policy") { navigate(.web("/privacy")) }
-                    Button("Terms of Service") { navigate(.web("/terms")) }
+                    Button { navigate(.web("/privacy")) } label: {
+                        FGText("Privacy Policy", size: .sm, tone: .muted)
+                            .padding(.vertical, Metric.spacing("md"))
+                            .background(Color.clear).contentShape(Rectangle())
+                    }
+                    Button { navigate(.web("/terms")) } label: {
+                        FGText("Terms of Service", size: .sm, tone: .muted)
+                            .padding(.vertical, Metric.spacing("md"))
+                            .background(Color.clear).contentShape(Rectangle())
+                    }
                     Spacer()
                 }
-                .font(Metric.font("sm")).foregroundStyle(Palette.brand).buttonStyle(.plain)
-                .padding(.horizontal, Metric.spacing("lg")).padding(.vertical, Metric.spacing("md") + 12)
+                .buttonStyle(.plain)
+                .padding(.horizontal, Metric.spacing("lg")).padding(.vertical, Metric.spacing("md"))
             }
-            .padding(.vertical, Metric.spacing("sm"))
+            .padding(.top, Metric.spacing("sm"))
+            .padding(.bottom, Metric.spacing("sm"))
         }
     }
 

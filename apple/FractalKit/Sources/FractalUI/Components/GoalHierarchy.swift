@@ -204,14 +204,17 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
                         .foregroundStyle(isNone ? Palette.textMuted : Palette.textSecondary)
                         .fixedSize()
                 }
-                if let addSubGoal, !done, GoalTree.childTypeName(for: row.goal["type"]?.string) != nil {
+                let showAddChild = addSubGoal != nil && !done && (row.goal["paused"]?.bool != true)
+                    && GoalTree.childTypeName(for: row.goal["type"]?.string) != nil
+                    && (onGoalIconClick == nil || highlightedIds.contains(id))
+                if showAddChild, let addSubGoal {
                     Button { addSubGoal(id) } label: {
                         Image(systemName: "plus.circle")
                             .font(.system(size: Layout.addIconSize))
                             .foregroundStyle(Palette.textMuted)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Add sub-goal")
+                    .accessibilityLabel("Add a child goal under \(name)")
                 }
             }
             .padding(.leading, CGFloat(row.depth) * Layout.indentStep)

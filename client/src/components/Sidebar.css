@@ -48,7 +48,7 @@
     color: var(--color-text-primary);
     padding: var(--spacing-sm);
     border-radius: var(--border-radius-sm);
-    margin-top: 5px;
+    margin-top: var(--spacing-xs);
     width: 100%;
 }
 

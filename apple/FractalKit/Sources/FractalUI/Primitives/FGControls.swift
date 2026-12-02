@@ -1,5 +1,8 @@
 import FractalDesign
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 
 /// The web's Badge atom: a pill (or squared) label in six tones and two sizes.
 /// @web atoms/Badge
@@ -153,17 +156,57 @@ struct FGTextField: View {
             // VoiceOver reads the label as the field's name (below), not twice. A bare field has none to show.
             if let label, size != .bare { Text(label).specText(labelBox).padding(.bottom, labelBox.space(to: state)).accessibilityHidden(true) }
             // The web's line box inside the field, whatever height the text field would take itself.
-            let line = field.height - field.padding.top - field.padding.bottom - 2 * field.borderWidth
-            TextField(text: $text, prompt: Text(placeholder).foregroundStyle(Palette.textMuted), axis: axis) { Text(label ?? placeholder) }
-                .font(field.font)
-                .foregroundStyle(field.foreground)
-                .lineLimit(axis == .vertical ? rows : 1, reservesSpace: axis == .vertical)
-                // Exactly the web's rows: a vertical text field reports one row as its ideal height, so a
-                // minimum alone lets it overflow its frame.
-                .frame(maxWidth: .infinity, minHeight: line, maxHeight: line, alignment: axis == .horizontal ? .leading : .topLeading)
-                .specFrame(state.colors(on: field))
-                // Named by its label, as the web's <label for> names its input; a placeholder is only an example.
-                .accessibilityLabel(label ?? placeholder)
+            let baseLine = field.height - field.padding.top - field.padding.bottom - 2 * field.borderWidth
+            let extraRows = axis == .vertical && rows != 3 ? CGFloat(rows - 3) * (field.lineHeight ?? 21) : 0
+            let line = max(1, baseLine + extraRows)
+            if axis == .vertical {
+                #if os(iOS)
+                let box = state.colors(on: field)
+                let totalHeight = field.height + extraRows
+                let insets = UIEdgeInsets(top: box.padding.top + box.borderWidth,
+                                          left: box.padding.leading + box.borderWidth,
+                                          bottom: box.padding.bottom + box.borderWidth,
+                                          right: box.padding.trailing + box.borderWidth)
+                ZStack(alignment: .topLeading) {
+                    FGTextAreaView(text: $text, fontSize: box.fontSize ?? 14, insets: insets, label: label ?? placeholder)
+                    if text.isEmpty && !placeholder.isEmpty {
+                        Text(placeholder)
+                            .font(box.font)
+                            .foregroundStyle(Palette.textMuted)
+                            .padding(.top, insets.top)
+                            .padding(.leading, insets.left)
+                            .padding(.trailing, insets.right)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: totalHeight, maxHeight: totalHeight, alignment: .topLeading)
+                .background(box.background, in: RoundedRectangle(cornerRadius: box.radius))
+                .overlay {
+                    if let border = box.border, box.borderWidth > 0 {
+                        RoundedRectangle(cornerRadius: box.radius).strokeBorder(border, lineWidth: box.borderWidth)
+                    }
+                }
+                .opacity(box.opacity)
+                #else
+                TextField(text: $text, prompt: Text(placeholder).foregroundStyle(Palette.textMuted), axis: axis) { Text(label ?? placeholder) }
+                    .font(field.font)
+                    .foregroundStyle(field.foreground)
+                    .lineLimit(rows, reservesSpace: true)
+                    .frame(maxWidth: .infinity, minHeight: line, maxHeight: line, alignment: .topLeading)
+                    .specFrame(state.colors(on: field))
+                    .accessibilityLabel(label ?? placeholder)
+                #endif
+            } else {
+                TextField(text: $text, prompt: Text(placeholder).foregroundStyle(Palette.textMuted), axis: axis) { Text(label ?? placeholder) }
+                    .font(field.font)
+                    .foregroundStyle(field.foreground)
+                    .lineLimit(1, reservesSpace: false)
+                    .frame(maxWidth: .infinity, minHeight: line, maxHeight: line, alignment: .leading)
+                    .specFrame(state.colors(on: field))
+                    // Named by its label, as the web's <label for> names its input; a placeholder is only an example.
+                    .accessibilityLabel(label ?? placeholder)
+            }
             if let error { Text(error).specText(errorBox).padding(.top, errorGap).accessibilityLabel("Error: \(error)") }
         }
     }
@@ -263,6 +306,43 @@ struct DateField: View {
     var body: some View { FGDateField(day: $day, earliest: earliest, latest: latest, size: .bare) }
 }
 
+#if os(iOS)
+/// A UITextView whose padding lives inside `textContainerInset` (matching HTML `<textarea>`), so its
+/// accessibility frame covers the full bordered box rather than just the inner text rect.
+private struct FGTextAreaView: UIViewRepresentable {
+    @Binding var text: String
+    let fontSize: CGFloat
+    let insets: UIEdgeInsets
+    let label: String
+
+    func makeCoordinator() -> Coordinator { Coordinator(text: $text) }
+
+    func makeUIView(context: Context) -> UITextView {
+        let view = UITextView()
+        view.delegate = context.coordinator
+        view.backgroundColor = .clear
+        view.textContainer.lineFragmentPadding = 0
+        view.textContainerInset = insets
+        view.font = .systemFont(ofSize: fontSize)
+        view.textColor = .label
+        view.accessibilityLabel = label
+        return view
+    }
+
+    func updateUIView(_ view: UITextView, context: Context) {
+        if view.text != text { view.text = text }
+        view.textContainerInset = insets
+        view.accessibilityLabel = label
+    }
+
+    final class Coordinator: NSObject, UITextViewDelegate {
+        @Binding var text: String
+        init(text: Binding<String>) { _text = text }
+        func textViewDidChange(_ textView: UITextView) { text = textView.text ?? "" }
+    }
+}
+#endif
+
 /// The web's ViewToggleTabs: a segmented row of tabs on a track.
 /// @web common/ViewToggleTabs
 struct FGToggleTabs<Value: Hashable>: View {
@@ -271,6 +351,7 @@ struct FGToggleTabs<Value: Hashable>: View {
     let items: [(value: Value, label: String)]
     @Binding var selection: Value
     var size: Size = .fill
+    var minTabHeight: CGFloat? = nil
 
     var body: some View {
         let spec = ComponentSpecs.named("toggleTabs.\(size.rawValue)")
@@ -289,6 +370,7 @@ struct FGToggleTabs<Value: Hashable>: View {
                         .fixedSize(horizontal: false, vertical: size != .header)
                         .frame(maxWidth: .infinity)
                         .specFrame(box, .control)
+                        .frame(minHeight: minTabHeight)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(BareButtonStyle())

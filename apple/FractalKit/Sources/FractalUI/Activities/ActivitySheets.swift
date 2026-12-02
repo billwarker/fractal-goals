@@ -273,7 +273,7 @@ struct GroupBuilderSheet: View {
         static let labelSize: CGFloat = 12
         static let hintSize: CGFloat = 11
         static let footerGap: CGFloat = 10
-        static let bodyVerticalPad: CGFloat = 8
+        static let bodyVerticalPad: CGFloat = 8 // web: client/src/components/modals/GroupBuilderModal.jsx
     }
 
     var body: some View {
@@ -394,7 +394,7 @@ struct CircuitBuilderSheet: View {
         static let slotPadding: CGFloat = 10
         static let removeWidth: CGFloat = 28
         static let removeHeight: CGFloat = 32
-        static let formVerticalPad: CGFloat = 32
+        static let formVerticalPad: CGFloat = 32 // web: client/src/components/circuits/CircuitBuilderModal.module.css .form
     }
 
     private var editing: Bool { circuit?["id"] != nil && !copy }

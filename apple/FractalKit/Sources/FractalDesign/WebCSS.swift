@@ -9,10 +9,10 @@ public enum WebCSS {
             public static let gap: CGFloat = 20
         }
         public enum formGrid {
-            public static let gap: CGFloat = 15
+            public static let gap: CGFloat = 16
         }
         public enum helperText {
-            public static let fontSize: CGFloat = 10
+            public static let fontSize: CGFloat = 11
         }
         public enum metricCard {
             public static let borderRadius: CGFloat = 4
@@ -25,16 +25,16 @@ public enum WebCSS {
     /// client/src/components/sessionDetail/SessionActivityItem.module.css
     public enum SessionActivityItem {
         public enum timeAdjustmentApplyButton {
-            public static let borderRadius: CGFloat = 3
+            public static let borderRadius: CGFloat = 4
             public static let borderWidth: CGFloat = 1
             public static let fontSize: CGFloat = 11
-            public static let paddingHorizontal: CGFloat = 7
+            public static let paddingHorizontal: CGFloat = 8
         }
         public enum timeAdjustmentControls {
             public static let gap: CGFloat = 6
         }
         public enum timeAdjustmentInput {
-            public static let borderRadius: CGFloat = 3
+            public static let borderRadius: CGFloat = 4
             public static let borderWidth: CGFloat = 1
             public static let fontSize: CGFloat = 11
             public static let paddingHorizontal: CGFloat = 6
@@ -42,15 +42,15 @@ public enum WebCSS {
         public enum timeAdjustmentPanel {
             public static let borderRadius: CGFloat = 4
             public static let borderWidth: CGFloat = 1
-            public static let paddingBottom: CGFloat = 7
+            public static let paddingBottom: CGFloat = 8
             public static let paddingHorizontal: CGFloat = 6
             public static let paddingTop: CGFloat = 6
             public static let width: CGFloat = 176
         }
         public enum timeAdjustmentToggle {
-            public static let borderRadius: CGFloat = 3
+            public static let borderRadius: CGFloat = 4
             public static let borderWidth: CGFloat = 1
-            public static let fontSize: CGFloat = 10
+            public static let fontSize: CGFloat = 11
             public static let height: CGFloat = 14
             public static let width: CGFloat = 18
         }

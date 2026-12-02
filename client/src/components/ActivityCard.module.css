@@ -21,7 +21,7 @@
 .cardName {
     font-size: var(--font-size-base);
     font-weight: 600;
-    margin-bottom: 3px;
+    margin-bottom: var(--spacing-2xs);
     color: var(--color-text-primary);
     overflow-wrap: anywhere;
 }

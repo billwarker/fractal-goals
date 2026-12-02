@@ -22,26 +22,30 @@ struct AnalyticsFiltersPane: View {
     var body: some View {
         VStack(spacing: 0) {
             SidePaneHeader(title: "Filters", subtitle: "\(model.filters.activeCount) active", canReset: model.filters.isActive,
+                           hideLabel: "Collapse filters panel",
                            reset: { model.filters = AnalyticsFilters(); shown = [] }, hide: hide)
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: Metric.spacing("lg") - Metric.spacing("2xs")) {
                     group("FILTERS", open: $filtersOpen) {
                         FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: 8) {
-                            ForEach(Self.sections.filter { $0.id != "tags" || model.category == "activities" }, id: \.id) { section in
+                            ForEach(Self.sections, id: \.id) { section in
                                 let on = shown.contains(section.id) || isSet(section.id)
                                 Button(section.label) { if on { clear(section.id) } else { shown.insert(section.id) } }
                                     .buttonStyle(ChipStyle(on: on))
                             }
                         }
+                        .padding(.top, Metric.spacing("xs"))
                         ForEach(Self.sections, id: \.id) { section in
                             if shown.contains(section.id) || isSet(section.id) { filterSection(section.id, section.label) }
                         }
                     }
-                    if let current = model.current {
-                        Rectangle().fill(Palette.border).frame(height: 1)
-                        group("CHART", open: $chartOpen) {
+                    Rectangle().fill(Palette.border).frame(height: 1)
+                    group("CHART", open: $chartOpen) {
+                        if let current = model.current {
                             Text(current.name).font(Metric.font("lg", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                             AnalyticsChartControls(model: model, visualization: current)
+                        } else {
+                            FGText("Choose a chart to configure its controls.", size: .xs, tone: .muted)
                         }
                     }
                 }
@@ -57,7 +61,7 @@ struct AnalyticsFiltersPane: View {
                 Text(title).font(Metric.font("xs", weight: .bold)).tracking(1).foregroundStyle(Palette.textSecondary)
                 Spacer()
                 Button(open.wrappedValue ? "Hide" : "Show") { open.wrappedValue.toggle() }
-                    .font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textSecondary).buttonStyle(.plain)
+                    .font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textSecondary).buttonStyle(.plain)
             }
             if open.wrappedValue { content() }
         }
@@ -184,8 +188,8 @@ struct ChipStyle: ButtonStyle {
     var on: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(Metric.font("md")).foregroundStyle(on ? AnyShapeStyle(Color.white) : AnyShapeStyle(Palette.textPrimary))
-            .padding(.horizontal, Metric.spacing("md")).frame(minHeight: 36)
+        configuration.label.font(Metric.font("xs", weight: .medium)).foregroundStyle(on ? AnyShapeStyle(Color.white) : AnyShapeStyle(Palette.textPrimary))
+            .padding(.horizontal, Metric.spacing("sm") + Metric.spacing("2xs") / 2).frame(minHeight: 34)
             .background(on ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.card), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
             .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(on ? Palette.brand : Palette.border, lineWidth: 1))
             .opacity(configuration.isPressed ? 0.8 : 1)

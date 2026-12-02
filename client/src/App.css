@@ -107,7 +107,7 @@ html {
     color: var(--color-text-muted);
     font-size: 1.2rem;
     cursor: pointer;
-    padding: 0 5px;
+    padding: 0 var(--spacing-xs);
     transition: color 0.2s;
 }
 
@@ -194,7 +194,7 @@ html {
 
 .modal {
     background: var(--color-bg-card);
-    padding: 25px;
+    padding: var(--spacing-xl);
     border-radius: var(--border-radius-lg);
     width: min(450px, calc(100vw - 32px));
     box-shadow: var(--shadow-md);
@@ -208,7 +208,7 @@ html {
     font-size: 1.2rem;
     border-bottom: 1px solid var(--color-border);
     padding-bottom: 10px;
-    margin-bottom: 15px;
+    margin-bottom: var(--spacing-lg);
 }
 
 .modal form {
@@ -217,8 +217,8 @@ html {
 }
 
 .modal label {
-    margin-top: 15px;
-    font-size: 0.9rem;
+    margin-top: var(--spacing-lg);
+    font-size: var(--font-size-md);
     color: var(--color-text-secondary);
 }
 
@@ -242,7 +242,7 @@ html {
 }
 
 .modal .actions {
-    margin-top: 25px;
+    margin-top: var(--spacing-xl);
     display: flex;
     justify-content: flex-end;
     gap: var(--spacing-md);
@@ -303,12 +303,12 @@ html {
     list-style: disc;
     padding-left: 20px;
     background: var(--color-bg-card-alt);
-    padding: 15px 15px 15px 35px;
+    padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-lg) 35px;
     border-radius: 6px;
 }
 
 .details-modal li {
-    margin-bottom: 5px;
+    margin-bottom: var(--spacing-xs);
 }
 
 /* Fractal Visualization Specifics */
@@ -324,7 +324,7 @@ html {
 /* Sidebar Details View */
 .sidebar-header {
     margin-bottom: 20px;
-    padding-bottom: 15px;
+    padding-bottom: var(--spacing-lg);
     border-bottom: 1px solid var(--color-border);
 }
 
@@ -385,7 +385,7 @@ html {
 
 .completion-section {
     margin-top: 20px;
-    padding: 15px;
+    padding: var(--spacing-lg);
     background: color-mix(in srgb, var(--color-brand-primary) 10%, transparent);
     border-radius: var(--border-radius-md);
     border: 1px solid color-mix(in srgb, var(--color-brand-primary) 30%, transparent);
@@ -499,14 +499,14 @@ html {
     height: 200px;
     background: var(--color-bg-sidebar);
     border-top: 2px solid var(--color-border);
-    padding: 15px 20px;
+    padding: var(--spacing-lg) 20px;
     overflow-y: auto;
 }
 
 .sessions-grid h3 {
-    margin: 0 0 15px 0;
+    margin: 0 0 var(--spacing-lg) 0;
     color: var(--color-text-primary);
-    font-size: 1.1rem;
+    font-size: var(--font-size-xl);
 }
 
 .sessions-grid-container {
@@ -526,7 +526,7 @@ html {
     background: var(--color-bg-card);
     border: 2px solid var(--color-border);
     border-radius: var(--border-radius-md);
-    padding: 15px;
+    padding: var(--spacing-lg);
     cursor: pointer;
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
     min-height: 100px;
@@ -551,13 +551,13 @@ html {
 .session-name {
     font-weight: 600;
     color: var(--color-text-primary);
-    font-size: 0.95rem;
+    font-size: var(--font-size-base);
     margin-bottom: var(--spacing-sm);
     line-height: 1.3;
 }
 
 .session-meta {
-    font-size: 0.85rem;
+    font-size: var(--font-size-md);
     color: var(--color-text-muted);
 }
 
@@ -584,20 +584,20 @@ html {
 
 .session-name-preview {
     background: color-mix(in srgb, var(--color-brand-success) 10%, var(--color-bg-card));
-    padding: 15px;
+    padding: var(--spacing-lg);
     border-radius: 6px;
     margin-bottom: 20px;
     border: 1px solid color-mix(in srgb, var(--color-brand-success) 30%, transparent);
 }
 
 .session-name-preview p {
-    margin: 5px 0 0 0;
+    margin: var(--spacing-xs) 0 0 0;
     color: var(--color-brand-success);
     font-weight: 600;
 }
 
 .form-section {
-    margin-bottom: 25px;
+    margin-bottom: var(--spacing-xl);
 }
 
 .form-section label {
@@ -643,7 +643,7 @@ html {
 
 .immediate-goal-item {
     background: var(--color-bg-card-alt);
-    padding: 15px;
+    padding: var(--spacing-lg);
     border-radius: 6px;
     margin-bottom: var(--spacing-md);
     border: 1px solid var(--color-border);
@@ -674,7 +674,7 @@ html {
     padding: var(--spacing-sm) var(--spacing-md);
     border-radius: var(--border-radius-sm);
     cursor: pointer;
-    font-size: 0.9rem;
+    font-size: var(--font-size-md);
     transition: background 0.2s;
 }
 
@@ -686,7 +686,7 @@ html {
     background: transparent;
     color: var(--color-brand-primary);
     border: 1px dashed var(--color-brand-primary);
-    padding: 10px 15px;
+    padding: 10px var(--spacing-lg);
     border-radius: var(--border-radius-sm);
     cursor: pointer;
     font-weight: 500;
