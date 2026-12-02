@@ -183,7 +183,7 @@ public final class NotesModel {
                 notes = entities.map(\.data).sorted { ($0["created_at"]?.string ?? "") > ($1["created_at"]?.string ?? "") }
                 loaded = true
                 followWholeSessions()
-                rebuild()
+                rebuildSoon()
             }
         } catch {}
     }
@@ -222,7 +222,7 @@ public final class NotesModel {
 
     private func mergeSessions() {
         sources.sessions = sessionSummaries.merging(wholeSessions) { _, whole in whole }
-        rebuild()
+        rebuildSoon()
     }
 
     private func observeSource(_ type: String, _ assign: (inout NoteDisplaySources, [String: JSONValue]) -> Void) async {
@@ -230,9 +230,22 @@ public final class NotesModel {
         do {
             for try await entities in mirror.observe(type, rootId: rootId) {
                 assign(&sources, Dictionary(entities.map { ($0.id, $0.data) }, uniquingKeysWith: { first, _ in first }))
-                rebuild()
+                rebuildSoon()
             }
         } catch {}
+    }
+
+    /// Reads landing together (seven on opening) rebuild the timeline once, not once each.
+    private var rebuildPending = false
+
+    private func rebuildSoon() {
+        guard !rebuildPending else { return }
+        rebuildPending = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            rebuildPending = false
+            rebuild()
+        }
     }
 
     private func rebuild() {

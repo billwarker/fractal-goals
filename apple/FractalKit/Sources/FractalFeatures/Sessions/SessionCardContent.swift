@@ -1,3 +1,4 @@
+import os
 import FractalAPI
 import FractalDomain
 import Foundation
@@ -253,15 +254,28 @@ public struct SessionCardContent: Identifiable, Equatable, Sendable {
     }
 
     public static func parseDate(_ text: String) -> Date? {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let date = formatter.date(from: text) { return date }
-        formatter.formatOptions = [.withInternetDateTime]
-        if let date = formatter.date(from: text) { return date }
-        // Naive timestamps from the server are UTC.
-        formatter.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime, .withDashSeparatorInDate]
-        return formatter.date(from: text)
+        // Lists and heatmaps parse the same few thousand timestamps on every rebuild: each is parsed once.
+        if let known = parsed.withLock({ $0[text] }) { return known }
+        let date = parsers.lazy.compactMap { $0.date(from: text) }.first
+        parsed.withLock { cache in
+            if cache.count > 50_000 { cache.removeAll(keepingCapacity: true) }
+            cache[text] = date
+        }
+        return date
     }
+
+    /// With fractional seconds, without, and naive (the server's naive timestamps are UTC). Made once:
+    /// a parser is costly to make, and ISO8601DateFormatter is safe to share across threads.
+    private nonisolated(unsafe) static let parsers: [ISO8601DateFormatter] = ([
+        [.withInternetDateTime, .withFractionalSeconds],
+        [.withInternetDateTime],
+        [.withFullDate, .withTime, .withColonSeparatorInTime, .withDashSeparatorInDate],
+    ] as [ISO8601DateFormatter.Options]).map { options in
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = options
+        return formatter
+    }
+    private static let parsed = OSAllocatedUnfairLock<[String: Date?]>(initialState: [:])
 
     /// formatSessionCardDate: "Nov 25, 2026, 01:30 PM" in the user's timezone; a bare date as "Nov 25, 2026".
     public static func cardDate(_ text: String?, timeZone: TimeZone) -> String {

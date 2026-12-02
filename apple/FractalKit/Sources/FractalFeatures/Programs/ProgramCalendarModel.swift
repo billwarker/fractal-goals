@@ -1,3 +1,4 @@
+import os
 import FractalAPI
 import FractalDomain
 import Foundation
@@ -72,13 +73,19 @@ public final class ProgramCalendarModel {
     func today(from now: Date = Date()) -> String { Self.dayFormatter(timeZone).string(from: now) }
     public var today: String { today(from: Date()) }
 
+    /// "yyyy-MM-dd" in `zone`, made once per zone: the calendar converts every day it draws.
     nonisolated static func dayFormatter(_ zone: TimeZone) -> DateFormatter {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = zone
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter
+        dayFormatters.withLock { made in
+            if let formatter = made[zone.identifier] { return formatter }
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.timeZone = zone
+            formatter.dateFormat = "yyyy-MM-dd"
+            made[zone.identifier] = formatter
+            return formatter
+        }
     }
+    private nonisolated(unsafe) static let dayFormatters = OSAllocatedUnfairLock<[String: DateFormatter]>(initialState: [:])
 
     nonisolated static func monthStart(of day: String) -> String { String(day.prefix(8)) + "01" }
 

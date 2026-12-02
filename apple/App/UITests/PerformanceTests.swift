@@ -54,14 +54,11 @@ final class PerformanceTests: XCTestCase {
         }
 
         phase("goal-detail")
-        app.openPage("/\(Self.root)/goals", theme: "light")
-        for _ in 0..<Self.runs {
+        // By link (`/goals?goal=`): the tree's nodes are too small to tap reliably when it's zoomed to fit.
+        for run in 0..<Self.runs {
             let before = count("goal-detail")
-            // The first pillar: on screen without scrolling the 300-goal tree.
-            goal("Long-term pillar 1,").tap()
+            app.openPage("/\(Self.root)/goals?goal=large-g1-\(run % 5)", theme: "light")
             XCTAssertTrue(wait(for: "goal-detail", after: before), "Goal Detail reads its details")
-            app.otherElements["goal-detail"].buttons["Close"].firstMatch.tap()
-            sleep(1)
         }
 
         phase("select-activity")
@@ -70,9 +67,8 @@ final class PerformanceTests: XCTestCase {
         XCTAssertTrue(names.firstMatch.waitForExistence(timeout: 15))
         for run in 0..<Self.runs * 2 {
             let before = count("select-activity")
-            // The header's blank to the right of the name: the card itself (JourneyTests.testTapAnActivityCardToChooseIt).
-            names.element(boundBy: run % 2).coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))
-                .withOffset(CGVector(dx: 90, dy: 0)).tap()
+            // The activity's name: the card takes the tap (JourneyTests covers its blank areas).
+            names.element(boundBy: run % 2).tap()
             XCTAssertTrue(wait(for: "select-activity", after: before), "tapping a card chooses it")
         }
 

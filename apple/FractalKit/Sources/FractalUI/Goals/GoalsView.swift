@@ -82,6 +82,7 @@ struct GoalsView: View {
         .onAppear {
             guard !openedInitial, let initialGoalId else { return }
             openedInitial = true
+            Perf.mark("goal-detail", "goal-detail")
             openGoalCreating = false
             openGoalId = initialGoalId
         }
@@ -286,6 +287,14 @@ enum ViewModeIcon: Shape {
 /// FlowTree.jsx in hierarchy layout: goals at flowTreeLayout.js positions joined by step connectors.
 /// The view starts fitted to what is drawn (flowTreeViewport.js `fitViewportToDrawn`), at most full
 /// size and at least 0.22, below the options bar; then pinch zooms (0.06 to 1.6) and drag pans.
+/// The hierarchy's node frames, gathered in one pass (HierarchyCanvas fits to them).
+private struct HierarchyNodeFrames: PreferenceKey {
+    static let defaultValue: [String: CGRect] = [:]
+    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) {
+        value.merge(nextValue()) { _, next in next }
+    }
+}
+
 struct HierarchyCanvas: View {
     let tree: GoalTree
     let model: GoalsModel
@@ -335,12 +344,20 @@ struct HierarchyCanvas: View {
                 let at = Layout.position(node)
                 HierarchyNode(node: node, model: model, open: { open(node.id) }, addChild: { addChild(node.id) })
                     .opacity(model.isFaded(node.id) ? 0.35 : 1)
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("flow")) } action: { drawn[node.id] = $0 }
+                    .background {
+                        GeometryReader { frame in
+                            Color.clear.preference(key: HierarchyNodeFrames.self, value: [node.id: frame.frame(in: .named("flow"))])
+                        }
+                    }
                     .offset(x: at.x, y: at.y)
             }
         }
         .frame(width: flowSize.width, height: flowSize.height, alignment: .topLeading)
         .coordinateSpace(.named("flow"))
+        // Every node's frame at once, after layout: one update, not one per node (300 on a large tree).
+        .onPreferenceChange(HierarchyNodeFrames.self) { frames in
+            if frames != drawn { drawn = frames }
+        }
     }
 
     private var connectors: some View {
@@ -388,9 +405,9 @@ struct HierarchyCanvas: View {
     private func fit(_ size: CGSize, force: Bool = false) {
         guard size.width > 0, drawn.count == tree.nodes.count, force || fittedTo != size else { return }
         var bounds = drawn.values.reduce(CGRect.null) { $0.union($1) }
+        let byId = Dictionary(uniqueKeysWithValues: tree.nodes.map { ($0.id, $0) })
         for edge in tree.edges {
-            guard let parent = tree.nodes.first(where: { $0.id == edge.parentId }),
-                  let child = tree.nodes.first(where: { $0.id == edge.childId }) else { continue }
+            guard let parent = byId[edge.parentId], let child = byId[edge.childId] else { continue }
             for point in Layout.connector(from: parent, to: child) {
                 bounds = bounds.union(CGRect(x: point.x - 1, y: point.y - 1, width: 2, height: 2))
             }

@@ -79,8 +79,10 @@ public final class GoalDetailModel {
     private func observeGroups() async {
         guard let mirror = app.account?.mirror else { return }
         do {
-            for try await entities in mirror.observe("activity_group", rootId: rootId) { groups = entities.map(\.data) }
+            for try await entities in mirror.observe("activity_group", rootId: rootId) {
+                groups = entities.map(\.data)
                 arrived.insert("activity_group")
+            }
         } catch {}
     }
 
@@ -98,8 +100,10 @@ public final class GoalDetailModel {
     private func observePrograms() async {
         guard let mirror = app.account?.mirror else { return }
         do {
-            for try await entities in mirror.observe("program", rootId: rootId) { programs = entities.map(\.data) }
+            for try await entities in mirror.observe("program", rootId: rootId) {
+                programs = entities.map(\.data)
                 arrived.insert("program")
+            }
         } catch {}
     }
 

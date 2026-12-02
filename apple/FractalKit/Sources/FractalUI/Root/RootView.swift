@@ -112,24 +112,37 @@ struct MainView: View {
         UITestControl.shared.start.map { [.page($0)] } ?? []
     }
 
+    /// A main page, its model kept for the fractal's session (PageModels).
+    private func mainPage(_ route: Route) -> AnyView {
+        switch route {
+        case .goals(let rootId):
+            AnyView(GoalsView(model: pages.model("goals:\(rootId)", make: { GoalsModel(app: model, rootId: rootId) },
+                                         reads: { await $0.observe() }), path: $path))
+        case .sessions(let rootId):
+            AnyView(SessionsView(model: pages.model("sessions:\(rootId)", make: { SessionsModel(app: model, rootId: rootId) },
+                                            reads: { await $0.observe() }), path: $path))
+        case .notes(let rootId):
+            AnyView(NotesView(model: pages.model("notes:\(rootId)", make: { NotesModel(app: model, rootId: rootId) },
+                                         reads: { await $0.observe() }), path: $path))
+        case .programs(let rootId):
+            AnyView(ProgramsView(model: pages.model("programs:\(rootId)", make: { ProgramCalendarModel(app: model, rootId: rootId) },
+                                            reads: { await $0.observePrograms() }), path: $path))
+        case .analytics(let rootId, _):
+            AnyView(AnalyticsView(model: pages.model("analytics:\(rootId)", make: { AnalyticsModel(app: model, rootId: rootId) },
+                                                     reads: { _ in }), path: $path))
+        default:
+            AnyView(EmptyView())
+        }
+    }
+
     var body: some View {
         NavigationStack(path: $path) {
             SelectionView(model: SelectionModel(app: model), path: $path)
                 .navigationDestination(for: Route.self) { route in
                     switch route {
                     case .web(let path): WebScreen(path: path)
-                    case .goals(let rootId):
-                        GoalsView(model: pages.model("goals:\(rootId)", make: { GoalsModel(app: model, rootId: rootId) },
-                                                     reads: { await $0.observe() }), path: $path)
-                    case .sessions(let rootId):
-                        SessionsView(model: pages.model("sessions:\(rootId)", make: { SessionsModel(app: model, rootId: rootId) },
-                                                        reads: { await $0.observe() }), path: $path)
-                    case .notes(let rootId):
-                        NotesView(model: pages.model("notes:\(rootId)", make: { NotesModel(app: model, rootId: rootId) },
-                                                     reads: { await $0.observe() }), path: $path)
-                    case .programs(let rootId):
-                        ProgramsView(model: pages.model("programs:\(rootId)", make: { ProgramCalendarModel(app: model, rootId: rootId) },
-                                                        reads: { await $0.observePrograms() }), path: $path)
+                    case .goals, .sessions, .notes, .programs, .analytics(_, nil):
+                        MainPages(route: route, make: mainPage)
                     case .program(let rootId, let programId):
                         ProgramsView(model: pages.model("program:\(programId)", make: {
                             ProgramCalendarModel(app: model, rootId: rootId, focusProgramId: programId)

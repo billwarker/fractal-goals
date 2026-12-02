@@ -6,7 +6,7 @@ import Foundation
 /// (four alignments, compacted, balanced), as `lib/position/bk.ts` does. Checked against
 /// tests/fixtures/flow_tree_layout_cases.json, exported from the web's own layout.
 public enum TreeLayout {
-    public struct Dimensions: Sendable {
+    public struct Dimensions: Sendable, Equatable {
         public let width: Double
         public let height: Double
         public let icon: Double

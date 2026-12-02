@@ -24,7 +24,7 @@ struct TreeCanvas: View {
     private var dark: Bool { scheme == .dark }
 
     var body: some View {
-        let positions = tree.treePositions(dimensions)
+        let positions = model.treePositions(dimensions)
         GeometryReader { box in
             content(positions)
                 .scaleEffect(camera.zoom, anchor: .topLeading)

@@ -169,7 +169,7 @@ public final class GoalsModel {
             for try await entities in mirror.observe("goal", rootId: rootId) {
                 goals = entities.map(\.data)
                 levels = app.goalLevels(rootId: rootId)
-                rebuild()
+                rebuildSoon()
             }
         } catch {}
     }
@@ -191,7 +191,7 @@ public final class GoalsModel {
                 if let scopedProgramId, !activePrograms.contains(where: { $0.id == scopedProgramId }) {
                     self.scopedProgramId = nil
                 }
-                rebuild()
+                rebuildSoon()
             }
         } catch {}
     }
@@ -213,7 +213,31 @@ public final class GoalsModel {
         return included
     }
 
+    /// The tree layout's positions (dagre's), worked out once per tree and size, not on every redraw.
+    private var treePositionsCache: (dimensions: TreeLayout.Dimensions, positions: [String: CGPoint])?
+
+    public func treePositions(_ dimensions: TreeLayout.Dimensions) -> [String: CGPoint] {
+        if let cached = treePositionsCache, cached.dimensions == dimensions { return cached.positions }
+        let positions = tree?.treePositions(dimensions) ?? [:]
+        treePositionsCache = (dimensions, positions)
+        return positions
+    }
+
+    /// Reads landing together on opening rebuild once, not once each.
+    private var rebuildPending = false
+
+    private func rebuildSoon() {
+        guard !rebuildPending else { return }
+        rebuildPending = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            rebuildPending = false
+            rebuild()
+        }
+    }
+
     private func rebuild() {
+        treePositionsCache = nil
         guard !goals.isEmpty else { tree = nil; activeLineage = []; return }
         let full = GoalTree(rootId: rootId, goals: goals, levels: levels, settings: .init())
         activeLineage = full.activeLineage(evidence: evidence)
@@ -235,10 +259,10 @@ public final class GoalsModel {
     /// FlowTreeNode's meta line: the completed date, else "Age: …" and the due date.
     public func meta(_ node: GoalTree.Node) -> (completed: String?, age: String?, due: GoalTiming.Due?) {
         if node.completed {
-            let date = node.completedAt.flatMap(ISO8601DateFormatter().date(from:))
+            let date = node.completedAt.flatMap(SessionCardContent.parseDate)
             return (date.map { "Completed: \($0.formatted(.dateTime.month(.abbreviated).day()))" }, nil, nil)
         }
-        let created = node.createdAt.flatMap(ISO8601DateFormatter().date(from:))
+        let created = node.createdAt.flatMap(SessionCardContent.parseDate)
         return (nil, GoalTiming.ageLabel(createdAt: created).map { "Age: \($0)" }, GoalTiming.due(deadline: node.deadline, today: today))
     }
 }

@@ -31,6 +31,7 @@ struct AppHeader: View {
     @Environment(AppModel.self) private var app
     @Environment(\.colorScheme) private var scheme
     @Environment(\.viewport) private var viewport
+    @Environment(\.switchMainPage) private var switchMainPage
     @State private var switcherOpen = false
     @State private var settingsOpen = false
 
@@ -184,7 +185,13 @@ struct AppHeader: View {
             guard !selected else { return }
             // Speed tests: from the tap to the page's content (each page's `Perf.finish("page")`).
             Perf.mark("page", "page", "switch/\(section.rawValue.lowercased())")
-            // The page swaps in place with no slide (the grid and header stay put), as the web's router does.
+            let route = section.route(model.rootId)
+            // Inside the kept main pages: show that page as it was (MainPages).
+            if let switchMainPage, route.isMainPage {
+                switchMainPage(route)
+                return
+            }
+            // Elsewhere the page swaps in place with no slide (the grid and header stay put), as the web's router does.
             // The navigation stack's push is UIKit's, so its animation is switched off for this one change too.
             #if canImport(UIKit)
             UIView.setAnimationsEnabled(false)
@@ -192,7 +199,6 @@ struct AppHeader: View {
             var transaction = Transaction()
             transaction.disablesAnimations = true
             withTransaction(transaction) {
-                let route = section.route(model.rootId)
                 if let last = path.last, last.isMainPage { path[path.count - 1] = route } else { path.append(route) }
             }
             #if canImport(UIKit)

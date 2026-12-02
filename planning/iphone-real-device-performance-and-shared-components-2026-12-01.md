@@ -313,3 +313,22 @@ What the code shows behind each group:
     - lay out the goal tree once, off the main thread, and keep it;
     - keep page views (not only models) between switches;
     - make the cards' content cheaper.
+- **2026-12-02, speed pass 2 (push to 70%).**
+  - **What changed:**
+    - Visited main pages stay mounted (`MainPages`); header tabs switch in place.
+    - Tree positions are cached on the model; the hierarchy's node frames are gathered in one preference pass.
+    - Session cards are stored, not rebuilt per redraw.
+    - Bursts of reads rebuild once (Goals, Sessions, Notes).
+    - Date parsers are shared and parsed strings remembered (`SessionCardContent.parseDate`); day formatters are cached per zone.
+  - **Results:**
+
+    | Measure | Before | Now | Budget |
+    |---|---|---|---|
+    | Tab switches | 0.68–0.74 s | 0.13–0.19 s | 0.1 s |
+    | Sessions | 1.66 s | 0.79 s | 0.3 s |
+    | Goals | 1.31 s | 1.13 s | 0.3 s |
+    | Notes | 2.9 s | 1.24 s | 0.3 s |
+    | Programs | 0.91 s | 0.79 s | 0.3 s |
+    | Session Detail | 1.12 s | 1.0 s | 0.3 s |
+    | Choosing an activity | 0.21 s | 0.099 s ✓ | 0.1 s |
+    | Goal Detail by link (includes building Goals) | — | 1.5 s | 0.2 s |

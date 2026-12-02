@@ -46,8 +46,11 @@ public final class SessionsModel {
         if let saved = Self.savedQueries[rootId] { query = saved }
     }
 
-    public var cards: [SessionCardContent] {
-        all.prefix(shown).map { summary in SessionCardContent(session: summary["id"]?.string.flatMap { whole[$0] } ?? summary) }
+    /// The shown page's cards, worked out when the list or its sessions change, not on every redraw.
+    public private(set) var cards: [SessionCardContent] = []
+
+    private func refreshCards() {
+        cards = all.prefix(shown).map { summary in SessionCardContent(session: summary["id"]?.string.flatMap { whole[$0] } ?? summary) }
     }
     public var hasMore: Bool { all.count > shown }
     /// "Load 10 More Sessions", or fewer at the end.
@@ -56,6 +59,7 @@ public final class SessionsModel {
 
     public func loadMore() {
         shown += Self.pageSize
+        refreshCards()
         followShown()
     }
 
@@ -77,7 +81,7 @@ public final class SessionsModel {
             for try await entities in mirror.observe(.init("session", rootId: rootId, summaries: true)) {
                 sessions = entities.map(\.data)
                 loaded = true
-                rebuild()
+                rebuildSoon()
             }
         } catch {}
     }
@@ -87,7 +91,7 @@ public final class SessionsModel {
         do {
             for try await entities in mirror.observe("activity", rootId: rootId) {
                 activities = Dictionary(entities.map { ($0.id, $0.data) }, uniquingKeysWith: { first, _ in first })
-                rebuild()
+                rebuildSoon()
             }
         } catch {}
     }
@@ -97,7 +101,7 @@ public final class SessionsModel {
         do {
             for try await entities in mirror.observe("activity_group", rootId: rootId) {
                 groups = entities.map(\.data)
-                rebuild()
+                rebuildSoon()
             }
         } catch {}
     }
@@ -107,7 +111,7 @@ public final class SessionsModel {
         do {
             for try await entities in mirror.observe("goal", rootId: rootId) {
                 goals = Dictionary(entities.map { ($0.id, $0.data) }, uniquingKeysWith: { first, _ in first })
-                rebuild()
+                rebuildSoon()
                 let root = entities.first { $0.id == rootId }?.data
                 rootDeltaMode = (root?["attributes"]?["progress_settings"] ?? root?["progress_settings"])?["delta_display_mode"]?.string
             }
@@ -118,9 +122,23 @@ public final class SessionsModel {
         SessionQuery.Context(goals: goals, activities: activities, groups: groups, timeZone: timeZone)
     }
 
+    /// Reads landing together on opening rebuild once, not once each.
+    private var rebuildPending = false
+
+    private func rebuildSoon() {
+        guard !rebuildPending else { return }
+        rebuildPending = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            rebuildPending = false
+            rebuild()
+        }
+    }
+
     private func rebuild() {
         all = query.apply(sessions, context: context)
         heatmap = query.heatmap(sessions, context: context)
+        refreshCards()
         followShown()
     }
 
@@ -136,6 +154,7 @@ public final class SessionsModel {
                 for try await entities in mirror.observe(.init("session", rootId: rootId, ids: Set(ids))) {
                     guard let self else { return }
                     whole = Dictionary(entities.map { ($0.id, $0.data) }, uniquingKeysWith: { first, _ in first })
+                    refreshCards()
                 }
             } catch {}
         }
@@ -179,6 +198,7 @@ public final class SessionsModel {
         guard let api = app.account?.api else { return }
         _ = try await api.request("DELETE", "\(rootId)/sessions/\(card.id)")
         all.removeAll { $0["id"]?.string == card.id }
+        refreshCards()
         if selectedId == card.id { selectedId = nil }
         await app.syncNow()
     }
