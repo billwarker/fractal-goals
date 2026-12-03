@@ -12,7 +12,10 @@ private enum GoalHierarchyLayout {
     static let iconTopOffset: CGFloat = 1 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionIconSlot
     static let haloPadding: CGFloat = 5 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionIconSlotBranchActive
     static let gutterGap: CGFloat = 10 // web: client/src/components/goals/GoalPicker.module.css .controlRow
-    static let addIconSize: CGFloat = 14 // web: client/src/components/goals/GoalHierarchyList.module.css .addSubGoalButton
+    static let addSide: CGFloat = 22 // web: client/src/components/goals/GoalHierarchyList.module.css .addSubGoalBtn
+    static let addGap: CGFloat = 6 // web: client/src/components/goals/GoalHierarchyList.module.css .addSubGoalBtn
+    static let addBorder: CGFloat = 1 // web: client/src/components/goals/GoalHierarchyList.module.css .addSubGoalBtn
+    static let addReach: CGFloat = 11 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionListComfortable .addSubGoalBtn
     static let titleSize: CGFloat = 15 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionNodeTitle
     static let titleLineHeight: CGFloat = 18 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionNodeTitle
     static let lineSelected: CGFloat = 2 // web: client/src/components/goals/GoalHierarchyList.module.css .connectorActive
@@ -190,6 +193,23 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
                         .accessibilityAddTraits(.isButton)
                         .accessibilityAction(.default) { open(id) }
                 }
+                // .addSubGoalBtn: "+" after the name of the goal whose icon is chosen (showAddChild).
+                let showAddChild = addSubGoal != nil && !done && (row.goal["paused"]?.bool != true)
+                    && GoalTree.childTypeName(for: row.goal["type"]?.string) != nil
+                    && (onGoalIconClick == nil || highlightedIds.contains(id))
+                if showAddChild, let addSubGoal {
+                    Button { addSubGoal(id) } label: {
+                        FGText("+", size: .md, tone: .secondary, weight: .bold)
+                            .padding(.horizontal, Metric.spacing("xs"))
+                            .frame(minWidth: Layout.addSide, minHeight: Layout.addSide)
+                            .background(ColorMix("color-bg-input", 72, "transparent"), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: Layout.addBorder))
+                    }
+                    .buttonStyle(.plain)
+                    .touchArea(Layout.addReach) { addSubGoal(id) }
+                    .padding(.leading, Layout.addGap - Metric.spacing("md"))
+                    .accessibilityLabel("Add a child goal under \(name)")
+                }
                 if isPicker, let meta = getGoalMetaLabel?(row.goal), !meta.isEmpty {
                     Text(meta)
                         .font(Metric.font("xs", weight: .semibold))
@@ -203,18 +223,6 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
                         .italic(isNone)
                         .foregroundStyle(isNone ? Palette.textMuted : Palette.textSecondary)
                         .fixedSize()
-                }
-                let showAddChild = addSubGoal != nil && !done && (row.goal["paused"]?.bool != true)
-                    && GoalTree.childTypeName(for: row.goal["type"]?.string) != nil
-                    && (onGoalIconClick == nil || highlightedIds.contains(id))
-                if showAddChild, let addSubGoal {
-                    Button { addSubGoal(id) } label: {
-                        Image(systemName: "plus.circle")
-                            .font(.system(size: Layout.addIconSize))
-                            .foregroundStyle(Palette.textMuted)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Add a child goal under \(name)")
                 }
             }
             .padding(.leading, CGFloat(row.depth) * Layout.indentStep)

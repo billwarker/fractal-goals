@@ -23,6 +23,63 @@ public enum Media {
 
     public static let maxAttachments = 8
 
+    /// storageConnectionCopy's providerLabel.
+    nonisolated public static func label(_ provider: String) -> String {
+        switch provider {
+        case "google_drive": "Google Drive"
+        case "dropbox": "Dropbox"
+        default: "Cloud storage"
+        }
+    }
+
+    /// cloudUpload's mediaKind, by the type's family: a picture, a video or a recording.
+    nonisolated public static func isMedia(_ mimeType: String?) -> Bool {
+        guard let mimeType else { return false }
+        return ["image/", "video/", "audio/"].contains { mimeType.hasPrefix($0) }
+    }
+
+    /// POST /storage/dropbox/files: a page of the app folder's files, and the cursor for the next.
+    public static func dropboxFiles(_ app: AppModel, cursor: String?) async throws -> (files: [JSONValue], cursor: String?) {
+        let answer = try await OnlineAction.send(app, "POST", "storage/dropbox/files", body: ["cursor": cursor.map(JSONValue.string) ?? .null])
+        return (answer?["files"]?.array ?? [], answer?["cursor"]?.string)
+    }
+
+    /// The Drive files this app may open (its drive.file grant: those uploaded or chosen through it), newest first.
+    /// The web opens Google's picker with the same token (POST /storage/google_drive/picker).
+    public static func driveFiles(_ app: AppModel) async throws -> [JSONValue] {
+        guard let token = try await OnlineAction.send(app, "POST", "storage/google_drive/picker")?["access_token"]?.string,
+              var components = URLComponents(string: "https://www.googleapis.com/drive/v3/files") else { return [] }
+        components.queryItems = [
+            URLQueryItem(name: "q", value: "trashed = false and (mimeType contains 'image/' or mimeType contains 'video/' or mimeType contains 'audio/')"),
+            URLQueryItem(name: "orderBy", value: "modifiedTime desc"),
+            URLQueryItem(name: "pageSize", value: "50"),
+            URLQueryItem(name: "fields", value: "files(id,name,mimeType,resourceKey)"),
+        ]
+        guard let url = components.url else { return [] }
+        var request = URLRequest(url: url)
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+            throw Failure(message: "Google Drive could not list files. Reconnect it in Settings and try again.")
+        }
+        return (try JSONDecoder().decode(JSONValue.self, from: data))["files"]?.array?.map { file in
+            ["file_id": file["id"] ?? .null, "name": file["name"] ?? .null, "mime_type": file["mimeType"] ?? .null,
+             "resource_key": file["resourceKey"] ?? .null]
+        } ?? []
+    }
+
+    /// POST /{root}/media: an existing cloud file as an attachment (storageApi.importFile).
+    public static func importFile(_ app: AppModel, rootId: String, provider: String, file: JSONValue) async throws -> JSONValue {
+        var body: [String: JSONValue] = ["provider": .string(provider), "file_id": file["file_id"] ?? file["id"] ?? .null]
+        if let key = file["resource_key"]?.string { body["resource_key"] = .string(key) }
+        guard var asset = try await OnlineAction.send(app, "POST", "\(rootId)/media", body: .object(body))?.object else {
+            throw Failure(message: "The file could not be attached. Try again.")
+        }
+        asset["asset_id"] = asset["id"]
+        asset["alt_text"] = ""
+        return .object(asset)
+    }
+
     /// runCloudUpload: start an upload, then send it chunk by chunk from the offset the server asks for,
     /// until it answers with the asset.
     public static func upload(_ app: AppModel, rootId: String, provider: String, name: String, mimeType: String, data: Data,

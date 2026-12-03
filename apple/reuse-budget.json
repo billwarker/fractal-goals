@@ -1,13 +1,13 @@
 {
   "about": "Places FractalUI builds by hand what a shared component does, per file (apple/scripts/check-native-reuse.mjs). Budgets only fall.",
-  "total": 1100,
+  "total": 1093,
   "byKind": {
-    "handText": 865,
-    "plainButton": 204,
+    "handText": 857,
+    "plainButton": 203,
     "systemMenu": 14,
     "spinner": 9,
-    "closeGlyph": 6,
-    "systemDialog": 2
+    "closeGlyph": 7,
+    "systemDialog": 3
   },
   "files": {
     "apple/FractalKit/Sources/FractalUI/Activities/ActivitiesView.swift": 23,
@@ -17,7 +17,7 @@
     "apple/FractalKit/Sources/FractalUI/Analytics/AnalyticsView.swift": 42,
     "apple/FractalKit/Sources/FractalUI/Components/ActivitySelector.swift": 22,
     "apple/FractalKit/Sources/FractalUI/Components/FilterPane.swift": 11,
-    "apple/FractalKit/Sources/FractalUI/Components/GoalHierarchy.swift": 6,
+    "apple/FractalKit/Sources/FractalUI/Components/GoalHierarchy.swift": 5,
     "apple/FractalKit/Sources/FractalUI/Components/GoalPicker.swift": 9,
     "apple/FractalKit/Sources/FractalUI/Components/MediaAttachmentsView.swift": 14,
     "apple/FractalKit/Sources/FractalUI/Components/SyncIndicator.swift": 7,
@@ -46,8 +46,8 @@
     "apple/FractalKit/Sources/FractalUI/SessionDetail/SessionActivityCard.swift": 44,
     "apple/FractalKit/Sources/FractalUI/SessionDetail/SessionDetailView.swift": 9,
     "apple/FractalKit/Sources/FractalUI/SessionDetail/SessionInfoPanel.swift": 8,
-    "apple/FractalKit/Sources/FractalUI/SessionDetail/SessionNotes.swift": 16,
-    "apple/FractalKit/Sources/FractalUI/SessionDetail/SessionSidePane.swift": 62,
+    "apple/FractalKit/Sources/FractalUI/SessionDetail/SessionNotes.swift": 14,
+    "apple/FractalKit/Sources/FractalUI/SessionDetail/SessionSidePane.swift": 58,
     "apple/FractalKit/Sources/FractalUI/SessionDetail/SessionTagEditor.swift": 6,
     "apple/FractalKit/Sources/FractalUI/SessionDetail/TimeAdjustmentPanel.swift": 6,
     "apple/FractalKit/Sources/FractalUI/Sessions/ActivityCardView.swift": 17,

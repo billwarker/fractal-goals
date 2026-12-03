@@ -5408,7 +5408,7 @@
       "imports": [
         "atoms/IconButton"
       ],
-      "webHash": "4954a3b9b11a0476",
+      "webHash": "f7c3941a2f542665",
       "native": null,
       "coveredBy": "pages/FractalGoals",
       "status": "partial",
@@ -5426,7 +5426,7 @@
         "atoms/GoalIcon",
         "goals/GoalHierarchyIconAction"
       ],
-      "webHash": "68c293f820931701",
+      "webHash": "31bbbf53d48e4c33",
       "native": "FractalUI/Components/GoalHierarchy.swift#FGGoalHierarchy",
       "status": "missing",
       "verified": {
@@ -6543,9 +6543,14 @@
         "common/LoadingState"
       ],
       "webHash": "5fe20c34b3195492",
-      "native": null,
+      "native": "FractalUI/Components/CloudMediaPicker.swift#CloudMediaPicker",
       "status": "missing",
-      "verified": null,
+      "verified": {
+        "webHash": "5fe20c34b3195492",
+        "commit": "c71a522c3183",
+        "method": "mapped",
+        "date": "2026-12-03"
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -7775,7 +7780,7 @@
         "contexts/GoalLevelsContext",
         "sessionDetail/HierarchySection"
       ],
-      "webHash": "da25c3c1df9df7a8",
+      "webHash": "daeb611f8bfaab8f",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -7912,9 +7917,13 @@
         "atoms/CloseButton",
         "atoms/Input"
       ],
-      "webHash": "90f209eafb9b8bb1",
+      "webHash": "1d1a071c46ef7ddf",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "session.card",
+        "session.tag-picker"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -7948,7 +7957,7 @@
         "atoms/Button",
         "goals/GoalHierarchyList"
       ],
-      "webHash": "73e4152d334ddd23",
+      "webHash": "727cb3de9bdac442",
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
@@ -7989,7 +7998,7 @@
         "atoms/IconButton",
         "atoms/Tooltip"
       ],
-      "webHash": "92049bb1d92d27b1",
+      "webHash": "4753a905772e2307",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -8043,6 +8052,10 @@
       "webHash": "eefd57c7731121a8",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "session.card",
+        "session.notes"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -8058,6 +8071,9 @@
       "webHash": "a04dbdd6e1398511",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "session.notes"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -8171,6 +8187,9 @@
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
+      "recipes": [
+        "session.progress"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -8262,11 +8281,12 @@
         "sessionDetail/useRelativeTimeAdjustment",
         "ui/DeletedEntityFallback"
       ],
-      "webHash": "7b93909ec661a7b1",
+      "webHash": "45f61cb8ce2f22cd",
       "native": "FractalUI/SessionDetail/SessionActivityCard.swift#SessionActivityCard",
       "status": "partial",
       "recipes": [
-        "session.activity-menu"
+        "session.activity-menu",
+        "session.card"
       ],
       "verified": null,
       "enhancements": [],
@@ -8386,7 +8406,7 @@
         "goals/GoalPicker",
         "sessionDetail/HierarchySection"
       ],
-      "webHash": "57678cdd70edf755",
+      "webHash": "bd10272865821f8f",
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
@@ -8438,9 +8458,12 @@
         "atoms/AppIcons",
         "atoms/Button"
       ],
-      "webHash": "9c060b9e90c4a693",
+      "webHash": "e6f0f25d5ab2f716",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "session.card"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -8458,6 +8481,9 @@
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
+      "recipes": [
+        "session.notes"
+      ],
       "verified": null,
       "enhancements": [],
       "deviations": [],
@@ -8567,7 +8593,7 @@
         "atoms/Button",
         "offline/OutboxContext"
       ],
-      "webHash": "f75c1b935ed37af0",
+      "webHash": "8f2f2fb1355ad0bb",
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",

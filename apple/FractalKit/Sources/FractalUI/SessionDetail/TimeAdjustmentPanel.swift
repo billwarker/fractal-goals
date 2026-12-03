@@ -19,10 +19,10 @@ struct TimeAdjustmentToggle: View {
                 .frame(width: css.width, height: css.height)
                 .background(Palette.cardAlt, in: shape)
                 .overlay(shape.strokeBorder(open ? Palette.brand : Palette.border, lineWidth: css.borderWidth))
-                // A finger's reach around the 18×14 square, as the web's coarse-pointer hit area.
-                .contentShape(Rectangle().inset(by: -14))
         }
         .buttonStyle(.plain)
+        // A finger's reach around the 18×14 square, as the web's coarse-pointer hit area.
+        .touchArea(14) { open.toggle() }
         .accessibilityLabel("Adjust \(target) time")
         .accessibilityAddTraits(open ? .isSelected : [])
     }
@@ -64,14 +64,17 @@ struct TimeAdjustmentPanel: View {
                     .onSubmit(submit)
                     .onChange(of: draft) { error = nil }
                     .accessibilityLabel("Relative \(target) adjustment")
-                Button(applying ? "Applying…" : "Apply", action: submit)
-                    .font(.system(size: applyCSS.fontSize)).foregroundStyle(Palette.textSecondary)
-                    .padding(.horizontal, applyCSS.paddingHorizontal)
-                    .frame(maxHeight: .infinity)
-                    .background(Palette.input, in: RoundedRectangle(cornerRadius: applyCSS.borderRadius))
-                    .overlay(RoundedRectangle(cornerRadius: applyCSS.borderRadius).strokeBorder(Palette.border, lineWidth: applyCSS.borderWidth))
-                    .buttonStyle(.plain)
-                    .disabled(applying)
+                Button(action: submit) {
+                    Text(applying ? "Applying…" : "Apply")
+                        .font(.system(size: applyCSS.fontSize)).foregroundStyle(Palette.textSecondary)
+                        .padding(.horizontal, applyCSS.paddingHorizontal)
+                        .frame(maxHeight: .infinity)
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: applyCSS.borderRadius))
+                        .overlay(RoundedRectangle(cornerRadius: applyCSS.borderRadius).strokeBorder(Palette.border, lineWidth: applyCSS.borderWidth))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(applying)
             }
             // The Apply button is Button size sm: on a phone, 44pt tall.
             .frame(height: ComponentSpecs.named("button.secondary.sm").root.height)

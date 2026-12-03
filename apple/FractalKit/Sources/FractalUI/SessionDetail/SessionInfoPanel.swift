@@ -170,7 +170,11 @@ struct SessionInfoPanel: View {
             Text(value).font(.system(size: WebCSS.SessionInfoPanel.durationSummaryRow.fontSize, weight: .semibold, design: .monospaced))
                 .foregroundStyle(Palette.success)
         }
+        // 12px text at the font's normal line height (1.55): the row the web lays out.
+        .frame(minHeight: Self.xsLine)
     }
+
+    static let xsLine: CGFloat = 18.6 // web: client/src/components/sessionDetail/SessionInfoPanel.module.css .durationSummaryRow
 
     /// formatDate: "Nov 30, 2026, 9:05 AM" in the user's time zone; "—" without one.
     static func date(_ text: String?, in timeZone: TimeZone) -> String {

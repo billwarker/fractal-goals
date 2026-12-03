@@ -371,3 +371,22 @@ The parity checks measure how things look, not whether they're built from the sh
   - **27 hand-styled texts → FGText.**
   - **Ratchets:** reuse 1,194 → 1,144, literals 1,240 → 1,223.
   - **Fresh 8013, iPhone 17 Pro:** frames 82/100, contents 10/50; journeys pass.
+- **2026-12-02, speed pass 3 and Session Detail to the web's screen.**
+  - **Speed:**
+    - decoded rows are cached by stored row, so a re-read decodes only what changed (whole sessions aren't kept);
+    - Mirror migration v3 adds an indexed `session_id` for notes, and Session Detail reads only its own notes (`Mirror.Query.sessionId`, with a test);
+    - `goals.rebuild` is timed: about 2 ms on the large seed, so the Goals page's open time is rendering.
+    - The speed run this pass was taken under build load and isn't recorded; rerun on an idle machine.
+  - **The screen itself is measured:** new recipes `session.card` (the chosen card, `data-parity-surface="card"`), `session.tag-picker`, `session.notes` and `session.progress`. The web runner now measures a checkbox or radio inside a label as its label.
+  - **Session Detail rebuilt to the web's specs:**
+    - **card:** success-tinted selection and set rows; the pencil, ··· and "+ Tag" inline after the name; the section title at xl;
+    - **tag picker:** the anchored popover (families, search, Edit / Archive / Delete); tag chips as `.choice.selected`;
+    - **notes:** NoteCard flat rows; the NoteQuickAdd box; the attach menu, with the new `CloudMediaPicker` (CloudMediaDialog); the notes panel's heading, and its composer at the pane's foot;
+    - **side pane:** the header and "adjust scope", the details toggle and its spacing; the hierarchy's "+" only on the chosen goal;
+    - **progress:** the selector, the chart card, the scatter's points and axes, the caption, the compare modes, and past sessions without links.
+  - **`touchArea`:** small controls keep a finger's reach without growing their accessibility frame.
+  - **Web:**
+    - legacy tokens (`--text-tertiary`, `--bg-secondary` and others) in the session hierarchy, hierarchy list and sync indicator;
+    - the card's activity name and set numbers are now buttons for the keyboard and assistive technology.
+  - **Ratchets:** reuse 1,093, literals 1,183.
+  - **8015 (showcase), iPhone 17 Pro:** frames 98/108, contents 16/54; Session Detail frames 6 of 9; journeys and web tests pass.

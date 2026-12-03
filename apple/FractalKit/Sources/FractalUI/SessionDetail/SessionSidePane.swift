@@ -12,6 +12,7 @@ struct SessionSidePane: View {
     let pane: SessionDetailModel.Pane
     let run: (@escaping () async throws -> Void) -> Void
     @Binding var path: [Route]
+    @State private var showNotes = false
     let close: () -> Void
 
     var body: some View {
@@ -27,9 +28,9 @@ struct SessionSidePane: View {
                         .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: WebCSS.SessionDetail.mobilePaneClose.borderRadius))
                         .overlay(RoundedRectangle(cornerRadius: WebCSS.SessionDetail.mobilePaneClose.borderRadius)
                             .strokeBorder(Palette.border, lineWidth: WebCSS.SessionDetail.mobilePaneClose.borderWidth))
-                        .contentShape(Rectangle().inset(by: -7))
                 }
                 .buttonStyle(.plain)
+                .touchArea(7, action: close)
                 .accessibilityLabel("Close panel")
             }
             .padding(.vertical, WebCSS.SessionDetail.mobilePaneHeader.paddingVertical)
@@ -38,9 +39,20 @@ struct SessionSidePane: View {
             switch pane {
             case .details:
                 ScrollView {
-                    SessionDetailsPane(model: model, run: run, path: $path)
+                    SessionDetailsPane(model: model, run: run, path: $path, showNotes: $showNotes)
                         .padding(Metric.spacing("lg"))
                         .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                // SessionNotesPanel's .timelineComposer: the composer held at the pane's foot, under a rule.
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if showNotes {
+                        SessionNoteComposer(model: model, placeholder: "Add a session note...") { content, attachments in
+                            run { try await model.addNote(content, attachments: attachments) }
+                        }
+                        .padding(.top, Metric.spacing("md")).padding(.horizontal, Metric.spacing("lg"))
+                        .background(ThemeColor("color-bg-sidebar"))
+                        .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: SidePaneWeb.hairline) }
+                    }
                 }
             case .progress:
                 SessionProgressPane(model: model, run: run, path: $path)
@@ -54,7 +66,7 @@ struct SessionDetailsPane: View {
     let model: SessionDetailModel
     let run: (@escaping () async throws -> Void) -> Void
     @Binding var path: [Route]
-    @State private var showNotes = false
+    @Binding var showNotes: Bool
     @State private var options = false
     @State private var confirmingDelete = false
     @State private var adjustingScope = false
@@ -63,8 +75,9 @@ struct SessionDetailsPane: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
+        VStack(alignment: .leading, spacing: 0) {
             SessionInfoPanel(model: model, run: run)
+            // .sidebarActions: 16 under the panel, 24 above the divider.
             VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                 HStack(spacing: Metric.spacing("sm")) {
                     completion
@@ -81,13 +94,14 @@ struct SessionDetailsPane: View {
                         .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                 }
             }
-            Rectangle().fill(Palette.border).frame(height: 1)
-            ToggleTabs(items: [("hierarchy", "Goal Hierarchy"), ("notes", "Session Notes")],
-                       value: Binding(get: { showNotes ? "notes" : "hierarchy" }, set: { showNotes = $0 == "notes" }))
+            .padding(.top, Metric.spacing("lg"))
+            Rectangle().fill(Palette.border).frame(height: SidePaneWeb.hairline).padding(.top, Metric.spacing("xl"))
+            detailsPanelToggle.padding(.top, Metric.spacing("lg"))
             if showNotes {
-                SessionNotesList(model: model, run: run)
+                SessionNotesList(model: model, run: run).padding(.top, Metric.spacing("sm"))
             } else {
-                hierarchy
+                // .detailsGoalHierarchy: a further 8 above the hierarchy.
+                hierarchy.padding(.top, Metric.spacing("sm") * 2)
             }
         }
         // SessionOptionsModal, as the web shows it, not a system action sheet.
@@ -150,18 +164,47 @@ struct SessionDetailsPane: View {
         .accessibilityHint(model.completed ? "Mark Session Incomplete" : "Mark Session Complete")
     }
 
+    /// .detailsPanelToggle: Goal Hierarchy | Session Notes on a faint tray, the open one on the card.
+    private var detailsPanelToggle: some View {
+        HStack(spacing: Metric.spacing("xs")) {
+            ForEach([(false, "Goal Hierarchy"), (true, "Session Notes")], id: \.0) { notes, label in
+                let on = showNotes == notes
+                Button { showNotes = notes } label: {
+                    FGText(label, size: .sm, tone: on ? .primary : .secondary, weight: .semibold)
+                        .padding(.vertical, Metric.spacing("xs")).padding(.horizontal, SidePaneWeb.toggleButtonPadH)
+                        .frame(maxWidth: .infinity, minHeight: SidePaneWeb.toggleButtonHeight)
+                        .background(on ? AnyShapeStyle(Palette.card) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(Metric.spacing("2xs"))
+        .background(ColorMix("color-bg-secondary", 72, "color-bg-app"), in: RoundedRectangle(cornerRadius: SidePaneWeb.trayRadius))
+        .overlay(RoundedRectangle(cornerRadius: SidePaneWeb.trayRadius).strokeBorder(ColorMix("color-border", 45, "transparent"), lineWidth: SidePaneWeb.hairline))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Details view")
+    }
+
     // MARK: Goal hierarchy
 
     @ViewBuilder private var hierarchy: some View {
         VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-            HStack {
-                Text("SESSION GOALS").font(Metric.font("xs", weight: .bold)).tracking(0.6).foregroundStyle(Palette.textSecondary)
+            // HierarchySection: .contextLabel and .editLink ("adjust scope", lower case), on one baseline.
+            HStack(alignment: .firstTextBaseline) {
+                Text("SESSION GOALS").font(Metric.font("2xs", weight: .semibold)).tracking(0.5)
+                    .foregroundStyle(ThemeColor("color-text-tertiary"))
+                    .padding(.leading, Metric.spacing("2xs"))
                 Spacer()
                 // onAdjustScope: while no activity is chosen (the web's side pane is never read-only here).
                 if model.selectedInstanceId == nil {
-                    Button("Adjust scope") { adjustingScope = true }
-                        .font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.brand)
-                        .buttonStyle(.plain)
+                    Button { adjustingScope = true } label: {
+                        Text("adjust scope").font(Metric.font("2xs", weight: .medium)).foregroundStyle(ThemeColor("color-text-tertiary"))
+                    }
+                    .buttonStyle(.plain)
+                    .touchArea(15) { adjustingScope = true }
+                    .accessibilityLabel("Adjust scope")
                 }
             }
             if model.goalsViewStale { FGText("Showing what this phone kept. Connect to refresh.", size: .xs, tone: .muted) }
@@ -286,16 +329,23 @@ struct SessionNotesList: View {
     let run: (@escaping () async throws -> Void) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SessionNoteComposer(model: model, placeholder: "Add a session note...") { content, attachments in
-                run { try await model.addNote(content, attachments: attachments) }
+        let carried = SessionDetailModel.carried(model.carriedNotes, sessionId: model.sessionId)
+        let count = carried.count + model.sessionNotes.count
+        // .timelinePanel: the notes (.timelineSection), then the composer below them (.timelineComposer).
+        VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
+            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                FGText("Session Notes\(count > 0 ? " (\(count))" : "")", size: .sm, weight: .bold)
+                if count == 0 {
+                    Text("No session notes yet").font(Metric.font("sm")).italic().foregroundStyle(Palette.textMuted)
+                        .frame(maxWidth: .infinity).padding(SidePaneWeb.emptyPadding)
+                } else {
+                    VStack(alignment: .leading, spacing: SidePaneWeb.noteGap) {
+                        ForEach(carried, id: \.self) { note in SessionNoteRow(model: model, note: note, carried: true, run: run) }
+                        ForEach(model.sessionNotes, id: \.self) { note in SessionNoteRow(model: model, note: note, run: run) }
+                    }
+                }
             }
-            let carried = SessionDetailModel.carried(model.carriedNotes, sessionId: model.sessionId)
-            ForEach(carried, id: \.self) { note in SessionNoteRow(model: model, note: note, carried: true, run: run) }
-            if model.sessionNotes.isEmpty && carried.isEmpty {
-                FGText("No session notes yet.", size: .sm, tone: .muted)
-            }
-            ForEach(model.sessionNotes, id: \.self) { note in SessionNoteRow(model: model, note: note, run: run) }
+            .padding(.bottom, SidePaneWeb.sectionBottom)
         }
     }
 }
@@ -334,9 +384,10 @@ struct SessionProgressPane: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-                // ProgressPanel's activity select: the shared Select, as the web's.
-                FGSelect(label: "Select Activity",
+            // .timelineSelector: "Select Activity" (sm, bold) over the select, 6 apart; no rule under it.
+            VStack(alignment: .leading, spacing: SidePaneWeb.selectorGap) {
+                FGText("Select Activity", size: .sm, weight: .bold)
+                FGSelect(label: nil,
                          options: activityOptions.isEmpty ? [("", selectedActivityName)] : activityOptions.map { ($0.id, $0.name) },
                          selection: Binding(get: { instance?["id"]?.string ?? "" }, set: { id in
                              guard !id.isEmpty else { return }
@@ -344,9 +395,7 @@ struct SessionProgressPane: View {
                              model.selectedSetIndex = nil
                          }))
             }
-            .padding(.horizontal, Metric.spacing("lg")).padding(.vertical, Metric.spacing("md"))
-            .background(ThemeColor("color-bg-surface"))
-            .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
+            .padding(.horizontal, Metric.spacing("lg")).padding(.top, Metric.spacing("md"))
 
             ScrollView {
                 VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
@@ -382,6 +431,7 @@ struct SessionProgressPane: View {
         let all = timeline?.value?["total_all"]?.number.map { Int($0) }
         return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             Text("Compare with").font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 10) {
                 Button { showCompare.toggle() } label: {
                     HStack {
@@ -404,10 +454,29 @@ struct SessionProgressPane: View {
                              enabled: context["program_day"].present != nil) {
                         run { try await model.setComparison(instance, mode: mode, sameTemplate: sameTemplate, sameProgramDay: !sameDay) }
                     }
-                    ToggleTabs(items: [("same_tags", "Same tags"), ("tags", "Specific tags"), ("all", "All history")],
-                               value: Binding(get: { mode }, set: { next in
-                                   run { try await model.setComparison(instance, mode: next, sameTemplate: sameTemplate, sameProgramDay: sameDay) }
-                               }))
+                    // .compareModes: three radios as segments on the input's background; the chosen one on the card.
+                    HStack(spacing: Metric.spacing("xs")) {
+                        ForEach([("same_tags", "Same tags"), ("tags", "Specific tags"), ("all", "All history")], id: \.0) { value, label in
+                            let on = mode == value
+                            Button {
+                                guard !on else { return }
+                                run { try await model.setComparison(instance, mode: value, sameTemplate: sameTemplate, sameProgramDay: sameDay) }
+                            } label: {
+                                FGText(label, size: .xs, tone: on ? .primary : .secondary, weight: .semibold)
+                                    .multilineTextAlignment(.center)
+                                    .padding(.vertical, Metric.spacing("xs")).padding(.horizontal, SidePaneWeb.modePadH)
+                                    .frame(maxWidth: .infinity, minHeight: SidePaneWeb.modeHeight)
+                                    .background(on ? AnyShapeStyle(Palette.card) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                                    .overlay { if on { RoundedRectangle(cornerRadius: Metric.radius("sm")).stroke(Palette.border, lineWidth: 1) } }
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(on ? [.isToggle, .isSelected] : .isToggle)
+                        }
+                    }
+                    .padding(Metric.spacing("2xs"))
+                    .background(Palette.input, in: RoundedRectangle(cornerRadius: SidePaneWeb.trayRadius))
+                    .overlay(RoundedRectangle(cornerRadius: SidePaneWeb.trayRadius).strokeBorder(Palette.border, lineWidth: SidePaneWeb.hairline))
                     if mode == "tags" {
                         let chosenTags = (context["tag_ids"]?.array ?? []).compactMap(\.string)
                         Button { pickingSpecificTags = true } label: {
@@ -453,7 +522,7 @@ struct SessionProgressPane: View {
                 Text(title).font(Metric.font("sm")).foregroundStyle(enabled ? Palette.textPrimary : Palette.textMuted)
                 if let badge {
                     if let badgeColor {
-                        FeedTemplateBadge(name: badge, color: badgeColor)
+                        FeedTemplateBadge(name: badge, color: badgeColor).fixedSize()
                             .padding(.leading, Metric.spacing("sm"))
                     } else {
                         Text(badge).font(Metric.font("2xs", weight: .medium)).foregroundStyle(Palette.brand).fixedSize()
@@ -468,7 +537,8 @@ struct SessionProgressPane: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
-        .accessibilityAddTraits(on ? .isSelected : [])
+        // A checkbox on the web.
+        .accessibilityAddTraits(on ? [.isToggle, .isSelected] : .isToggle)
     }
 
     /// The past sessions list: the last one, then earlier ones.
@@ -543,10 +613,8 @@ struct SessionProgressPane: View {
         let content = ActivityCardContent(activity: item.object.map { var row = $0; row["type"] = "activity"; return .object(row) } ?? item,
                                           definition: definition, groups: model.groups, stats: nil, rootDeltaMode: nil)
         let itemNotes = item["notes"]?.array ?? []
-        return Button {
-            if let session = item["session_id"]?.string { path.append(.session(rootId: model.rootId, sessionId: session, instanceId: item["id"]?.string)) }
-        } label: {
-            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+        // ActivityTimeline's card, as the Progress pane shows it: no links (it passes no getSessionHref).
+        return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                 HStack {
                     Text(date.map(formatter.string(from:)) ?? "").font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.success)
                     Spacer()
@@ -673,8 +741,7 @@ struct SessionProgressPane: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
             .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
-        }
-        .buttonStyle(.plain)
+            .accessibilityElement(children: .contain)
     }
 }
 
@@ -732,6 +799,14 @@ struct ProgressChartCard: View {
         return formatter.string(from: date)
     }
 
+    /// Chart.js's linear scale around the values: a single value gets half a unit either side.
+    private func scatterDomain(_ values: [Double]) -> ClosedRange<Double> {
+        let low = values.min() ?? 0, high = values.max() ?? 1
+        if low == high { return (low - 0.5)...(high + 0.5) }
+        let pad = (high - low) * 0.1
+        return (low - pad)...(high + pad)
+    }
+
     private func yDomain(points: [ProgressSeries.Point]) -> ClosedRange<Double> {
         let allValues = points.map(\.y) + goalThresholds.map(\.value)
         let rawMin = allValues.min() ?? 0
@@ -761,7 +836,9 @@ struct ProgressChartCard: View {
 
         VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             HStack(spacing: Metric.spacing("sm")) {
-                Text(heading).font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                // .progressChartHeader: xs, bold, secondary, clear of the corner's icon.
+                FGText(heading, size: .xs, tone: .secondary, weight: .bold)
+                    .padding(.trailing, SidePaneWeb.chartHeaderClearance)
                 Spacer()
                 if !expandable {
                     Button { showSettings.toggle() } label: {
@@ -769,13 +846,6 @@ struct ProgressChartCard: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Chart settings")
-                }
-                if expandable {
-                    Button { expanded = true } label: {
-                        Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 12)).foregroundStyle(Palette.textSecondary)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Expand chart")
                 }
             }
             if showSettings && !expandable {
@@ -813,19 +883,15 @@ struct ProgressChartCard: View {
                                     }
                                 }
                         } else {
+                            // ScatterPlot (compact): the first series colour at 70% with a 1pt rim; this session's point
+                            // 2 larger, rimmed in the text colour.
                             PointMark(x: .value(series.xLabel, point.x), y: .value(series.yLabel, point.y))
                                 .symbol {
-                                    if point.current {
-                                        Rectangle()
-                                            .fill(Color(hex: "#c99738"))
-                                            .frame(width: 9, height: 9)
-                                            .rotationEffect(.degrees(45))
-                                    } else {
-                                        Circle()
-                                            .fill(cardFill)
-                                            .overlay(Circle().stroke(lineColor, lineWidth: 1.5))
-                                            .frame(width: 6, height: 6)
-                                    }
+                                    Circle()
+                                        .fill(lineColor.opacity(SidePaneWeb.pointAlpha))
+                                        .overlay(Circle().strokeBorder(point.current ? Palette.textPrimary.color(dark: dark) : lineColor,
+                                                                      lineWidth: point.current ? 2 : 1))
+                                        .frame(width: point.current ? 10 : 6, height: point.current ? 10 : 6)
                                 }
                         }
                     }
@@ -838,7 +904,8 @@ struct ProgressChartCard: View {
                             }
                     }
                 }
-                .chartYScale(domain: domain)
+                .chartYScale(domain: drawTrend ? domain : scatterDomain(series.points.map(\.y)))
+                .chartXScale(domain: drawTrend ? .automatic : .automatic(includesZero: false))
                 .chartYAxis {
                     AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
                         AxisGridLine(stroke: StrokeStyle(lineWidth: 0.75)).foregroundStyle(gridColor)
@@ -858,15 +925,11 @@ struct ProgressChartCard: View {
                 .frame(height: expandable ? 160 : height)
                 .accessibilityLabel("\(heading), \(series.points.count) sessions")
 
-                HStack(spacing: 6) {
-                    Circle().fill(lineColor).frame(width: 7, height: 7)
-                    Text(series.seriesName.isEmpty ? series.yLabel : series.seriesName)
-                        .font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
-                    Text("·").font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
-                    Text("\(series.points.count) session\(series.points.count == 1 ? "" : "s")")
-                        .font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
-                }
-                .padding(.top, Metric.spacing("2xs"))
+                // CompactChartFrame's caption: what's plotted and over how many sessions.
+                let what = drawTrend ? (series.seriesName.isEmpty ? series.yLabel : series.seriesName) : "\(series.yLabel) vs \(series.xLabel)"
+                FGText("\(what) · \(series.points.count) session\(series.points.count == 1 ? "" : "s")", size: .xxs, tone: .muted)
+                    .lineLimit(1)
+                    .padding(.top, Metric.spacing("xs"))
             } else if read?.value == nil {
                 Text(read?.failure == nil ? "Loading chart…" : "The chart needs a connection the first time.")
                     .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
@@ -874,9 +937,19 @@ struct ProgressChartCard: View {
                 FGText("Nothing to chart yet.", size: .sm, tone: .muted)
             }
         }
-        .padding(Metric.spacing("md"))
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+        // .progressChart in ExpandableChartFrame: the whole card expands the chart; its icon in the corner.
+        .padding(.top, SidePaneWeb.chartPadTop).padding(.horizontal, Metric.spacing("md")).padding(.bottom, Metric.spacing("sm"))
+        .background(ThemeColor("color-bg-secondary"), in: RoundedRectangle(cornerRadius: SidePaneWeb.trayRadius))
+        .overlay(RoundedRectangle(cornerRadius: SidePaneWeb.trayRadius).strokeBorder(Palette.border, lineWidth: SidePaneWeb.hairline))
+        .overlay(alignment: .topTrailing) {
+            if expandable { FGIcon(WebIcons.expand, size: SidePaneWeb.expandIcon).foregroundStyle(Palette.textMuted).padding(SidePaneWeb.expandInset).allowsHitTesting(false) }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { if expandable { expanded = true } }
+        .accessibilityElement(children: expandable ? .ignore : .contain)
+        .accessibilityLabel(expandable ? "\(heading). Expand chart" : heading)
+        .accessibilityAddTraits(expandable ? .isButton : [])
+        .accessibilityAction(.default) { if expandable { expanded = true } }
         .task(id: "\(instance["id"]?.string ?? ""):\(instance["comparison_context"].map { "\($0)" } ?? "")") {
             guard let next = model.makeProgressSeries(instance) else { return }
             read = next
@@ -973,4 +1046,23 @@ private struct TrendXAxis: ViewModifier {
                 }
         }
     }
+}
+
+/// Sizes the side pane takes from the web's stylesheets.
+enum SidePaneWeb {
+    static let hairline: CGFloat = 1 // web: client/src/components/sessionDetail/SessionSidePane.module.css .divider
+    static let trayRadius: CGFloat = 6 // web: client/src/components/sessionDetail/SessionSidePane.module.css .detailsPanelToggle
+    static let toggleButtonHeight: CGFloat = 28 // web: client/src/components/sessionDetail/SessionSidePane.module.css .detailsPanelButton
+    static let toggleButtonPadH: CGFloat = 10 // web: client/src/components/sessionDetail/SessionSidePane.module.css .detailsPanelButton
+    static let emptyPadding: CGFloat = 20 // web: client/src/components/sessionDetail/ProgressPanel.module.css .timelineEmpty
+    static let sectionBottom: CGFloat = 18 // web: client/src/components/sessionDetail/ProgressPanel.module.css .timelineSection
+    static let noteGap: CGFloat = 6 // web: client/src/components/notes/NoteTimeline.module.css .timeline
+    static let selectorGap: CGFloat = 6 // web: client/src/components/sessionDetail/ProgressPanel.module.css .timelineSelector
+    static let modeHeight: CGFloat = 30 // web: client/src/components/sessionDetail/ProgressPanel.module.css .compareMode
+    static let modePadH: CGFloat = 6 // web: client/src/components/sessionDetail/ProgressPanel.module.css .compareMode
+    static let chartPadTop: CGFloat = 10 // web: client/src/components/sessionDetail/ProgressPanel.module.css .progressChart
+    static let chartHeaderClearance: CGFloat = 20 // web: client/src/components/sessionDetail/ProgressPanel.module.css .progressChartHeader
+    static let expandIcon: CGFloat = 14 // web: client/src/components/common/ExpandableChartFrame.jsx ExpandIcon size
+    static let expandInset: CGFloat = 6 // web: client/src/components/common/ExpandableChartFrame.module.css .icon
+    static let pointAlpha: Double = 0.7 // web: client/src/components/analytics/ScatterPlot.jsx backgroundColor b3
 }

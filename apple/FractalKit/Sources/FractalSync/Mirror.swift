@@ -1,6 +1,7 @@
 import FractalAPI
 import Foundation
 import GRDB
+import os
 
 /// One user's copy of everything they own, as the feed sends it, plus their queue of unsent changes.
 ///
@@ -101,6 +102,14 @@ public final class Mirror: Sendable {
             // Records already kept: the same facts `derived` gives new ones, worked out by SQLite.
             try db.execute(sql: Self.derivedSQL)
         }
+        // The session a note belongs to, so Session Detail reads its own notes, not every note.
+        migrator.registerMigration("v3") { db in
+            for table in ["records", "staging"] {
+                try db.alter(table: table) { t in t.add(column: "session_id", .text) }
+            }
+            try db.create(index: "records_by_session", on: "records", columns: ["type", "root_id", "session_id"])
+            try db.execute(sql: Self.sessionIdSQL)
+        }
         return migrator
     }
 
@@ -138,6 +147,8 @@ public final class Mirror: Sendable {
         public var open: Bool?
         /// Sessions of this `session_type` ("quick").
         public var kind: String?
+        /// Notes of this session.
+        public var sessionId: String?
         /// Each as its summary (`summary(of:)`): a session without its activities and sections.
         public var summaries = false
         /// Latest first (session_start, else created_at), at most `limit`.
@@ -145,12 +156,13 @@ public final class Mirror: Sendable {
         public var limit: Int?
 
         public init(_ type: String, rootId: String? = nil, ids: Set<String>? = nil, open: Bool? = nil, kind: String? = nil,
-                    summaries: Bool = false, newestFirst: Bool = false, limit: Int? = nil) {
+                    sessionId: String? = nil, summaries: Bool = false, newestFirst: Bool = false, limit: Int? = nil) {
             self.type = type
             self.rootId = rootId
             self.ids = ids
             self.open = open
             self.kind = kind
+            self.sessionId = sessionId
             self.summaries = summaries
             self.newestFirst = newestFirst
             self.limit = limit
@@ -160,6 +172,7 @@ public final class Mirror: Sendable {
         func admits(_ data: JSONValue) -> Bool {
             let facts = Mirror.derived(type: type, data: data)
             return (open == nil || facts.open == open) && (kind == nil || facts.kind == kind)
+                && (sessionId == nil || facts.sessionId == sessionId)
         }
     }
 
@@ -200,7 +213,7 @@ public final class Mirror: Sendable {
         var count = 0
         defer { Perf.end(timing, "\(count)") }
         let column = query.summaries ? "COALESCE(summary, data)" : "data"
-        var sql = "SELECT id, root_id, \(column) AS data FROM records WHERE type = ?"
+        var sql = "SELECT rowid, id, root_id, \(column) AS data FROM records WHERE type = ?"
         var arguments: StatementArguments = [query.type]
         if let rootId = query.rootId {
             sql += " AND root_id = ?"
@@ -218,13 +231,20 @@ public final class Mirror: Sendable {
             sql += " AND kind = ?"
             arguments += [kind]
         }
+        if let sessionId = query.sessionId {
+            sql += " AND session_id = ?"
+            arguments += [sessionId]
+        }
         sql += query.newestFirst ? " ORDER BY sort_key DESC, rowid DESC" : " ORDER BY rowid"
         if let limit = query.limit { sql += " LIMIT \(limit)" }
         var byId: [String: (rootId: String?, data: JSONValue?, pending: Bool)] = [:]
         var order: [String] = []
+        // Whole sessions (35KB each) aren't kept: they're read a few at a time.
+        let keep = !(query.type == "session" && !query.summaries)
         for row in try Row.fetchAll(db, sql: sql, arguments: arguments) {
             let entityId: String = row["id"]
-            byId[entityId] = (row["root_id"], try JSONDecoder().decode(JSONValue.self, from: row["data"] as Data), false)
+            let data: Data = row["data"]
+            byId[entityId] = (row["root_id"], try decoded(data, rowid: row["rowid"], summary: query.summaries, keep: keep), false)
             order.append(entityId)
         }
         // Queued changes go over the whole record (a summary, or a record the query passed over, may be what they change).
@@ -253,6 +273,29 @@ public final class Mirror: Sendable {
         if let limit = query.limit, found.count > limit { found = Array(found.prefix(limit)) }
         count = found.count
         return found
+    }
+
+    /// Records decoded before, by the stored row (a changed record is written as a new row, so a row's data
+    /// never changes) and its length: a re-read decodes only what changed since.
+    private static let decodedRows = OSAllocatedUnfairLock<[RowKey: JSONValue]>(initialState: [:])
+
+    private struct RowKey: Hashable {
+        let rowid: Int64
+        let summary: Bool
+        let length: Int
+    }
+
+    private static func decoded(_ data: Data, rowid: Int64, summary: Bool, keep: Bool) throws -> JSONValue {
+        let key = RowKey(rowid: rowid, summary: summary, length: data.count)
+        if keep, let known = decodedRows.withLock({ $0[key] }) { return known }
+        let value = try JSONDecoder().decode(JSONValue.self, from: data)
+        if keep {
+            decodedRows.withLock { cache in
+                if cache.count > 40_000 { cache.removeAll(keepingCapacity: true) }
+                cache[key] = value
+            }
+        }
+        return value
     }
 
     /// A record as stored, before queued changes.
@@ -285,19 +328,28 @@ public final class Mirror: Sendable {
             """
     }()
 
+    /// `derived`'s session_id for every note already kept, in SQL (the v3 migration).
+    static let sessionIdSQL = """
+        UPDATE records SET session_id = COALESCE(json_extract(CAST(data AS TEXT), '$.session_id'),
+                                                 json_extract(CAST(data AS TEXT), '$.attributes.session_id'))
+        WHERE type = 'note'
+        """
+
     struct Derived: Equatable {
         var sortKey: String?
         var open: Bool
         var kind: String?
+        var sessionId: String?
     }
 
     /// What the indexed columns hold for a record (the v2 migration works out the same in SQL).
     static func derived(type: String, data: JSONValue) -> Derived {
-        guard type == "session" else { return Derived(sortKey: nil, open: false, kind: nil) }
         let field = { (name: String) -> JSONValue? in
             for value in [data[name], data["attributes"]?[name]] { if let value, !value.isNull { return value } }
             return nil
         }
+        if type == "note" { return Derived(sortKey: nil, open: false, kind: nil, sessionId: field("session_id")?.string) }
+        guard type == "session" else { return Derived(sortKey: nil, open: false, kind: nil) }
         return Derived(sortKey: field("session_start")?.string ?? field("created_at")?.string,
                        open: field("completed")?.bool != true && field("deleted_at") == nil,
                        kind: field("session_type")?.string)
@@ -420,10 +472,10 @@ public final class Mirror: Sendable {
         let summary = change.type == "session" ? try summary(of: change.type, value).data() : nil
         try db.execute(
             sql: """
-                INSERT OR REPLACE INTO \(table) (type, id, root_id, parent_id, data, sort_key, open, kind, summary)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT OR REPLACE INTO \(table) (type, id, root_id, parent_id, data, sort_key, open, kind, summary, session_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-            arguments: [change.type, change.id, change.rootId, parentId(change), data, facts.sortKey, facts.open, facts.kind, summary])
+            arguments: [change.type, change.id, change.rootId, parentId(change), data, facts.sortKey, facts.open, facts.kind, summary, facts.sessionId])
     }
 
     /// Goals keep their parent under `attributes`; it is indexed for the tree.

@@ -69,6 +69,18 @@ struct MirrorQueryTests {
         #expect(saved.map(decode) == migrated.map(decode))
     }
 
+    @Test func aSessionsNotesAreFoundByTheSession() throws {
+        try mirror.apply([.init(type: "note", id: "n1", rootId: "r", deleted: false, data: ["id": "n1", "session_id": "b"]),
+                          .init(type: "note", id: "n2", rootId: "r", deleted: false, data: ["id": "n2", "attributes": ["session_id": "b"]]),
+                          .init(type: "note", id: "n3", rootId: "r", deleted: false, data: ["id": "n3", "session_id": "a"])],
+                         cursor: "c1")
+        #expect(try read(.init("note", rootId: "r", sessionId: "b")).map(\.id) == ["n1", "n2"])
+        let saved = try mirror.read { db in try Row.fetchAll(db, sql: "SELECT session_id FROM records WHERE type = 'note' ORDER BY id") }
+        try mirror.write { db in try db.execute(sql: "UPDATE records SET session_id = NULL; " + Mirror.sessionIdSQL) }
+        let migrated = try mirror.read { db in try Row.fetchAll(db, sql: "SELECT session_id FROM records WHERE type = 'note' ORDER BY id") }
+        #expect(saved.map { $0["session_id"] as String? } == migrated.map { $0["session_id"] as String? })
+    }
+
     @Test func aQueuedChangeCountsAgainstTheQuery() async throws {
         let server = FakeServer { _ in throw Offline() }
         let log = OpLog(mirror: mirror, api: client(server), clock: ServerClock())

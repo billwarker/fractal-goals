@@ -252,7 +252,18 @@ function SessionActivityItemView({
                      data-tag-width-boundary>
                             <div className={styles.activityIdentityText}>
                                 <div className={`${styles.activityName} ${styles.activityNameFlex}`}>
-                                    <span className={styles.activityNameFlex}>
+                                    {/* Chooses the activity (the container's click), from the keyboard and assistive technology too. */}
+                                    <span
+                                        className={styles.activityNameFlex}
+                                        role="button"
+                                        tabIndex={0}
+                                        aria-pressed={isSelected}
+                                        onKeyDown={(event) => {
+                                            if (event.key !== 'Enter' && event.key !== ' ') return;
+                                            event.preventDefault();
+                                            event.currentTarget.click();
+                                        }}
+                                    >
                                         {def.name}
                                         {!activityDefinition && <DeletedBadge />}
                                     </span>
@@ -608,7 +619,21 @@ function SessionActivityItemView({
                                     }}
                                     className={`${styles.setRow} ${selectedSetIndex === setIdx ? styles.setRowSelected : ''} ${bestSetIndex === setIdx ? styles.setRowBestSet : ''}`}
                                 >
-                                    <div className={styles.setNumber}>#{setIdx + 1}</div>
+                                    {/* Chooses the set (the row's click), from the keyboard and assistive technology too. */}
+                                    <div
+                                        className={styles.setNumber}
+                                        role="button"
+                                        tabIndex={0}
+                                        aria-label={`Set ${setIdx + 1}`}
+                                        aria-pressed={selectedSetIndex === setIdx}
+                                        onKeyDown={(event) => {
+                                            if (event.key !== 'Enter' && event.key !== ' ') return;
+                                            event.preventDefault();
+                                            event.currentTarget.click();
+                                        }}
+                                    >
+                                        #{setIdx + 1}
+                                    </div>
 
                                     <div className={styles.setMetricsContent}>
                                         {hasMetrics && (

@@ -347,7 +347,7 @@ function ActivityTagEditor({
             </div>
             )}
             {editable && isPickerOpen && createPortal(
-                <div ref={pickerRef} className={styles.picker} role="dialog" aria-modal="true" aria-label={`Choose ${groupLabel.toLocaleLowerCase()}`}>
+                <div ref={pickerRef} className={styles.picker} data-parity-surface="dropdown" role="dialog" aria-modal="true" aria-label={`Choose ${groupLabel.toLocaleLowerCase()}`}>
                     <div className={styles.pickerHeader}>
                         <span>Choose tags</span>
                         <CloseButton size={14} buttonSize="sm" className={styles.pickerClose} aria-label="Close tag picker" onClick={() => closePicker()} />

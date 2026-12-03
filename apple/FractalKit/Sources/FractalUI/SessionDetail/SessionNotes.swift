@@ -5,8 +5,9 @@ import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// NoteCard in a session: its text, its pictures, video or audio, "Pinned to next …", and a menu to pin
-/// it to next time or delete it. A note carried in from an earlier session offers only to unpin it.
+/// NoteCard as session detail shows it (NoteTimeline's `flat`, `minimal`): no box, a rule under it, the set it
+/// belongs to and any pin at the top, its time over its text, and "···" in the corner for Edit, Pin or Unpin to
+/// next time and Delete. A note carried in from an earlier session says where from and offers only to unpin it.
 struct SessionNoteRow: View {
     let model: SessionDetailModel
     let note: JSONValue
@@ -15,15 +16,23 @@ struct SessionNoteRow: View {
     @State private var editing = false
     @State private var draft = ""
     @State private var showingOptions = false
+    @FocusState private var focused: Bool
 
     static let menuMargin: CGFloat = 8 // web: client/src/hooks/useAnchoredPortalPosition.js margin
+
+    /// NoteCard.module.css: .noteCard.flat's padding, .topRow's corner clearance, .optionsBtn on touch.
+    private enum Web {
+        static let padding: CGFloat = 10
+        static let optionsSide: CGFloat = 36
+        static let lineHeight: CGFloat = 1.5
+    }
 
     /// What the note's "···" offers: Edit, Pin or Unpin to next time, Delete (carried notes only pin).
     private var options: [(title: String, danger: Bool, action: () -> Void)] {
         let id = note["id"]?.string ?? ""
         var list: [(title: String, danger: Bool, action: () -> Void)] = []
-        if !carried {
-            list.append(("Edit", false, { draft = note["content"]?.string ?? ""; editing = true }))
+        if !carried && note["review_data"].present == nil {
+            list.append(("Edit", false, { draft = note["content"]?.string ?? ""; editing = true; focused = true }))
         }
         if SessionDetailModel.canCarry(note) {
             let pinned = note["carry_forward"]?.string == "pending"
@@ -38,70 +47,128 @@ struct SessionNoteRow: View {
         return list
     }
 
+    /// The pin beside the menu: where a carried note came from, or what this one is pinned to.
+    private var pin: String? {
+        if carried {
+            let from = SessionNoteRow.date(note["session_date"]?.string ?? note["created_at"]?.string, model.timeZone) ?? "last time"
+            return "\(note["carry_forward"]?.string == "delivered" ? "Carried" : "Pinned") from \(from)"
+        }
+        return SessionDetailModel.carryLabel(note)
+    }
+
     var body: some View {
-        let id = note["id"]?.string ?? ""
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .top, spacing: Metric.spacing("sm")) {
-                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                    if carried {
-                        Text("From an earlier session").font(Metric.font("2xs", weight: .semibold)).foregroundStyle(Palette.brand)
-                    }
-                    if let index = note["set_index"]?.number {
-                        Text("Set #\(Int(index) + 1)").font(Metric.font("2xs", weight: .bold)).foregroundStyle(Palette.textMuted)
-                    }
-                    if editing {
-                        VStack(alignment: .trailing, spacing: 6) {
-                            TextField("Edit note...", text: $draft, axis: .vertical)
-                                .inputFont(13)
-                                .padding(6)
-                                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.brand, lineWidth: 1))
-                            HStack(spacing: Metric.spacing("sm")) {
-                                Button("Cancel") { editing = false }
-                                    .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
-                                Button("Save") {
-                                    let updated = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-                                    guard !updated.isEmpty else { return }
-                                    editing = false
-                                    run { try await model.updateNote(id, content: updated) }
-                                }
-                                .font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.brand)
-                            }
-                        }
-                    } else if let text = note["content"]?.string, !text.isEmpty {
-                        Text(text).font(Metric.font("sm")).foregroundStyle(Palette.textPrimary).fixedSize(horizontal: false, vertical: true)
-                    }
+        let setLabel = note["set_index"]?.number.map { "Set #\(Int($0) + 1)" }
+        VStack(alignment: .leading, spacing: 0) {
+            if setLabel != nil || pin != nil {
+                // .topRow (minimal): the set and the pin, clear of the corner's menu.
+                HStack(spacing: 10) {
+                    if let setLabel { Text(setLabel).font(Metric.font("2xs", weight: .semibold)).foregroundStyle(Palette.textSecondary) }
+                    if let pin { PinBadge(label: pin) }
                 }
-                Spacer(minLength: 0)
-                // NoteCard's options: the web's DropdownMenu.
-                Button { showingOptions.toggle() } label: {
-                    FGText("···", tone: .muted, weight: .bold)
-                        .frame(width: 44, height: 30).contentShape(Rectangle())
-                }
-                .buttonStyle(BareButtonStyle())
-                .accessibilityLabel("Note options")
-                .fgDropdown(isPresented: $showingOptions, hug: true, align: .right, margin: SessionNoteRow.menuMargin) {
-                    FGDropdownMenu {
-                        ForEach(Array(options.enumerated()), id: \.offset) { index, option in
-                            FGDropdownMenuItem(option.title, danger: option.danger, first: index == 0) {
-                                showingOptions = false
-                                option.action()
-                            }
-                        }
-                    }
-                }
+                .padding(.trailing, Metric.spacing("xl"))
+                .padding(.bottom, 10)
+            }
+            // .timeLine: the time, directly over the text.
+            Text(SessionNoteRow.stamp(note["created_at"]?.string, model.timeZone))
+                .font(Metric.font("2xs")).foregroundStyle(Palette.textSecondary)
+                .frame(minHeight: 18, alignment: .leading)
+                .padding(.bottom, Metric.spacing("xs"))
+            if editing {
+                editor
+            } else if let text = note["content"]?.string, !text.isEmpty {
+                Text(text).font(Metric.font("md")).italic(carried).foregroundStyle(Palette.textPrimary)
+                    .lineHeight(14, 14 * Web.lineHeight)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.trailing, carried || setLabel != nil || pin != nil ? 0 : Metric.spacing("xl"))
             }
             let attachments = note["attachments"]?.array ?? []
-            if !attachments.isEmpty { AttachmentStrip(model: model, attachments: attachments) }
-            if let label = SessionDetailModel.carryLabel(note) {
-                Label(label, systemImage: "pin.fill").font(Metric.font("2xs", weight: .medium)).foregroundStyle(Palette.brand)
+            if !attachments.isEmpty { AttachmentStrip(model: model, attachments: attachments).padding(.top, 6) }
+        }
+        .padding(.vertical, Web.padding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
+        .overlay(alignment: .topTrailing) {
+            // .optionsWrapper (flat): 8 from the top, at the right edge.
+            if !options.isEmpty { optionsButton.padding(.top, 8) }
+        }
+    }
+
+    /// .editArea: the text, then a check to save and a cross to cancel.
+    private var editor: some View {
+        VStack(alignment: .trailing, spacing: 6) {
+            TextField("", text: $draft, axis: .vertical)
+                .font(Metric.font("md")).foregroundStyle(Palette.textPrimary)
+                .focused($focused)
+                .padding(.vertical, 6).padding(.horizontal, Metric.spacing("sm"))
+                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(focused ? Palette.brand : Palette.border, lineWidth: 1))
+                .accessibilityLabel("Edit note")
+            HStack(spacing: 6) {
+                editButton(WebIcons.check, label: "Save note") {
+                    let updated = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !updated.isEmpty, let id = note["id"]?.string else { return }
+                    editing = false
+                    run { try await model.updateNote(id, content: updated) }
+                }
+                editButton(WebIcons.close, label: "Cancel editing") { editing = false }
             }
         }
-        .padding(Metric.spacing("sm"))
-        .background(carried ? AnyShapeStyle(ColorMix("color-brand-primary", 6, "color-bg-card")) : AnyShapeStyle(Palette.card),
-                    in: RoundedRectangle(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(carried ? AnyShapeStyle(ColorMix("color-brand-primary", 40, "color-border")) : AnyShapeStyle(Palette.border),
-                                                                 lineWidth: 1))
+    }
+
+    private func editButton(_ icon: LineIcon, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            FGIcon(icon, size: 14).foregroundStyle(Palette.textSecondary)
+                .padding(.vertical, Metric.spacing("2xs")).padding(.horizontal, Metric.spacing("sm"))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
+                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(BareButtonStyle())
+        .accessibilityLabel(label)
+    }
+
+    /// NoteOptionsMenu's "···": the web's DropdownMenu beside it.
+    private var optionsButton: some View {
+        Button { showingOptions.toggle() } label: {
+            Text("···").font(Metric.font("lg")).tracking(1).foregroundStyle(Palette.textMuted)
+                .frame(width: Web.optionsSide, height: Web.optionsSide).contentShape(Rectangle())
+        }
+        .buttonStyle(BareButtonStyle())
+        .accessibilityLabel("Note options")
+        .fgDropdown(isPresented: $showingOptions, hug: true, align: .right, margin: SessionNoteRow.menuMargin) {
+            FGDropdownMenu {
+                ForEach(Array(options.enumerated()), id: \.offset) { index, option in
+                    FGDropdownMenuItem(option.title, danger: option.danger, first: index == 0) {
+                        showingOptions = false
+                        option.action()
+                    }
+                }
+            }
+        }
+    }
+
+    /// NoteCard's formatDate: the time today, else "Dec 1 · 1:30 PM".
+    static func stamp(_ iso: String?, _ zone: TimeZone) -> String {
+        guard let date = iso.flatMap(SessionCardContent.parseDate) else { return "" }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = zone
+        formatter.dateFormat = "h:mm a"
+        let time = formatter.string(from: date)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        if calendar.isDate(date, inSameDayAs: .now) { return time }
+        formatter.dateFormat = "MMM d"
+        return "\(formatter.string(from: date)) · \(time)"
+    }
+
+    /// formatLiteralDate without the year: "Dec 1".
+    static func date(_ iso: String?, _ zone: TimeZone) -> String? {
+        guard let date = iso.flatMap(SessionCardContent.parseDate) else { return nil }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = zone
+        formatter.dateFormat = "MMM d"
+        return formatter.string(from: date)
     }
 }
 
@@ -152,6 +219,8 @@ struct AttachmentStrip: View {
 struct SessionNoteComposer: View {
     let model: SessionDetailModel
     let placeholder: String
+    /// In the session's content (an activity's notes), not the side pane.
+    var edge = false
     let send: (String, [JSONValue]) -> Void
     @State private var text = ""
     @State private var picks: [PhotosPickerItem] = []
@@ -195,47 +264,65 @@ struct SessionNoteComposer: View {
                 }
             }
             if let notice { Text(notice).font(Metric.font("2xs")).foregroundStyle(Palette.danger) }
-            HStack(spacing: Metric.spacing("sm")) {
-                TextField(placeholder, text: $text, axis: .vertical)
-                    .inputFont(14).lineLimit(1...4)
-                    .padding(.horizontal, 13).padding(.vertical, 11)
-                    .frame(minHeight: 44)
-                    .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
-                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(ThemeColor("color-border-hover"), lineWidth: 1))
+            // .noteInputRow: the text, then add and attach, along the bottom.
+            HStack(alignment: .bottom, spacing: Metric.spacing("sm")) {
+                TextField("", text: $text, prompt: Text(placeholder).foregroundStyle(Palette.textMuted), axis: .vertical)
+                    .font(Metric.font("md")).foregroundStyle(Palette.textPrimary).lineLimit(1...6)
+                    .lineHeight(14, 14 * 1.4)
+                    .focused($typing)
+                    .padding(.vertical, Composer.padV).padding(.horizontal, Metric.spacing("md"))
+                    .frame(minHeight: Composer.side)
+                    .background(Palette.input, in: RoundedRectangle(cornerRadius: Composer.radius))
+                    .overlay(RoundedRectangle(cornerRadius: Composer.radius)
+                        .strokeBorder(typing ? Palette.brand : ThemeColor("color-border-hover"), lineWidth: 1))
                     .onSubmit(submit)
                     .submitLabel(.send)
+                    .accessibilityLabel("Add a note")
                 Button(action: submit) {
-                    Image(systemName: "square.and.pencil").font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(canSend ? Palette.brand : Palette.textMuted)
-                        .frame(width: 38, height: 38)
-                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+                    composerButton(WebIcons.createNote, enabled: canSend)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(BareButtonStyle())
                 .disabled(!canSend)
                 .accessibilityLabel("Add note")
-                // The composer's attach menu: the web's DropdownMenu, with the note templates as its last section.
+                // AttachMenuButton: from this device, or from cloud storage.
                 Button { attaching.toggle() } label: {
-                    Image(systemName: "paperclip").font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.brand)
-                        .frame(width: 38, height: 38)
-                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+                    composerButton(WebIcons.paperclip, enabled: uploads.count < Media.maxAttachments)
                 }
                 .buttonStyle(BareButtonStyle())
                 .disabled(uploads.count >= Media.maxAttachments)
                 .accessibilityLabel("Attach pictures, video or audio")
                 .fgDropdown(isPresented: $attaching, hug: true, align: .right, margin: SessionNoteRow.menuMargin) {
                     FGDropdownMenu {
-                        FGDropdownMenuItem("Photos or videos", first: true) { attaching = false; pickingPhotos = true }
-                        FGDropdownMenuItem("Audio or files") { attaching = false; importing = true }
-                        ForEach(Self.builtInTemplates, id: \.title) { template in
-                            FGDropdownMenuItem("Template: \(template.title)") {
-                                attaching = false
-                                text = text.isEmpty ? template.body : "\(text)\n\(template.body)"
-                            }
+                        FGDropdownMenuItem("From this device", detail: destination.map { "Saved to \($0)" }, first: true) {
+                            attaching = false
+                            choosingSource = true
                         }
+                        FGDropdownMenuItem("From cloud storage") { attaching = false; browsingCloud = true }
                     }
                 }
+            }
+        }
+        // .noteQuickAdd: a box on the secondary background; in the session's content at phone width, edge to edge,
+        // ruled above and below.
+        .padding(edge ? Metric.spacing("sm") : Metric.spacing("md"))
+        .background(ThemeColor("color-bg-secondary"), in: RoundedRectangle(cornerRadius: edge ? 0 : Metric.radius("md")))
+        .overlay {
+            if edge {
+                VStack { Rectangle().fill(Palette.border).frame(height: 1); Spacer(); Rectangle().fill(Palette.border).frame(height: 1) }
+            } else {
+                RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1)
+            }
+        }
+        .padding(.bottom, 20)
+        // A phone browser's file input offers the photo library or files.
+        .confirmationDialog("Attach from this device", isPresented: $choosingSource) {
+            Button("Photo Library") { pickingPhotos = true }
+            Button("Choose File") { importing = true }
+        }
+        .fgModal(isPresented: $browsingCloud) {
+            CloudMediaPicker(rootId: model.rootId) { asset in
+                browsingCloud = false
+                uploads.append(Upload(name: asset["name"]?.string ?? "Attachment", progress: 1, asset: asset))
             }
         }
         .photosPicker(isPresented: $pickingPhotos, selection: $picks, maxSelectionCount: Media.maxAttachments - uploads.count,
@@ -256,6 +343,30 @@ struct SessionNoteComposer: View {
     }
 
     @State private var pickingPhotos = false
+    @State private var choosingSource = false
+    @State private var browsingCloud = false
+    @FocusState private var typing: Bool
+
+    /// NoteQuickAdd.module.css: the textarea's padding and the buttons' 38pt square, 6pt corners.
+    private enum Composer {
+        static let side: CGFloat = 38
+        static let padV: CGFloat = 10
+        static let radius: CGFloat = 6
+        static let icon: CGFloat = 20
+    }
+
+    /// .noteSubmitBtn: the input's background, the brand's icon; faded and muted while it can't be used.
+    private func composerButton(_ icon: LineIcon, enabled: Bool) -> some View {
+        FGIcon(icon, size: Composer.icon).foregroundStyle(enabled ? Palette.brand : Palette.textMuted)
+            .frame(width: Composer.side, height: Composer.side)
+            .background(Palette.input, in: RoundedRectangle(cornerRadius: Composer.radius))
+            .overlay(RoundedRectangle(cornerRadius: Composer.radius).strokeBorder(Palette.border, lineWidth: 1))
+            .opacity(enabled ? 1 : 0.3)
+            .contentShape(Rectangle())
+    }
+
+    /// useAttachmentDraft's destinationLabel: the connected storage new files are saved to.
+    private var destination: String? { Media.destination(connections?.value).map(Media.label) }
 
     static let builtInTemplates: [(title: String, body: String)] = [
         ("Session reflection", "What went well:\nWhat to adjust next time:\n"),

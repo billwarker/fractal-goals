@@ -203,11 +203,12 @@ struct ShareRow: Layout {
 /// Marks an overlay's panel for the surface recipes (tests/fixtures/surface_recipes.json): in UI tests only,
 /// an element exactly the panel's size named `parity.<kind>`, so the runner reads the panel's own frame.
 private struct ParitySurface: ViewModifier {
-    let kind: String
+    /// None: not a surface now (a card that isn't the chosen one).
+    let kind: String?
     static let testing = ProcessInfo.processInfo.arguments.contains("--ui-testing")
 
     func body(content: Content) -> some View {
-        if Self.testing {
+        if Self.testing, let kind {
             content
                 .background {
                     // The panel's own layout frame on screen, as the element's value (an accessibility frame can
@@ -233,7 +234,20 @@ private struct ParitySurface: ViewModifier {
 }
 
 extension View {
-    func paritySurface(_ kind: String) -> some View { modifier(ParitySurface(kind: kind)) }
+    func paritySurface(_ kind: String?) -> some View { modifier(ParitySurface(kind: kind)) }
+
+    /// A finger's reach around a control drawn smaller than 44pt (the web's coarse-pointer hit areas): taps within
+    /// `inset` of it do `action`, while the control itself, and what VoiceOver and the recipes read, keep its
+    /// drawn size (a larger `contentShape` would grow its accessibility frame too).
+    func touchArea(_ inset: CGFloat, action: @escaping () -> Void) -> some View {
+        background {
+            Color.clear
+                .padding(-inset)
+                .contentShape(Rectangle())
+                .onTapGesture(perform: action)
+                .accessibilityHidden(true)
+        }
+    }
 }
 
 extension View {

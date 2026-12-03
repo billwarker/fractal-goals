@@ -25,8 +25,11 @@ private enum SessionCardWeb {
     static let metaGap: CGFloat = 6
     static let goalIconSize: CGFloat = 12
     static let optionsWidth: CGFloat = 28
-    static let optionsHeight: CGFloat = 24
-    static let optionsOffsetV: CGFloat = -10
+    static let optionsHeight: CGFloat = 28 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .editDefinitionButton
+    /// .editDefinitionButton: 28 × 28; .activityHeaderActions' gap.
+    static let headerButtonSide: CGFloat = 28 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .editDefinitionButton
+    static let headerActionGap: CGFloat = 6 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .activityHeaderActions
+    static let notesBottomGap: CGFloat = 10 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .notesTimelineContainer
     static let inputPadH: CGFloat = 7
     static let fieldHeight: CGFloat = 36
     static let fieldLabelSize: CGFloat = 9
@@ -66,7 +69,9 @@ struct SessionActivityCard: View {
     @State private var confirmingDelete = false
     @State private var autoCompleted = false
     @State private var showingOptions = false
+    @State private var editingDefinition = false
     @Environment(\.colorScheme) private var scheme
+    @Environment(AppModel.self) private var app
 
     private var id: String { instance["id"]?.string ?? "" }
     private var definition: JSONValue? { model.definition(for: instance) }
@@ -95,9 +100,11 @@ struct SessionActivityCard: View {
         }
         .padding(.vertical, Metric.spacing("md"))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(selected ? AnyShapeStyle(ColorMix("color-brand-primary", 6, "color-bg-card-alt")) : AnyShapeStyle(Palette.cardAlt))
-        .overlay(alignment: .top) { Rectangle().fill(selected ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.border)).frame(height: SessionCardWeb.hairline) }
-        .overlay(alignment: .bottom) { Rectangle().fill(selected ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.border)).frame(height: SessionCardWeb.hairline) }
+        // .activityCardSelected on a phone: success at 10% over the card, and a success line all round (::after).
+        .background(selected ? AnyShapeStyle(ColorMix("color-brand-success", 10, "color-bg-card-alt")) : AnyShapeStyle(Palette.cardAlt))
+        .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: SessionCardWeb.hairline) }
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: SessionCardWeb.hairline) }
+        .overlay { if selected { Rectangle().strokeBorder(Palette.success, lineWidth: SessionCardWeb.hairline).allowsHitTesting(false) } }
         // handleActivityCardClick: a tap anywhere on the card chooses the activity (its controls keep their own taps).
         .contentShape(Rectangle())
         .onTapGesture { select(nil) }
@@ -118,6 +125,7 @@ struct SessionActivityCard: View {
                 .padding(.top, SessionCardWeb.closeTopOffset).padding(.trailing, Metric.spacing("sm"))
             }
         }
+        .paritySurface(selected ? "card" : nil)
         .confirmationDialog("Delete this activity and its notes?", isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) { run { try await model.removeActivity(id) } }
         }
@@ -139,7 +147,9 @@ struct SessionActivityCard: View {
         HStack(alignment: .top, spacing: Metric.spacing("md")) {
             orderRail
             VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                HStack(alignment: .top, spacing: Metric.spacing("sm")) {
+                let tags = instance["tags"]?.array ?? []
+                // .activityNameFlex: the name, then .activityHeaderActions (edit, options, goal link, tags), wrapping.
+                FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: Metric.spacing("xs")) {
                     Text(definition?["name"]?.string ?? instance["name"]?.string ?? "")
                         .font(Metric.font("lg", weight: .bold)).foregroundStyle(Palette.success)
                         .lineHeight(16, 24.8)
@@ -147,15 +157,18 @@ struct SessionActivityCard: View {
                         // VoiceOver selects the activity by its name; the header's controls keep their own actions.
                         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
                         .accessibilityAction(.default) { select(nil) }
-                    if selected { optionsMenu }
-                    if selected, let scope = model.goalScope { goalLinkControl(scope) }
+                    if selected || !tags.isEmpty {
+                        FlowLayout(spacing: SessionCardWeb.headerActionGap, lineSpacing: SessionCardWeb.headerActionGap) {
+                            if selected, definition?["id"]?.string != nil { editDefinitionButton }
+                            if selected { optionsMenu }
+                            if selected, let scope = model.goalScope { goalLinkControl(scope) }
+                            if !model.isQuick && definition != nil {
+                                SessionTagEditor(model: model, instance: instance, tags: tags, editable: selected, run: run)
+                            }
+                        }
+                    }
                 }
                 meta
-                let tags = instance["tags"]?.array ?? []
-                if (selected || !tags.isEmpty) && !model.isQuick && definition != nil {
-                    SessionTagEditor(model: model, instance: instance, tags: tags, editable: selected, run: run)
-                        .padding(.top, Metric.spacing("xs"))
-                }
                 if let description = definition?["description"]?.string, !description.isEmpty {
                     Text(description).font(Metric.font("xs")).foregroundStyle(Palette.textMuted).lineLimit(3)
                 }
@@ -224,18 +237,36 @@ struct SessionActivityCard: View {
 
     /// "···": the web's DropdownMenu (SessionActivityItemView .instanceOptionsMenu), 240pt at the button's
     /// right edge (useAnchoredMenuController).
+    /// .editDefinitionButton: the activity's definition, in the activity builder.
+    private var editDefinitionButton: some View {
+        Button { editingDefinition = true } label: {
+            FGIcon(WebIcons.editPencil, size: 14).foregroundStyle(Palette.textMuted)
+                .frame(width: SessionCardWeb.headerButtonSide, height: SessionCardWeb.headerButtonSide)
+                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: SessionCardWeb.hairline))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(BareButtonStyle())
+        .accessibilityLabel("Edit \(definition?["name"]?.string ?? "activity")")
+        .fgModal(isPresented: $editingDefinition) {
+            let activities = ActivitiesModel(app: app, rootId: model.rootId)
+            ActivityBuilderSheet(model: activities, editing: definition, seed: definition, copy: false)
+                .task { await activities.observe() }
+        }
+    }
+
     private var optionsMenu: some View {
         let definitionId = instance["activity_definition_id"]?.string ?? ""
         let loadingPrevious = model.loadingPrevious.contains(definitionId) || model.previousInstance[definitionId] == nil
         let previous = model.previousInstance[definitionId] ?? nil
         return Button { showingOptions.toggle() } label: {
-            FGText("···", tone: .secondary, weight: .bold)
+            FGText("···", size: .xs, tone: .muted)
                 .frame(width: SessionCardWeb.optionsWidth, height: SessionCardWeb.optionsHeight)
+                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                 .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: SessionCardWeb.hairline))
-                .frame(minWidth: SessionCardWeb.touchTarget, minHeight: SessionCardWeb.touchTarget).contentShape(Rectangle())
-                .padding(.vertical, SessionCardWeb.optionsOffsetV)
         }
         .buttonStyle(BareButtonStyle())
+        .touchArea(8) { showingOptions.toggle() }
         .accessibilityLabel("\(definition?["name"]?.string ?? "Activity") options")
         .task(id: definitionId) { await model.loadPrevious(for: definitionId) }
         .fgDropdown(isPresented: $showingOptions, width: SessionCardWeb.optionsMenuWidth, align: .right, margin: SessionCardWeb.optionsMenuMargin) {
@@ -457,6 +488,7 @@ struct SessionActivityCard: View {
                 .lineHeight(12, 18.6).padding(.top, SessionCardWeb.setIndexTopPad).fixedSize()
                 // VoiceOver selects the set by its number; the row's fields and buttons keep their own actions.
                 .accessibilityLabel("Set \(index + 1)")
+                // VoiceOver chooses the set by its number, as the web's "Set n" button does.
                 .accessibilityAddTraits(setSelected ? [.isButton, .isSelected] : .isButton)
                 .accessibilityAction(.default) { select(model.selectedSetIndex == index && selected ? nil : index) }
             VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
@@ -521,8 +553,9 @@ struct SessionActivityCard: View {
             .accessibilityLabel("Remove set")
         }
         .padding(Metric.spacing("sm"))
-        .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(setSelected ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(.clear), lineWidth: SessionCardWeb.hairline))
+        // .setRow on a phone: square, and when chosen .setRowSelected's success tint and line all round.
+        .background(setSelected ? AnyShapeStyle(ColorMix("color-brand-success", 10, "color-bg-card-alt")) : AnyShapeStyle(Palette.input))
+        .overlay { if setSelected { Rectangle().strokeBorder(Palette.success, lineWidth: SessionCardWeb.hairline).allowsHitTesting(false) } }
         .contentShape(Rectangle())
         .onTapGesture { select(model.selectedSetIndex == index && selected ? nil : index) }
     }
@@ -744,7 +777,7 @@ struct MetricField: View {
                                 .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: SessionCardWeb.hairline))
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Math keys")
+                        .accessibilityLabel(showKeys ? "Hide math keys" : "Show math keys")
                     }
                 }
             }
@@ -868,23 +901,25 @@ struct SessionActivityNotes: View {
     var body: some View {
         let id = instance["id"]?.string ?? ""
         let setIndex = model.selectedInstanceId == id ? model.selectedSetIndex : nil
-        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-            ForEach(SessionDetailModel.carried(model.carriedNotes, instance: instance), id: \.self) { note in
-                SessionNoteRow(model: model, note: note, carried: true, run: run)
+        let carried = SessionDetailModel.carried(model.carriedNotes, instance: instance)
+        let own = model.notes(for: id)
+        VStack(alignment: .leading, spacing: .zero) {
+            // .notesTimelineContainer: NoteTimeline (6pt apart), 10 above the composer.
+            if !carried.isEmpty || !own.isEmpty {
+                VStack(alignment: .leading, spacing: SidePaneWeb.noteGap) {
+                    ForEach(carried, id: \.self) { note in SessionNoteRow(model: model, note: note, carried: true, run: run) }
+                    ForEach(own, id: \.self) { note in SessionNoteRow(model: model, note: note, run: run) }
+                }
+                .padding(.horizontal, Metric.spacing("sm"))
+                .padding(.bottom, SessionCardWeb.notesBottomGap)
             }
-            .padding(.horizontal, Metric.spacing("sm"))
-            ForEach(model.notes(for: id), id: \.self) { note in
-                SessionNoteRow(model: model, note: note, run: run)
-            }
-            .padding(.horizontal, Metric.spacing("sm"))
-            SessionNoteComposer(model: model, placeholder: setIndex.map { "Note for Set #\($0 + 1)..." } ?? "Add a note about this activity...") {
+            SessionNoteComposer(model: model, placeholder: setIndex.map { "Note for Set #\($0 + 1)..." } ?? "Add a note about this activity...",
+                                edge: true) {
                 content, attachments in
                 let set = model.selectedInstanceId == id ? model.selectedSetIndex : nil
                 run { try await model.addNote(content, instance: instance, setIndex: set, attachments: attachments) }
             }
-            .padding(Metric.spacing("sm"))
-            .background(Palette.cardAlt)
-            .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: SessionCardWeb.hairline) }
         }
     }
 }
+

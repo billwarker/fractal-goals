@@ -5,7 +5,7 @@
     "tap.button": "The button whose accessible name starts with this text.",
     "tap.text": "The element whose label or text starts with this text.",
     "tap.day": "today: today's cell in the program calendar.",
-    "surface": "What opens: modal (a Modal's panel), dropdown (an anchored menu), sheet (a bottom sheet)."
+    "surface": "What opens: modal (a Modal's panel), dropdown (an anchored menu), sheet (a bottom sheet), card (the chosen activity card, in place on the page)."
   },
   "recipes": [
     {
@@ -874,6 +874,82 @@
         }
       ],
       "surface": "modal"
+    },
+    {
+      "id": "session.card",
+      "component": "sessionDetail/SessionActivityItemView",
+      "covers": [
+        "sessionDetail/SessionItemCardPrimitives",
+        "sessionDetail/NoteQuickAdd",
+        "sessionDetail/ActivityTagEditor"
+      ],
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "text": "Scale practice"
+          }
+        }
+      ],
+      "surface": "card"
+    },
+    {
+      "id": "session.tag-picker",
+      "component": "sessionDetail/ActivityTagEditor",
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "text": "Scale practice"
+          }
+        },
+        {
+          "tap": {
+            "button": "Add tag"
+          }
+        }
+      ],
+      "surface": "dropdown"
+    },
+    {
+      "id": "session.notes",
+      "component": "sessionDetail/SessionNotesPanel",
+      "covers": [
+        "sessionDetail/NoteTimeline",
+        "sessionDetail/NoteQuickAdd"
+      ],
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "button": "Details"
+          }
+        },
+        {
+          "tap": {
+            "button": "Session Notes"
+          }
+        }
+      ],
+      "surface": "sheet"
+    },
+    {
+      "id": "session.progress",
+      "component": "sessionDetail/ProgressPanel",
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "text": "Scale practice"
+          }
+        },
+        {
+          "tap": {
+            "button": "Progress"
+          }
+        }
+      ],
+      "surface": "sheet"
     }
   ]
 }

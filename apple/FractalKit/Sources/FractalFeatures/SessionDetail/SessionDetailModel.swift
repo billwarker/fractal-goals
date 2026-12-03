@@ -86,8 +86,8 @@ public final class SessionDetailModel {
         async let definitions: Void = observe("activity") { self.definitions = Self.byId($0) }
         async let groups: Void = observe("activity_group") { self.groups = $0 }
         async let goals: Void = observe("goal") { self.goals = Self.byId($0) }
-        async let notes: Void = observe("note") { [sessionId] in
-            self.notes = $0.filter { $0["session_id"]?.string == sessionId && $0["deleted_at"].present == nil }
+        async let notes: Void = observe(.init("note", rootId: rootId, sessionId: sessionId)) {
+            self.notes = $0.filter { $0["deleted_at"].present == nil }
         }
         async let reads: Void = loadReads()
         _ = await (session, definitions, groups, goals, notes, reads)
@@ -174,9 +174,13 @@ public final class SessionDetailModel {
     }
 
     private func observe(_ type: String, _ apply: @escaping @MainActor ([JSONValue]) -> Void) async {
+        await observe(.init(type, rootId: rootId), apply)
+    }
+
+    private func observe(_ query: Mirror.Query, _ apply: @escaping @MainActor ([JSONValue]) -> Void) async {
         guard let mirror = app.account?.mirror else { return }
         do {
-            for try await entities in mirror.observe(type, rootId: rootId) { apply(entities.map(\.data)) }
+            for try await entities in mirror.observe(query) { apply(entities.map(\.data)) }
         } catch {}
     }
 
@@ -675,6 +679,38 @@ extension SessionDetailModel {
         }
         if let existing { return existing }
         return try await OnlineAction.send(app, "POST", "\(rootId)/activity-tags", body: ["name": .string(TagNames.canonical(name))])
+    }
+
+    /// The tag picker's Edit: a catalog tag renamed or recoloured.
+    public func updateTag(_ tag: JSONValue, name: String, color: String) async throws {
+        guard let id = tag["id"]?.string else { return }
+        _ = try await OnlineAction.send(app, "PUT", "\(rootId)/activity-tags/\(id)",
+                                        body: ["version": tag["version"] ?? .null, "name": .string(TagNames.canonical(name)),
+                                               "color": .string(color)])
+    }
+
+    /// The tag picker's Archive: kept on what has it, no longer offered.
+    public func archiveTag(_ tag: JSONValue) async throws {
+        guard let id = tag["id"]?.string else { return }
+        _ = try await OnlineAction.send(app, "POST", "\(rootId)/activity-tags/\(id)/archive", body: ["version": tag["version"] ?? .null])
+    }
+
+    /// How many items a tag is on, before deleting it (GET /activity-tags/{id}/impact's usage.total).
+    public func tagUsage(_ tag: JSONValue) async throws -> Int {
+        guard let id = tag["id"]?.string else { return 0 }
+        let read = CachedRead(app: app, path: "\(rootId)/activity-tags/\(id)/impact")
+        await read.load()
+        guard let impact = read.value, !read.stale else {
+            throw OnlineAction.Failure(message: read.failure ?? "Couldn't check where the tag is used.", offline: read.failure == nil)
+        }
+        return Int(impact["usage"]?["total"]?.number ?? 0)
+    }
+
+    /// The tag picker's Delete: gone from the catalog and everything it was on.
+    public func deleteTag(_ tag: JSONValue, confirmation: String) async throws {
+        guard let id = tag["id"]?.string else { return }
+        _ = try await OnlineAction.send(app, "POST", "\(rootId)/activity-tags/\(id)/hard-delete",
+                                        body: ["version": tag["version"] ?? .null, "confirmation_name": .string(confirmation)])
     }
 
     /// Links or unlinks a goal for this instance, queued (a link and an unlink offline cancel out).

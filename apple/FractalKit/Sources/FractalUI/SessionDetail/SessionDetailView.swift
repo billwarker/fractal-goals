@@ -140,23 +140,25 @@ struct SessionSectionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
             HStack(alignment: .firstTextBaseline, spacing: Metric.spacing("md")) {
+                // .sectionTitle: xl, 600.
                 Text(section.name)
-                    .font(Metric.font("lg", weight: .semibold))
+                    .font(Metric.font("xl", weight: .semibold))
+                    .lineHeight(18, 27.9)
                     .foregroundStyle(Palette.textPrimary)
                     .lineLimit(2)
                     .accessibilityAddTraits(.isHeader)
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                // .sectionDurationField: the label, then .sectionDuration (sm, mono) 10 after it.
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text("Duration")
                         .font(Metric.font("2xs"))
                         .foregroundStyle(Palette.textMuted)
                     Text(SessionTime.clock(model.recordedDuration(section)))
-                        .font(.system(size: 12, weight: .bold, design: .monospaced))
+                        .font(.system(size: 13, weight: .bold, design: .monospaced))
                         .foregroundStyle(Palette.success)
                     if let average = model.average(section) {
                         Text("Avg \(average)")
-                            .font(.system(size: 12, design: .monospaced))
+                            .font(.system(size: 13, design: .monospaced))
                             .foregroundStyle(Palette.textMuted)
-                            .padding(.leading, Metric.spacing("2xs"))
                     }
                 }
                 .fixedSize(horizontal: true, vertical: false)

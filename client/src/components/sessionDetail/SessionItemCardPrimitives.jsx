@@ -8,6 +8,8 @@ import styles from './SessionActivityItem.module.css';
 export function SessionItemCard({ as: Component = 'div', className = '', isSelected = false, isDragging = false, ...props }) {
     return React.createElement(Component, {
         className: `${styles.activityCard} ${isSelected ? styles.activityCardSelected : ''} ${isDragging ? styles.activityCardDragging : ''} ${className}`,
+        // The chosen card, for the surface recipes (tests/fixtures/surface_recipes.json).
+        ...(isSelected ? { 'data-parity-surface': 'card' } : {}),
         ...props,
     });
 }

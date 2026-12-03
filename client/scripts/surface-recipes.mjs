@@ -27,7 +27,7 @@ const ROOT_ID = 'sweep-showcase-root';
 const { recipes } = JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/surface_recipes.json'), 'utf8'));
 
 /** Each kind of surface marks itself in the page (`data-parity-surface`); the topmost when several are open. */
-const SURFACES = Object.fromEntries(['modal', 'dropdown', 'sheet'].map((kind) => [kind, `[data-parity-surface="${kind}"]`]));
+const SURFACES = Object.fromEntries(['modal', 'dropdown', 'sheet', 'card'].map((kind) => [kind, `[data-parity-surface="${kind}"]`]));
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 async function step(page, { tap }) {
@@ -73,8 +73,13 @@ function measure(selector) {
         if (['input', 'textarea', 'select'].includes(node.tagName.toLowerCase())) return node.getAttribute('placeholder') || node.getAttribute('title') || '';
         return text(node);
     };
-    // A checkbox or radio drawn by its label (the input itself visually hidden) is where its label is.
-    const shown = (node) => (node.checkVisibility() && node.getBoundingClientRect().width > 1 ? node : node.labels?.[0] ?? node);
+    // A checkbox or radio inside its label is the label: the whole label is what a tap reaches (and the input may be
+    // drawn by it, visually hidden). One labelled from elsewhere is where it is drawn, else where its label is.
+    const shown = (node) => {
+        const wrapping = node.closest('label');
+        if (wrapping && ['checkbox', 'radio'].includes(node.type)) return wrapping;
+        return node.checkVisibility() && node.getBoundingClientRect().width > 1 ? node : node.labels?.[0] ?? node;
+    };
     const parts = [...element.querySelectorAll('h1,h2,h3,h4,h5,h6,[role],button,a[href],input,textarea,select')]
         .filter((node) => kindOf(node) && shown(node).checkVisibility() && shown(node).getBoundingClientRect().width > 1
             && !node.closest('[aria-hidden="true"]') && !(node.type === 'hidden'))

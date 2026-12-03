@@ -218,7 +218,7 @@ public final class GoalsModel {
 
     public func treePositions(_ dimensions: TreeLayout.Dimensions) -> [String: CGPoint] {
         if let cached = treePositionsCache, cached.dimensions == dimensions { return cached.positions }
-        let positions = tree?.treePositions(dimensions) ?? [:]
+        let positions = Perf.measure("goals.layout") { tree?.treePositions(dimensions) ?? [:] }
         treePositionsCache = (dimensions, positions)
         return positions
     }
@@ -237,6 +237,8 @@ public final class GoalsModel {
     }
 
     private func rebuild() {
+        let timing = Perf.begin("goals.rebuild", "\(goals.count)")
+        defer { Perf.end(timing) }
         treePositionsCache = nil
         guard !goals.isEmpty else { tree = nil; activeLineage = []; return }
         let full = GoalTree(rootId: rootId, goals: goals, levels: levels, settings: .init())
