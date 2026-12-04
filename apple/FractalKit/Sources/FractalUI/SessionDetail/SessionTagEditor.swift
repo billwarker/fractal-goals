@@ -27,7 +27,7 @@ struct SessionTagEditor: View {
                         FGText("Tag", size: .xxs, tone: .secondary, weight: .medium)
                     }
                     .padding(.vertical, Metric.spacing("2xs")).padding(.horizontal, Metric.spacing("sm"))
-                    .frame(minHeight: TagPickerWeb.addTagHeight)
+                    .frame(height: TagPickerWeb.addTagHeight)
                     .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
                     .contentShape(Rectangle())
                 }

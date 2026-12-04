@@ -132,6 +132,6 @@ extension View {
 }
 
 extension TimeAdjustmentPanel {
-    static let offset: CGFloat = 6 // web: client/src/hooks/useAnchoredPortalPosition.js gap
+    static let offset: CGFloat = 9 // web: client/src/hooks/useAnchoredPortalPosition.js gap
     static let margin: CGFloat = 8 // web: client/src/hooks/useAnchoredPortalPosition.js margin
 }

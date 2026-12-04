@@ -101,8 +101,8 @@ struct SessionDetailsPane: View {
             if showNotes {
                 SessionNotesList(model: model, run: run).padding(.top, SidePaneWeb.notesTopPad)
             } else {
-                // .detailsGoalHierarchy: a further 8 above the hierarchy.
-                hierarchy.padding(.top, Metric.spacing("sm") * 2)
+                // .detailsGoalHierarchy: aligns "adjust scope" and the goal list below the segmented toggle.
+                hierarchy.padding(.top, SidePaneWeb.hierarchySectionTopPad)
             }
         }
         // SessionOptionsModal, as the web shows it, not a system action sheet.
@@ -1086,7 +1086,8 @@ enum SidePaneWeb {
     static let expandInset: CGFloat = 6 // web: client/src/components/common/ExpandableChartFrame.module.css .icon
     static let pointAlpha: Double = 0.7 // web: client/src/components/analytics/ScatterPlot.jsx backgroundColor b3
     static let notesTopPad: CGFloat = 22 // web: client/src/components/sessionDetail/ProgressPanel.module.css .timelineSection
-    static let hierarchyTopPad: CGFloat = 11 // web: client/src/components/sessionDetail/SessionGoalHierarchyPanel.module.css .goalList
+    static let hierarchySectionTopPad: CGFloat = 22 // web: client/src/components/sessionDetail/SessionGoalHierarchyPanel.module.css .panel
+    static let hierarchyTopPad: CGFloat = 5 // web: client/src/components/sessionDetail/SessionGoalHierarchyPanel.module.css .goalList
     static let selectExtraPadV: CGFloat = 3.5 // web: client/src/components/sessionDetail/ProgressPanel.module.css .timelineSelector
     static let checkRowMinHeight: CGFloat = 20 // web: client/src/components/sessionDetail/ProgressPanel.module.css .scopeToggle
     static let compactChartHeight: CGFloat = 171.5 // web: client/src/components/sessionDetail/ProgressPanel.module.css .chartFade

@@ -117,15 +117,18 @@ struct SessionDetailView: View {
                     // A quick session has no side pane.
                     if !model.isQuick { dock }
                 }
-                // .mobileSelectorOverlay: full-viewport bottom sheet for "+ Add Activity" (covers the dock, as on the web).
+                // .mobileSelectorOverlay: full-viewport bottom sheet for "+ Add Activity" (covers the dock and runs under the home indicator, as on the web).
                 if let sectionIndex = pickingSection {
                     ZStack(alignment: .bottom) {
                         Color.black.opacity(Web.backdropOpacity).ignoresSafeArea()
                             .onTapGesture { pickingSection = nil }
-                        SessionActivityPickerSheet(model: model, sectionIndex: sectionIndex, maxHeight: full * 0.82, run: run) {
+                        SessionActivityPickerSheet(model: model, sectionIndex: sectionIndex,
+                                                   maxHeight: full * 0.82 + screen.safeAreaInsets.bottom,
+                                                   safeBottom: screen.safeAreaInsets.bottom, run: run) {
                             pickingSection = nil
                         }
                     }
+                    .ignoresSafeArea(edges: .bottom)
                     .zIndex(20)
                 }
             }
@@ -295,6 +298,7 @@ struct SessionActivityPickerSheet: View {
     let model: SessionDetailModel
     let sectionIndex: Int
     let maxHeight: CGFloat
+    var safeBottom: CGFloat = 0
     let run: (@escaping () async throws -> Void) -> Void
     let close: () -> Void
     @Environment(AppModel.self) private var app
@@ -336,7 +340,7 @@ struct SessionActivityPickerSheet: View {
             }
             .padding(.top, Metric.spacing("lg"))
             .padding(.horizontal, Metric.spacing("lg"))
-            .padding(.bottom, Metric.spacing("2xl") + SessionDetailView.pickerBottomExtra)
+            .padding(.bottom, Metric.spacing("lg") + safeBottom)
         }
         .frame(maxWidth: .infinity, maxHeight: maxHeight)
         .fixedSize(horizontal: false, vertical: true)

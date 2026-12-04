@@ -94,7 +94,7 @@ for (const theme of ['light', 'dark']) {
             x: Math.round((n.x - w.x) * 10) / 10,
             y: Math.round((n.y - safeTop - w.y) * 10) / 10,
             width: Math.round((n.width - w.width) * 10) / 10,
-            height: Math.round((n.height - (w.y + w.height >= webHeight - 1 ? safeBottom : 0) - w.height) * 10) / 10,
+            height: Math.round((n.height - (Math.abs(w.y + w.height - webHeight) <= 1 ? safeBottom : 0) - w.height) * 10) / 10,
         };
         const passes = Object.values(delta).every((value) => Math.abs(value) <= TOLERANCE);
         const parts = w.parts && n.parts ? compareParts(id, w.parts, n.parts) : null;

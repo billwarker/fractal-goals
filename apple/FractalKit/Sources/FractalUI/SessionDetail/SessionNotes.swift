@@ -27,6 +27,13 @@ struct SessionNoteRow: View {
         static let padding: CGFloat = 10
         static let optionsSide: CGFloat = 36
         static let lineHeight: CGFloat = 1.5
+        static let menuItemHeight: CGFloat = 33 // web: client/src/components/notes/NoteCard.module.css .optionsMenuItem
+        static let menuMinWidth: CGFloat = 215 // web: client/src/components/notes/NoteCard.module.css .optionsMenu
+        static let menuShadowOpacity: Double = 0.25 // web: client/src/components/notes/NoteCard.module.css .optionsMenu
+        static let menuShadowColor: Color = .black // web: client/src/components/notes/NoteCard.module.css .optionsMenu
+        static let menuShadowRadius: CGFloat = 12 // web: client/src/components/notes/NoteCard.module.css .optionsMenu
+        static let menuShadowY: CGFloat = 4 // web: client/src/components/notes/NoteCard.module.css .optionsMenu
+        static let menuBorderWidth: CGFloat = 1 // web: client/src/components/notes/NoteCard.module.css .optionsMenu
     }
 
     /// What the note's "···" offers: Edit, Manage/Attach media, Pin or Unpin to next time, Delete (past notes are read-only; carried notes only pin).
@@ -134,7 +141,7 @@ struct SessionNoteRow: View {
         Button(action: action) {
             FGIcon(icon, size: 14).foregroundStyle(Palette.textSecondary)
                 .padding(.vertical, Metric.spacing("2xs")).padding(.horizontal, Metric.spacing("sm"))
-                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: Web.menuBorderWidth))
                 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(BareButtonStyle())
@@ -150,14 +157,27 @@ struct SessionNoteRow: View {
         .buttonStyle(BareButtonStyle())
         .accessibilityLabel("Note options")
         .fgDropdown(isPresented: $showingOptions, hug: true, align: .right, margin: SessionNoteRow.menuMargin) {
-            FGDropdownMenu {
-                ForEach(Array(options.enumerated()), id: \.offset) { index, option in
-                    FGDropdownMenuItem(option.title, danger: option.danger, first: index == 0) {
+            // NoteCard.module.css .optionsMenu: flush 33pt items inside a 1pt bordered box (no outer menu padding).
+            VStack(alignment: .leading, spacing: .zero) {
+                ForEach(Array(options.enumerated()), id: \.offset) { _, option in
+                    Button {
                         showingOptions = false
                         option.action()
+                    } label: {
+                        FGText(option.title, size: .sm, tone: option.danger ? .danger : .primary)
+                            .lineLimit(1)
+                            .padding(.horizontal, Metric.spacing("md"))
+                            .frame(minWidth: Web.menuMinWidth, maxWidth: .infinity, minHeight: Web.menuItemHeight, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
+                    .buttonStyle(BareButtonStyle())
                 }
             }
+            .fixedSize(horizontal: true, vertical: false)
+            .frame(minWidth: Web.menuMinWidth, alignment: .leading)
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: Web.menuBorderWidth))
+            .shadow(color: Web.menuShadowColor.opacity(Web.menuShadowOpacity), radius: Web.menuShadowRadius, y: Web.menuShadowY)
         }
     }
 

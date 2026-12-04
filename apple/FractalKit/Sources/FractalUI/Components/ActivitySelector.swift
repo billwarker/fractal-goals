@@ -42,18 +42,24 @@ struct FGActivitySelector: View {
         static let borderWidth: CGFloat = 1 // web: client/src/components/activityPicker/ActivityPicker.module.css .activityRow
         static let sectionTracking: CGFloat = 0.8 // web: client/src/components/activityPicker/ActivityPicker.module.css .sectionLabel
         static let chevronSize: CGFloat = 12 // web: client/src/components/activityPicker/ActivityPicker.module.css .groupChevron
+        static let typeTabsWidth: CGFloat = 212 // web: client/src/components/common/ActivitySelectorPanel.module.css .typeToggle
+        static let typeTabsHeight: CGFloat = 38 // web: client/src/components/common/ActivitySelectorPanel.module.css .typeToggle
+        static let searchHeight: CGFloat = 34 // web: client/src/components/common/ActivitySelectorPanel.module.css .searchInput
+        static let actionPairHeight: CGFloat = 51 // web: client/src/components/common/ActivitySelectorPanel.module.css .selectorPrimaryActions
     }
 
     var body: some View {
         let query = search.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let selectingCircuits = showTypeToggle && activeTab == "circuits"
 
-        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+        VStack(alignment: .leading, spacing: showTypeToggle ? Metric.spacing("md") : Metric.spacing("sm")) {
             if showTypeToggle {
                 FGToggleTabs(
                     items: [("activities", "Activities"), ("circuits", "Activity Circuits")],
                     selection: $activeTab
                 )
+                .frame(width: Layout.typeTabsWidth, height: Layout.typeTabsHeight, alignment: .leading)
+                .padding(.bottom, Metric.spacing("xs"))
             }
 
             if let currentGroupId = browseGroupId, !selectingCircuits, query.isEmpty {
@@ -78,7 +84,7 @@ struct FGActivitySelector: View {
             TextField(searchPlaceholder, text: $search)
                 .inputFont(ComponentSpecs.inputSm.root.fontSize!)
                 .padding(.horizontal, Layout.searchPadX)
-                .frame(height: ComponentSpecs.inputSm.parts["field"]!.height)
+                .frame(height: showTypeToggle ? Layout.searchHeight : ComponentSpecs.inputSm.parts["field"]!.height)
                 .background(Palette.input, in: RoundedRectangle(cornerRadius: Layout.searchRadius))
                 .overlay(RoundedRectangle(cornerRadius: Layout.searchRadius).strokeBorder(Palette.border, lineWidth: Layout.borderWidth))
                 .accessibilityLabel(searchPlaceholder)
@@ -125,11 +131,12 @@ struct FGActivitySelector: View {
                 VStack(spacing: Metric.spacing("xs")) {
                     if let onCreateActivity, onCopyActivity != nil {
                         HStack(spacing: Metric.spacing("sm")) {
-                            actionButton("+ Create New Activity Definition", action: onCreateActivity)
-                            actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Definition") {
+                            actionButton("+ Create New Activity Definition", minHeight: Layout.actionPairHeight, action: onCreateActivity)
+                            actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Definition", minHeight: Layout.actionPairHeight) {
                                 copyMode.toggle()
                             }
                         }
+                        .padding(.top, Metric.spacing("sm"))
                     } else {
                         if let onCreateActivity {
                             actionButton("+ Create New Activity Definition", action: onCreateActivity)
@@ -310,12 +317,14 @@ struct FGActivitySelector: View {
         }
     }
 
-    private func actionButton(_ label: String, action: @escaping () -> Void) -> some View {
+    private func actionButton(_ label: String, minHeight: CGFloat = Layout.rowMinHeight, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label)
                 .font(Metric.font("xs", weight: .semibold))
                 .foregroundStyle(Palette.brand)
-                .frame(maxWidth: .infinity, minHeight: Layout.rowMinHeight)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, Metric.spacing("xs"))
+                .frame(maxWidth: .infinity, minHeight: minHeight)
                 .overlay(RoundedRectangle(cornerRadius: Layout.rowRadius).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: Layout.borderWidth, dash: [4, 4])))
         }
         .buttonStyle(.plain)

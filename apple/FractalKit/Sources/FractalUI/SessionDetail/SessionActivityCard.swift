@@ -37,11 +37,12 @@ private enum SessionCardWeb {
     static let playIconSize: CGFloat = 11
     static let checkIconSize: CGFloat = 7
     static let planLabelSize: CGFloat = 10
-    static let addSetPadH: CGFloat = 13
-    static let notesTopGap: CGFloat = 15
+    static let addSetPadH: CGFloat = 15
+    static let notesTopGap: CGFloat = 20
     static let setIndexTopPad: CGFloat = 6
     static let setIndexHeight: CGFloat = 25 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .setNumber
     static let setRowPadV: CGFloat = 10.5 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .setRow
+    static let unitMinWidth: CGFloat = 36 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .metricUnit
     static let cascadeMinHeight: CGFloat = 28
     static let metricLabelWidth: CGFloat = 112
     static let selectWidth: CGFloat = 112
@@ -495,16 +496,19 @@ struct SessionActivityCard: View {
         let setSelected = selected && model.selectedSetIndex == index
         let yields = setYields
         return HStack(alignment: .top, spacing: Metric.spacing("sm")) {
-            FGText("#\(index + 1)", size: .xs, tone: .muted, weight: .bold)
-                .lineHeight(12, 18.6).padding(.top, SessionCardWeb.setIndexTopPad).fixedSize()
-                .frame(height: SessionCardWeb.setIndexHeight, alignment: .bottom)
-                .background(Color.clear)
-                // VoiceOver selects the set by its number; the row's fields and buttons keep their own actions.
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Set \(index + 1)")
-                // VoiceOver chooses the set by its number, as the web's "Set n" button does.
-                .accessibilityAddTraits(setSelected ? [.isButton, .isSelected] : .isButton)
-                .accessibilityAction(.default) { select(model.selectedSetIndex == index && selected ? nil : index) }
+            Button {
+                select(model.selectedSetIndex == index && selected ? nil : index)
+            } label: {
+                FGText("#\(index + 1)", size: .xs, tone: .muted, weight: .bold)
+                    .lineHeight(12, 18.6)
+                    .padding(.top, SessionCardWeb.setIndexTopPad)
+                    .fixedSize()
+                    .frame(height: SessionCardWeb.setIndexHeight, alignment: .bottom)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(BareButtonStyle())
+            .accessibilityLabel("Set \(index + 1)")
+            .accessibilityAddTraits(setSelected ? .isSelected : [])
             VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                 VStack(alignment: .leading, spacing: Metric.spacing("md")) {
                     if splits.isEmpty {
@@ -557,7 +561,7 @@ struct SessionActivityCard: View {
                                      inherited: set["inherited_tags"]?.array ?? instance["tags"]?.array ?? [], editable: setSelected, run: run)
                 }
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
             Button { run { try await model.removeSet(instance, at: index) } } label: {
                 CloseGlyph().stroke(Palette.textMuted, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                     .frame(width: SessionCardWeb.closeGlyphSize, height: SessionCardWeb.closeGlyphSize)
