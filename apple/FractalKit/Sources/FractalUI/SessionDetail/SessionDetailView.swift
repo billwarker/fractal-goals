@@ -43,7 +43,8 @@ struct SessionDetailView: View {
                             .padding(.horizontal, Metric.spacing("md"))
                             .padding(.vertical, Metric.spacing("md"))
                         }
-                        .background(Palette.appBackground)
+                        // .content-container's ruled page, still behind the scrolling session (16pt on a phone).
+                        .gridPaper(spacing: Metric.spacing("lg"))
                     }
                     // The side pane opens over the page and under the dock, as the mobile sidebar does.
                     BottomSheet(isPresented: Binding(get: { model.pane != nil }, set: { if !$0 { model.pane = nil } }),
@@ -229,8 +230,8 @@ struct SessionAddActivityButton: View {
                                            picking = false
                                            run { try await model.addCircuit(section: sectionIndex, definition: definition) }
                                        },
-                                       onCreateActivity: { creatingActivity = true })
-                    Button("+ Create Circuit") { creatingCircuit = true }.buttonStyle(.fg(.chip, size: .xs))
+                                       onCreateActivity: { creatingActivity = true },
+                                       onCreateCircuit: { creatingCircuit = true })
                 }
             }
             .onChange(of: chosen) { _, ids in
@@ -289,7 +290,7 @@ struct GoalScopeIndicator: View {
                 Button("Retry") { Task { await model.toggleGoalScope(goal); await model.toggleGoalScope(goal) } }
                     .buttonStyle(.fg(.secondary, size: .sm))
             }
-            Button("Clear scope") { model.clearGoalScope() }.buttonStyle(.fg(.link))
+            Button("Clear scope") { model.clearGoalScope() }.buttonStyle(.fg(.link, size: .sm))
         }
         .accessibilityElement(children: .contain)
     }

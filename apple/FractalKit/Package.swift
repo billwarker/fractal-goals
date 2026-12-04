@@ -40,7 +40,7 @@ let package = Package(
         .testTarget(name: "FractalAPITests", dependencies: ["FractalAPI"], swiftSettings: strict),
         .testTarget(name: "FractalDomainTests", dependencies: ["FractalDomain"], swiftSettings: strict),
         .testTarget(name: "FractalSyncTests", dependencies: ["FractalSync"], swiftSettings: strict),
-        .testTarget(name: "FractalFeaturesTests", dependencies: ["FractalFeatures"], swiftSettings: strict),
+        .testTarget(name: "FractalFeaturesTests", dependencies: ["FractalFeatures", "FractalDesign"], swiftSettings: strict),
         .testTarget(name: "FractalUITests", dependencies: ["FractalUI"], swiftSettings: strict),
         .testTarget(name: "FractalDesignTests", dependencies: ["FractalDesign"], swiftSettings: strict),
     ]

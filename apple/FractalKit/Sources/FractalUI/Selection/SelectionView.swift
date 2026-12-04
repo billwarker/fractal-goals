@@ -55,7 +55,7 @@ struct SelectionView: View {
         .fgModal(isPresented: $creatingFractal) {
             NewFractalSheet(model: model) { createdId in
                 creatingFractal = false
-                if let createdId { path.append(.goals(rootId: createdId)) }
+                if let createdId { swapPage { path.append(.goals(rootId: createdId)) } }
             }
         }
         .fgModal(isPresented: $settingsOpen, size: SettingsView.modalSize) {
@@ -80,72 +80,99 @@ struct SelectionView: View {
         let text = smart ? "#FFFFFF" : levels.textColor(for: goal, dark: dark)
         return VStack(spacing: Metric.spacing("lg")) {
             ZStack {
+                // .headerLogoWrapper: the logo with a 50pt shadow (drop-shadow), the reduced (slower) animation.
                 GoalIcon(shape: levels.icon(for: goal), color: Color(hex: primary),
                          secondaryColor: Color(hex: levels.secondaryColor(for: goal, dark: dark)),
-                         isSmart: smart, size: 200, animated: app.animatedIcons)
+                         isSmart: smart, size: SelectionWeb.logoSize, animated: app.animatedIcons, reduced: true)
+                    .shadow(color: .black.opacity(SelectionWeb.logoShadowAlpha), radius: SelectionWeb.logoShadowRadius)
+                // .titleOverlay at phone width: 1.5rem, 800, 1pt apart, on a 1.1 line, within 90%.
                 Text("FRACTAL GOALS")
-                    .font(Metric.font("2xl", weight: .heavy))
-                    .tracking(1)
+                    .font(Metric.font(size: SelectionWeb.titleSize, weight: .heavy))
+                    .tracking(SelectionWeb.titleTracking)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: SelectionWeb.logoSize * SelectionWeb.titleWidthShare)
                     .foregroundStyle(Color(hex: text))
-                    .shadow(color: text == "#1a1a1a" ? .clear : .black.opacity(0.8), radius: 5, y: 2)
+                    .shadow(color: text == "#1a1a1a" ? .clear : .black.opacity(SelectionWeb.titleShadowAlpha),
+                            radius: SelectionWeb.titleShadowRadius, y: SelectionWeb.titleShadowY)
                     .accessibilityAddTraits(.isHeader)
             }
-            VStack(spacing: Metric.spacing("sm")) {
-                (Text("Welcome, ") + Text(model.welcomeName).bold())
-                    .font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
+            // .profileContainer: 30 under the logo, the welcome line over the two buttons.
+            VStack(spacing: Metric.spacing("md")) {
+                // .welcomeText: xs, 800, 2pt apart, upper case, muted; the name in the text colour.
+                (Text("WELCOME, ").foregroundStyle(Palette.textMuted)
+                 + Text(model.welcomeName.uppercased()).foregroundStyle(Palette.textPrimary))
+                    .font(Metric.font("xs", weight: .heavy)).tracking(SelectionWeb.welcomeTracking)
                 HStack(spacing: Metric.spacing("sm")) {
                     profileButton("SETTINGS") { settingsOpen = true }
                     profileButton("LOGOUT") { Task { await app.signOut() } }
                 }
             }
+            .padding(.top, SelectionWeb.profileTop - Metric.spacing("lg"))
         }
     }
 
+    /// .profileButton: 40 tall, 6 / 20 padding, a hairline border on the small radius, 2xs at 800, 1.5pt apart.
     private func profileButton(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(title, action: action)
-            .font(Metric.font("xs", weight: .bold))
-            .padding(.horizontal, 14).padding(.vertical, 7)
-            .foregroundStyle(Palette.textPrimary)
-            .overlay(Capsule().stroke(Palette.border))
+        Button(action: action) {
+            Text(title).font(Metric.font("2xs", weight: .heavy)).tracking(SelectionWeb.buttonTracking)
+                .foregroundStyle(Palette.textPrimary)
+                .padding(.vertical, SelectionWeb.buttonPadV).padding(.horizontal, SelectionWeb.buttonPadH)
+                .frame(minHeight: SelectionWeb.buttonHeight)
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: SelectionWeb.hairline))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(BareButtonStyle())
     }
 
+    /// .card at phone width: centred, at least 144 tall, padding 20; .cardContent centred in it, .cardFooter at its
+    /// foot; the title is the card's one button (its hit area the whole card), the delete × over its corner.
     private func card(_ fractal: SelectionModel.Fractal) -> some View {
         let levels = app.goalLevels(rootId: fractal.id)
         return Button {
-            model.open(fractal)
-            path.append(.goals(rootId: fractal.id))
+            // Straight into its Goals, no slide; the page records it as last opened once it's there, so the
+            // logo here doesn't change on the way out.
+            swapPage { path.append(.goals(rootId: fractal.id)) }
         } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                VStack(spacing: Metric.spacing("sm")) {
-                    Text(fractal.name)
-                        .font(Metric.font("xl", weight: .semibold))
-                        .foregroundStyle(Palette.textPrimary)
+            VStack(spacing: .zero) {
+                VStack(spacing: .zero) {
+                    // .cardTitle: xl, 8 under it; .cardOpen pads it 4 above and below.
+                    FGText(fractal.name, size: .xl, weight: .bold)
                         .multilineTextAlignment(.center)
-                    Text(typeDisplayName(fractal.type))
-                        .font(Metric.font("xs", weight: .bold))
+                        .padding(.vertical, Metric.spacing("xs"))
+                        .padding(.bottom, Metric.spacing("sm"))
+                    // .cardType: xs, bold, upper case, 0.5pt apart, secondary.
+                    Text(typeDisplayName(fractal.type).uppercased())
+                        .font(Metric.font("xs", weight: .bold)).tracking(SelectionWeb.typeTracking)
                         .foregroundStyle(Palette.textSecondary)
                     GoalIcon(shape: levels.icon(for: fractal.goal),
                              color: Color(hex: levels.color(for: fractal.goal, dark: dark)),
                              secondaryColor: Color(hex: levels.secondaryColor(for: fractal.goal, dark: dark)),
-                             isSmart: fractal.isSmart, size: 36)
+                             isSmart: fractal.isSmart, size: SelectionWeb.typeIcon)
+                        .padding(.top, Metric.spacing("sm"))
                 }
-                .frame(maxWidth: .infinity)
-                Spacer(minLength: Metric.spacing("md"))
-                Text(SelectionModel.createdLabel(fractal.createdAt))
-                    .font(Metric.font("2xs"))
-                    .foregroundStyle(Palette.textSecondary)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                FGText(SelectionModel.createdLabel(fractal.createdAt), size: .xxs, tone: .secondary)
+                    .frame(maxWidth: .infinity)
             }
-            .padding(20)
-            .frame(maxWidth: .infinity, minHeight: 144)
+            .multilineTextAlignment(.center)
+            .padding(SelectionWeb.cardPadding)
+            .frame(maxWidth: .infinity, minHeight: SelectionWeb.cardMinHeight)
             .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("lg")))
-            .overlay(RoundedRectangle(cornerRadius: Metric.radius("lg")).stroke(Palette.border))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("lg")).strokeBorder(Palette.border, lineWidth: SelectionWeb.hairline))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(BareButtonStyle())
+        .accessibilityLabel(fractal.name)
         .overlay(alignment: .topTrailing) {
+            // .deleteBtn: a 30pt circle 8 from the corner, its × at 14, muted and 75% on touch screens.
             Button { deleting = fractal } label: {
-                Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.textMuted)
-                    .frame(width: 44, height: 44)
+                FGIcon(WebIcons.close, size: SelectionWeb.deleteIcon).foregroundStyle(Palette.textMuted)
+                    .frame(width: SelectionWeb.deleteSide, height: SelectionWeb.deleteSide)
+                    .contentShape(Circle())
             }
+            .buttonStyle(BareButtonStyle())
+            .opacity(SelectionWeb.deleteOpacity)
+            .touchArea(SelectionWeb.deleteReach) { deleting = fractal }
+            .padding(SelectionWeb.deleteInset)
             .accessibilityLabel("Delete fractal")
         }
         .accessibilityElement(children: .contain)
@@ -154,14 +181,18 @@ struct SelectionView: View {
     private var newFractalCard: some View {
         Button { creatingFractal = true } label: {
             VStack(spacing: Metric.spacing("sm")) {
-                Text("+").font(Metric.font(size: 48, weight: .light)).foregroundStyle(Palette.textMuted)
-                Text("New Fractal").font(Metric.font("xl", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                // .addIcon: 48, light, muted, 16 above the title.
+                Text("+").font(Metric.font(size: SelectionWeb.addIconSize, weight: .light)).foregroundStyle(Palette.textMuted)
+                    .padding(.bottom, Metric.spacing("lg") - Metric.spacing("sm"))
+                FGText("New Fractal", size: .xl, weight: .bold)
             }
-            .frame(maxWidth: .infinity, minHeight: 144)
+            .padding(SelectionWeb.cardPadding)
+            .frame(maxWidth: .infinity, minHeight: SelectionWeb.cardMinHeight)
             .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("lg")))
-            .overlay(RoundedRectangle(cornerRadius: Metric.radius("lg")).stroke(Palette.border, style: StrokeStyle(lineWidth: 2, dash: [6, 4])))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("lg"))
+                .strokeBorder(Palette.border, style: StrokeStyle(lineWidth: SelectionWeb.addBorder, dash: [6, 4])))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(BareButtonStyle())
     }
 }
 
@@ -269,4 +300,35 @@ struct DeleteConfirmView: View {
             .padding(.bottom, Web.gap)
         }
     }
+}
+
+/// pages/Selection.module.css at phone width.
+private enum SelectionWeb {
+    static let hairline: CGFloat = 1 // web: client/src/pages/Selection.module.css .card
+    static let cardPadding: CGFloat = 20 // web: client/src/pages/Selection.module.css .card
+    static let cardMinHeight: CGFloat = 144 // web: client/src/pages/Selection.module.css .card
+    static let typeTracking: CGFloat = 0.5 // web: client/src/pages/Selection.module.css .cardType
+    static let typeIcon: CGFloat = 36 // web: client/src/pages/Selection.jsx GoalIcon size
+    static let welcomeTracking: CGFloat = 2 // web: client/src/pages/Selection.module.css .welcomeText
+    static let profileTop: CGFloat = 30 // web: client/src/pages/Selection.module.css .profileContainer
+    static let buttonTracking: CGFloat = 1.5 // web: client/src/pages/Selection.module.css .profileButton
+    static let buttonHeight: CGFloat = 40 // web: client/src/pages/Selection.module.css .profileButton
+    static let buttonPadV: CGFloat = 6 // web: client/src/pages/Selection.module.css .profileButton
+    static let buttonPadH: CGFloat = 20 // web: client/src/pages/Selection.module.css .profileButton
+    static let deleteSide: CGFloat = 30 // web: client/src/pages/Selection.module.css .deleteBtn
+    static let deleteInset: CGFloat = 8 // web: client/src/pages/Selection.module.css .deleteBtn
+    static let deleteIcon: CGFloat = 14 // web: client/src/pages/Selection.jsx CloseIcon size
+    static let deleteOpacity: Double = 0.75 // web: client/src/pages/Selection.module.css .deleteBtn
+    static let deleteReach: CGFloat = 7 // web: client/src/pages/Selection.module.css .deleteBtn
+    static let addIconSize: CGFloat = 48 // web: client/src/pages/Selection.module.css .addIcon
+    static let addBorder: CGFloat = 2 // web: client/src/pages/Selection.module.css .addCard
+    static let logoSize: CGFloat = 200 // web: client/src/pages/Selection.jsx headerLogoSize
+    static let logoShadowAlpha: Double = 0.5 // web: client/src/pages/Selection.module.css .headerLogoWrapper
+    static let logoShadowRadius: CGFloat = 25 // web: client/src/pages/Selection.module.css .headerLogoWrapper
+    static let titleSize: CGFloat = 24 // web: client/src/pages/Selection.jsx titleOverlay fontSize
+    static let titleTracking: CGFloat = 1 // web: client/src/pages/Selection.module.css .titleOverlay
+    static let titleWidthShare: CGFloat = 0.9 // web: client/src/pages/Selection.jsx titleOverlay maxWidth
+    static let titleShadowAlpha: Double = 0.8 // web: client/src/pages/Selection.jsx titleOverlay textShadow
+    static let titleShadowRadius: CGFloat = 5 // web: client/src/pages/Selection.jsx titleOverlay textShadow
+    static let titleShadowY: CGFloat = 2 // web: client/src/pages/Selection.jsx titleOverlay textShadow
 }

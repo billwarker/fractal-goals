@@ -49,6 +49,30 @@ for (const file of files(SOURCES)) {
     if (total) counts[relative] = { total, ...byKind };
 }
 
+// A shared style asked for a variant and size the web never measured: FGButtonStyle would fall back (and a Debug
+// build stop), as an add-activity modal asking for `button.chip.xs` once crashed the app. Every `.fg(…)` and
+// `.fgIcon(…)` must name a measured specimen (apple/FractalKit/Sources/FractalDesign/ComponentSpecs.swift).
+const specIds = new Set(fs.readFileSync(path.join(root, 'apple/FractalKit/Sources/FractalDesign/ComponentSpecs.swift'), 'utf8')
+    .match(/"(?:button|iconButton)\.[a-zA-Z]+\.[a-z]+"/g)?.map((id) => id.slice(1, -1)) ?? []);
+const unmeasured = [];
+for (const file of files(SOURCES)) {
+    const source = fs.readFileSync(file, 'utf8');
+    for (const match of source.matchAll(/\.(fg|fgIcon)\((?:\.(\w+))?(?:,\s*size:\s*\.(\w+))?/g)) {
+        const [whole, style, variant, size] = match;
+        if (whole.endsWith('(') && !variant && !size && source[match.index + whole.length] !== ')') continue;
+        const id = style === 'fg'
+            ? `button.${variant ?? 'primary'}.${size ?? 'md'}`
+            : `iconButton.${variant ?? 'ghost'}.${size ?? 'md'}`;
+        if (!specIds.has(id)) {
+            unmeasured.push(`${path.relative(root, file)}:${source.slice(0, match.index).split('\n').length}: ${id} isn't a measured specimen.`);
+        }
+    }
+}
+if (unmeasured.length) {
+    console.error(unmeasured.map((problem) => `✗ ${problem}`).join('\n'));
+    process.exit(1);
+}
+
 const budget = fs.existsSync(BUDGET) ? JSON.parse(fs.readFileSync(BUDGET, 'utf8')).files : {};
 const total = Object.values(counts).reduce((sum, entry) => sum + entry.total, 0);
 const problems = Object.entries(counts)

@@ -45,7 +45,7 @@ public struct NoteDisplaySources: Sendable {
         if let goal = note["goal_id"]?.string.flatMap({ goals[$0] }), goal["deleted_at"]?.string == nil {
             set("goal_name", goal["name"]?.string)
             set("goal_type", goal["type"]?.string ?? goal["attributes"]?["type"]?.string)
-            fields["goal_is_smart"] = .bool(goal["is_smart"]?.bool ?? false)
+            fields["goal_is_smart"] = .bool(SmartGoals.isSmart(goal))
             fields["goal_completed"] = .bool(goal["completed"]?.bool ?? goal["attributes"]?["completed"]?.bool ?? false)
         }
 

@@ -98,7 +98,7 @@ struct AppHeader: View {
         .fgDropdown(isPresented: $switcherOpen, margin: 12, offset: 8, onClosed: {
             guard let next = switchingTo else { return }
             switchingTo = nil
-            path = [next]
+            swapPage { path = [next] }
         }) { switcherMenu }
     }
 
@@ -198,20 +198,10 @@ struct AppHeader: View {
                 switchMainPage(route)
                 return
             }
-            // Elsewhere the page swaps in place with no slide (the grid and header stay put), as the web's router does.
-            // The navigation stack's push is UIKit's, so its animation is switched off for this one change too.
-            #if canImport(UIKit)
-            UIView.setAnimationsEnabled(false)
-            #endif
-            var transaction = Transaction()
-            transaction.disablesAnimations = true
-            withTransaction(transaction) {
+            // Elsewhere the page swaps in place with no slide, as the web's router does.
+            swapPage {
                 if let last = path.last, last.isMainPage { path[path.count - 1] = route } else { path.append(route) }
             }
-            #if canImport(UIKit)
-            // Back on once the swap is done (UI tests keep them off throughout).
-            DispatchQueue.main.async { if !UITestControl.enabled { UIView.setAnimationsEnabled(true) } }
-            #endif
         } label: {
             Text(section.rawValue.uppercased())
                 .font(Metric.font(size: 10, weight: .semibold))

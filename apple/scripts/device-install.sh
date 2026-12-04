@@ -101,7 +101,9 @@ for d in devices:
     conn = d.get("connectionProperties", {})
     if hw.get("platform") != "iOS":
         continue
-    if hw.get("reality") != "physical":
+    # From Xcode 27, devicectl leaves "reality" off physical devices and marks only simulators ("simulated").
+    reality = hw.get("reality") or d.get("properties", {}).get("hardware", {}).get("reality")
+    if reality == "simulated":
         continue
     name = props.get("name", "")
     udid = hw.get("udid", "")

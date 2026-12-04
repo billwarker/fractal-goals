@@ -79,7 +79,6 @@ public final class HeaderModel {
 
     /// Remembered as the web does, so Selection and the web open this fractal next time.
     public func remember(_ rootId: String) {
-        guard let key = app.account.map({ "fractal_recent_root_id:\($0.userId)" }) else { return }
-        UserDefaults.standard.set(rootId, forKey: key)
+        app.rememberRecentRoot(rootId)
     }
 }

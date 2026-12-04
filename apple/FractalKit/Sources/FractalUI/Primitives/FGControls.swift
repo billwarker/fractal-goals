@@ -283,7 +283,7 @@ struct FGDateField: View {
                         .labelsHidden()
                         .environment(\.timeZone, TimeZone(identifier: "UTC")!)
                     if date != nil {
-                        Button("Clear") { day = ""; open = false }.buttonStyle(.fg(.link))
+                        Button("Clear") { day = ""; open = false }.buttonStyle(.fg(.link, size: .sm))
                     }
                 }
                 .padding(Metric.spacing("sm"))

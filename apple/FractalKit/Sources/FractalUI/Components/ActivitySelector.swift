@@ -22,6 +22,8 @@ struct FGActivitySelector: View {
     var columns = 2
     var onSelectCircuit: ((JSONValue) -> Void)? = nil
     var onCreateActivity: (() -> Void)? = nil
+    /// ActivitySelectorPanel's create action while circuits are shown ("+ Create New Activity Circuit").
+    var onCreateCircuit: (() -> Void)? = nil
     var onCopyActivity: ((JSONValue) -> Void)? = nil
     var onCreateGroup: (() -> Void)? = nil
 
@@ -112,7 +114,10 @@ struct FGActivitySelector: View {
                 browseLevel(parentGroupId: browseGroupId)
             }
 
-            if onCreateActivity != nil || onCopyActivity != nil || onCreateGroup != nil {
+            if let onCreateCircuit, selectingCircuits {
+                actionButton("+ Create New Activity Circuit", action: onCreateCircuit)
+                    .padding(.top, Metric.spacing("xs"))
+            } else if !selectingCircuits && (onCreateActivity != nil || onCopyActivity != nil || onCreateGroup != nil) {
                 VStack(spacing: Metric.spacing("xs")) {
                     if let onCreateActivity {
                         actionButton("+ Create New Activity Definition", action: onCreateActivity)

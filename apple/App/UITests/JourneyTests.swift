@@ -106,6 +106,50 @@ final class JourneyTests: XCTestCase {
         XCTAssertTrue(options.waitForExistence(timeout: 5), "tapping the card's body chooses the activity")
     }
 
+    /// Session Detail: an activity added to a session in progress, from the add-activity selector. Opening that
+    /// selector crashed the app (a button asking for a specimen the web never measured; apple/dogfood.md, 2026-12-04).
+    func testAddAnActivityToARunningSession() async throws {
+        // The session in progress the test data keeps open (the showcase's own sessions end as the days pass).
+        try await setCircuitPractice(open: true)
+        let session = try await sessionInProgress()
+        let sessionId = try XCTUnwrap(session["id"] as? String)
+        let instances = { () async throws -> [String] in
+            let session = try await self.request("GET", "\(Self.root)/sessions/\(sessionId)") as? [String: Any]
+            return ((session?["activity_instances"] as? [[String: Any]]) ?? []).compactMap { $0["id"] as? String }
+        }
+        let before = Set(try await instances())
+        app.launchArguments = ["--ui-testing"]
+        app.launchEnvironment["FRACTAL_API_URL"] = UITestServer.url
+        app.launchEnvironment["FRACTAL_UI_START"] = "/\(Self.root)/session/\(sessionId)"
+        app.launch()
+        app.signInIfNeeded(expecting: nil)
+        tap("+ Add Activity", timeout: 20)
+        let choice = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Select Transcription'")).firstMatch
+        XCTAssertTrue(choice.waitForExistence(timeout: 10), "the activity selector opens")
+        choice.tap()
+        try await waitFor("the added activity on the server") { try await Set(instances()).subtracting(before).count == 1 }
+        for id in try await Set(instances()).subtracting(before) {
+            _ = try await request("DELETE", "\(Self.root)/sessions/\(sessionId)/activities/\(id)")
+        }
+    }
+
+    /// The header's fractal icon switches to another fractal's Goals. It didn't: the kept main pages stayed on the
+    /// first fractal (apple/dogfood.md, 2026-12-04).
+    func testSwitchFractalFromTheHeader() async throws {
+        // The showcase account's second fractal (its free tier allows no more).
+        let name = "Hold a conversation in Spanish"
+        openFractal()
+        let switcher = app.buttons["Switch fractal"].firstMatch
+        XCTAssertTrue(switcher.waitForExistence(timeout: 20))
+        switcher.tap()
+        let target = app.buttons.matching(NSPredicate(format: "label ==[c] %@", name)).firstMatch
+        XCTAssertTrue(target.waitForExistence(timeout: 10), "the other fractal is offered")
+        target.tap()
+        // The tree's goals are buttons (each opens its goal), named by the goal.
+        XCTAssertTrue(app.buttons[name].firstMatch.waitForExistence(timeout: 20), "the other fractal's tree shows")
+        XCTAssertFalse(app.buttons["Play jazz guitar at a jam session"].firstMatch.exists, "the first fractal's tree is gone")
+    }
+
     /// Programs: today's day marked complete from its sheet.
     func testMarkAProgramDayComplete() async throws {
         openFractal()

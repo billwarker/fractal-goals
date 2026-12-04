@@ -12,15 +12,19 @@ public struct GoalIcon: View {
     let isSmart: Bool
     let size: CGFloat
     let animated: Bool
+    /// AnimatedGoalIcon's `reduced`: the slower timings (the selection screen's logo).
+    let reduced: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(shape: String?, color: Color, secondaryColor: Color, isSmart: Bool, size: CGFloat, animated: Bool = false) {
+    public init(shape: String?, color: Color, secondaryColor: Color, isSmart: Bool, size: CGFloat, animated: Bool = false,
+                reduced: Bool = false) {
         self.shape = (shape ?? "circle").lowercased()
         self.color = color
         self.secondaryColor = secondaryColor
         self.isSmart = isSmart
         self.size = size
         self.animated = animated
+        self.reduced = reduced
     }
 
     public var body: some View {
@@ -40,7 +44,12 @@ public struct GoalIcon: View {
             if let illusion = GoalIllusions.shared.shapes[shape] {
                 illusion.draw(in: context, color: color, secondary: secondaryColor, isSmart: isSmart, time: time)
             } else {
-                BasicShape(name: shape).draw(in: context, color: color, secondary: secondaryColor, isSmart: isSmart, time: time)
+                let basic = BasicShape(name: shape)
+                if let time, isSmart {
+                    basic.drawAnimated(in: context, color: color, secondary: secondaryColor, time: time, reduced: reduced)
+                } else {
+                    basic.draw(in: context, color: color, secondary: secondaryColor, isSmart: isSmart)
+                }
             }
         }
         .frame(width: size, height: size)
@@ -93,7 +102,7 @@ struct BasicShape {
             .translatedBy(x: -center.x, y: -center.y)
     }
 
-    func draw(in context: GraphicsContext, color: Color, secondary: Color, isSmart: Bool, time: TimeInterval? = nil) {
+    func draw(in context: GraphicsContext, color: Color, secondary: Color, isSmart: Bool) {
         let full = self.full
         let check = normalized == "check"
         let round = StrokeStyle(lineWidth: 12, lineCap: .round, lineJoin: .round)
@@ -101,13 +110,7 @@ struct BasicShape {
             if check { context.stroke(full, with: .color(color), style: round) } else { context.fill(full, with: .color(color)) }
             return
         }
-        var animatedContext = context
-        if let time, normalized != "check" {
-            let angle = (time.truncatingRemainder(dividingBy: 18) / 18) * 360
-            if normalized == "twelve-point-star" || normalized == "star" || normalized == "square" || normalized == "diamond" || normalized == "hexagon" {
-                animatedContext.concatenate(Self.rotation(angle))
-            }
-        }
+        let animatedContext = context
         var inside = animatedContext
         inside.clip(to: full)
         switch normalized {
@@ -122,11 +125,9 @@ struct BasicShape {
                 globe.stroke(Path(ellipseIn: CGRect(x: 50 - rx, y: cy - ry, width: 2 * rx, height: 2 * ry)),
                              with: .color(color), lineWidth: 3.5)
             }
-            let phase = time.map { ($0.truncatingRemainder(dividingBy: 8) / 8) * .pi } ?? 0
-            for (index, baseScale) in [1.0, 0.58, -0.58, 0.18].enumerated() {
-                let scale = time == nil ? baseScale : cos(phase + Double(index) * (.pi / 4))
+            for baseScale in [1.0, 0.58, -0.58, 0.18] {
                 var meridian = globe
-                meridian.concatenate(CGAffineTransform(translationX: 50, y: 50).scaledBy(x: scale, y: 1).translatedBy(x: -50, y: -50))
+                meridian.concatenate(CGAffineTransform(translationX: 50, y: 50).scaledBy(x: baseScale, y: 1).translatedBy(x: -50, y: -50))
                 meridian.stroke(Path(ellipseIn: CGRect(x: 6, y: 6, width: 88, height: 88)), with: .color(color), lineWidth: 4.5)
             }
             animatedContext.stroke(full, with: .color(color), lineWidth: 3)
@@ -168,6 +169,114 @@ struct BasicShape {
             core.concatenate(Self.scaled(0.18, around: center))
             core.fill(full, with: .color(color))
             animatedContext.stroke(full, with: .color(color), lineWidth: 4)
+        }
+    }
+}
+
+/// AnimatedGoalIcon.jsx for the level shapes: a SMART goal's detailing brought to life, at the web's keyframes and
+/// timings (`reduced` is its slower set). `time` is seconds on any steady clock; each loop runs from its start.
+extension BasicShape {
+    /// The keyframe value at `progress` (0…1) through piecewise-linear stops.
+    static func keyframe(_ stops: [(Double, Double)], _ progress: Double) -> Double {
+        guard let first = stops.first else { return 0 }
+        if progress <= first.0 { return first.1 }
+        for (a, b) in zip(stops, stops.dropFirst()) where progress <= b.0 {
+            return a.1 + (b.1 - a.1) * (progress - a.0) / max(b.0 - a.0, .ulpOfOne)
+        }
+        return stops.last!.1
+    }
+
+    /// How far through a loop of `period` seconds, after a CSS `delay` (negative: already under way).
+    static func progress(_ time: TimeInterval, period: Double, delay: Double = 0) -> Double {
+        let elapsed = (time - delay).truncatingRemainder(dividingBy: period)
+        return (elapsed < 0 ? elapsed + period : elapsed) / period
+    }
+
+    func drawAnimated(in context: GraphicsContext, color: Color, secondary: Color, time: TimeInterval, reduced: Bool) {
+        let full = self.full
+        let center = CGPoint(x: 50, y: 50)
+        var masked = context
+        masked.clip(to: full)
+        switch normalized {
+        case "check":
+            context.stroke(full, with: .color(color), style: StrokeStyle(lineWidth: 12, lineCap: .round, lineJoin: .round))
+        case "circle":
+            // The globe: latitudes still, four meridians turning (scaleX 1 → 0 → −1 → 0 → 1), tilted 18° back.
+            context.fill(full, with: .color(secondary))
+            var globe = masked
+            globe.concatenate(Self.rotation(-18))
+            for (cy, rx, ry) in [(22.0, 30.0, 3.0), (41, 43, 5.5), (59, 43, 5.5), (78, 30, 3)] {
+                globe.stroke(Path(ellipseIn: CGRect(x: 50 - rx, y: cy - ry, width: 2 * rx, height: 2 * ry)), with: .color(color), lineWidth: 3.5)
+            }
+            let period = reduced ? 20.0 : 14
+            for index in 0..<4 {
+                let progress = Self.progress(time, period: period, delay: -Double(index) / 4 * period)
+                let scaleX = Self.keyframe([(0, 1), (0.25, 0), (0.5, -1), (0.75, 0), (1, 1)], progress)
+                var meridian = globe
+                meridian.concatenate(CGAffineTransform(translationX: 50, y: 50).scaledBy(x: scaleX, y: 1).translatedBy(x: -50, y: -50))
+                meridian.stroke(Path(ellipseIn: CGRect(x: 6, y: 6, width: 88, height: 88)), with: .color(color), lineWidth: 4.5)
+            }
+            context.stroke(full, with: .color(color), lineWidth: 3)
+        case "twelve-point-star":
+            // Three layers of three squares (60, 40, 20), turning: the outer two clockwise, the inner one back.
+            context.fill(full, with: .color(secondary))
+            let period = reduced ? 7.0 : 4.8
+            let turn = Self.progress(time, period: period) * 360
+            for (layerIndex, side) in [60.0, 40, 20].enumerated() {
+                let clockwise = (layerIndex / 2) % 2 == 0
+                let layer = layerIndex == 0 ? context : masked
+                let inset = (100 - side) / 2
+                for base in [0.0, 30, 60] {
+                    let square = Path(CGRect(x: inset, y: inset, width: side, height: side))
+                        .applying(Self.rotation(base + (clockwise ? turn : -turn)))
+                    layer.fill(square, with: .color(secondary))
+                    layer.stroke(square, with: .color(color), style: StrokeStyle(lineWidth: 5, lineJoin: .miter))
+                }
+            }
+            context.fill(Path(ellipseIn: CGRect(x: 44, y: 44, width: 12, height: 12)), with: .color(secondary))
+        case "triangle":
+            // An inverted triangle grows from the centroid to cover the shape, then the colours swap and it grows again.
+            let period = reduced ? 6.0 : 4
+            let cycle = Int((time / period).rounded(.down))
+            let flipped = cycle % 2 == 1
+            let scale = max(0.001, Self.progress(time, period: period))
+            context.fill(full, with: .color(flipped ? secondary : color))
+            masked.fill(SVGPath.parse("M50 165 L-40 5 L140 5 Z").applying(Self.scaled(scale, around: CGPoint(x: 50, y: 175.0 / 3))),
+                        with: .color(flipped ? color : secondary))
+        case "square":
+            // The fractal sequence: one square at a time, 15 growing ×1.45 over seven steps (45° every other), in the
+            // secondary colour over the primary, held, then the same in the primary over the secondary.
+            let interval = reduced ? 1.4 : 1.0
+            let hold = reduced ? 1.6 : 1.2
+            let steps = 7
+            let phaseLength = interval * Double(steps) + hold
+            let elapsed = Self.progress(time, period: phaseLength * 2) * phaseLength * 2
+            let phase = elapsed < phaseLength ? 0 : 1
+            let step = min(steps - 1, Int((elapsed - Double(phase) * phaseLength) / interval))
+            context.fill(full, with: .color(phase == 0 ? color : secondary))
+            let side = 15 * pow(1.45, Double(step))
+            let square = Path(CGRect(x: 50 - side / 2, y: 50 - side / 2, width: side, height: side))
+                .applying(Self.rotation(step % 2 == 0 ? 45 : 0))
+            masked.fill(square, with: .color(phase == 0 ? secondary : color))
+        default:
+            // Diamond, hexagon and star: three rings of the secondary colour rippling out from the core, then the core
+            // and the edge in the primary.
+            context.fill(full, with: .color(color))
+            let period = reduced ? 3.5 : 2.5
+            for index in 0..<3 {
+                let progress = Self.progress(time, period: period, delay: -Double(index) / 3 * period)
+                let scale = Self.keyframe([(0, 0.01), (1, 1.1)], progress)
+                let width = Self.keyframe([(0, 1), (0.1, 5), (0.85, 16), (1, 20)], progress)
+                let opacity = Self.keyframe([(0, 0), (0.1, 1), (0.85, 1), (1, 0)], progress)
+                var ring = masked
+                ring.opacity = opacity
+                ring.concatenate(Self.scaled(scale, around: center))
+                ring.stroke(full, with: .color(secondary), lineWidth: width)
+            }
+            var core = context
+            core.concatenate(Self.scaled(0.18, around: center))
+            core.fill(full, with: .color(color))
+            context.stroke(full, with: .color(color), lineWidth: 4)
         }
     }
 }

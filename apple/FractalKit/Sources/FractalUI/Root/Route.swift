@@ -34,6 +34,15 @@ public enum Route: Hashable {
         }
     }
 
+    /// The fractal a main page belongs to (nil for the others).
+    var mainPageRootId: String? {
+        switch self {
+        case .goals(let rootId), .sessions(let rootId), .notes(let rootId), .programs(let rootId): rootId
+        case .analytics(let rootId, _): rootId
+        default: nil
+        }
+    }
+
     /// A web path, as the native screen when there is one: "/{root}/session/{id}?activityInstanceId=…"
     /// opens Session Detail; anything not yet native opens the embedded web.
     static func page(_ path: String) -> Route {

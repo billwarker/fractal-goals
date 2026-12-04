@@ -1,4 +1,5 @@
 import FractalAPI
+import FractalDomain
 import FractalSync
 import Foundation
 import Observation
@@ -18,21 +19,14 @@ public final class SelectionModel {
     }
 
     public private(set) var fractals: [Fractal] = []
-    public private(set) var recentRootId: String?
     public var deleteError: String?
     let app: AppModel
-    private let defaults: UserDefaults
 
     static let hierarchy = ["UltimateGoal", "LongTermGoal", "MidTermGoal", "ShortTermGoal", "ImmediateGoal"]
 
-    public init(app: AppModel, defaults: UserDefaults = .standard) {
+    public init(app: AppModel) {
         self.app = app
-        self.defaults = defaults
-        recentRootId = recentKey.flatMap { defaults.string(forKey: $0) }
     }
-
-    /// Per user, as the web keeps `fractal_recent_root_id:<user id>`.
-    var recentKey: String? { app.account.map { "fractal_recent_root_id:\($0.userId)" } }
 
     /// Follows the mirror while the screen is open.
     public func observe() async {
@@ -49,23 +43,18 @@ public final class SelectionModel {
     static func fractal(_ entity: Mirror.Entity) -> Fractal {
         let created = entity.data["attributes"]?["created_at"]?.string ?? entity.data["created_at"]?.string
         return Fractal(id: entity.id, name: entity.data["name"]?.string ?? "", type: entity.data["type"]?.string,
-                       isSmart: entity.data["is_smart"]?.bool ?? false,
+                       isSmart: SmartGoals.isSmart(entity.data),
                        createdAt: created.flatMap(ISO8601DateFormatter().date(from:)), goal: entity.data)
     }
 
     /// The last fractal opened, else the highest level's SMART goal, else its first.
     public var headerFractal: Fractal? {
-        if let recentRootId, let recent = fractals.first(where: { $0.id == recentRootId }) { return recent }
+        if let recent = app.recentRootId, let match = fractals.first(where: { $0.id == recent }) { return match }
         for type in Self.hierarchy {
             let level = fractals.filter { $0.type == type }
             if let first = level.first { return level.first(where: \.isSmart) ?? first }
         }
         return fractals.first
-    }
-
-    /// Remembered, so the header shows it next time.
-    public func open(_ fractal: Fractal) {
-        if let recentKey { defaults.set(fractal.id, forKey: recentKey) }
     }
 
     public var welcomeName: String { app.user?["username"]?.string ?? "" }
@@ -84,7 +73,6 @@ public final class SelectionModel {
         let created = try await OnlineAction.send(app, "POST", "fractals", body: .object(body))
         await app.syncNow()
         let id = created?["id"]?.string
-        if let id, let recentKey { defaults.set(id, forKey: recentKey); recentRootId = id }
         return id
     }
 
@@ -93,10 +81,7 @@ public final class SelectionModel {
         guard let account = app.account else { return false }
         do {
             _ = try await account.api.request("DELETE", "fractals/\(fractal.id)")
-            if recentRootId == fractal.id, let recentKey {
-                defaults.removeObject(forKey: recentKey)
-                recentRootId = nil
-            }
+            if app.recentRootId == fractal.id { app.rememberRecentRoot(nil) }
             await app.syncNow()
             return true
         } catch let error as APIError {

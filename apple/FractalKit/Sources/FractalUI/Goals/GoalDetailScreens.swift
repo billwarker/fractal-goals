@@ -259,7 +259,7 @@ struct GoalMoveScreen: View {
                         HStack(spacing: Metric.spacing("sm")) {
                             GoalIcon(shape: levels.icon(for: parent), color: Color(hex: levels.color(for: parent, dark: scheme == .dark)),
                                      secondaryColor: Color(hex: levels.secondaryColor(for: parent, dark: scheme == .dark)),
-                                     isSmart: parent["is_smart"]?.bool ?? false, size: 18)
+                                     isSmart: SmartGoals.isSmart(parent), size: 18)
                             Text(parent["name"]?.string ?? "").font(Metric.font("md", weight: .semibold))
                                 .foregroundStyle(Palette.textPrimary).underline(chosen)
                             Spacer()
@@ -583,7 +583,7 @@ struct GoalCompletionSummary: View {
                         GoalIcon(shape: levels.icon(for: child),
                                  color: Color(hex: completed ? levels.completedColor(dark: dark) : levels.color(for: child, dark: dark)),
                                  secondaryColor: Color(hex: completed ? levels.completedSecondaryColor(dark: dark) : levels.secondaryColor(for: child, dark: dark)),
-                                 isSmart: child["is_smart"]?.bool ?? false, size: 34)
+                                 isSmart: SmartGoals.isSmart(child), size: 34)
                             .frame(width: 34, height: 34)
                     }
                     .frame(minWidth: 44, minHeight: 44)

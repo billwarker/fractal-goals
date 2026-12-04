@@ -122,7 +122,7 @@ public final class GoalDetailModel {
     public var description: String { Self.field(goal, "description")?.string ?? "" }
     public var completed: Bool { goal?["completed"]?.bool ?? false }
     public var paused: Bool { goal?["paused"]?.bool ?? false }
-    public var isSmart: Bool { goal?["is_smart"]?.bool ?? false }
+    public var isSmart: Bool { SmartGoals.isSmart(goal) }
     public var deadline: String? { Self.field(goal, "deadline")?.string }
     public var childTypeName: String? { GoalTree.childTypeName(for: type) }
 

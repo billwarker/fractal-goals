@@ -30,6 +30,8 @@ public final class AppModel {
     public private(set) var rejectedCount = 0
     /// Bumped when a device preference changes, so views reading them refresh.
     public internal(set) var preferencesVersion = 0
+    /// Bumped when the fractal last opened changes (RecentFractal.swift).
+    var recentRootVersion = 0
 
     public let configuration: APIConfiguration
     public let api: APIClient

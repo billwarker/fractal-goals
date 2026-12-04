@@ -1,4 +1,5 @@
 import FractalAPI
+import FractalDomain
 import FractalDesign
 import FractalFeatures
 import SwiftUI
@@ -239,7 +240,7 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
             shape: levels.icon(for: row.goal),
             color: iconColor,
             secondaryColor: secondaryColor,
-            isSmart: row.goal["is_smart"]?.bool ?? false,
+            isSmart: SmartGoals.isSmart(row.goal),
             size: Layout.iconSize
         )
         .frame(width: Layout.iconSize, height: Layout.iconSize)

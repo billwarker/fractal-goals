@@ -390,3 +390,12 @@ The parity checks measure how things look, not whether they're built from the sh
     - the card's activity name and set numbers are now buttons for the keyboard and assistive technology.
   - **Ratchets:** reuse 1,093, literals 1,183.
   - **8015 (showcase), iPhone 17 Pro:** frames 98/108, contents 16/54; Session Detail frames 6 of 9; journeys and web tests pass.
+- **2026-12-04, dogfood round 3** (`planning/iphone-dogfood-round-3-2026-12-04.md`).
+  - **Add-activity crash:** the cause was an unmeasured spec. Spec lookup is now safe in Release, with `SpecCoverageTests` and an unmeasured `.fg` check in `check-native-reuse.mjs`. Two more latent crashes of the same kind are fixed.
+  - **Header fractal switch** fixed (`MainPages` identity per fractal); the grid is behind Session Detail.
+  - **Selection screen:** rebuilt from the web's CSS.
+  - **SMART:** `FractalDomain/SmartGoals` (the web's isSMART) everywhere. AnimatedGoalIcon's per-shape animations are ported.
+  - **Last opened fractal:** an observed value on `AppModel`.
+  - **No push animation** into Goals (`swapPage`).
+  - **Xcode 27.2 / iOS 27.2:** UI tests and device installs run with Xcode 27.2. The `FractalFeaturesTests` dependency is declared. `device-install.sh` handles devicectl without `reality`. Header-scroll and journeys are robust to iOS 27.
+  - **Journeys:** 12 of 12 pass on iOS 27.2, including the new add-activity and fractal-switch journeys.

@@ -1,4 +1,5 @@
 import FractalAPI
+import FractalDomain
 import FractalDesign
 import FractalFeatures
 import SwiftUI
@@ -298,7 +299,7 @@ struct SessionCardView: View {
                         HStack(alignment: .top, spacing: Metric.spacing("sm")) {
                             GoalIcon(shape: levels.icon(for: goal), color: Color(hex: levels.completedColor(dark: dark)),
                                      secondaryColor: Color(hex: levels.completedSecondaryColor(dark: dark)),
-                                     isSmart: goal["is_smart"]?.bool ?? false, size: 16)
+                                     isSmart: SmartGoals.isSmart(goal), size: 16)
                                 .padding(.top, 1)
                             Text(goal["name"]?.string ?? "").font(Metric.font("sm", weight: .medium))
                                 .foregroundStyle(Palette.textPrimary).multilineTextAlignment(.leading)

@@ -6,10 +6,14 @@ import SwiftUI
 
 extension ComponentSpecs {
     /// A specimen by gallery id. The primitives and the gallery name the same ids, so a missing one is a
-    /// programming error: run `npm run parity:specs`.
+    /// programming error (run `npm run parity:specs`): a Debug build stops on it, and a Release build draws one of
+    /// its family instead of crashing (SpecCoverageTests and check-native-reuse.mjs catch it before then).
     static func named(_ id: String) -> ComponentSpec {
-        guard let spec = all[id] else { preconditionFailure("No component spec \(id): run npm run parity:specs in client/") }
-        return spec
+        if let spec = all[id] { return spec }
+        assertionFailure("No component spec \(id): run npm run parity:specs in client/")
+        let family = id.split(separator: ".").first.map(String.init) ?? id
+        let kin = all.keys.filter { $0.hasPrefix("\(family).") }.sorted()
+        return (kin.first.flatMap { all[$0] }) ?? all["button.primary.md"] ?? all.values.first!
     }
 }
 

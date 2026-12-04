@@ -20,7 +20,7 @@ public struct GoalTree: Sendable {
         public var type: String? { goal["type"]?.string }
         public var completed: Bool { goal["completed"]?.bool ?? false }
         public var completedAt: String? { goal["completed_at"]?.string }
-        public var isSmart: Bool { goal["is_smart"]?.bool ?? false }
+        public var isSmart: Bool { SmartGoals.isSmart(goal) }
         public var paused: Bool { goal["paused"]?.bool ?? false }
         public var deadline: String? { goal["deadline"]?.string }
         public var createdAt: String? { goal["attributes"]?["created_at"]?.string ?? goal["created_at"]?.string }

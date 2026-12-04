@@ -6,6 +6,15 @@ import SwiftUI
 /// other combinations have no spec.
 /// @web atoms/Button
 struct FGButtonStyle: ButtonStyle {
+    /// The measured specimen; a size the web doesn't measure for this variant takes its sm (a Debug build stops
+    /// on it; apple/scripts/check-native-reuse.mjs fails on it), so a Release build never traps drawing a button.
+    static func spec(variant: Variant, size: Size, active: Bool) -> ComponentSpec {
+        let suffix = variant == .chip && active ? ".active" : ""
+        if let spec = ComponentSpecs.all["button.\(variant.rawValue).\(size.rawValue)\(suffix)"] { return spec }
+        assertionFailure("No button.\(variant.rawValue).\(size.rawValue) spec")
+        return ComponentSpecs.all["button.\(variant.rawValue).sm\(suffix)"] ?? ComponentSpecs.named("button.primary.md")
+    }
+
     enum Variant: String, CaseIterable { case primary, secondary, success, danger, ghost, chip, dangerOutline, link }
     enum Size: String, CaseIterable { case xs, sm, md, lg }
 
@@ -17,8 +26,7 @@ struct FGButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
-        let name = "button.\(variant.rawValue).\(size.rawValue)\(variant == .chip && active ? ".active" : "")"
-        let box = ComponentSpecs.named(name).root
+        let box = Self.spec(variant: variant, size: size, active: active).root
         configuration.label
             .specLabel(box)
             .lineLimit(1)

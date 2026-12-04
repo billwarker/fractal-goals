@@ -142,7 +142,11 @@ struct MainView: View {
                     switch route {
                     case .web(let path): WebScreen(path: path)
                     case .goals, .sessions, .notes, .programs, .analytics(_, nil):
-                        MainPages(route: route, make: mainPage)
+                        // One set of kept pages per fractal: the switcher replaces the route with another fractal's,
+                        // and SwiftUI would otherwise keep this view (and the old fractal's pages) in place.
+                        MainPages(route: route, make: mainPage).id(route.mainPageRootId)
+                            // However the fractal was reached (a card, the switcher, a link), it's now the one last opened.
+                            .onAppear { if let rootId = route.mainPageRootId { model.rememberRecentRoot(rootId) } }
                     case .program(let rootId, let programId):
                         ProgramsView(model: pages.model("program:\(programId)", make: {
                             ProgramCalendarModel(app: model, rootId: rootId, focusProgramId: programId)

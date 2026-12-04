@@ -12,16 +12,22 @@ final class HeaderScrollTests: XCTestCase {
 
         let goals = app.buttons["GOALS"].firstMatch
         XCTAssertTrue(goals.waitForExistence(timeout: 10))
-        let exit = app.buttons["EXIT"].firstMatch
-        XCTAssertFalse(exit.isHittable, "Exit starts off screen")
+        let exit = app.buttons.matching(NSPredicate(format: "label ==[c] 'EXIT'")).firstMatch
+        // On screen: inside the window (iOS 27's isHittable says no for a visible header button).
+        let window = app.windows.firstMatch
+        let onScreen = { (element: XCUIElement) in element.exists && window.frame.contains(element.frame) }
+        XCTAssertFalse(onScreen(exit), "Exit starts off screen")
         // A finger's drag, slower than swipeLeft's flick, from the fractal switcher across the row; a
         // second drag from a section reaches the end.
         let switcher = app.buttons["Switch fractal"].firstMatch
         drag(from: switcher.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)))
         attach("after-drag", app)
-        XCTAssertFalse(switcher.isHittable, "Dragging from the switcher scrolls the row")
-        drag(from: app.buttons["NOTES"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)))
-        XCTAssertTrue(exit.isHittable, "Dragging again brings Exit in")
+        XCTAssertFalse(onScreen(switcher), "Dragging from the switcher scrolls the row")
+        // Further drags along the row (from its right side, on the header's line) reach its end. Not from a
+        // particular tab: after the first drag it may already be off screen.
+        let row = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0)).withOffset(CGVector(dx: 0, dy: goals.frame.midY))
+        for _ in 0..<3 where !onScreen(exit) { drag(from: row) }
+        XCTAssertTrue(onScreen(exit), "Dragging again brings Exit in")
     }
 
     private func drag(from start: XCUICoordinate) {
