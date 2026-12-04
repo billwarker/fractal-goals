@@ -6,6 +6,14 @@ import SwiftUI
 import UIKit
 #endif
 
+/// Persists the header's horizontal pan offset across all screens (both kept MainPages and pushed routes)
+/// so switching tabs or opening Session Detail never jumps the header back to 0.
+@Observable @MainActor
+final class HeaderScrollState {
+    static let shared = HeaderScrollState()
+    var offsetX: CGFloat = 0
+}
+
 /// The mobile branch of components/layout/NavigationHeader.jsx, sized as AppRouter.module.css sets it
 /// at phone widths: one row that scrolls sideways, holding the fractal switcher, the session action,
 /// the sections with the current one underlined, then Settings and Exit.
@@ -35,6 +43,8 @@ struct AppHeader: View {
     @State private var switcherOpen = false
     @State private var switchingTo: Route?
     @State private var settingsOpen = false
+    @State private var scrollPosition = ScrollPosition(x: HeaderScrollState.shared.offsetX)
+    @State private var scrolling = false
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -54,8 +64,22 @@ struct AppHeader: View {
                         path.append(.web("/\(model.rootId)/goals?agent=open"))
                     }
                 }
-                textButton("EXIT", color: Palette.textMuted) { path.removeAll() }
+                textButton("EXIT", color: Palette.textMuted) {
+                    HeaderScrollState.shared.offsetX = 0
+                    path.removeAll()
+                }
             }
+        }
+        .scrollPosition($scrollPosition)
+        .onScrollPhaseChange { _, phase in scrolling = phase.isScrolling }
+        .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.x + $0.contentInsets.leading } action: { _, x in
+            if scrolling { HeaderScrollState.shared.offsetX = max(0, x) }
+        }
+        .onAppear {
+            scrollPosition.scrollTo(x: HeaderScrollState.shared.offsetX)
+        }
+        .onChange(of: HeaderScrollState.shared.offsetX) { _, x in
+            if !scrolling { scrollPosition.scrollTo(x: x) }
         }
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .frame(height: 48)
@@ -163,7 +187,9 @@ struct AppHeader: View {
             ?? ThemeColor("color-text-inverse")
         let border = active.map { ThemeColor($0.paused ? "color-session-paused-border" : "color-session-active-border") }
         return Button {
-            path.append(.page(active.map { "/\(model.rootId)/session/\($0.id)" } ?? "/\(model.rootId)/create-session"))
+            swapPage {
+                path.append(.page(active.map { "/\(model.rootId)/session/\($0.id)" } ?? "/\(model.rootId)/create-session"))
+            }
         } label: {
             HStack(spacing: 6) {
                 Text(label)
