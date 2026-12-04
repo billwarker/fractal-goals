@@ -51,8 +51,8 @@ const DESKTOP_ASSETS = [
 ];
 
 // The iPhone app's icon: an opaque square, which iOS rounds itself (the App Store refuses transparency). The star
-// fills 63% of it, on the app's grid.
-const IPHONE_ASSETS = [{ path: 'app-icon.png', size: 1024, svg: { padding: 0.185, background: BRAND_TILE }, grid: ICON_GRID }];
+// fills 73% of it, on the app's grid.
+const IPHONE_ASSETS = [{ path: 'app-icon.png', size: 1024, svg: { padding: 0.136, background: BRAND_TILE }, grid: ICON_GRID }];
 
 /** The mark's SVG with the app's grid ruled over its background: `cells` squares across, one centred on the star,
  * lines 1/`weight` of a cell wide. */
