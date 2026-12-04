@@ -7,6 +7,10 @@ import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
 import { BRAND_TILE, brandMarkSquares, brandMarkSvg, brandMarkViewBox } from '../src/brand/logoGeometry.js';
 
+// The app's ruled page (App.css .content-container, dark theme's --color-grid's colour) for the iPhone's home-screen
+// icon: stronger and heavier than the page's, so it still reads at home-screen size (about 60pt).
+const ICON_GRID = { color: 'rgba(166, 182, 201, 0.24)', cells: 16, weight: 10 };
+
 const publicDir = resolve(dirname(fileURLToPath(import.meta.url)), '../public');
 const desktopIcons = resolve(publicDir, '../../desktop/icons');
 const iphoneIcons = resolve(publicDir, '../../apple/App/Sources/Assets.xcassets/AppIcon.appiconset');
@@ -46,8 +50,26 @@ const DESKTOP_ASSETS = [
     ].join('') },
 ];
 
-// The iPhone app's icon: an opaque square, which iOS rounds itself (the App Store refuses transparency).
-const IPHONE_ASSETS = [{ path: 'app-icon.png', size: 1024, svg: { padding: 0.2, background: BRAND_TILE } }];
+// The iPhone app's icon: an opaque square, which iOS rounds itself (the App Store refuses transparency). The star
+// fills 63% of it, on the app's grid.
+const IPHONE_ASSETS = [{ path: 'app-icon.png', size: 1024, svg: { padding: 0.185, background: BRAND_TILE }, grid: ICON_GRID }];
+
+/** The mark's SVG with the app's grid ruled over its background: `cells` squares across, one centred on the star,
+ * lines 1/`weight` of a cell wide. */
+function withGrid(svg, { padding }, { color, cells, weight }) {
+    const [minX, minY, side] = brandMarkViewBox({ padding }).split(' ').map(Number);
+    const cell = side / cells;
+    const width = cell / weight;
+    const lines = [];
+    for (let i = 0; i <= cells; i += 1) {
+        const at = minX + i * cell;
+        lines.push(`<line x1="${at}" y1="${minY}" x2="${at}" y2="${minY + side}"/>`);
+        lines.push(`<line x1="${minX}" y1="${minY + i * cell}" x2="${minX + side}" y2="${minY + i * cell}"/>`);
+    }
+    const grid = `  <g stroke="${color}" stroke-width="${width}">${lines.join('')}</g>`;
+    // After the background (the first <rect>), under the mark.
+    return svg.replace(/(<rect [^>]*\/>)/, `$1\n${grid}`);
+}
 
 function write(path, contents, dir = publicDir) {
     const target = resolve(dir, path);
@@ -95,7 +117,9 @@ function main() {
     }
     for (const { path, size, svg } of DESKTOP_ASSETS) write(path, renderPng(svg, size), desktopIcons);
     for (const asset of IPHONE_ASSETS) {
-        write(asset.path, opaquePng(brandMarkSvg({ size: asset.size, ...asset.svg }), asset.size), iphoneIcons);
+        const mark = brandMarkSvg({ size: asset.size, ...asset.svg });
+        const svg = asset.grid ? withGrid(mark, asset.svg, asset.grid) : mark;
+        write(asset.path, opaquePng(svg, asset.size), iphoneIcons);
     }
 }
 
