@@ -62,6 +62,7 @@ struct SessionDetailView: View {
                                     .padding(.vertical, Metric.spacing("md"))
                                 }
                                 .gridPaper(spacing: Metric.spacing("lg"))
+                                .clipped()
                                 .opacity(expandedChartInstance == nil ? 1 : 0)
                                 .allowsHitTesting(expandedChartInstance == nil)
 

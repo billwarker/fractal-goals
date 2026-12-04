@@ -951,7 +951,7 @@ struct ProgramDaySheet: View {
         return VStack(alignment: .leading, spacing: ProgramsWeb.toolbarGap) {
             HStack(spacing: Metric.spacing("sm")) {
                 Button {
-                    if let id = session["id"]?.string { path.append(.session(rootId: model.rootId, sessionId: id)) }
+                    if let id = session["id"]?.string { swapPage { path.append(.session(rootId: model.rootId, sessionId: id)) } }
                 } label: {
                     HStack(spacing: ProgramsWeb.toolbarGap) {
                         FeedTemplateBadge(name: name, color: SessionCardContent.templateColor(session))
@@ -1082,7 +1082,7 @@ struct ProgramDaySheet: View {
     @ViewBuilder private var completedFromFeed: some View {
         ForEach(Array(model.completedSessions(on: date).enumerated()), id: \.offset) { _, session in
             Button {
-                if let id = session["id"]?.string { path.append(.session(rootId: model.rootId, sessionId: id)) }
+                if let id = session["id"]?.string { swapPage { path.append(.session(rootId: model.rootId, sessionId: id)) } }
             } label: {
                 let name = session["template_name"]?.string ?? session["name"]?.string ?? "Session"
                 HStack {

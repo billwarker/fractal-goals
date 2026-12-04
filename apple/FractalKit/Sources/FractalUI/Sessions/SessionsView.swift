@@ -207,7 +207,7 @@ struct SessionCardView: View {
         VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                 HStack(spacing: Metric.spacing("sm")) {
-                    Button { path.append(.page(openPath)) } label: {
+                    Button { swapPage { path.append(.page(openPath)) } } label: {
                         if let _ = card.templateName {
                             TemplateNameBadge(name: card.name, color: card.templateColor)
                         } else {

@@ -70,7 +70,7 @@ struct CreateSessionView: View {
         guard let id, path.last == .createSession(rootId: model.rootId, source: model.chosenSource?.rawValue) || path.last.map(isCreate) == true
         else { return }
         path.removeLast()
-        path.append(.session(rootId: model.rootId, sessionId: id))
+        swapPage { path.append(.session(rootId: model.rootId, sessionId: id)) }
     }
 
     private func isCreate(_ route: Route) -> Bool { if case .createSession = route { true } else { false } }
@@ -505,7 +505,7 @@ struct CreateSessionView: View {
                     message = online ? "Quick session completed." : "Quick session saved on this device. It will sync when you're back online."
                 } else if let id = try await model.start() {
                     if !path.isEmpty { path.removeLast() }
-                    path.append(.session(rootId: model.rootId, sessionId: id))
+                    swapPage { path.append(.session(rootId: model.rootId, sessionId: id)) }
                 }
             } catch {
                 failure = "Error creating session: \(OnlineAction.message(error))"

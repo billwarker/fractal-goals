@@ -110,7 +110,7 @@ struct SessionDetailsPane: View {
             SessionOptionsSheet(model: model, run: run, duplicate: {
                 run {
                     if let id = try await model.duplicateSession() {
-                        path.append(.session(rootId: model.rootId, sessionId: id))
+                        swapPage { path.append(.session(rootId: model.rootId, sessionId: id)) }
                     }
                 }
             }, delete: { confirmingDelete = true })
