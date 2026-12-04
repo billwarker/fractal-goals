@@ -305,7 +305,7 @@ struct CircuitRunCard: View {
     }
 }
 
-/// CircuitScopeTagEditor: a run's or round's tags, and "+ Tag" to pick from the catalog or name a new one.
+/// CircuitScopeTagEditor: a run's or round's tags using the shared TagChip and TagPicker popover.
 struct CircuitTagRow: View {
     let model: SessionDetailModel
     let runId: String
@@ -315,71 +315,65 @@ struct CircuitTagRow: View {
     let run: (@escaping () async throws -> Void) -> Void
     @State private var picking = false
 
+    private var normalizedTags: [JSONValue] {
+        tags.map { tag in
+            var obj = tag.object ?? [:]
+            if obj["id"] == nil, let defId = obj["definition_id"] { obj["id"] = defId }
+            return .object(obj)
+        }
+    }
+
     var body: some View {
         if editable || !tags.isEmpty {
-            FlowLayout(spacing: Metric.spacing("xs"), lineSpacing: 4) {
+            FlowLayout(spacing: TagPickerWeb.rowGap, lineSpacing: TagPickerWeb.rowGap) {
                 if editable {
                     Button { picking = true } label: {
-                        Text("+ Tag").font(Metric.font("2xs", weight: .medium)).foregroundStyle(Palette.textSecondary)
-                            .padding(.horizontal, 7).frame(minHeight: 22)
-                            .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
-                            .frame(minHeight: 44).contentShape(Rectangle()).padding(.vertical, -11)
+                        HStack(spacing: Metric.spacing("xs")) {
+                            FGText("+", size: .lg, tone: .success, weight: .semibold)
+                            FGText("Tag", size: .xxs, tone: .secondary, weight: .medium)
+                        }
+                        .padding(.vertical, Metric.spacing("2xs")).padding(.horizontal, Metric.spacing("sm"))
+                        .frame(minHeight: TagPickerWeb.addTagHeight)
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(roundId == nil ? "Add circuit tag" : "Add round tag")
                 }
                 ForEach(Array(tags.enumerated()), id: \.offset) { _, tag in TagChip(tag: tag) }
             }
-            .fgModal(isPresented: $picking) { CircuitTagPicker(model: model, runId: runId, roundId: roundId, tags: tags, run: run) }
-        }
-    }
-}
-
-struct CircuitTagPicker: View {
-    let model: SessionDetailModel
-    let runId: String
-    let roundId: String?
-    let tags: [JSONValue]
-    let run: (@escaping () async throws -> Void) -> Void
-    @Environment(\.dismiss) private var dismiss
-    @State private var catalog: CachedRead?
-    @State private var name = ""
-
-    var body: some View {
-        WebModal(title: roundId == nil ? "Circuit tags" : "Round tags") {
-            let assigned = Set(tags.compactMap { $0["definition_id"]?.string })
-            ForEach((catalog?.value?["tags"]?.array ?? []).filter { $0["archived"]?.bool != true }, id: \.self) { tag in
-                let id = tag["id"]?.string ?? ""
-                let on = assigned.contains(id)
-                Button {
-                    run {
-                        try await model.setCircuitTag(runId, roundId: roundId, name: tag["name"]?.string ?? "", color: tag["color"]?.string,
-                                                      definitionId: id, assigned: !on)
-                    }
-                } label: {
-                    HStack { TagChip(tag: tag); Spacer(); if on { Image(systemName: "checkmark").foregroundStyle(Palette.brand) } }
-                        .padding(.vertical, Metric.spacing("xs"))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(BareButtonStyle())
-                .accessibilityAddTraits(on ? .isSelected : [])
+            .fgDropdown(isPresented: $picking, width: TagPickerWeb.width, margin: TagPickerWeb.margin) {
+                TagPicker(
+                    model: model,
+                    assigned: normalizedTags,
+                    run: run,
+                    onCircuitToggle: { tag, assigned in
+                        run {
+                            try await model.setCircuitTag(
+                                runId,
+                                roundId: roundId,
+                                name: tag["name"]?.string ?? "",
+                                color: tag["color"]?.string,
+                                definitionId: tag["id"]?.string,
+                                assigned: assigned
+                            )
+                        }
+                    },
+                    onCircuitCreate: { typed in
+                        run {
+                            try await model.setCircuitTag(
+                                runId,
+                                roundId: roundId,
+                                name: typed,
+                                color: nil,
+                                definitionId: nil,
+                                assigned: true
+                            )
+                        }
+                    },
+                    close: { picking = false }
+                )
             }
-            HStack(spacing: Metric.spacing("sm")) {
-                WebTextField(placeholder: "Create a tag", text: $name)
-                Button("Add") {
-                    let typed = name.trimmingCharacters(in: .whitespaces)
-                    name = ""
-                    run { try await model.setCircuitTag(runId, roundId: roundId, name: typed, color: nil, definitionId: nil, assigned: true) }
-                }
-                .buttonStyle(.fg(.secondary, size: .sm))
-                .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
-            }
-        }
-        .task {
-            let read = model.makeTagCatalog()
-            catalog = read
-            await read.load()
         }
     }
 }

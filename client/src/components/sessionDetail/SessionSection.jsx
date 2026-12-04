@@ -412,7 +412,7 @@ const SessionSection = ({
                                 onClose={closeSelector}
                                 role="presentation"
                             >
-                                <div className={styles.mobileSelectorSheet} onClick={(event) => event.stopPropagation()}>
+                                <div className={styles.mobileSelectorSheet} data-parity-surface="modal" onClick={(event) => event.stopPropagation()}>
                                     {selectorContent}
                                 </div>
                             </ModalBackdrop>

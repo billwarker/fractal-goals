@@ -114,17 +114,30 @@ struct FGActivitySelector: View {
                 browseLevel(parentGroupId: browseGroupId)
             }
 
-            if let onCreateCircuit, selectingCircuits {
-                actionButton("+ Create New Activity Circuit", action: onCreateCircuit)
-                    .padding(.top, Metric.spacing("xs"))
-            } else if !selectingCircuits && (onCreateActivity != nil || onCopyActivity != nil || onCreateGroup != nil) {
-                VStack(spacing: Metric.spacing("xs")) {
-                    if let onCreateActivity {
-                        actionButton("+ Create New Activity Definition", action: onCreateActivity)
+            if selectingCircuits {
+                if let onCreateCircuit {
+                    VStack(spacing: Metric.spacing("xs")) {
+                        actionButton("+ Create New Activity Circuit", action: onCreateCircuit)
                     }
-                    if onCopyActivity != nil {
-                        actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Definition") {
-                            copyMode.toggle()
+                    .padding(.top, Metric.spacing("xs"))
+                }
+            } else if onCreateActivity != nil || onCopyActivity != nil || onCreateGroup != nil {
+                VStack(spacing: Metric.spacing("xs")) {
+                    if let onCreateActivity, onCopyActivity != nil {
+                        HStack(spacing: Metric.spacing("sm")) {
+                            actionButton("+ Create New Activity Definition", action: onCreateActivity)
+                            actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Definition") {
+                                copyMode.toggle()
+                            }
+                        }
+                    } else {
+                        if let onCreateActivity {
+                            actionButton("+ Create New Activity Definition", action: onCreateActivity)
+                        }
+                        if onCopyActivity != nil {
+                            actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Definition") {
+                                copyMode.toggle()
+                            }
                         }
                     }
                     if let onCreateGroup {

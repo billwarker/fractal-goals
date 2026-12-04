@@ -259,16 +259,22 @@ enum RecipeDriver {
                 scroll.setContentOffset(CGPoint(x: start.x, y: offset), animated: false)
                 try? await Task.sleep(for: .milliseconds(120))
             }
-            let scrolled = scroll.map { $0.contentOffset.y - start.y } ?? 0
+            let scrolled = scroll.map { $0.contentOffset.y - top } ?? 0
             // Only what's in the scroll view moved; a header or footer around it stays where it was.
+            // On subsequent scroll offsets, skip anything outside the scroll view's bounds: headers/footers
+            // were already captured at `top`, and scrolled-past children can still report frames overlapping them.
             let scrolling = scroll.map { $0.convert($0.bounds, to: nil).offsetBy(dx: -surface.minX, dy: -surface.minY) }
             for part in visibleParts(of: surfaceKind, in: surface) {
                 var part = part
-                let centre = CGPoint(x: (part["x"] as? CGFloat ?? 0) + (part["width"] as? CGFloat ?? 0) / 2,
-                                     y: (part["y"] as? CGFloat ?? 0) + (part["height"] as? CGFloat ?? 0) / 2)
-                let y = (part["y"] as? CGFloat ?? 0) + (scrolling?.contains(centre) == true ? scrolled : 0)
+                let x = part["x"] as? CGFloat ?? 0
+                let rawY = part["y"] as? CGFloat ?? 0
+                let centre = CGPoint(x: x + (part["width"] as? CGFloat ?? 0) / 2,
+                                     y: rawY + (part["height"] as? CGFloat ?? 0) / 2)
+                let inScroll = scrolling?.contains(centre) == true
+                if offset > top && !inScroll { continue }
+                let y = rawY + (inScroll ? scrolled : 0)
                 part["y"] = y
-                let key = "\(part["kind"] ?? "")|\(part["name"] ?? "")|\(Int((y / 4).rounded()))"
+                let key = "\(part["kind"] ?? "")|\(part["name"] ?? "")|\(Int((x / 4).rounded()))|\(Int((y / 4).rounded()))"
                 if seen.insert(key).inserted { found.append(part) }
             }
             guard let scroll, offset < bottom else { break }

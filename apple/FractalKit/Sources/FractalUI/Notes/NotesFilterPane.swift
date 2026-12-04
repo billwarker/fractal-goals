@@ -16,7 +16,7 @@ private enum NotesFilterWeb {
     static let inputHeight: CGFloat = 36
     static let inputButtonWidth: CGFloat = 34
     static let compactInputHeight: CGFloat = 34
-    static let conditionMatchWidth: CGFloat = 112 // web: client/src/components/notes/page/FilterModal.module.css .opSelect
+    static let conditionMatchWidth: CGFloat = 112 // web: client/src/components/notes/page/NotesFilters.module.css .opSelect
     static let chipHeight: CGFloat = 30
     static let linkHeight: CGFloat = 28
     static let savedChipHeight: CGFloat = 26

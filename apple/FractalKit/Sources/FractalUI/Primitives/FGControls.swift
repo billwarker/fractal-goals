@@ -125,10 +125,11 @@ struct FGTextField: View {
     /// A TextArea's visible rows (its `rows`), when `axis` is vertical.
     var rows = 3
     var size: Size = .md
+    var minHeight: CGFloat? = nil
     @Environment(\.isEnabled) private var enabled
 
     init(_ label: String? = nil, text: Binding<String>, placeholder: String = "", error: String? = nil, axis: Axis = .horizontal,
-         rows: Int = 3, size: Size = .md) {
+         rows: Int = 3, size: Size = .md, minHeight: CGFloat? = nil) {
         self.label = label
         _text = text
         self.placeholder = placeholder
@@ -136,6 +137,7 @@ struct FGTextField: View {
         self.axis = axis
         self.rows = rows
         self.size = size
+        self.minHeight = minHeight
     }
 
     var body: some View {
@@ -162,7 +164,7 @@ struct FGTextField: View {
             if axis == .vertical {
                 #if os(iOS)
                 let box = state.colors(on: field)
-                let totalHeight = field.height + extraRows
+                let totalHeight = max(field.height + extraRows, minHeight ?? 0)
                 let insets = UIEdgeInsets(top: box.padding.top + box.borderWidth,
                                           left: box.padding.leading + box.borderWidth,
                                           bottom: box.padding.bottom + box.borderWidth,
@@ -405,12 +407,13 @@ struct FGSelect<Value: Hashable>: View {
     let options: [(value: Value, label: String)]
     @Binding var selection: Value
     var size: Size = .md
+    var extraVerticalPadding: CGFloat = 0
 
     var body: some View {
         let spec = size == .sm ? ComponentSpecs.selectSm : ComponentSpecs.selectDefault
         let labelBox = spec[part: "label"] ?? spec.root
         let field = spec[part: "field"] ?? spec.root
-        let line = field.height - field.padding.top - field.padding.bottom - 2 * field.borderWidth
+        let line = field.height - field.padding.top - field.padding.bottom - 2 * field.borderWidth + extraVerticalPadding * 2
         VStack(alignment: .leading, spacing: 0) {
             if let label { Text(label).specText(labelBox).padding(.bottom, labelBox.space(to: field)) }
             Menu {

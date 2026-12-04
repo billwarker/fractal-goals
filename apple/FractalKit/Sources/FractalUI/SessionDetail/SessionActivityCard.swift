@@ -14,7 +14,7 @@ private enum SessionCardWeb {
     static let closeGlyphSize: CGFloat = 14
     static let touchTarget: CGFloat = 44
     static let removeSetTarget: CGFloat = 40
-    static let closeTopOffset: CGFloat = -3
+    static let closeTopOffset: CGFloat = 9
     static let headerTrailingClearance: CGFloat = 30
     static let sectionGap: CGFloat = 10
     static let railWidth: CGFloat = 36
@@ -40,8 +40,10 @@ private enum SessionCardWeb {
     static let addSetPadH: CGFloat = 13
     static let notesTopGap: CGFloat = 15
     static let setIndexTopPad: CGFloat = 6
+    static let setIndexHeight: CGFloat = 25 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .setNumber
+    static let setRowPadV: CGFloat = 10.5 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .setRow
     static let cascadeMinHeight: CGFloat = 28
-    static let metricLabelWidth: CGFloat = 92
+    static let metricLabelWidth: CGFloat = 112
     static let selectWidth: CGFloat = 112
     static let metricInputWidth: CGFloat = 96
     static let metricFieldHeight: CGFloat = 35
@@ -70,6 +72,7 @@ struct SessionActivityCard: View {
     @State private var autoCompleted = false
     @State private var showingOptions = false
     @State private var editingDefinition = false
+    @State private var associatingGoals = false
     @Environment(\.colorScheme) private var scheme
     @Environment(AppModel.self) private var app
 
@@ -232,6 +235,14 @@ struct SessionActivityCard: View {
             }
             .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             .lineHeight(12, 18.6)
+            .onTapGesture {
+                if definition?["id"]?.string != nil { associatingGoals = true }
+            }
+            .fgModal(isPresented: $associatingGoals) {
+                if let definition {
+                    ActivityAssociationSheet(model: model, definition: definition, run: run, close: { associatingGoals = false })
+                }
+            }
         }
     }
 
@@ -381,7 +392,7 @@ struct SessionActivityCard: View {
                     Image(systemName: "play.fill").font(.system(size: SessionCardWeb.playIconSize))
                     Text("Start")
                 }
-                .font(Metric.font("md")).foregroundStyle(.white)
+                .font(Metric.font("sm", weight: .medium)).foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: SessionCardWeb.fieldHeight)
                 .background(Palette.brand, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
             }
@@ -486,7 +497,10 @@ struct SessionActivityCard: View {
         return HStack(alignment: .top, spacing: Metric.spacing("sm")) {
             FGText("#\(index + 1)", size: .xs, tone: .muted, weight: .bold)
                 .lineHeight(12, 18.6).padding(.top, SessionCardWeb.setIndexTopPad).fixedSize()
+                .frame(height: SessionCardWeb.setIndexHeight, alignment: .bottom)
+                .background(Color.clear)
                 // VoiceOver selects the set by its number; the row's fields and buttons keep their own actions.
+                .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Set \(index + 1)")
                 // VoiceOver chooses the set by its number, as the web's "Set n" button does.
                 .accessibilityAddTraits(setSelected ? [.isButton, .isSelected] : .isButton)
@@ -552,7 +566,7 @@ struct SessionActivityCard: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Remove set")
         }
-        .padding(Metric.spacing("sm"))
+        .padding(.vertical, SessionCardWeb.setRowPadV).padding(.horizontal, Metric.spacing("sm"))
         // .setRow on a phone: square, and when chosen .setRowSelected's success tint and line all round.
         .background(setSelected ? AnyShapeStyle(ColorMix("color-brand-success", 10, "color-bg-card-alt")) : AnyShapeStyle(Palette.input))
         .overlay { if setSelected { Rectangle().strokeBorder(Palette.success, lineWidth: SessionCardWeb.hairline).allowsHitTesting(false) } }
@@ -596,7 +610,7 @@ struct SessionActivityCard: View {
         return VStack(alignment: .leading, spacing: SessionCardWeb.metaGap) {
             HStack(alignment: .center, spacing: Metric.spacing("sm")) {
                 Text(metric["name"]?.string ?? "").font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
-                    .frame(width: SessionCardWeb.metricLabelWidth, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 MetricField(definition: metric, value: value, commit: commit) { select(model.selectedSetIndex) }
                 Text(metric["unit"]?.string ?? "").font(Metric.font("sm")).foregroundStyle(Palette.textMuted).fixedSize()
             }

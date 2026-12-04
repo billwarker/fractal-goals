@@ -950,6 +950,47 @@
         }
       ],
       "surface": "sheet"
+    },
+    {
+      "id": "session.add-activity",
+      "component": "activityPicker/ActivitySelectorModal",
+      "open": "sessions",
+      "steps": [
+        {
+          "tap": {
+            "text": "Circuit practice"
+          }
+        },
+        {
+          "tap": {
+            "button": "+ Add Activity"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "session.note-menu",
+      "component": "notes/NoteOptionsMenu",
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "button": "Details"
+          }
+        },
+        {
+          "tap": {
+            "button": "Session Notes"
+          }
+        },
+        {
+          "tap": {
+            "button": "Note options"
+          }
+        }
+      ],
+      "surface": "dropdown"
     }
   ]
 }

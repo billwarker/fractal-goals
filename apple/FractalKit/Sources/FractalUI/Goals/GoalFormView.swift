@@ -28,7 +28,7 @@ struct GoalFormView: View {
 
     private enum Web {
         static let attachIconSize: CGFloat = 16 // web: client/src/components/notes/AttachableField.jsx
-        static let attachButtonSize: CGFloat = 38 // web: client/src/components/notes/AttachableField.module.css .attachButton
+        static let attachButtonSize: CGFloat = 38 // web: client/src/components/notes/MediaAttachment.module.css .attachButton
     }
 
     var body: some View {

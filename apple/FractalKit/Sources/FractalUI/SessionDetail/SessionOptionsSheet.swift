@@ -69,7 +69,9 @@ struct SessionOptionsSheet: View {
             VStack(alignment: .leading, spacing: WebCSS.SessionOptions.optionHeader.gap) {
                 VStack(alignment: .leading, spacing: WebCSS.SessionOptions.optionCopy.gap) {
                     FGHeading(title, level: 4).frame(maxWidth: .infinity, alignment: .leading)
-                    FGText(description, size: .sm, tone: .secondary).fixedSize(horizontal: false, vertical: true)
+                    FGText(description, size: .sm, tone: .secondary)
+                        .lineHeight(13, 18.85)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Button(button, action: action).buttonStyle(.fg(variant, fullWidth: true)).disabled(disabled)
             }

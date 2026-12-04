@@ -88,6 +88,7 @@ export default function NoteOptionsMenu({ items, label = 'Note options', classNa
                     id={menuId}
                     role="menu"
                     aria-label={label}
+                    data-parity-surface="dropdown"
                     className={`${styles.optionsMenu} ${styles.inlineBlock1}`}
                    
                     onClick={(event) => event.stopPropagation()}

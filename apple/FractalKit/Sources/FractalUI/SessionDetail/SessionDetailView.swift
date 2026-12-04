@@ -7,55 +7,126 @@ import SwiftUI
 /// pages/SessionDetail.jsx at phone width: the session's sections and their activities, and the dock
 /// that opens the side pane (Details | Progress) as a sheet.
 struct SessionDetailView: View {
+    enum Web {
+        static let backdropOpacity: Double = 0.6 // web: client/src/components/atoms/ModalBackdrop.module.css .backdrop
+        static let pickerBottomExtra: CGFloat = 24 // web: client/src/components/sessionDetail/SessionSection.module.css .mobileSelectorSheet
+        static let closeIconSize: CGFloat = 16 // web: client/src/components/common/ActivitySelectorPanel.module.css .closeBtn
+        static let closeHitSize: CGFloat = 44 // web: client/src/components/common/ActivitySelectorPanel.module.css .closeBtn
+        static let expandedMinHeight: CGFloat = 280 // web: client/src/components/sessionDetail/ProgressPanel.module.css .progressChart
+        static let expandedChromeInset: CGFloat = 260 // web: client/src/components/sessionDetail/ProgressPanel.module.css .progressChart
+        static let expandedCloseSide: CGFloat = 32 // web: client/src/pages/SessionDetail.module.css .mobilePaneClose
+    }
+    static let pickerBottomExtra = Web.pickerBottomExtra
+    static let closeIconSize = Web.closeIconSize
+    static let closeHitSize = Web.closeHitSize
+
     @State var model: SessionDetailModel
     @Environment(AppModel.self) private var app
     @Binding var path: [Route]
     @State private var failure: String?
     @State private var conflict: (instanceId: String, running: JSONValue, target: Double?)?
+    @State private var pickingSection: Int?
+    @State private var expandedChartInstance: JSONValue?
 
     var body: some View {
         GeometryReader { screen in
             // --mobile-sidebar-height: min(82dvh, 760px, the viewport less the navigation).
             let full = screen.size.height
-            VStack(spacing: 0) {
-                ZStack {
-                    VStack(spacing: 0) {
-                        AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: nil, path: $path)
-                        ScrollView {
-                            VStack(spacing: Metric.spacing("lg")) {
-                                SyncIndicator(model: SyncStatusModel(app: app, scope: model.sessionId))
-                                if model.session == nil {
-                                    if model.loaded {
-                                        FGText("This session isn't on this phone yet.", size: .sm, tone: .muted)
-                                            .padding(.top, 40)
-                                    } else {
-                                        ProgressView().padding(.top, 40)
+            ZStack {
+                VStack(spacing: 0) {
+                    ZStack {
+                        VStack(spacing: 0) {
+                            AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: nil, path: $path)
+                            ZStack {
+                                ScrollView {
+                                    VStack(spacing: Metric.spacing("lg")) {
+                                        SyncIndicator(model: SyncStatusModel(app: app, scope: model.sessionId))
+                                        if model.session == nil {
+                                            if model.loaded {
+                                                FGText("This session isn't on this phone yet.", size: .sm, tone: .muted)
+                                                    .padding(.top, 40)
+                                            } else {
+                                                ProgressView().padding(.top, 40)
+                                            }
+                                        }
+                                        if model.isQuick {
+                                            QuickSessionWorkspace(model: model, run: run)
+                                        } else {
+                                            ForEach(model.sections) { section in
+                                                SessionSectionView(model: model, section: section, run: run, startTimer: startTimer,
+                                                                   addActivity: { pickingSection = section.index })
+                                            }
+                                        }
                                     }
+                                    .padding(.horizontal, Metric.spacing("md"))
+                                    .padding(.vertical, Metric.spacing("md"))
                                 }
-                                if model.isQuick {
-                                    QuickSessionWorkspace(model: model, run: run)
-                                } else {
-                                    ForEach(model.sections) { section in
-                                        SessionSectionView(model: model, section: section, run: run, startTimer: startTimer)
+                                .gridPaper(spacing: Metric.spacing("lg"))
+                                .opacity(expandedChartInstance == nil ? 1 : 0)
+                                .allowsHitTesting(expandedChartInstance == nil)
+
+                                // useExpandedProgressChart: expanded chart replaces the session content in place
+                                // while the session ScrollView stays mounted underneath so scroll state survives.
+                                if let chartInstance = expandedChartInstance {
+                                    VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+                                        HStack {
+                                            FGText(model.definition(for: chartInstance)?["name"]?.string ?? chartInstance["name"]?.string ?? "Progress Chart",
+                                                   size: .md, weight: .bold)
+                                            Spacer(minLength: 0)
+                                            Button {
+                                                withAnimation(.easeOut(duration: 0.2)) {
+                                                    expandedChartInstance = nil
+                                                    model.pane = .progress
+                                                }
+                                            } label: {
+                                                FGIcon(WebIcons.close, size: Web.closeIconSize).foregroundStyle(Palette.textPrimary)
+                                                    .frame(width: Web.expandedCloseSide, height: Web.expandedCloseSide)
+                                                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                                                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
+                                            }
+                                            .buttonStyle(BareButtonStyle())
+                                            .accessibilityLabel("Close expanded chart")
+                                        }
+                                        ProgressChartCard(model: model, instance: chartInstance,
+                                                          height: max(Web.expandedMinHeight, full - Web.expandedChromeInset), expandable: false)
+                                        Spacer(minLength: 0)
                                     }
+                                    .padding(Metric.spacing("lg"))
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                                    .gridPaper(spacing: Metric.spacing("lg"))
+                                    .transition(.opacity)
                                 }
                             }
-                            .padding(.horizontal, Metric.spacing("md"))
-                            .padding(.vertical, Metric.spacing("md"))
                         }
-                        // .content-container's ruled page, still behind the scrolling session (16pt on a phone).
-                        .gridPaper(spacing: Metric.spacing("lg"))
-                    }
-                    // The side pane opens over the page and under the dock, as the mobile sidebar does.
-                    BottomSheet(isPresented: Binding(get: { model.pane != nil }, set: { if !$0 { model.pane = nil } }),
-                                height: min(full * 0.82, 760, full - 56)) {
-                        if let pane = model.pane {
-                            SessionSidePane(model: model, pane: pane, run: run, path: $path, close: { model.pane = nil })
+                        // The side pane opens over the page and under the dock, as the mobile sidebar does.
+                        BottomSheet(isPresented: Binding(get: { model.pane != nil }, set: { if !$0 { model.pane = nil } }),
+                                    height: min(full * 0.82, 760, full - 56)) {
+                            if let pane = model.pane {
+                                SessionSidePane(model: model, pane: pane, run: run, path: $path,
+                                                onExpandChart: { instance in
+                                                    withAnimation(.easeOut(duration: 0.2)) {
+                                                        model.pane = nil
+                                                        expandedChartInstance = instance
+                                                    }
+                                                },
+                                                close: { model.pane = nil })
+                            }
                         }
                     }
+                    // A quick session has no side pane.
+                    if !model.isQuick { dock }
                 }
-                // A quick session has no side pane.
-                if !model.isQuick { dock }
+                // .mobileSelectorOverlay: full-viewport bottom sheet for "+ Add Activity" (covers the dock, as on the web).
+                if let sectionIndex = pickingSection {
+                    ZStack(alignment: .bottom) {
+                        Color.black.opacity(Web.backdropOpacity).ignoresSafeArea()
+                            .onTapGesture { pickingSection = nil }
+                        SessionActivityPickerSheet(model: model, sectionIndex: sectionIndex, maxHeight: full * 0.82, run: run) {
+                            pickingSection = nil
+                        }
+                    }
+                    .zIndex(20)
+                }
             }
         }
         .background(Palette.appBackground)
@@ -137,6 +208,7 @@ struct SessionSectionView: View {
     let section: SessionDetailModel.Section
     let run: (@escaping () async throws -> Void) -> Void
     let startTimer: (String, Double?) -> Void
+    let addActivity: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
@@ -169,17 +241,28 @@ struct SessionSectionView: View {
             VStack(spacing: Metric.spacing("lg")) {
                 let positions = model.positions
                 ForEach(Array(section.items.enumerated()), id: \.element.id) { index, item in
-                    switch item {
-                    case .activity(let instance):
-                        SessionActivityCard(model: model, instance: instance, sectionIndex: section.index, itemIndex: index,
-                                            itemCount: section.items.count, position: positions[item.id], run: run, startTimer: startTimer)
-                    case .circuit(let circuit):
-                        CircuitRunCard(model: model, run: circuit, sectionIndex: section.index, itemIndex: index,
-                                       itemCount: section.items.count, position: positions[item.id], run_: run)
+                    Group {
+                        switch item {
+                        case .activity(let instance):
+                            SessionActivityCard(model: model, instance: instance, sectionIndex: section.index, itemIndex: index,
+                                                itemCount: section.items.count, position: positions[item.id], run: run, startTimer: startTimer)
+                        case .circuit(let circuit):
+                            CircuitRunCard(model: model, run: circuit, sectionIndex: section.index, itemIndex: index,
+                                           itemCount: section.items.count, position: positions[item.id], run_: run)
+                        }
+                    }
+                    // SessionActivityDragCard: drag-to-reorder alongside the up/down rail.
+                    .draggable(item.id)
+                    .dropDestination(for: String.self) { dropped, _ in
+                        guard let draggedId = dropped.first,
+                              let fromIndex = section.items.firstIndex(where: { $0.id == draggedId }),
+                              fromIndex != index else { return false }
+                        run { try await model.moveItem(section: section.index, from: fromIndex, to: index) }
+                        return true
                     }
                 }
                 if !model.completed {
-                    SessionAddActivityButton(model: model, sectionIndex: section.index, run: run)
+                    SessionAddActivityButton(action: addActivity)
                         .padding(.horizontal, Metric.spacing("sm"))
                 }
             }
@@ -190,21 +273,12 @@ struct SessionSectionView: View {
     }
 }
 
-/// SessionAddActivityButton and the section's activity selector: pick an activity or circuit, or create
-/// one natively with ActivityBuilderSheet / CircuitBuilderSheet.
+/// SessionAddActivityButton: dashed full-width button that opens the section's activity selector sheet.
 struct SessionAddActivityButton: View {
-    let model: SessionDetailModel
-    let sectionIndex: Int
-    let run: (@escaping () async throws -> Void) -> Void
-    @Environment(AppModel.self) private var app
-    @State private var picking = false
-    @State private var chosen: Set<String> = []
-    @State private var circuits: CachedRead?
-    @State private var creatingActivity = false
-    @State private var creatingCircuit = false
+    let action: () -> Void
 
     var body: some View {
-        Button { picking = true } label: {
+        Button(action: action) {
             FGText("+ Add Activity", size: .sm, tone: .secondary, weight: .medium)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(Palette.input, in: RoundedRectangle(cornerRadius: 6))
@@ -212,59 +286,108 @@ struct SessionAddActivityButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .fgModal(isPresented: $picking) {
-            WebModal(title: "Add Activity") {
-                VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-                    if let scope = model.goalScope { GoalScopeIndicator(model: model, scope: scope) }
-                    let scope = model.goalScope
-                    // ActivitySelectorPanel: the shared selector; a scoped goal narrows it to that goal's activities.
-                    let offered = model.definitions.values.filter { definition in
-                        guard let scope, let id = definition["id"]?.string else { return true }
-                        return scope.activityIds.contains(id)
-                    }
-                    FGActivitySelector(activities: Array(offered), groups: model.groups,
-                                       circuits: (circuits?.value?.array ?? circuits?.value?["items"]?.array ?? [])
-                                           .filter { $0["archived_at"].present == nil },
-                                       selectedActivityIds: $chosen, allowGroupSelection: false, showTypeToggle: true,
-                                       onSelectCircuit: { definition in
-                                           picking = false
-                                           run { try await model.addCircuit(section: sectionIndex, definition: definition) }
-                                       },
-                                       onCreateActivity: { creatingActivity = true },
-                                       onCreateCircuit: { creatingCircuit = true })
+    }
+}
+
+/// SessionSection's .mobileSelectorSheet: bottom sheet hosting ActivitySelectorPanel.
+struct SessionActivityPickerSheet: View {
+    let model: SessionDetailModel
+    let sectionIndex: Int
+    let maxHeight: CGFloat
+    let run: (@escaping () async throws -> Void) -> Void
+    let close: () -> Void
+    @Environment(AppModel.self) private var app
+    @State private var chosen: Set<String> = []
+    @State private var circuits: CachedRead?
+    @State private var creatingActivity = false
+    @State private var copyingActivity: JSONValue?
+    @State private var creatingCircuit = false
+
+    private var offeredDefinitions: [JSONValue] {
+        let scope = model.goalScope
+        return model.definitions.values.filter { definition in
+            guard let scope, let id = definition["id"]?.string else { return true }
+            return scope.activityIds.contains(id)
+        }
+    }
+
+    private var activeCircuits: [JSONValue] {
+        (circuits?.value?.array ?? circuits?.value?["items"]?.array ?? [])
+            .filter { $0["archived_at"].present == nil }
+    }
+
+    var body: some View {
+        let topShape = UnevenRoundedRectangle(topLeadingRadius: Metric.radius("xl"), topTrailingRadius: Metric.radius("xl"))
+        ScrollView {
+            VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+                if let scope = model.goalScope { GoalScopeIndicator(model: model, scope: scope) }
+                // ActivitySelectorPanel: the shared selector; a scoped goal narrows it to that goal's activities.
+                FGActivitySelector(activities: offeredDefinitions, groups: model.groups,
+                                   circuits: activeCircuits,
+                                   selectedActivityIds: $chosen, allowGroupSelection: false, showTypeToggle: true,
+                                   onSelectCircuit: { definition in
+                                       close()
+                                       run { try await model.addCircuit(section: sectionIndex, definition: definition) }
+                                   },
+                                   onCreateActivity: { creatingActivity = true },
+                                   onCreateCircuit: { creatingCircuit = true },
+                                   onCopyActivity: { copyingActivity = $0 })
+            }
+            .padding(.top, Metric.spacing("lg"))
+            .padding(.horizontal, Metric.spacing("lg"))
+            .padding(.bottom, Metric.spacing("2xl") + SessionDetailView.pickerBottomExtra)
+        }
+        .frame(maxWidth: .infinity, maxHeight: maxHeight)
+        .fixedSize(horizontal: false, vertical: true)
+        .background(ThemeColor("color-bg-surface"), in: topShape)
+        .overlay(alignment: .top) { topShape.strokeBorder(Palette.border, lineWidth: 1) }
+        .overlay(alignment: .topTrailing) {
+            Button(action: close) {
+                FGIcon(WebIcons.close, size: SessionDetailView.closeIconSize).foregroundStyle(Palette.textSecondary)
+                    .frame(width: SessionDetailView.closeHitSize, height: SessionDetailView.closeHitSize).contentShape(Rectangle())
+            }
+            .buttonStyle(BareButtonStyle())
+            .accessibilityLabel("Close activity picker")
+            .padding(.top, Metric.spacing("lg")).padding(.trailing, Metric.spacing("lg"))
+        }
+        .paritySurface("modal")
+        .onChange(of: chosen) { _, ids in
+            guard let id = ids.first, let definition = model.definitions[id] else { return }
+            chosen = []
+            close()
+            let scope = model.goalScope
+            run {
+                let instanceId = try await model.addActivity(section: sectionIndex, definition: definition)
+                // shouldAutoLinkToScopedGoal: an activity only one-off links offer joins the scoped goal too.
+                if let scope, scope.instanceLinkedIds.contains(id), let goalId = scope.goal["id"]?.string,
+                   let instance = model.instance(instanceId) {
+                    try await model.setGoalLink(instance, goalId: goalId, linked: true)
                 }
             }
-            .onChange(of: chosen) { _, ids in
-                guard let id = ids.first, let definition = model.definitions[id] else { return }
-                chosen = []
-                picking = false
-                let scope = model.goalScope
-                run {
-                    let instanceId = try await model.addActivity(section: sectionIndex, definition: definition)
-                    // shouldAutoLinkToScopedGoal: an activity only one-off links offer joins the scoped goal too.
-                    if let scope, scope.instanceLinkedIds.contains(id), let goalId = scope.goal["id"]?.string,
-                       let instance = model.instance(instanceId) {
-                        try await model.setGoalLink(instance, goalId: goalId, linked: true)
-                    }
-                }
-            }
-            .task {
-                let read = model.makeCircuitDefinitions()
-                circuits = read
-                await read.load()
-            }
-            .fgModal(isPresented: $creatingActivity) {
+        }
+        .task {
+            let read = model.makeCircuitDefinitions()
+            circuits = read
+            await read.load()
+        }
+        .fgModal(isPresented: $creatingActivity) {
+            let actModel = ActivitiesModel(app: app, rootId: model.rootId)
+            ActivityBuilderSheet(model: actModel, editing: nil, seed: nil, copy: false)
+                .task { await actModel.observe() }
+        }
+        .fgModal(isPresented: Binding(get: { copyingActivity != nil }, set: { if !$0 { copyingActivity = nil } })) {
+            if let seed = copyingActivity {
                 let actModel = ActivitiesModel(app: app, rootId: model.rootId)
-                ActivityBuilderSheet(model: actModel, editing: nil, seed: nil, copy: false)
+                ActivityBuilderSheet(model: actModel, editing: nil, seed: seed, copy: true)
                     .task { await actModel.observe() }
             }
-            .fgModal(isPresented: $creatingCircuit) {
-                let actModel = ActivitiesModel(app: app, rootId: model.rootId)
-                CircuitBuilderSheet(model: actModel, circuit: nil, copy: false, onCreated: {
-                    Task { await circuits?.load() }
-                })
-                .task { await actModel.observe() }
-            }
+        }
+        .fgModal(isPresented: $creatingCircuit) {
+            let actModel = ActivitiesModel(app: app, rootId: model.rootId)
+            CircuitBuilderSheet(model: actModel, circuit: nil, copy: false, onCreated: {
+                Task { await circuits?.load() }
+            })
+            .task { await actModel.observe() }
         }
     }
 }

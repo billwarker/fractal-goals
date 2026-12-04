@@ -24,7 +24,10 @@ DERIVED="$(cd "$DERIVED" && pwd)"
 RUNNER="${RECIPES_RUNNER:-app}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
-xcrun simctl boot "$DEVICE" 2>/dev/null || true
+UDID="$(xcrun simctl list devices available | grep -m1 "^[[:space:]]*$DEVICE (" | sed -n 's/.*(\([0-9A-F-]*\)).*/\1/p')"
+DEST="platform=iOS Simulator,name=$DEVICE"
+[ -n "$UDID" ] && DEST="id=$UDID"
+xcrun simctl boot "${UDID:-$DEVICE}" 2>/dev/null || true
 cd "$ROOT/apple/App"
 
 # Built already, and nothing it is made from has changed since: skip the build.
@@ -39,14 +42,14 @@ if [ "$RUNNER" = xcuitest ]; then
     echo "Build unchanged; skipping build-for-testing"
   else
     xcodebuild build-for-testing -project FractalGoals.xcodeproj -scheme FractalGoals \
-      -destination "platform=iOS Simulator,name=$DEVICE" -derivedDataPath "$DERIVED" \
+      -destination "$DEST" -derivedDataPath "$DERIVED" \
       CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -quiet
     touch "$STAMP"
   fi
   # One app launch for every recipe, in both themes (SurfaceRecipeTests opens each page through the app).
   TEST_RUNNER_PARITY_BASE_URL="${PARITY_BASE_URL:-http://127.0.0.1:8012}" TEST_RUNNER_RECIPES_DIR="$OUT" TEST_RUNNER_RECIPES_THEMES="${RECIPES_THEMES:-light,dark}" TEST_RUNNER_RECIPES_ONLY="${RECIPES_ONLY:-}" \
     xcodebuild test-without-building -project FractalGoals.xcodeproj -scheme FractalGoals \
-    -destination "platform=iOS Simulator,name=$DEVICE" -derivedDataPath "$DERIVED" \
+    -destination "$DEST" -derivedDataPath "$DERIVED" \
     -only-testing:FractalGoalsUITests/SurfaceRecipeTests CODE_SIGNING_ALLOWED=NO -quiet
   echo "Recipes captured to $OUT"
   exit 0
@@ -57,7 +60,7 @@ if built_since "$STAMP"; then
   echo "Build unchanged; skipping the build"
 else
   xcodebuild build -project FractalGoals.xcodeproj -scheme FractalGoals -configuration Debug \
-    -destination "platform=iOS Simulator,name=$DEVICE" -derivedDataPath "$DERIVED" \
+    -destination "$DEST" -derivedDataPath "$DERIVED" \
     CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -quiet
   touch "$STAMP"
 fi

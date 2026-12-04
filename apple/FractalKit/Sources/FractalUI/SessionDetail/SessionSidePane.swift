@@ -13,6 +13,7 @@ struct SessionSidePane: View {
     let run: (@escaping () async throws -> Void) -> Void
     @Binding var path: [Route]
     @State private var showNotes = false
+    var onExpandChart: ((JSONValue) -> Void)? = nil
     let close: () -> Void
 
     var body: some View {
@@ -49,13 +50,13 @@ struct SessionSidePane: View {
                         SessionNoteComposer(model: model, placeholder: "Add a session note...") { content, attachments in
                             run { try await model.addNote(content, attachments: attachments) }
                         }
-                        .padding(.top, Metric.spacing("md")).padding(.horizontal, Metric.spacing("lg"))
+                        .padding(.top, Metric.spacing("md")).padding(.horizontal, Metric.spacing("lg")).padding(.bottom, Metric.spacing("lg"))
                         .background(ThemeColor("color-bg-sidebar"))
                         .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: SidePaneWeb.hairline) }
                     }
                 }
             case .progress:
-                SessionProgressPane(model: model, run: run, path: $path)
+                SessionProgressPane(model: model, run: run, path: $path, onExpandChart: onExpandChart)
             }
         }
     }
@@ -98,7 +99,7 @@ struct SessionDetailsPane: View {
             Rectangle().fill(Palette.border).frame(height: SidePaneWeb.hairline).padding(.top, Metric.spacing("xl"))
             detailsPanelToggle.padding(.top, Metric.spacing("lg"))
             if showNotes {
-                SessionNotesList(model: model, run: run).padding(.top, Metric.spacing("sm"))
+                SessionNotesList(model: model, run: run).padding(.top, SidePaneWeb.notesTopPad)
             } else {
                 // .detailsGoalHierarchy: a further 8 above the hierarchy.
                 hierarchy.padding(.top, Metric.spacing("sm") * 2)
@@ -227,6 +228,7 @@ struct SessionDetailsPane: View {
                                     return goal["id"]?.string == scopedId ? "Clear activity scope for \(name)" : "Scope activities to \(name)"
                                 },
                                 addSubGoal: { id in subGoalName = ""; addingSubGoalFor = id })
+                    .padding(.top, SidePaneWeb.hierarchyTopPad)
             } else {
                 Text("Goals need a connection the first time.")
                     .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
@@ -330,7 +332,10 @@ struct SessionNotesList: View {
 
     var body: some View {
         let carried = SessionDetailModel.carried(model.carriedNotes, sessionId: model.sessionId)
-        let count = carried.count + model.sessionNotes.count
+        let combined: [JSONValue] = (model.sessionNotes + model.previousSessionNotes).sorted {
+            ($0["created_at"]?.string ?? "") > ($1["created_at"]?.string ?? "")
+        }
+        let count = carried.count + combined.count
         // .timelinePanel: the notes (.timelineSection), then the composer below them (.timelineComposer).
         VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
             VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
@@ -341,7 +346,9 @@ struct SessionNotesList: View {
                 } else {
                     VStack(alignment: .leading, spacing: SidePaneWeb.noteGap) {
                         ForEach(carried, id: \.self) { note in SessionNoteRow(model: model, note: note, carried: true, run: run) }
-                        ForEach(model.sessionNotes, id: \.self) { note in SessionNoteRow(model: model, note: note, run: run) }
+                        ForEach(combined, id: \.self) { note in
+                            SessionNoteRow(model: model, note: note, past: note["is_past"]?.bool == true, run: run)
+                        }
                     }
                 }
             }
@@ -355,6 +362,7 @@ struct SessionProgressPane: View {
     let model: SessionDetailModel
     let run: (@escaping () async throws -> Void) -> Void
     @Binding var path: [Route]
+    var onExpandChart: ((JSONValue) -> Void)? = nil
     @State private var timeline: CachedRead?
     @State private var showCompare = true
     @State private var pickingSpecificTags = false
@@ -393,14 +401,15 @@ struct SessionProgressPane: View {
                              guard !id.isEmpty else { return }
                              model.selectedInstanceId = id
                              model.selectedSetIndex = nil
-                         }))
+                         }),
+                         extraVerticalPadding: SidePaneWeb.selectExtraPadV)
             }
             .padding(.horizontal, Metric.spacing("lg")).padding(.top, Metric.spacing("md"))
 
             ScrollView {
                 VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
                     if let instance {
-                        ProgressChartCard(model: model, instance: instance)
+                        ProgressChartCard(model: model, instance: instance, onExpand: onExpandChart)
                         compare(instance)
                         pastSessions
                     } else {
@@ -441,7 +450,7 @@ struct SessionProgressPane: View {
                         Image(systemName: showCompare ? "chevron.up" : "chevron.down").font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(Palette.textSecondary)
                     }
-                    .frame(minHeight: 32).contentShape(Rectangle())
+                    .padding(.vertical, Metric.spacing("2xs")).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 if showCompare {
@@ -533,7 +542,7 @@ struct SessionProgressPane: View {
                     }
                 }
             }
-            .frame(minHeight: 28).contentShape(Rectangle())
+            .frame(maxWidth: .infinity, minHeight: SidePaneWeb.checkRowMinHeight, alignment: .leading).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
@@ -543,7 +552,7 @@ struct SessionProgressPane: View {
 
     /// The past sessions list: the last one, then earlier ones.
     @ViewBuilder private var pastSessions: some View {
-        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+        VStack(alignment: .leading, spacing: SidePaneWeb.chartGap) {
             Text("Past sessions").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
             if let notice = timeline?.staleNotice { FGText(notice, size: .xs, tone: .muted) }
             let items = timeline?.value?["items"]?.array ?? []
@@ -630,7 +639,7 @@ struct SessionProgressPane: View {
                     TagBadges(tags: content.tags)
                 }
                 if !content.sets.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: SidePaneWeb.chartGap) {
                         ForEach(content.sets, id: \.index) { set in
                             HStack(alignment: .top, spacing: Metric.spacing("sm")) {
                                 Text("#\(set.index + 1)").font(Metric.font("2xs", weight: .bold)).foregroundStyle(Palette.textMuted)
@@ -705,7 +714,7 @@ struct SessionProgressPane: View {
                     }
                 }
                 if !itemNotes.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: SidePaneWeb.chartGap) {
                         Rectangle().fill(Palette.border).frame(height: 1)
                         ForEach(Array(itemNotes.enumerated()), id: \.offset) { _, note in
                             VStack(alignment: .leading, spacing: 3) {
@@ -752,6 +761,7 @@ struct ProgressChartCard: View {
     let instance: JSONValue
     var height: CGFloat = 200
     var expandable = true
+    var onExpand: ((JSONValue) -> Void)? = nil
     @State private var read: CachedRead?
     @State private var showSettings = false
     @State private var showGoalLines = true
@@ -834,7 +844,7 @@ struct ProgressChartCard: View {
         let axisTextColor = Palette.textMuted.color(dark: dark)
         let heading = (series?.title.isEmpty == false ? series?.title : nil) ?? "Progress Chart"
 
-        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+        VStack(alignment: .leading, spacing: SidePaneWeb.chartGap) {
             HStack(spacing: Metric.spacing("sm")) {
                 // .progressChartHeader: xs, bold, secondary, clear of the corner's icon.
                 FGText(heading, size: .xs, tone: .secondary, weight: .bold)
@@ -862,74 +872,76 @@ struct ProgressChartCard: View {
                 let indexed = Array(series.points.enumerated())
                 let ticks = trendTickIndices(count: series.points.count)
                 let domain = yDomain(points: series.points)
-                Chart {
-                    ForEach(indexed, id: \.element.id) { index, point in
-                        if drawTrend {
-                            LineMark(x: .value("Session", index), y: .value(series.yLabel, point.y))
-                                .foregroundStyle(lineColor)
-                                .lineStyle(StrokeStyle(lineWidth: 1.5))
-                            PointMark(x: .value("Session", index), y: .value(series.yLabel, point.y))
-                                .symbol {
-                                    if point.current {
-                                        Rectangle()
-                                            .fill(Color(hex: "#c99738"))
-                                            .frame(width: 9, height: 9)
-                                            .rotationEffect(.degrees(45))
-                                    } else {
-                                        Circle()
-                                            .fill(cardFill)
-                                            .overlay(Circle().stroke(lineColor, lineWidth: 1.5))
-                                            .frame(width: 5.5, height: 5.5)
+                VStack(alignment: .leading, spacing: SidePaneWeb.chartCaptionGap) {
+                    Chart {
+                        ForEach(indexed, id: \.element.id) { index, point in
+                            if drawTrend {
+                                LineMark(x: .value("Session", index), y: .value(series.yLabel, point.y))
+                                    .foregroundStyle(lineColor)
+                                    .lineStyle(StrokeStyle(lineWidth: 1.5))
+                                PointMark(x: .value("Session", index), y: .value(series.yLabel, point.y))
+                                    .symbol {
+                                        if point.current {
+                                            Rectangle()
+                                                .fill(Color(hex: "#c99738"))
+                                                .frame(width: 9, height: 9)
+                                                .rotationEffect(.degrees(45))
+                                        } else {
+                                            Circle()
+                                                .fill(cardFill)
+                                                .overlay(Circle().stroke(lineColor, lineWidth: 1.5))
+                                                .frame(width: 5.5, height: 5.5)
+                                        }
                                     }
-                                }
-                        } else {
-                            // ScatterPlot (compact): the first series colour at 70% with a 1pt rim; this session's point
-                            // 2 larger, rimmed in the text colour.
-                            PointMark(x: .value(series.xLabel, point.x), y: .value(series.yLabel, point.y))
-                                .symbol {
-                                    Circle()
-                                        .fill(lineColor.opacity(SidePaneWeb.pointAlpha))
-                                        .overlay(Circle().strokeBorder(point.current ? Palette.textPrimary.color(dark: dark) : lineColor,
-                                                                      lineWidth: point.current ? 2 : 1))
-                                        .frame(width: point.current ? 10 : 6, height: point.current ? 10 : 6)
+                            } else {
+                                // ScatterPlot (compact): the first series colour at 70% with a 1pt rim; this session's point
+                                // 2 larger, rimmed in the text colour.
+                                PointMark(x: .value(series.xLabel, point.x), y: .value(series.yLabel, point.y))
+                                    .symbol {
+                                        Circle()
+                                            .fill(lineColor.opacity(SidePaneWeb.pointAlpha))
+                                            .overlay(Circle().strokeBorder(point.current ? Palette.textPrimary.color(dark: dark) : lineColor,
+                                                                          lineWidth: point.current ? 2 : 1))
+                                            .frame(width: point.current ? 10 : 6, height: point.current ? 10 : 6)
+                                    }
+                            }
+                        }
+                        ForEach(Array(goalThresholds.enumerated()), id: \.offset) { _, line in
+                            RuleMark(y: .value(line.label, line.value))
+                                .foregroundStyle(Palette.success.color(dark: dark))
+                                .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                                .annotation(position: .top, alignment: .leading) {
+                                    Text(line.label).font(Metric.font(size: 10, weight: .semibold)).foregroundStyle(Palette.success)
                                 }
                         }
                     }
-                    ForEach(Array(goalThresholds.enumerated()), id: \.offset) { _, line in
-                        RuleMark(y: .value(line.label, line.value))
-                            .foregroundStyle(Palette.success.color(dark: dark))
-                            .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-                            .annotation(position: .top, alignment: .leading) {
-                                Text(line.label).font(Metric.font(size: 10, weight: .semibold)).foregroundStyle(Palette.success)
-                            }
-                    }
-                }
-                .chartYScale(domain: drawTrend ? domain : scatterDomain(series.points.map(\.y)))
-                .chartXScale(domain: drawTrend ? .automatic : .automatic(includesZero: false))
-                .chartYAxis {
-                    AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
-                        AxisGridLine(stroke: StrokeStyle(lineWidth: 0.75)).foregroundStyle(gridColor)
-                        AxisValueLabel {
-                            if let num = value.as(Double.self) {
-                                Text(ProgressAggregations.format(num))
-                                    .font(Metric.font(size: 10))
-                                    .foregroundStyle(axisTextColor)
+                    .chartYScale(domain: drawTrend ? domain : scatterDomain(series.points.map(\.y)))
+                    .chartXScale(domain: drawTrend ? .automatic : .automatic(includesZero: false))
+                    .chartYAxis {
+                        AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
+                            AxisGridLine(stroke: StrokeStyle(lineWidth: 0.75)).foregroundStyle(gridColor)
+                            AxisValueLabel {
+                                if let num = value.as(Double.self) {
+                                    Text(ProgressAggregations.format(num))
+                                        .font(Metric.font(size: 10))
+                                        .foregroundStyle(axisTextColor)
+                                }
                             }
                         }
                     }
-                }
-                .modifier(TrendXAxis(drawTrend: drawTrend, points: series.points, ticks: ticks,
-                                     gridColor: gridColor, textColor: axisTextColor, formatDate: shortDate))
-                .chartXAxisLabel(!drawTrend && !expandable ? series.xLabel : "")
-                .chartYAxisLabel(!expandable ? series.yLabel : "")
-                .frame(height: expandable ? 160 : height)
-                .accessibilityLabel("\(heading), \(series.points.count) sessions")
+                    .modifier(TrendXAxis(drawTrend: drawTrend, points: series.points, ticks: ticks,
+                                         gridColor: gridColor, textColor: axisTextColor, formatDate: shortDate))
+                    .chartXAxisLabel(!drawTrend && !expandable ? series.xLabel : "")
+                    .chartYAxisLabel(!expandable ? series.yLabel : "")
+                    .frame(maxHeight: .infinity)
+                    .accessibilityLabel("\(heading), \(series.points.count) sessions")
 
-                // CompactChartFrame's caption: what's plotted and over how many sessions.
-                let what = drawTrend ? (series.seriesName.isEmpty ? series.yLabel : series.seriesName) : "\(series.yLabel) vs \(series.xLabel)"
-                FGText("\(what) · \(series.points.count) session\(series.points.count == 1 ? "" : "s")", size: .xxs, tone: .muted)
-                    .lineLimit(1)
-                    .padding(.top, Metric.spacing("xs"))
+                    // CompactChartFrame's caption: what's plotted and over how many sessions.
+                    let what = drawTrend ? (series.seriesName.isEmpty ? series.yLabel : series.seriesName) : "\(series.yLabel) vs \(series.xLabel)"
+                    FGText("\(what) · \(series.points.count) session\(series.points.count == 1 ? "" : "s")", size: .xxs, tone: .muted)
+                        .lineLimit(1)
+                }
+                .frame(height: expandable ? SidePaneWeb.compactChartHeight : height)
             } else if read?.value == nil {
                 Text(read?.failure == nil ? "Loading chart…" : "The chart needs a connection the first time.")
                     .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
@@ -945,11 +957,19 @@ struct ProgressChartCard: View {
             if expandable { FGIcon(WebIcons.expand, size: SidePaneWeb.expandIcon).foregroundStyle(Palette.textMuted).padding(SidePaneWeb.expandInset).allowsHitTesting(false) }
         }
         .contentShape(Rectangle())
-        .onTapGesture { if expandable { expanded = true } }
+        .onTapGesture {
+            if expandable {
+                if let onExpand { onExpand(instance) } else { expanded = true }
+            }
+        }
         .accessibilityElement(children: expandable ? .ignore : .contain)
         .accessibilityLabel(expandable ? "\(heading). Expand chart" : heading)
         .accessibilityAddTraits(expandable ? .isButton : [])
-        .accessibilityAction(.default) { if expandable { expanded = true } }
+        .accessibilityAction(.default) {
+            if expandable {
+                if let onExpand { onExpand(instance) } else { expanded = true }
+            }
+        }
         .task(id: "\(instance["id"]?.string ?? ""):\(instance["comparison_context"].map { "\($0)" } ?? "")") {
             guard let next = model.makeProgressSeries(instance) else { return }
             read = next
@@ -975,7 +995,7 @@ private struct SpecificTagsPickerSheet: View {
         let tags = (catalog?.value?.array ?? catalog?.value?["tags"]?.array ?? [])
             .filter { $0["archived_at"].present == nil }
         WebModal(title: "Specific Tags", primary: "Apply", primaryAction: { apply(Array(selected)) }) {
-            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+            VStack(alignment: .leading, spacing: SidePaneWeb.chartGap) {
                 if tags.isEmpty {
                     FGText("No tags yet.", size: .sm, tone: .muted)
                 }
@@ -1065,4 +1085,11 @@ enum SidePaneWeb {
     static let expandIcon: CGFloat = 14 // web: client/src/components/common/ExpandableChartFrame.jsx ExpandIcon size
     static let expandInset: CGFloat = 6 // web: client/src/components/common/ExpandableChartFrame.module.css .icon
     static let pointAlpha: Double = 0.7 // web: client/src/components/analytics/ScatterPlot.jsx backgroundColor b3
+    static let notesTopPad: CGFloat = 22 // web: client/src/components/sessionDetail/ProgressPanel.module.css .timelineSection
+    static let hierarchyTopPad: CGFloat = 11 // web: client/src/components/sessionDetail/SessionGoalHierarchyPanel.module.css .goalList
+    static let selectExtraPadV: CGFloat = 3.5 // web: client/src/components/sessionDetail/ProgressPanel.module.css .timelineSelector
+    static let checkRowMinHeight: CGFloat = 20 // web: client/src/components/sessionDetail/ProgressPanel.module.css .scopeToggle
+    static let compactChartHeight: CGFloat = 171.5 // web: client/src/components/sessionDetail/ProgressPanel.module.css .chartFade
+    static let chartGap: CGFloat = 6 // web: client/src/components/sessionDetail/ProgressPanel.module.css .progressChart
+    static let chartCaptionGap: CGFloat = 2 // web: client/src/components/sessionDetail/ProgressPanel.module.css .chartFade
 }

@@ -50,6 +50,8 @@ public final class SessionDetailModel {
     public private(set) var goalsViewStale = false
     /// GET …/carried-notes: notes pinned to next time from earlier sessions.
     public private(set) var carriedNotes: JSONValue?
+    /// GET …/previous-session-notes: session-level notes from earlier sessions in this fractal.
+    public private(set) var previousSessionNotes: [JSONValue] = []
     /// GET …/activity-instances/{id}/progress: live comparison for in-progress instances without a saved comparison.
     public private(set) var liveProgress: [String: JSONValue] = [:]
     private var loadingProgress: Set<String> = []
@@ -97,11 +99,14 @@ public final class SessionDetailModel {
         let served = CachedRead(app: app, path: "\(rootId)/sessions/\(sessionId)")
         let view = makeGoalsView()
         let carried = makeCarriedNotes()
+        let prevNotes = makePreviousSessionNotes()
         async let a: Void = served.load()
         async let b: Void = view.load()
         async let c: Void = carried.load()
-        _ = await (a, b, c)
+        async let d: Void = prevNotes.load()
+        _ = await (a, b, c, d)
         carriedNotes = carried.value
+        previousSessionNotes = Self.flattenPreviousSessionNotes(prevNotes.value)
         self.served = served.value
         goalsView = view.value
         goalsViewStale = view.stale
@@ -511,12 +516,18 @@ public final class SessionDetailModel {
 
     /// Moves an item up or down its section.
     public func reorder(section: Int, item index: Int, up: Bool) async throws {
+        let target = up ? index - 1 : index + 1
+        try await moveItem(section: section, from: index, to: target)
+    }
+
+    /// Moves an item from one index to another within its section (used by drag-to-reorder and the up/down rail).
+    public func moveItem(section: Int, from index: Int, to target: Int) async throws {
         var sections = sessionData["sections"]?.array ?? []
         guard sections.indices.contains(section) else { return }
         var items = Self.items(sections[section])
-        let target = up ? index - 1 : index + 1
-        guard items.indices.contains(index), items.indices.contains(target) else { return }
-        items.swapAt(index, target)
+        guard items.indices.contains(index), items.indices.contains(target), index != target else { return }
+        let moved = items.remove(at: index)
+        items.insert(moved, at: target)
         var row = sections[section].object ?? [:]
         row["items"] = .array(items)
         sections[section] = .object(row)
@@ -565,6 +576,13 @@ public final class SessionDetailModel {
 
     public func updateNote(_ noteId: String, content: String) async throws {
         try await submit(SessionOps.noteUpdate(rootId: rootId, sessionId: sessionId, noteId: noteId, fields: ["content": .string(content)]))
+    }
+
+    public func updateNoteAttachments(_ noteId: String, attachments: [JSONValue]) async throws {
+        let payload: [JSONValue] = attachments.map { item in
+            .object(["asset_id": (item["asset_id"] ?? item["id"]) ?? .null, "alt_text": item["alt_text"] ?? ""])
+        }
+        try await submit(SessionOps.noteUpdate(rootId: rootId, sessionId: sessionId, noteId: noteId, fields: ["attachments": .array(payload)]))
     }
 
     public func deleteNote(_ noteId: String) async throws {
@@ -895,6 +913,33 @@ extension SessionDetailModel {
 extension SessionDetailModel {
     /// GET …/carried-notes: pins from earlier sessions waiting for this one, and those it used.
     public func makeCarriedNotes() -> CachedRead { CachedRead(app: app, path: "\(rootId)/sessions/\(sessionId)/carried-notes") }
+
+    /// GET …/previous-session-notes: session-level notes from earlier sessions (SessionNotesPanel).
+    public func makePreviousSessionNotes() -> CachedRead { CachedRead(app: app, path: "\(rootId)/sessions/\(sessionId)/previous-session-notes") }
+
+    /// Flattens grouped previous-session notes into note rows tagged with `is_past`, `session_name`, `session_date`.
+    nonisolated public static func flattenPreviousSessionNotes(_ value: JSONValue?) -> [JSONValue] {
+        var result: [JSONValue] = []
+        for group in value?.array ?? [] {
+            let sessionName = group["session_name"].present
+            let sessionDate = group["session_date"].present
+            for note in group["notes"]?.array ?? [] {
+                var obj = note.object ?? [:]
+                obj["is_past"] = .bool(true)
+                if let sessionName { obj["session_name"] = sessionName }
+                if let sessionDate { obj["session_date"] = sessionDate }
+                result.append(.object(obj))
+            }
+        }
+        return result
+    }
+
+    /// POST …/activities/{id}/goals: updates the goals associated with an activity definition (ActivityAssociationModal).
+    public func setActivityGoals(definitionId: String, goalIds: [String]) async throws {
+        _ = try await OnlineAction.send(app, "POST", "\(rootId)/activities/\(definitionId)/goals",
+                                        body: ["goal_ids": .array(goalIds.map(JSONValue.string))])
+        await loadReads()
+    }
 
     /// carriedNotesForInstance.
     nonisolated public static func carried(_ carried: JSONValue?, instance: JSONValue) -> [JSONValue] {

@@ -12,10 +12,12 @@ struct SessionNoteRow: View {
     let model: SessionDetailModel
     let note: JSONValue
     var carried = false
+    var past = false
     let run: (@escaping () async throws -> Void) -> Void
     @State private var editing = false
     @State private var draft = ""
     @State private var showingOptions = false
+    @State private var managingMedia = false
     @FocusState private var focused: Bool
 
     static let menuMargin: CGFloat = 8 // web: client/src/hooks/useAnchoredPortalPosition.js margin
@@ -27,12 +29,17 @@ struct SessionNoteRow: View {
         static let lineHeight: CGFloat = 1.5
     }
 
-    /// What the note's "···" offers: Edit, Pin or Unpin to next time, Delete (carried notes only pin).
+    /// What the note's "···" offers: Edit, Manage/Attach media, Pin or Unpin to next time, Delete (past notes are read-only; carried notes only pin).
     private var options: [(title: String, danger: Bool, action: () -> Void)] {
+        if past { return [] }
         let id = note["id"]?.string ?? ""
         var list: [(title: String, danger: Bool, action: () -> Void)] = []
         if !carried && note["review_data"].present == nil {
             list.append(("Edit", false, { draft = note["content"]?.string ?? ""; editing = true; focused = true }))
+        }
+        if !carried {
+            let hasMedia = !(note["attachments"]?.array ?? []).isEmpty
+            list.append((hasMedia ? "Manage attachments" : "Attach pictures, video or audio", false, { managingMedia = true }))
         }
         if SessionDetailModel.canCarry(note) {
             let pinned = note["carry_forward"]?.string == "pending"
@@ -68,11 +75,16 @@ struct SessionNoteRow: View {
                 .padding(.trailing, Metric.spacing("xl"))
                 .padding(.bottom, 10)
             }
-            // .timeLine: the time, directly over the text.
-            Text(SessionNoteRow.stamp(note["created_at"]?.string, model.timeZone))
-                .font(Metric.font("2xs")).foregroundStyle(Palette.textSecondary)
-                .frame(minHeight: 18, alignment: .leading)
-                .padding(.bottom, Metric.spacing("xs"))
+            // .timeLine: the time, directly over the text (with past session name when from an earlier session).
+            HStack(spacing: Metric.spacing("xs")) {
+                Text(SessionNoteRow.stamp(note["created_at"]?.string, model.timeZone))
+                    .font(Metric.font("2xs")).foregroundStyle(Palette.textSecondary)
+                if past, let sessionName = note["session_name"]?.string, !sessionName.isEmpty {
+                    FGText("· \(sessionName)", size: .xxs, tone: .muted, weight: .medium)
+                }
+            }
+            .frame(minHeight: 18, alignment: .leading)
+            .padding(.bottom, Metric.spacing("xs"))
             if editing {
                 editor
             } else if let text = note["content"]?.string, !text.isEmpty {
@@ -90,6 +102,9 @@ struct SessionNoteRow: View {
         .overlay(alignment: .topTrailing) {
             // .optionsWrapper (flat): 8 from the top, at the right edge.
             if !options.isEmpty { optionsButton.padding(.top, 8) }
+        }
+        .fgModal(isPresented: $managingMedia) {
+            NoteAttachmentsSheet(model: model, note: note, run: run, close: { managingMedia = false })
         }
     }
 
@@ -266,17 +281,7 @@ struct SessionNoteComposer: View {
             if let notice { Text(notice).font(Metric.font("2xs")).foregroundStyle(Palette.danger) }
             // .noteInputRow: the text, then add and attach, along the bottom.
             HStack(alignment: .bottom, spacing: Metric.spacing("sm")) {
-                TextField("", text: $text, prompt: Text(placeholder).foregroundStyle(Palette.textMuted), axis: .vertical)
-                    .font(Metric.font("md")).foregroundStyle(Palette.textPrimary).lineLimit(1...6)
-                    .lineHeight(14, 14 * 1.4)
-                    .focused($typing)
-                    .padding(.vertical, Composer.padV).padding(.horizontal, Metric.spacing("md"))
-                    .frame(minHeight: Composer.side)
-                    .background(Palette.input, in: RoundedRectangle(cornerRadius: Composer.radius))
-                    .overlay(RoundedRectangle(cornerRadius: Composer.radius)
-                        .strokeBorder(typing ? Palette.brand : ThemeColor("color-border-hover"), lineWidth: 1))
-                    .onSubmit(submit)
-                    .submitLabel(.send)
+                FGTextField(nil, text: $text, placeholder: placeholder, axis: .vertical, rows: 1, minHeight: Composer.inputHeight)
                     .accessibilityLabel("Add a note")
                 Button(action: submit) {
                     composerButton(WebIcons.createNote, enabled: canSend)
@@ -350,6 +355,7 @@ struct SessionNoteComposer: View {
     /// NoteQuickAdd.module.css: the textarea's padding and the buttons' 38pt square, 6pt corners.
     private enum Composer {
         static let side: CGFloat = 38
+        static let inputHeight: CGFloat = 44 // web: client/src/components/sessionDetail/NoteQuickAdd.module.css .noteInput
         static let padV: CGFloat = 10
         static let radius: CGFloat = 6
         static let icon: CGFloat = 20
@@ -412,6 +418,127 @@ struct SessionNoteComposer: View {
         } catch {
             if let i = index() { uploads[i].failure = error.localizedDescription }
             notice = error.localizedDescription
+        }
+    }
+}
+
+/// NoteCard's `managingMedia` modal: review or remove existing attachments and add new ones from device or cloud storage.
+struct NoteAttachmentsSheet: View {
+    let model: SessionDetailModel
+    let note: JSONValue
+    let run: (@escaping () async throws -> Void) -> Void
+    let close: () -> Void
+    @State private var items: [JSONValue] = []
+    @State private var picks: [PhotosPickerItem] = []
+    @State private var pickingPhotos = false
+    @State private var importing = false
+    @State private var browsingCloud = false
+    @State private var connections: CachedRead?
+    @State private var notice: String?
+
+    private var noteId: String { note["id"]?.string ?? "" }
+
+    var body: some View {
+        WebModal(title: items.isEmpty ? "Attach pictures, video or audio" : "Manage attachments",
+                 primary: "Save",
+                 onClose: close,
+                 primaryAction: {
+                     let updated = items
+                     close()
+                     run { try await model.updateNoteAttachments(noteId, attachments: updated) }
+                 }) {
+            VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+                if let notice {
+                    FGText(notice, size: .xs, tone: .danger)
+                }
+                if items.isEmpty {
+                    FGText("No attachments yet.", size: .sm, tone: .muted)
+                } else {
+                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                        ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                            HStack(spacing: Metric.spacing("sm")) {
+                                FGText(item["name"]?.string ?? "Attachment \(index + 1)", size: .sm)
+                                    .lineLimit(1)
+                                Spacer(minLength: 0)
+                                Button("Remove") {
+                                    items.remove(at: index)
+                                }
+                                .buttonStyle(.fg(.ghost, size: .sm))
+                                .accessibilityLabel("Remove \(item["name"]?.string ?? "attachment")")
+                            }
+                            .padding(.vertical, Metric.spacing("xs"))
+                            .padding(.horizontal, Metric.spacing("sm"))
+                            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        }
+                    }
+                }
+                if items.count < Media.maxAttachments {
+                    VStack(spacing: Metric.spacing("xs")) {
+                        Button("Photo Library") { pickingPhotos = true }
+                            .buttonStyle(.fg(.secondary, size: .sm, fullWidth: true))
+                        Button("Choose File") { importing = true }
+                            .buttonStyle(.fg(.secondary, size: .sm, fullWidth: true))
+                        Button("From cloud storage") { browsingCloud = true }
+                            .buttonStyle(.fg(.secondary, size: .sm, fullWidth: true))
+                    }
+                }
+            }
+        }
+        .onAppear { items = note["attachments"]?.array ?? [] }
+        .fgModal(isPresented: $browsingCloud) {
+            CloudMediaPicker(rootId: model.rootId) { asset in
+                browsingCloud = false
+                items.append(asset)
+            }
+        }
+        .photosPicker(isPresented: $pickingPhotos, selection: $picks,
+                      maxSelectionCount: max(1, Media.maxAttachments - items.count),
+                      matching: .any(of: [.images, .videos]))
+        .onChange(of: picks) { _, selected in
+            picks = []
+            for item in selected {
+                Task {
+                    guard let data = try? await item.loadTransferable(type: Data.self) else {
+                        notice = "That file couldn't be read."
+                        return
+                    }
+                    let type = item.supportedContentTypes.first
+                    let ext = type?.preferredFilenameExtension ?? "jpg"
+                    let name = "Attachment \(items.count + 1).\(ext)"
+                    let mime = type?.preferredMIMEType ?? "image/jpeg"
+                    do {
+                        let asset = try await model.uploadAttachment(name: name, mimeType: mime, data: data, connections: connections?.value)
+                        items.append(asset)
+                    } catch {
+                        notice = error.localizedDescription
+                    }
+                }
+            }
+        }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.audio, .image, .movie], allowsMultipleSelection: true) { result in
+            guard case .success(let urls) = result else { return }
+            for url in urls {
+                Task {
+                    let scoped = url.startAccessingSecurityScopedResource()
+                    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                    guard let data = try? Data(contentsOf: url) else {
+                        notice = "That file couldn't be read."
+                        return
+                    }
+                    let mime = UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
+                    do {
+                        let asset = try await model.uploadAttachment(name: url.lastPathComponent, mimeType: mime, data: data, connections: connections?.value)
+                        items.append(asset)
+                    } catch {
+                        notice = error.localizedDescription
+                    }
+                }
+            }
+        }
+        .task {
+            let read = model.makeStorageConnections()
+            connections = read
+            await read.load()
         }
     }
 }

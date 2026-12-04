@@ -70,7 +70,8 @@ enum TagPickerWeb {
     static let closeGlyph: CGFloat = 10 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .pickerClose
     static let optionsMaxHeight: CGFloat = 190 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .pickerOptions
     static let optionMinHeight: CGFloat = 30 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .pickerOption
-    static let fieldMinHeight: CGFloat = 32 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .pickerSearch
+    static let fieldMinHeight: CGFloat = 35 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .pickerSearch
+    static let emptyPadV: CGFloat = 9.5 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .pickerEmpty
     static let dot: CGFloat = 7 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .pickerOptionDot
     static let groupHeadingSize: CGFloat = 9 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .pickerGroup
     static let rowGap: CGFloat = 6 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .editor
@@ -87,11 +88,13 @@ enum TagPickerWeb {
 /// "Create a tag", and a tag's Edit, Archive and Delete once its row is in hand.
 struct TagPicker: View {
     let model: SessionDetailModel
-    let instance: JSONValue
-    let setId: String?
+    var instance: JSONValue? = nil
+    var setId: String? = nil
     let assigned: [JSONValue]
-    let inherited: [JSONValue]
+    var inherited: [JSONValue] = []
     let run: (@escaping () async throws -> Void) -> Void
+    var onCircuitToggle: ((JSONValue, Bool) -> Void)? = nil
+    var onCircuitCreate: ((String) -> Void)? = nil
     let close: () -> Void
     @State private var catalog: CachedRead?
     @State private var selected: [String] = []
@@ -180,7 +183,7 @@ struct TagPicker: View {
                     }
                     if groups.isEmpty {
                         FGText(search.isEmpty ? "No existing tags" : "No matching tags", size: .xs, tone: .muted)
-                            .padding(Metric.spacing("sm"))
+                            .padding(.vertical, TagPickerWeb.emptyPadV).padding(.horizontal, Metric.spacing("sm"))
                     }
                 }
                 .padding(.top, Metric.spacing("2xs")).padding(.bottom, Metric.spacing("sm"))
@@ -366,14 +369,20 @@ struct TagPicker: View {
     }
 
     private func save() {
+        guard let instance else { return }
         let byId = Dictionary(allTags.compactMap { tag in tag["id"]?.string.map { ($0, tag) } }, uniquingKeysWith: { first, _ in first })
         let tags = selected.compactMap { byId[$0] }
         run { try await model.setTags(instance, setId: setId, tags: tags) }
     }
 
     private func toggle(_ tag: JSONValue) {
+        let wasSelected = selected.contains(tag["id"]?.string ?? "")
         selected = SessionDetailModel.toggle(selected, tag: tag, families: families, catalog: allTags)
-        save()
+        if let onCircuitToggle {
+            onCircuitToggle(tag, !wasSelected)
+        } else {
+            save()
+        }
     }
 
     private func create() {
@@ -381,6 +390,10 @@ struct TagPicker: View {
         guard !TagNames.canonical(typed).isEmpty else { return }
         let match = TagNames.find(allTags, named: typed) { $0["name"]?.string }
         name = ""
+        if let onCircuitCreate {
+            onCircuitCreate(typed)
+            return
+        }
         run {
             guard let tag = try await model.createTag(typed, existing: match), let id = tag["id"]?.string else { return }
             if !created.contains(where: { $0["id"]?.string == id }) { created.append(tag) }

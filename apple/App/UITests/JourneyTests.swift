@@ -232,6 +232,54 @@ final class JourneyTests: XCTestCase {
         try await cleanUp(sessionsNotIn: before)
     }
 
+    @MainActor
+    func testSessionDetailFlows() async throws {
+        try await setCircuitPractice(open: true)
+        openFractal()
+        let activeSession = app.buttons["SESSION IN PROGRESS"].firstMatch
+        XCTAssertTrue(activeSession.waitForExistence(timeout: 10), "SESSION IN PROGRESS button")
+        activeSession.tap()
+        sleep(2)
+
+        // 1. Add Activity picker + Activity Circuits tab create action
+        tap("+ Add Activity")
+        XCTAssertTrue(app.buttons["Activity Circuits"].firstMatch.waitForExistence(timeout: 5), "Activity Circuits tab")
+        app.buttons["Activity Circuits"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["+ Create New Activity Circuit"].firstMatch.waitForExistence(timeout: 5), "Create New Activity Circuit button")
+        tap("Close activity picker")
+
+        // 2. Progress pane -> expand chart in place -> close back to Progress
+        tap("Progress")
+        let expand = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Expand chart")).firstMatch
+        XCTAssertTrue(expand.waitForExistence(timeout: 10), "Expand chart button")
+        expand.tap()
+        XCTAssertTrue(app.buttons["Close expanded chart"].firstMatch.waitForExistence(timeout: 5), "Close expanded chart")
+        tap("Close expanded chart")
+        XCTAssertTrue(app.buttons["Close panel"].firstMatch.waitForExistence(timeout: 5), "Progress pane reopened")
+        tap("Close panel")
+
+        // 3. Reorder rail on the session
+        let moveDown = app.buttons["Move down"].firstMatch
+        if moveDown.waitForExistence(timeout: 5) && moveDown.isEnabled {
+            moveDown.tap()
+            sleep(1)
+            let moveUp = app.buttons["Move up"].firstMatch
+            if moveUp.waitForExistence(timeout: 5) && moveUp.isEnabled {
+                moveUp.tap()
+                sleep(1)
+            }
+        }
+
+        // 4. Session Notes + Note options -> Manage/Attach media menu item
+        tap("Details")
+        tap("Session Notes")
+        if app.buttons["Note options"].firstMatch.waitForExistence(timeout: 5) {
+            app.buttons["Note options"].firstMatch.tap()
+            let mediaItem = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "Manage attachments", "Attach pictures, video or audio")).firstMatch
+            XCTAssertTrue(mediaItem.waitForExistence(timeout: 5), "Attachments menu item on note options")
+        }
+    }
+
     // MARK: App steps
 
     private func chooseTemplate() {

@@ -226,12 +226,12 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
                         .fixedSize()
                 }
             }
-            .padding(.leading, CGFloat(row.depth) * Layout.indentStep)
-            .frame(maxWidth: .infinity, minHeight: Layout.rowMinHeight, alignment: .leading)
+            .padding(.leading, CGFloat(row.depth) * Layout.indentStep + (variant == .session && onGoalIconClick != nil ? 13 : 0))
+            .frame(maxWidth: .infinity, minHeight: variant == .session && onGoalIconClick != nil ? 30 : Layout.rowMinHeight, alignment: .leading)
             .contentShape(Rectangle())
             .onTapGesture { open(id) }
         }
-        .padding(.vertical, Layout.rowPadY)
+        .padding(.vertical, variant == .session && onGoalIconClick != nil ? 0 : Layout.rowPadY)
     }
 
     @ViewBuilder
@@ -258,9 +258,17 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
         }
 
         if let onGoalIconClick {
-            Button { onGoalIconClick(id) } label: { glyph }
-                .buttonStyle(.plain)
-                .accessibilityLabel(getGoalIconActionLabel?(row.goal) ?? "Scope activities to \(row.goal["name"]?.string ?? "")")
+            let iconBox = ComponentSpecs.iconButtonPlainSm.root
+            Button { onGoalIconClick(id) } label: {
+                glyph
+                    .frame(width: variant == .session ? iconBox.width : Layout.iconSize,
+                           height: variant == .session ? iconBox.height : Layout.iconSize)
+                    .background(Color.clear)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(getGoalIconActionLabel?(row.goal) ?? "Scope activities to \(row.goal["name"]?.string ?? "")")
+            .frame(width: Layout.iconSize, height: Layout.iconSize)
         } else {
             glyph
         }

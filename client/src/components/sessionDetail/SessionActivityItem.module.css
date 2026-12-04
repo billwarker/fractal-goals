@@ -1121,6 +1121,7 @@
     }
 
     .metricInput {
+        box-sizing: border-box;
         width: 100%;
         min-width: 0;
         max-width: none;
@@ -1441,7 +1442,7 @@
    the supporting row below. Desktop retains its existing metadata grouping. */
 @media (max-width: 768px) {
     :global([data-session-detail-content]) .metricInputContainer {
-        grid-template-columns: minmax(0, 1fr) minmax(96px, 1.2fr) minmax(0, 0.65fr);
+        grid-template-columns: minmax(0, 1fr) minmax(88px, 1.2fr) max-content;
         align-items: center;
     }
 
