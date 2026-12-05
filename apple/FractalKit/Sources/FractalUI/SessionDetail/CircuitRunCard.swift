@@ -20,8 +20,6 @@ struct CircuitRunCard: View {
     @Environment(AppModel.self) private var app
     @State private var editingDefinition = false
     @State private var showingOptions = false
-    @State private var roundNoteDrafts: [String: String] = [:]
-    @State private var expandedRoundNotes: Set<String> = []
 
     private var id: String { run["id"]?.string ?? "" }
     private var status: String { run["status"]?.string ?? "planned" }
@@ -37,6 +35,7 @@ struct CircuitRunCard: View {
             VStack(spacing: Metric.spacing("sm")) {
                 ForEach(Array(rounds.enumerated()), id: \.offset) { _, round in roundCard(round) }
             }
+            circuitNotesSection.padding(.horizontal, Metric.spacing("sm"))
             if !disabled {
                 Button { run_ { try await model.addRound(id) } } label: {
                     FGText("+ Add Round", size: .xs, tone: .secondary, weight: .medium)
@@ -230,31 +229,6 @@ struct CircuitRunCard: View {
                 }
             }
             CircuitTagRow(model: model, runId: id, roundId: round["id"]?.string, tags: round["tags"]?.array ?? [], editable: !disabled, run: run_)
-            let roundNote = round["notes"]?.string ?? ""
-            if !roundNote.isEmpty || expandedRoundNotes.contains(roundId) {
-                HStack(spacing: 6) {
-                    TextField("Round \(number) note...", text: Binding(
-                        get: { roundNoteDrafts[roundId] ?? roundNote },
-                        set: { roundNoteDrafts[roundId] = $0 }
-                    ))
-                    .inputFont(12)
-                    .padding(.horizontal, Metric.spacing("sm")).padding(.vertical, 6)
-                    .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border))
-                    Button("Save") {
-                        let text = (roundNoteDrafts[roundId] ?? roundNote).trimmingCharacters(in: .whitespacesAndNewlines)
-                        guard !text.isEmpty else { return }
-                        run_ { try await model.addNote("[\(run["name"]?.string ?? "Circuit") · Round \(number)] \(text)", instance: nil) }
-                        roundNoteDrafts[roundId] = ""
-                        expandedRoundNotes.remove(roundId)
-                    }
-                    .font(Metric.font("2xs", weight: .bold)).foregroundStyle(Palette.brand)
-                }
-            } else if !disabled {
-                Button("+ Round note") { expandedRoundNotes.insert(roundId) }
-                    .font(Metric.font("2xs", weight: .medium)).foregroundStyle(Palette.textMuted)
-                    .buttonStyle(.plain)
-            }
             ForEach(Array((round["members"]?.array ?? []).enumerated()), id: \.offset) { index, member in
                 let slot = slots.first { $0["id"] == member["circuit_run_slot_id"] }
                 let metrics = model.slotMetrics(slot)
@@ -335,6 +309,32 @@ struct CircuitRunCard: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Round \(number)")
         .accessibilityAddTraits(isRoundSelected ? .isSelected : [])
+    }
+
+    /// CircuitRunNotes: the circuit's notes timeline and quick-add composer targeting the selected run, round, or member.
+    @ViewBuilder
+    private var circuitNotesSection: some View {
+        let items = model.circuitNotes(for: run)
+        let target = model.circuitNoteTarget(for: run)
+        if !items.isEmpty || !disabled {
+            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                if !items.isEmpty {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                            SessionNoteRow(model: model, note: item.note, contextBadge: item.annotation, run: run_)
+                        }
+                    }
+                }
+                if !disabled {
+                    SessionNoteComposer(model: model, placeholder: target.placeholder) { content, attachments in
+                        run_ { try await model.addCircuitNote(content, target: target, attachments: attachments) }
+                    }
+                    .id("\(target.kind):\(target.fields["context_id"]?.string ?? ""):\(target.fields["activity_set_id"]?.string ?? "")")
+                }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("\(target.label) notes")
+        }
     }
 }
 

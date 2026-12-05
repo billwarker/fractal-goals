@@ -360,6 +360,147 @@ public final class SessionDetailModel {
             .sorted { ($0["created_at"]?.string ?? "") > ($1["created_at"]?.string ?? "") }
     }
 
+    /// Target for CircuitRunNotes's quick-add composer (client/src/components/circuits/circuitNoteTarget.js).
+    public struct CircuitNoteTarget: Equatable, Sendable {
+        public let kind: String
+        public let label: String
+        public let placeholder: String
+        public let fields: [String: JSONValue]
+    }
+
+    /// getCircuitNoteTarget: targets the selected member (set or activity), round, or the whole circuit run.
+    public func circuitNoteTarget(for run: JSONValue) -> CircuitNoteTarget {
+        let runId = run["id"]?.string ?? ""
+        let runName = run["name"]?.string.flatMap { $0.isEmpty ? nil : $0 } ?? "Activity circuit"
+        let runSessionId = sessionId.isEmpty ? (run["session_id"]?.string ?? "") : sessionId
+        let rounds = run["rounds"]?.array ?? []
+        let slots = run["slots"]?.array ?? []
+
+        if case .member(let selRunId, let selMemberId, _, _) = selectedCircuitItem, selRunId == runId {
+            for round in rounds {
+                let roundNumber = Int(round["round_number"]?.number ?? 0)
+                if let member = (round["members"]?.array ?? []).first(where: { $0["id"]?.string == selMemberId }) {
+                    let slot = slots.first { $0["id"] == member["circuit_run_slot_id"] }
+                    if let instanceId = member["activity_instance_id"]?.string ?? slot?["activity_instance_id"]?.string {
+                        let setId = member["activity_set_id"]?.string
+                        let activityName = slot?["activity_name"]?.string ?? "Activity"
+                        var fields: [String: JSONValue] = [
+                            "context_type": "activity_instance",
+                            "context_id": .string(instanceId),
+                            "session_id": .string(runSessionId),
+                            "activity_instance_id": .string(instanceId),
+                            "activity_definition_id": slot?["activity_definition_id"] ?? .null,
+                        ]
+                        if let setId {
+                            fields["activity_set_id"] = .string(setId)
+                            if roundNumber > 0 { fields["set_index"] = .number(Double(roundNumber - 1)) }
+                        }
+                        return CircuitNoteTarget(
+                            kind: setId != nil ? "set" : "activity",
+                            label: activityName,
+                            placeholder: setId != nil
+                                ? "Note for \(activityName) · Set #\(roundNumber)..."
+                                : "Note for \(activityName)...",
+                            fields: fields
+                        )
+                    }
+                }
+            }
+        }
+
+        if case .round(let selRunId, let selRoundId) = selectedCircuitItem, selRunId == runId,
+           let round = rounds.first(where: { $0["id"]?.string == selRoundId }) {
+            let roundNumber = Int(round["round_number"]?.number ?? 0)
+            return CircuitNoteTarget(
+                kind: "round",
+                label: "Round \(roundNumber)",
+                placeholder: "Add a note about Round \(roundNumber)...",
+                fields: [
+                    "context_type": "circuit_round",
+                    "context_id": .string(selRoundId),
+                    "session_id": .string(runSessionId),
+                ]
+            )
+        }
+
+        return CircuitNoteTarget(
+            kind: "circuit",
+            label: runName,
+            placeholder: "Add a note about this activity circuit...",
+            fields: [
+                "context_type": "circuit_run",
+                "context_id": .string(runId),
+                "session_id": .string(runSessionId),
+            ]
+        )
+    }
+
+    /// getCircuitNotes: all notes belonging to this circuit run, its rounds, or its member activities/sets.
+    public func circuitNotes(for run: JSONValue) -> [(note: JSONValue, annotation: String, typeLabel: String)] {
+        let runId = run["id"]?.string ?? ""
+        let runName = run["name"]?.string.flatMap { $0.isEmpty ? nil : $0 } ?? "Activity circuit"
+        let slotsById = Dictionary((run["slots"]?.array ?? []).compactMap { s in s["id"]?.string.map { ($0, s) } }, uniquingKeysWith: { a, _ in a })
+        var roundAnnotations: [String: (String, String)] = [:]
+        var setAnnotations: [String: (String, String)] = [:]
+        var activityAnnotations: [String: (String, String)] = [:]
+
+        for round in run["rounds"]?.array ?? [] {
+            let roundNumber = Int(round["round_number"]?.number ?? 0)
+            if let roundId = round["id"]?.string {
+                roundAnnotations[roundId] = ("Round \(roundNumber)", "Circuit Round")
+            }
+            for (idx, member) in (round["members"]?.array ?? []).enumerated() {
+                let slot = member["circuit_run_slot_id"]?.string.flatMap { slotsById[$0] }
+                let instanceId = member["activity_instance_id"]?.string ?? slot?["activity_instance_id"]?.string
+                let sortOrder = Int(member["sort_order"]?.number ?? Double(idx))
+                let position = "\(roundNumber).\(sortOrder + 1)"
+                let activityName = slot?["activity_name"]?.string ?? "Activity"
+                if let setId = member["activity_set_id"]?.string {
+                    setAnnotations[setId] = ("\(position) \(activityName) · Set \(roundNumber)", "Activity Set")
+                } else if let instanceId {
+                    activityAnnotations[instanceId] = ("\(position) \(activityName)", "Round Activity")
+                }
+            }
+        }
+
+        return notes
+            .sorted { ($0["created_at"]?.string ?? "") > ($1["created_at"]?.string ?? "") }
+            .compactMap { note in
+                let contextType = note["context_type"]?.string
+                let contextId = note["context_id"]?.string
+                let match: (String, String)?
+                if contextType == "circuit_run", contextId == runId {
+                    match = (runName, "Activity Circuit")
+                } else if contextType == "circuit_round", let contextId {
+                    match = roundAnnotations[contextId]
+                } else if contextType == "activity_instance" {
+                    if let setId = note["activity_set_id"]?.string {
+                        match = setAnnotations[setId]
+                    } else if let instId = note["activity_instance_id"]?.string ?? contextId {
+                        match = activityAnnotations[instId]
+                    } else {
+                        match = nil
+                    }
+                } else {
+                    match = nil
+                }
+                guard let (annotation, typeLabel) = match else { return nil }
+                return (note, annotation, typeLabel)
+            }
+    }
+
+    /// Creates a note targeting a circuit run, round, or member (CircuitRunNotes handleAdd).
+    public func addCircuitNote(_ content: String, target: CircuitNoteTarget, attachments: [JSONValue] = []) async throws {
+        let text = content.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty || !attachments.isEmpty else { return }
+        var fields = target.fields
+        fields["content"] = .string(text)
+        if !attachments.isEmpty {
+            fields["attachments"] = .array(attachments.map { ["asset_id": $0["id"] ?? .null, "alt_text": ""] })
+        }
+        try await submit(SessionOps.noteCreate(rootId: rootId, sessionId: sessionId, fields: fields))
+    }
+
     /// useInstanceLowestGoals: of the goals an activity counts toward (goals-view), those with no
     /// descendant also counting, plus any linked to this instance directly.
     public func lowestGoals(for instance: JSONValue) -> [JSONValue] {

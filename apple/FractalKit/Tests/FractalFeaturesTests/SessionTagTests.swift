@@ -77,4 +77,46 @@ struct CircuitSelectionTests {
         #expect(model.selectedInstanceId == "inst-2")
         #expect(model.selectedSetIndex == nil)
     }
+
+    @Test func circuitNoteTargetFollowsSelectedRunRoundOrMember() {
+        let app = AppModel(configuration: APIConfiguration(baseURL: URL(string: "https://api.test")!, build: 1, deviceName: "iPhone"),
+                           credentials: MemoryCredentialStore(), directory: FileManager.default.temporaryDirectory)
+        let model = SessionDetailModel(app: app, rootId: "r1", sessionId: "s1")
+        let run: JSONValue = [
+            "id": "run-1",
+            "name": "Warmup Circuit",
+            "slots": [
+                ["id": "slot-1", "activity_name": "Push-ups", "activity_definition_id": "def-1", "activity_instance_id": "inst-1"],
+            ],
+            "rounds": [
+                [
+                    "id": "round-1",
+                    "round_number": 1,
+                    "members": [
+                        ["id": "mem-1", "circuit_run_slot_id": "slot-1", "activity_instance_id": "inst-1", "activity_set_id": "set-1", "sort_order": 0],
+                    ],
+                ],
+            ],
+        ]
+
+        let defaultTarget = model.circuitNoteTarget(for: run)
+        #expect(defaultTarget.kind == "circuit")
+        #expect(defaultTarget.placeholder == "Add a note about this activity circuit...")
+        #expect(defaultTarget.fields["context_type"] == "circuit_run")
+        #expect(defaultTarget.fields["context_id"] == "run-1")
+
+        model.selectCircuitRound(runId: "run-1", roundId: "round-1")
+        let roundTarget = model.circuitNoteTarget(for: run)
+        #expect(roundTarget.kind == "round")
+        #expect(roundTarget.placeholder == "Add a note about Round 1...")
+        #expect(roundTarget.fields["context_type"] == "circuit_round")
+        #expect(roundTarget.fields["context_id"] == "round-1")
+
+        model.selectCircuitMember(runId: "run-1", memberId: "mem-1", instanceId: "inst-1", setIndex: 0)
+        let memberTarget = model.circuitNoteTarget(for: run)
+        #expect(memberTarget.kind == "set")
+        #expect(memberTarget.placeholder == "Note for Push-ups · Set #1...")
+        #expect(memberTarget.fields["context_type"] == "activity_instance")
+        #expect(memberTarget.fields["activity_set_id"] == "set-1")
+    }
 }

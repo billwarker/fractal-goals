@@ -13,6 +13,7 @@ struct SessionNoteRow: View {
     let note: JSONValue
     var carried = false
     var past = false
+    var contextBadge: String? = nil
     let run: (@escaping () async throws -> Void) -> Void
     @State private var editing = false
     @State private var draft = ""
@@ -71,7 +72,7 @@ struct SessionNoteRow: View {
     }
 
     var body: some View {
-        let setLabel = note["set_index"]?.number.map { "Set #\(Int($0) + 1)" }
+        let setLabel = contextBadge ?? note["set_index"]?.number.map { "Set #\(Int($0) + 1)" }
         VStack(alignment: .leading, spacing: 0) {
             if setLabel != nil || pin != nil {
                 // .topRow (minimal): the set and the pin, clear of the corner's menu.
