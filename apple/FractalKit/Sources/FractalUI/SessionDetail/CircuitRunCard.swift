@@ -35,7 +35,7 @@ struct CircuitRunCard: View {
             VStack(spacing: Metric.spacing("sm")) {
                 ForEach(Array(rounds.enumerated()), id: \.offset) { _, round in roundCard(round) }
             }
-            circuitNotesSection.padding(.horizontal, Metric.spacing("sm"))
+            circuitNotesSection
             if !disabled {
                 Button { run_ { try await model.addRound(id) } } label: {
                     FGText("+ Add Round", size: .xs, tone: .secondary, weight: .medium)
@@ -316,25 +316,22 @@ struct CircuitRunCard: View {
     private var circuitNotesSection: some View {
         let items = model.circuitNotes(for: run)
         let target = model.circuitNoteTarget(for: run)
-        if !items.isEmpty || !disabled {
-            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-                if !items.isEmpty {
-                    VStack(alignment: .leading, spacing: 0) {
-                        ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                            SessionNoteRow(model: model, note: item.note, contextBadge: item.annotation, run: run_)
-                        }
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+            if !items.isEmpty {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                        SessionNoteRow(model: model, note: item.note, contextBadge: item.annotation, run: run_)
                     }
                 }
-                if !disabled {
-                    SessionNoteComposer(model: model, placeholder: target.placeholder) { content, attachments in
-                        run_ { try await model.addCircuitNote(content, target: target, attachments: attachments) }
-                    }
-                    .id("\(target.kind):\(target.fields["context_id"]?.string ?? ""):\(target.fields["activity_set_id"]?.string ?? "")")
-                }
+                .padding(.horizontal, Metric.spacing("sm"))
             }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("\(target.label) notes")
+            SessionNoteComposer(model: model, placeholder: target.placeholder, edge: true) { content, attachments in
+                run_ { try await model.addCircuitNote(content, target: target, attachments: attachments) }
+            }
+            .id("\(target.kind):\(target.fields["context_id"]?.string ?? ""):\(target.fields["activity_set_id"]?.string ?? "")")
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("\(target.label) notes")
     }
 }
 
