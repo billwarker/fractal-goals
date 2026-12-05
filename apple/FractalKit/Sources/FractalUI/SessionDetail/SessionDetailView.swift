@@ -58,11 +58,11 @@ struct SessionDetailView: View {
                                             }
                                         }
                                     }
+                                    .frame(maxWidth: .infinity)
                                     .padding(.horizontal, Metric.spacing("md"))
                                     .padding(.vertical, Metric.spacing("md"))
                                 }
-                                .gridPaper(spacing: Metric.spacing("lg"))
-                                .clipped()
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
                                 .opacity(expandedChartInstance == nil ? 1 : 0)
                                 .allowsHitTesting(expandedChartInstance == nil)
 
@@ -94,11 +94,12 @@ struct SessionDetailView: View {
                                     }
                                     .padding(Metric.spacing("lg"))
                                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                                    .gridPaper(spacing: Metric.spacing("lg"))
-                                    .clipped()
                                     .transition(.opacity)
                                 }
                             }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .gridPaper(spacing: Metric.spacing("lg"))
+                            .clipped()
                         }
                         // The side pane opens over the page and under the dock, as the mobile sidebar does.
                         BottomSheet(isPresented: Binding(get: { model.pane != nil }, set: { if !$0 { model.pane = nil } }),
