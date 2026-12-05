@@ -184,8 +184,7 @@ struct SessionActivityCard: View {
 
     private func select(_ set: Int?) {
         if !selected { Perf.mark("select-activity", "select-activity") }
-        model.selectedInstanceId = id
-        model.selectedSetIndex = set
+        model.selectActivity(id, setIndex: set)
     }
 
     /// SessionItemOrderRail: up and down, then "#n".

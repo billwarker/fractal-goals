@@ -28,6 +28,7 @@ struct CircuitRunCard: View {
     private var slots: [JSONValue] { (run["slots"]?.array ?? []).sorted { ($0["sort_order"]?.number ?? 0) < ($1["sort_order"]?.number ?? 0) } }
     private var rounds: [JSONValue] { (run["rounds"]?.array ?? []).sorted { ($0["round_number"]?.number ?? 0) < ($1["round_number"]?.number ?? 0) } }
     private var disabled: Bool { model.completed }
+    private var isRunSelected: Bool { model.selectedCircuitItem == .run(runId: id) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metric.spacing("md")) {
@@ -49,9 +50,13 @@ struct CircuitRunCard: View {
         }
         .padding(.vertical, Metric.spacing("md"))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.cardAlt)
+        // SessionItemCard .activityCardSelected on a phone: success at 10% over the card, and a 1pt success line all round.
+        .background(isRunSelected ? AnyShapeStyle(ColorMix("color-brand-success", 10, "color-bg-card-alt")) : AnyShapeStyle(Palette.cardAlt))
         .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
+        .overlay { if isRunSelected { Rectangle().strokeBorder(Palette.success, lineWidth: 1).allowsHitTesting(false) } }
+        .contentShape(Rectangle())
+        .onTapGesture { model.selectCircuitRun(id) }
         .overlay(alignment: .topTrailing) {
             if !disabled {
                 // CircuitRunCard's options: the web's DropdownMenu, at the button's right edge.
@@ -84,6 +89,8 @@ struct CircuitRunCard: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Activity circuit \(run["name"]?.string ?? "")")
+        .accessibilityAddTraits(isRunSelected ? .isSelected : [])
+        .paritySurface(isRunSelected ? "card" : nil)
     }
 
     private var header: some View {
@@ -203,6 +210,8 @@ struct CircuitRunCard: View {
 
     private func roundCard(_ round: JSONValue) -> some View {
         let number = Int(round["round_number"]?.number ?? 0)
+        let roundId = round["id"]?.string ?? "\(number)"
+        let isRoundSelected = model.selectedCircuitItem == .round(runId: id, roundId: roundId)
         let laterRounds = rounds.filter { ($0["round_number"]?.number ?? 0) > Double(number) }
         return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             HStack {
@@ -221,7 +230,6 @@ struct CircuitRunCard: View {
                 }
             }
             CircuitTagRow(model: model, runId: id, roundId: round["id"]?.string, tags: round["tags"]?.array ?? [], editable: !disabled, run: run_)
-            let roundId = round["id"]?.string ?? "\(number)"
             let roundNote = round["notes"]?.string ?? ""
             if !roundNote.isEmpty || expandedRoundNotes.contains(roundId) {
                 HStack(spacing: 6) {
@@ -251,6 +259,15 @@ struct CircuitRunCard: View {
                 let slot = slots.first { $0["id"] == member["circuit_run_slot_id"] }
                 let metrics = model.slotMetrics(slot)
                 let memberTags = member["tags"]?.array ?? []
+                let memberId = member["id"]?.string ?? "\(roundId)-\(index)"
+                let memberInstanceId = member["activity_instance_id"]?.string ?? slot?["activity_instance_id"]?.string
+                let memberSetIndex: Int? = (slot?["has_sets"]?.bool == true) ? max(0, number - 1) : nil
+                let isMemberSelected: Bool = {
+                    if case .member(let selRunId, let selMemberId, _, _) = model.selectedCircuitItem {
+                        return selRunId == id && selMemberId == memberId
+                    }
+                    return false
+                }()
                 VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                     HStack {
                         Text("\(number).\(index + 1)  \(slot?["activity_name"]?.string ?? "Activity")")
@@ -295,13 +312,29 @@ struct CircuitRunCard: View {
                 }
                 .padding(Metric.spacing("sm"))
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
+                .background(isMemberSelected ? AnyShapeStyle(ColorMix("color-brand-success", 10, "color-bg-card-alt")) : AnyShapeStyle(Palette.card),
+                            in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
+                    .strokeBorder(isMemberSelected ? Palette.success : Palette.border, lineWidth: 1)
+                    .allowsHitTesting(false))
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    model.selectCircuitMember(runId: id, memberId: memberId, instanceId: memberInstanceId, setIndex: memberSetIndex)
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("\(number).\(index + 1) \(slot?["activity_name"]?.string ?? "Activity")")
+                .accessibilityAddTraits(isMemberSelected ? .isSelected : [])
             }
         }
         .padding(Metric.spacing("sm"))
-        .background(Palette.input)
+        .background(isRoundSelected ? AnyShapeStyle(ColorMix("color-brand-success", 10, "color-bg-card-alt")) : AnyShapeStyle(Palette.input))
         .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
+        .overlay { if isRoundSelected { Rectangle().strokeBorder(Palette.success, lineWidth: 1).allowsHitTesting(false) } }
+        .contentShape(Rectangle())
+        .onTapGesture { model.selectCircuitRound(runId: id, roundId: roundId) }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Round \(number)")
+        .accessibilityAddTraits(isRoundSelected ? .isSelected : [])
     }
 }
 

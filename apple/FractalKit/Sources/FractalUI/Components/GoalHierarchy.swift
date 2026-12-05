@@ -9,7 +9,9 @@ private enum GoalHierarchyLayout {
     static let indentStep: CGFloat = 24 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionList
     static let iconCutoutGap: CGFloat = 2 // web: client/src/components/goals/GoalHierarchyList.jsx CONNECTOR_ICON_GAP
     static let rowMinHeight: CGFloat = 28 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionTreeRow
+    static let pickerRowMinHeight: CGFloat = 34 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionListComfortable
     static let rowPadY: CGFloat = 6 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionNodeContent
+    static let pickerRowPadY: CGFloat = 6.5 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionListComfortable
     static let iconTopOffset: CGFloat = 1 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionIconSlot
     static let haloPadding: CGFloat = 5 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionIconSlotBranchActive
     static let gutterGap: CGFloat = 10 // web: client/src/components/goals/GoalPicker.module.css .controlRow
@@ -69,6 +71,7 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
     var onGoalIconClick: ((String) -> Void)? = nil
     var getGoalIconActionLabel: ((JSONValue) -> String?)? = nil
     var getGoalMetaLabel: ((JSONValue) -> String?)? = nil
+    var isRowLocked: ((String) -> Bool)? = nil
     var addSubGoal: ((String) -> Void)? = nil
     var leftSlot: (Row) -> LeftSlot
 
@@ -89,6 +92,7 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
         onGoalIconClick: ((String) -> Void)? = nil,
         getGoalIconActionLabel: ((JSONValue) -> String?)? = nil,
         getGoalMetaLabel: ((JSONValue) -> String?)? = nil,
+        isRowLocked: ((String) -> Bool)? = nil,
         addSubGoal: ((String) -> Void)? = nil,
         @ViewBuilder leftSlot: @escaping (Row) -> LeftSlot
     ) {
@@ -103,6 +107,7 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
         self.onGoalIconClick = onGoalIconClick
         self.getGoalIconActionLabel = getGoalIconActionLabel
         self.getGoalMetaLabel = getGoalMetaLabel
+        self.isRowLocked = isRowLocked
         self.addSubGoal = addSubGoal
         self.leftSlot = leftSlot
     }
@@ -172,23 +177,29 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
         let iconColor = Color(hex: done ? levels.completedColor(dark: dark) : levels.color(for: row.goal, dark: dark))
         let secondaryColor = Color(hex: done ? levels.completedSecondaryColor(dark: dark) : levels.secondaryColor(for: row.goal, dark: dark))
 
-        HStack(alignment: .top, spacing: leftSlotWidth > 0 ? Layout.gutterGap : 0) {
+        let isPicker = variant == .filter || variant == .selector
+        let isLocked = isRowLocked?(id) ?? false
+        HStack(alignment: isPicker ? .center : .top, spacing: leftSlotWidth > 0 ? Layout.gutterGap : 0) {
             if leftSlotWidth > 0 {
                 leftSlot(row)
                     .frame(width: leftSlotWidth, alignment: .trailing)
             }
-            HStack(alignment: .top, spacing: Metric.spacing("md")) {
+            let rowBody = HStack(alignment: .top, spacing: Metric.spacing("md")) {
                 iconView(row: row, id: id, iconColor: iconColor, secondaryColor: secondaryColor, isHighlighted: isHighlighted)
                     .anchorPreference(key: IconAnchors.self, value: .bounds) { [id: $0] }
                     .padding(.top, Layout.iconTopOffset)
-                let isPicker = variant == .filter || variant == .selector
                 let labelView = Text(name)
-                    .font(Metric.font(isPicker ? "sm" : "base", weight: isHighlighted ? .semibold : (isPicker ? .medium : .regular)))
+                    .font(Metric.font(isPicker ? "sm" : "md", weight: isHighlighted ? .semibold : .medium))
                     .foregroundStyle(Palette.textPrimary)
                     .lineHeight(Layout.titleSize, Layout.titleLineHeight)
                     .fixedSize(horizontal: false, vertical: true)
-                if isPicker {
+                if isPicker && isLocked {
                     labelView
+                } else if isPicker {
+                    Button { open(id) } label: {
+                        labelView
+                    }
+                    .buttonStyle(BareButtonStyle())
                 } else {
                     labelView
                         .accessibilityAddTraits(.isButton)
@@ -227,11 +238,16 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
                 }
             }
             .padding(.leading, CGFloat(row.depth) * Layout.indentStep + (variant == .session && onGoalIconClick != nil ? 13 : 0))
-            .frame(maxWidth: .infinity, minHeight: variant == .session && onGoalIconClick != nil ? 30 : Layout.rowMinHeight, alignment: .leading)
+            .padding(.vertical, isPicker ? Layout.pickerRowPadY : 0)
+            .frame(maxWidth: .infinity, minHeight: isPicker ? Layout.pickerRowMinHeight : (variant == .session && onGoalIconClick != nil ? 30 : Layout.rowMinHeight), alignment: .leading)
             .contentShape(Rectangle())
-            .onTapGesture { open(id) }
+            if isPicker {
+                rowBody
+            } else {
+                rowBody.onTapGesture { open(id) }
+            }
         }
-        .padding(.vertical, variant == .session && onGoalIconClick != nil ? 0 : Layout.rowPadY)
+        .padding(.vertical, (isPicker || (variant == .session && onGoalIconClick != nil)) ? 0 : Layout.rowPadY)
     }
 
     @ViewBuilder

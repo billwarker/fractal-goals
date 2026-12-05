@@ -89,12 +89,13 @@ struct SessionDetailView: View {
                                             .accessibilityLabel("Close expanded chart")
                                         }
                                         ProgressChartCard(model: model, instance: chartInstance,
-                                                          height: max(Web.expandedMinHeight, full - Web.expandedChromeInset), expandable: false)
+                                                          height: max(Web.expandedMinHeight, full - Web.expandedChromeInset), expandable: false, onGrid: true)
                                         Spacer(minLength: 0)
                                     }
                                     .padding(Metric.spacing("lg"))
                                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                                     .gridPaper(spacing: Metric.spacing("lg"))
+                                    .clipped()
                                     .transition(.opacity)
                                 }
                             }

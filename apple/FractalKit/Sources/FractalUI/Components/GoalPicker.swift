@@ -36,7 +36,9 @@ struct FGGoalPickerPanel: View {
         static let oneControlWidth: CGFloat = 26 // web: client/src/components/goals/GoalPicker.module.css .singleSelect
         static let toggleMinHeight: CGFloat = 36 // web: client/src/components/goals/GoalPicker.module.css .hideCompletedControl
         static let searchRadius: CGFloat = 6 // web: client/src/components/goals/GoalPicker.module.css .searchInput
+        static let searchMinHeight: CGFloat = 44 // web: client/src/components/goals/GoalPicker.module.css .searchInput
         static let searchPadX: CGFloat = 14 // web: client/src/components/goals/GoalPicker.module.css .searchInput
+        static let treeTopPad: CGFloat = 8 // web: client/src/components/goals/GoalPicker.module.css .treeFrame
         static let controlBorder: CGFloat = 1 // web: client/src/components/goals/GoalPicker.module.css .controlLabel
         static let disabledOpacity: Double = 0.38 // web: client/src/components/goals/GoalPicker.module.css .arrowControlDisabled
     }
@@ -59,7 +61,7 @@ struct FGGoalPickerPanel: View {
             TextField(searchPlaceholder, text: $search)
                 .inputFont(ComponentSpecs.inputSm.root.fontSize!)
                 .padding(.horizontal, Layout.searchPadX)
-                .frame(height: ComponentSpecs.inputSm.parts["field"]!.height)
+                .frame(height: Layout.searchMinHeight)
                 .background(Palette.input, in: RoundedRectangle(cornerRadius: Layout.searchRadius))
                 .overlay(RoundedRectangle(cornerRadius: Layout.searchRadius).strokeBorder(Palette.border, lineWidth: Layout.controlBorder))
                 .accessibilityLabel(searchPlaceholder)
@@ -73,6 +75,7 @@ struct FGGoalPickerPanel: View {
                             .foregroundStyle(Palette.textSecondary)
                     }
                     .frame(minHeight: Layout.toggleMinHeight)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Hide completed goals")
@@ -105,9 +108,11 @@ struct FGGoalPickerPanel: View {
                         let id = goal["id"]?.string ?? ""
                         return lockedGoalIds.contains(id) ? "*" : nil
                     },
+                    isRowLocked: { lockedGoalIds.contains($0) },
                     leftSlot: { row in leftControls(for: row, effectiveSelected: effectiveSelected) }
                 )
-                .padding(.vertical, Metric.spacing("xs"))
+                .padding(.top, Layout.treeTopPad)
+                .padding(.bottom, Metric.spacing("xs"))
 
                 ScrollView { tree }
                     .scrollBounceBehavior(.basedOnSize)
@@ -308,6 +313,9 @@ struct FGGoalPickerModal: View {
         static let closeIconSize: CGFloat = 15 // web: client/src/components/atoms/CloseButton.jsx
         static let buttonRadius: CGFloat = 6 // web: client/src/components/goals/GoalPicker.module.css .primaryButton
         static let dividerHeight: CGFloat = 1 // web: client/src/components/atoms/Modal.module.css .header
+        static let none: CGFloat = 0 // web: client/src/components/goals/GoalPicker.module.css .body
+        static let footerButtonHeight: CGFloat = 44 // web: client/src/components/goals/GoalPicker.module.css .footer
+        static let primaryRatio: CGFloat = 1.3 // web: client/src/components/goals/GoalPicker.module.css .primaryButton
         static let scrimOpacity: Double = 0.5 // web: client/src/components/atoms/ModalBackdrop.module.css .backdrop
         static let disabledOpacity: Double = 0.5 // web: client/src/components/goals/GoalPicker.module.css .primaryButton
     }
@@ -321,37 +329,61 @@ struct FGGoalPickerModal: View {
         let rows = FGGoalHierarchy<EmptyView>.rows(from: options)
         let card = WebModal(
             title: title,
-            primary: resolvedConfirmLabel,
-            footerFill: true,
+            primary: nil,
             usesModalBody: false,
             customScroll: true,
-            pinFooter: true,
-            footerNote: footerHint,
-            leadingActionTitle: showClear ? "Clear" : nil,
-            leadingActionDisabled: selected.isEmpty,
-            leadingAction: { selected = [] },
-            onClose: close,
-            primaryAction: {
-                apply(Array(selected))
-                close()
-            }
+            onClose: close
         ) {
-            FGGoalPickerPanel(
-                variant: variant,
-                rows: rows,
-                levels: levels,
-                selected: $selected,
-                lockedGoalIds: Set(lockedGoalIds),
-                lockedGoalLabel: lockedGoalLabel,
-                lockedGoalLegend: lockedGoalLegend,
-                searchPlaceholder: searchPlaceholder,
-                emptyState: emptyState,
-                showAncestorControls: showAncestorControls,
-                initialHideCompleted: initialHideCompleted
-            )
-            .padding(.horizontal, Metric.spacing("xs"))
-            .padding(.top, Metric.spacing("xs"))
-            .frame(maxWidth: .infinity, alignment: .topLeading)
+            VStack(alignment: .leading, spacing: Layout.none) {
+                FGGoalPickerPanel(
+                    variant: variant,
+                    rows: rows,
+                    levels: levels,
+                    selected: $selected,
+                    lockedGoalIds: Set(lockedGoalIds),
+                    lockedGoalLabel: lockedGoalLabel,
+                    lockedGoalLegend: lockedGoalLegend,
+                    searchPlaceholder: searchPlaceholder,
+                    emptyState: emptyState,
+                    showAncestorControls: showAncestorControls,
+                    initialHideCompleted: initialHideCompleted
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+
+                Rectangle().fill(Palette.border).frame(height: Layout.dividerHeight)
+                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                    if let footerHint {
+                        FGText(footerHint, size: .xs, tone: .muted)
+                    }
+                    GeometryReader { bar in
+                        let count = showClear ? 3 : 2
+                        let gap = Metric.spacing("sm")
+                        let avail = max(0, bar.size.width - gap * CGFloat(count - 1))
+                        let units = CGFloat(count - 1) + Layout.primaryRatio
+                        let secW = avail / units
+                        let priW = avail - secW * CGFloat(count - 1)
+                        HStack(spacing: gap) {
+                            if showClear {
+                                Button("Clear") { selected = [] }
+                                    .buttonStyle(.fg(.secondary, fullWidth: true, minHeight: Layout.footerButtonHeight))
+                                    .frame(width: secW)
+                                    .disabled(selected.isEmpty)
+                            }
+                            Button("Cancel", action: close)
+                                .buttonStyle(.fg(.secondary, fullWidth: true, minHeight: Layout.footerButtonHeight))
+                                .frame(width: secW)
+                            Button(resolvedConfirmLabel) {
+                                apply(Array(selected))
+                                close()
+                            }
+                            .buttonStyle(.fg(.primary, fullWidth: true, minHeight: Layout.footerButtonHeight))
+                            .frame(width: priW)
+                        }
+                    }
+                    .frame(height: Layout.footerButtonHeight)
+                }
+                .padding(Metric.spacing("md"))
+            }
         }
 
         Group {

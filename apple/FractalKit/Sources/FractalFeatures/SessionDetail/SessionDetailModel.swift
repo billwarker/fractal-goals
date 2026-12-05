@@ -40,8 +40,17 @@ public final class SessionDetailModel {
     public private(set) var groups: [JSONValue] = []
     public private(set) var goals: [String: JSONValue] = [:]
     public private(set) var notes: [JSONValue] = []
+    /// The selected circuit run, round, or member in Session Detail (matching web's selectedCircuitItem).
+    public enum CircuitSelection: Equatable, Sendable {
+        case run(runId: String)
+        case round(runId: String, roundId: String)
+        case member(runId: String, memberId: String, instanceId: String?, setIndex: Int?)
+    }
+
     /// The activity (and set) the Progress pane follows.
     public var selectedInstanceId: String?
+    /// The highlighted circuit run, round, or member (mutually exclusive with standalone activity selection).
+    public var selectedCircuitItem: CircuitSelection?
     /// GET /sessions/{id}: what the synced record leaves out (the template's and activities' averages,
     /// each activity's comparison with its past), kept by this phone.
     public private(set) var served: JSONValue?
@@ -61,6 +70,30 @@ public final class SessionDetailModel {
     public private(set) var loadingPrevious: Set<String> = []
     public var selectedSetIndex: Int?
     public var pane: Pane?
+
+    public func selectActivity(_ instanceId: String?, setIndex: Int? = nil) {
+        selectedCircuitItem = nil
+        selectedInstanceId = instanceId
+        selectedSetIndex = setIndex
+    }
+
+    public func selectCircuitRun(_ runId: String) {
+        selectedCircuitItem = .run(runId: runId)
+        selectedInstanceId = nil
+        selectedSetIndex = nil
+    }
+
+    public func selectCircuitRound(runId: String, roundId: String) {
+        selectedCircuitItem = .round(runId: runId, roundId: roundId)
+        selectedInstanceId = nil
+        selectedSetIndex = nil
+    }
+
+    public func selectCircuitMember(runId: String, memberId: String, instanceId: String?, setIndex: Int?) {
+        selectedCircuitItem = .member(runId: runId, memberId: memberId, instanceId: instanceId, setIndex: setIndex)
+        selectedInstanceId = instanceId
+        selectedSetIndex = setIndex
+    }
     /// The goal the side pane scoped activities to (useSessionDetailUiState's goalScopeState), and its reads.
     public private(set) var scopedGoal: JSONValue?
     private var scopeCatalog: [JSONValue]?

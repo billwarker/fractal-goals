@@ -1,4 +1,6 @@
 import FractalAPI
+import FractalSync
+import Foundation
 import Testing
 @testable import FractalFeatures
 
@@ -39,5 +41,40 @@ struct CarriedNoteTests {
         #expect(SessionDetailModel.carryLabel(["carry_forward": "pending", "activity_definition_name": "Scales"]) == "Pinned to next Scales")
         #expect(SessionDetailModel.carryLabel(["carry_forward": "delivered", "context_type": "session"]) == "Carried to next session")
         #expect(!SessionDetailModel.canCarry(["carry_forward": "delivered", "context_type": "session"]))
+    }
+}
+
+/// CircuitRunCard selection: run, round, and member highlight mutually exclusively with standalone activities.
+@Suite("Circuit run, round, and member selection")
+@MainActor
+struct CircuitSelectionTests {
+    @Test func runRoundMemberAndActivitySelectionAreMutuallyExclusive() {
+        let app = AppModel(configuration: APIConfiguration(baseURL: URL(string: "https://api.test")!, build: 1, deviceName: "iPhone"),
+                           credentials: MemoryCredentialStore(), directory: FileManager.default.temporaryDirectory)
+        let model = SessionDetailModel(app: app, rootId: "r1", sessionId: "s1")
+
+        model.selectActivity("inst-1", setIndex: 0)
+        #expect(model.selectedInstanceId == "inst-1")
+        #expect(model.selectedSetIndex == 0)
+        #expect(model.selectedCircuitItem == nil)
+
+        model.selectCircuitRun("run-1")
+        #expect(model.selectedCircuitItem == SessionDetailModel.CircuitSelection.run(runId: "run-1"))
+        #expect(model.selectedInstanceId == nil)
+        #expect(model.selectedSetIndex == nil)
+
+        model.selectCircuitRound(runId: "run-1", roundId: "round-2")
+        #expect(model.selectedCircuitItem == SessionDetailModel.CircuitSelection.round(runId: "run-1", roundId: "round-2"))
+        #expect(model.selectedInstanceId == nil)
+
+        model.selectCircuitMember(runId: "run-1", memberId: "mem-3", instanceId: "inst-3", setIndex: 1)
+        #expect(model.selectedCircuitItem == SessionDetailModel.CircuitSelection.member(runId: "run-1", memberId: "mem-3", instanceId: "inst-3", setIndex: 1))
+        #expect(model.selectedInstanceId == "inst-3")
+        #expect(model.selectedSetIndex == 1)
+
+        model.selectActivity("inst-2")
+        #expect(model.selectedCircuitItem == nil)
+        #expect(model.selectedInstanceId == "inst-2")
+        #expect(model.selectedSetIndex == nil)
     }
 }

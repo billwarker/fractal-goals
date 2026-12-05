@@ -399,8 +399,7 @@ struct SessionProgressPane: View {
                          options: activityOptions.isEmpty ? [("", selectedActivityName)] : activityOptions.map { ($0.id, $0.name) },
                          selection: Binding(get: { instance?["id"]?.string ?? "" }, set: { id in
                              guard !id.isEmpty else { return }
-                             model.selectedInstanceId = id
-                             model.selectedSetIndex = nil
+                             model.selectActivity(id)
                          }),
                          extraVerticalPadding: SidePaneWeb.selectExtraPadV)
             }
@@ -438,7 +437,7 @@ struct SessionProgressPane: View {
         let scope = [sameDay ? "Same day" : nil, sameTemplate ? "Same template" : nil].compactMap { $0 }.joined(separator: " | ")
         let total = timeline?.value?["total"]?.number.map { Int($0) }
         let all = timeline?.value?["total_all"]?.number.map { Int($0) }
-        return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+        return VStack(alignment: .leading, spacing: SidePaneWeb.chartGap) {
             Text("Compare with").font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 10) {
@@ -455,13 +454,15 @@ struct SessionProgressPane: View {
                 .buttonStyle(.plain)
                 if showCompare {
                     Text("Within").font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textSecondary)
-                    checkRow("Same template", on: sameTemplate, badge: context["template"]?["name"]?.string,
-                             badgeColor: context["template"]?["template_color"]?.string ?? context["template"]?["color"]?.string ?? model.templateColor) {
-                        run { try await model.setComparison(instance, mode: mode, sameTemplate: !sameTemplate, sameProgramDay: sameDay) }
-                    }
-                    checkRow("Same program day", on: sameDay, badge: context["program_day"]?["name"]?.string,
-                             enabled: context["program_day"].present != nil) {
-                        run { try await model.setComparison(instance, mode: mode, sameTemplate: sameTemplate, sameProgramDay: !sameDay) }
+                    VStack(alignment: .leading, spacing: SidePaneWeb.chartGap) {
+                        checkRow("Same template", on: sameTemplate, badge: context["template"]?["name"]?.string,
+                                 badgeColor: context["template"]?["template_color"]?.string ?? context["template"]?["color"]?.string ?? model.templateColor) {
+                            run { try await model.setComparison(instance, mode: mode, sameTemplate: !sameTemplate, sameProgramDay: sameDay) }
+                        }
+                        checkRow("Same program day", on: sameDay, badge: context["program_day"]?["name"]?.string,
+                                 enabled: context["program_day"].present != nil) {
+                            run { try await model.setComparison(instance, mode: mode, sameTemplate: sameTemplate, sameProgramDay: !sameDay) }
+                        }
                     }
                     // .compareModes: three radios as segments on the input's background; the chosen one on the card.
                     HStack(spacing: Metric.spacing("xs")) {
@@ -518,7 +519,8 @@ struct SessionProgressPane: View {
                         .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                 }
             }
-            .padding(Metric.spacing("md"))
+            .padding(.vertical, SidePaneWeb.chartPadTop)
+            .padding(.horizontal, Metric.spacing("md"))
             .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
             .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
         }
@@ -761,6 +763,7 @@ struct ProgressChartCard: View {
     let instance: JSONValue
     var height: CGFloat = 200
     var expandable = true
+    var onGrid = false
     var onExpand: ((JSONValue) -> Void)? = nil
     @State private var read: CachedRead?
     @State private var showSettings = false
@@ -839,7 +842,7 @@ struct ProgressChartCard: View {
         let drawTrend = forcedKind == "trend" || (forcedKind == "auto" && series?.kind == .trend)
         let dark = scheme == .dark
         let lineColor = Palette.brand.color(dark: dark)
-        let cardFill = Palette.card.color(dark: dark)
+        let cardFill = onGrid ? Palette.appBackground.color(dark: dark) : Palette.card.color(dark: dark)
         let gridColor = Palette.border.color(dark: dark).opacity(0.6)
         let axisTextColor = Palette.textMuted.color(dark: dark)
         let heading = (series?.title.isEmpty == false ? series?.title : nil) ?? "Progress Chart"
@@ -950,9 +953,16 @@ struct ProgressChartCard: View {
             }
         }
         // .progressChart in ExpandableChartFrame: the whole card expands the chart; its icon in the corner.
-        .padding(.top, SidePaneWeb.chartPadTop).padding(.horizontal, Metric.spacing("md")).padding(.bottom, Metric.spacing("sm"))
-        .background(ThemeColor("color-bg-secondary"), in: RoundedRectangle(cornerRadius: SidePaneWeb.trayRadius))
-        .overlay(RoundedRectangle(cornerRadius: SidePaneWeb.trayRadius).strokeBorder(Palette.border, lineWidth: SidePaneWeb.hairline))
+        // When expanded onto the page's square grid (ExpandedProgressChart), draw transparently with no card fill or border.
+        .padding(.top, onGrid ? 0 : SidePaneWeb.chartPadTop)
+        .padding(.horizontal, onGrid ? 0 : Metric.spacing("md"))
+        .padding(.bottom, onGrid ? 0 : Metric.spacing("sm"))
+        .background(onGrid ? AnyShapeStyle(.clear) : AnyShapeStyle(ThemeColor("color-bg-secondary")), in: RoundedRectangle(cornerRadius: SidePaneWeb.trayRadius))
+        .overlay {
+            if !onGrid {
+                RoundedRectangle(cornerRadius: SidePaneWeb.trayRadius).strokeBorder(Palette.border, lineWidth: SidePaneWeb.hairline)
+            }
+        }
         .overlay(alignment: .topTrailing) {
             if expandable { FGIcon(WebIcons.expand, size: SidePaneWeb.expandIcon).foregroundStyle(Palette.textMuted).padding(SidePaneWeb.expandInset).allowsHitTesting(false) }
         }

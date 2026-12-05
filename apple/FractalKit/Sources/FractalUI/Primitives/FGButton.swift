@@ -21,6 +21,8 @@ struct FGButtonStyle: ButtonStyle {
     var variant: Variant = .primary
     var size: Size = .md
     var fullWidth = false
+    /// Optional minimum control height override (e.g. 44pt mobile footer buttons in GoalPickerModal).
+    var minHeight: CGFloat? = nil
     /// A chip that's on (`active`, aria-pressed on the web).
     var active = false
     @Environment(\.isEnabled) private var enabled
@@ -30,7 +32,7 @@ struct FGButtonStyle: ButtonStyle {
         configuration.label
             .specLabel(box)
             .lineLimit(1)
-            .frame(maxWidth: fullWidth ? .infinity : nil)
+            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: minHeight)
             .specFrame(box, .control)
             .contentShape(Rectangle())
             // The web nudges a pressed button down a point and dims a disabled one.
@@ -150,8 +152,8 @@ extension ButtonStyle where Self == FGCornerActionStyle {
 extension ButtonStyle where Self == FGButtonStyle {
     /// The web's Button atom.
     static func fg(_ variant: FGButtonStyle.Variant = .primary, size: FGButtonStyle.Size = .md, fullWidth: Bool = false,
-                   active: Bool = false) -> FGButtonStyle {
-        FGButtonStyle(variant: variant, size: size, fullWidth: fullWidth, active: active)
+                   minHeight: CGFloat? = nil, active: Bool = false) -> FGButtonStyle {
+        FGButtonStyle(variant: variant, size: size, fullWidth: fullWidth, minHeight: minHeight, active: active)
     }
 }
 

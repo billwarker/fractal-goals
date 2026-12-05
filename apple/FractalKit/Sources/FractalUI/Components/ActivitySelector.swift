@@ -56,10 +56,11 @@ struct FGActivitySelector: View {
             if showTypeToggle {
                 FGToggleTabs(
                     items: [("activities", "Activities"), ("circuits", "Activity Circuits")],
-                    selection: $activeTab
+                    selection: $activeTab,
+                    minTabHeight: Layout.typeTabsHeight
                 )
-                .frame(width: Layout.typeTabsWidth, height: Layout.typeTabsHeight, alignment: .leading)
-                .padding(.bottom, Metric.spacing("xs"))
+                .frame(width: Layout.typeTabsWidth, alignment: .leading)
+                .padding(.bottom, Metric.spacing("2xs"))
             }
 
             if let currentGroupId = browseGroupId, !selectingCircuits, query.isEmpty {
