@@ -53,7 +53,7 @@ struct TemplatesView: View {
                 }
                 .padding(.horizontal, Metric.spacing("md")).padding(.vertical, Metric.spacing("md"))
             }
-            .gridPaper(spacing: Metric.spacing("lg"))
+            .gridPaper()
             .refreshable { await model.refresh() }
         }
         .background(Palette.appBackground)

@@ -38,17 +38,17 @@ struct SessionsView: View {
                         if scrolls { ScrollView { list } } else { list.frame(maxHeight: .infinity, alignment: .top) }
                     }
                     .frame(maxWidth: .infinity)
-                    .gridPaper(spacing: Metric.spacing("lg"))
+                    .gridPaper()
                 }
             } else {
                 Group {
                     if scrolls { ScrollView { list } } else { list.frame(maxHeight: .infinity, alignment: .top) }
                 }
-                .gridPaper(spacing: Metric.spacing("lg"))
+                .gridPaper()
             }
         }
         // The page's 16pt grid under all of it, loading or not (App.css under Sessions.module.css's phone size).
-        .gridPaper(spacing: Metric.spacing("lg"))
+        .gridPaper()
         .overlay(alignment: .bottom) {
             if !isWide {
                 MobilePageFooter(label: filtersOpen ? "Hide Filters" : "Show Filters", expanded: filtersOpen) {

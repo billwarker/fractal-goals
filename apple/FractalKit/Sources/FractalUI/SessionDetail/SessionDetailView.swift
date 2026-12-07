@@ -105,7 +105,7 @@ struct SessionDetailView: View {
                                 }
                             }
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .gridPaper(spacing: Metric.spacing("lg"))
+                            .gridPaper()
                             .clipped()
                         }
                         // The side pane opens over the page and under the dock, as the mobile sidebar does.

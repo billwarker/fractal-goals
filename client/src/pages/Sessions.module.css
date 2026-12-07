@@ -32,7 +32,7 @@
     background-image:
         linear-gradient(var(--color-grid) 1px, transparent 1px),
         linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
-    background-size: 20px 20px;
+    background-size: var(--grid-unit) var(--grid-unit);
 }
 
 .emptyState {
@@ -94,7 +94,7 @@
         overflow-y: visible;
         padding: var(--spacing-md);
         padding-bottom: calc(20px + var(--mobile-page-footer-height));
-        background-size: 16px 16px;
+        background-size: var(--grid-unit) var(--grid-unit);
     }
 
     .filterButton,

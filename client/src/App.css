@@ -484,7 +484,7 @@ html {
     background-image:
         linear-gradient(var(--color-grid) 1px, transparent 1px),
         linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
-    background-size: 20px 20px;
+    background-size: var(--grid-unit) var(--grid-unit);
     overflow-x: clip;
 }
 

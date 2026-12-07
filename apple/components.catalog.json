@@ -5725,7 +5725,7 @@
       "layer": "primitive",
       "usedBy": 7,
       "imports": [],
-      "webHash": "88badd8d7328cd83",
+      "webHash": "c432df064a7054a8",
       "native": "FractalUI/Primitives/FGChrome.swift#FGPageHeader",
       "status": "matched",
       "gallery": [
@@ -6975,7 +6975,7 @@
         "common/EmptyState",
         "contexts/OnboardingContext"
       ],
-      "webHash": "cec89a8d077183cf",
+      "webHash": "59f2f5c55a064e81",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -9300,7 +9300,7 @@
         "layout/ResponsiveSidePane",
         "onboarding/AnalyticsOnboardingState"
       ],
-      "webHash": "06ca031b108e6a46",
+      "webHash": "a56514208dc7b7b9",
       "native": "FractalUI/Analytics/AnalyticsView.swift#AnalyticsView",
       "status": "partial",
       "verified": {
@@ -9331,7 +9331,7 @@
         "layout/PageHeader",
         "offline/OutboxContext"
       ],
-      "webHash": "154fb0303e7971d4",
+      "webHash": "cf0c801266577613",
       "native": "FractalUI/Sessions/CreateSessionView.swift#CreateSessionView",
       "status": "partial",
       "verified": {
@@ -9360,7 +9360,7 @@
         "modals/TemplateBuilderModal",
         "offline/OutboxContext"
       ],
-      "webHash": "526d8ef998328e9a",
+      "webHash": "0032a59b78b31843",
       "native": "FractalUI/Activities/TemplatesView.swift#TemplatesView",
       "status": "partial",
       "verified": {
@@ -9498,7 +9498,7 @@
         "modals/ManageActivityTagsModal",
         "modals/ManageMetricsModal"
       ],
-      "webHash": "ad8c9e110063bb2c",
+      "webHash": "6f99a07449d794bd",
       "native": "FractalUI/Activities/ActivitiesView.swift#ActivitiesView",
       "status": "partial",
       "verified": {
@@ -9688,7 +9688,7 @@
         "sessions/QuickSessionModal",
         "sessions/WindowedSessionRow"
       ],
-      "webHash": "e493aec31f7ef83b",
+      "webHash": "a2bd075072e31ac0",
       "native": "FractalUI/Sessions/SessionsView.swift#SessionsView",
       "status": "partial",
       "verified": {

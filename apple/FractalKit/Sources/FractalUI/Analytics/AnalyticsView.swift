@@ -43,7 +43,7 @@ struct AnalyticsView: View {
                 }
                 .padding(.horizontal, Metric.spacing("lg")).padding(.top, Metric.spacing("lg")).padding(.bottom, MobilePageFooter.height + 16)
             }
-            .gridPaper(spacing: Metric.spacing("lg"))
+            .gridPaper()
             .refreshable { await model.refresh() }
         }
         .background(Palette.appBackground)

@@ -1456,7 +1456,7 @@ struct ProgramDaysMain: View {
             .frame(maxWidth: .infinity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .gridPaper(spacing: Metric.spacing("lg"))
+        .gridPaper()
         .clipped()
     }
 

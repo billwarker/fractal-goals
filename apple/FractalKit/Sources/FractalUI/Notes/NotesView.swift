@@ -34,7 +34,7 @@ struct NotesView: View {
             Color.clear
                 .frame(height: 24)
                 // The page's 16pt grid under all of it, loading or not.
-        .gridPaper(spacing: Metric.spacing("lg"))
+        .gridPaper()
                 .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
                 .accessibilityElement()
                 .accessibilityLabel("Notes, \(model.total) note\(model.total == 1 ? "" : "s")")
@@ -51,13 +51,13 @@ struct NotesView: View {
                         if scrolls { ScrollView { timeline } } else { timeline.frame(maxHeight: .infinity, alignment: .top) }
                     }
                     .frame(maxWidth: .infinity)
-                    .gridPaper(spacing: Metric.spacing("lg"))
+                    .gridPaper()
                 }
             } else {
                 Group {
                     if scrolls { ScrollView { timeline } } else { timeline.frame(maxHeight: .infinity, alignment: .top) }
                 }
-                .gridPaper(spacing: Metric.spacing("lg"))
+                .gridPaper()
             }
         }
         .background(Palette.appBackground)
@@ -170,9 +170,10 @@ struct NoteTimelineList: View {
     }
 }
 
-/// The timeline's geometry (NoteTimeline.module.css): every line and indent a whole grid unit.
+/// The timeline's geometry (NoteTimeline.module.css): every line and indent a whole grid unit, the page grid's
+/// step at phone widths (--grid-unit), so the rails sit on its lines.
 enum Rail {
-    static let grid: CGFloat = 20
+    static let grid: CGFloat = GridPaper.phone
     /// The rail's centre, from the feed's left edge.
     static let x: CGFloat = grid
     /// Where content starts.

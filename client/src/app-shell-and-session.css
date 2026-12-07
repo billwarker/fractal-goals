@@ -620,10 +620,6 @@
         display: none;
     }
 
-    .content-container {
-        background-size: 16px 16px;
-    }
-
     .page-container {
         height: 100%;
         min-height: 100%;

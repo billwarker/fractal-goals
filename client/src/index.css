@@ -3,6 +3,8 @@
 :root {
   --app-nav-height: 0px;
   --app-viewport-height: 100vh;
+  /* The ruled page's step: every grid (the page, Analytics' workspace) and everything lined up with it (the
+     notes timeline's rails) takes it from here. 16px at phone widths, below. */
   --grid-unit: 20px;
   font-family: var(--font-family);
   font-size: 16px; /* base for rem calculations */
@@ -15,6 +17,12 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-optical-sizing: auto;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --grid-unit: 16px;
+  }
 }
 
 @supports (height: 100dvh) {

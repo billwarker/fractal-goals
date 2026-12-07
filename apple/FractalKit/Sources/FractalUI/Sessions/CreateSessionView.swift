@@ -36,7 +36,7 @@ struct CreateSessionView: View {
                 }
                 .padding(.horizontal, Metric.spacing("md")).padding(.top, Metric.spacing("md")).padding(.bottom, 120)
             }
-            .gridPaper(spacing: Metric.spacing("lg"))
+            .gridPaper()
         }
         .background(Palette.appBackground)
         .overlay(alignment: .bottom) { footer }

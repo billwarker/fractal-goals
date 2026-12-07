@@ -108,7 +108,7 @@
     background-image:
         linear-gradient(var(--color-grid) 1px, transparent 1px),
         linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
-    background-size: 20px 20px;
+    background-size: var(--grid-unit) var(--grid-unit);
 }
 
 @media (max-width: 1024px) {
@@ -117,9 +117,6 @@
         padding: 20px 20px var(--spacing-lg) 20px;
     }
 
-    .scrollContent {
-        background-size: 20px 20px;
-    }
 }
 
 @media (max-width: 768px) {
@@ -166,7 +163,7 @@
 
 
     .scrollContent {
-        background-size: 16px 16px;
+        background-size: var(--grid-unit) var(--grid-unit);
     }
 
     .compactMobileContext {
