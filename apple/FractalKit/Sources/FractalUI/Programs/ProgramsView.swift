@@ -1721,17 +1721,19 @@ struct ProgramDaysNavigator: View {
             FGText("Program days hold the sessions you plan. Give one weekdays and it repeats across the whole program.", size: .sm, tone: .muted)
         } else {
             // Compare two days toggle row (ProgramDaysNavigator.jsx .compareToggle).
+            // FGSwitchStyle draws only the switch control, so the row renders the label beside it.
             HStack {
-                Toggle(isOn: Binding(get: { model.compareDays }, set: { model.compareDays = $0 })) {
-                    FGText("Compare two days", size: .sm, tone: .primary, weight: .medium)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .toggleStyle(.fgSwitch)
+                FGText("Compare two days", size: .sm, tone: .primary, weight: .medium)
+                Spacer(minLength: 0)
+                Toggle("Compare two days", isOn: Binding(get: { model.compareDays }, set: { model.compareDays = $0 }))
+                    .toggleStyle(.fgSwitch)
             }
             .padding(.horizontal, Metric.spacing("md"))
             .padding(.vertical, ProgramsWeb.navPadding)
             .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
             .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
+            .contentShape(Rectangle())
+            .onTapGesture { model.compareDays.toggle() }
 
             let selected = model.selectedDay?["id"]?.string
             let programId = model.displayProgram?["id"]?.string
