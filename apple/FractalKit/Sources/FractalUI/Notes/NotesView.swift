@@ -29,7 +29,7 @@ struct NotesView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: .notes, path: $path)
+            AppHeader(model: app.header(rootId: model.rootId), current: .notes, path: $path)
             // PageHeader with its copy visually hidden at phone width: an empty bar, 12 pt either side.
             Color.clear
                 .frame(height: 24)

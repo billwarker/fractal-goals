@@ -36,17 +36,22 @@ struct SessionDetailView: View {
                 VStack(spacing: 0) {
                     ZStack {
                         VStack(spacing: 0) {
-                            AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: nil, path: $path)
+                            AppHeader(model: app.header(rootId: model.rootId), current: nil, path: $path)
                             ZStack {
                                 ScrollView {
                                     VStack(spacing: Metric.spacing("lg")) {
                                         SyncIndicator(model: SyncStatusModel(app: app, scope: model.sessionId))
+                                        // SessionDetail.jsx's StatusState while loading, and when there's no such session.
                                         if model.session == nil {
                                             if model.loaded {
-                                                FGText("This session isn't on this phone yet.", size: .sm, tone: .muted)
-                                                    .padding(.top, 40)
+                                                FGEmptyState(title: "Session Not Found",
+                                                             description: "The requested session does not exist or is no longer available.",
+                                                             actionLabel: "Return to Sessions") {
+                                                    swapPage { path = [.sessions(rootId: model.rootId)] }
+                                                }
                                             } else {
-                                                ProgressView().padding(.top, 40)
+                                                FGEmptyState(title: "Loading Session",
+                                                             description: "Fetching your sections, activities, notes, and goals.")
                                             }
                                         }
                                         if model.isQuick {
@@ -63,6 +68,8 @@ struct SessionDetailView: View {
                                     .padding(.vertical, Metric.spacing("md"))
                                 }
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                // Scrolling the session puts a field's keyboard away.
+                                .scrollDismissesKeyboard(.interactively)
                                 .opacity(expandedChartInstance == nil ? 1 : 0)
                                 .allowsHitTesting(expandedChartInstance == nil)
 
@@ -136,6 +143,13 @@ struct SessionDetailView: View {
             }
         }
         .background(Palette.appBackground)
+        // Safari's bar over the keyboard: Done leaves the field.
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") { dismissKeyboard() }.fontWeight(.semibold)
+            }
+        }
         .task { await model.observe() }
         // Speed tests: the page's content is on screen (Perf.mark("page") in UITestControl).
         .onChange(of: model.loaded, initial: true) { _, ready in

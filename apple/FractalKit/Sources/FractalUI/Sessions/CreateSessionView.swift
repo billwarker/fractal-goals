@@ -19,7 +19,7 @@ struct CreateSessionView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: nil, path: $path)
+            AppHeader(model: app.header(rootId: model.rootId), current: nil, path: $path)
             if model.source != .quick { goalsBar }
             ScrollView {
                 VStack(spacing: 14) {

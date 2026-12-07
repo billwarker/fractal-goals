@@ -28,11 +28,25 @@ public final class HeaderModel {
     public var levels: GoalLevels { app.goalLevels(rootId: rootId) }
     public var otherFractals: [SelectionModel.Fractal] { fractals.filter { $0.id != rootId } }
 
+    /// Reading the fractals, the session in progress and the AI status: started by the first header that appears and
+    /// kept going, so every page's header (one shared model per fractal, `AppModel.header(rootId:)`) is already filled
+    /// in when the page appears, rather than empty until its own reads land.
+    @ObservationIgnored private var feed: Task<Void, Never>?
+
+    func stop() {
+        feed?.cancel()
+        feed = nil
+    }
+
     public func observe() async {
-        async let goals: Void = observeFractals()
-        async let sessions: Void = observeSessions()
-        async let ai: Void = loadAiStatus()
-        _ = await (goals, sessions, ai)
+        guard feed == nil else { return }
+        feed = Task { [weak self] in
+            guard let self else { return }
+            async let goals: Void = observeFractals()
+            async let sessions: Void = observeSessions()
+            async let ai: Void = loadAiStatus()
+            _ = await (goals, sessions, ai)
+        }
     }
 
     private func loadAiStatus() async {

@@ -1,11 +1,11 @@
 {
   "about": "Places FractalUI builds by hand what a shared component does, per file (apple/scripts/check-native-reuse.mjs). Budgets only fall.",
-  "total": 1069,
+  "total": 1063,
   "byKind": {
-    "handText": 843,
+    "handText": 838,
     "plainButton": 192,
     "systemMenu": 15,
-    "spinner": 9,
+    "spinner": 8,
     "closeGlyph": 7,
     "systemDialog": 3
   },
@@ -43,8 +43,8 @@
     "apple/FractalKit/Sources/FractalUI/Selection/SelectionView.swift": 11,
     "apple/FractalKit/Sources/FractalUI/SessionDetail/CircuitRunCard.swift": 25,
     "apple/FractalKit/Sources/FractalUI/SessionDetail/QuickSessionWorkspace.swift": 7,
-    "apple/FractalKit/Sources/FractalUI/SessionDetail/SessionActivityCard.swift": 44,
-    "apple/FractalKit/Sources/FractalUI/SessionDetail/SessionDetailView.swift": 9,
+    "apple/FractalKit/Sources/FractalUI/SessionDetail/SessionActivityCard.swift": 39,
+    "apple/FractalKit/Sources/FractalUI/SessionDetail/SessionDetailView.swift": 8,
     "apple/FractalKit/Sources/FractalUI/SessionDetail/SessionInfoPanel.swift": 8,
     "apple/FractalKit/Sources/FractalUI/SessionDetail/SessionNotes.swift": 13,
     "apple/FractalKit/Sources/FractalUI/SessionDetail/SessionSidePane.swift": 58,

@@ -91,5 +91,61 @@ if (!(charts.charts || []).some((chart) => chart.dashboard_id === view.id)) {
     await call('POST', `${ROOT}/goals/sweep-goal-ii-v-i/charts`, { dashboard_id: view.id });
 }
 
+// A Left/Right activity done once before, and again in the session in progress with its first set filled and its
+// second empty: Session Detail's split rows, progress hints and cascade buttons.
+const activityList = await call('GET', `${ROOT}/activities`);
+let squats = (Array.isArray(activityList) ? activityList : activityList.activities || []).find((item) => item.name === 'Split squats');
+if (!squats) {
+    squats = await call('POST', `${ROOT}/activities`, {
+        name: 'Split squats', has_sets: true, has_metrics: true, has_splits: true,
+        metrics: [{ name: 'Weight', unit: 'Lbs', input_type: 'number', track_progress: true },
+            { name: 'Reps', unit: 'Count', input_type: 'integer', track_progress: true }],
+        splits: [{ name: 'Left' }, { name: 'Right' }],
+    });
+}
+// Its metrics track progress (the hints compare them), as the seed's own do.
+if ((squats.metric_definitions || []).some((metric) => !metric.track_progress)) {
+    squats = await call('PUT', `${ROOT}/activities/${squats.id}`, {
+        ...squats,
+        metrics: squats.metric_definitions.map((metric) => ({ ...metric, track_progress: true })),
+        splits: squats.split_definitions,
+    });
+}
+const metricIds = (squats.metric_definitions || []).map((metric) => metric.id);
+const splitIds = (squats.split_definitions || []).map((split) => split.id);
+const filledSet = (weight, reps) => ({
+    metrics: splitIds.flatMap((splitId) => [
+        { metric_id: metricIds[0], split_id: splitId, value: weight },
+        { metric_id: metricIds[1], split_id: splitId, value: reps },
+    ]),
+});
+const addSquats = async (sessionId, sets) => {
+    const added = await call('POST', `${ROOT}/sessions/${sessionId}/activities`, { activity_definition_id: squats.id });
+    const instanceId = added.id || added.instance?.id || added.activity_instance?.id;
+    await call('PUT', `${ROOT}/activity-instances/${instanceId}`, { session_id: sessionId, activity_definition_id: squats.id, sets });
+    return instanceId;
+};
+// Done before: a quick session logged complete (only one session may be in progress), dated a day before the session
+// in progress started, so the server compares with it.
+const runningStart = Date.parse(session.session_start ?? session.attributes?.session_start ?? new Date().toISOString());
+const earlier = list.find((item) => item.name === 'Split squats, last time');
+if (earlier && Date.parse(earlier.session_start ?? earlier.attributes?.session_start) >= runningStart) {
+    await call('DELETE', `${ROOT}/sessions/${earlier.id}`);
+}
+if (!earlier || Date.parse(earlier.session_start ?? earlier.attributes?.session_start) >= runningStart) {
+    await call('POST', `${ROOT}/sessions/quick-complete`, {
+        name: 'Split squats, last time',
+        session_start: new Date(runningStart - 24 * 3600 * 1000).toISOString(),
+        activity_instances: [{
+            activity_definition_id: squats.id, completed: true, has_sets: true,
+            sets: [filledSet(60, 6), filledSet(60, 6)].map((set) => ({ ...set, completed: true })),
+        }],
+    });
+}
+const current = await call('GET', `${ROOT}/sessions/${session.id}`);
+if (!(current.activity_instances || []).some((instance) => instance.activity_definition_id === squats.id)) {
+    await addSquats(session.id, [filledSet(55, 5), { metrics: [] }]);
+}
+
 console.log(`Extras ready: circuit session ${session.id}, program day ${day?.id}, view ${view.id}`);
 await api.dispose();

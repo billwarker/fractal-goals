@@ -1345,8 +1345,9 @@
         min-width: 0;
     }
 
+    /* One width for "#1" and "#10", so each set's fields start in the same place. */
     :global([data-session-detail-content]) .setNumber {
-        width: auto;
+        width: 1.75rem;
         min-width: 0;
     }
 
@@ -1410,9 +1411,10 @@
         min-width: 0;
     }
 
+    /* Shrinks with its column (with the +− keys beside it), so the unit beside it is never covered. */
     :global([data-session-detail-content]) .metricInput {
         width: 100%;
-        min-width: 96px;
+        min-width: 0;
         max-width: 100%;
     }
 
@@ -1441,8 +1443,9 @@
 /* Three mobile columns keep units beside their field; comparison hints own
    the supporting row below. Desktop retains its existing metadata grouping. */
 @media (max-width: 768px) {
+    /* A fixed unit column (not max-content) keeps every row's and set's values in line. */
     :global([data-session-detail-content]) .metricInputContainer {
-        grid-template-columns: minmax(0, 1fr) minmax(88px, 1.2fr) max-content;
+        grid-template-columns: minmax(0, 1fr) minmax(88px, 1.2fr) 3rem;
         align-items: center;
     }
 

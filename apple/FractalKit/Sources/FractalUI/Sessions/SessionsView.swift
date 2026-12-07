@@ -24,7 +24,7 @@ struct SessionsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: .sessions, path: $path)
+            AppHeader(model: app.header(rootId: model.rootId), current: .sessions, path: $path)
             actions
             if isWide {
                 HStack(alignment: .top, spacing: 0) {

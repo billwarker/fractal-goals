@@ -23,7 +23,7 @@ struct TemplatesView: View {
     var body: some View {
         let sections = model.sections
         VStack(spacing: 0) {
-            AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: nil, path: $path)
+            AppHeader(model: app.header(rootId: model.rootId), current: nil, path: $path)
             toolbar
             ScrollView {
                 VStack(alignment: .leading, spacing: Metric.spacing("lg")) {

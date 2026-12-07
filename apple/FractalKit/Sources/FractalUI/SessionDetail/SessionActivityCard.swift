@@ -3,6 +3,9 @@ import FractalDesign
 import FractalDomain
 import FractalFeatures
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// SessionActivityItem.module.css and MetricValueEditor.module.css one-off measurements.
 private enum SessionCardWeb {
@@ -48,6 +51,15 @@ private enum SessionCardWeb {
     static let selectWidth: CGFloat = 112
     static let metricInputWidth: CGFloat = 96
     static let metricFieldHeight: CGFloat = 35
+    /// .metricInputContainer at phone width: label 1fr, value 1.2fr (at least 88), unit a fixed column, so every
+    /// set's fields line up; 8 between them.
+    static let metricValueMin: CGFloat = 88 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .metricInputContainer
+    static let metricValueShare: CGFloat = 1.2 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .metricInputContainer
+    static let metricUnitColumn: CGFloat = 48 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .metricInputContainer
+    static let metricColumnGap: CGFloat = 8 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .metricInputContainer
+    static let setNumberColumn: CGFloat = 28 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .setNumber
+    static let cascadePadV: CGFloat = 2 // web: client/src/components/common/MetricCascadeButton.module.css .button
+    static let cascadePadH: CGFloat = 6 // web: client/src/components/common/MetricCascadeButton.module.css .button
     static let chevronSize: CGFloat = 10
     static let mathKeyWidth: CGFloat = 30
     static let mathKeyHeight: CGFloat = 32
@@ -182,7 +194,10 @@ struct SessionActivityCard: View {
         .padding(.trailing, SessionCardWeb.headerTrailingClearance)
     }
 
-    private func select(_ set: Int?) {
+    /// Chooses this activity (and `set`). A tap on the card outside a field also leaves the field, as a tap off an
+    /// input blurs it on the web; a field choosing its own activity as it's focused doesn't (`endEditing: false`).
+    private func select(_ set: Int?, endEditing: Bool = true) {
+        if endEditing { dismissKeyboard() }
         if !selected { Perf.mark("select-activity", "select-activity") }
         model.selectActivity(id, setIndex: set)
     }
@@ -502,7 +517,7 @@ struct SessionActivityCard: View {
                     .lineHeight(12, 18.6)
                     .padding(.top, SessionCardWeb.setIndexTopPad)
                     .fixedSize()
-                    .frame(height: SessionCardWeb.setIndexHeight, alignment: .bottom)
+                    .frame(width: SessionCardWeb.setNumberColumn, height: SessionCardWeb.setIndexHeight, alignment: .bottomLeading)
                     .contentShape(Rectangle())
             }
             .buttonStyle(BareButtonStyle())
@@ -523,19 +538,26 @@ struct SessionActivityCard: View {
                         }
                     } else {
                         ForEach(splits, id: \.self) { split in
-                            Text(split["name"]?.string ?? "").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textSecondary)
-                            ForEach(metricDefinitions, id: \.self) { metric in
-                                let splitId = split["id"]?.string
-                                metricRow(metric, split: splitId,
-                                          value: MetricValues.value(metrics, metricId: metric["id"]?.string ?? "", splitId: splitId),
-                                          hint: ProgressHint.text(metricId: metric["id"]?.string ?? "", setIndex: index, comparison: comparison, mode: deltaMode, completed: done),
-                                          setIndex: index) { typed in
-                                    run {
-                                        try await model.setMetric(instance, set: index, metric: metric, split: splitId, typed: typed)
-                                        await model.loadProgress(for: id, force: true)
+                            // .splitContainer at phone width: its label over its metrics, ruled above and below.
+                            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                                // .splitLabel: 2xs, bold, secondary.
+                                FGText(split["name"]?.string ?? "", size: .xxs, tone: .secondary, weight: .bold)
+                                ForEach(metricDefinitions, id: \.self) { metric in
+                                    let splitId = split["id"]?.string
+                                    metricRow(metric, split: splitId,
+                                              value: MetricValues.value(metrics, metricId: metric["id"]?.string ?? "", splitId: splitId),
+                                              hint: ProgressHint.text(metricId: metric["id"]?.string ?? "", setIndex: index, comparison: comparison, mode: deltaMode, completed: done),
+                                              setIndex: index) { typed in
+                                        run {
+                                            try await model.setMetric(instance, set: index, metric: metric, split: splitId, typed: typed)
+                                            await model.loadProgress(for: id, force: true)
+                                        }
                                     }
                                 }
                             }
+                            .padding(.vertical, Metric.spacing("xs"))
+                            .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: SessionCardWeb.hairline) }
+                            .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: SessionCardWeb.hairline) }
                         }
                     }
                 }
@@ -590,46 +612,60 @@ struct SessionActivityCard: View {
             }
         }
         if !rows.isEmpty {
-            FlowLayout(spacing: SessionCardWeb.metaGap, lineSpacing: SessionCardWeb.metaGap) {
+            // .cascadeButtonsContainer at phone width: their own row, sm apart, wrapping.
+            FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: Metric.spacing("sm")) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                    // MetricCascadeButton: "Cascade Lbs" ("Cascade Value" without a unit), copying this set's value into the
+                    // following empty sets.
+                    let unit = row.metric["unit"]?.string.flatMap { $0.isEmpty ? nil : $0 }
                     Button {
                         run { try await model.cascade(instance, from: index, metricId: row.metric["id"]?.string ?? "", split: row.split, value: row.value) }
                     } label: {
-                        Text("↓ \(MetricValues.inputText(row.metric, row.value)) \(row.metric["unit"]?.string ?? "")")
-                            .font(Metric.font("2xs")).foregroundStyle(Palette.textSecondary)
-                            .padding(.horizontal, Metric.spacing("sm")).frame(minHeight: SessionCardWeb.cascadeMinHeight)
+                        FGText("Cascade \(unit ?? "Value")", size: .xxs, tone: .secondary)
+                            .lineLimit(1).fixedSize()
+                            .padding(.vertical, SessionCardWeb.cascadePadV).padding(.horizontal, SessionCardWeb.cascadePadH)
                             .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: SessionCardWeb.hairline))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Copy to the following sets")
+                    .touchArea(8) { run { try await model.cascade(instance, from: index, metricId: row.metric["id"]?.string ?? "", split: row.split, value: row.value) } }
+                    .accessibilityHint("Copy \(MetricValues.inputText(row.metric, row.value))\(unit.map { " " + $0 } ?? "") to subsequent empty sets")
                 }
             }
         }
     }
 
+    /// MetricValueEditor in its row (.metricInputContainer at phone width): the name, the value, the unit, then its
+    /// history and plan on the line under them. Inside a split the name, unit and hints are 2xs (.metricLabel,
+    /// .metricUnit, .metricInlineProgress); otherwise sm (.metricLabelLarge, .metricUnitLarge, .metricMetaLarge).
     private func metricRow(_ metric: JSONValue, split: String?, value: JSONValue?, hint: (label: String, tone: ProgressHint.Tone)?,
                            setIndex: Int? = nil, commit: @escaping (String) -> Void) -> some View {
         let planned = Prescription.planned(instance["prescription"].present, metricId: metric["id"]?.string ?? "", setIndex: setIndex, splitId: split)
+        let small = split != nil
+        let textSize: FGText.Size = small ? .xxs : .sm
         return VStack(alignment: .leading, spacing: SessionCardWeb.metaGap) {
-            HStack(alignment: .center, spacing: Metric.spacing("sm")) {
-                Text(metric["name"]?.string ?? "").font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                MetricField(definition: metric, value: value, commit: commit) { select(model.selectedSetIndex) }
-                Text(metric["unit"]?.string ?? "").font(Metric.font("sm")).foregroundStyle(Palette.textMuted).fixedSize()
+            MetricRowLayout(gap: SessionCardWeb.metricColumnGap, unit: SessionCardWeb.metricUnitColumn,
+                            valueMin: SessionCardWeb.metricValueMin, valueShare: SessionCardWeb.metricValueShare) {
+                FGText(metric["name"]?.string ?? "", size: textSize, tone: small ? .muted : .secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                MetricField(definition: metric, value: value, commit: commit) { select(model.selectedSetIndex, endEditing: false) }
+                FGText(metric["unit"]?.string ?? "", size: textSize, tone: .muted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if hint != nil || planned != nil {
+                // .metricHints: under the row, wrapping, xs apart vertically and sm across.
                 FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: Metric.spacing("xs")) {
                     if let hint {
                         let isLast = hint.label.hasPrefix("(last ")
-                        Text(hint.label)
-                            .font(Metric.font("xs", weight: isLast ? .regular : .semibold))
-                            .foregroundStyle(hint.tone == .improved ? Palette.success : hint.tone == .regressed ? Palette.danger : Palette.textMuted)
+                        // .metricInlinePrevious (secondary) for the last value; .metricInlineProgress (600) for a change.
+                        FGText(hint.label, size: textSize,
+                               tone: isLast ? .secondary : hint.tone == .improved ? .success : hint.tone == .regressed ? .danger : .muted,
+                               weight: isLast ? .normal : .semibold)
                     }
                     // PlannedValueChip: "(plan 105)", coloured once a value is entered.
                     if let planned {
                         let state = Prescription.evaluate(planned: planned, actual: value, higherIsBetter: metric["higher_is_better"]?.bool)
                         Text("(plan \(Prescription.format(planned, precision: MetricValues.precision(metric))))")
-                            .font(Metric.font("xs", weight: .semibold))
+                            .font(Metric.font(small ? "2xs" : "sm", weight: .semibold))
                             .foregroundStyle(state == .met ? Palette.success : state == .under ? Palette.warning : Palette.textMuted)
                             .accessibilityLabel("Planned \(Prescription.format(planned, precision: MetricValues.precision(metric)))\(state == .met ? ", met" : state == .under ? ", under plan" : "")")
                     }
@@ -781,9 +817,10 @@ struct MetricField: View {
                         .inputFont(13)
                         .focused($focused)
                         .metricKeyboard(duration: definition["input_type"]?.string == "duration")
-                        .padding(.horizontal, SessionCardWeb.inputPadH).frame(width: SessionCardWeb.metricInputWidth, height: SessionCardWeb.metricFieldHeight)
+                        // .metricInput at phone width: the value column's width; the success colour while focused.
+                        .padding(.horizontal, SessionCardWeb.inputPadH).frame(maxWidth: .infinity).frame(height: SessionCardWeb.metricFieldHeight)
                         .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(focused ? Palette.brand : Palette.border, lineWidth: SessionCardWeb.hairline))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(focused ? Palette.success : Palette.border, lineWidth: SessionCardWeb.hairline))
                         .onSubmit { focused = false }
                         .accessibilityLabel(definition["name"]?.string ?? "Metric")
                     if definition["input_type"]?.string != "duration" {
@@ -940,3 +977,44 @@ struct SessionActivityNotes: View {
     }
 }
 
+
+/// .metricInputContainer's grid at phone width: [name 1fr] [value 1.2fr, at least `valueMin`] [unit, fixed]. A fixed
+/// unit column keeps the values of every row and set in line.
+struct MetricRowLayout: Layout {
+    let gap: CGFloat
+    let unit: CGFloat
+    let valueMin: CGFloat
+    let valueShare: CGFloat
+
+    private func widths(_ total: CGFloat) -> (label: CGFloat, value: CGFloat) {
+        let free = max(0, total - unit - 2 * gap)
+        let value = max(valueMin, free * valueShare / (1 + valueShare))
+        return (max(0, free - value), value)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let total = proposal.width ?? 320
+        let (label, value) = widths(total)
+        let columns = [label, value, unit]
+        let height = zip(subviews, columns).map { $0.sizeThatFits(ProposedViewSize(width: $1, height: nil)).height }.max() ?? 0
+        return CGSize(width: total, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let (label, value) = widths(bounds.width)
+        var x = bounds.minX
+        for (subview, width) in zip(subviews, [label, value, unit]) {
+            let size = subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
+            subview.place(at: CGPoint(x: x, y: bounds.midY - size.height / 2), proposal: ProposedViewSize(width: width, height: size.height))
+            x += width + gap
+        }
+    }
+}
+
+/// Ends editing wherever it is (the field's keyboard goes).
+@MainActor
+func dismissKeyboard() {
+    #if canImport(UIKit)
+    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    #endif
+}

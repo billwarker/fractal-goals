@@ -37,7 +37,7 @@ struct ActivitiesView: View {
         let items = circuitsView ? model.circuitList : model.activities
         let catalogue = ActivitiesModel.catalogue(items: items, groups: model.groups, search: search, includeEmptyGroups: !circuitsView)
         VStack(spacing: 0) {
-            AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: nil, path: $path)
+            AppHeader(model: app.header(rootId: model.rootId), current: nil, path: $path)
             toolbar
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {

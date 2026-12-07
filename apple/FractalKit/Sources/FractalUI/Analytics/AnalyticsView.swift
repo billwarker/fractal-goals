@@ -31,7 +31,7 @@ struct AnalyticsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: .analytics, path: $path)
+            AppHeader(model: app.header(rootId: model.rootId), current: .analytics, path: $path)
             header
             ScrollView {
                 VStack(spacing: Metric.spacing("lg")) {

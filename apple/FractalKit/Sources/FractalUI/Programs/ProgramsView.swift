@@ -77,7 +77,7 @@ struct ProgramsView: View {
             VStack(spacing: ProgramsWeb.none) {
                 ZStack {
                     VStack(spacing: ProgramsWeb.none) {
-                        AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: .programs, path: $path)
+                        AppHeader(model: app.header(rootId: model.rootId), current: .programs, path: $path)
                         toolbar
                         if model.showingDays {
                             ProgramDaysMain(model: model, path: $path) { day in

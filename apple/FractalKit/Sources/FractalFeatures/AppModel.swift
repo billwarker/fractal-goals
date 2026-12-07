@@ -32,6 +32,8 @@ public final class AppModel {
     public internal(set) var preferencesVersion = 0
     /// Bumped when the fractal last opened changes (RecentFractal.swift).
     var recentRootVersion = 0
+    /// The header's model for each fractal visited, shared by every page's header.
+    @ObservationIgnored var headerModels: [String: HeaderModel] = [:]
 
     public let configuration: APIConfiguration
     public let api: APIClient
@@ -72,6 +74,7 @@ public final class AppModel {
         case .signedOut:
             stopPolling()
             if let previous = account?.userId { AccountSync.wipe(userId: previous, in: directory) }
+            dropHeaders()
             account = nil
             user = nil
             phase = .signedOut
@@ -88,6 +91,7 @@ public final class AppModel {
                             if let downloaded = progress.downloaded, self?.phase != .ready { self?.phase = .downloading(downloaded) }
                         }
                     })
+                dropHeaders()
                 account = sync
                 user = await auth.user
                 phase = try sync.mirror.hasSynced ? .ready : .downloading(0)

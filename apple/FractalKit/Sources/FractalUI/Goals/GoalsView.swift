@@ -27,7 +27,7 @@ struct GoalsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            AppHeader(model: HeaderModel(app: app, rootId: model.rootId), current: .goals, path: $path)
+            AppHeader(model: app.header(rootId: model.rootId), current: .goals, path: $path)
             ZStack(alignment: .topLeading) {
                 if let tree = model.tree {
                     switch model.mode {
