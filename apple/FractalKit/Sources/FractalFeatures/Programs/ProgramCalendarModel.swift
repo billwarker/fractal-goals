@@ -35,6 +35,8 @@ public final class ProgramCalendarModel {
     public var continuous = false { didSet { if continuous != oldValue { Task { await load() } } } }
     /// Calendar or Days.
     public var showingDays = false
+    /// The Days view's "Compare two days" toggle (shows a second comparison date column alongside the focused date).
+    public var compareDays = false
     /// The Days view's chosen program day.
     public var selectedDayId: String?
     /// The synced programs, for the Days view (their day definitions and templates).
@@ -562,5 +564,36 @@ public final class ProgramCalendarModel {
         formatter.timeZone = timeZone
         formatter.dateFormat = "EEEE, MMMM d, yyyy"
         return formatter.string(from: value)
+    }
+
+    /// ProgramDaysNavigator scheduleSummary: e.g. "Mon · +1 date · Next Mon, Dec 7".
+    public func dayScheduleSummary(_ day: JSONValue, dates: [String]) -> String {
+        let weekdays = (day["weekdays"]?.array ?? day["day_of_week"]?.array ?? [])
+            .compactMap(\.string)
+            .map { String($0.prefix(3)) }
+        let explicitDates = (day["dates"]?.array ?? day["scheduled_dates"]?.array ?? []).compactMap(\.string)
+        var parts: [String] = []
+        if !weekdays.isEmpty {
+            parts.append(weekdays.joined(separator: ", "))
+            if !explicitDates.isEmpty {
+                parts.append("+\(explicitDates.count) \(explicitDates.count == 1 ? "date" : "dates")")
+            }
+        } else if !explicitDates.isEmpty {
+            parts.append("\(explicitDates.count) \(explicitDates.count == 1 ? "date" : "dates")")
+        }
+        let schedule = parts.isEmpty ? "Not scheduled" : parts.joined(separator: " · ")
+        guard let next = dates.first(where: { $0 >= today }) else { return schedule }
+        let nextLabel: String
+        if next == today {
+            nextLabel = "today"
+        } else if let value = date(next) {
+            let formatter = DateFormatter()
+            formatter.timeZone = timeZone
+            formatter.dateFormat = "EEE, MMM d"
+            nextLabel = formatter.string(from: value)
+        } else {
+            nextLabel = next
+        }
+        return "\(schedule) · Next \(nextLabel)"
     }
 }
