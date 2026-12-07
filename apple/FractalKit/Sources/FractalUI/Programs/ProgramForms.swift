@@ -383,14 +383,35 @@ struct BlockFormSheet: View {
         static let swatchRadius: CGFloat = 4
         static let lengthFieldWidth: CGFloat = 160
         static let containerGap: CGFloat = 20
-        static let containerPadV: CGFloat = 40 // web: client/src/components/modals/ProgramBlockModal.module.css .container
-        static let containerPadH: CGFloat = 12 // web: client/src/components/modals/ProgramBlockModal.module.css .container
+        static let containerPadTop: CGFloat = 16 // web: client/src/components/modals/ProgramBlockModal.module.css .formContainer
+        static let containerPadBottom: CGFloat = 20 // web: client/src/components/modals/ProgramBlockModal.module.css .formContainer
+        static let containerPadH: CGFloat = 12 // web: client/src/components/modals/ProgramBlockModal.module.css .formContainer
         static let dateFieldHeight: CGFloat = 46
+        static let errorOpacity: Double = 0.08 // web: client/src/components/modals/ProgramBlockModal.module.css .error
+    }
+
+    private var overlapMessage: String? {
+        guard !startDate.isEmpty, !endDate.isEmpty else { return nil }
+        let currentId = block?["id"]?.string
+        let siblings = model.blocks.filter {
+            $0["program_id"]?.string == programId && ($0["id"]?.string != currentId)
+        }
+        for other in siblings {
+            let oStart = String((other["start_date"]?.string ?? "").prefix(10))
+            let oEnd = String((other["end_date"]?.string ?? "").prefix(10))
+            guard !oStart.isEmpty, !oEnd.isEmpty else { continue }
+            if startDate <= oEnd && endDate >= oStart {
+                let oName = other["name"]?.string ?? "another block"
+                return "Overlaps \(oName) (\(model.shortDate(oStart)) – \(model.shortDate(oEnd))). Blocks can't overlap."
+            }
+        }
+        return nil
     }
 
     var body: some View {
-        WebModal(title: block == nil ? "Add Program Block" : "Edit Program Block", primary: "Save Block", error: error,
-                 primaryAction: save) {
+        let overlap = overlapMessage
+        WebModal(title: block == nil ? "Add Program Block" : "Edit Program Block", primary: "Save Block",
+                 primaryDisabled: overlap != nil, error: error, primaryAction: save) {
             VStack(alignment: .leading, spacing: Web.containerGap) {
                 FGTextField("Block Name", text: $name, placeholder: "e.g., Base Build Phase 1")
                 FGDateField("Start Date", day: $startDate)
@@ -405,6 +426,11 @@ struct BlockFormSheet: View {
                 VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                     Toggle("Track weeks", isOn: $trackWeeks).toggleStyle(.fgCheckbox)
                     FGText("Numbers Week 1, 2, 3… across the block on the calendar.", size: .xs, tone: .muted)
+                }
+                if let overlap {
+                    FGText(overlap, size: .xs, tone: .danger)
+                        .padding(.vertical, Metric.spacing("xs"))
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                     FGText("Color Code", size: .xs, tone: .secondary, weight: .medium)
@@ -424,13 +450,16 @@ struct BlockFormSheet: View {
                     .buttonStyle(.fg(.danger, size: .sm))
                 }
             }
-            .padding(EdgeInsets(top: Web.containerPadV, leading: Web.containerPadH,
-                                bottom: Web.containerPadV, trailing: Web.containerPadH))
+            .padding(EdgeInsets(top: Web.containerPadTop, leading: Web.containerPadH,
+                                bottom: Web.containerPadBottom, trailing: Web.containerPadH))
         }
         .onAppear {
             name = block?["name"]?.string ?? ""
-            startDate = block?["start_date"]?.string ?? start ?? model.today
-            endDate = block?["end_date"]?.string ?? end ?? startDate
+            let program = model.syncedProgram(programId)
+            let pStart = program?["start_date"]?.string.map { String($0.prefix(10)) }
+            let pEnd = program?["end_date"]?.string.map { String($0.prefix(10)) }
+            startDate = block?["start_date"]?.string.map { String($0.prefix(10)) } ?? start ?? pStart ?? model.today
+            endDate = block?["end_date"]?.string.map { String($0.prefix(10)) } ?? end ?? pEnd ?? startDate
             if let hex = block?["color"]?.string { color = Color(hex: hex) }
             trackWeeks = block?["track_weeks"]?.bool ?? false
         }
@@ -448,90 +477,219 @@ struct BlockFormSheet: View {
     }
 }
 
-/// ProgramDayModal: the day's templates, its weekdays (repeating) or specific dates, how many
-/// templates complete it, and its goals.
+/// ProgramDayModal: the day's goals, schedule (Weekly or Specific dates), templates, activities,
+/// and completion rule.
+/// @web modals/ProgramDayModal
 struct DayFormSheet: View {
     let model: ProgramCalendarModel
     let programId: String
     let day: JSONValue?
     let run: (@escaping () async throws -> Void) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppModel.self) private var app
     @State private var values = ProgramCalendarModel.DayValues()
+    @State private var scheduleMode = "weekly"
+    @State private var repeatText = "1"
     @State private var newDate = ""
+    @State private var pickingTemplate = ""
+    @State private var pickingGoals = false
+    @State private var creatingTemplate = false
     @State private var tagCatalog: CachedRead?
     @State private var error: String?
 
+    private enum Web {
+        static let sectionGap: CGFloat = 20 // web: client/src/components/modals/ProgramDayModal.module.css .content
+        static let segmentHeight: CGFloat = 46 // web: client/src/components/modals/ProgramDayModal.module.css .segment
+        static let segmentWidth: CGFloat = 216 // web: client/src/components/modals/ProgramDayModal.module.css .segmented
+        static let intervalWidth: CGFloat = 152 // web: client/src/components/modals/ProgramDayModal.module.css .intervalField
+        static let intervalHeight: CGFloat = 52 // web: client/src/components/modals/ProgramDayModal.module.css .intervalField
+        static let dayBtnHeight: CGFloat = 44 // web: client/src/components/modals/ProgramDayModal.module.css .dayBtn
+        static let addActivityHeight: CGFloat = 44 // web: client/src/components/modals/ProgramDayModal.module.css .addActivityBtn
+        static let newTemplateHeight: CGFloat = 47 // web: client/src/components/modals/ProgramDayModal.module.css .sessionActions
+        static let takenOpacity: Double = 0.45 // web: client/src/components/modals/ProgramDayModal.module.css .dayBtnTaken
+        static let borderWidth: CGFloat = 1 // web: client/src/components/modals/ProgramDayModal.module.css .segmented
+    }
+
+    private var programGoals: [JSONValue] {
+        let ids = Set(model.syncedProgram(programId)?["goal_ids"]?.array?.compactMap(\.string) ?? [])
+        return ids.isEmpty ? model.goals : model.goals.filter { ids.contains($0["id"]?.string ?? "") }
+    }
+
+    private var goalOptions: [(goal: JSONValue, depth: Int)] {
+        GoalTree(rootId: model.rootId, goals: programGoals, levels: app.goalLevels(rootId: model.rootId)).nodes.map { ($0.goal, $0.depth) }
+    }
+
+    private var selectedGoalSummary: String {
+        let byId = Dictionary(model.goals.compactMap { g in g["id"]?.string.map { ($0, g["name"]?.string ?? "") } },
+                              uniquingKeysWith: { first, _ in first })
+        let names = values.goalIds.compactMap { byId[$0] }.filter { !$0.isEmpty }
+        if names.isEmpty { return "Using program goals" }
+        let shown = names.prefix(2).joined(separator: ", ")
+        return names.count > 2 ? "\(shown) +\(names.count - 2) more" : shown
+    }
+
     var body: some View {
-        WebModal(title: day == nil ? "New Program Day" : "Edit Day", primary: day == nil ? "Create Day" : "Save", error: error, fillHeight: true, primaryAction: save) {
-            ModalField(label: "Day name") { WebTextField(placeholder: "Day name", text: $values.name) }
-            ModalField(label: "Session templates") {
+        let trimmed = values.name.trimmingCharacters(in: .whitespaces)
+        let title = !trimmed.isEmpty ? trimmed : (day == nil ? "New Program Day" : "Edit Program Day")
+        WebModal(title: title, primary: day == nil ? "Create Day" : "Save", error: error,
+                 usesModalBody: false, fillHeight: true, pinFooter: true, primaryAction: save) {
+            VStack(alignment: .leading, spacing: Web.sectionGap) {
+                FGTextField("Day Name *", text: $values.name, placeholder: "e.g., Leg Day or Day 1")
+
+                // FocusGoalsField: Day goals summary + Choose goals button.
                 VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                    ForEach(model.templates.sorted { ($0["name"]?.string ?? "") < ($1["name"]?.string ?? "") }, id: \.self) { template in
-                        let id = template["id"]?.string ?? ""
-                        check(template["name"]?.string ?? "", on: values.templateIds.contains(id)) {
-                            if values.templateIds.contains(id) { values.templateIds.removeAll { $0 == id } } else { values.templateIds.append(id) }
+                    FGText("Day goals", size: .xs, tone: .secondary, weight: .medium)
+                    HStack(spacing: Metric.spacing("md")) {
+                        VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                            FGText(values.goalIds.isEmpty ? "No day goals" : "\(values.goalIds.count) selected", size: .sm, weight: .semibold)
+                            FGText(selectedGoalSummary, size: .xs, tone: .muted).lineLimit(1)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Button("Choose goals") { pickingGoals = true }
+                            .buttonStyle(.fg(.secondary))
+                            .disabled(programGoals.isEmpty)
                     }
+                    .padding(Metric.spacing("md"))
+                    .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: Web.borderWidth))
+                    FGText("Optional. Sessions started from this day are scoped to these goals, otherwise to the program's goals.",
+                           size: .xs, tone: .muted)
                 }
-            }
-            ModalField(label: "Weekdays") {
-                let siblings = (model.syncedProgram(programId)?["days"]?.array ?? [])
-                    .filter { $0["id"]?.string != day?["id"]?.string }
-                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                    ForEach(ProgramCalendarModel.weekdayNames, id: \.self) { name in
-                        let takenBy = siblings.first { ($0["weekdays"]?.array ?? []).compactMap(\.string).contains(name) }?["name"]?.string
-                        HStack {
-                            check(name, on: values.weekdays.contains(name)) {
-                                if values.weekdays.contains(name) { values.weekdays.removeAll { $0 == name } } else { values.weekdays.append(name) }
-                                values.dates = []
-                            }
-                            if let takenBy {
-                                Text("Taken by \(takenBy)").font(Metric.font("2xs")).foregroundStyle(Palette.warning)
-                            }
-                        }
-                    }
-                    if !values.weekdays.isEmpty {
-                        Stepper("Every \(values.repeatEveryWeeks) week\(values.repeatEveryWeeks == 1 ? "" : "s")", value: $values.repeatEveryWeeks, in: 1...8)
-                    }
-                }
-            }
-            if values.weekdays.isEmpty {
-                let siblings = (model.syncedProgram(programId)?["days"]?.array ?? [])
-                    .filter { $0["id"]?.string != day?["id"]?.string }
-                ModalField(label: "Specific dates") {
-                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                        ForEach(values.dates, id: \.self) { date in
-                            let takenBy = siblings.first { ($0["dates"]?.array ?? []).compactMap(\.string).contains(date) }?["name"]?.string
-                            HStack {
-                                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                                    Text(model.longDate(date)).font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
-                                    if let takenBy {
-                                        Text("Taken by \(takenBy)").font(Metric.font("2xs")).foregroundStyle(Palette.warning)
-                                    }
-                                }
-                                Spacer()
-                                Button(role: .destructive) { values.dates.removeAll { $0 == date } } label: { Image(systemName: "minus.circle") }
-                                    .accessibilityLabel("Remove \(date)")
-                            }
-                        }
-                        HStack {
-                            DayField(title: "Add date", value: $newDate, timeZone: model.timeZone)
-                            Button("Add") { if !newDate.isEmpty && !values.dates.contains(newDate) { values.dates.append(newDate); values.dates.sort() } }
-                                .buttonStyle(.fg(.secondary, size: .sm))
-                        }
-                    }
-                }
-            }
-            ModalField(label: "Activities", hint: "Done when completed in any session that day, a quick session included.") {
+
+                // ProgramDayScheduleField: Weekly / Specific dates radio toggle + repeat interval + weekday strip.
                 VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                    FGText("Schedule", size: .xs, tone: .secondary, weight: .medium)
+                    HStack(spacing: Metric.spacing("2xs")) {
+                        ForEach([("weekly", "Weekly"), ("dates", "Specific dates")], id: \.0) { mode, label in
+                            let on = scheduleMode == mode
+                            Button { scheduleMode = mode } label: {
+                                FGText(label, size: .xs, tone: on ? .primary : .secondary, weight: .semibold)
+                                    .frame(maxWidth: .infinity, minHeight: Web.segmentHeight)
+                                    .background(on ? AnyShapeStyle(Palette.card) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(BareButtonStyle())
+                            .accessibilityAddTraits(on ? [.isToggle, .isSelected] : .isToggle)
+                        }
+                    }
+                    .padding(Metric.spacing("2xs"))
+                    .frame(width: Web.segmentWidth)
+                    .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: Web.borderWidth))
+
+                    if scheduleMode == "weekly" {
+                        FGTextField("Repeat every (weeks)", text: $repeatText, placeholder: "1", minHeight: Web.intervalHeight)
+                            .frame(width: Web.intervalWidth, alignment: .leading)
+                            .padding(.top, Metric.spacing("sm"))
+                            .onChange(of: repeatText) { _, next in
+                                if let num = Int(next.trimmingCharacters(in: .whitespaces)), num >= 1 {
+                                    values.repeatEveryWeeks = num
+                                }
+                            }
+                        let siblings = (model.syncedProgram(programId)?["days"]?.array ?? [])
+                            .filter { $0["id"]?.string != day?["id"]?.string }
+                        HStack(spacing: Metric.spacing("xs")) {
+                            ForEach(ProgramCalendarModel.weekdayNames, id: \.self) { name in
+                                let on = values.weekdays.contains(name)
+                                let takenBy = siblings.first { ($0["weekdays"]?.array ?? []).compactMap(\.string).contains(name) }?["name"]?.string
+                                let taken = takenBy != nil && !on
+                                Button {
+                                    guard !taken else { return }
+                                    if on { values.weekdays.removeAll { $0 == name } } else { values.weekdays.append(name) }
+                                } label: {
+                                    FGText(String(name.prefix(3)), size: .xs, tone: on ? .primary : .secondary, weight: .semibold)
+                                        .foregroundStyle(on ? AnyShapeStyle(Color.white) : AnyShapeStyle(Palette.textPrimary))
+                                        .frame(maxWidth: .infinity, minHeight: Web.dayBtnHeight)
+                                        .background(on ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.input),
+                                                    in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
+                                            .strokeBorder(on ? Palette.brand : Palette.border, lineWidth: Web.borderWidth))
+                                        .opacity(taken ? Web.takenOpacity : 1)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(BareButtonStyle())
+                                .accessibilityLabel(takenBy.map { "\(name), taken by \($0)" } ?? name)
+                                .accessibilityAddTraits(on ? .isSelected : [])
+                            }
+                        }
+                        FGText(values.weekdays.isEmpty
+                               ? "No repeating days. Plan it on individual dates from the calendar."
+                               : "\(values.weekdays.joined(separator: ", ")) · every \(values.repeatEveryWeeks) \(values.repeatEveryWeeks == 1 ? "week" : "weeks")",
+                               size: .xs, tone: .muted)
+                    } else {
+                        let siblings = (model.syncedProgram(programId)?["days"]?.array ?? [])
+                            .filter { $0["id"]?.string != day?["id"]?.string }
+                        VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                            ForEach(values.dates, id: \.self) { date in
+                                let takenBy = siblings.first { ($0["dates"]?.array ?? []).compactMap(\.string).contains(date) }?["name"]?.string
+                                HStack {
+                                    VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                                        FGText(model.longDate(date), size: .sm)
+                                        if let takenBy { FGText("Taken by \(takenBy)", size: .xxs).foregroundStyle(Palette.warning) }
+                                    }
+                                    Spacer()
+                                    Button(role: .destructive) { values.dates.removeAll { $0 == date } } label: { Image(systemName: "minus.circle") }
+                                        .accessibilityLabel("Remove \(date)")
+                                }
+                            }
+                            HStack(spacing: Metric.spacing("sm")) {
+                                DayField(title: "Add date", value: $newDate, timeZone: model.timeZone)
+                                Button("Add") { if !newDate.isEmpty && !values.dates.contains(newDate) { values.dates.append(newDate); values.dates.sort() } }
+                                    .buttonStyle(.fg(.secondary, size: .sm))
+                            }
+                        }
+                    }
+                }
+
+                // Sessions: selected templates + Add session template select + "+ New" button.
+                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                    FGText("Sessions", size: .xs, tone: .secondary, weight: .medium)
+                    ForEach(values.templateIds, id: \.self) { tid in
+                        let name = model.templates.first { $0["id"]?.string == tid }?["name"]?.string ?? "Template"
+                        HStack(spacing: Metric.spacing("sm")) {
+                            FGText(name, size: .sm, weight: .medium)
+                            Spacer(minLength: 0)
+                            Button { values.templateIds.removeAll { $0 == tid } } label: {
+                                FGIcon(WebIcons.close).foregroundStyle(Palette.textMuted)
+                            }
+                            .buttonStyle(BareButtonStyle())
+                            .accessibilityLabel("Remove Template")
+                        }
+                        .padding(.horizontal, Metric.spacing("md")).padding(.vertical, Metric.spacing("sm"))
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: Web.borderWidth))
+                    }
+                    let sortedTemplates = model.templates.sorted { ($0["name"]?.string ?? "") < ($1["name"]?.string ?? "") }
+                    HStack(spacing: Metric.spacing("sm")) {
+                        FGSelect(
+                            label: nil,
+                            options: [("", "+ Add Session Template")] + sortedTemplates.compactMap { t in
+                                t["id"]?.string.map { ($0, t["name"]?.string ?? "Template") }
+                            },
+                            selection: $pickingTemplate
+                        )
+                        .accessibilityLabel("Add session template")
+                        .onChange(of: pickingTemplate) { _, chosen in
+                            guard !chosen.isEmpty else { return }
+                            if !values.templateIds.contains(chosen) { values.templateIds.append(chosen) }
+                            pickingTemplate = ""
+                        }
+                        Button("+ New") { creatingTemplate = true }
+                            .buttonStyle(.fg(.secondary, size: .sm, minHeight: Web.newTemplateHeight))
+                    }
+                }
+
+                // Activities: condition rows + "+ Add Activity" button.
+                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                    FGText("Activities", size: .xs, tone: .secondary, weight: .medium)
                     ForEach($values.conditions) { $condition in
                         let activity = model.activities.first { $0["id"]?.string == condition.activityId }
                         VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                             HStack {
-                                Text(activity?["name"]?.string ?? "Activity").font(Metric.font("base", weight: .semibold))
+                                FGText(activity?["name"]?.string ?? "Activity", size: .base, weight: .semibold)
                                 Spacer()
                                 Button(role: .destructive) { values.conditions.removeAll { $0.id == condition.id } } label: { Image(systemName: "minus.circle") }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(BareButtonStyle())
                                     .accessibilityLabel("Remove \(activity?["name"]?.string ?? "activity")")
                             }
                             Toggle("Required", isOn: $condition.required).toggleStyle(.fgSwitch)
@@ -547,47 +705,68 @@ struct DayFormSheet: View {
                                     Button {
                                         if on { condition.tagIds.removeAll { $0 == id } } else { condition.tagIds.append(id) }
                                     } label: {
-                                        TagChip(tag: tag).opacity(on ? 1 : 0.45)
+                                        TagChip(tag: tag).opacity(on ? 1 : Web.takenOpacity)
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(BareButtonStyle())
                                     .accessibilityAddTraits(on ? .isSelected : [])
                                 }
                             }
                         }
                     }
-                    Menu("+ Add Activity") {
+                    Menu {
                         ForEach(model.activities.sorted { ($0["name"]?.string ?? "") < ($1["name"]?.string ?? "") }, id: \.self) { activity in
                             Button(activity["name"]?.string ?? "") {
                                 if let id = activity["id"]?.string { values.conditions.append(.init(activityId: id)) }
                             }
                         }
+                    } label: {
+                        FGText("+ Add Activity", size: .sm, weight: .medium)
+                            .padding(.horizontal, Metric.spacing("md"))
+                            .frame(minHeight: Web.addActivityHeight)
+                            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: Web.borderWidth))
+                    }
+                    .accessibilityLabel("+ Add Activity")
+                }
+
+                if values.itemCount > 1 {
+                    ModalField(label: "Completion") {
+                        Stepper("Complete after \(values.minimum ?? values.itemCount) of \(values.itemCount)",
+                                value: Binding(get: { min(values.minimum ?? values.itemCount, values.itemCount) }, set: { values.minimum = $0 }),
+                                in: 1...values.itemCount)
                     }
                 }
-            }
-            if values.itemCount > 1 {
-                ModalField(label: "Completion") {
-                    Stepper("Complete after \(values.minimum ?? values.itemCount) of \(values.itemCount)",
-                            value: Binding(get: { min(values.minimum ?? values.itemCount, values.itemCount) }, set: { values.minimum = $0 }),
-                            in: 1...values.itemCount)
+
+                if let id = day?["id"]?.string {
+                    Button("Delete Day", role: .destructive) { run { try await model.deleteDay(programId: programId, dayId: id); dismiss() } }
+                        .buttonStyle(.fg(.danger, size: .sm))
                 }
             }
-            ModalField(label: "Goals") {
-                let programGoals = Set(model.syncedProgram(programId)?["goal_ids"]?.array?.compactMap(\.string) ?? [])
-                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                    ForEach(model.goals.filter { programGoals.contains($0["id"]?.string ?? "") }, id: \.self) { goal in
-                        let id = goal["id"]?.string ?? ""
-                        check(goal["name"]?.string ?? "", on: values.goalIds.contains(id)) {
-                            if values.goalIds.contains(id) { values.goalIds.removeAll { $0 == id } } else { values.goalIds.append(id) }
-                        }
-                    }
-                }
-            }
-            if let id = day?["id"]?.string {
-                Button("Delete Day", role: .destructive) { run { try await model.deleteDay(programId: programId, dayId: id); dismiss() } }
-                    .buttonStyle(.fg(.danger, size: .sm))
+            .padding(.horizontal, Metric.spacing("xs"))
+            .padding(.top, Metric.spacing("xs"))
+            .padding(.bottom, Metric.spacing("sm"))
+        }
+        .overlay {
+            if pickingGoals {
+                FGGoalPickerModal(variant: .associate, title: "Select the goals this day serves",
+                                  options: goalOptions, levels: app.goalLevels(rootId: model.rootId), initial: values.goalIds,
+                                  searchPlaceholder: "Search goals...",
+                                  apply: { values.goalIds = $0 }, close: { pickingGoals = false })
             }
         }
-        .onAppear { if let day { values = ProgramCalendarModel.DayValues(day: day) }; newDate = model.today }
+        .fgModal(isPresented: $creatingTemplate) {
+            let templatesModel = TemplatesModel(app: app, rootId: model.rootId)
+            TemplateBuilderSheet(model: templatesModel, template: nil, seed: nil, copy: false)
+                .task { await templatesModel.observe() }
+        }
+        .onAppear {
+            if let day {
+                values = ProgramCalendarModel.DayValues(day: day)
+                scheduleMode = values.weekdays.isEmpty && !values.dates.isEmpty ? "dates" : "weekly"
+                repeatText = String(max(1, values.repeatEveryWeeks))
+            }
+            newDate = model.today
+        }
         .task {
             let read = model.makeTagCatalog()
             tagCatalog = read
@@ -597,12 +776,9 @@ struct DayFormSheet: View {
 
     private func save() {
         guard !values.name.trimmingCharacters(in: .whitespaces).isEmpty else { error = "Give the day a name."; return }
-        let snapshot = values
+        var snapshot = values
+        if scheduleMode == "dates" { snapshot.weekdays = [] } else { snapshot.dates = [] }
         run { try await model.saveDay(programId: programId, dayId: day?["id"]?.string, values: snapshot); dismiss() }
-    }
-
-    private func check(_ title: String, on: Bool, toggle: @escaping () -> Void) -> some View {
-        WebCheckbox(label: title, isOn: Binding(get: { on }, set: { _ in toggle() }))
     }
 }
 
@@ -621,23 +797,28 @@ struct PeriodFormSheet: View {
     @State private var notes = ""
     @State private var error: String?
 
+    private enum Web {
+        static let fieldGap: CGFloat = 21 // web: client/src/components/programs/CalendarPeriodModal.module.css .form
+    }
+
     var body: some View {
         WebModal(title: period == nil ? "Plan event" : "Edit event", primary: period == nil ? "Add event" : "Save event", error: error, primaryAction: save) {
-            VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
+            VStack(alignment: .leading, spacing: Web.fieldGap) {
                 FGTextField("Name", text: $name, placeholder: "e.g. Lisbon")
                 FGSelect(label: "Kind", options: ProgramCalendarModel.periodKinds.map { ($0.value, $0.label) }, selection: $kind)
                 FGDateField("Start date", day: $start)
                 FGDateField("End date", day: $end)
-                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                    Toggle(isOn: $protects) {
-                        FGText("Protect streaks", size: .sm).frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                        Toggle(isOn: $protects) {
+                            FGText("Protect streaks", size: .sm).frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .toggleStyle(.fgCheckbox)
+                        FGText("Scheduled days you don’t complete become rest days and won’t break your streak. Days you do complete still count.",
+                               size: .xs, tone: .secondary)
                     }
-                    .toggleStyle(.fgCheckbox)
-                    FGText("Scheduled days you don’t complete become rest days and won’t break your streak. Days you do complete still count.",
-                           size: .xs, tone: .secondary)
-                        .padding(.bottom, Metric.spacing("lg"))
+                    FGTextField("Notes", text: $notes, axis: .vertical, rows: 3)
                 }
-                FGTextField("Notes", text: $notes, axis: .vertical, rows: 3)
                 if let id = period?["id"]?.string {
                     Button("Delete Event", role: .destructive) { run { try await model.deletePeriod(id); dismiss() } }
                         .buttonStyle(.fg(.danger, size: .sm))

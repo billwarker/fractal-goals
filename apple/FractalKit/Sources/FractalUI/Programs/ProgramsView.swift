@@ -45,6 +45,8 @@ private enum ProgramsWeb {
     static let iconTargetSm: CGFloat = 28
     static let iconTargetW: CGFloat = 30
     static let iconTargetMd: CGFloat = 32
+    static let blockActionSide: CGFloat = 40 // web: client/src/components/programs/ProgramBlocksPanel.module.css .iconButton
+    static let statPadV: CGFloat = 13.5 // web: client/src/components/programs/ProgramOverview.module.css .cell
     static let statValueSize: CGFloat = 17
     static let connectorWidth: CGFloat = 18
     static let connectorHeight: CGFloat = 24
@@ -1177,17 +1179,19 @@ struct ProgramSidebarSheet: View {
                 HStack(spacing: ProgramsWeb.sectionGap) {
                     Button { edit(.block(programId: programId, block: nil, start: nil, end: nil)) } label: {
                         Text("+ New block").font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.textPrimary)
-                            .frame(maxWidth: .infinity, minHeight: ProgramsWeb.bulkButtonHeight)
+                            .frame(maxWidth: .infinity, minHeight: ProgramsWeb.collapseHeight)
                             .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: ProgramsWeb.hairline, dash: [4, 3])))
+                            .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(BareButtonStyle())
                     .accessibilityLabel("New block")
                     Button { edit(.period(nil, dates: [])) } label: {
                         Text("+ New event").font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.textPrimary)
-                            .frame(maxWidth: .infinity, minHeight: ProgramsWeb.bulkButtonHeight)
+                            .frame(maxWidth: .infinity, minHeight: ProgramsWeb.collapseHeight)
                             .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: ProgramsWeb.hairline, dash: [4, 3])))
+                            .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(BareButtonStyle())
                     .accessibilityLabel("New event")
                 }
                 .padding(.horizontal, Metric.spacing("lg")).padding(.vertical, ProgramsWeb.navPadding)
@@ -1226,6 +1230,7 @@ struct ProgramSidebarSheet: View {
             ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
                 blockCard(block, programId: programId ?? block["program_id"]?.string ?? "")
             }
+            .padding(.top, Metric.spacing("xs"))
         }
     }
 
@@ -1234,7 +1239,8 @@ struct ProgramSidebarSheet: View {
             Text(label).font(Metric.font(size: ProgramsWeb.chipFontSize, weight: .semibold)).tracking(0.4).foregroundStyle(Palette.textMuted)
             Text(value).font(Metric.font(size: ProgramsWeb.statValueSize, weight: .bold)).foregroundStyle(Palette.textPrimary)
         }
-        .padding(Metric.spacing("md"))
+        .padding(.vertical, ProgramsWeb.statPadV)
+        .padding(.horizontal, Metric.spacing("md"))
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -1258,72 +1264,122 @@ struct ProgramSidebarSheet: View {
         let subtitle = "\(model.shortDate(start)) – \(model.shortDate(end))\(weeksCount > 0 ? " · \(weeksCount) \(weeksCount == 1 ? "week" : "weeks")" : "")"
         let name = block["name"]?.string ?? "Block"
         let toggle = { if flippedBlocks.contains(blockId) { flippedBlocks.remove(blockId) } else { flippedBlocks.insert(blockId) } }
-        return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-            HStack(spacing: Metric.spacing("sm")) {
-                // The header folds the block on a tap; to VoiceOver its name is a heading and the chevron the
-                // control, as BlockHeader.jsx reads.
-                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+        return VStack(alignment: .leading, spacing: ProgramsWeb.sectionGap) {
+            VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                HStack(spacing: Metric.spacing("sm")) {
+                    // The header folds the block on a tap; to VoiceOver its name is a heading and the chevron the
+                    // control, as BlockHeader.jsx reads.
                     HStack(spacing: Metric.spacing("sm")) {
                         Text(name)
                             .font(Metric.font("md", weight: .semibold))
                             .foregroundStyle(Color(hex: colorHex))
+                            .lineLimit(1)
                             .accessibilityAddTraits(.isHeader)
                         Text(status)
                             .font(Metric.font("2xs", weight: .medium))
                             .foregroundStyle(Palette.textSecondary)
                             .padding(.horizontal, Metric.spacing("sm")).padding(.vertical, Metric.spacing("2xs"))
-                            .overlay(Capsule().strokeBorder(Palette.border, lineWidth: 1))
+                            .overlay(Capsule().strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
                     }
-                    Text(subtitle).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .onTapGesture(perform: toggle)
+                    HStack(spacing: Metric.spacing("xs")) {
+                        Button(action: toggle) {
+                            Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                                .font(.system(size: ProgramsWeb.iconMd, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                                .frame(width: ProgramsWeb.blockActionSide, height: ProgramsWeb.blockActionSide)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(BareButtonStyle())
+                        .accessibilityLabel("\(expanded ? "Collapse" : "Expand") \(name)")
+                        Button { edit(.block(programId: programId, block: block, start: nil, end: nil)) } label: {
+                            Image(systemName: "square.and.pencil").font(.system(size: ProgramsWeb.iconLg)).foregroundStyle(Palette.textPrimary)
+                                .frame(width: ProgramsWeb.blockActionSide, height: ProgramsWeb.blockActionSide)
+                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(BareButtonStyle())
+                        .accessibilityLabel("Edit \(name)")
+                        Button {
+                            run { try await model.deleteBlock(programId: programId, blockId: blockId) }
+                        } label: {
+                            Image(systemName: "trash").font(.system(size: ProgramsWeb.iconLg)).foregroundStyle(Palette.textPrimary)
+                                .frame(width: ProgramsWeb.blockActionSide, height: ProgramsWeb.blockActionSide)
+                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(BareButtonStyle())
+                        .accessibilityLabel("Delete \(name)")
+                    }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-                .onTapGesture(perform: toggle)
-                Button(action: toggle) {
-                    Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                        .font(.system(size: ProgramsWeb.iconMd, weight: .semibold)).foregroundStyle(Palette.textSecondary)
-                        .frame(width: ProgramsWeb.iconTargetSm, height: ProgramsWeb.iconTargetSm)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(expanded ? "Collapse" : "Expand") \(name)")
-                Button { edit(.block(programId: programId, block: block, start: nil, end: nil)) } label: {
-                    Image(systemName: "square.and.pencil").font(.system(size: ProgramsWeb.iconLg)).foregroundStyle(Palette.textPrimary)
-                        .frame(width: ProgramsWeb.iconTargetMd, height: ProgramsWeb.iconTargetMd)
-                        .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Edit \(name)")
-                Button {
-                    run { try await model.deleteBlock(programId: programId, blockId: blockId) }
-                } label: {
-                    Image(systemName: "trash").font(.system(size: ProgramsWeb.iconLg)).foregroundStyle(Palette.textPrimary)
-                        .frame(width: ProgramsWeb.iconTargetMd, height: ProgramsWeb.iconTargetMd)
-                        .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Delete \(name)")
+                Text(subtitle).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             }
             if expanded {
-                let days = (model.syncedProgram(programId)?["days"]?.array ?? [])
-                if !days.isEmpty {
-                    Divider().overlay(Palette.border)
-                    ForEach(Array(days.enumerated()), id: \.offset) { _, day in
-                        Button { edit(.day(programId: programId, day: day)) } label: {
-                            HStack {
-                                Text(day["name"]?.string ?? "Program day").font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
-                                Spacer()
-                                Image(systemName: "pencil").font(.system(size: ProgramsWeb.iconSm)).foregroundStyle(Palette.textMuted)
+                blockStatsView(blockId: blockId)
+            }
+        }
+        .padding(.horizontal, Metric.spacing("md"))
+        .padding(.vertical, expanded ? Metric.spacing("md") : Metric.spacing("sm"))
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
+    }
+
+    /// BlockHeaderStats: status counts row + Consistency, Goals completed/due, Longest streak.
+    private func blockStatsView(blockId: String) -> some View {
+        let blockMetric = (model.metrics?["blocks"]?.array ?? []).first {
+            $0["block_id"]?.string == blockId || $0["id"]?.string == blockId
+        }
+        let counts = blockMetric?["status_counts"]
+        let complete = Int(counts?["complete"]?.number ?? counts?["completed"]?.number ?? 0)
+        let missed = Int(counts?["missed"]?.number ?? 0)
+        let rest = Int(counts?["rest"]?.number ?? 0)
+        let scheduled = Int(counts?["scheduled"]?.number ?? 0)
+        let consistency = blockMetric?["consistency"]
+        let observed = Int(consistency?["scheduled_days_observed"]?.number ?? 0)
+        let met = Int(consistency?["met_days"]?.number ?? 0)
+        let consistencyValue = (observed > 0 ? consistency?["rate"]?.number.map { "\(Int(round($0 * 100)))%" } : nil) ?? "—"
+        let consistencyDetail = observed > 0 ? "\(met)/\(observed)" : ""
+        let goalsDone = Int(blockMetric?["goals"]?["completed"]?.number ?? 0)
+        let goalsDue = Int(blockMetric?["goals"]?["due"]?.number ?? 0)
+        let streak = Int(blockMetric?["longest_streak"]?.number ?? blockMetric?["consistency"]?["longest_streak"]?.number ?? 0)
+        let metricRows: [(String, String, String)] = [
+            ("Consistency", consistencyValue, consistencyDetail),
+            ("Goals completed/due", "\(goalsDone)/\(goalsDue)", ""),
+            ("Longest streak", "\(streak) \(streak == 1 ? "day" : "days")", ""),
+        ]
+        return VStack(alignment: .leading, spacing: ProgramsWeb.sectionGap) {
+            HStack(spacing: Metric.spacing("sm")) {
+                statusCountItem(.complete, count: complete)
+                statusCountItem(.missed, count: missed)
+                statusCountItem(.rest, count: rest)
+                statusCountItem(.scheduled, count: scheduled)
+            }
+            VStack(spacing: Metric.spacing("sm")) {
+                ForEach(Array(metricRows.enumerated()), id: \.offset) { idx, row in
+                    if idx > 0 { Rectangle().fill(Palette.border).frame(height: ProgramsWeb.hairline) }
+                    HStack(alignment: .firstTextBaseline, spacing: Metric.spacing("md")) {
+                        FGText(row.0, size: .xxs, tone: .secondary, weight: .semibold)
+                        Spacer(minLength: 0)
+                        HStack(alignment: .firstTextBaseline, spacing: ProgramsWeb.toolbarGap) {
+                            FGText(row.1, size: .base, tone: .primary, weight: .bold).monospacedDigit()
+                            if !row.2.isEmpty {
+                                FGText(row.2, size: .xxs, tone: .muted).monospacedDigit()
                             }
-                            .padding(.vertical, Metric.spacing("xs"))
                         }
-                        .buttonStyle(.plain)
                     }
                 }
             }
         }
-        .padding(Metric.spacing("md"))
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
-        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
+        .padding(.vertical, Metric.spacing("xs"))
+    }
+
+    private func statusCountItem(_ status: ProgramCalendarModel.Status, count: Int) -> some View {
+        HStack(spacing: Metric.spacing("xs")) {
+            ProgramStatusMark(status: status)
+            FGText("\(count)", size: .xs, tone: .secondary, weight: .semibold).monospacedDigit()
+        }
+        .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder private var goalsTab: some View {
@@ -1398,7 +1454,9 @@ struct ProgramDaysMain: View {
             .padding(Metric.spacing("lg"))
             .frame(maxWidth: .infinity)
         }
-        .background(Palette.appBackground)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .gridPaper(spacing: Metric.spacing("lg"))
+        .clipped()
     }
 
     private func empty(_ title: String, _ detail: String, _ action: String, perform: @escaping () -> Void) -> some View {
