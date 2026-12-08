@@ -297,11 +297,21 @@ struct ProgramFormSheet: View {
                     }
                 }
 
-                HStack(spacing: Metric.spacing("md")) {
-                    FGDateField("Start Date *", day: $values.startDate)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    FGDateField("End Date *", day: $values.endDate)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(alignment: .top, spacing: Metric.spacing("md")) {
+                    VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                        FGDateField("Start Date *", day: $values.startDate)
+                        if let msg = errors["start_date"] ?? errors["startDate"] {
+                            FGText(msg, size: .xs, tone: .danger)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                        FGDateField("End Date *", day: $values.endDate)
+                        if let msg = errors["end_date"] ?? errors["endDate"] {
+                            FGText(msg, size: .xs, tone: .danger)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
                 if durationWeeks > 0 {
@@ -338,7 +348,8 @@ struct ProgramFormSheet: View {
                     values.endDate = ""
                 }
             } else {
-                values.startDate = model.today
+                values.startDate = ""
+                values.endDate = ""
                 values.color = "#3A86FF"
             }
         }
@@ -367,6 +378,7 @@ struct BlockFormSheet: View {
     let run: (@escaping () async throws -> Void) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
+    @State private var weekStartDay = 0
     @State private var startDate = ""
     @State private var endDate = ""
     @State private var weeksText = ""
@@ -426,6 +438,27 @@ struct BlockFormSheet: View {
                 VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                     Toggle("Track weeks", isOn: $trackWeeks).toggleStyle(.fgCheckbox)
                     FGText("Numbers Week 1, 2, 3… across the block on the calendar.", size: .xs, tone: .muted)
+                    if trackWeeks {
+                        HStack(spacing: Metric.spacing("xs")) {
+                            ForEach(Array(["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].enumerated()), id: \.offset) { idx, dayName in
+                                let on = weekStartDay == idx
+                                Button { weekStartDay = idx } label: {
+                                    FGText(String(dayName.prefix(3)), size: .xs, tone: on ? .primary : .secondary, weight: .semibold)
+                                        .frame(maxWidth: .infinity, minHeight: ProgramsWeb.compactButtonHeight)
+                                        .background(on ? AnyShapeStyle(ColorMix("color-brand-primary", 14, "color-bg-card")) : AnyShapeStyle(Palette.input),
+                                                    in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
+                                            .strokeBorder(on ? Palette.brand : Palette.border, lineWidth: ProgramsWeb.hairline))
+                                }
+                                .buttonStyle(BareButtonStyle())
+                                .accessibilityLabel(dayName)
+                                .accessibilityAddTraits(on ? [.isToggle, .isSelected] : .isToggle)
+                            }
+                        }
+                        if !startDate.isEmpty && !endDate.isEmpty {
+                            FGText("Week 1: \(model.shortDate(startDate)) – \(model.shortDate(endDate))", size: .xs, tone: .muted)
+                        }
+                    }
                 }
                 if let overlap {
                     FGText(overlap, size: .xs, tone: .danger)
@@ -553,9 +586,9 @@ struct DayFormSheet: View {
                         ForEach([("weekly", "Weekly"), ("dates", "Specific dates")], id: \.0) { mode, label in
                             let on = scheduleMode == mode
                             Button { scheduleMode = mode } label: {
-                                FGText(label, size: .xs, tone: on ? .primary : .secondary, weight: .semibold)
+                                FGText(label, size: .xs, tone: on ? .brand : .secondary, weight: .semibold)
                                     .frame(maxWidth: .infinity, minHeight: Web.segmentHeight)
-                                    .background(on ? AnyShapeStyle(Palette.card) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                                    .background(on ? AnyShapeStyle(ColorMix("color-brand-primary", 14, "color-bg-card")) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(BareButtonStyle())
@@ -623,9 +656,12 @@ struct DayFormSheet: View {
                                 }
                             }
                             HStack(spacing: Metric.spacing("sm")) {
-                                DayField(title: "Add date", value: $newDate, timeZone: model.timeZone)
-                                Button("Add") { if !newDate.isEmpty && !values.dates.contains(newDate) { values.dates.append(newDate); values.dates.sort() } }
+                                FGDateField("Date to add", day: $newDate)
+                                Button("Add date") { if !newDate.isEmpty && !values.dates.contains(newDate) { values.dates.append(newDate); values.dates.sort() } }
                                     .buttonStyle(.fg(.secondary, size: .sm))
+                            }
+                            if values.dates.isEmpty {
+                                FGText("Add at least one date or switch to weekly.", size: .xs, tone: .muted)
                             }
                         }
                     }
@@ -786,6 +822,8 @@ struct PeriodFormSheet: View {
     @State private var protects = true
     @State private var notes = ""
     @State private var error: String?
+    @State private var startError: String?
+    @State private var endError: String?
 
     private enum Web {
         static let fieldGap: CGFloat = 21 // web: client/src/components/programs/CalendarPeriodModal.module.css .form
@@ -796,8 +834,14 @@ struct PeriodFormSheet: View {
             VStack(alignment: .leading, spacing: Web.fieldGap) {
                 FGTextField("Name", text: $name, placeholder: "e.g. Lisbon")
                 FGSelect(label: "Kind", options: ProgramCalendarModel.periodKinds.map { ($0.value, $0.label) }, selection: $kind)
-                FGDateField("Start date", day: $start)
-                FGDateField("End date", day: $end)
+                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                    FGDateField("Start date", day: $start)
+                    if let startError { FGText(startError, size: .xs, tone: .danger) }
+                }
+                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                    FGDateField("End date", day: $end)
+                    if let endError { FGText(endError, size: .xs, tone: .danger) }
+                }
                 VStack(alignment: .leading, spacing: Metric.spacing("md")) {
                     VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                         Toggle(isOn: $protects) {
@@ -820,16 +864,19 @@ struct PeriodFormSheet: View {
         .onAppear {
             name = period?["name"]?.string ?? ""
             kind = period?["kind"]?.string ?? "vacation"
-            start = period?["start_date"]?.string ?? dates.min() ?? model.today
-            end = period?["end_date"]?.string ?? dates.max() ?? start
+            start = period?["start_date"]?.string ?? dates.min() ?? ""
+            end = period?["end_date"]?.string ?? dates.max() ?? ""
             protects = period?["protects_streaks"]?.bool ?? true
             notes = period?["notes"]?.string ?? ""
         }
     }
 
     private func save() {
-        if name.trimmingCharacters(in: .whitespaces).isEmpty { error = "Give this event a name."; return }
-        if end < start { error = "End date must be on or after the start date."; return }
+        startError = start.isEmpty ? "Choose a start date." : nil
+        endError = end.isEmpty ? "Choose an end date." : nil
+        if name.trimmingCharacters(in: .whitespaces).isEmpty { error = "Give this event a name." } else { error = nil }
+        guard error == nil, startError == nil, endError == nil else { return }
+        if end < start { endError = "End date must be on or after the start date."; return }
         let values = (name, kind, start, end, protects, notes)
         run {
             try await model.savePeriod(id: period?["id"]?.string, name: values.0, kind: values.1, start: values.2, end: values.3,

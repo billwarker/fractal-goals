@@ -28,7 +28,7 @@ struct ProgramDayScheduleActions: View {
                         FGText("Move", size: .xs, weight: .semibold)
                             .foregroundStyle(.white)
                             .padding(.horizontal, Metric.spacing("md"))
-                            .frame(minHeight: ProgramsWeb.actionButtonHeight)
+                            .frame(minHeight: ProgramsWeb.touchTarget)
                             .background(Palette.brand, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                     }
                     .buttonStyle(BareButtonStyle())
@@ -38,7 +38,7 @@ struct ProgramDayScheduleActions: View {
                     } label: {
                         FGText("Cancel", size: .xs, weight: .medium)
                             .padding(.horizontal, Metric.spacing("md"))
-                            .frame(minHeight: ProgramsWeb.actionButtonHeight)
+                            .frame(minHeight: ProgramsWeb.touchTarget)
                             .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                             .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
                     }
@@ -60,7 +60,7 @@ struct ProgramDayScheduleActions: View {
                         FGText("Remove day", size: .xs, weight: .semibold)
                             .foregroundStyle(.white)
                             .padding(.horizontal, Metric.spacing("md"))
-                            .frame(minHeight: ProgramsWeb.actionButtonHeight)
+                            .frame(minHeight: ProgramsWeb.touchTarget)
                             .background(Palette.danger, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                     }
                     .buttonStyle(BareButtonStyle())
@@ -69,7 +69,7 @@ struct ProgramDayScheduleActions: View {
                     } label: {
                         FGText("Cancel", size: .xs, weight: .medium)
                             .padding(.horizontal, Metric.spacing("md"))
-                            .frame(minHeight: ProgramsWeb.actionButtonHeight)
+                            .frame(minHeight: ProgramsWeb.touchTarget)
                             .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                             .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
                     }
@@ -84,7 +84,7 @@ struct ProgramDayScheduleActions: View {
                 } label: {
                     FGText("Move day", size: .xs, weight: .medium)
                         .padding(.horizontal, ProgramsWeb.navPadding)
-                        .frame(minHeight: ProgramsWeb.actionButtonHeight)
+                        .frame(minHeight: ProgramsWeb.touchTarget)
                         .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                         .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
                 }
@@ -94,6 +94,7 @@ struct ProgramDayScheduleActions: View {
                     confirmingRemove = dayId
                 } label: {
                     FGText("Remove from this date", size: .xs, tone: .danger, weight: .medium)
+                        .frame(minHeight: ProgramsWeb.touchTarget)
                 }
                 .buttonStyle(BareButtonStyle())
             }

@@ -11,6 +11,7 @@ struct ProgramDayPlans: View {
     let dayId: String
     let date: String
     var availableDates: [String] = []
+    var compareFromDate: String? = nil
     @Binding var path: [Route]
     @State private var read: CachedRead?
     @State private var compareDate: String?
@@ -33,7 +34,7 @@ struct ProgramDayPlans: View {
                     CompletedSessionCard(rootId: model.rootId, session: completedSession, template: template, path: $path)
                 } else {
                     SessionPlanCard(model: model, programId: programId, dayId: dayId, date: date, entry: entry,
-                                    path: $path, run: run, reload: { await reload() })
+                                    compareFromDate: compareFromDate, path: $path, run: run, reload: { await reload() })
                         .id("\(date):\(entry["template"]?["id"]?.string ?? ""):\(entry["row_version"].map { "\($0)" } ?? "")")
                 }
             }
@@ -66,6 +67,7 @@ struct SessionPlanCard: View {
     let dayId: String
     let date: String
     let entry: JSONValue
+    var compareFromDate: String? = nil
     @Binding var path: [Route]
     let run: (@escaping () async throws -> Void) -> Void
     let reload: () async -> Void
@@ -90,6 +92,9 @@ struct SessionPlanCard: View {
                         .overlay(Capsule().strokeBorder(Palette.border, lineWidth: 1))
                 }
                 Spacer()
+                if let compareFromDate, !readOnly, loaded {
+                    PlanCopyControls(dateLabel: model.shortDate(compareFromDate), allowed: false, onCopy: {})
+                }
                 Text(entry["source"]?.string == "plan" ? "Planned" : "Template default").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             }
             if readOnly {

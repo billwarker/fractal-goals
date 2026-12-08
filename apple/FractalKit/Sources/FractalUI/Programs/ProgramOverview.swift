@@ -9,9 +9,13 @@ struct ProgramOverview<BlocksContent: View>: View {
     let model: ProgramCalendarModel
     var onEditPeriod: ((JSONValue) -> Void)?
     @ViewBuilder let blocks: BlocksContent
+    @Environment(AppModel.self) private var app
+    @State private var metricsRead: CachedRead?
+
+    private var activeMetrics: JSONValue? { model.metrics ?? metricsRead?.value }
 
     private var headlineMetrics: (consistencyLabel: String, consistencyValue: String, goalsValue: String, streakValue: String, progressValue: String) {
-        if let m = model.metrics {
+        if let m = activeMetrics {
             let mode = m["consistency"]?["mode"]?.string
             let cLabel = mode == "density" ? "ACTIVE-DAY DENSITY" : "CONSISTENCY"
             let cRate = m["consistency"]?["rate"]?.number
@@ -33,11 +37,35 @@ struct ProgramOverview<BlocksContent: View>: View {
     }
 
     var body: some View {
-        let m = headlineMetrics
-        let periods = model.metrics?["periods"]?.array ?? []
-        let restDays = Int(model.metrics?["consistency"]?["period_rest_days"]?.number ?? 0)
+        let programId = model.displayProgram?["id"]?.string
+        Group {
+            if activeMetrics == nil, let read = metricsRead, read.loading {
+                FGLoadingState(label: "Loading program overview…")
+            } else if activeMetrics == nil, metricsRead?.failure != nil {
+                FGText("Program overview could not be loaded. Try again shortly.", size: .sm, tone: .muted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                loadedOverview
+            }
+        }
+        .task(id: programId) {
+            guard let programId, model.metrics == nil else { return }
+            let read = CachedRead(
+                app: app,
+                path: "\(model.rootId)/programs/\(programId)/metrics",
+                query: ["timezone": model.timeZone.identifier]
+            )
+            metricsRead = read
+            await read.load()
+        }
+    }
 
-        VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
+    private var loadedOverview: some View {
+        let m = headlineMetrics
+        let periods = activeMetrics?["periods"]?.array ?? []
+        let restDays = Int(activeMetrics?["consistency"]?["period_rest_days"]?.number ?? 0)
+
+        return VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
             VStack(spacing: ProgramsWeb.none) {
                 HStack(spacing: ProgramsWeb.none) {
                     statCell(m.consistencyLabel, m.consistencyValue)

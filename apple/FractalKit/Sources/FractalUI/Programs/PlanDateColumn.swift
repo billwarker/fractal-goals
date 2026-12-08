@@ -58,7 +58,17 @@ struct PlanDateColumn: View {
                         ProgramDayPlans(model: model, programId: programId, dayId: dayId, date: cmp, availableDates: dates, path: $path)
                     }
                 }
-                ProgramDayPlans(model: model, programId: programId, dayId: dayId, date: chosen, availableDates: dates, path: $path)
+                ProgramDayPlans(
+                    model: model,
+                    programId: programId,
+                    dayId: dayId,
+                    date: chosen,
+                    availableDates: dates,
+                    compareFromDate: model.compareDays && dates.count > 1
+                        ? (compareDate.flatMap { dates.contains($0) && $0 != chosen ? $0 : nil } ?? dates.last { $0 < chosen } ?? dates.first { $0 != chosen })
+                        : nil,
+                    path: $path
+                )
             }
         }
     }

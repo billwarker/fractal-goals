@@ -53,7 +53,7 @@ struct ProgramDaysNavigator: View {
                     close()
                     edit(.day(programId: programId, day: nil))
                 } label: {
-                    FGText("+ New program day", size: .sm, weight: .medium)
+                    FGText("+ New program day", size: .sm, tone: .brand, weight: .medium)
                         .frame(maxWidth: .infinity, minHeight: ProgramsWeb.bulkButtonHeight)
                         .overlay(
                             RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius)
@@ -87,9 +87,12 @@ struct ProgramDaysNavigator: View {
                         .accessibilityHidden(true)
                 }
                 .padding(.horizontal, Metric.spacing("md"))
-                .padding(.vertical, ProgramsWeb.navPadding)
-                .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
-                .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
+                .padding(.vertical, Metric.spacing("xs"))
+                .background(
+                    model.compareDays ? AnyShapeStyle(ColorMix("color-brand-primary", 16, "color-bg-card")) : AnyShapeStyle(Palette.card),
+                    in: RoundedRectangle(cornerRadius: Metric.radius("md"))
+                )
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(model.compareDays ? Palette.brand : Palette.border, lineWidth: ProgramsWeb.hairline))
                 .contentShape(Rectangle())
             }
             .buttonStyle(BareButtonStyle())
@@ -119,7 +122,7 @@ struct ProgramDaysNavigator: View {
                             } label: {
                                 VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                                     FGText(name, size: .base, weight: .semibold)
-                                    FGText(model.dayScheduleSummary(day, dates: dates), size: .xs, tone: .muted)
+                                    FGText(scheduleLabel(day, dates: dates), size: .xs, tone: .muted)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .contentShape(Rectangle())
@@ -228,6 +231,15 @@ struct ProgramDaysNavigator: View {
                 }
             }
         }
+    }
+
+    private func scheduleLabel(_ day: JSONValue, dates: [String]) -> String {
+        let weekdays = day["day_of_week"]?.array ?? []
+        if weekdays.isEmpty, dates.count == 1, let only = dates.first {
+            if only > model.today { return "\(model.shortDate(only)) · Next \(model.shortDate(only))" }
+            return model.shortDate(only)
+        }
+        return model.dayScheduleSummary(day, dates: dates)
     }
 
     private func reorder(days: [JSONValue], programId: String, from: Int, to: Int) {

@@ -97,10 +97,14 @@ struct ProgramsView: View {
                                 if let id = model.displayProgram?["id"]?.string { sheet = .day(programId: id, day: day) }
                             }
                         } else {
+                        ProgramCalendarToolbar(model: model)
+                            .padding(.horizontal, Metric.spacing("md"))
+                            .padding(.top, Metric.spacing("md"))
+                            .background(Palette.card)
+                            .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: ProgramsWeb.borderRule) }
                         ScrollViewReader { reader in
                         ScrollView {
                             VStack(spacing: Metric.spacing("md")) {
-                                ProgramCalendarToolbar(model: model)
                                 if model.selecting, let label = model.selectionLabel {
                                     Text(label).font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.brand)
                                         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -112,8 +116,6 @@ struct ProgramsView: View {
                                 if let failure = model.failure, model.feed == nil {
                                     Text(failure).font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
                                 }
-                                Text(model.title).font(Metric.font(size: ProgramsWeb.titleFontSize, weight: .bold)).foregroundStyle(Palette.textPrimary)
-                                    .accessibilityAddTraits(.isHeader)
                                 ProgramMonthGrid(model: model)
                             }
                             .padding(Metric.spacing("md"))

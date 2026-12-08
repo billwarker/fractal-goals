@@ -36,6 +36,7 @@ struct ProgramDayPane: View {
                     FGText(model.longDate(date), size: .lg, weight: .semibold)
                         .lineLimit(1)
                         .minimumScaleFactor(ProgramsWeb.dayTitleMinScale)
+                        .accessibilityAddTraits(.isHeader)
                     if let blockName, !blockName.isEmpty {
                         FGText(blockName, size: .xs, tone: .muted, weight: .semibold)
                             .lineLimit(1)
@@ -251,6 +252,7 @@ struct ProgramDayPane: View {
                 }
                 HStack(spacing: Metric.spacing("sm")) {
                     FGText(occurrence["name"]?.string ?? "Program day", size: .lg, weight: .bold)
+                        .accessibilityAddTraits(.isHeader)
                     if index == 0, let status {
                         Button { showingStatusPopover.toggle() } label: {
                             ProgramStatusMark(status: status)
@@ -311,6 +313,7 @@ struct ProgramDayPane: View {
             if !uncredited.isEmpty {
                 VStack(alignment: .leading, spacing: ProgramsWeb.toolbarGap) {
                     FGText("Off-plan sessions", size: .sm, weight: .semibold)
+                        .accessibilityAddTraits(.isHeader)
                     FGText("These don’t count toward this day unless you count them as a scheduled template.", size: .xs, tone: .muted)
                     ForEach(Array(uncredited.enumerated()), id: \.offset) { _, session in
                         ProgramDaySessionRow(

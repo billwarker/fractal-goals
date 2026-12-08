@@ -17,6 +17,7 @@ struct ProgramDaysView: View {
             VStack(spacing: Metric.spacing("lg")) {
                 if let day = model.selectedDay {
                     FGHeading(day["name"]?.string ?? "Program day", level: 2)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     let dates = model.dates(of: day)
                     if !ProgramCalendarModel.isPlannable(day) {
                         empty("No sessions on this day yet", "Add a session template to this program day to plan it.", "Edit day") { editDay(day) }
@@ -41,6 +42,7 @@ struct ProgramDaysView: View {
     private func empty(_ title: String, _ detail: String, _ action: String, perform: @escaping () -> Void) -> some View {
         VStack(spacing: ProgramsWeb.sectionGap) {
             FGText(title, size: .xl, weight: .semibold)
+                .accessibilityAddTraits(.isHeader)
             FGText(detail, size: .base, tone: .secondary).multilineTextAlignment(.center)
             Button(action: perform) {
                 FGText(action, size: .base, weight: .medium)
