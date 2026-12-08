@@ -147,5 +147,68 @@ if (!(current.activity_instances || []).some((instance) => instance.activity_def
     await addSquats(session.id, [filledSet(55, 5), { metrics: [] }]);
 }
 
+// --- Programs fixtures (Agent B) ---
+// Idempotent fixtures for Programs parity states: completed block, empty program, calendar event, overdue deadline.
+const addDaysISO = (isoDate, delta) => {
+    const dt = new Date(`${isoDate}T12:00:00Z`);
+    dt.setUTCDate(dt.getUTCDate() + delta);
+    return dt.toISOString().slice(0, 10);
+};
+const programsList = await call('GET', `${ROOT}/programs`).catch(() => []);
+const allPrograms = Array.isArray(programsList) ? programsList : programsList.programs || [];
+if (!allPrograms.some((p) => p.name === 'Empty study program')) {
+    await call('POST', `${ROOT}/programs`, {
+        name: 'Empty study program',
+        description: 'Fixture program with no blocks or days',
+        start_date: addDaysISO(today, 90),
+        end_date: addDaysISO(today, 120),
+        goal_ids: program.goal_ids || ['sweep-goal-ii-v-i'],
+    }).catch(() => {});
+}
+const existingBlocks = program.blocks || [];
+const hasCompletedBlock = existingBlocks.some((b) => (b.end_date || '').slice(0, 10) < today);
+if (!hasCompletedBlock) {
+    const progStart = (program.start_date || addDaysISO(today, -14)).slice(0, 10);
+    const earliestBlockStart = existingBlocks
+        .map((b) => (b.start_date || '').slice(0, 10))
+        .filter(Boolean)
+        .sort()[0];
+    const blockEnd = earliestBlockStart && earliestBlockStart > progStart
+        ? addDaysISO(earliestBlockStart, -1)
+        : addDaysISO(today, -2);
+    if (progStart <= blockEnd && blockEnd < today) {
+        await call('POST', `${ROOT}/programs/sweep-program/blocks`, {
+            name: 'Completed foundations',
+            start_date: progStart,
+            end_date: blockEnd,
+            color: '#6366F1',
+            track_weeks: true,
+        }).catch(() => {});
+    }
+}
+const existingPeriods = await call('GET', `${ROOT}/calendar-periods`).catch(() => []);
+const periodsArr = Array.isArray(existingPeriods) ? existingPeriods : existingPeriods.periods || [];
+if (!periodsArr.some((p) => p.name === 'Travel week')) {
+    await call('POST', `${ROOT}/calendar-periods`, {
+        name: 'Travel week',
+        kind: 'travel',
+        start_date: addDaysISO(today, 10),
+        end_date: addDaysISO(today, 12),
+        protects_streaks: true,
+        notes: 'Fixture event for period banner and overview list',
+    }).catch(() => {});
+}
+const existingGoals = await call('GET', `${ROOT}/goals`).catch(() => []);
+const goalsArr = Array.isArray(existingGoals) ? existingGoals : existingGoals.goals || [];
+if (!goalsArr.some((g) => g.name === 'Overdue sight-reading check')) {
+    await call('POST', `${ROOT}/goals`, {
+        name: 'Overdue sight-reading check',
+        parent_id: 'sweep-goal-ii-v-i',
+        type: 'Short Term Goal',
+        deadline: addDaysISO(today, -5),
+    }).catch(() => {});
+}
+// --- End Programs fixtures (Agent B) ---
+
 console.log(`Extras ready: circuit session ${session.id}, program day ${day?.id}, view ${view.id}`);
 await api.dispose();

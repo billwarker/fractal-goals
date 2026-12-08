@@ -183,6 +183,7 @@ export default function SessionPlanCard({
     return (
         <article
             id={elementId}
+            data-parity-region="programs-plan-card"
             data-align-key={alignKeys.card}
             tabIndex={-1}
             className={`${styles.planCard} ${isActive ? styles.planCardActive : ''}`.trim()}

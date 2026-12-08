@@ -1,5 +1,5 @@
 {
-  "about": "How to open each interaction-revealed surface on mobile web and in the iPhone app, on the showcase account (planning/iphone-component-parity-system-2026-11-30.md §4b). Steps name elements by role and accessible name, which both platforms must share: client/scripts/surface-recipes.mjs runs them on the web, apple/App/UITests/SurfaceRecipeTests.swift in the app, and client/scripts/surface-diff.mjs compares the surfaces they open.",
+  "about": "How to open each interaction-revealed surface on mobile web and in the iPhone app, on the showcase account (planning/iphone-component-parity-system-2026-11-30.md \u00a74b). Steps name elements by role and accessible name, which both platforms must share: client/scripts/surface-recipes.mjs runs them on the web, apple/App/UITests/SurfaceRecipeTests.swift in the app, and client/scripts/surface-diff.mjs compares the surfaces they open.",
   "vocabulary": {
     "open": "A page: goals, programs, sessions, analytics, notes, manage-activities, manage-session-templates (under the showcase fractal), or a path from the root (`/` is the fractal list).",
     "tap.button": "The button whose accessible name starts with this text.",
@@ -1310,6 +1310,281 @@
         {
           "tap": {
             "button": "Cloud Storage"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "programs.calendar-toolbar",
+      "component": "programs/ProgramCalendarToolbar",
+      "open": "programs",
+      "steps": [
+        {
+          "toggle": {
+            "name": "Continuous"
+          }
+        },
+        {
+          "checkpoint": "continuous"
+        },
+        {
+          "tap": {
+            "button": "Today"
+          }
+        },
+        {
+          "toggle": {
+            "name": "Continuous"
+          }
+        }
+      ],
+      "surface": "region",
+      "region": "programs-calendar-toolbar"
+    },
+    {
+      "id": "programs.calendar-select",
+      "component": "programs/ProgramDayStatusBulkBar",
+      "covers": [
+        "programs/ProgramCalendarToolbar"
+      ],
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Select Days"
+          }
+        },
+        {
+          "tap": {
+            "day": "today"
+          }
+        },
+        {
+          "checkpoint": "selecting"
+        }
+      ],
+      "surface": "region",
+      "region": "programs-bulk-bar"
+    },
+    {
+      "id": "programs.sidebar-goals",
+      "component": "programs/ProgramSidebar",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Program Options"
+          }
+        },
+        {
+          "tap": {
+            "text": "Program Goals"
+          }
+        }
+      ],
+      "surface": "sheet"
+    },
+    {
+      "id": "programs.day-pane",
+      "component": "programs/ProgramDayPane",
+      "covers": [
+        "programs/ProgramDaySessionRow",
+        "programs/ProgramDayScheduleActions"
+      ],
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "day": "today"
+          }
+        },
+        {
+          "checkpoint": "pane"
+        },
+        {
+          "tap": {
+            "button": "Move day"
+          }
+        },
+        {
+          "checkpoint": "move"
+        },
+        {
+          "tap": {
+            "button": "Cancel"
+          }
+        },
+        {
+          "tap": {
+            "button": "Remove from this date"
+          }
+        },
+        {
+          "checkpoint": "remove"
+        },
+        {
+          "tap": {
+            "button": "Cancel"
+          }
+        }
+      ],
+      "surface": "sheet"
+    },
+    {
+      "id": "programs.days-view",
+      "component": "programs/days/ProgramDaysView",
+      "covers": [
+        "programs/days/PlanBucketRows",
+        "programs/days/PlanOccurrenceStrip",
+        "programs/days/PlanDateColumn",
+        "programs/days/SessionPlanCard",
+        "programs/days/ProgramDaysNavigator"
+      ],
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "text": "Days"
+          }
+        },
+        {
+          "checkpoint": "default"
+        },
+        {
+          "tap": {
+            "button": "Show Sidebar"
+          }
+        },
+        {
+          "checkpoint": "navigator",
+          "surface": "sheet"
+        },
+        {
+          "tap": {
+            "button": "Compare two days"
+          }
+        },
+        {
+          "checkpoint": "compare-on",
+          "surface": "sheet"
+        },
+        {
+          "tap": {
+            "button": "Collapse"
+          }
+        }
+      ],
+      "surface": "region",
+      "region": "programs-days-main"
+    },
+    {
+      "id": "programs.create-program-validation",
+      "component": "modals/ProgramBuilder",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Program Options"
+          }
+        },
+        {
+          "tap": {
+            "text": "Create a New Program"
+          }
+        },
+        {
+          "tap": {
+            "button": "Create Program"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "programs.add-block-validation",
+      "component": "modals/ProgramBlockModal",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Sidebar"
+          }
+        },
+        {
+          "tap": {
+            "button": "New block"
+          }
+        },
+        {
+          "type": {
+            "field": "Block Name",
+            "text": "Phase 2"
+          }
+        },
+        {
+          "toggle": {
+            "name": "Track weeks"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "programs.day-edit-validation",
+      "component": "modals/ProgramDayModal",
+      "covers": [
+        "programs/FocusGoalsField"
+      ],
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "text": "Days"
+          }
+        },
+        {
+          "tap": {
+            "button": "Show Sidebar"
+          }
+        },
+        {
+          "tap": {
+            "button": "New program day"
+          }
+        },
+        {
+          "type": {
+            "field": "Day Name",
+            "text": "Upper Body"
+          }
+        },
+        {
+          "tap": {
+            "text": "Specific dates"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "programs.period-validation",
+      "component": "programs/CalendarPeriodModal",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Sidebar"
+          }
+        },
+        {
+          "tap": {
+            "button": "New event"
+          }
+        },
+        {
+          "tap": {
+            "button": "Add event"
           }
         }
       ],

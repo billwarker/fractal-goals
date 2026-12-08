@@ -48,6 +48,7 @@ struct ProgramDayStatusBulkBar: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ThemeColor("color-bg-sidebar"))
         .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: ProgramsWeb.hairline) }
+        .parityRegion("programs-bulk-bar")
     }
 
     private func bulkButton(_ title: String, _ status: ProgramCalendarModel.Status?, enabled: Bool, action: @escaping () -> Void) -> some View {

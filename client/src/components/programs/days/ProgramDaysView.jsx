@@ -105,7 +105,7 @@ export default function ProgramDaysView({
         );
     }
     return (
-        <section className={styles.main} aria-labelledby="program-days-title">
+        <section className={styles.main} aria-labelledby="program-days-title" data-parity-region="programs-days-main">
             {/* The highlighted day in the side pane names the selection on desktop; keep the
                 heading for screen readers and show it where the side pane is a hidden sheet. */}
             <header className={showDayHeading ? styles.mainHeader : styles.visuallyHidden}>

@@ -145,6 +145,7 @@ struct SessionPlanCard: View {
         .padding(Metric.spacing("md"))
         .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
         .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
+        .parityRegion("programs-plan-card")
         .onAppear { sections = entry["sections"]?.array ?? [] }
     }
 

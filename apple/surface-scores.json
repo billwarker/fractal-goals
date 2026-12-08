@@ -364,11 +364,11 @@
       },
       "programs.day-status": {
         "light": {
-          "score": 0.99,
+          "score": 0.975,
           "painted": 0
         },
         "dark": {
-          "score": 0.984,
+          "score": 0.987,
           "painted": 0
         }
       },

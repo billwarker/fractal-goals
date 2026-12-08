@@ -40,6 +40,7 @@ struct ProgramCalendarToolbar: View {
             .buttonStyle(BareButtonStyle())
             .accessibilityAddTraits(model.selecting ? .isSelected : [])
         }
+        .parityRegion("programs-calendar-toolbar")
     }
 
     private func navButton(_ title: String, label: String, action: @escaping () -> Void) -> some View {

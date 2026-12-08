@@ -12,7 +12,7 @@ export default function ProgramDayStatusBulkBar({
     const hasFutureDate = scheduledDates.some((date) => date > today);
     const noScheduled = !scheduledDates.length;
     return (
-        <div className={styles.dayStatusBulkBar} role="region" aria-label="Program day status actions">
+        <div className={styles.dayStatusBulkBar} role="region" aria-label="Program day status actions" data-parity-region="programs-bulk-bar">
             <strong aria-live="polite">
                 {dates.length} selected{scheduledDates.length !== dates.length ? ` · ${scheduledDates.length} scheduled` : ''}
             </strong>

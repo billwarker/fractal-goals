@@ -35,6 +35,7 @@ struct ProgramDaysView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .gridPaper()
         .clipped()
+        .parityRegion("programs-days-main")
     }
 
     private func empty(_ title: String, _ detail: String, _ action: String, perform: @escaping () -> Void) -> some View {

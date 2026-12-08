@@ -54,7 +54,7 @@ export default function ProgramCalendarToolbar({
     actions,
 }) {
     return (
-        <div className={styles.pageToolbar}>
+        <div className={styles.pageToolbar} data-parity-region="programs-calendar-toolbar">
             <div className={styles.toolbarNavigation} aria-label="Calendar navigation" role="group">
                 <Button unstyled type="button" className={styles.toolbarButton} aria-label="Previous month" onClick={onPrevious}>
                     ‹

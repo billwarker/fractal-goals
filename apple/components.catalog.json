@@ -7728,7 +7728,8 @@
       "native": "FractalUI/Programs/ProgramForms.swift#BlockFormSheet",
       "status": "partial",
       "recipes": [
-        "programs.add-block"
+        "programs.add-block",
+        "programs.add-block-validation"
       ],
       "verified": {
         "webHash": "7a5b79f74b503fd6",
@@ -7763,7 +7764,8 @@
       "status": "partial",
       "recipes": [
         "programs.edit-program",
-        "programs.create-program"
+        "programs.create-program",
+        "programs.create-program-validation"
       ],
       "verified": {
         "webHash": "f8f21b6afb3958cb",
@@ -7878,7 +7880,8 @@
       "native": "FractalUI/Programs/ProgramForms.swift#DayFormSheet",
       "status": "partial",
       "recipes": [
-        "programs.day-edit"
+        "programs.day-edit",
+        "programs.day-edit-validation"
       ],
       "verified": {
         "webHash": "0f49e9b6e3641d29",
@@ -8977,7 +8980,8 @@
       "native": "FractalUI/Programs/ProgramForms.swift#PeriodFormSheet",
       "status": "partial",
       "recipes": [
-        "programs.period-create"
+        "programs.period-create",
+        "programs.period-validation"
       ],
       "verified": null,
       "states": [
@@ -9059,6 +9063,9 @@
       "webHash": "b0750d9d1da8fab4",
       "native": "FractalUI/Programs/FocusGoalsField.swift#FocusGoalsField",
       "status": "partial",
+      "recipes": [
+        "programs.day-edit-validation"
+      ],
       "verified": {
         "webHash": "b0750d9d1da8fab4",
         "commit": "2f871e895ef5",
@@ -9404,9 +9411,13 @@
         "atoms/Button",
         "atoms/Input"
       ],
-      "webHash": "d65e78279660d59c",
+      "webHash": "826d5b74ceb3daa7",
       "native": "FractalUI/Programs/ProgramCalendarToolbar.swift#ProgramCalendarToolbar",
       "status": "partial",
+      "recipes": [
+        "programs.calendar-toolbar",
+        "programs.calendar-select"
+      ],
       "verified": {
         "webHash": "d65e78279660d59c",
         "commit": "41710832f1ba",
@@ -10039,6 +10050,9 @@
       "webHash": "6a2ab10c66119c93",
       "native": "FractalUI/Programs/ProgramDayPane.swift#ProgramDayPane",
       "status": "partial",
+      "recipes": [
+        "programs.day-pane"
+      ],
       "verified": {
         "webHash": "6a2ab10c66119c93",
         "commit": "41710832f1ba",
@@ -10474,6 +10488,9 @@
       "webHash": "c9c0b94e57ca3e58",
       "native": "FractalUI/Programs/ProgramDayScheduleActions.swift#ProgramDayScheduleActions",
       "status": "partial",
+      "recipes": [
+        "programs.day-pane"
+      ],
       "verified": {
         "webHash": "c9c0b94e57ca3e58",
         "commit": "41710832f1ba",
@@ -10545,6 +10562,9 @@
       "webHash": "438d8a057cc1a217",
       "native": "FractalUI/Programs/ProgramDaySessionRow.swift#ProgramDaySessionRow",
       "status": "partial",
+      "recipes": [
+        "programs.day-pane"
+      ],
       "verified": {
         "webHash": "438d8a057cc1a217",
         "commit": "41710832f1ba",
@@ -10747,9 +10767,12 @@
         "atoms/Button",
         "programs/ProgramDayStatusMark"
       ],
-      "webHash": "18a81cbba1bf771a",
+      "webHash": "582756ecde30ba40",
       "native": "FractalUI/Programs/ProgramDayStatusBulkBar.swift#ProgramDayStatusBulkBar",
       "status": "partial",
+      "recipes": [
+        "programs.calendar-select"
+      ],
       "verified": {
         "webHash": "18a81cbba1bf771a",
         "commit": "41710832f1ba",
@@ -11673,6 +11696,9 @@
       "webHash": "deb7a8a33898ee00",
       "native": "FractalUI/Programs/ProgramSidebar.swift#ProgramSidebar",
       "status": "partial",
+      "recipes": [
+        "programs.sidebar-goals"
+      ],
       "verified": {
         "webHash": "deb7a8a33898ee00",
         "commit": "2f871e895ef5",
@@ -12154,6 +12180,9 @@
       "webHash": "f56950f2fb6e071c",
       "native": "FractalUI/Programs/PlanBucketRows.swift#PlanBucketRows",
       "status": "partial",
+      "recipes": [
+        "programs.days-view"
+      ],
       "verified": {
         "webHash": "f56950f2fb6e071c",
         "commit": "41710832f1ba",
@@ -12395,6 +12424,9 @@
       "webHash": "4717500afefc16be",
       "native": "FractalUI/Programs/PlanDateColumn.swift#PlanDateColumn",
       "status": "partial",
+      "recipes": [
+        "programs.days-view"
+      ],
       "verified": {
         "webHash": "4717500afefc16be",
         "commit": "41710832f1ba",
@@ -12624,6 +12656,9 @@
       "webHash": "b512672af3ea74c6",
       "native": "FractalUI/Programs/PlanOccurrenceStrip.swift#PlanOccurrenceStrip",
       "status": "partial",
+      "recipes": [
+        "programs.days-view"
+      ],
       "verified": {
         "webHash": "b512672af3ea74c6",
         "commit": "41710832f1ba",
@@ -12740,6 +12775,9 @@
       "webHash": "a9f200140e8bfea6",
       "native": "FractalUI/Programs/ProgramDaysNavigator.swift#ProgramDaysNavigator",
       "status": "partial",
+      "recipes": [
+        "programs.days-view"
+      ],
       "verified": {
         "webHash": "a9f200140e8bfea6",
         "commit": "41710832f1ba",
@@ -12912,9 +12950,12 @@
         "programs/days/PlanDateColumn",
         "programs/days/PlanOccurrenceStrip"
       ],
-      "webHash": "8b912a423ae2d4fd",
+      "webHash": "b2b0c410fc1c2b02",
       "native": "FractalUI/Programs/ProgramDaysView.swift#ProgramDaysView",
       "status": "partial",
+      "recipes": [
+        "programs.days-view"
+      ],
       "verified": {
         "webHash": "8b912a423ae2d4fd",
         "commit": "41710832f1ba",
@@ -13053,9 +13094,12 @@
         "programs/days/ExecutedPlanSessions",
         "programs/days/PlanCopyControls"
       ],
-      "webHash": "8061236d839e943f",
+      "webHash": "86199685c126f452",
       "native": "FractalUI/Programs/SessionPlanEditor.swift#SessionPlanCard",
       "status": "partial",
+      "recipes": [
+        "programs.days-view"
+      ],
       "verified": {
         "webHash": "8061236d839e943f",
         "commit": "41710832f1ba",
@@ -13066,107 +13110,107 @@
         {
           "id": "shows:!entry.is_required",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:198"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:199"
         },
         {
           "id": "shows:readOnly",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:212"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:213"
         },
         {
           "id": "shows:entry.template_changed && !readOnly",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:216"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:217"
         },
         {
           "id": "shows:(section.items || []).length === 0",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:233"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:234"
         },
         {
           "id": "shows:item.type === 'circuit'",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:266"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:267"
         },
         {
           "id": "shows:comparedByKey && !compared",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:267"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:268"
         },
         {
           "id": "shows:definition || circuit",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:288"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:289"
         },
         {
           "id": "shows:item.type === 'activity' && !definition",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:396"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:397"
         },
         {
           "id": "shows:!readOnly",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:402"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:403"
         },
         {
           "id": "shows:conflict",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:419"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:420"
         },
         {
           "id": "shows:error",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:425"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:426"
         },
         {
           "id": "shows:!readOnly (2)",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:427"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:428"
         },
         {
           "id": "shows:!entry.is_required (2)",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:429"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:430"
         },
         {
           "id": "shows:isDirty",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:435"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:436"
         },
         {
           "id": "class:planCardActive when isActive",
           "kind": "class",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:188"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:189"
         },
         {
           "id": "class:circuitMemberSelected when memberSelected",
           "kind": "class",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:382"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:383"
         },
         {
           "id": "attr:data-active=isActive ? 'true' : undefined",
           "kind": "attr",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:189"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:190"
         },
         {
           "id": "attr:aria-pressed=memberSelected",
           "kind": "attr",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:383"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:384"
         },
         {
           "id": "message:role=status",
           "kind": "message",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:217"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:218"
         },
         {
           "id": "message:role=alert",
           "kind": "message",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:420"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:421"
         },
         {
           "id": "message:role=alert (2)",
           "kind": "message",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:425"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:426"
         },
         {
           "id": "css:.stripDate:focus-visible",

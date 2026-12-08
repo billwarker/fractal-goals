@@ -87,10 +87,14 @@ struct ProgramDayPane: View {
     /// ProgramDayStatusMenu's dropdown: the day's status, then a button for each status.
     private func dayStatusMenu(manual: String?, occurrences: Int) -> some View {
         VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-            FGText("Day status", size: .sm, weight: .semibold)
+            // `<strong>` at 13pt (the 700 renders as DM Sans 600), and the dropdown's own line heights: 1.55
+            // for the title, 1.4 for its notes.
+            Text("Day status").font(Metric.font("sm", weight: .semibold))
                 .lineHeight(ProgramsWeb.dropdownLineHeightSm, ProgramsWeb.dropdownLineHeightSm * ProgramsWeb.lineHeightLoose)
-            FGText(manual.map { "Manual \($0)" } ?? "Automatic from completed sessions", size: .xs, tone: .secondary)
+                .foregroundStyle(Palette.textPrimary)
+            Text(manual.map { "Manual \($0)" } ?? "Automatic from completed sessions").font(Metric.font("xs"))
                 .lineHeight(ProgramsWeb.dropdownLineHeightXs, ProgramsWeb.dropdownLineHeightXs * ProgramsWeb.lineHeightSnug)
+                .foregroundStyle(Palette.textSecondary)
             if occurrences > 1 {
                 FGText("This status applies to every scheduled definition on this date.", size: .xs, tone: .secondary)
             }
@@ -109,6 +113,7 @@ struct ProgramDayPane: View {
         .padding(Metric.spacing("md") + ProgramsWeb.statusPadExtra)
         .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
         .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
+        .compositingGroup()
         .modifier(TokenShadow("shadow-lg"))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Day status options")
@@ -124,7 +129,7 @@ struct ProgramDayPane: View {
         } label: {
             HStack(spacing: ProgramsWeb.sectionGap) {
                 ProgramStatusMark(status: mark)
-                FGText(title, size: .xs, weight: .semibold)
+                Text(title).font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                 Spacer(minLength: ProgramsWeb.none)
             }
             .padding(.horizontal, Metric.spacing("md") + ProgramsWeb.statusPadExtra)
