@@ -12,16 +12,18 @@ private enum GoalHierarchyLayout {
     static let rightSlotMinWidth: CGFloat = 64 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionRightSlot
     static let pickerRowMinHeight: CGFloat = 34 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionListComfortable
     static let rowPadY: CGFloat = 6 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionNodeContent
-    static let pickerRowPadY: CGFloat = 6.5 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionListComfortable
+    static let pickerRowPadY: CGFloat = 5 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionListComfortable
     static let iconTopOffset: CGFloat = 1 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionIconSlot
     static let haloPadding: CGFloat = 5 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionIconSlotBranchActive
-    static let gutterGap: CGFloat = 10 // web: client/src/components/goals/GoalPicker.module.css .controlRow
+    static let gutterGap: CGFloat = 16 // web: client/src/components/goals/GoalPicker.module.css .treeFrame
     static let addSide: CGFloat = 22 // web: client/src/components/goals/GoalHierarchyList.module.css .addSubGoalBtn
     static let addGap: CGFloat = 6 // web: client/src/components/goals/GoalHierarchyList.module.css .addSubGoalBtn
     static let addBorder: CGFloat = 1 // web: client/src/components/goals/GoalHierarchyList.module.css .addSubGoalBtn
     static let addReach: CGFloat = 11 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionListComfortable .addSubGoalBtn
     static let titleSize: CGFloat = 15 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionNodeTitle
     static let titleLineHeight: CGFloat = 18 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionNodeTitle
+    static let pickerTitleSize: CGFloat = 14 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionNodeName
+    static let pickerTitleLineHeight: CGFloat = 17.5 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionNodeName
     static let lineSelected: CGFloat = 2 // web: client/src/components/goals/GoalHierarchyList.module.css .connectorActive
     static let lineCompleted: CGFloat = 2.25 // web: client/src/design-tokens.css --tree-highlight-width
     static let linePlain: CGFloat = 1 // web: client/src/components/goals/GoalHierarchyList.module.css .connectorLine
@@ -185,9 +187,10 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
 
         let isPicker = variant == .filter || variant == .selector
         let isLocked = isRowLocked?(id) ?? false
-        HStack(alignment: isPicker ? .center : .top, spacing: leftSlotWidth > 0 ? Layout.gutterGap : 0) {
+        HStack(alignment: .top, spacing: leftSlotWidth > 0 ? Layout.gutterGap : 0) {
             if leftSlotWidth > 0 {
                 leftSlot(row)
+                    .padding(.top, isPicker ? Layout.pickerRowPadY : 0)
                     .frame(width: leftSlotWidth, alignment: .trailing)
             }
             let rowBody = HStack(alignment: .top, spacing: Metric.spacing("md")) {
@@ -195,15 +198,16 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
                     .anchorPreference(key: IconAnchors.self, value: .bounds) { [id: $0] }
                     .padding(.top, Layout.iconTopOffset)
                 let labelView = Text(name)
-                    .font(Metric.font(isPicker ? "sm" : "md", weight: isHighlighted ? .semibold : .medium))
+                    .font(Metric.font("md", weight: isPicker ? .semibold : (isHighlighted ? .semibold : .medium)))
                     .foregroundStyle(Palette.textPrimary)
-                    .lineHeight(Layout.titleSize, Layout.titleLineHeight)
+                    .lineHeight(isPicker ? Layout.pickerTitleSize : Layout.titleSize,
+                                isPicker ? Layout.pickerTitleLineHeight : Layout.titleLineHeight)
                     .fixedSize(horizontal: false, vertical: true)
                 if isPicker && isLocked {
                     labelView
                 } else if isPicker {
                     Button { open(id) } label: {
-                        labelView
+                        InlineTextBox { labelView }
                     }
                     .buttonStyle(BareButtonStyle())
                 } else {
@@ -233,7 +237,9 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
                         .font(Metric.font("xs", weight: .semibold))
                         .foregroundStyle(Palette.brand)
                 }
-                Spacer(minLength: Metric.spacing("xs"))
+                if !isPicker {
+                    Spacer(minLength: Metric.spacing("xs"))
+                }
                 if !isPicker, let slot = getGoalRightSlot?(row.goal) {
                     // `.sessionRightSlot`: xs, right-aligned, at least 64pt wide, on one line.
                     slot.font(Metric.font("xs")).lineLimit(1).fixedSize()
@@ -250,11 +256,13 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
             .padding(.leading, CGFloat(row.depth) * Layout.indentStep + (variant == .session && onGoalIconClick != nil ? 13 : 0))
             .padding(.vertical, isPicker ? Layout.pickerRowPadY : 0)
             .frame(maxWidth: .infinity, minHeight: isPicker ? Layout.pickerRowMinHeight : (variant == .session && onGoalIconClick != nil ? 30 : Layout.rowMinHeight), alignment: .leading)
-            .contentShape(Rectangle())
             if isPicker {
                 rowBody
+                    .accessibilityElement(children: .contain)
             } else {
-                rowBody.onTapGesture { open(id) }
+                rowBody
+                    .contentShape(Rectangle())
+                    .onTapGesture { open(id) }
             }
         }
         .padding(.vertical, (isPicker || (variant == .session && onGoalIconClick != nil)) ? 0 : Layout.rowPadY)
@@ -297,6 +305,7 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
             .frame(width: Layout.iconSize, height: Layout.iconSize)
         } else {
             glyph
+                .accessibilityHidden(true)
         }
     }
 }
@@ -344,5 +353,24 @@ extension FGGoalHierarchy where LeftSlot == EmptyView {
             stack.append((option.depth, id))
             return Row(goal: option.goal, depth: option.depth, parentId: parentId)
         }
+    }
+}
+
+/// Matches CSS `display: inline` button box geometry: hugs the text on a single line,
+/// and spans the available row width once the text wraps across multiple lines.
+private struct InlineTextBox: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let child = subviews.first else { return .zero }
+        let ideal = child.sizeThatFits(.unspecified)
+        let constrained = child.sizeThatFits(proposal)
+        if let maxWidth = proposal.width, constrained.height > ideal.height {
+            return CGSize(width: maxWidth, height: constrained.height)
+        }
+        return constrained
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let child = subviews.first else { return }
+        child.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
     }
 }

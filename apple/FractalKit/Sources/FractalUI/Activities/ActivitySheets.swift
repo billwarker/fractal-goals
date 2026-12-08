@@ -124,13 +124,13 @@ struct ActivityBuilderSheet: View {
         .onAppear {
             if let seed { draft = ActivityDraft(seed, copy: copy) }
         }
-        .overlay {
-            if pickingGoals {
-                FGGoalPickerModal(variant: .associate, title: "Associate \"\(draft.name)\"",
-                                  options: model.goalOptions, levels: model.goalLevels, initial: draft.goalIds,
-                                  showAncestorControls: false, showClear: false,
-                                  apply: { draft.goalIds = $0 }, close: { pickingGoals = false })
-            }
+        .accessibilityHidden(pickingGoals)
+        .fgModal(isPresented: $pickingGoals) {
+            FGGoalPickerModal(variant: .associate, title: "Associate \"\(draft.name)\"",
+                              options: model.goalOptions, levels: model.goalLevels, initial: draft.goalIds,
+                              showAncestorControls: false, showClear: false, requireChange: true,
+                              confirmLabelForCount: { $0 > 0 ? "Associate \($0) \($0 == 1 ? "Goal" : "Goals")" : "Save Associations" },
+                              apply: { draft.goalIds = $0 }, close: { pickingGoals = false })
         }
         .fgModal(isPresented: Binding(get: { !removing.isEmpty }, set: { if !$0 { removing = [] } })) {
             DeleteConfirmView(title: "Removing Metrics",
@@ -324,14 +324,12 @@ struct GroupBuilderSheet: View {
             parentId = editing?["parent_id"]?.string ?? ""
             goalIds = editing?["associated_goal_ids"]?.array?.compactMap(\.string) ?? []
         }
-        .overlay {
-            if pickingGoals {
-                FGGoalPickerModal(variant: .associate, title: name.isEmpty ? "Link Goals" : "Link Goals: \(name)",
-                                  options: model.goalOptions, levels: model.goalLevels, initial: goalIds,
-                                  showAncestorControls: false, showClear: false,
-                                  footerHint: "All activities in this group will be linked to these goals.",
-                                  apply: { goalIds = $0; goalsChanged = true }, close: { pickingGoals = false })
-            }
+        .fgModal(isPresented: $pickingGoals) {
+            FGGoalPickerModal(variant: .associate, title: name.isEmpty ? "Link Goals" : "Link Goals: \(name)",
+                              options: model.goalOptions, levels: model.goalLevels, initial: goalIds,
+                              showAncestorControls: false, showClear: false,
+                              footerHint: "All activities in this group will be linked to these goals.",
+                              apply: { goalIds = $0; goalsChanged = true }, close: { pickingGoals = false })
         }
     }
 

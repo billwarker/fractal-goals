@@ -477,7 +477,7 @@ enum RecipeDriver {
         // whole panel: scroll the surface's own scroll view through, a screenful at a time, and place each part
         // where it sits in the content, as the web's boxes are.
         // A page lists what's on screen, as the web's viewport does; a panel, all it holds.
-        let scroll = surfaceKind == "page" ? nil : scrollView(in: surface)
+        let scroll = surfaceKind == "page" ? nil : scrollView(of: surfaceKind, in: surface)
         let top = scroll.map { -$0.adjustedContentInset.top } ?? 0
         let bottom = scroll.map { max(top, $0.contentSize.height + $0.adjustedContentInset.bottom - $0.bounds.height) } ?? 0
         let start = scroll?.contentOffset ?? .zero
@@ -517,9 +517,10 @@ enum RecipeDriver {
         return found.sorted { ($0["y"] as? CGFloat ?? 0, $0["x"] as? CGFloat ?? 0) < ($1["y"] as? CGFloat ?? 0, $1["x"] as? CGFloat ?? 0) }
     }
 
-    /// The tallest vertical scroll view inside the surface whose content runs past it, if any.
-    private static func scrollView(in surface: CGRect) -> UIScrollView? {
-        guard let window else { return nil }
+    /// The tallest vertical scroll view inside the surface's own hosting view whose content runs past it, if any.
+    private static func scrollView(of surfaceKind: String, in surface: CGRect) -> UIScrollView? {
+        let host = hostedElements().last { identifier($0.element) == "parity.\(surfaceKind)" }?.host
+        guard let root = host ?? window else { return nil }
         var found: [UIScrollView] = []
         func walk(_ view: UIView) {
             if let scroll = view as? UIScrollView, !scroll.isHidden, scroll.contentSize.height > scroll.bounds.height + 1,
@@ -528,7 +529,7 @@ enum RecipeDriver {
             }
             view.subviews.forEach(walk)
         }
-        walk(window)
+        walk(root)
         return found.max { $0.bounds.height < $1.bounds.height }
     }
 

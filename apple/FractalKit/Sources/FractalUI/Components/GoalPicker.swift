@@ -273,7 +273,7 @@ struct FGGoalPickerPanel: View {
         for row in visible {
             guard let id = row.goal["id"]?.string else { continue }
             if variant == .associate {
-                states[id] = (effectiveSelected.contains(id) || ancestorHighlight.contains(id)) ? .completed : .solid
+                states[id] = (effectiveSelected.contains(id) || ancestorHighlight.contains(id)) ? .selected : .solid
             } else {
                 let bulk = bulkConnectorIds.contains(id) && row.parentId.map { bulkConnectorIds.contains($0) } == true
                 states[id] = bulk ? .completed : .solid
@@ -294,11 +294,13 @@ struct FGGoalPickerModal: View {
     var lockedGoalIds: [String] = []
     var lockedGoalLabel = "Included by session activities"
     var lockedGoalLegend: String? = nil
-    var searchPlaceholder = "Search goals"
+    var searchPlaceholder = "Search goals..."
     var emptyState = "No goals available."
     var showAncestorControls: Bool? = nil
     var showClear = true
+    var requireChange = false
     var confirmLabel: String? = nil
+    var confirmLabelForCount: ((Int) -> String)? = nil
     var footerHint: String? = nil
     var initialHideCompleted = false
     let apply: ([String]) -> Void
@@ -320,8 +322,13 @@ struct FGGoalPickerModal: View {
         static let disabledOpacity: Double = 0.5 // web: client/src/components/goals/GoalPicker.module.css .primaryButton
     }
 
+    private var confirmDisabled: Bool {
+        requireChange && selected == Set(initial)
+    }
+
     private var resolvedConfirmLabel: String {
         if let confirmLabel { return confirmLabel }
+        if let confirmLabelForCount { return confirmLabelForCount(selected.count) }
         return variant == .single ? "Select goal" : "Apply (\(selected.count))"
     }
 
@@ -364,20 +371,13 @@ struct FGGoalPickerModal: View {
                         let priW = avail - secW * CGFloat(count - 1)
                         HStack(spacing: gap) {
                             if showClear {
-                                Button("Clear") { selected = [] }
-                                    .buttonStyle(.fg(.secondary, fullWidth: true, minHeight: Layout.footerButtonHeight))
-                                    .frame(width: secW)
-                                    .disabled(selected.isEmpty)
+                                footerButton("Clear", primary: false, width: secW, disabled: false) { selected = [] }
                             }
-                            Button("Cancel", action: close)
-                                .buttonStyle(.fg(.secondary, fullWidth: true, minHeight: Layout.footerButtonHeight))
-                                .frame(width: secW)
-                            Button(resolvedConfirmLabel) {
+                            footerButton("Cancel", primary: false, width: secW, disabled: false, action: close)
+                            footerButton(resolvedConfirmLabel, primary: true, width: priW, disabled: confirmDisabled) {
                                 apply(Array(selected))
                                 close()
                             }
-                            .buttonStyle(.fg(.primary, fullWidth: true, minHeight: Layout.footerButtonHeight))
-                            .frame(width: priW)
                         }
                     }
                     .frame(height: Layout.footerButtonHeight)
@@ -407,5 +407,23 @@ struct FGGoalPickerModal: View {
                 seeded = true
             }
         }
+    }
+
+    private func footerButton(_ label: String, primary: Bool, width: CGFloat, disabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            FGText(label, size: .md, tone: primary ? .primary : .primary, weight: .semibold)
+                .foregroundStyle(primary ? AnyShapeStyle(Color.white) : AnyShapeStyle(Palette.textPrimary))
+                .lineLimit(1)
+                .frame(width: width, height: Layout.footerButtonHeight)
+                .background(primary ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.card),
+                            in: RoundedRectangle(cornerRadius: Layout.buttonRadius))
+                .overlay(RoundedRectangle(cornerRadius: Layout.buttonRadius)
+                    .strokeBorder(primary ? Palette.brand : Palette.border, lineWidth: Layout.dividerHeight))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(BareButtonStyle())
+        .disabled(disabled)
+        .compositingGroup()
+        .opacity(disabled ? Layout.disabledOpacity : 1)
     }
 }
