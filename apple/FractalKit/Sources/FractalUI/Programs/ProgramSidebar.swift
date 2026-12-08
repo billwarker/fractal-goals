@@ -47,11 +47,11 @@ struct ProgramSidebar: View {
                     getGoalIconActionLabel: { goal in
                         "Add goal under \(goal["name"]?.string ?? "goal")"
                     },
-                    getGoalMetaLabel: { goal in
-                        if let due = GoalTiming.due(deadline: goal["deadline"]?.string, today: model.today) {
-                            return "Due: \(due.label)"
-                        }
-                        return "No deadline"
+                    // ProgramSidebar's right slot: GoalDueText, coloured by how soon, none for completed goals.
+                    getGoalRightSlot: { goal in
+                        let completed = goal["completed"]?.bool ?? goal["attributes"]?["completed"]?.bool ?? false
+                        return completed ? nil : AnyView(GoalDueText(deadline: goal["deadline"]?.string ?? goal["attributes"]?["deadline"]?.string,
+                                                                     today: model.today, emptyLabel: "No deadline"))
                     }
                 )
             }

@@ -71,4 +71,19 @@ struct ThemeColorTests {
         #expect(ThemeColors.textColor(on: "#ffeb3b") == "#1a1a1a")
         #expect(ThemeColors.textColor(on: "#102235") == "#FFFFFF")
     }
+
+    /// illusionShapes.js animates the cube star's faces by path keyframes; SVG blends them, so the app must too
+    /// (stepping from frame to frame made it judder).
+    @Test func pathKeyframesBlendAsSVGDoes() throws {
+        let json = #"{"attr": "d", "values": ["M10 0 L20 0 Z", "M30 10 L40 10 Z", "M50 20 L60 20 Z"], "dur": 2}"#
+        let anim = try JSONDecoder().decode(GoalIllusions.Illusion.Animation.self, from: Data(json.utf8))
+        // A quarter of the way: halfway between the first two keyframes.
+        let quarter = try #require(anim.interpolatedPath(for: 0.25))
+        let (_, numbers) = GoalIllusions.Illusion.Animation.split(quarter)
+        #expect(numbers == [20, 5, 30, 5])
+        // Keyframes that don't share their commands step instead.
+        let mixed = #"{"attr": "d", "values": ["M0 0 L1 1 Z", "M0 0 Q1 1 2 2 Z"], "dur": 1}"#
+        let stepping = try JSONDecoder().decode(GoalIllusions.Illusion.Animation.self, from: Data(mixed.utf8))
+        #expect(stepping.interpolatedPath(for: 0.5) == nil)
+    }
 }

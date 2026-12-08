@@ -9,6 +9,7 @@ private enum GoalHierarchyLayout {
     static let indentStep: CGFloat = 24 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionList
     static let iconCutoutGap: CGFloat = 2 // web: client/src/components/goals/GoalHierarchyList.jsx CONNECTOR_ICON_GAP
     static let rowMinHeight: CGFloat = 28 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionTreeRow
+    static let rightSlotMinWidth: CGFloat = 64 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionRightSlot
     static let pickerRowMinHeight: CGFloat = 34 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionListComfortable
     static let rowPadY: CGFloat = 6 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionNodeContent
     static let pickerRowPadY: CGFloat = 6.5 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionListComfortable
@@ -71,6 +72,9 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
     var onGoalIconClick: ((String) -> Void)? = nil
     var getGoalIconActionLabel: ((JSONValue) -> String?)? = nil
     var getGoalMetaLabel: ((JSONValue) -> String?)? = nil
+    /// GoalHierarchyList's `getGoalRightSlot`: a view at the row's right edge (a goal's due date), in place of
+    /// the meta label.
+    var getGoalRightSlot: ((JSONValue) -> AnyView?)? = nil
     var isRowLocked: ((String) -> Bool)? = nil
     var addSubGoal: ((String) -> Void)? = nil
     var leftSlot: (Row) -> LeftSlot
@@ -92,6 +96,7 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
         onGoalIconClick: ((String) -> Void)? = nil,
         getGoalIconActionLabel: ((JSONValue) -> String?)? = nil,
         getGoalMetaLabel: ((JSONValue) -> String?)? = nil,
+        getGoalRightSlot: ((JSONValue) -> AnyView?)? = nil,
         isRowLocked: ((String) -> Bool)? = nil,
         addSubGoal: ((String) -> Void)? = nil,
         @ViewBuilder leftSlot: @escaping (Row) -> LeftSlot
@@ -107,6 +112,7 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
         self.onGoalIconClick = onGoalIconClick
         self.getGoalIconActionLabel = getGoalIconActionLabel
         self.getGoalMetaLabel = getGoalMetaLabel
+        self.getGoalRightSlot = getGoalRightSlot
         self.isRowLocked = isRowLocked
         self.addSubGoal = addSubGoal
         self.leftSlot = leftSlot
@@ -228,7 +234,11 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
                         .foregroundStyle(Palette.brand)
                 }
                 Spacer(minLength: Metric.spacing("xs"))
-                if !isPicker, let meta = getGoalMetaLabel?(row.goal), !meta.isEmpty {
+                if !isPicker, let slot = getGoalRightSlot?(row.goal) {
+                    // `.sessionRightSlot`: xs, right-aligned, at least 64pt wide, on one line.
+                    slot.font(Metric.font("xs")).lineLimit(1).fixedSize()
+                        .frame(minWidth: Layout.rightSlotMinWidth, alignment: .trailing)
+                } else if !isPicker, let meta = getGoalMetaLabel?(row.goal), !meta.isEmpty {
                     let isNone = meta == "No deadline"
                     Text(meta)
                         .font(Metric.font("2xs", weight: isNone ? .regular : .semibold)).monospacedDigit()
@@ -303,6 +313,7 @@ extension FGGoalHierarchy where LeftSlot == EmptyView {
         onGoalIconClick: ((String) -> Void)? = nil,
         getGoalIconActionLabel: ((JSONValue) -> String?)? = nil,
         getGoalMetaLabel: ((JSONValue) -> String?)? = nil,
+        getGoalRightSlot: ((JSONValue) -> AnyView?)? = nil,
         addSubGoal: ((String) -> Void)? = nil
     ) {
         self.init(
@@ -317,6 +328,7 @@ extension FGGoalHierarchy where LeftSlot == EmptyView {
             onGoalIconClick: onGoalIconClick,
             getGoalIconActionLabel: getGoalIconActionLabel,
             getGoalMetaLabel: getGoalMetaLabel,
+            getGoalRightSlot: getGoalRightSlot,
             addSubGoal: addSubGoal,
             leftSlot: { _ in EmptyView() }
         )

@@ -265,8 +265,10 @@ struct NewFractalSheet: View {
         .buttonStyle(BareButtonStyle())
         .disabled(saving)
         // Inside the card's padding and border, as the web keeps it, over the card's own colour.
-        // `position: sticky; bottom: 0`: flush with the bottom of the scrolling form.
-        .padding(.top, Metric.spacing("sm"))
+        // Under the scrolling form, with room above and below it (more than the web's sticky button has: asked
+        // for on the phone).
+        .padding(.top, Metric.spacing("md"))
+        .padding(.bottom, Metric.spacing("lg"))
         .padding(.horizontal, Metric.spacing("lg") + Web.cardPadding + 1)
         .background(Palette.cardAlt)
         .overlay {

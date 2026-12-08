@@ -444,41 +444,41 @@
       },
       "selection.new-fractal": {
         "light": {
-          "score": 0.899,
+          "score": 0.883,
           "painted": 1
         },
         "dark": {
-          "score": 0.878,
+          "score": 0.883,
           "painted": 0
         }
       },
       "selection.new-fractal#empty": {
         "light": {
-          "score": 0.945,
+          "score": 0.893,
           "painted": 1
         },
         "dark": {
-          "score": 0.905,
+          "score": 0.938,
           "painted": 2
         }
       },
       "selection.new-fractal#long-term": {
         "light": {
-          "score": 0.912,
+          "score": 0.897,
           "painted": 1
         },
         "dark": {
-          "score": 0.865,
+          "score": 0.901,
           "painted": 0
         }
       },
       "selection.new-fractal#named": {
         "light": {
-          "score": 0.936,
+          "score": 0.884,
           "painted": 1
         },
         "dark": {
-          "score": 0.896,
+          "score": 0.928,
           "painted": 1
         }
       },

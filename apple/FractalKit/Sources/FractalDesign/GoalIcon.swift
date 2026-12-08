@@ -347,9 +347,13 @@ public struct GoalIllusions: Sendable {
                     return anim.values.first?.text
                 }
                 let progress = time.truncatingRemainder(dividingBy: dur) / dur
-                if anim.calcMode == "discrete" || attribute == "d" {
-                    let index = anim.frameIndex(for: progress)
-                    return anim.values[index].text
+                if anim.calcMode == "discrete" {
+                    return anim.values[anim.frameIndex(for: progress)].text
+                }
+                // A path blends between its keyframes as SVG's linear `<animate attributeName="d">` does, when they
+                // share their commands (cube star's faces turning); otherwise it steps.
+                if attribute == "d" {
+                    return anim.interpolatedPath(for: progress) ?? anim.values[anim.frameIndex(for: progress)].text
                 }
                 if let number = anim.interpolatedNumber(for: progress) {
                     return String(number)
@@ -403,6 +407,45 @@ public struct GoalIllusions: Sendable {
                 let idx = min(nums.count - 2, max(0, Int(floor(scaled))))
                 let frac = scaled - Double(idx)
                 return nums[idx] + (nums[idx + 1] - nums[idx]) * frac
+            }
+
+            /// Between the two path keyframes either side of `progress` (evenly spaced, as `values` alone are), each
+            /// number interpolated; nil when the two don't share their commands.
+            func interpolatedPath(for progress: Double) -> String? {
+                let paths = values.compactMap(\.text)
+                guard paths.count == values.count, paths.count >= 2 else { return nil }
+                let scaled = progress * Double(paths.count - 1)
+                let index = min(paths.count - 2, max(0, Int(floor(scaled))))
+                let fraction = scaled - Double(index)
+                let (fromParts, fromNumbers) = Self.split(paths[index])
+                let (toParts, toNumbers) = Self.split(paths[index + 1])
+                guard fromParts == toParts, fromNumbers.count == toNumbers.count else { return nil }
+                var result = ""
+                for (offset, part) in fromParts.enumerated() {
+                    result += part
+                    if offset < fromNumbers.count {
+                        let value = fromNumbers[offset] + (toNumbers[offset] - fromNumbers[offset]) * fraction
+                        result += String(format: "%.3f", value)
+                    }
+                }
+                return result
+            }
+
+            /// A path's text around its numbers (one more than the numbers), and the numbers.
+            static func split(_ path: String) -> ([String], [Double]) {
+                var parts = [""]
+                var numbers: [Double] = []
+                var current = ""
+                for character in path {
+                    if character.isNumber || character == "." || (character == "-" && current.isEmpty) {
+                        current.append(character)
+                    } else {
+                        if !current.isEmpty, let number = Double(current) { numbers.append(number); parts.append(""); current = "" }
+                        parts[parts.count - 1].append(character)
+                    }
+                }
+                if !current.isEmpty, let number = Double(current) { numbers.append(number); parts.append("") }
+                return (parts, numbers)
             }
 
             enum Value: Sendable, Decodable {

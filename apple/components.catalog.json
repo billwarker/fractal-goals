@@ -6614,9 +6614,14 @@
       "usedBy": 3,
       "imports": [],
       "webHash": "dded975dffb86f54",
-      "native": null,
+      "native": "FractalUI/Components/GoalDueText.swift#GoalDueText",
       "status": "missing",
-      "verified": null,
+      "verified": {
+        "webHash": "dded975dffb86f54",
+        "commit": "d9f6e390241a",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "stateSummary": {
         "total": 3,
         "uncovered": 3

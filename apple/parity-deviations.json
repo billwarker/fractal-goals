@@ -3,6 +3,13 @@
   "parts": [
     {
       "recipes": ["^selection\\.new-fractal"],
+      "moved": ["^button:create this fractal goal$"],
+      "kind": "deviation",
+      "approved": "2026-12-08",
+      "reason": "More room above and below the pinned Create button than the web's sticky one has, asked for on the phone."
+    },
+    {
+      "recipes": ["^selection\\.new-fractal"],
       "painted": ["^(toggle|button):(ultimate|long term|medium term) goal$", "^button:choose (ultimate|long term|medium term) icon$", "^button:(circle|square|triangle|star|hexagon|diamond|twelve point star|impossible ring|cube star|penrose tribar|impossible cube)$", "^button:create this fractal goal$", "^button:preview smart goal styling$"],
       "kind": "random",
       "reason": "A new fractal's level colours and icons are chosen at random each time the form opens, on the web and in the app (goalLevelRandomization.js), so their paint can't be compared."

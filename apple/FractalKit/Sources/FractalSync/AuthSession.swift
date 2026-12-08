@@ -86,7 +86,15 @@ public struct KeychainCredentialStore: CredentialStore {
         guard status == errSecSuccess || status == errSecItemNotFound else { throw KeychainError(status: status) }
     }
 
-    public struct KeychainError: Error { public var status: OSStatus }
+    public struct KeychainError: LocalizedError {
+        public var status: OSStatus
+
+        /// What the Keychain said, with its code: -34018 (no keychain entitlement) is an unsigned build.
+        public var errorDescription: String? {
+            let reason = SecCopyErrorMessageString(status, nil) as String? ?? "Keychain error"
+            return "Couldn't keep you signed in on this device: \(reason) (\(status))."
+        }
+    }
 }
 #endif
 
