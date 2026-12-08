@@ -7,8 +7,11 @@
 //     the measured specs are stale against the web they came from: without it that only warns, so web
 //     work isn't held up;
 //   - a new gap appears that isn't in apple/parity-backlog.json: an overlay with no surface recipe, a
-//     primitive with no gallery specimen, or a screen PARITY.md calls native that still uses a component
-//     with no iPhone equivalent.
+//     primitive with no gallery specimen, a screen PARITY.md calls native that still uses a component
+//     with no iPhone equivalent, or a state of a component in the catalogue's `stateScope` that no recipe
+//     checkpoint covers and no decision accounts for (planning/iphone-state-parity-2026-12-08.md §1);
+//   - a component outside the scope has more uncovered states than the backlog's `stateDebt` records;
+//   - a state decision isn't one of n/a-touch, n/a-phone (with a reason) or an approved deviation.
 // Known gaps live in the backlog, which only shrinks: `--update-backlog` rewrites it from today's gaps,
 // for a change that closes some (or, with a reason in the commit, deliberately accepts new ones).
 import { execFileSync } from 'node:child_process';
@@ -50,6 +53,11 @@ for (const [id, entry] of Object.entries(catalog)) {
         const full = path.join('apple/FractalKit/Sources', file);
         if (!fs.existsSync(path.join(root, full))) problems.push(`${id}: native file ${full} doesn't exist`);
         else if (type && !new RegExp(`(struct|enum|class) ${type}\\b`).test(read(full))) problems.push(`${id}: ${full} declares no ${type}`);
+    }
+    for (const [state, { decision, reason, approved } = {}] of Object.entries(entry.stateDecisions || {})) {
+        if (!['n/a-touch', 'n/a-phone', 'deviation'].includes(decision)) problems.push(`${id}: state ${state} has decision "${decision}" (n/a-touch, n/a-phone or deviation)`);
+        else if (decision !== 'n/a-touch' && !reason) problems.push(`${id}: state ${state} is ${decision} without a reason`);
+        else if (decision === 'deviation' && !approved) problems.push(`${id}: deviation for state ${state} isn't approved`);
     }
     for (const enhancement of entry.enhancements || []) {
         if (!['affordance', 'deviation'].includes(enhancement.kind)) problems.push(`${id}: enhancement ${enhancement.id} needs kind affordance or deviation`);
@@ -98,17 +106,34 @@ for (const [id, entry] of Object.entries(catalog)) {
         }
     }
 }
+// States: each one in the scope covered or decided; elsewhere, no component gains uncovered states.
+const stateDebt = {};
+for (const [id, entry] of Object.entries(catalog)) {
+    if (entry.status === 'web-only') continue;
+    for (const state of entry.states || []) {
+        if (!state.decision && !state.coveredBy?.length) gaps.push(`state: ${id}#${state.id}`);
+    }
+    if (entry.stateSummary?.uncovered) stateDebt[id] = entry.stateSummary.uncovered;
+}
 gaps.sort();
 
 const backlogPath = path.join(root, BACKLOG);
 if (process.argv.includes('--update-backlog')) {
-    fs.writeFileSync(backlogPath, `${JSON.stringify({ about: 'Known parity gaps (apple/scripts/check-components.mjs). Only shrinks.', gaps }, null, 2)}\n`);
-    console.log(`Wrote ${BACKLOG}: ${gaps.length} known gaps.`);
+    const about = 'Known parity gaps (apple/scripts/check-components.mjs). Only shrinks. stateDebt: uncovered states per component outside the catalogue\'s stateScope.';
+    fs.writeFileSync(backlogPath, `${JSON.stringify({ about, gaps, stateDebt }, null, 2)}\n`);
+    console.log(`Wrote ${BACKLOG}: ${gaps.length} known gaps, ${Object.values(stateDebt).reduce((a, b) => a + b, 0)} uncovered states outside the scope.`);
 } else {
-    const known = new Set(fs.existsSync(backlogPath) ? JSON.parse(fs.readFileSync(backlogPath, 'utf8')).gaps : []);
+    const backlog = fs.existsSync(backlogPath) ? JSON.parse(fs.readFileSync(backlogPath, 'utf8')) : { gaps: [] };
+    const known = new Set(backlog.gaps);
     for (const gap of gaps) if (!known.has(gap)) problems.push(`New gap: ${gap}`);
     const closed = [...known].filter((gap) => !gaps.includes(gap));
     if (closed.length) console.log(`${closed.length} backlog gap${closed.length === 1 ? '' : 's'} closed: run with --update-backlog to record it.`);
+    // A component's uncovered states only fall. One new to the web is recorded by --update-backlog;
+    // `npm run parity:behind` shows it meanwhile.
+    for (const [id, count] of Object.entries(stateDebt)) {
+        const recorded = backlog.stateDebt?.[id];
+        if (recorded !== undefined && count > recorded) problems.push(`${id}: ${count} uncovered states, up from ${recorded} (cover them with a recipe checkpoint, or record a decision)`);
+    }
 }
 
 if (problems.length) {

@@ -240,6 +240,10 @@ private struct ParitySurface: ViewModifier {
 extension View {
     func paritySurface(_ kind: String?) -> some View { modifier(ParitySurface(kind: kind)) }
 
+    /// Marks a part of a page for the recipes (`surface: "region"`), as the web's `data-parity-region` does:
+    /// measured, listed and captured as an overlay is, as `parity.region.<name>`. In UI tests only.
+    func parityRegion(_ name: String?) -> some View { paritySurface(name.map { "region.\($0)" }) }
+
     /// A finger's reach around a control drawn smaller than 44pt (the web's coarse-pointer hit areas): taps within
     /// `inset` of it do `action`, while the control itself, and what VoiceOver and the recipes read, keep its
     /// drawn size (a larger `contentShape` would grow its accessibility frame too).

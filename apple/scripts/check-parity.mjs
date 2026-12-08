@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // Holds apple/PARITY.md to the web app: every route and visual-sweep surface classified, nothing
-// classified that no longer exists, and no screen called native with a feature still unticked.
+// classified that no longer exists, and no screen called native with a feature still unticked. A route is
+// native only on the evidence (planning/iphone-state-parity-2026-12-08.md §5): for a page in the catalogue's
+// state scope, every in-scope component under it matched and verified, and each of its states covered by a
+// recipe checkpoint or decided. Other native routes show how many components under them are unverified.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,6 +51,38 @@ for (const [name, { status, screen }] of [...routeRows, ...surfaceRows]) {
     }
 }
 
+// The evidence behind "native": the catalogue (apple/components.catalog.json).
+const catalog = JSON.parse(read('apple/components.catalog.json'));
+const { components, stateScope = [] } = catalog;
+const pageOf = new Map([...read('client/src/FractalRoutes.jsx').matchAll(/<Route path="([^"]+)" element=\{(?:page\()?<(\w+)/g)]
+    .map(([, route, element]) => [route, `pages/${element}`]));
+const inScope = (id) => stateScope.some((prefix) => id === prefix || id.startsWith(prefix));
+const under = (id, seen = new Set()) => {
+    if (seen.has(id) || !components[id]) return seen;
+    seen.add(id);
+    components[id].imports.forEach((child) => under(child, seen));
+    return seen;
+};
+const unverified = (id) => components[id].status !== 'web-only'
+    && (components[id].status !== 'matched' || !components[id].verified || components[id].verified.method === 'mapped');
+const notices = [];
+for (const [route, { status }] of routeRows) {
+    const page = pageOf.get(route);
+    if (status !== 'native' || !components[page]) continue;
+    const tree = [...under(page)];
+    if (inScope(page)) {
+        const behind = tree.filter((id) => inScope(id) && unverified(id));
+        const open = tree.filter(inScope).flatMap((id) => (components[id].states || [])
+            .filter((state) => !state.decision && !state.coveredBy?.length).map((state) => `${id}#${state.id}`));
+        if (behind.length) problems.push(`${route} is native, but ${behind.length} of its components aren't matched and verified: ${behind.join(', ')}`);
+        if (open.length) problems.push(`${route} is native, but ${open.length} of its states have no recipe checkpoint (node client/scripts/parity-states.mjs --screen ${page})`);
+    } else {
+        const behind = tree.filter(unverified).length;
+        if (behind) notices.push(`${route}: native, with ${behind} of ${tree.length} components under it not yet verified against the web`);
+    }
+}
+
+if (notices.length) console.log(notices.join('\n'));
 if (problems.length) {
     console.error(problems.join('\n'));
     process.exit(1);

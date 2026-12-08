@@ -17,20 +17,55 @@ enum RecipeDriver {
     static var requested: Bool { ProcessInfo.processInfo.arguments.contains("--recipes") }
 
     struct Recipe: Decodable {
+        /// One of the file's steps (its `vocabulary`): the one key it has says what it does.
         struct Step: Decodable {
-            struct Tap: Decodable {
+            /// What a tap or press reaches.
+            struct Target: Decodable {
                 let button: String?
                 let text: String?
                 let day: String?
             }
 
-            let tap: Tap
+            struct Field: Decodable {
+                let field: String
+                let text: String?
+            }
+
+            struct Toggle: Decodable { let name: String }
+            struct Select: Decodable {
+                let picker: String
+                let option: String
+            }
+
+            struct Scroll: Decodable { let to: String }
+
+            let tap: Target?
+            let press: Target?
+            let type: Field?
+            let clear: Field?
+            let focus: Field?
+            let blur: Bool?
+            let toggle: Toggle?
+            let select: Select?
+            let scroll: Scroll?
+            /// Records what's open now as `<id>#<checkpoint>`: the recipe's surface, or the step's own.
+            let checkpoint: String?
+            let surface: String?
+            let region: String?
         }
 
         let id: String
         let open: String
         let steps: [Step]
         let surface: String
+        let region: String?
+
+        var kind: String { Recipe.marker(surface, region) }
+
+        /// The marker's kind: an overlay's (`parity.modal`), or a page region's (`parity.region.<name>`).
+        static func marker(_ surface: String, _ region: String?) -> String {
+            surface == "region" ? "region.\(region ?? "")" : surface
+        }
     }
 
     struct Failure: Error, CustomStringConvertible {
@@ -90,23 +125,25 @@ enum RecipeDriver {
         let resultsFile = folder.appending(path: "results.json")
         var results = (try? Data(contentsOf: resultsFile)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
         for recipe in recipes {
+            var key = recipe.id
             do {
                 // A saved session another server's database doesn't know signs the app out once it syncs.
                 if model.phase != .ready { try await signedIn(model) }
-                try await open("/sweep-showcase-root/\(recipe.open)", theme: theme)
+                try await open(recipe.open.hasPrefix("/") ? recipe.open : "/sweep-showcase-root/\(recipe.open)", theme: theme)
                 if dump { try describe(elements()).write(to: folder.appending(path: "\(recipe.id).before.txt"), atomically: true, encoding: .utf8) }
-                for step in recipe.steps { try await tap(step.tap) }
-                let frame = try await surface(recipe.surface)
-                let screen = window?.bounds ?? .zero
-                let contents = await parts(of: recipe.surface, in: frame)
-                results[recipe.id] = ["x": frame.minX, "y": frame.minY, "width": frame.width, "height": frame.height,
-                                      "screenWidth": screen.width, "screenHeight": screen.height, "parts": contents]
-                if let image = screenshot() {
-                    try image.pngData()?.write(to: folder.appending(path: "\(recipe.id).screen.png"))
-                    try crop(image, to: frame)?.pngData()?.write(to: folder.appending(path: "\(recipe.id).png"))
+                for step in recipe.steps {
+                    if let checkpoint = step.checkpoint {
+                        key = "\(recipe.id)#\(checkpoint)"
+                        let kind = step.surface.map { Recipe.marker($0, step.region) } ?? recipe.kind
+                        results[key] = try await capture(kind, as: key, to: folder)
+                    } else {
+                        try await perform(step)
+                    }
                 }
+                key = recipe.id
+                results[key] = try await capture(recipe.kind, as: key, to: folder)
             } catch {
-                results[recipe.id] = ["error": "\(error)"]
+                results[key] = ["error": "\(error)"]
                 if dump { try? describe(elements()).write(to: folder.appending(path: "\(recipe.id).failed.txt"), atomically: true, encoding: .utf8) }
             }
         }
@@ -114,7 +151,163 @@ enum RecipeDriver {
         try data.write(to: resultsFile)
     }
 
+    /// What's open now (the surface marked `parity.<kind>`), measured and captured as `key`.
+    private static func capture(_ kind: String, as key: String, to folder: URL) async throws -> [String: Any] {
+        let frame = try await surface(kind)
+        let screen = window?.bounds ?? .zero
+        let contents = await parts(of: kind, in: frame)
+        // `#` would end a URL in the report (surface-recipes.mjs fileName).
+        let file = key.replacingOccurrences(of: "#", with: "~")
+        if let image = screenshot() {
+            try image.pngData()?.write(to: folder.appending(path: "\(file).screen.png"))
+            try crop(image, to: frame)?.pngData()?.write(to: folder.appending(path: "\(file).png"))
+        }
+        return ["x": frame.minX, "y": frame.minY, "width": frame.width, "height": frame.height,
+                "screenWidth": screen.width, "screenHeight": screen.height, "parts": contents]
+    }
+
     // MARK: Steps
+
+    private static func perform(_ step: Recipe.Step) async throws {
+        if let target = step.tap { return try await tap(target) }
+        if let target = step.press { return try await press(target) }
+        if let field = step.type {
+            let responder = try await focus(field.field)
+            // Key by key, as the web runner types, so what reacts to each keystroke (hints, search) does.
+            for character in field.text ?? "" {
+                responder.insertText(String(character))
+                await Task.yield()
+            }
+            return
+        }
+        if let field = step.clear {
+            let responder = try await focus(field.field)
+            if let input = responder as? UITextInput, let all = input.textRange(from: input.beginningOfDocument, to: input.endOfDocument) {
+                input.selectedTextRange = all
+            }
+            if responder.hasText { responder.deleteBackward() }
+            return
+        }
+        if let field = step.focus { _ = try await focus(field.field); return }
+        if step.blur == true {
+            window?.endEditing(true)
+            return
+        }
+        if let toggle = step.toggle {
+            let name = toggle.name
+            // A switch or checkbox, or a segment of tabs (a button the web draws as a radio), as the XCUITest
+            // runner finds it.
+            return try await activate("the toggle \(name)") {
+                !$0.accessibilityTraits.isDisjoint(with: [.toggleButton, .button]) && named($0, startingWith: name)
+            }
+        }
+        if let select = step.select {
+            try await tap(.init(button: select.picker, text: nil, day: nil))
+            // The menu's option: the last match, as the menu is drawn over the page that may hold the same text.
+            let option = select.option
+            return try await activate("the option \(option)", last: true) { named($0, startingWith: option) }
+        }
+        if let scroll = step.scroll {
+            let text = scroll.to
+            var found: NSObject?
+            try await until(seconds: 10, "something reading \(text)") {
+                found = elements().first { named($0, startingWith: text) }
+                return found != nil
+            }
+            if let element = found { scrollIntoView(element) }
+            return
+        }
+        throw Failure("unknown step")
+    }
+
+    /// Whether any of an element's texts (a row reads as "Name, detail") starts with `prefix`, ignoring case.
+    private static func named(_ element: NSObject, startingWith prefix: String) -> Bool {
+        (element.accessibilityLabel ?? "").components(separatedBy: ", ")
+            .contains { $0.lowercased().hasPrefix(prefix.lowercased()) }
+    }
+
+    /// The text field (or text view, or search field) named or showing the placeholder `name`, focused, and the
+    /// responder typing goes to.
+    private static func focus(_ name: String) async throws -> UIResponder & UIKeyInput {
+        let isField: (NSObject) -> Bool = { element in
+            guard element is UITextField || element is UITextView || element.accessibilityTraits.contains(.searchField) else { return false }
+            return named(element, startingWith: name) || ((element as? UITextField)?.placeholder ?? "").lowercased().hasPrefix(name.lowercased())
+        }
+        var found: NSObject?
+        try await until(seconds: 10, "the field \(name)") {
+            found = elements().first(where: isField)
+            return found != nil
+        }
+        guard let element = found else { throw Failure("no field \(name)") }
+        scrollIntoView(element)
+        if !((element as? UIResponder)?.becomeFirstResponder() ?? false) { _ = activate(element) }
+        var responder: UIResponder?
+        try await until(seconds: 2, "the field \(name) to take the keyboard") {
+            responder = firstResponder()
+            return responder is UIKeyInput
+        }
+        guard let input = responder as? UIResponder & UIKeyInput else { throw Failure("\(name) took no typing") }
+        return input
+    }
+
+    /// The view editing now, if any.
+    private static func firstResponder() -> UIResponder? {
+        func walk(_ view: UIView) -> UIView? {
+            if view.isFirstResponder { return view }
+            for child in view.subviews { if let found = walk(child) { return found } }
+            return nil
+        }
+        return UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+            .lazy.compactMap(walk).first
+    }
+
+    /// A long press. In-process there is no finger: the element's menu action (a context menu's "Show menu"),
+    /// which is what VoiceOver offers for it. RECIPES_RUNNER=xcuitest holds a real finger down.
+    private static func press(_ target: Recipe.Step.Target) async throws {
+        let match = try matcher(target)
+        var found: NSObject?
+        try await until(seconds: 10, "something to press for \(target)") {
+            found = elements().first(where: match)
+            return found != nil
+        }
+        guard let element = found,
+              let action = element.accessibilityCustomActions?.first(where: { $0.name.range(of: "menu", options: .caseInsensitive) != nil })
+        else { throw Failure("\(target) has no menu action to press in-process; run it with RECIPES_RUNNER=xcuitest") }
+        if let handler = action.actionHandler {
+            _ = handler(action)
+        } else if let receiver = action.target as? NSObject {
+            _ = receiver.perform(action.selector, with: action)
+        }
+    }
+
+    /// Finds the first (or `last`) element matching, into view, and activates it.
+    private static func activate(_ what: String, last: Bool = false, _ match: @escaping (NSObject) -> Bool) async throws {
+        var found: NSObject?
+        try await until(seconds: 10, what) {
+            found = last ? elements().last(where: match) : elements().first(where: match)
+            return found != nil
+        }
+        if let element = found { scrollIntoView(element) }
+        found = (last ? elements().last(where: match) : elements().first(where: match)) ?? found
+        guard let element = found, activate(element) else { throw Failure("couldn't activate \(what)") }
+    }
+
+    /// What a tap or press's target names, as a test on an element.
+    private static func matcher(_ target: Recipe.Step.Target) throws -> (NSObject) -> Bool {
+        if let name = target.button {
+            return { $0.accessibilityTraits.contains(.button) && ($0.accessibilityLabel ?? "").hasPrefix(name) }
+        } else if let name = target.text {
+            // A row's texts read as one element here ("Activity, Create a reusable…"), where XCUITest also
+            // sees each text: any of its parts may start with the name.
+            return { ($0.accessibilityLabel ?? "").components(separatedBy: ", ").contains { $0.hasPrefix(name) } }
+        } else if target.day == "today" {
+            let formatter = DateFormatter()
+            formatter.dateFormat = "EEEE, MMMM d"
+            let today = formatter.string(from: Date())
+            return { ($0.accessibilityLabel ?? "").hasPrefix(today) }
+        }
+        throw Failure("unknown step")
+    }
 
     /// Back to a page, with whatever the last recipe opened closed, once its screens are built.
     private static func open(_ path: String, theme: String) async throws {
@@ -125,8 +318,9 @@ enum RecipeDriver {
         do {
             try await until(seconds: 15, "the page \(path)") {
                 let all = elements()
+                // A fractal's pages once their header is up; the fractal list has none.
                 return all.contains { identifier($0) == "ui-test.page" && $0.accessibilityValue == generation }
-                    && all.contains { $0.accessibilityLabel == "Switch fractal" }
+                    && (path == "/" || all.contains { $0.accessibilityLabel == "Switch fractal" })
             }
             // Then until it has filled in: data arriving after the page shows (a program's blocks) adds elements.
             await untilSteady { elements().count }
@@ -138,22 +332,8 @@ enum RecipeDriver {
 
     /// The first control (or, for `text`, element) whose accessible name starts with the step's, in the
     /// accessibility tree's order as XCUITest's `firstMatch` takes it, activated.
-    private static func tap(_ tap: Recipe.Step.Tap) async throws {
-        let match: (NSObject) -> Bool
-        if let name = tap.button {
-            match = { $0.accessibilityTraits.contains(.button) && ($0.accessibilityLabel ?? "").hasPrefix(name) }
-        } else if let name = tap.text {
-            // A row's texts read as one element here ("Activity, Create a reusable…"), where XCUITest also
-            // sees each text: any of its parts may start with the name.
-            match = { ($0.accessibilityLabel ?? "").components(separatedBy: ", ").contains { $0.hasPrefix(name) } }
-        } else if tap.day == "today" {
-            let formatter = DateFormatter()
-            formatter.dateFormat = "EEEE, MMMM d"
-            let today = formatter.string(from: Date())
-            match = { ($0.accessibilityLabel ?? "").hasPrefix(today) }
-        } else {
-            throw Failure("unknown step")
-        }
+    private static func tap(_ tap: Recipe.Step.Target) async throws {
+        let match = try matcher(tap)
         var found: NSObject?
         try await until(seconds: 10, "something to tap for \(tap)") {
             found = elements().first(where: match)
@@ -246,7 +426,8 @@ enum RecipeDriver {
         // SwiftUI leaves what's scrolled out of sight out of the accessibility tree, where the web lists the
         // whole panel: scroll the surface's own scroll view through, a screenful at a time, and place each part
         // where it sits in the content, as the web's boxes are.
-        let scroll = scrollView(in: surface)
+        // A page lists what's on screen, as the web's viewport does; a panel, all it holds.
+        let scroll = surfaceKind == "page" ? nil : scrollView(in: surface)
         let top = scroll.map { -$0.adjustedContentInset.top } ?? 0
         let bottom = scroll.map { max(top, $0.contentSize.height + $0.adjustedContentInset.bottom - $0.bounds.height) } ?? 0
         let start = scroll?.contentOffset ?? .zero

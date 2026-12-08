@@ -11,6 +11,8 @@
  *     by three or more components) or feature;
  *   - its web fingerprint (the file and its CSS modules), which `parity-behind.mjs` compares with the
  *     fingerprint the iPhone was last checked against.
+ *   - its states (parity-states.mjs): listed in full, with the recipe checkpoints that cover each, for the
+ *     components in the catalogue's `stateScope`; counted for the rest (`stateSummary`).
  * What it seeds once and then leaves to people: the native type (from the `/// components/….jsx` doc
  * comment above a FractalUI view, or a `// @web <id>` marker), status, and everything else in an entry.
  *
@@ -23,6 +25,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { statesOf } from './lib/parityStates.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CLIENT = join(root, 'client', 'src');
@@ -170,7 +174,10 @@ export function buildCatalog() {
     for (const targets of imports.values()) for (const target of targets) usedBy.set(target, (usedBy.get(target) || 0) + 1);
     const native = nativeMappings(ids);
     const { pages, status } = screens();
-    const previous = existsSync(CATALOG) ? JSON.parse(read(CATALOG)).components : {};
+    const previousCatalog = existsSync(CATALOG) ? JSON.parse(read(CATALOG)) : {};
+    const previous = previousCatalog.components ?? {};
+    // Components whose every state must be covered (prefixes of ids): the areas being brought to parity.
+    const stateScope = previousCatalog.stateScope ?? [];
 
     const components = {};
     // The surface recipes that open each overlay (tests/fixtures/surface_recipes.json).
@@ -180,6 +187,18 @@ export function buildCatalog() {
         for (const recipe of JSON.parse(read(recipesFile)).recipes) {
             for (const target of [recipe.component, ...(recipe.covers || [])]) {
                 (recipes.get(target) ?? recipes.set(target, []).get(target)).push(recipe.id);
+            }
+        }
+    }
+    // The states each recipe covers: `<component>#<state id>` patterns (`*` for any text), on a checkpoint
+    // (covered by `<recipe>#<checkpoint>`) or on the recipe itself (by its final capture).
+    const coverage = [];
+    if (existsSync(recipesFile)) {
+        const glob = (pattern) => new RegExp(`^${pattern.split('*').map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`);
+        for (const recipe of JSON.parse(read(recipesFile)).recipes) {
+            for (const pattern of recipe.states || []) coverage.push([glob(pattern), recipe.id]);
+            for (const step of recipe.steps) {
+                for (const pattern of step.checkpoint ? step.states || [] : []) coverage.push([glob(pattern), `${recipe.id}#${step.checkpoint}`]);
             }
         }
     }
@@ -225,6 +244,7 @@ export function buildCatalog() {
             // web changes from here on show as "iPhone behind"; replaced by a scored stamp once diffed.
             verified: before.verified ?? (native.has(id) || (route && ['native', 'in progress'].includes(status.get(route)))
                 ? { webHash: fingerprint(file, source), commit: head(), method: 'mapped', date: new Date().toISOString().slice(0, 10) } : null),
+            ...stateFields(id, file, source, before, stateScope, coverage),
             enhancements: before.enhancements ?? [],
             deviations: before.deviations ?? [],
             webDebt: before.webDebt ?? [],
@@ -236,7 +256,29 @@ export function buildCatalog() {
             entry.status = components[entry.coveredBy].status;
         }
     }
-    return { components };
+    return { components, stateScope };
+}
+
+/** Whether a component is in the state scope. */
+export const inStateScope = (id, scope) => scope.some((prefix) => id === prefix || id.startsWith(prefix));
+
+/**
+ * A component's states: in the scope, each with what covers it (`coveredBy`) or the decision recorded for it
+ * (`stateDecisions`: n/a-touch, n/a-phone or an approved deviation, each with a reason); elsewhere, the count.
+ */
+function stateFields(id, file, source, before, scope, coverage) {
+    const decisions = before.stateDecisions ?? {};
+    const states = statesOf(file, source).map((state) => {
+        const key = `${id}#${state.id}`;
+        const coveredBy = [...new Set(coverage.filter(([pattern]) => pattern.test(key)).map(([, by]) => by))];
+        const decision = decisions[state.id]?.decision ?? state.decision;
+        return { ...state, ...(decision ? { decision } : {}), ...(coveredBy.length ? { coveredBy } : {}) };
+    });
+    const uncovered = states.filter((state) => !state.decision && !state.coveredBy).length;
+    return {
+        ...(inStateScope(id, scope) ? { states } : { stateSummary: { total: states.length, uncovered } }),
+        ...(Object.keys(decisions).length ? { stateDecisions: decisions } : {}),
+    };
 }
 
 function serialize(catalog) {
@@ -249,6 +291,7 @@ function serialize(catalog) {
     return `${JSON.stringify({
         source: 'client/scripts/catalog-components.mjs (planning/iphone-component-parity-system-2026-11-30.md)',
         summary: counts,
+        stateScope: catalog.stateScope,
         components: catalog.components,
     }, null, 2)}\n`;
 }

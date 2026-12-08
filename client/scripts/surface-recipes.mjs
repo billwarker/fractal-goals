@@ -4,9 +4,15 @@
 // that opens (its box, colours, radius, shadow) with a screenshot of the screen and of the surface, in light
 // and dark. apple/App/UITests/SurfaceRecipeTests.swift does the same in the app; surface-diff.mjs compares.
 //
+// Steps (the file's `vocabulary`): tap, press (held), type, clear, focus, blur, toggle, select, scroll, and
+// checkpoint, which records what's open at that moment as `<id>#<name>` before the steps go on. A recipe or
+// checkpoint measures an overlay (`surface`) or a part of the page marked `data-parity-region` (`surface:
+// "region"`, `region: <name>`).
+//
 //   node scripts/surface-recipes.mjs [--only <id,…>] [--out <dir>] [--pages 4]   (default apple/.build/recipes/web)
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { chromium } from '@playwright/test';
 
@@ -29,18 +35,66 @@ const { recipes } = JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/s
 /** Each kind of surface marks itself in the page (`data-parity-surface`); the topmost when several are open. */
 const SURFACES = Object.fromEntries(['modal', 'dropdown', 'sheet', 'card'].map((kind) => [kind, `[data-parity-surface="${kind}"]`]));
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const startsWith = (text) => new RegExp(`^\\s*${escape(text)}`, 'i');
 
-async function step(page, { tap }) {
-    if (tap.button) return page.getByRole('button', { name: new RegExp(`^${escape(tap.button)}`) }).first().click();
-    if (tap.text) return page.getByText(tap.text, { exact: false }).first().click();
-    if (tap.day === 'today') {
+/** What a recipe or checkpoint measures: its result key part, and where it is in the page. */
+export function target({ surface, region }) {
+    if (surface === 'region') return { kind: `region.${region}`, selector: `[data-parity-region="${region}"]` };
+    // The whole screen: the viewport, as the app's safe area.
+    if (surface === 'page') return { kind: 'page', selector: 'body' };
+    return { kind: surface, selector: SURFACES[surface] };
+}
+
+/** A text field (or search, number, or text area) by its accessible name or placeholder. */
+const field = (page, name) => page.getByRole('textbox', { name: startsWith(name) })
+    .or(page.getByRole('searchbox', { name: startsWith(name) }))
+    .or(page.getByRole('spinbutton', { name: startsWith(name) }))
+    .or(page.getByPlaceholder(startsWith(name)))
+    .first();
+
+/** What a tap or press reaches: a button by its name, an element by its text, or today in the calendar. */
+async function reach(page, { button, text, day }) {
+    if (button) return page.getByRole('button', { name: new RegExp(`^${escape(button)}`) }).first();
+    if (text) return page.getByText(text, { exact: false }).first();
+    if (day === 'today') {
         const today = await page.evaluate(() => {
             const d = new Date();
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         });
-        return page.locator(`.fc-daygrid-day[data-date="${today}"] .fc-daygrid-day-number`).click();
+        return page.locator(`.fc-daygrid-day[data-date="${today}"] .fc-daygrid-day-number`);
     }
-    throw new Error(`Unknown step ${JSON.stringify(tap)}`);
+    throw new Error(`Nothing named in ${JSON.stringify({ button, text, day })}`);
+}
+
+async function step(page, each) {
+    if (each.tap) return (await reach(page, each.tap)).click();
+    // Held, as a finger's long press.
+    if (each.press) return (await reach(page, each.press)).click({ delay: 700 });
+    // Key by key, as typing is, so what reacts to each keystroke (hints, search) does.
+    if (each.type) {
+        const box = field(page, each.type.field);
+        await box.click();
+        return box.pressSequentially(each.type.text);
+    }
+    if (each.clear) return field(page, each.clear.field).fill('');
+    if (each.focus) return field(page, each.focus.field).focus();
+    if (each.blur) return page.evaluate(() => document.activeElement?.blur());
+    if (each.toggle) {
+        const name = startsWith(each.toggle.name);
+        return page.getByRole('switch', { name }).or(page.getByRole('checkbox', { name })).or(page.getByRole('radio', { name }))
+            .first().click();
+    }
+    if (each.select) {
+        const picker = page.getByRole('combobox', { name: startsWith(each.select.picker) })
+            .or(page.getByRole('button', { name: startsWith(each.select.picker) })).first();
+        if (await picker.evaluate((node) => node.tagName === 'SELECT')) return picker.selectOption({ label: each.select.option });
+        await picker.click();
+        const name = startsWith(each.select.option);
+        return page.getByRole('option', { name }).or(page.getByRole('menuitem', { name })).or(page.getByRole('menuitemradio', { name }))
+            .or(page.getByRole('button', { name })).last().click();
+    }
+    if (each.scroll) return page.getByText(each.scroll.to, { exact: false }).first().scrollIntoViewIfNeeded();
+    throw new Error(`Unknown step ${JSON.stringify(each)}`);
 }
 
 function measure(selector) {
@@ -48,7 +102,9 @@ function measure(selector) {
     const element = elements.at(-1);
     if (!element) return null;
     const style = getComputedStyle(element);
-    const box = element.getBoundingClientRect();
+    // The page is what's on screen: the viewport, and the parts inside it.
+    const page = selector === 'body';
+    const box = page ? new DOMRect(0, 0, window.innerWidth, window.innerHeight) : element.getBoundingClientRect();
     // What the surface holds, as assistive technology reads it: its headings, buttons, fields and toggles, each
     // with its accessible name and box within the surface. The app's recipe driver lists the same from its
     // accessibility tree, and surface-diff.mjs matches them by kind and name.
@@ -83,6 +139,12 @@ function measure(selector) {
     const parts = [...element.querySelectorAll('h1,h2,h3,h4,h5,h6,[role],button,a[href],input,textarea,select')]
         .filter((node) => kindOf(node) && shown(node).checkVisibility() && shown(node).getBoundingClientRect().width > 1
             && !node.closest('[aria-hidden="true"]') && !(node.type === 'hidden'))
+        .filter((node) => {
+            if (!page) return true;
+            const part = shown(node).getBoundingClientRect();
+            const [x, y] = [part.x + part.width / 2, part.y + part.height / 2];
+            return x >= 0 && y >= 0 && x <= box.width && y <= box.height;
+        })
         .map((node) => {
             const part = shown(node).getBoundingClientRect();
             return { kind: kindOf(node), name: nameOf(node), x: part.x - box.x, y: part.y - box.y, width: part.width, height: part.height };
@@ -127,61 +189,98 @@ async function settled(page, selector) {
     }
 }
 
-async function run(page, theme, recipe) {
-    const result = results[recipe.id];
+/** What's open now, measured and captured as `key` (the recipe's id, or `<id>#<checkpoint>`). */
+async function capture(page, theme, key, { kind, selector }, component) {
+    const result = (results[key] ??= {});
+    Object.assign(result, { component, surface: kind });
+    await settled(page, selector);
+    result[theme] = await page.evaluate(measure, selector);
+    fs.mkdirSync(path.join(out, theme), { recursive: true });
+    await page.screenshot({ path: path.join(out, theme, `${fileName(key)}.screen.png`) });
+    if (kind === 'page') fs.copyFileSync(path.join(out, theme, `${fileName(key)}.screen.png`), path.join(out, theme, `${fileName(key)}.png`));
+    else await page.locator(selector).last().screenshot({ path: path.join(out, theme, `${fileName(key)}.png`) });
+}
+
+/** A result's key as a file name: `#` would end a URL in the report. */
+export const fileName = (key) => key.replace('#', '~');
+
+async function run(shared, theme, recipe) {
+    let key = recipe.id;
+    // A recipe whose steps can change the theme by the time of day (Settings' Scheduled) runs at an hour that
+    // keeps the run's theme, as the app's test appearance holds it: on a page of its own, so the clock goes
+    // with it.
+    const page = recipe.clock === 'theme' ? await shared.context().newPage() : shared;
+    if (page !== shared) {
+        const now = new Date();
+        now.setHours(theme === 'dark' ? 23 : 12, 0, 0, 0);
+        await page.clock.setFixedTime(now);
+    }
     try {
-        await page.goto(`${BASE}/${ROOT_ID}/${recipe.open}`);
+        await page.goto(recipe.open.startsWith('/') ? `${BASE}${recipe.open}` : `${BASE}/${ROOT_ID}/${recipe.open}`);
         await page.waitForLoadState('networkidle');
         // Each tap waits for its target to be visible and still, as Playwright's clicks do.
-        for (const each of recipe.steps) await step(page, each);
-        await settled(page, SURFACES[recipe.surface]);
-        result[theme] = await page.evaluate(measure, SURFACES[recipe.surface]);
-        fs.mkdirSync(path.join(out, theme), { recursive: true });
-        await page.screenshot({ path: path.join(out, theme, `${recipe.id}.screen.png`) });
-        await page.locator(SURFACES[recipe.surface]).last().screenshot({ path: path.join(out, theme, `${recipe.id}.png`) });
+        for (const each of recipe.steps) {
+            if (each.checkpoint) {
+                key = `${recipe.id}#${each.checkpoint}`;
+                await capture(page, theme, key, target(each.surface ? each : recipe), recipe.component);
+            } else {
+                await step(page, each);
+            }
+        }
+        key = recipe.id;
+        await capture(page, theme, key, target(recipe), recipe.component);
     } catch (error) {
-        result[theme] = { error: error.message.split('\n')[0] };
+        (results[key] ??= { component: recipe.component, surface: target(recipe).kind })[theme] = { error: error.message.split('\n')[0] };
+    } finally {
+        if (page !== shared) await page.close();
     }
 }
 
-fs.mkdirSync(out, { recursive: true });
-const browser = await chromium.launch();
-// A run of some recipes (--only) updates theirs and keeps the rest.
-const resultsFile = path.join(out, 'results.json');
-const results = fs.existsSync(resultsFile) ? JSON.parse(fs.readFileSync(resultsFile, 'utf8')) : {};
-// Both themes at once, each with a few pages working through the recipes (--pages, default 4).
-const PAGES = Number(option('--pages', 4));
-const queue = recipes.filter((recipe) => !only || only.includes(recipe.id));
-// One entry per recipe before the themes start, so the two runs write into the same object.
-for (const recipe of queue) results[recipe.id] = { ...results[recipe.id], component: recipe.component, surface: recipe.surface };
-try {
-    await Promise.all(['light', 'dark'].map(async (theme) => {
-        // Signed in as the showcase account from the saved state (lib/showcaseSession.mjs): no sign-in per run.
-        const { context, page: first } = await showcaseContext(browser, BASE, { viewport: VIEWPORT, deviceScaleFactor: 3, isMobile: true, hasTouch: true, colorScheme: theme, reducedMotion: 'reduce' });
-        // The account's appearance setting would override the theme; pin it, as the sweep does.
-        await context.route('**/api/auth/me', async (route) => {
-            const response = await route.fetch();
-            const body = await response.json().catch(() => null);
-            if (body?.preferences) delete body.preferences.appearance;
-            await route.fulfill({ response, json: body ?? undefined });
-        });
-        await context.route('**/api/auth/preferences', (route) => route.fulfill({ status: 204, body: '' }));
-        await context.addInitScript((mode) => {
-            localStorage.setItem('theme', mode);
-            localStorage.setItem('theme-preference', JSON.stringify({ mode }));
-        }, theme);
-        const pending = [...queue];
-        const pages = [first, ...await Promise.all(Array.from({ length: Math.min(PAGES, pending.length) - 1 }, () => context.newPage()))];
-        await Promise.all(pages.map(async (page) => {
-            for (let recipe = pending.shift(); recipe; recipe = pending.shift()) await run(page, theme, recipe);
+// Run as a script; surface-diff.mjs imports `target` and `fileName` from it.
+let results = {};
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+
+async function main() {
+    fs.mkdirSync(out, { recursive: true });
+    const browser = await chromium.launch();
+    // A run of some recipes (--only) updates theirs and keeps the rest.
+    const resultsFile = path.join(out, 'results.json');
+    results = fs.existsSync(resultsFile) ? JSON.parse(fs.readFileSync(resultsFile, 'utf8')) : {};
+    // Both themes at once, each with a few pages working through the recipes (--pages, default 4).
+    const PAGES = Number(option('--pages', 4));
+    const queue = recipes.filter((recipe) => !only || only.includes(recipe.id));
+    // One entry per recipe before the themes start, so the two runs write into the same object.
+    for (const recipe of queue) results[recipe.id] = { ...results[recipe.id], component: recipe.component, surface: target(recipe).kind };
+    try {
+        await Promise.all(['light', 'dark'].map(async (theme) => {
+            // Signed in as the showcase account from the saved state (lib/showcaseSession.mjs): no sign-in per run.
+            const { context, page: first } = await showcaseContext(browser, BASE, { viewport: VIEWPORT, deviceScaleFactor: 3, isMobile: true, hasTouch: true, colorScheme: theme, reducedMotion: 'reduce' });
+            // The account's appearance setting would override the theme; pin it, as the sweep does.
+            await context.route('**/api/auth/me', async (route) => {
+                const response = await route.fetch();
+                const body = await response.json().catch(() => null);
+                if (body?.preferences) delete body.preferences.appearance;
+                await route.fulfill({ response, json: body ?? undefined });
+            });
+            await context.route('**/api/auth/preferences', (route) => route.fulfill({ status: 204, body: '' }));
+            await context.addInitScript((mode) => {
+                localStorage.setItem('theme', mode);
+                localStorage.setItem('theme-preference', JSON.stringify({ mode }));
+            }, theme);
+            const pending = [...queue];
+            const pages = [first, ...await Promise.all(Array.from({ length: Math.min(PAGES, pending.length) - 1 }, () => context.newPage()))];
+            await Promise.all(pages.map(async (page) => {
+                for (let recipe = pending.shift(); recipe; recipe = pending.shift()) await run(page, theme, recipe);
+            }));
+            await context.close();
         }));
-        await context.close();
-    }));
-} finally {
-    await browser.close();
-}
-fs.writeFileSync(resultsFile, `${JSON.stringify(results, null, 2)}\n`);
-for (const [id, result] of Object.entries(results).filter(([id]) => !only || only.includes(id))) {
-    const light = result.light;
-    console.log(light?.error ? `✗ ${id}: ${light.error}` : `✓ ${id}: ${Math.round(light.width)}×${Math.round(light.height)} at ${Math.round(light.x)},${Math.round(light.y)}`);
+    } finally {
+        await browser.close();
+    }
+    fs.writeFileSync(resultsFile, `${JSON.stringify(results, null, 2)}\n`);
+    for (const [id, result] of Object.entries(results).filter(([id]) => !only || only.includes(id.split('#')[0]))) {
+        const light = result.light;
+        if (!light) continue;
+        console.log(light.error ? `✗ ${id}: ${light.error}` : `✓ ${id}: ${Math.round(light.width)}×${Math.round(light.height)} at ${Math.round(light.x)},${Math.round(light.y)}`);
+    }
 }

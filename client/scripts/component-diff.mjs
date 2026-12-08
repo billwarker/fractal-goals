@@ -13,10 +13,8 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import pixelmatch from 'pixelmatch';
-import { PNG } from 'pngjs';
-
 import { CATALOG, root } from './catalog-components.mjs';
+import { pixelScore as compare } from './lib/paint.mjs';
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -36,32 +34,6 @@ const SLACK = 0.005;
 const { specimens } = JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/component_specs.json'), 'utf8'));
 const nativeSizes = JSON.parse(fs.readFileSync(path.join(nativeDir, 'sizes.json'), 'utf8'));
 const recorded = fs.existsSync(SCORES) ? JSON.parse(fs.readFileSync(SCORES, 'utf8')).specimens : {};
-
-/** Both images on one canvas the larger of the two, top-left aligned; what only one covers counts as different. */
-function compare(webFile, nativeFile, diffFile) {
-    const web = PNG.sync.read(fs.readFileSync(webFile));
-    const native = PNG.sync.read(fs.readFileSync(nativeFile));
-    const width = Math.max(web.width, native.width);
-    const height = Math.max(web.height, native.height);
-    const place = (image) => {
-        const canvas = new PNG({ width, height });
-        canvas.data.fill(0);
-        PNG.bitblt(image, canvas, 0, 0, image.width, image.height, 0, 0);
-        return canvas;
-    };
-    const [a, b] = [place(web), place(native)];
-    const diff = new PNG({ width, height });
-    const different = pixelmatch(a.data, b.data, diff.data, width, height, { threshold: 0.15, includeAA: false, alpha: 0.2 });
-    // Web | iPhone | difference, for the report.
-    const strip = new PNG({ width: width * 3 + 24, height });
-    strip.data.fill(255);
-    PNG.bitblt(a, strip, 0, 0, width, height, 0, 0);
-    PNG.bitblt(b, strip, 0, 0, width, height, width + 12, 0);
-    PNG.bitblt(diff, strip, 0, 0, width, height, width * 2 + 24, 0);
-    fs.mkdirSync(path.dirname(diffFile), { recursive: true });
-    fs.writeFileSync(diffFile, PNG.sync.write(strip));
-    return 1 - different / (width * height);
-}
 
 const round = (value, places = 3) => Math.round(value * 10 ** places) / 10 ** places;
 const results = {};

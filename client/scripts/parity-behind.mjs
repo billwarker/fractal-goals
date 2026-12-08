@@ -6,6 +6,8 @@
  *   stale     the web component (or its CSS) changed since the iPhone last matched it, with the web
  *             commits since;
  *   missing   web screens, overlays, primitives and shared components with no iPhone equivalent;
+ *   states    states the web added since the catalogue was last written (parity-states.mjs): each one for a
+ *             component in the state scope, a count for the rest;
  *   specs     components whose measured specs predate a web change;
  *   orphaned  native types whose web counterpart is gone.
  * Grouped by the screens that use each component, most-used first.
@@ -64,6 +66,19 @@ for (const [id, entry] of Object.entries(current)) {
         missing.push({ id, entry });
     }
 }
+// States the web has that the catalogue doesn't yet: what the iPhone hasn't been checked for.
+const newStates = [];
+for (const [id, entry] of Object.entries(current)) {
+    const before = stored[id];
+    if (!before || entry.status === 'web-only') continue;
+    if (entry.states) {
+        const known = new Set((before.states || []).map((state) => state.id));
+        const added = entry.states.filter((state) => !known.has(state.id) && !state.decision);
+        if (added.length) newStates.push({ id, entry, detail: added.map((state) => `${state.id} (${state.source})`) });
+    } else if (entry.stateSummary && before.stateSummary && entry.stateSummary.total > before.stateSummary.total) {
+        newStates.push({ id, entry, detail: [`${entry.stateSummary.total - before.stateSummary.total} more`] });
+    }
+}
 // Components whose measured specs (tests/fixtures/component_specs.json) predate a web change.
 const specsFile = join(root, 'tests', 'fixtures', 'component_specs.json');
 const specSources = existsSync(specsFile) ? JSON.parse(readFileSync(specsFile, 'utf8')).sources : {};
@@ -93,6 +108,13 @@ for (const layer of ['screen', 'overlay', 'primitive', 'composite']) {
     const items = byLayer[layer] || [];
     if (!items.length) continue;
     lines.push(`  ${layer} (${items.length}): ${items.slice(0, markdown ? 40 : 1000).map(({ id, entry }) => `${id}${entry.usedBy > 2 ? ` ×${entry.usedBy}` : ''}`).join(', ')}`);
+}
+if (newStates.length) {
+    heading(`New web states the iPhone hasn't been checked for (${newStates.length} components)`);
+    for (const { id, entry, detail } of newStates) {
+        lines.push(`- ${markdown ? `\`${id}\`` : id} → ${entry.native ?? entry.coveredBy ?? 'no native type'} · on ${where(id)}`);
+        for (const state of detail.slice(0, 8)) lines.push(`    ${state}`);
+    }
 }
 if (staleSpecs.length) {
     heading(`Specs to re-measure: the web changed since they were extracted (${staleSpecs.length})`);

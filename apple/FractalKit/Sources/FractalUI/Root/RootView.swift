@@ -38,8 +38,10 @@ public struct RootView: View {
             case .updateRequired:
                 UpdateRequiredView(appURL: model.configuration.baseURL)
             case .ready:
-                // A UI test's open link builds the screens again at its page (UITestControl).
+                // A UI test's open link builds the screens again at its page (UITestControl). The page is a
+                // recipe surface too (`surface: "page"`), within the safe area, as the web's viewport is.
                 MainView().id(UITestControl.shared.generation)
+                    .paritySurface("page")
             }
         }
         .background(Palette.appBackground)
@@ -109,7 +111,8 @@ struct MainView: View {
     /// UI tests can open straight at a page by its web path (`FRACTAL_UI_START=/<root>/programs`, or an open
     /// link: UITestControl), rather than picking the fractal and finding the page each time.
     @MainActor static var startPath: [Route] {
-        UITestControl.shared.start.map { [.page($0)] } ?? []
+        // `/` is the fractal list, where the navigation starts.
+        UITestControl.shared.start.map { $0 == "/" ? [] : [.page($0)] } ?? []
     }
 
     /// A main page, its model kept for the fractal's session (PageModels).

@@ -2,14 +2,19 @@
 // Compares the surfaces the recipes open (tests/fixtures/surface_recipes.json) on mobile web and in the
 // app: where each panel sits and its size, in light and dark. The web runs in the app's safe area, so the
 // app's frames are taken from below its top inset, and a sheet's from above the home indicator. A surface
-// matches when every edge is within 2pt.
+// matches when every edge is within 2pt, and what it holds when each part is there, in place, and painted
+// as the web's (lib/paint.mjs: its fill and its ink, so a hidden label or a missing highlight shows).
+// Each surface's pixels are scored too; with its paint differences, a ratchet (apple/surface-scores.json):
+// a run fails when a score drops or paint differences grow. `--update` records the run.
 //
-//   node scripts/surface-diff.mjs [--web <dir>] [--native <dir>] [--safe-top 62] [--only <id,…>]
+//   node scripts/surface-diff.mjs [--web <dir>] [--native <dir>] [--safe-top 62] [--only <id,…>] [--update]
 import fs from 'node:fs';
 import path from 'node:path';
 
 import { root } from './catalog-components.mjs';
+import { paintDifference, paintOf, pixelScore, readPng } from './lib/paint.mjs';
 import { resolveDevice } from './lib/parityDevices.mjs';
+import { fileName } from './surface-recipes.mjs';
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -29,7 +34,7 @@ const PART_TOLERANCE = 4;
 const DEVIATIONS = JSON.parse(fs.readFileSync(path.join(root, 'apple/parity-deviations.json'), 'utf8')).parts;
 
 /** The surface's parts on both sides, matched in order by kind and name; declared differences set aside. */
-function compareParts(id, web = [], native = []) {
+function compareParts(id, web = [], native = [], images = null) {
     // Names compared as words: the app joins a control's texts with commas, the web with spaces, and either may
     // carry a description after the name ("Activity, Create a reusable…" against "Activity").
     const words = (part) => part.name.toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, ' ').trim();
@@ -44,6 +49,7 @@ function compareParts(id, web = [], native = []) {
     const unmatched = [...native];
     const missing = [];
     const moved = [];
+    const painted = [];
     for (const part of web) {
         let index = unmatched.findIndex((other) => key(other) === key(part) || kinds(other, part) && words(other) === words(part));
         if (index < 0) index = unmatched.findIndex((other) => same(other, part));
@@ -56,16 +62,22 @@ function compareParts(id, web = [], native = []) {
         const delta = ['x', 'y', 'width', 'height'].map((side) => (side === 'width' && part.kind === 'heading' ? 0
             : Math.round((match[side] - part[side]) * 10) / 10));
         if (delta.some((value) => Math.abs(value) > PART_TOLERANCE)) moved.push(`${key(part)} (${delta.map((v) => (v > 0 ? `+${v}` : v)).join(',')})`);
+        else if (images) {
+            // In place: is it painted as the web's? (A part that moved is reported as moved; its paint would only
+            // repeat that.)
+            const difference = paintDifference(paintOf(images.web, part, images.webScale), paintOf(images.native, match, images.nativeScale));
+            if (difference) painted.push(`${key(part)}: ${difference}`);
+        }
     }
-    const declared = DEVIATIONS.filter((entry) => entry.recipes.some((pattern) => new RegExp(pattern).test(id)));
+    const declared = DEVIATIONS.filter((entry) => entry.recipes.some((pattern) => [id, id.split('#')[0]].some((key) => new RegExp(pattern).test(key))));
     const covered = (part, side) => declared.some((entry) => (entry[side] ?? []).some((pattern) => new RegExp(pattern).test(part)));
     const extra = unmatched.map(key);
     const set = [...missing.filter((part) => covered(part, 'missing')), ...extra.filter((part) => covered(part, 'extra'))];
     return {
         missing: missing.filter((part) => !covered(part, 'missing')),
         extra: extra.filter((part) => !covered(part, 'extra')),
-        moved, declared: set,
-        passes: missing.every((part) => covered(part, 'missing')) && extra.every((part) => covered(part, 'extra')) && !moved.length,
+        moved, painted, declared: set,
+        passes: missing.every((part) => covered(part, 'missing')) && extra.every((part) => covered(part, 'extra')) && !moved.length && !painted.length,
     };
 }
 
@@ -73,7 +85,8 @@ function compareParts(id, web = [], native = []) {
 const only = option('--only', null)?.split(',');
 const current = new Set(JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/surface_recipes.json'), 'utf8')).recipes
     .map(({ id }) => id).filter((id) => !only || only.includes(id)));
-const web = Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(path.join(webDir, 'results.json'), 'utf8'))).filter(([id]) => current.has(id)));
+// A checkpoint's result (`<id>#<checkpoint>`) belongs to its recipe.
+const web = Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(path.join(webDir, 'results.json'), 'utf8'))).filter(([id]) => current.has(id.split('#')[0])));
 const report = {};
 let matching = 0;
 let total = 0;
@@ -94,11 +107,18 @@ for (const theme of ['light', 'dark']) {
             x: Math.round((n.x - w.x) * 10) / 10,
             y: Math.round((n.y - safeTop - w.y) * 10) / 10,
             width: Math.round((n.width - w.width) * 10) / 10,
-            height: Math.round((n.height - (Math.abs(w.y + w.height - webHeight) <= 1 ? safeBottom : 0) - w.height) * 10) / 10,
+            // A page is the safe area on both sides; a sheet at the bottom runs on under the home indicator.
+            height: Math.round((n.height - (result.surface !== 'page' && Math.abs(w.y + w.height - webHeight) <= 1 ? safeBottom : 0) - w.height) * 10) / 10,
         };
         const passes = Object.values(delta).every((value) => Math.abs(value) <= TOLERANCE);
-        const parts = w.parts && n.parts ? compareParts(id, w.parts, n.parts) : null;
-        entry[theme] = { web: { x: w.x, y: w.y, width: w.width, height: w.height }, delta, passes, parts };
+        // The two captures of the surface itself, for its pixels and its parts' paint.
+        const [webShot, nativeShot] = [path.join(webDir, theme, `${fileName(id)}.png`), path.join(nativeDir, theme, `${fileName(id)}.png`)];
+        const shots = fs.existsSync(webShot) && fs.existsSync(nativeShot);
+        const images = shots ? { web: readPng(webShot), native: readPng(nativeShot) } : null;
+        if (images) Object.assign(images, { webScale: images.web.width / w.width, nativeScale: images.native.width / n.width });
+        const parts = w.parts && n.parts ? compareParts(id, w.parts, n.parts, images) : null;
+        const score = shots ? Math.round(pixelScore(webShot, nativeShot, path.join(nativeDir, '..', 'surface-diff', theme, `${fileName(id)}.png`)) * 1000) / 1000 : null;
+        entry[theme] = { web: { x: w.x, y: w.y, width: w.width, height: w.height }, delta, passes, parts, score };
         total += 1;
         if (passes) matching += 1;
     }
@@ -112,17 +132,50 @@ for (const [id, entry] of Object.entries(report)) {
         console.log(`  ✗ ${id} (${theme}): ${result.error ?? Object.entries(result.delta).map(([key, value]) => `${key} ${value > 0 ? '+' : ''}${value}`).join(', ')}`);
     }
 }
-// What each surface holds (light: the parts don't change with the theme).
+// What each surface holds (light: the parts don't change with the theme; their paint does, so dark's too).
 const contents = Object.entries(report).filter(([, entry]) => entry.light?.parts);
 const holding = contents.filter(([, entry]) => entry.light.parts.passes).length;
 if (contents.length) {
-    console.log(`${holding} of ${contents.length} surfaces hold the same headings, buttons, fields and toggles as on the web (within ${PART_TOLERANCE}pt).`);
+    console.log(`${holding} of ${contents.length} surfaces hold the same headings, buttons, fields and toggles as on the web, painted the same (within ${PART_TOLERANCE}pt).`);
     for (const [id, entry] of contents) {
         const { missing, extra, moved, passes } = entry.light.parts;
-        if (passes) continue;
-        const said = [missing.length && `missing ${missing.join('; ')}`, extra.length && `extra ${extra.join('; ')}`, moved.length && `moved ${moved.join('; ')}`];
+        const painted = ['light', 'dark'].flatMap((theme) => (entry[theme]?.parts?.painted ?? []).map((part) => `${part} (${theme})`));
+        if (passes && !painted.length) continue;
+        const said = [missing.length && `missing ${missing.join('; ')}`, extra.length && `extra ${extra.join('; ')}`, moved.length && `moved ${moved.join('; ')}`,
+            painted.length && `painted ${painted.join('; ')}`];
         console.log(`  ✗ ${id}: ${said.filter(Boolean).join(' | ')}`);
     }
+}
+
+// The ratchet: each surface's pixels, and how many of its parts are painted differently, in each theme.
+const SCORES = path.join(root, 'apple/surface-scores.json');
+const SLACK = 0.005;
+// Per device: a surface's pixels differ with the screen it's drawn on.
+const scoresFile = fs.existsSync(SCORES) ? JSON.parse(fs.readFileSync(SCORES, 'utf8')) : { devices: {} };
+const recorded = scoresFile.devices[device.name] ?? {};
+const measured = Object.fromEntries(Object.entries(report).map(([id, entry]) => [id, Object.fromEntries(['light', 'dark']
+    .filter((theme) => entry[theme]?.score != null)
+    .map((theme) => [theme, { score: entry[theme].score, painted: entry[theme].parts?.painted.length ?? 0 }]))]));
+const drops = [];
+for (const [id, themes] of Object.entries(measured)) {
+    for (const [theme, now] of Object.entries(themes)) {
+        const before = recorded[id]?.[theme];
+        if (!before) continue;
+        if (now.score < before.score - SLACK) drops.push(`${id} (${theme}): pixels ${before.score} → ${now.score}`);
+        if (now.painted > before.painted) drops.push(`${id} (${theme}): parts painted differently ${before.painted} → ${now.painted}`);
+    }
+}
+if (args.includes('--update')) {
+    const surfaces = { ...recorded };
+    for (const [id, themes] of Object.entries(measured)) if (Object.keys(themes).length) surfaces[id] = { ...surfaces[id], ...themes };
+    fs.writeFileSync(SCORES, `${JSON.stringify({
+        about: 'Surface pixel scores and paint differences against the web, by device (client/scripts/surface-diff.mjs). A ratchet: scores only rise, paint differences only fall.',
+        devices: { ...scoresFile.devices, [device.name]: Object.fromEntries(Object.keys(surfaces).sort().map((id) => [id, surfaces[id]])) },
+    }, null, 2)}\n`);
+    console.log(`Recorded ${Object.keys(measured).length} surfaces for ${device.name} in apple/surface-scores.json.`);
+} else if (drops.length) {
+    console.error(`Worse than recorded:\n${drops.map((drop) => `  ✗ ${drop}`).join('\n')}`);
+    process.exitCode = 1;
 }
 
 // --checklist <file>: the gaps as a to-do list by screen (the recipe id's first part), for whoever fixes them.
@@ -141,6 +194,7 @@ if (checklistPath) {
             for (const part of parts.missing) lines.push(`  - [ ] missing ${part}`);
             for (const part of parts.extra) lines.push(`  - [ ] extra ${part}`);
             for (const part of parts.moved) lines.push(`  - [ ] moved ${part}`);
+            for (const part of parts.painted) lines.push(`  - [ ] painted ${part}`);
         }
         if (lines.length) (screens[id.split('.')[0]] ??= []).push(`- \`${id}\` (${entry.component})`, ...lines);
     }

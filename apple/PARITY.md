@@ -11,8 +11,9 @@ mobile web and the app on the same seeded account at the same size for side-by-s
 in `client/e2e/sweep/manifest.js` has no row here, when a row names one that no longer exists, or when a
 screen marked **native** has an unticked feature.
 
-Statuses: **native** (every feature below is ticked), **in progress** (native, some features still
-embedded or missing), **web** (the embedded mobile web, for now), **web only** (stays the web: not part of
+Statuses: **native** (every feature below is ticked; for a screen in the catalogue's `stateScope`, every
+component under it matched and verified and every state covered, which `check-parity` checks), **in progress**
+(native, some features still embedded or missing, or not yet shown to match), **web** (the embedded mobile web, for now), **web only** (stays the web: not part of
 the signed-in phone app, or admin).
 
 ## Components and the process for parity work
@@ -68,6 +69,24 @@ and what the iPhone last matched (planning/iphone-component-parity-system-2026-1
 - **Signed in once:** audits reuse one session. Browser runs share the sweep's saved state
   (`client/scripts/lib/showcaseSession.mjs`); UI tests keep theirs in a file (`FileCredentialStore`) and can
   open straight at a page (`XCUIApplication.showcase(start: "/<root>/programs")`, `FRACTAL_UI_START`).
+- **States, not just screens:** `node client/scripts/parity-states.mjs <component>` (or `--screen <route or
+  component>`) lists what a web component can show beyond its resting look, read from its source: content shown
+  on a condition, classes and attributes switched by state, its CSS's state rules (`:focus-within`,
+  `[aria-pressed]`, `:disabled`…), animations and announced messages. `:hover` and keyboard focus rings are
+  recorded as `n/a-touch`. For components in the catalogue's `stateScope` each state is listed in its entry,
+  with the recipe checkpoints that show it (`coveredBy`); a state no checkpoint shows needs a decision in
+  `stateDecisions` (`n/a-touch`, `n/a-phone` with a reason, or an approved `deviation`), and `check-components`
+  fails on a new uncovered one. Outside the scope, each component's uncovered states only fall
+  (`stateDebt` in the backlog).
+- **Recipes that interact:** besides `tap`, steps `press`, `type`, `clear`, `focus`, `blur`, `toggle`, `select`
+  and `scroll`, and `checkpoint`, which records what's open at that moment as `<id>#<name>` and names the
+  states it shows (`"states": ["programs/days/ProgramDaysNavigator#*compare*"]`). `surface: "region"` measures a
+  marked part of a page (`data-parity-region` / `.parityRegion(...)`), `surface: "page"` the whole screen.
+  The vocabulary is in the recipes file.
+- **Paint:** `surface-diff.mjs` checks each part that sits where the web's does for its fill and its ink
+  (`client/scripts/lib/paint.mjs`): a label drawn invisibly, a selection without its highlight or a hint in
+  the wrong colour fails, which frames and names alone can't see. Each surface's pixels are scored; scores and
+  paint differences are a ratchet (`apple/surface-scores.json`, `--update` records them).
 - **Measured against the web:** `npm run parity:diff` captures the web gallery and the iPhone's
   (`FractalUI/Gallery`, the app launched with `--gallery`), then `component-diff.mjs` compares each specimen:
   size within 1pt and at least 93% of pixels the same, in light and dark. Scores are a ratchet
@@ -77,7 +96,10 @@ and what the iPhone last matched (planning/iphone-component-parity-system-2026-1
 
 Before building or changing an iPhone screen or overlay:
 
-1. Print its component tree, and build from the iPhone equivalents the catalogue names. A missing primitive
+1. Print its component tree and its states (`parity-states.mjs --screen …`); add the data variants its states
+   need to the seed (`apple/scripts/parity-extras.mjs`: empty, completed, overdue…). Then write its recipes on
+   the web first: one per flow, a checkpoint at each state, naming the states it shows. The recipes are the
+   screen's definition. Build from the iPhone equivalents the catalogue names. A missing primitive
    is added first, as its own reusable view, never drawn inline in a screen. It gets a gallery specimen,
    and takes its sizes and colours from `ComponentSpecs`, not literals.
 2. Mark each iPhone view with the web component it matches: `/// @web atoms/Button` (or the existing
@@ -88,7 +110,10 @@ Before building or changing an iPhone screen or overlay:
    `mobilePresentation`), never `.sheet`; anchored menus with `.fgDropdown`, never `.popover`.
    For a screen, check it side by side (`apple/scripts/parity-capture.sh`). Then run `check-components` and
    `check-parity`.
-4. iPhone-only improvements come after the baseline matches: declare them in the entry's `enhancements`
+4. Another agent reviews the screen against the web before it goes on the phone; each thing they find becomes
+   a recipe checkpoint before it's fixed. A dogfood finding records which layer should have caught it (state,
+   paint, region, transient, journey): one that keeps recurring is a gap in these tools, not just in the screen.
+5. iPhone-only improvements come after the baseline matches: declare them in the entry's `enhancements`
    (`affordance` freely, `deviation` only approved).
 
 ## Routes
@@ -96,9 +121,9 @@ Before building or changing an iPhone screen or overlay:
 | Route | Status | Screen |
 |---|---|---|
 | `/:rootId/goals` | in progress | Goals |
-| `/:rootId/programs` | native | Programs |
-| `/:rootId/programs/:programId` | native | Programs |
-| `/:rootId/programs/:programId/blocks` | native | Programs |
+| `/:rootId/programs` | in progress | Programs |
+| `/:rootId/programs/:programId` | in progress | Programs |
+| `/:rootId/programs/:programId/blocks` | in progress | Programs |
 | `/:rootId/sessions` | native | Sessions |
 | `/:rootId/analytics` | in progress | Analytics |
 | `/:rootId/notes` | native | Notes |
@@ -128,8 +153,8 @@ Before building or changing an iPhone screen or overlay:
 | `create-session` | in progress | Create Session |
 | `create-session-quick` | in progress | Create Session |
 | `create-session-quick-selector` | in progress | Create Session |
-| `programs` | native | Programs |
-| `program-calendar` | native | Programs |
+| `programs` | in progress | Programs |
+| `program-calendar` | in progress | Programs |
 | `analytics` | in progress | Analytics |
 | `notes` | native | Notes |
 | `logs` | web only | Logs (admin) |
@@ -285,6 +310,7 @@ From `pages/ProgramCalendarPage.jsx` and `components/programs/` at phone width.
 - [x] Days view: day reorder and duplicate, the compare column and copying a plan across, plan item tags, circuit plans (rounds)
 - [x] Weekday and date conflicts in the day form ("Taken by …"); the web's colour palette for blocks
 - [x] Forms and sheets styled as the web's modals
+- [ ] On the evidence: every `programs/*` component matched and verified, and every state covered by a recipe checkpoint (`node client/scripts/parity-states.mjs --screen pages/ProgramCalendarPage`), light and dark, 390 and 440 pt
 
 ### Settings
 

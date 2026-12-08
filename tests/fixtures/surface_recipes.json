@@ -1,11 +1,22 @@
 {
-  "about": "How to open each interaction-revealed surface on mobile web and in the iPhone app, on the showcase account (planning/iphone-component-parity-system-2026-11-30.md \u00a74b). Steps name elements by role and accessible name, which both platforms must share: client/scripts/surface-recipes.mjs runs them on the web, apple/App/UITests/SurfaceRecipeTests.swift in the app, and client/scripts/surface-diff.mjs compares the surfaces they open.",
+  "about": "How to open each interaction-revealed surface on mobile web and in the iPhone app, on the showcase account (planning/iphone-component-parity-system-2026-11-30.md §4b). Steps name elements by role and accessible name, which both platforms must share: client/scripts/surface-recipes.mjs runs them on the web, apple/App/UITests/SurfaceRecipeTests.swift in the app, and client/scripts/surface-diff.mjs compares the surfaces they open.",
   "vocabulary": {
-    "open": "A page: goals, programs, sessions, analytics, notes, manage-activities, manage-session-templates.",
+    "open": "A page: goals, programs, sessions, analytics, notes, manage-activities, manage-session-templates (under the showcase fractal), or a path from the root (`/` is the fractal list).",
     "tap.button": "The button whose accessible name starts with this text.",
     "tap.text": "The element whose label or text starts with this text.",
     "tap.day": "today: today's cell in the program calendar.",
-    "surface": "What opens: modal (a Modal's panel), dropdown (an anchored menu), sheet (a bottom sheet), card (the chosen activity card, in place on the page)."
+    "surface": "What opens: modal (a Modal's panel), dropdown (an anchored menu), sheet (a bottom sheet), card (the chosen activity card, in place on the page), region (a marked part of the page: see `region`), page (the whole screen: the web's viewport, the app's safe area; its parts are what's on screen).",
+    "press": "A long press on what `tap` would reach (button, text or day). In the app's own runner, the element's menu action; RECIPES_RUNNER=xcuitest holds a finger down.",
+    "type": "{field, text}: the field whose accessible name or placeholder starts with `field` (any case), focused, then `text` typed key by key.",
+    "clear": "{field}: that field emptied.",
+    "focus": "{field}: that field focused, the keyboard up.",
+    "blur": "true: editing ended (the keyboard's Done on the iPhone).",
+    "toggle": "{name}: the switch, checkbox or radio whose accessible name starts with `name`, tapped.",
+    "select": "{picker, option}: the select or menu button named `picker` opened, and its option starting with `option` chosen.",
+    "scroll": "{to}: the element whose text starts with `to`, scrolled into view.",
+    "checkpoint": "A name: what is open now is recorded as `<id>#<name>` (frame, parts, screenshots), then the steps go on. Takes the recipe's surface, or its own `surface` and `region`. States in the catalogue are covered by `<id>#<name>`. Its `states` lists the catalogue states it shows, as `<component>#<state id>` (`*` matches any text; parity-states.mjs prints the ids).",
+    "region": "With `surface: \"region\"`: the part of the page marked `data-parity-region=\"<name>\"` on the web and `.parityRegion(\"<name>\")` in the app, measured as an overlay is.",
+    "clock": "\"theme\": the web runs the recipe at an hour that keeps the run's theme (noon light, 23:00 dark), for steps that change the theme by the time of day, as the app's test appearance holds it."
   },
   "recipes": [
     {
@@ -991,6 +1002,100 @@
         }
       ],
       "surface": "dropdown"
+    },
+    {
+      "id": "settings.theme",
+      "component": "settings/AppearanceSettings",
+      "covers": [
+        "settings/GeneralSettings"
+      ],
+      "open": "goals",
+      "clock": "theme",
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "General"
+          }
+        },
+        {
+          "toggle": {
+            "name": "Scheduled"
+          }
+        },
+        {
+          "checkpoint": "scheduled",
+          "states": [
+            "settings/AppearanceSettings#shows:preference.mode === 'schedule'"
+          ]
+        },
+        {
+          "toggle": {
+            "name": "System"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "page.selection",
+      "component": "pages/Selection",
+      "open": "/",
+      "steps": [],
+      "surface": "page"
+    },
+    {
+      "id": "page.goals",
+      "component": "pages/FractalGoals",
+      "open": "goals",
+      "steps": [],
+      "surface": "page"
+    },
+    {
+      "id": "page.sessions",
+      "component": "pages/Sessions",
+      "open": "sessions",
+      "steps": [],
+      "surface": "page"
+    },
+    {
+      "id": "page.notes",
+      "component": "pages/Notes",
+      "open": "notes",
+      "steps": [],
+      "surface": "page"
+    },
+    {
+      "id": "page.programs",
+      "component": "pages/ProgramCalendarPage",
+      "open": "programs",
+      "steps": [],
+      "surface": "page"
+    },
+    {
+      "id": "page.analytics",
+      "component": "pages/Analytics",
+      "open": "analytics",
+      "steps": [],
+      "surface": "page"
+    },
+    {
+      "id": "page.activities",
+      "component": "pages/ManageActivities",
+      "open": "manage-activities",
+      "steps": [],
+      "surface": "page"
+    },
+    {
+      "id": "page.templates",
+      "component": "pages/CreateSessionTemplate",
+      "open": "manage-session-templates",
+      "steps": [],
+      "surface": "page"
     }
   ]
 }
