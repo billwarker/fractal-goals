@@ -536,25 +536,15 @@ struct DayFormSheet: View {
             VStack(alignment: .leading, spacing: Web.sectionGap) {
                 FGTextField("Day Name *", text: $values.name, placeholder: "e.g., Leg Day or Day 1")
 
-                // FocusGoalsField: Day goals summary + Choose goals button.
-                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                    FGText("Day goals", size: .xs, tone: .secondary, weight: .medium)
-                    HStack(spacing: Metric.spacing("md")) {
-                        VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                            FGText(values.goalIds.isEmpty ? "No day goals" : "\(values.goalIds.count) selected", size: .sm, weight: .semibold)
-                            FGText(selectedGoalSummary, size: .xs, tone: .muted).lineLimit(1)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        Button("Choose goals") { pickingGoals = true }
-                            .buttonStyle(.fg(.secondary))
-                            .disabled(programGoals.isEmpty)
-                    }
-                    .padding(Metric.spacing("md"))
-                    .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
-                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: Web.borderWidth))
-                    FGText("Optional. Sessions started from this day are scoped to these goals, otherwise to the program's goals.",
-                           size: .xs, tone: .muted)
-                }
+                FocusGoalsField(
+                    label: "Day goals",
+                    goals: programGoals,
+                    selectedGoalIds: values.goalIds,
+                    required: false,
+                    hint: "Optional. Sessions started from this day are scoped to these goals, otherwise to the program's goals.",
+                    emptyMessage: "No goals available to focus on.",
+                    onChoose: { pickingGoals = true }
+                )
 
                 // ProgramDayScheduleField: Weekly / Specific dates radio toggle + repeat interval + weekday strip.
                 VStack(alignment: .leading, spacing: Metric.spacing("sm")) {

@@ -11,6 +11,7 @@ struct ProgramDayPlans: View {
     let dayId: String
     let date: String
     var availableDates: [String] = []
+    @Binding var path: [Route]
     @State private var read: CachedRead?
     @State private var compareDate: String?
     @State private var compareRead: CachedRead?
@@ -28,74 +29,21 @@ struct ProgramDayPlans: View {
                     .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
             }
             ForEach(Array(loadedPlans.enumerated()), id: \.offset) { _, entry in
-                SessionPlanCard(model: model, programId: programId, dayId: dayId, date: date, entry: entry,
-                                run: run, reload: { await reload() })
-                    .id("\(date):\(entry["template"]?["id"]?.string ?? ""):\(entry["row_version"].map { "\($0)" } ?? "")")
+                if let completedSession = entry["completed_session"], completedSession != .null, let template = entry["template"] {
+                    CompletedSessionCard(rootId: model.rootId, session: completedSession, template: template, path: $path)
+                } else {
+                    SessionPlanCard(model: model, programId: programId, dayId: dayId, date: date, entry: entry,
+                                    path: $path, run: run, reload: { await reload() })
+                        .id("\(date):\(entry["template"]?["id"]?.string ?? ""):\(entry["row_version"].map { "\($0)" } ?? "")")
+                }
             }
             if !unloadedOptional.isEmpty {
-                optionalTemplatesCard(unloadedOptional)
+                OptionalTemplateSelector(entries: unloadedOptional) { templateId in
+                    run { try await model.loadPlan(programId: programId, dayId: dayId, templateId: templateId, date: date) }
+                }
             }
         }
         .task(id: date) { await reload() }
-    }
-
-    private func describeSections(_ sections: [JSONValue]) -> String {
-        let sectionCount = sections.count
-        let itemCount = sections.reduce(0) { $0 + ($1["items"]?.array?.count ?? 0) }
-        let items = "\(itemCount) \(itemCount == 1 ? "activity" : "activities")"
-        return sectionCount > 1 ? "\(items) across \(sectionCount) sections" : items
-    }
-
-    /// OptionalTemplateSelector: groups unloaded optional templates into a single card with "Add to day" buttons.
-    private func optionalTemplatesCard(_ entries: [JSONValue]) -> some View {
-        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-            HStack(spacing: Metric.spacing("sm")) {
-                Text("Optional sessions")
-                    .font(Metric.font("md", weight: .semibold))
-                    .foregroundStyle(Palette.textPrimary)
-                Text("\(entries.count)")
-                    .font(Metric.font("xs"))
-                    .foregroundStyle(Palette.textMuted)
-                Spacer()
-            }
-            Text("Add the ones you plan to do on this day.")
-                .font(Metric.font("xs"))
-                .foregroundStyle(Palette.textMuted)
-            ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
-                let templateId = entry["template"]?["id"]?.string ?? ""
-                let templateName = entry["template"]?["name"]?.string ?? "Session"
-                let templateHex = entry["template"]?["color"]?.string
-                    ?? entry["template"]?["template_color"]?.string
-                    ?? SessionTime.defaultTemplateColor
-                let sections = entry["sections"]?.array ?? []
-                Rectangle().fill(Palette.border).frame(height: 1)
-                HStack(alignment: .center, spacing: Metric.spacing("md")) {
-                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                        FeedTemplateBadge(name: templateName, color: templateHex)
-                        Text(describeSections(sections))
-                            .font(Metric.font("xs"))
-                            .foregroundStyle(Palette.textMuted)
-                    }
-                    Spacer(minLength: 8)
-                    Button {
-                        run { try await model.loadPlan(programId: programId, dayId: dayId, templateId: templateId, date: date) }
-                    } label: {
-                        Text("Add to day")
-                            .font(Metric.font("xs", weight: .medium))
-                            .foregroundStyle(Palette.textPrimary)
-                            .padding(.horizontal, Metric.spacing("md")).frame(minHeight: 34)
-                            .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Add \(templateName) to this day")
-                }
-                .padding(.vertical, Metric.spacing("2xs"))
-            }
-        }
-        .padding(Metric.spacing("md"))
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
-        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
     }
 
     private func reload() async {
@@ -111,12 +59,14 @@ struct ProgramDayPlans: View {
     }
 }
 
+/// @web programs/days/SessionPlanCard
 struct SessionPlanCard: View {
     let model: ProgramCalendarModel
     let programId: String
     let dayId: String
     let date: String
     let entry: JSONValue
+    @Binding var path: [Route]
     let run: (@escaping () async throws -> Void) -> Void
     let reload: () async -> Void
     @State private var sections: [JSONValue] = []
@@ -149,6 +99,9 @@ struct SessionPlanCard: View {
                     run { try await model.loadPlan(programId: programId, dayId: dayId, templateId: templateId, date: date) }
                 } label: { pill("Add to this day") }
                     .buttonStyle(.plain)
+            }
+            if let executed = entry["executed_sessions"]?.array, !executed.isEmpty {
+                ExecutedPlanSessions(rootId: model.rootId, sessions: executed, path: $path)
             }
             if entry["template_changed"]?.bool == true && !readOnly {
                 HStack {

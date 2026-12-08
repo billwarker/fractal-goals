@@ -8,15 +8,15 @@
       "covered": 9
     },
     "feature": {
-      "covered": 189,
-      "missing": 65,
-      "partial": 15,
+      "covered": 177,
+      "missing": 54,
+      "partial": 38,
       "web-only": 21
     },
     "composite": {
       "web-only": 2,
-      "missing": 36,
-      "partial": 5,
+      "missing": 35,
+      "partial": 6,
       "matched": 2
     },
     "primitive": {
@@ -220,6 +220,9 @@
       "native": null,
       "coveredBy": "modals/SettingsModal",
       "status": "partial",
+      "recipes": [
+        "settings.goal-characteristics"
+      ],
       "verified": null,
       "states": [
         {
@@ -1156,6 +1159,11 @@
       "native": null,
       "coveredBy": "modals/SettingsModal",
       "status": "partial",
+      "recipes": [
+        "settings.ai",
+        "settings.ai-loading",
+        "settings.ai-error"
+      ],
       "verified": null,
       "states": [
         {
@@ -9011,9 +9019,14 @@
         "atoms/Button"
       ],
       "webHash": "1e63106da886ae1a",
-      "native": null,
-      "status": "missing",
-      "verified": null,
+      "native": "FractalUI/Programs/FocusConflictNotice.swift#FocusConflictNotice",
+      "status": "partial",
+      "verified": {
+        "webHash": "1e63106da886ae1a",
+        "commit": "2f871e895ef5",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:hidden > 0",
@@ -9039,9 +9052,14 @@
         "goals/GoalPicker"
       ],
       "webHash": "b0750d9d1da8fab4",
-      "native": null,
-      "status": "missing",
-      "verified": null,
+      "native": "FractalUI/Programs/FocusGoalsField.swift#FocusGoalsField",
+      "status": "partial",
+      "verified": {
+        "webHash": "b0750d9d1da8fab4",
+        "commit": "2f871e895ef5",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:hint",
@@ -9382,10 +9400,14 @@
         "atoms/Input"
       ],
       "webHash": "d65e78279660d59c",
-      "native": null,
-      "coveredBy": "pages/ProgramCalendarPage",
+      "native": "FractalUI/Programs/ProgramCalendarToolbar.swift#ProgramCalendarToolbar",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "d65e78279660d59c",
+        "commit": "41710832f1ba",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:selectedRangeLabel",
@@ -10010,10 +10032,14 @@
         "programs/ProgramDayStatusMenu"
       ],
       "webHash": "6a2ab10c66119c93",
-      "native": null,
-      "coveredBy": "pages/ProgramCalendarPage",
+      "native": "FractalUI/Programs/ProgramDayPane.swift#ProgramDayPane",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "6a2ab10c66119c93",
+        "commit": "41710832f1ba",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:completed",
@@ -10441,10 +10467,14 @@
         "atoms/Input"
       ],
       "webHash": "c9c0b94e57ca3e58",
-      "native": null,
-      "coveredBy": "pages/ProgramCalendarPage",
+      "native": "FractalUI/Programs/ProgramDayScheduleActions.swift#ProgramDayScheduleActions",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "c9c0b94e57ca3e58",
+        "commit": "41710832f1ba",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:!mode",
@@ -10508,10 +10538,14 @@
         "sessions/QuickSessionModal"
       ],
       "webHash": "438d8a057cc1a217",
-      "native": null,
-      "coveredBy": "pages/ProgramCalendarPage",
+      "native": "FractalUI/Programs/ProgramDaySessionRow.swift#ProgramDaySessionRow",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "438d8a057cc1a217",
+        "commit": "41710832f1ba",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:session.template",
@@ -10709,10 +10743,14 @@
         "programs/ProgramDayStatusMark"
       ],
       "webHash": "18a81cbba1bf771a",
-      "native": null,
-      "coveredBy": "pages/ProgramCalendarPage",
+      "native": "FractalUI/Programs/ProgramDayStatusBulkBar.swift#ProgramDayStatusBulkBar",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "18a81cbba1bf771a",
+        "commit": "41710832f1ba",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:onPlanTimeOff",
@@ -11298,9 +11336,14 @@
         "common/LoadingState"
       ],
       "webHash": "6b4f5d9b9d41baa6",
-      "native": null,
-      "status": "missing",
-      "verified": null,
+      "native": "FractalUI/Programs/ProgramOverview.swift#ProgramOverview",
+      "status": "partial",
+      "verified": {
+        "webHash": "6b4f5d9b9d41baa6",
+        "commit": "2f871e895ef5",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:metrics.consistency.period_rest_days",
@@ -11350,10 +11393,14 @@
       "usedBy": 1,
       "imports": [],
       "webHash": "ea6ca79adb5dcb80",
-      "native": null,
-      "coveredBy": "pages/ProgramCalendarPage",
+      "native": "FractalUI/Programs/ProgramPageTitle.swift#ProgramPageTitle",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "ea6ca79adb5dcb80",
+        "commit": "41710832f1ba",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:index > 0",
@@ -11619,9 +11666,14 @@
         "goals/GoalHierarchyList"
       ],
       "webHash": "deb7a8a33898ee00",
-      "native": null,
-      "status": "missing",
-      "verified": null,
+      "native": "FractalUI/Programs/ProgramSidebar.swift#ProgramSidebar",
+      "status": "partial",
+      "verified": {
+        "webHash": "deb7a8a33898ee00",
+        "commit": "2f871e895ef5",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:!hideMetrics",
@@ -11719,9 +11771,14 @@
       "usedBy": 3,
       "imports": [],
       "webHash": "1dd2401a0309312e",
-      "native": null,
-      "status": "missing",
-      "verified": null,
+      "native": "FractalUI/Programs/ProgramStatusBadge.swift#ProgramStatusBadge",
+      "status": "partial",
+      "verified": {
+        "webHash": "1dd2401a0309312e",
+        "commit": "2f871e895ef5",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "attr:data-status=variant",
@@ -11780,9 +11837,14 @@
         "programs/ProgramDayStatusCounts"
       ],
       "webHash": "35b83f55311e388e",
-      "native": null,
-      "status": "missing",
-      "verified": null,
+      "native": "FractalUI/Programs/BlockHeaderStats.swift#BlockHeaderStats",
+      "status": "partial",
+      "verified": {
+        "webHash": "35b83f55311e388e",
+        "commit": "2f871e895ef5",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:detail",
@@ -11809,9 +11871,14 @@
         "programs/days/CompletedSessionHeader"
       ],
       "webHash": "1c439eb16e0640ae",
-      "native": null,
-      "status": "missing",
-      "verified": null,
+      "native": "FractalUI/Programs/CompletedSessionCard.swift#CompletedSessionCard",
+      "status": "partial",
+      "verified": {
+        "webHash": "1c439eb16e0640ae",
+        "commit": "2f871e895ef5",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:sections.length === 0",
@@ -11920,9 +11987,14 @@
         "common/SessionTemplateNameBadge"
       ],
       "webHash": "650c1d009afb2e8a",
-      "native": null,
-      "status": "missing",
-      "verified": null,
+      "native": "FractalUI/Programs/CompletedSessionHeader.swift#CompletedSessionHeader",
+      "status": "partial",
+      "verified": {
+        "webHash": "650c1d009afb2e8a",
+        "commit": "2f871e895ef5",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "css:.sessionLink:focus-visible",
@@ -11941,9 +12013,14 @@
       "usedBy": 1,
       "imports": [],
       "webHash": "c65ced3d0dbd82b1",
-      "native": null,
-      "status": "missing",
-      "verified": null,
+      "native": "FractalUI/Programs/ExecutedPlanSessions.swift#ExecutedPlanSessions",
+      "status": "partial",
+      "verified": {
+        "webHash": "c65ced3d0dbd82b1",
+        "commit": "2f871e895ef5",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:sessions.length",
@@ -12032,9 +12109,14 @@
         "common/SessionTemplateNameBadge"
       ],
       "webHash": "4b4c60191d7de2f2",
-      "native": null,
-      "status": "missing",
-      "verified": null,
+      "native": "FractalUI/Programs/OptionalTemplateSelector.swift#OptionalTemplateSelector",
+      "status": "partial",
+      "verified": {
+        "webHash": "4b4c60191d7de2f2",
+        "commit": "2f871e895ef5",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:error",
@@ -12065,10 +12147,14 @@
         "atoms/Button"
       ],
       "webHash": "f56950f2fb6e071c",
-      "native": null,
-      "coveredBy": "pages/ProgramCalendarPage",
+      "native": "FractalUI/Programs/PlanBucketRows.swift#PlanBucketRows",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "f56950f2fb6e071c",
+        "commit": "41710832f1ba",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:current",
@@ -12186,9 +12272,14 @@
         "atoms/Button"
       ],
       "webHash": "08eaf72a65f90d7e",
-      "native": null,
-      "status": "missing",
-      "verified": null,
+      "native": "FractalUI/Programs/PlanCopyControls.swift#PlanCopyControls",
+      "status": "partial",
+      "verified": {
+        "webHash": "08eaf72a65f90d7e",
+        "commit": "2f871e895ef5",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:skipped.length",
@@ -12297,10 +12388,14 @@
         "programs/days/SessionPlanCard"
       ],
       "webHash": "4717500afefc16be",
-      "native": null,
-      "coveredBy": "pages/ProgramCalendarPage",
+      "native": "FractalUI/Programs/PlanDateColumn.swift#PlanDateColumn",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "4717500afefc16be",
+        "commit": "41710832f1ba",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:sessions.length",
@@ -12409,9 +12504,14 @@
         "sessionDetail/HierarchySection"
       ],
       "webHash": "daeb611f8bfaab8f",
-      "native": null,
-      "status": "missing",
-      "verified": null,
+      "native": "FractalUI/Programs/PlanGoalHierarchyPanel.swift#PlanGoalHierarchyPanel",
+      "status": "partial",
+      "verified": {
+        "webHash": "daeb611f8bfaab8f",
+        "commit": "2f871e895ef5",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:activePlan.readOnly",
@@ -12517,10 +12617,14 @@
         "programs/ProgramDayStatusMark"
       ],
       "webHash": "b512672af3ea74c6",
-      "native": null,
-      "coveredBy": "pages/ProgramCalendarPage",
+      "native": "FractalUI/Programs/PlanOccurrenceStrip.swift#PlanOccurrenceStrip",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "b512672af3ea74c6",
+        "commit": "41710832f1ba",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:planned",
@@ -12629,10 +12733,14 @@
         "programs/blocks/BlockHeaderStats"
       ],
       "webHash": "a9f200140e8bfea6",
-      "native": null,
-      "coveredBy": "pages/ProgramCalendarPage",
+      "native": "FractalUI/Programs/ProgramDaysNavigator.swift#ProgramDaysNavigator",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "a9f200140e8bfea6",
+        "commit": "41710832f1ba",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:figure.detail",
@@ -12800,10 +12908,14 @@
         "programs/days/PlanOccurrenceStrip"
       ],
       "webHash": "8b912a423ae2d4fd",
-      "native": null,
-      "coveredBy": "pages/ProgramCalendarPage",
+      "native": "FractalUI/Programs/ProgramDaysView.swift#ProgramDaysView",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "8b912a423ae2d4fd",
+        "commit": "41710832f1ba",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:occurrencesQuery.isLoading",
@@ -12937,10 +13049,14 @@
         "programs/days/PlanCopyControls"
       ],
       "webHash": "8061236d839e943f",
-      "native": null,
-      "coveredBy": "pages/ProgramCalendarPage",
+      "native": "FractalUI/Programs/SessionPlanEditor.swift#SessionPlanCard",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "8061236d839e943f",
+        "commit": "41710832f1ba",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:!entry.is_required",
@@ -14377,6 +14493,10 @@
       "native": null,
       "coveredBy": "modals/SettingsModal",
       "status": "partial",
+      "recipes": [
+        "settings.account",
+        "settings.account-loading"
+      ],
       "verified": null,
       "states": [
         {
@@ -14486,6 +14606,9 @@
       "native": null,
       "coveredBy": "modals/SettingsModal",
       "status": "partial",
+      "recipes": [
+        "settings.account"
+      ],
       "verified": null,
       "states": [],
       "enhancements": [],
@@ -14512,7 +14635,8 @@
       "coveredBy": "modals/SettingsModal",
       "status": "partial",
       "recipes": [
-        "settings.theme"
+        "settings.theme",
+        "settings.general"
       ],
       "verified": null,
       "states": [
@@ -14595,6 +14719,9 @@
       "webHash": "198f3d58748f8dc7",
       "native": "FractalUI/Settings/SettingsView.swift#SettingsSection",
       "status": "matched",
+      "recipes": [
+        "settings.general"
+      ],
       "gallery": [
         "settingsSection"
       ],
@@ -14652,6 +14779,11 @@
       "native": null,
       "coveredBy": "modals/SettingsModal",
       "status": "partial",
+      "recipes": [
+        "settings.storage",
+        "settings.storage-loading",
+        "settings.storage-error"
+      ],
       "verified": null,
       "states": [
         {
