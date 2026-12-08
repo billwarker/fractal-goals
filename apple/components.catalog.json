@@ -90,7 +90,7 @@
       "verified": null,
       "stateSummary": {
         "total": 11,
-        "uncovered": 9
+        "uncovered": 2
       },
       "enhancements": [],
       "deviations": [],
@@ -228,7 +228,10 @@
         {
           "id": "shows:customized",
           "kind": "shows",
-          "source": "client/src/components/GoalCharacteristicsSettings.jsx:38"
+          "source": "client/src/components/GoalCharacteristicsSettings.jsx:38",
+          "coveredBy": [
+            "settings.goal-characteristics#shape-chosen"
+          ]
         },
         {
           "id": "shows:dirty",
@@ -241,7 +244,10 @@
         {
           "id": "shows:customized (2)",
           "kind": "shows",
-          "source": "client/src/components/GoalCharacteristicsSettings.jsx:45"
+          "source": "client/src/components/GoalCharacteristicsSettings.jsx:45",
+          "coveredBy": [
+            "settings.goal-characteristics#shape-chosen"
+          ]
         },
         {
           "id": "attr:aria-checked=selected",
@@ -259,7 +265,8 @@
         {
           "id": "css:.select:focus-visible",
           "kind": "css",
-          "source": "client/src/components/settings/SettingsControls.module.css:14"
+          "source": "client/src/components/settings/SettingsControls.module.css:14",
+          "decision": "n/a-touch"
         },
         {
           "id": "css:.input:disabled",
@@ -304,6 +311,12 @@
           "decision": "n/a-touch"
         }
       ],
+      "stateDecisions": {
+        "css:.select:focus-visible": {
+          "decision": "n/a-touch",
+          "reason": "Keyboard focus-visible ring on select control; touch does not trigger :focus-visible."
+        }
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -349,7 +362,13 @@
       "verified": null,
       "stateSummary": {
         "total": 10,
-        "uncovered": 6
+        "uncovered": 4
+      },
+      "stateDecisions": {
+        "css:.select:focus-visible": {
+          "decision": "n/a-touch",
+          "reason": "Keyboard focus-visible ring on select control; touch does not trigger :focus-visible."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -435,7 +454,7 @@
       "verified": null,
       "stateSummary": {
         "total": 9,
-        "uncovered": 8
+        "uncovered": 2
       },
       "enhancements": [],
       "deviations": [],
@@ -560,7 +579,7 @@
       },
       "stateSummary": {
         "total": 6,
-        "uncovered": 6
+        "uncovered": 1
       },
       "enhancements": [],
       "deviations": [],
@@ -604,7 +623,7 @@
       "verified": null,
       "stateSummary": {
         "total": 11,
-        "uncovered": 11
+        "uncovered": 3
       },
       "enhancements": [],
       "deviations": [],
@@ -1399,7 +1418,7 @@
       "verified": null,
       "stateSummary": {
         "total": 2,
-        "uncovered": 2
+        "uncovered": 0
       },
       "enhancements": [],
       "deviations": [],
@@ -1652,7 +1671,21 @@
       "verified": null,
       "stateSummary": {
         "total": 12,
-        "uncovered": 12
+        "uncovered": 1
+      },
+      "stateDecisions": {
+        "shows:showQueryConsole": {
+          "decision": "n/a-phone",
+          "reason": "Desktop SQL query console toggle is hidden on phone viewports."
+        },
+        "class:modeButtonActive when activeMode === 'query'": {
+          "decision": "n/a-phone",
+          "reason": "Desktop SQL query mode tab is hidden on phone viewports."
+        },
+        "attr:aria-selected=activeMode === 'query'": {
+          "decision": "n/a-phone",
+          "reason": "Desktop SQL query mode tab is hidden on phone viewports."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -4134,7 +4167,7 @@
       },
       "stateSummary": {
         "total": 5,
-        "uncovered": 5
+        "uncovered": 2
       },
       "enhancements": [],
       "deviations": [],
@@ -4159,7 +4192,7 @@
       "verified": null,
       "stateSummary": {
         "total": 6,
-        "uncovered": 4
+        "uncovered": 2
       },
       "enhancements": [],
       "deviations": [],
@@ -4181,7 +4214,7 @@
       "verified": null,
       "stateSummary": {
         "total": 71,
-        "uncovered": 62
+        "uncovered": 8
       },
       "enhancements": [],
       "deviations": [],
@@ -4204,7 +4237,7 @@
       "verified": null,
       "stateSummary": {
         "total": 69,
-        "uncovered": 60
+        "uncovered": 6
       },
       "enhancements": [],
       "deviations": [],
@@ -4239,7 +4272,7 @@
       },
       "stateSummary": {
         "total": 83,
-        "uncovered": 74
+        "uncovered": 20
       },
       "enhancements": [],
       "deviations": [],
@@ -4260,7 +4293,7 @@
       "verified": null,
       "stateSummary": {
         "total": 12,
-        "uncovered": 12
+        "uncovered": 2
       },
       "enhancements": [],
       "deviations": [],
@@ -4286,7 +4319,7 @@
       "verified": null,
       "stateSummary": {
         "total": 61,
-        "uncovered": 52
+        "uncovered": 8
       },
       "enhancements": [],
       "deviations": [],
@@ -4417,7 +4450,7 @@
       },
       "stateSummary": {
         "total": 7,
-        "uncovered": 5
+        "uncovered": 1
       },
       "enhancements": [],
       "deviations": [],
@@ -4539,7 +4572,7 @@
       },
       "stateSummary": {
         "total": 20,
-        "uncovered": 18
+        "uncovered": 10
       },
       "enhancements": [],
       "deviations": [],
@@ -5179,7 +5212,7 @@
       "verified": null,
       "stateSummary": {
         "total": 8,
-        "uncovered": 7
+        "uncovered": 2
       },
       "enhancements": [],
       "deviations": [],
@@ -5689,7 +5722,45 @@
       },
       "stateSummary": {
         "total": 17,
-        "uncovered": 17
+        "uncovered": 1
+      },
+      "stateDecisions": {
+        "shows:onToggleConfigureMode": {
+          "decision": "n/a-phone",
+          "reason": "Desktop canvas surface configuration mode is not offered on phone viewports."
+        },
+        "shows:isConfigureMode": {
+          "decision": "n/a-phone",
+          "reason": "Desktop canvas surface configuration mode is not offered on phone viewports."
+        },
+        "shows:isConfigureMode (2)": {
+          "decision": "n/a-phone",
+          "reason": "Desktop canvas surface configuration mode is not offered on phone viewports."
+        },
+        "shows:isConfigureMode (3)": {
+          "decision": "n/a-phone",
+          "reason": "Desktop canvas surface configuration mode is not offered on phone viewports."
+        },
+        "shows:isConfigureMode (4)": {
+          "decision": "n/a-phone",
+          "reason": "Desktop canvas surface configuration mode is not offered on phone viewports."
+        },
+        "shows:surfacePointerCell": {
+          "decision": "n/a-phone",
+          "reason": "Desktop pointer hover cell readout during canvas surface configuration."
+        },
+        "shows:isConfigureMode && onSurfaceConfigTargetChange": {
+          "decision": "n/a-phone",
+          "reason": "Desktop canvas surface configuration target selector."
+        },
+        "shows:!isNamingSurface": {
+          "decision": "n/a-phone",
+          "reason": "Desktop canvas surface naming control in configure mode."
+        },
+        "shows:isConfigureMode && isNamingSurface": {
+          "decision": "n/a-phone",
+          "reason": "Desktop canvas surface naming input in configure mode."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -6624,7 +6695,7 @@
       },
       "stateSummary": {
         "total": 3,
-        "uncovered": 3
+        "uncovered": 0
       },
       "enhancements": [],
       "deviations": [],
@@ -6720,7 +6791,7 @@
       "verified": null,
       "stateSummary": {
         "total": 7,
-        "uncovered": 3
+        "uncovered": 0
       },
       "enhancements": [],
       "deviations": [],
@@ -6746,7 +6817,7 @@
       },
       "stateSummary": {
         "total": 27,
-        "uncovered": 23
+        "uncovered": 10
       },
       "enhancements": [],
       "deviations": [],
@@ -6817,7 +6888,25 @@
       },
       "stateSummary": {
         "total": 38,
-        "uncovered": 31
+        "uncovered": 15
+      },
+      "stateDecisions": {
+        "css:.hideCompletedControl input:focus-visible + span": {
+          "decision": "n/a-touch",
+          "reason": "Keyboard focus-visible ring on checkbox; touch does not trigger :focus-visible."
+        },
+        "css:.filterControl input:focus-visible + span": {
+          "decision": "n/a-touch",
+          "reason": "Keyboard focus-visible ring on checkbox; touch does not trigger :focus-visible."
+        },
+        "css:.controlLabel input:focus-visible + span": {
+          "decision": "n/a-touch",
+          "reason": "Keyboard focus-visible ring on goal checkbox; touch does not trigger :focus-visible."
+        },
+        "css:.arrowControlLabel input:focus-visible + span": {
+          "decision": "n/a-touch",
+          "reason": "Keyboard focus-visible ring on bulk arrow button; touch does not trigger :focus-visible."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -7359,7 +7448,7 @@
       },
       "stateSummary": {
         "total": 1,
-        "uncovered": 1
+        "uncovered": 0
       },
       "enhancements": [],
       "deviations": [],
@@ -7393,7 +7482,7 @@
       },
       "stateSummary": {
         "total": 3,
-        "uncovered": 3
+        "uncovered": 0
       },
       "enhancements": [],
       "deviations": [],
@@ -7667,7 +7756,7 @@
       },
       "stateSummary": {
         "total": 4,
-        "uncovered": 4
+        "uncovered": 1
       },
       "enhancements": [],
       "deviations": [],
@@ -7728,7 +7817,13 @@
       },
       "stateSummary": {
         "total": 29,
-        "uncovered": 28
+        "uncovered": 24
+      },
+      "stateDecisions": {
+        "css:.tagChip:focus-visible": {
+          "decision": "n/a-touch",
+          "reason": "Keyboard focus-visible ring on tag chip button; touch does not trigger :focus-visible."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -7763,7 +7858,7 @@
       },
       "stateSummary": {
         "total": 9,
-        "uncovered": 8
+        "uncovered": 1
       },
       "enhancements": [],
       "deviations": [],
@@ -7822,7 +7917,13 @@
       },
       "stateSummary": {
         "total": 8,
-        "uncovered": 7
+        "uncovered": 3
+      },
+      "stateDecisions": {
+        "css:.weekStartOption:has(input:focus-visible)": {
+          "decision": "n/a-touch",
+          "reason": "Keyboard focus-visible ring on radio input; touch does not trigger :focus-visible."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -7858,7 +7959,7 @@
       },
       "stateSummary": {
         "total": 8,
-        "uncovered": 7
+        "uncovered": 2
       },
       "enhancements": [],
       "deviations": [],
@@ -7974,7 +8075,13 @@
       },
       "stateSummary": {
         "total": 13,
-        "uncovered": 5
+        "uncovered": 2
+      },
+      "stateDecisions": {
+        "css:.dateInput:focus-visible": {
+          "decision": "n/a-touch",
+          "reason": "Keyboard focus-visible ring; iPhone uses native date picker."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -8092,7 +8199,8 @@
         {
           "id": "attr:aria-selected=id === activeId",
           "kind": "attr",
-          "source": "client/src/components/modals/SettingsModal.jsx:104"
+          "source": "client/src/components/modals/SettingsModal.jsx:104",
+          "decision": "n/a-phone"
         },
         {
           "id": "css:.tab:hover",
@@ -8103,7 +8211,8 @@
         {
           "id": "css:.tab[aria-selected='true']",
           "kind": "css",
-          "source": "client/src/components/modals/SettingsModal.module.css:50"
+          "source": "client/src/components/modals/SettingsModal.module.css:50",
+          "decision": "n/a-phone"
         },
         {
           "id": "css:.tab:focus-visible",
@@ -8147,6 +8256,16 @@
           "decision": "n/a-touch"
         }
       ],
+      "stateDecisions": {
+        "attr:aria-selected=id === activeId": {
+          "decision": "n/a-phone",
+          "reason": "Desktop settings sidebar tab selection; iPhone uses mobile list navigation."
+        },
+        "css:.tab[aria-selected='true']": {
+          "decision": "n/a-phone",
+          "reason": "Desktop settings sidebar tab active style; iPhone uses mobile list navigation."
+        }
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -8184,7 +8303,7 @@
       "verified": null,
       "stateSummary": {
         "total": 21,
-        "uncovered": 11
+        "uncovered": 4
       },
       "enhancements": [],
       "deviations": [],
@@ -8341,7 +8460,7 @@
       "verified": null,
       "stateSummary": {
         "total": 1,
-        "uncovered": 1
+        "uncovered": 0
       },
       "enhancements": [],
       "deviations": [],
@@ -8418,7 +8537,7 @@
       },
       "stateSummary": {
         "total": 38,
-        "uncovered": 27
+        "uncovered": 11
       },
       "enhancements": [],
       "deviations": [],
@@ -8441,7 +8560,7 @@
       "verified": null,
       "stateSummary": {
         "total": 17,
-        "uncovered": 6
+        "uncovered": 5
       },
       "enhancements": [],
       "deviations": [],
@@ -8482,7 +8601,7 @@
       "verified": null,
       "stateSummary": {
         "total": 11,
-        "uncovered": 9
+        "uncovered": 2
       },
       "enhancements": [],
       "deviations": [],
@@ -8529,7 +8648,7 @@
       "verified": null,
       "stateSummary": {
         "total": 18,
-        "uncovered": 7
+        "uncovered": 0
       },
       "enhancements": [],
       "deviations": [],
@@ -8557,7 +8676,7 @@
       "verified": null,
       "stateSummary": {
         "total": 12,
-        "uncovered": 9
+        "uncovered": 5
       },
       "enhancements": [],
       "deviations": [],
@@ -8664,7 +8783,13 @@
       },
       "stateSummary": {
         "total": 24,
-        "uncovered": 15
+        "uncovered": 7
+      },
+      "stateDecisions": {
+        "css:.searchAction:focus-visible": {
+          "decision": "n/a-touch",
+          "reason": "Keyboard focus-visible ring on search action button; touch does not trigger :focus-visible."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -8684,7 +8809,13 @@
       "verified": null,
       "stateSummary": {
         "total": 23,
-        "uncovered": 14
+        "uncovered": 7
+      },
+      "stateDecisions": {
+        "css:.searchAction:focus-visible": {
+          "decision": "n/a-touch",
+          "reason": "Keyboard focus-visible ring on search action button; touch does not trigger :focus-visible."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -8718,7 +8849,13 @@
       },
       "stateSummary": {
         "total": 30,
-        "uncovered": 21
+        "uncovered": 10
+      },
+      "stateDecisions": {
+        "css:.searchAction:focus-visible": {
+          "decision": "n/a-touch",
+          "reason": "Keyboard focus-visible ring on search action button; touch does not trigger :focus-visible."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -8750,7 +8887,13 @@
       },
       "stateSummary": {
         "total": 27,
-        "uncovered": 18
+        "uncovered": 7
+      },
+      "stateDecisions": {
+        "css:.searchAction:focus-visible": {
+          "decision": "n/a-touch",
+          "reason": "Keyboard focus-visible ring on search action button; touch does not trigger :focus-visible."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -8771,7 +8914,13 @@
       "verified": null,
       "stateSummary": {
         "total": 24,
-        "uncovered": 15
+        "uncovered": 7
+      },
+      "stateDecisions": {
+        "css:.searchAction:focus-visible": {
+          "decision": "n/a-touch",
+          "reason": "Keyboard focus-visible ring on search action button; touch does not trigger :focus-visible."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -8792,7 +8941,13 @@
       "verified": null,
       "stateSummary": {
         "total": 30,
-        "uncovered": 21
+        "uncovered": 11
+      },
+      "stateDecisions": {
+        "css:.searchAction:focus-visible": {
+          "decision": "n/a-touch",
+          "reason": "Keyboard focus-visible ring on search action button; touch does not trigger :focus-visible."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -8880,7 +9035,7 @@
       "verified": null,
       "stateSummary": {
         "total": 23,
-        "uncovered": 18
+        "uncovered": 9
       },
       "enhancements": [],
       "deviations": [],
@@ -9041,7 +9196,7 @@
       "verified": null,
       "stateSummary": {
         "total": 22,
-        "uncovered": 17
+        "uncovered": 6
       },
       "enhancements": [],
       "deviations": [],
@@ -9094,12 +9249,18 @@
         {
           "id": "message:role=status",
           "kind": "message",
-          "source": "client/src/components/programs/CalendarPeriodModal.jsx:65"
+          "source": "client/src/components/programs/CalendarPeriodModal.jsx:65",
+          "coveredBy": [
+            "programs.period-create"
+          ]
         },
         {
           "id": "message:role=alert",
           "kind": "message",
-          "source": "client/src/components/programs/CalendarPeriodModal.jsx:88"
+          "source": "client/src/components/programs/CalendarPeriodModal.jsx:88",
+          "coveredBy": [
+            "programs.period-validation"
+          ]
         }
       ],
       "enhancements": [],
@@ -9205,7 +9366,10 @@
         {
           "id": "shows:card.status",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramBlocksPanel.jsx:33"
+          "source": "client/src/components/programs/ProgramBlocksPanel.jsx:33",
+          "coveredBy": [
+            "programs.sidebar"
+          ]
         },
         {
           "id": "shows:readOnly",
@@ -9215,7 +9379,10 @@
         {
           "id": "message:role=alert",
           "kind": "message",
-          "source": "client/src/components/programs/ProgramBlocksPanel.jsx:79"
+          "source": "client/src/components/programs/ProgramBlocksPanel.jsx:79",
+          "coveredBy": [
+            "programs.overview-error"
+          ]
         },
         {
           "id": "css:.iconButton:hover",
@@ -9252,7 +9419,10 @@
         {
           "id": "shows:templateName",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramCalendarEventContent.jsx:20"
+          "source": "client/src/components/programs/ProgramCalendarEventContent.jsx:20",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "shows:count > 1",
@@ -9262,7 +9432,10 @@
         {
           "id": "shows:title && (title !== templateName || !templateName) && count === 1",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramCalendarEventContent.jsx:33"
+          "source": "client/src/components/programs/ProgramCalendarEventContent.jsx:33",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "shows:!templateName && count > 1",
@@ -9272,22 +9445,34 @@
         {
           "id": "shows:goalIcon",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramCalendarEventContent.jsx:73"
+          "source": "client/src/components/programs/ProgramCalendarEventContent.jsx:73",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "shows:markOnly",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramCalendarEventContent.jsx:104"
+          "source": "client/src/components/programs/ProgramCalendarEventContent.jsx:104",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "shows:statusLabel",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramCalendarEventContent.jsx:121"
+          "source": "client/src/components/programs/ProgramCalendarEventContent.jsx:121",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "shows:!statusLabel && markOnly",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramCalendarEventContent.jsx:122"
+          "source": "client/src/components/programs/ProgramCalendarEventContent.jsx:122",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "class:completedSessionTemplateBadgeWithName when title !== templateName",
@@ -9297,7 +9482,10 @@
         {
           "id": "class:eventPillProgramDayMarkOnly when markOnly",
           "kind": "class",
-          "source": "client/src/components/programs/ProgramCalendarEventContent.jsx:100"
+          "source": "client/src/components/programs/ProgramCalendarEventContent.jsx:100",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "class:eventPillTemplateCompleted when ? (isCompleted",
@@ -9312,7 +9500,10 @@
         {
           "id": "css:.calendarContainer [data-calendar-background]",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:119"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:119",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.toolbarButton:hover",
@@ -9329,12 +9520,16 @@
         {
           "id": "css:.continuousToggle:has(input:focus-visible)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:209"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:209",
+          "decision": "n/a-touch"
         },
         {
           "id": "css:.continuousToggle:has(input:checked)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:236"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:236",
+          "coveredBy": [
+            "programs.calendar-toolbar#continuous"
+          ]
         },
         {
           "id": "css:.addBlockBtn:hover",
@@ -9345,12 +9540,18 @@
         {
           "id": "css:.calendarContainerSelecting :global(.fc-daygrid-day[data-program-select…",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:301"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:301",
+          "coveredBy": [
+            "programs.calendar-select#selecting"
+          ]
         },
         {
           "id": "css:.calendarContainerSelecting :global(.fc-daygrid-day[data-day-state])",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:306"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:306",
+          "coveredBy": [
+            "programs.calendar-select#selecting"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-loading] .fc-daygrid-da…",
@@ -9365,17 +9566,26 @@
         {
           "id": "css:.eventGoalPrefix[data-due-tone='normal']",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:389"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:389",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.eventGoalPrefix[data-due-tone='soon']",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:394"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:394",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.eventGoalPrefix[data-due-tone='overdue']",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:398"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:398",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.eventPillGoal:focus-visible",
@@ -9422,62 +9632,98 @@
         {
           "id": "css:.calendarContainerSelecting :global(.fc-daygrid-day[data-program-select… (2)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:887"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:887",
+          "coveredBy": [
+            "programs.calendar-select#selecting"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link=\"start\"]) :…",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:895"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:895",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link=\"middle\"]) …",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:895"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:895",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link=\"bridge\"]) …",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:895"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:895",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link=\"start\"]) :… (2)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:918"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:918",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link=\"bridge\"]) … (2)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:923"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:923",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainerCompact :global(.fc-daygrid-day[data-streak-link]) :g…",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:952"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:952",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link][data-calen…",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:962"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:962",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer [data-calendar-background] .blockCellLabel",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:975"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:975",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link]) :global(.…",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:989"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:989",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer[data-selection-mode=\"move\"] :global(.fc-daygrid-day)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:1061"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:1061",
+          "coveredBy": [
+            "programs.day-pane#move"
+          ]
         },
         {
           "id": "css:.calendarContainer[data-selection-mode=\"move\"] :global(.fc-daygrid-day)…",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:1063"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:1063",
+          "coveredBy": [
+            "programs.day-pane#move"
+          ]
         },
         {
           "id": "motion:@keyframes calendarCellLoading",
@@ -9485,6 +9731,12 @@
           "source": "client/src/components/programs/ProgramCalendarView.module.css:325"
         }
       ],
+      "stateDecisions": {
+        "css:.continuousToggle:has(input:focus-visible)": {
+          "decision": "n/a-touch",
+          "reason": "Keyboard focus-visible ring on toggle checkbox; touch does not trigger :focus-visible."
+        }
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -9514,37 +9766,58 @@
         {
           "id": "shows:selectedRangeLabel",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramCalendarToolbar.jsx:29"
+          "source": "client/src/components/programs/ProgramCalendarToolbar.jsx:29",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "shows:showAddBlockButton",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramCalendarToolbar.jsx:32"
+          "source": "client/src/components/programs/ProgramCalendarToolbar.jsx:32",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "shows:onContinuousToggle",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramCalendarToolbar.jsx:68"
+          "source": "client/src/components/programs/ProgramCalendarToolbar.jsx:68",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "class:createModeBtnActive when blockCreationMode",
           "kind": "class",
-          "source": "client/src/components/programs/ProgramCalendarToolbar.jsx:24"
+          "source": "client/src/components/programs/ProgramCalendarToolbar.jsx:24",
+          "coveredBy": [
+            "programs.calendar-select#selecting"
+          ]
         },
         {
           "id": "attr:aria-pressed=blockCreationMode",
           "kind": "attr",
-          "source": "client/src/components/programs/ProgramCalendarToolbar.jsx:25"
+          "source": "client/src/components/programs/ProgramCalendarToolbar.jsx:25",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "message:aria-live=polite",
           "kind": "message",
-          "source": "client/src/components/programs/ProgramCalendarToolbar.jsx:75"
+          "source": "client/src/components/programs/ProgramCalendarToolbar.jsx:75",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer [data-calendar-background]",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:119"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:119",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.toolbarButton:hover",
@@ -9561,12 +9834,16 @@
         {
           "id": "css:.continuousToggle:has(input:focus-visible)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:209"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:209",
+          "decision": "n/a-touch"
         },
         {
           "id": "css:.continuousToggle:has(input:checked)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:236"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:236",
+          "coveredBy": [
+            "programs.calendar-toolbar#continuous"
+          ]
         },
         {
           "id": "css:.addBlockBtn:hover",
@@ -9577,12 +9854,18 @@
         {
           "id": "css:.calendarContainerSelecting :global(.fc-daygrid-day[data-program-select…",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:301"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:301",
+          "coveredBy": [
+            "programs.calendar-select#selecting"
+          ]
         },
         {
           "id": "css:.calendarContainerSelecting :global(.fc-daygrid-day[data-day-state])",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:306"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:306",
+          "coveredBy": [
+            "programs.calendar-select#selecting"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-loading] .fc-daygrid-da…",
@@ -9597,17 +9880,26 @@
         {
           "id": "css:.eventGoalPrefix[data-due-tone='normal']",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:389"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:389",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.eventGoalPrefix[data-due-tone='soon']",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:394"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:394",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.eventGoalPrefix[data-due-tone='overdue']",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:398"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:398",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.eventPillGoal:focus-visible",
@@ -9654,62 +9946,98 @@
         {
           "id": "css:.calendarContainerSelecting :global(.fc-daygrid-day[data-program-select… (2)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:887"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:887",
+          "coveredBy": [
+            "programs.calendar-select#selecting"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link=\"start\"]) :…",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:895"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:895",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link=\"middle\"]) …",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:895"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:895",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link=\"bridge\"]) …",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:895"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:895",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link=\"start\"]) :… (2)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:918"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:918",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link=\"bridge\"]) … (2)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:923"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:923",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainerCompact :global(.fc-daygrid-day[data-streak-link]) :g…",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:952"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:952",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link][data-calen…",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:962"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:962",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer [data-calendar-background] .blockCellLabel",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:975"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:975",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link]) :global(.…",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:989"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:989",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer[data-selection-mode=\"move\"] :global(.fc-daygrid-day)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:1061"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:1061",
+          "coveredBy": [
+            "programs.day-pane#move"
+          ]
         },
         {
           "id": "css:.calendarContainer[data-selection-mode=\"move\"] :global(.fc-daygrid-day)…",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:1063"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:1063",
+          "coveredBy": [
+            "programs.day-pane#move"
+          ]
         },
         {
           "id": "motion:@keyframes calendarCellLoading",
@@ -9717,6 +10045,12 @@
           "source": "client/src/components/programs/ProgramCalendarView.module.css:325"
         }
       ],
+      "stateDecisions": {
+        "css:.continuousToggle:has(input:focus-visible)": {
+          "decision": "n/a-touch",
+          "reason": "Keyboard focus-visible ring on toggle checkbox; touch does not trigger :focus-visible."
+        }
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -9738,32 +10072,50 @@
         {
           "id": "shows:usePageToolbar",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramCalendarView.jsx:326"
+          "source": "client/src/components/programs/ProgramCalendarView.jsx:326",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "shows:statusActions",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramCalendarView.jsx:395"
+          "source": "client/src/components/programs/ProgramCalendarView.jsx:395",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "class:calendarContainerCompact when compact",
           "kind": "class",
-          "source": "client/src/components/programs/ProgramCalendarView.jsx:314"
+          "source": "client/src/components/programs/ProgramCalendarView.jsx:314",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "class:calendarContainerContinuous when continuous",
           "kind": "class",
-          "source": "client/src/components/programs/ProgramCalendarView.jsx:314"
+          "source": "client/src/components/programs/ProgramCalendarView.jsx:314",
+          "coveredBy": [
+            "programs.calendar-toolbar#continuous"
+          ]
         },
         {
           "id": "class:calendarContainerSelecting when blockCreationMode",
           "kind": "class",
-          "source": "client/src/components/programs/ProgramCalendarView.jsx:314"
+          "source": "client/src/components/programs/ProgramCalendarView.jsx:314",
+          "coveredBy": [
+            "programs.calendar-select#selecting"
+          ]
         },
         {
           "id": "css:.calendarContainer [data-calendar-background]",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:119"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:119",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.toolbarButton:hover",
@@ -9780,12 +10132,16 @@
         {
           "id": "css:.continuousToggle:has(input:focus-visible)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:209"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:209",
+          "decision": "n/a-touch"
         },
         {
           "id": "css:.continuousToggle:has(input:checked)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:236"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:236",
+          "coveredBy": [
+            "programs.calendar-toolbar#continuous"
+          ]
         },
         {
           "id": "css:.addBlockBtn:hover",
@@ -9796,12 +10152,18 @@
         {
           "id": "css:.calendarContainerSelecting :global(.fc-daygrid-day[data-program-select…",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:301"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:301",
+          "coveredBy": [
+            "programs.calendar-select#selecting"
+          ]
         },
         {
           "id": "css:.calendarContainerSelecting :global(.fc-daygrid-day[data-day-state])",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:306"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:306",
+          "coveredBy": [
+            "programs.calendar-select#selecting"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-loading] .fc-daygrid-da…",
@@ -9816,17 +10178,26 @@
         {
           "id": "css:.eventGoalPrefix[data-due-tone='normal']",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:389"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:389",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.eventGoalPrefix[data-due-tone='soon']",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:394"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:394",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.eventGoalPrefix[data-due-tone='overdue']",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:398"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:398",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.eventPillGoal:focus-visible",
@@ -9873,62 +10244,98 @@
         {
           "id": "css:.calendarContainerSelecting :global(.fc-daygrid-day[data-program-select… (2)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:887"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:887",
+          "coveredBy": [
+            "programs.calendar-select#selecting"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link=\"start\"]) :…",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:895"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:895",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link=\"middle\"]) …",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:895"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:895",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link=\"bridge\"]) …",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:895"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:895",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link=\"start\"]) :… (2)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:918"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:918",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link=\"bridge\"]) … (2)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:923"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:923",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainerCompact :global(.fc-daygrid-day[data-streak-link]) :g…",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:952"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:952",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link][data-calen…",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:962"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:962",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer [data-calendar-background] .blockCellLabel",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:975"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:975",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer :global(.fc-daygrid-day[data-streak-link]) :global(.…",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:989"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:989",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "css:.calendarContainer[data-selection-mode=\"move\"] :global(.fc-daygrid-day)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:1061"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:1061",
+          "coveredBy": [
+            "programs.day-pane#move"
+          ]
         },
         {
           "id": "css:.calendarContainer[data-selection-mode=\"move\"] :global(.fc-daygrid-day)…",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramCalendarView.module.css:1063"
+          "source": "client/src/components/programs/ProgramCalendarView.module.css:1063",
+          "coveredBy": [
+            "programs.day-pane#move"
+          ]
         },
         {
           "id": "motion:@keyframes calendarCellLoading",
@@ -9936,6 +10343,12 @@
           "source": "client/src/components/programs/ProgramCalendarView.module.css:325"
         }
       ],
+      "stateDecisions": {
+        "css:.continuousToggle:has(input:focus-visible)": {
+          "decision": "n/a-touch",
+          "reason": "Keyboard focus-visible ring on toggle checkbox; touch does not trigger :focus-visible."
+        }
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -10040,23 +10453,35 @@
           "id": "css:.dayStatusDropdown button:hover:not(:disabled)",
           "kind": "css",
           "source": "client/src/components/programs/ProgramSidePane.module.css:83",
-          "decision": "n/a-touch"
+          "decision": "n/a-touch",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button:focus-visible",
           "kind": "css",
           "source": "client/src/components/programs/ProgramSidePane.module.css:84",
-          "decision": "n/a-touch"
+          "decision": "n/a-touch",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:85"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:85",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button[aria-pressed=\"true\"]",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:86"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:86",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.goalList button:hover",
@@ -10199,7 +10624,10 @@
         {
           "id": "shows:occurrenceGoals.length",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayPane.jsx:292"
+          "source": "client/src/components/programs/ProgramDayPane.jsx:292",
+          "coveredBy": [
+            "programs.day-pane#pane"
+          ]
         },
         {
           "id": "shows:observed && !detail.occurrences.length && uncreditedSessions.length",
@@ -10209,12 +10637,18 @@
         {
           "id": "shows:date >= today && !detail.occurrences.length",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayPane.jsx:323"
+          "source": "client/src/components/programs/ProgramDayPane.jsx:323",
+          "coveredBy": [
+            "programs.day-pane#pane"
+          ]
         },
         {
           "id": "class:activityDone when done",
           "kind": "class",
-          "source": "client/src/components/programs/ProgramDayPane.jsx:118"
+          "source": "client/src/components/programs/ProgramDayPane.jsx:118",
+          "coveredBy": [
+            "programs.day-pane#pane"
+          ]
         },
         {
           "id": "message:role=alert",
@@ -10308,23 +10742,35 @@
           "id": "css:.dayStatusDropdown button:hover:not(:disabled)",
           "kind": "css",
           "source": "client/src/components/programs/ProgramSidePane.module.css:83",
-          "decision": "n/a-touch"
+          "decision": "n/a-touch",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button:focus-visible",
           "kind": "css",
           "source": "client/src/components/programs/ProgramSidePane.module.css:84",
-          "decision": "n/a-touch"
+          "decision": "n/a-touch",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:85"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:85",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button[aria-pressed=\"true\"]",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:86"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:86",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.goalList button:hover",
@@ -10399,7 +10845,10 @@
         {
           "id": "shows:onEdit",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayPeriodBanner.jsx:23"
+          "source": "client/src/components/programs/ProgramDayPeriodBanner.jsx:23",
+          "coveredBy": [
+            "programs.day-pane#pane"
+          ]
         },
         {
           "id": "css:.createButton:hover",
@@ -10488,23 +10937,35 @@
           "id": "css:.dayStatusDropdown button:hover:not(:disabled)",
           "kind": "css",
           "source": "client/src/components/programs/ProgramSidePane.module.css:83",
-          "decision": "n/a-touch"
+          "decision": "n/a-touch",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button:focus-visible",
           "kind": "css",
           "source": "client/src/components/programs/ProgramSidePane.module.css:84",
-          "decision": "n/a-touch"
+          "decision": "n/a-touch",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:85"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:85",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button[aria-pressed=\"true\"]",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:86"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:86",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.goalList button:hover",
@@ -10587,27 +11048,42 @@
         {
           "id": "shows:!mode",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayScheduleActions.jsx:53"
+          "source": "client/src/components/programs/ProgramDayScheduleActions.jsx:53",
+          "coveredBy": [
+            "programs.day-pane#pane"
+          ]
         },
         {
           "id": "shows:onMoveDay",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayScheduleActions.jsx:55"
+          "source": "client/src/components/programs/ProgramDayScheduleActions.jsx:55",
+          "coveredBy": [
+            "programs.day-pane#pane"
+          ]
         },
         {
           "id": "shows:onUnscheduleDay",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayScheduleActions.jsx:59"
+          "source": "client/src/components/programs/ProgramDayScheduleActions.jsx:59",
+          "coveredBy": [
+            "programs.day-pane#pane"
+          ]
         },
         {
           "id": "shows:mode === 'move'",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayScheduleActions.jsx:65"
+          "source": "client/src/components/programs/ProgramDayScheduleActions.jsx:65",
+          "coveredBy": [
+            "programs.day-pane#move"
+          ]
         },
         {
           "id": "shows:onMoveDraftChange",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayScheduleActions.jsx:67"
+          "source": "client/src/components/programs/ProgramDayScheduleActions.jsx:67",
+          "coveredBy": [
+            "programs.day-pane#move"
+          ]
         },
         {
           "id": "shows:validTarget && displaced",
@@ -10617,7 +11093,11 @@
         {
           "id": "attr:aria-busy=pending",
           "kind": "attr",
-          "source": "client/src/components/programs/ProgramDayScheduleActions.jsx:64"
+          "source": "client/src/components/programs/ProgramDayScheduleActions.jsx:64",
+          "coveredBy": [
+            "programs.day-pane#pane",
+            "programs.day-pane#remove"
+          ]
         },
         {
           "id": "message:role=alert",
@@ -10661,7 +11141,10 @@
         {
           "id": "shows:session.template",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDaySessionRow.jsx:68"
+          "source": "client/src/components/programs/ProgramDaySessionRow.jsx:68",
+          "coveredBy": [
+            "programs.day-pane#pane"
+          ]
         },
         {
           "id": "shows:isQuickSession(session)",
@@ -10671,7 +11154,10 @@
         {
           "id": "shows:actions.length",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDaySessionRow.jsx:99"
+          "source": "client/src/components/programs/ProgramDaySessionRow.jsx:99",
+          "coveredBy": [
+            "programs.day-pane#pane"
+          ]
         },
         {
           "id": "shows:quickSessionOpen",
@@ -10681,7 +11167,10 @@
         {
           "id": "attr:aria-expanded=open",
           "kind": "attr",
-          "source": "client/src/components/programs/ProgramDaySessionRow.jsx:33"
+          "source": "client/src/components/programs/ProgramDaySessionRow.jsx:33",
+          "coveredBy": [
+            "programs.day-pane#pane"
+          ]
         },
         {
           "id": "css:.createButton:hover",
@@ -10770,23 +11259,35 @@
           "id": "css:.dayStatusDropdown button:hover:not(:disabled)",
           "kind": "css",
           "source": "client/src/components/programs/ProgramSidePane.module.css:83",
-          "decision": "n/a-touch"
+          "decision": "n/a-touch",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button:focus-visible",
           "kind": "css",
           "source": "client/src/components/programs/ProgramSidePane.module.css:84",
-          "decision": "n/a-touch"
+          "decision": "n/a-touch",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:85"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:85",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button[aria-pressed=\"true\"]",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:86"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:86",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.goalList button:hover",
@@ -10869,22 +11370,34 @@
         {
           "id": "shows:onPlanTimeOff",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayStatusBulkBar.jsx:29"
+          "source": "client/src/components/programs/ProgramDayStatusBulkBar.jsx:29",
+          "coveredBy": [
+            "programs.calendar-select#selecting"
+          ]
         },
         {
           "id": "shows:hasFutureDate",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayStatusBulkBar.jsx:33"
+          "source": "client/src/components/programs/ProgramDayStatusBulkBar.jsx:33",
+          "coveredBy": [
+            "programs.calendar-select#selecting"
+          ]
         },
         {
           "id": "message:aria-live=polite",
           "kind": "message",
-          "source": "client/src/components/programs/ProgramDayStatusBulkBar.jsx:16"
+          "source": "client/src/components/programs/ProgramDayStatusBulkBar.jsx:16",
+          "coveredBy": [
+            "programs.calendar-select#selecting"
+          ]
         },
         {
           "id": "css:.dayStatusBulkBar button:disabled",
           "kind": "css",
-          "source": "client/src/pages/ProgramCalendarPage.module.css:100"
+          "source": "client/src/pages/ProgramCalendarPage.module.css:100",
+          "coveredBy": [
+            "programs.calendar-select#selecting"
+          ]
         },
         {
           "id": "css:.secondaryButton:hover",
@@ -10973,27 +11486,43 @@
         {
           "id": "shows:manualStatus",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:109"
+          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:109",
+          "coveredBy": [
+            "programs.day-pane#pane"
+          ]
         },
         {
           "id": "attr:aria-expanded=open",
           "kind": "attr",
-          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:80"
+          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:80",
+          "coveredBy": [
+            "programs.day-status",
+            "programs.day-pane#pane"
+          ]
         },
         {
           "id": "attr:aria-pressed=manualStatus === 'complete'",
           "kind": "attr",
-          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:98"
+          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:98",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "attr:aria-pressed=manualStatus === 'rest'",
           "kind": "attr",
-          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:106"
+          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:106",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "message:role=status",
           "kind": "message",
-          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:87"
+          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:87",
+          "coveredBy": [
+            "programs.day-pane#pane"
+          ]
         },
         {
           "id": "css:.createButton:hover",
@@ -11082,23 +11611,35 @@
           "id": "css:.dayStatusDropdown button:hover:not(:disabled)",
           "kind": "css",
           "source": "client/src/components/programs/ProgramSidePane.module.css:83",
-          "decision": "n/a-touch"
+          "decision": "n/a-touch",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button:focus-visible",
           "kind": "css",
           "source": "client/src/components/programs/ProgramSidePane.module.css:84",
-          "decision": "n/a-touch"
+          "decision": "n/a-touch",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:85"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:85",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button[aria-pressed=\"true\"]",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:86"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:86",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.goalList button:hover",
@@ -11258,23 +11799,35 @@
           "id": "css:.dayStatusDropdown button:hover:not(:disabled)",
           "kind": "css",
           "source": "client/src/components/programs/ProgramSidePane.module.css:83",
-          "decision": "n/a-touch"
+          "decision": "n/a-touch",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button:focus-visible",
           "kind": "css",
           "source": "client/src/components/programs/ProgramSidePane.module.css:84",
-          "decision": "n/a-touch"
+          "decision": "n/a-touch",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:85"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:85",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button[aria-pressed=\"true\"]",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:86"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:86",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.goalList button:hover",
@@ -11373,22 +11926,34 @@
         {
           "id": "shows:view === 'programs'",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramOptionsModal.jsx:133"
+          "source": "client/src/components/programs/ProgramOptionsModal.jsx:133",
+          "coveredBy": [
+            "programs.other-programs"
+          ]
         },
         {
           "id": "class:optionButtonDanger when danger",
           "kind": "class",
-          "source": "client/src/components/programs/ProgramOptionsModal.jsx:17"
+          "source": "client/src/components/programs/ProgramOptionsModal.jsx:17",
+          "coveredBy": [
+            "programs.options"
+          ]
         },
         {
           "id": "class:programPickerFilterButtonActive when filter === value",
           "kind": "class",
-          "source": "client/src/components/programs/ProgramOptionsModal.jsx:56"
+          "source": "client/src/components/programs/ProgramOptionsModal.jsx:56",
+          "coveredBy": [
+            "programs.other-programs"
+          ]
         },
         {
           "id": "class:programPickerRowSelected when program.id === selectedProgramId",
           "kind": "class",
-          "source": "client/src/components/programs/ProgramOptionsModal.jsx:76"
+          "source": "client/src/components/programs/ProgramOptionsModal.jsx:76",
+          "coveredBy": [
+            "programs.other-programs"
+          ]
         },
         {
           "id": "css:.optionButton:hover:not(:disabled)",
@@ -11399,7 +11964,10 @@
         {
           "id": "css:.optionButton:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramOptionsModal.module.css:25"
+          "source": "client/src/components/programs/ProgramOptionsModal.module.css:25",
+          "coveredBy": [
+            "programs.options"
+          ]
         },
         {
           "id": "css:.optionButtonDanger:hover:not(:disabled)",
@@ -11466,7 +12034,10 @@
         {
           "id": "shows:metrics.consistency.period_rest_days",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramOverview.jsx:51"
+          "source": "client/src/components/programs/ProgramOverview.jsx:51",
+          "coveredBy": [
+            "programs.sidebar"
+          ]
         },
         {
           "id": "shows:period.protects_streaks",
@@ -11481,12 +12052,18 @@
         {
           "id": "shows:blocks",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramOverview.jsx:84"
+          "source": "client/src/components/programs/ProgramOverview.jsx:84",
+          "coveredBy": [
+            "programs.sidebar"
+          ]
         },
         {
           "id": "message:role=alert",
           "kind": "message",
-          "source": "client/src/components/programs/ProgramOverview.jsx:18"
+          "source": "client/src/components/programs/ProgramOverview.jsx:18",
+          "coveredBy": [
+            "programs.overview-error"
+          ]
         },
         {
           "id": "css:button.timeOffItem:hover",
@@ -11523,7 +12100,10 @@
         {
           "id": "shows:index > 0",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramPageTitle.jsx:23"
+          "source": "client/src/components/programs/ProgramPageTitle.jsx:23",
+          "coveredBy": [
+            "page.programs"
+          ]
         }
       ],
       "enhancements": [],
@@ -11554,52 +12134,83 @@
         {
           "id": "shows:showDaysGoals",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:104"
+          "source": "client/src/components/programs/ProgramSidePane.jsx:104",
+          "coveredBy": [
+            "programs.days-view#navigator"
+          ]
         },
         {
           "id": "shows:scope === 'day'",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:112"
+          "source": "client/src/components/programs/ProgramSidePane.jsx:112",
+          "coveredBy": [
+            "programs.day-pane#pane"
+          ]
         },
         {
           "id": "shows:dayBlockLabel",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:117"
+          "source": "client/src/components/programs/ProgramSidePane.jsx:117",
+          "coveredBy": [
+            "programs.day-pane#pane"
+          ]
         },
         {
           "id": "shows:program && scope === 'day'",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:139"
+          "source": "client/src/components/programs/ProgramSidePane.jsx:139",
+          "coveredBy": [
+            "programs.day-pane#pane"
+          ]
         },
         {
           "id": "shows:program && scope === 'day' (2)",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:167"
+          "source": "client/src/components/programs/ProgramSidePane.jsx:167",
+          "coveredBy": [
+            "programs.day-pane#pane"
+          ]
         },
         {
           "id": "shows:program && scope !== 'day' && activeView === 'details'",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:171"
+          "source": "client/src/components/programs/ProgramSidePane.jsx:171",
+          "coveredBy": [
+            "programs.sidebar"
+          ]
         },
         {
           "id": "shows:program && scope !== 'day' && activeView === 'details' && (onCreateBloc…",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:184"
+          "source": "client/src/components/programs/ProgramSidePane.jsx:184",
+          "coveredBy": [
+            "programs.sidebar"
+          ]
         },
         {
           "id": "shows:onCreateBlock",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:186"
+          "source": "client/src/components/programs/ProgramSidePane.jsx:186",
+          "coveredBy": [
+            "programs.sidebar"
+          ]
         },
         {
           "id": "shows:onCreateEvent",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:192"
+          "source": "client/src/components/programs/ProgramSidePane.jsx:192",
+          "coveredBy": [
+            "programs.sidebar"
+          ]
         },
         {
           "id": "shows:program && activeView === 'goals'",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:201"
+          "source": "client/src/components/programs/ProgramSidePane.jsx:201",
+          "coveredBy": [
+            "programs.goals",
+            "programs.sidebar-goals"
+          ]
         },
         {
           "id": "shows:!program",
@@ -11609,7 +12220,10 @@
         {
           "id": "shows:(!contextDate || contextDate >= today)",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:224"
+          "source": "client/src/components/programs/ProgramSidePane.jsx:224",
+          "coveredBy": [
+            "programs.sidebar"
+          ]
         },
         {
           "id": "css:.createButton:hover",
@@ -11698,23 +12312,35 @@
           "id": "css:.dayStatusDropdown button:hover:not(:disabled)",
           "kind": "css",
           "source": "client/src/components/programs/ProgramSidePane.module.css:83",
-          "decision": "n/a-touch"
+          "decision": "n/a-touch",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button:focus-visible",
           "kind": "css",
           "source": "client/src/components/programs/ProgramSidePane.module.css:84",
-          "decision": "n/a-touch"
+          "decision": "n/a-touch",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:85"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:85",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.dayStatusDropdown button[aria-pressed=\"true\"]",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:86"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:86",
+          "coveredBy": [
+            "programs.day-status"
+          ]
         },
         {
           "id": "css:.goalList button:hover",
@@ -11799,89 +12425,145 @@
         {
           "id": "shows:!hideMetrics",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidebar.jsx:71"
+          "source": "client/src/components/programs/ProgramSidebar.jsx:71",
+          "coveredBy": [
+            "programs.sidebar"
+          ]
         },
         {
           "id": "shows:programMetrics",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidebar.jsx:75"
+          "source": "client/src/components/programs/ProgramSidebar.jsx:75",
+          "coveredBy": [
+            "programs.sidebar"
+          ]
         },
         {
           "id": "shows:hideMetricsHeader",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidebar.jsx:77"
+          "source": "client/src/components/programs/ProgramSidebar.jsx:77",
+          "coveredBy": [
+            "programs.sidebar"
+          ]
         },
         {
           "id": "shows:isAuthoritativeMetrics",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidebar.jsx:78"
+          "source": "client/src/components/programs/ProgramSidebar.jsx:78",
+          "coveredBy": [
+            "programs.sidebar"
+          ]
         },
         {
           "id": "shows:activeBlock && blockMetrics",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidebar.jsx:99"
+          "source": "client/src/components/programs/ProgramSidebar.jsx:99",
+          "coveredBy": [
+            "programs.sidebar"
+          ]
         },
         {
           "id": "shows:!hideGoals",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidebar.jsx:117"
+          "source": "client/src/components/programs/ProgramSidebar.jsx:117",
+          "coveredBy": [
+            "programs.goals",
+            "programs.sidebar-goals"
+          ]
         },
         {
           "id": "shows:hideGoalsHeader",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidebar.jsx:119"
+          "source": "client/src/components/programs/ProgramSidebar.jsx:119",
+          "coveredBy": [
+            "programs.sidebar-goals"
+          ]
         },
         {
           "id": "shows:(hasCompleted || showCompleted || canCreate) && hierarchyNodes.length >…",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidebar.jsx:120"
+          "source": "client/src/components/programs/ProgramSidebar.jsx:120",
+          "coveredBy": [
+            "programs.sidebar-goals"
+          ]
         },
         {
           "id": "shows:canCreate",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidebar.jsx:122"
+          "source": "client/src/components/programs/ProgramSidebar.jsx:122",
+          "coveredBy": [
+            "programs.sidebar-goals"
+          ]
         },
         {
           "id": "shows:hasCompleted || showCompleted",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidebar.jsx:128"
+          "source": "client/src/components/programs/ProgramSidebar.jsx:128",
+          "coveredBy": [
+            "programs.sidebar-goals"
+          ]
         },
         {
           "id": "class:compactSidebar when compact",
           "kind": "class",
-          "source": "client/src/components/programs/ProgramSidebar.jsx:69"
+          "source": "client/src/components/programs/ProgramSidebar.jsx:69",
+          "coveredBy": [
+            "programs.sidebar"
+          ]
         },
         {
           "id": "class:flushMetricsPadding when flushMetricsPadding",
           "kind": "class",
-          "source": "client/src/components/programs/ProgramSidebar.jsx:69"
+          "source": "client/src/components/programs/ProgramSidebar.jsx:69",
+          "coveredBy": [
+            "programs.sidebar"
+          ]
         },
         {
           "id": "class:embedded when embedded",
           "kind": "class",
-          "source": "client/src/components/programs/ProgramSidebar.jsx:69"
+          "source": "client/src/components/programs/ProgramSidebar.jsx:69",
+          "coveredBy": [
+            "programs.sidebar"
+          ]
         },
         {
           "id": "class:compactTopSection when compact",
           "kind": "class",
-          "source": "client/src/components/programs/ProgramSidebar.jsx:72"
+          "source": "client/src/components/programs/ProgramSidebar.jsx:72",
+          "coveredBy": [
+            "programs.sidebar"
+          ]
         },
         {
           "id": "class:compactMetricsBlock when compact",
           "kind": "class",
-          "source": "client/src/components/programs/ProgramSidebar.jsx:76"
+          "source": "client/src/components/programs/ProgramSidebar.jsx:76",
+          "coveredBy": [
+            "programs.sidebar"
+          ]
         },
         {
           "id": "class:compactMetricsBlock when compact (2)",
           "kind": "class",
-          "source": "client/src/components/programs/ProgramSidebar.jsx:100"
+          "source": "client/src/components/programs/ProgramSidebar.jsx:100",
+          "coveredBy": [
+            "programs.sidebar"
+          ]
         },
         {
           "id": "css:.goalsScroll [data-goal-due-drag='true']",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidebar.module.css:93"
+          "source": "client/src/components/programs/ProgramSidebar.module.css:93",
+          "decision": "n/a-phone"
         }
       ],
+      "stateDecisions": {
+        "css:.goalsScroll [data-goal-due-drag='true']": {
+          "decision": "n/a-phone",
+          "reason": "Desktop drag-and-drop goal due date onto calendar; iPhone edits due dates via modal."
+        }
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -11904,7 +12586,10 @@
         {
           "id": "attr:data-status=variant",
           "kind": "attr",
-          "source": "client/src/components/programs/ProgramStatusBadge.jsx:21"
+          "source": "client/src/components/programs/ProgramStatusBadge.jsx:21",
+          "coveredBy": [
+            "page.programs"
+          ]
         }
       ],
       "enhancements": [],
@@ -11925,7 +12610,10 @@
         {
           "id": "shows:title",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSvgIcons.jsx:15"
+          "source": "client/src/components/programs/ProgramSvgIcons.jsx:15",
+          "coveredBy": [
+            "page.programs"
+          ]
         }
       ],
       "enhancements": [],
@@ -11970,7 +12658,10 @@
         {
           "id": "shows:detail",
           "kind": "shows",
-          "source": "client/src/components/programs/blocks/BlockHeaderStats.jsx:42"
+          "source": "client/src/components/programs/blocks/BlockHeaderStats.jsx:42",
+          "coveredBy": [
+            "programs.sidebar"
+          ]
         }
       ],
       "enhancements": [],
@@ -13058,12 +13749,18 @@
         {
           "id": "shows:occurrencesQuery.isLoading",
           "kind": "shows",
-          "source": "client/src/components/programs/days/ProgramDaysView.jsx:116"
+          "source": "client/src/components/programs/days/ProgramDaysView.jsx:116",
+          "coveredBy": [
+            "programs.days-loading"
+          ]
         },
         {
           "id": "shows:occurrencesQuery.error",
           "kind": "shows",
-          "source": "client/src/components/programs/days/ProgramDaysView.jsx:117"
+          "source": "client/src/components/programs/days/ProgramDaysView.jsx:117",
+          "coveredBy": [
+            "programs.days-error"
+          ]
         },
         {
           "id": "shows:!isPlannableDay(found.day)",
@@ -13073,27 +13770,43 @@
         {
           "id": "shows:columnDates.length",
           "kind": "shows",
-          "source": "client/src/components/programs/days/ProgramDaysView.jsx:139"
+          "source": "client/src/components/programs/days/ProgramDaysView.jsx:139",
+          "coveredBy": [
+            "programs.days-view#default",
+            "programs.days-view#compare-on"
+          ]
         },
         {
           "id": "class:mainHeader when showDayHeading",
           "kind": "class",
-          "source": "client/src/components/programs/days/ProgramDaysView.jsx:111"
+          "source": "client/src/components/programs/days/ProgramDaysView.jsx:111",
+          "coveredBy": [
+            "programs.days-view#default"
+          ]
         },
         {
           "id": "message:aria-live=polite",
           "kind": "message",
-          "source": "client/src/components/programs/days/ProgramDaysView.jsx:114"
+          "source": "client/src/components/programs/days/ProgramDaysView.jsx:114",
+          "coveredBy": [
+            "programs.days-view#default"
+          ]
         },
         {
           "id": "message:aria-live=polite (2)",
           "kind": "message",
-          "source": "client/src/components/programs/days/ProgramDaysView.jsx:115"
+          "source": "client/src/components/programs/days/ProgramDaysView.jsx:115",
+          "coveredBy": [
+            "programs.days-view#default"
+          ]
         },
         {
           "id": "message:role=alert",
           "kind": "message",
-          "source": "client/src/components/programs/days/ProgramDaysView.jsx:118"
+          "source": "client/src/components/programs/days/ProgramDaysView.jsx:118",
+          "coveredBy": [
+            "programs.days-error"
+          ]
         },
         {
           "id": "css:.stripDate:focus-visible",
@@ -13110,7 +13823,10 @@
         {
           "id": "css:.stripArrow:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/days/ProgramDaysView.module.css:64"
+          "source": "client/src/components/programs/days/ProgramDaysView.module.css:64",
+          "coveredBy": [
+            "programs.days-view#default"
+          ]
         },
         {
           "id": "css:.stripDate:hover:not(:disabled)",
@@ -13121,7 +13837,10 @@
         {
           "id": "css:.stripDate[aria-pressed='true']",
           "kind": "css",
-          "source": "client/src/components/programs/days/ProgramDaysView.module.css:103"
+          "source": "client/src/components/programs/days/ProgramDaysView.module.css:103",
+          "coveredBy": [
+            "programs.days-view#default"
+          ]
         },
         {
           "id": "css:.planCard:focus-visible",
@@ -13144,7 +13863,11 @@
         {
           "id": "css:.bucket[aria-pressed='true']",
           "kind": "css",
-          "source": "client/src/components/programs/days/ProgramDaysView.module.css:443"
+          "source": "client/src/components/programs/days/ProgramDaysView.module.css:443",
+          "coveredBy": [
+            "programs.days-view#navigator",
+            "programs.days-view#compare-on"
+          ]
         },
         {
           "id": "css:.bucketColored:hover:not([aria-disabled='true']):not([aria-pressed='tru…",
@@ -13155,7 +13878,10 @@
         {
           "id": "css:.bucketColored[aria-pressed='true']",
           "kind": "css",
-          "source": "client/src/components/programs/days/ProgramDaysView.module.css:456"
+          "source": "client/src/components/programs/days/ProgramDaysView.module.css:456",
+          "coveredBy": [
+            "programs.days-view#navigator"
+          ]
         },
         {
           "id": "css:.bucket:focus-visible",
@@ -13442,7 +14168,7 @@
       "verified": null,
       "stateSummary": {
         "total": 29,
-        "uncovered": 24
+        "uncovered": 7
       },
       "enhancements": [],
       "deviations": [],
@@ -13535,7 +14261,7 @@
       "verified": null,
       "stateSummary": {
         "total": 66,
-        "uncovered": 53
+        "uncovered": 7
       },
       "enhancements": [],
       "deviations": [],
@@ -13556,7 +14282,7 @@
       "verified": null,
       "stateSummary": {
         "total": 61,
-        "uncovered": 52
+        "uncovered": 5
       },
       "enhancements": [],
       "deviations": [],
@@ -13602,7 +14328,7 @@
       "verified": null,
       "stateSummary": {
         "total": 9,
-        "uncovered": 8
+        "uncovered": 5
       },
       "enhancements": [],
       "deviations": [],
@@ -13642,7 +14368,7 @@
       "verified": null,
       "stateSummary": {
         "total": 59,
-        "uncovered": 50
+        "uncovered": 4
       },
       "enhancements": [],
       "deviations": [],
@@ -13807,7 +14533,7 @@
       "verified": null,
       "stateSummary": {
         "total": 12,
-        "uncovered": 7
+        "uncovered": 3
       },
       "enhancements": [],
       "deviations": [],
@@ -13836,7 +14562,7 @@
       "verified": null,
       "stateSummary": {
         "total": 59,
-        "uncovered": 50
+        "uncovered": 3
       },
       "enhancements": [],
       "deviations": [],
@@ -13878,7 +14604,7 @@
       "verified": null,
       "stateSummary": {
         "total": 98,
-        "uncovered": 89
+        "uncovered": 5
       },
       "enhancements": [],
       "deviations": [],
@@ -13899,7 +14625,7 @@
       "verified": null,
       "stateSummary": {
         "total": 58,
-        "uncovered": 49
+        "uncovered": 4
       },
       "enhancements": [],
       "deviations": [],
@@ -14090,7 +14816,7 @@
       "verified": null,
       "stateSummary": {
         "total": 62,
-        "uncovered": 53
+        "uncovered": 6
       },
       "enhancements": [],
       "deviations": [],
@@ -14178,7 +14904,7 @@
       "verified": null,
       "stateSummary": {
         "total": 17,
-        "uncovered": 12
+        "uncovered": 8
       },
       "enhancements": [],
       "deviations": [],
@@ -14267,7 +14993,7 @@
       "verified": null,
       "stateSummary": {
         "total": 59,
-        "uncovered": 50
+        "uncovered": 5
       },
       "enhancements": [],
       "deviations": [],
@@ -14311,7 +15037,7 @@
       },
       "stateSummary": {
         "total": 61,
-        "uncovered": 52
+        "uncovered": 5
       },
       "enhancements": [],
       "deviations": [],
@@ -14610,7 +15336,7 @@
       "verified": null,
       "stateSummary": {
         "total": 2,
-        "uncovered": 2
+        "uncovered": 0
       },
       "enhancements": [],
       "deviations": [],
@@ -14726,7 +15452,8 @@
         {
           "id": "css:.select:focus-visible",
           "kind": "css",
-          "source": "client/src/components/settings/SettingsControls.module.css:14"
+          "source": "client/src/components/settings/SettingsControls.module.css:14",
+          "decision": "n/a-touch"
         },
         {
           "id": "css:.input:disabled",
@@ -14739,6 +15466,12 @@
           "source": "client/src/components/settings/SettingsControls.module.css:21"
         }
       ],
+      "stateDecisions": {
+        "css:.select:focus-visible": {
+          "decision": "n/a-touch",
+          "reason": "Keyboard focus-visible ring on select control; touch does not trigger :focus-visible."
+        }
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -14811,7 +15544,8 @@
         {
           "id": "css:.select:focus-visible",
           "kind": "css",
-          "source": "client/src/components/settings/SettingsControls.module.css:14"
+          "source": "client/src/components/settings/SettingsControls.module.css:14",
+          "decision": "n/a-touch"
         },
         {
           "id": "css:.input:disabled",
@@ -14824,6 +15558,12 @@
           "source": "client/src/components/settings/SettingsControls.module.css:21"
         }
       ],
+      "stateDecisions": {
+        "css:.select:focus-visible": {
+          "decision": "n/a-touch",
+          "reason": "Keyboard focus-visible ring on select control; touch does not trigger :focus-visible."
+        }
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -15005,7 +15745,10 @@
         {
           "id": "shows:error",
           "kind": "shows",
-          "source": "client/src/components/settings/StorageConnectionsPanel.jsx:153"
+          "source": "client/src/components/settings/StorageConnectionsPanel.jsx:153",
+          "coveredBy": [
+            "settings.storage-error"
+          ]
         },
         {
           "id": "shows:isLoading",
@@ -15068,7 +15811,10 @@
         {
           "id": "message:role=alert",
           "kind": "message",
-          "source": "client/src/components/settings/StorageConnectionsPanel.jsx:153"
+          "source": "client/src/components/settings/StorageConnectionsPanel.jsx:153",
+          "coveredBy": [
+            "settings.storage-error"
+          ]
         },
         {
           "id": "message:role=alert (2)",
@@ -15151,7 +15897,29 @@
       "verified": null,
       "stateSummary": {
         "total": 6,
-        "uncovered": 6
+        "uncovered": 0
+      },
+      "stateDecisions": {
+        "shows:configureMode": {
+          "decision": "n/a-phone",
+          "reason": "Desktop canvas surface configuration mode is not offered on phone viewports."
+        },
+        "shows:configureMode (2)": {
+          "decision": "n/a-phone",
+          "reason": "Desktop canvas surface configuration mode is not offered on phone viewports."
+        },
+        "shows:configureMode && hoveredCell": {
+          "decision": "n/a-phone",
+          "reason": "Desktop pointer hover cell preview during canvas surface configuration."
+        },
+        "shows:configureMode && widgetFootprintPreview": {
+          "decision": "n/a-phone",
+          "reason": "Desktop widget drag footprint preview during canvas surface configuration."
+        },
+        "shows:addMenu": {
+          "decision": "n/a-phone",
+          "reason": "Desktop canvas widget add menu in configure mode."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -15378,7 +16146,17 @@
       },
       "stateSummary": {
         "total": 5,
-        "uncovered": 5
+        "uncovered": 1
+      },
+      "stateDecisions": {
+        "shows:activeMode === 'query' && showSqlExplorer": {
+          "decision": "n/a-phone",
+          "reason": "Desktop SQL query console is hidden on phone viewports."
+        },
+        "class:gridSurfaceDebug when debugMode": {
+          "decision": "n/a-phone",
+          "reason": "Developer grid debug overlay is desktop-only."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -15449,7 +16227,7 @@
       },
       "stateSummary": {
         "total": 3,
-        "uncovered": 3
+        "uncovered": 2
       },
       "enhancements": [],
       "deviations": [],
@@ -15488,7 +16266,7 @@
       },
       "stateSummary": {
         "total": 11,
-        "uncovered": 11
+        "uncovered": 6
       },
       "enhancements": [],
       "deviations": [],
@@ -15613,7 +16391,21 @@
       },
       "stateSummary": {
         "total": 23,
-        "uncovered": 20
+        "uncovered": 5
+      },
+      "stateDecisions": {
+        "shows:dragOverGroupId === 'ungrouped'": {
+          "decision": "n/a-phone",
+          "reason": "HTML5 drag-and-drop onto ungrouped zone is desktop pointer-only; iPhone uses edit modal."
+        },
+        "class:dropZoneActive when isDragOver": {
+          "decision": "n/a-phone",
+          "reason": "HTML5 drag-and-drop highlight is desktop pointer-only; iPhone uses edit modal."
+        },
+        "class:ungroupedDropZoneActive when dragOverGroupId === 'ungrouped'": {
+          "decision": "n/a-phone",
+          "reason": "HTML5 drag-and-drop highlight is desktop pointer-only; iPhone uses edit modal."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -15655,7 +16447,7 @@
       },
       "stateSummary": {
         "total": 5,
-        "uncovered": 5
+        "uncovered": 0
       },
       "enhancements": [],
       "deviations": [],
@@ -15704,37 +16496,56 @@
         {
           "id": "shows:displayProgramStatus",
           "kind": "shows",
-          "source": "client/src/pages/ProgramCalendarPage.jsx:368"
+          "source": "client/src/pages/ProgramCalendarPage.jsx:368",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "shows:selectedTimeframeLabel",
           "kind": "shows",
-          "source": "client/src/pages/ProgramCalendarPage.jsx:371"
+          "source": "client/src/pages/ProgramCalendarPage.jsx:371",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "shows:!isMobile",
           "kind": "shows",
-          "source": "client/src/pages/ProgramCalendarPage.jsx:702"
+          "source": "client/src/pages/ProgramCalendarPage.jsx:702",
+          "decision": "n/a-phone"
         },
         {
           "id": "shows:loading || (viewMode !== 'calendar' && detailLoading)",
           "kind": "shows",
-          "source": "client/src/pages/ProgramCalendarPage.jsx:751"
+          "source": "client/src/pages/ProgramCalendarPage.jsx:751",
+          "coveredBy": [
+            "programs.overview-loading"
+          ]
         },
         {
           "id": "shows:isMobile",
           "kind": "shows",
-          "source": "client/src/pages/ProgramCalendarPage.jsx:895"
+          "source": "client/src/pages/ProgramCalendarPage.jsx:895",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "shows:showBlockModal && displayProgram",
           "kind": "shows",
-          "source": "client/src/pages/ProgramCalendarPage.jsx:946"
+          "source": "client/src/pages/ProgramCalendarPage.jsx:946",
+          "coveredBy": [
+            "programs.add-block"
+          ]
         },
         {
           "id": "shows:showDayModal",
           "kind": "shows",
-          "source": "client/src/pages/ProgramCalendarPage.jsx:958"
+          "source": "client/src/pages/ProgramCalendarPage.jsx:958",
+          "coveredBy": [
+            "programs.day-edit"
+          ]
         },
         {
           "id": "shows:showGoalModal && displayProgram",
@@ -15744,32 +16555,48 @@
         {
           "id": "class:containerWithMobileDock when isMobile",
           "kind": "class",
-          "source": "client/src/pages/ProgramCalendarPage.jsx:734"
+          "source": "client/src/pages/ProgramCalendarPage.jsx:734",
+          "coveredBy": [
+            "page.programs"
+          ]
         },
         {
           "id": "class:workspaceNoSidePane when !isSidePaneVisible",
           "kind": "class",
-          "source": "client/src/pages/ProgramCalendarPage.jsx:735"
+          "source": "client/src/pages/ProgramCalendarPage.jsx:735",
+          "decision": "n/a-phone"
         },
         {
           "id": "class:mainColumnBlocksMode when viewMode !== 'calendar'",
           "kind": "class",
-          "source": "client/src/pages/ProgramCalendarPage.jsx:736"
+          "source": "client/src/pages/ProgramCalendarPage.jsx:736",
+          "coveredBy": [
+            "programs.days-view#default"
+          ]
         },
         {
           "id": "class:blocksModePanel when viewMode !== 'calendar'",
           "kind": "class",
-          "source": "client/src/pages/ProgramCalendarPage.jsx:748"
+          "source": "client/src/pages/ProgramCalendarPage.jsx:748",
+          "coveredBy": [
+            "programs.days-view#default"
+          ]
         },
         {
           "id": "class:daysModePanel when viewMode === 'days'",
           "kind": "class",
-          "source": "client/src/pages/ProgramCalendarPage.jsx:749"
+          "source": "client/src/pages/ProgramCalendarPage.jsx:749",
+          "coveredBy": [
+            "programs.days-view#default"
+          ]
         },
         {
           "id": "css:.dayStatusBulkBar button:disabled",
           "kind": "css",
-          "source": "client/src/pages/ProgramCalendarPage.module.css:100"
+          "source": "client/src/pages/ProgramCalendarPage.module.css:100",
+          "coveredBy": [
+            "programs.calendar-select#selecting"
+          ]
         },
         {
           "id": "css:.secondaryButton:hover",
@@ -15778,6 +16605,16 @@
           "decision": "n/a-touch"
         }
       ],
+      "stateDecisions": {
+        "shows:!isMobile": {
+          "decision": "n/a-phone",
+          "reason": "Desktop calendar layout; iPhone always renders isMobile."
+        },
+        "class:workspaceNoSidePane when !isSidePaneVisible": {
+          "decision": "n/a-phone",
+          "reason": "Desktop side-pane collapse state; iPhone uses ResponsiveSidePane sheet."
+        }
+      },
       "enhancements": [],
       "deviations": [],
       "webDebt": []
@@ -16022,7 +16859,7 @@
       },
       "stateSummary": {
         "total": 9,
-        "uncovered": 9
+        "uncovered": 1
       },
       "enhancements": [],
       "deviations": [],

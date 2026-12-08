@@ -52,7 +52,19 @@
           }
         }
       ],
-      "surface": "dropdown"
+      "surface": "dropdown",
+      "states": [
+        "programs/ProgramDayStatusMenu#attr:aria-expanded=open",
+        "programs/ProgramDayStatusMenu#attr:aria-pressed=manualStatus === 'complete'",
+        "programs/ProgramDayStatusMenu#attr:aria-pressed=manualStatus === 'rest'",
+        "programs/ProgramDayStatusMenu#css:.dayStatusDropdown button*",
+        "programs/ProgramDayPane#css:.dayStatusDropdown button*",
+        "programs/ProgramDaySessionRow#css:.dayStatusDropdown button*",
+        "programs/ProgramDayPeriodBanner#css:.dayStatusDropdown button*",
+        "programs/ProgramSidePane#css:.dayStatusDropdown button*",
+        "programs/ProgramMobileSidePane#css:.dayStatusDropdown button*",
+        "programs/ProgramDateNotes#css:.dayStatusDropdown button*"
+      ]
     },
     {
       "id": "programs.sidebar",
@@ -68,7 +80,27 @@
           }
         }
       ],
-      "surface": "sheet"
+      "surface": "sheet",
+      "states": [
+        "programs/ProgramSidePane#shows:program && scope !== 'day' && activeView === 'details'*",
+        "programs/ProgramSidePane#shows:onCreateBlock",
+        "programs/ProgramSidePane#shows:onCreateEvent",
+        "programs/ProgramSidePane#shows:(!contextDate || contextDate >= today)",
+        "programs/ProgramSidebar#shows:!hideMetrics",
+        "programs/ProgramSidebar#shows:programMetrics",
+        "programs/ProgramSidebar#shows:hideMetricsHeader",
+        "programs/ProgramSidebar#shows:isAuthoritativeMetrics",
+        "programs/ProgramSidebar#shows:activeBlock && blockMetrics",
+        "programs/ProgramSidebar#class:compactSidebar when compact",
+        "programs/ProgramSidebar#class:flushMetricsPadding when flushMetricsPadding",
+        "programs/ProgramSidebar#class:embedded when embedded",
+        "programs/ProgramSidebar#class:compactTopSection when compact",
+        "programs/ProgramSidebar#class:compactMetricsBlock when compact*",
+        "programs/ProgramOverview#shows:metrics.consistency.period_rest_days",
+        "programs/ProgramOverview#shows:blocks",
+        "programs/ProgramBlocksPanel#shows:card.status",
+        "programs/blocks/BlockHeaderStats#shows:detail"
+      ]
     },
     {
       "id": "sessions.filters",
@@ -81,7 +113,12 @@
           }
         }
       ],
-      "surface": "sheet"
+      "surface": "sheet",
+      "states": [
+        "common/CalendarHeatmap#shows:*",
+        "common/CalendarHeatmap#class:*",
+        "common/CalendarHeatmap#attr:*"
+      ]
     },
     {
       "id": "activities.edit",
@@ -94,7 +131,17 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "activityBuilder/ActivityBuilderForm#shows:hasMetrics*",
+        "activityBuilder/ActivityBuilderForm#shows:hasMetrics && trackProgress",
+        "activityBuilder/ActivityBuilderForm#shows:hasSplits",
+        "activityBuilder/ActivityMetricsSection#shows:hasSets",
+        "activityBuilder/ActivityMetricsSection#shows:!metricTracksProgress",
+        "activityBuilder/ActivityMetricsSection#shows:metrics.length < 3",
+        "activityBuilder/ActivityMetricsSection#shows:linked.*",
+        "activityBuilder/ActivityMetricsSection#shows:metric.*"
+      ]
     },
     {
       "id": "templates.edit",
@@ -110,7 +157,19 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "modals/TemplateBuilderModal#shows:section.default_activity_group_id",
+        "modals/TemplateBuilderModal#shows:activity.type",
+        "modals/TemplateBuilderModal#shows:canPlan",
+        "modals/TemplateBuilderModal#shows:!(showActivityModal && selectedSectionIndex === sectionIndex)",
+        "modals/TemplateBuilderModal#attr:aria-expanded=isPlanOpen",
+        "modals/TemplateBuilderModal#css:.controlButton:disabled",
+        "modals/TemplateBuilderModal#css:.miniMoveBtn:disabled",
+        "common/ActivitySummaryRail#shows:*",
+        "prescriptions/PrescriptionEditor#shows:*",
+        "prescriptions/CircuitPrescriptionEditor#shows:*"
+      ]
     },
     {
       "id": "templates.create",
@@ -123,7 +182,11 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "modals/TemplateBuilderModal#shows:!(showActivityModal && selectedSectionIndex === sectionIndex)",
+        "modals/TemplateBuilderModal#css:.controlButton:disabled"
+      ]
     },
     {
       "id": "analytics.saved",
@@ -139,7 +202,10 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "analytics/AnalyticsTopBar#shows:isSavedItemOpen"
+      ]
     },
     {
       "id": "programs.options",
@@ -152,7 +218,11 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "programs/ProgramOptionsModal#class:optionButtonDanger when danger",
+        "programs/ProgramOptionsModal#css:.optionButton:disabled"
+      ]
     },
     {
       "id": "notes.filters",
@@ -165,7 +235,21 @@
           }
         }
       ],
-      "surface": "sheet"
+      "surface": "sheet",
+      "states": [
+        "notes/page/NotesFilterControls#shows:*",
+        "notes/page/NotesFilterControls#css:.toggle[aria-pressed='true']",
+        "notes/page/NotesFilterControls#css:.toggle[aria-checked='true']",
+        "notes/page/CategoryPicker#attr:aria-pressed=selected",
+        "notes/page/CategoryPicker#css:.categoryOption[aria-pressed='true']*",
+        "notes/page/NotesHeatmap#shows:data.total > 0",
+        "common/CalendarHeatmap#shows:*",
+        "common/CalendarHeatmap#class:*",
+        "common/CalendarHeatmap#attr:*",
+        "notes/page/*#css:.toggle[aria-pressed='true']",
+        "notes/page/*#css:.toggle[aria-checked='true']",
+        "notes/page/*#css:.categoryOption[aria-pressed='true']*"
+      ]
     },
     {
       "id": "analytics.sidebar",
@@ -194,7 +278,10 @@
           }
         }
       ],
-      "surface": "dropdown"
+      "surface": "dropdown",
+      "states": [
+        "pages/ManageActivities#shows:showUngroupedHeading"
+      ]
     },
     {
       "id": "activities.delete",
@@ -207,7 +294,10 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "modals/DeleteConfirmModal#*"
+      ]
     },
     {
       "id": "templates.delete",
@@ -220,7 +310,10 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "modals/DeleteConfirmModal#*"
+      ]
     },
     {
       "id": "activities.manage-metrics",
@@ -236,7 +329,11 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "modals/ManageMetricsModal#shows:*",
+        "modals/ManageMetricsModal#class:*"
+      ]
     },
     {
       "id": "activities.manage-tags",
@@ -249,7 +346,14 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "pages/ManageActivities#shows:showTagsModal",
+        "modals/ManageActivityTagsModal#shows:group.singleSelect",
+        "modals/ManageActivityTagsModal#shows:group.family",
+        "modals/ManageActivityTagsModal#shows:!tag.archived",
+        "modals/ManageActivityTagsModal#attr:*"
+      ]
     },
     {
       "id": "activities.create-activity",
@@ -267,7 +371,11 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "activityBuilder/ActivityBuilderForm#shows:hasMetrics*",
+        "activityBuilder/ActivityMetricsSection#shows:metrics.length < 3"
+      ]
     },
     {
       "id": "activities.create-group",
@@ -285,7 +393,10 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "modals/GroupBuilderModal#shows:*"
+      ]
     },
     {
       "id": "activities.create-circuit",
@@ -303,7 +414,11 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "pages/ManageActivities#shows:showCircuitBuilder",
+        "circuits/CircuitBuilderModal#shows:*"
+      ]
     },
     {
       "id": "programs.edit-program",
@@ -321,7 +436,11 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "modals/ProgramBuilder#shows:selectedGoalNames.length > 0",
+        "modals/ProgramBuilder#shows:programData.startDate && programData.endDate && calculateWeeks() > 0"
+      ]
     },
     {
       "id": "programs.delete-program",
@@ -339,7 +458,12 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "modals/DeleteProgramModal#shows:noteCount > 0",
+        "modals/DeleteProgramModal#shows:sessionCount > 0",
+        "modals/DeleteProgramModal#shows:requireMatchingText"
+      ]
     },
     {
       "id": "programs.create-program",
@@ -357,7 +481,10 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "modals/ProgramBuilder#shows:programData.startDate && programData.endDate && calculateWeeks() > 0"
+      ]
     },
     {
       "id": "programs.add-block",
@@ -379,7 +506,11 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "pages/ProgramCalendarPage#shows:showBlockModal && displayProgram",
+        "modals/ProgramBlockModal#shows:programStart && programEnd"
+      ]
     },
     {
       "id": "settings.modal",
@@ -431,7 +562,20 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "goals/GoalPicker#shows:!isSingleSelect",
+        "goals/GoalPicker#shows:resolvedShowAncestorControls",
+        "goals/GoalPicker#shows:searchable",
+        "goals/GoalPicker#shows:showHideCompletedControl",
+        "goals/GoalPicker#shows:resolvedShowClear",
+        "goals/GoalPicker#class:arrowControlDisabled when !hasAncestors",
+        "goals/GoalPicker#class:arrowControlDisabled when !hasDescendants",
+        "goals/GoalPicker#css:.arrowControlLabel input:disabled",
+        "goals/GoalHierarchyList#shows:getGoalLeftSlot",
+        "goals/GoalHierarchyList#class:sessionListComfortable when density === 'comfortable'",
+        "goals/GoalHierarchyList#shows:isCompleted"
+      ]
     },
     {
       "id": "notes.create-filter",
@@ -449,7 +593,15 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "notes/page/FilterModal#shows:rows.length > 1",
+        "notes/page/FilterModal#shows:conditions.length > 1",
+        "notes/page/FilterModal#shows:!hasCondition",
+        "notes/page/FilterModal#attr:aria-checked=match === value",
+        "notes/page/FilterConditions#shows:*",
+        "notes/page/FilterConditions#attr:*"
+      ]
     },
     {
       "id": "sessions.filter-activity",
@@ -467,7 +619,10 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "common/ActivitySelectorPanel#shows:*"
+      ]
     },
     {
       "id": "sessions.filter-goal",
@@ -485,7 +640,24 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "goals/GoalPicker#shows:!isSingleSelect",
+        "goals/GoalPicker#shows:resolvedShowAncestorControls",
+        "goals/GoalPicker#shows:searchable",
+        "goals/GoalPicker#shows:(showHideCompletedControl || scopeLabel)",
+        "goals/GoalPicker#shows:showHideCompletedControl",
+        "goals/GoalPicker#shows:resolvedShowClear",
+        "goals/GoalPicker#class:arrowControlDisabled when !hasAncestors",
+        "goals/GoalPicker#class:arrowControlDisabled when !hasDescendants",
+        "goals/GoalPicker#css:.arrowControlLabel input:disabled",
+        "goals/GoalHierarchyList#shows:getGoalLeftSlot",
+        "goals/GoalHierarchyList#shows:state === 'completed'",
+        "goals/GoalHierarchyList#class:sessionListComfortable when density === 'comfortable'",
+        "goals/GoalHierarchyList#shows:isCompleted",
+        "goals/GoalHierarchyList#class:programCardCompleted when isCompleted",
+        "goals/GoalHierarchyList#class:programGoalNameCompleted when isCompleted"
+      ]
     },
     {
       "id": "sessions.delete",
@@ -498,7 +670,10 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "modals/DeleteConfirmModal#*"
+      ]
     },
     {
       "id": "goals.detail",
@@ -514,7 +689,11 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "pages/FractalGoals#shows:shouldShowMobileGoalModal",
+        "surface/PageSurface#shows:showDetailRegion"
+      ]
     },
     {
       "id": "goals.detail.options",
@@ -563,7 +742,12 @@
           }
         }
       ],
-      "surface": "sheet"
+      "surface": "sheet",
+      "states": [
+        "goals/GoalHierarchyList#shows:variant === 'session' && onGoalClick && isSelectable",
+        "goals/GoalHierarchyList#shows:state === 'completed'",
+        "goals/GoalHierarchyIconAction#*"
+      ]
     },
     {
       "id": "session.options",
@@ -626,7 +810,12 @@
           }
         }
       ],
-      "surface": "dropdown"
+      "surface": "dropdown",
+      "states": [
+        "sessionDetail/*#css:.timeAdjustmentToggle[aria-expanded=\"true\"]",
+        "circuits/*#css:.timeAdjustmentToggle[aria-expanded=\"true\"]",
+        "sessionDetail/useRelativeTimeAdjustment#shows:*"
+      ]
     },
     {
       "id": "goals.detail.move",
@@ -778,7 +967,11 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "pages/ProgramCalendarPage#shows:showDayModal",
+        "modals/ProgramDayModal#css:.dayBtnTaken[aria-disabled=\"true\"]"
+      ]
     },
     {
       "id": "programs.period-create",
@@ -796,7 +989,10 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "programs/CalendarPeriodModal#message:role=status"
+      ]
     },
     {
       "id": "programs.goals",
@@ -814,7 +1010,12 @@
           }
         }
       ],
-      "surface": "sheet"
+      "surface": "sheet",
+      "states": [
+        "programs/ProgramSidePane#shows:program && activeView === 'goals'",
+        "programs/ProgramSidebar#shows:!hideGoals",
+        "goals/GoalDueText#*"
+      ]
     },
     {
       "id": "programs.other-programs",
@@ -832,7 +1033,12 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "programs/ProgramOptionsModal#shows:view === 'programs'",
+        "programs/ProgramOptionsModal#class:programPickerFilterButtonActive when filter === value",
+        "programs/ProgramOptionsModal#class:programPickerRowSelected when program.id === selectedProgramId"
+      ]
     },
     {
       "id": "activities.associate-goals",
@@ -850,7 +1056,16 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "activityBuilder/ActivityBuilderForm#shows:showAssociationModal",
+        "goals/GoalPicker#class:noAncestorControls when !resolvedShowAncestorControls",
+        "goals/GoalPicker#css:.controlLabel input:checked + span",
+        "goals/GoalPicker#css:.primaryButton:disabled",
+        "goals/GoalHierarchyList#class:sessionListComfortable when density === 'comfortable'",
+        "goals/GoalHierarchyList#class:sessionNodeActive when node.isLinked",
+        "goals/GoalHierarchyList#class:sessionNodeNameActive when node.isLinked*"
+      ]
     },
     {
       "id": "analytics.add-to-goals",
@@ -873,7 +1088,10 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "analytics/AnalyticsTopBar#shows:isAddToGoalOpen && savedView"
+      ]
     },
     {
       "id": "session.adjust-scope",
@@ -891,7 +1109,11 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "sessionDetail/TimerConflictAction#shows:*",
+        "sessionDetail/*#css:.timerConflictAction:disabled"
+      ]
     },
     {
       "id": "session.card",
@@ -909,7 +1131,18 @@
           }
         }
       ],
-      "surface": "card"
+      "surface": "card",
+      "states": [
+        "sessionDetail/*#css::global([data-session-detail-content])*",
+        "circuits/*#css::global([data-session-detail-content])*",
+        "sessionDetail/SessionActivityItemView#shows:*",
+        "sessionDetail/SessionActivityItemView#class:*",
+        "sessionDetail/SessionItemCardPrimitives#shows:*",
+        "sessionDetail/MetricValueEditor#shows:*",
+        "sessionDetail/InstanceGoalLinkControl#shows:*",
+        "sessionDetail/PlannedValueChip#shows:*",
+        "sessionDetail/SessionActivityItem#class:metricInlineProgress*"
+      ]
     },
     {
       "id": "session.tag-picker",
@@ -927,7 +1160,12 @@
           }
         }
       ],
-      "surface": "dropdown"
+      "surface": "dropdown",
+      "states": [
+        "sessionDetail/ActivityTagEditor#shows:*",
+        "sessionDetail/ActivityTagEditor#class:*",
+        "sessionDetail/ActivityTagEditor#attr:*"
+      ]
     },
     {
       "id": "session.notes",
@@ -949,7 +1187,15 @@
           }
         }
       ],
-      "surface": "sheet"
+      "surface": "sheet",
+      "states": [
+        "common/SidePaneNotePanel#shows:*",
+        "notes/NoteCard#shows:*",
+        "notes/NoteTimeline#shows:*",
+        "notes/NoteContextLine#shows:*",
+        "notes/NoteCardHeadings#shows:*",
+        "notes/MarkdownNoteContent#*"
+      ]
     },
     {
       "id": "session.progress",
@@ -985,7 +1231,11 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "common/ActivitySelectorPanel#shows:*",
+        "common/ActivitySelectorPanel#class:*"
+      ]
     },
     {
       "id": "session.note-menu",
@@ -1008,7 +1258,10 @@
           }
         }
       ],
-      "surface": "dropdown"
+      "surface": "dropdown",
+      "states": [
+        "notes/NoteOptionsMenu#*"
+      ]
     },
     {
       "id": "settings.theme",
@@ -1065,49 +1318,148 @@
       "component": "pages/FractalGoals",
       "open": "goals",
       "steps": [],
-      "surface": "page"
+      "surface": "page",
+      "states": [
+        "pages/FractalGoals#shows:shouldShowMobileGoalModal",
+        "pages/FractalGoals#shows:showGoalModal*",
+        "pages/FractalGoals#message:role=status",
+        "pages/FractalGoals#message:aria-live=polite",
+        "flowTree/FlowTreeOptionsPane#shows:!isMinimized",
+        "flowTree/FlowTreeOptionsPane#shows:!isConfigureMode",
+        "flowTree/FlowTreeOptionsPane#shows:surfaces.length > 0",
+        "flowTree/FlowTreeOptionsPane#shows:activeSurfaceId*",
+        "flowTree/FlowTreeOptionsPane#message:aria-live=polite*"
+      ]
     },
     {
       "id": "page.sessions",
       "component": "pages/Sessions",
       "open": "sessions",
       "steps": [],
-      "surface": "page"
+      "surface": "page",
+      "states": [
+        "pages/Sessions#shows:*",
+        "pages/Sessions#class:*",
+        "sessions/WindowedSessionRow#*"
+      ]
     },
     {
       "id": "page.notes",
       "component": "pages/Notes",
       "open": "notes",
       "steps": [],
-      "surface": "page"
+      "surface": "page",
+      "states": [
+        "pages/Notes#shows:*",
+        "pages/Notes#class:*",
+        "notes/NoteCard#shows:*",
+        "notes/NoteTimeline#shows:*",
+        "notes/NoteContextLine#shows:*",
+        "notes/NoteCardHeadings#shows:*",
+        "notes/page/SavedFilters#shows:savedFilters.length > 0",
+        "notes/page/SavedFilters#attr:data-active=active",
+        "notes/page/SavedFilters#attr:aria-pressed=active",
+        "notes/page/*#css:.saved[data-active='true']*"
+      ]
     },
     {
       "id": "page.programs",
       "component": "pages/ProgramCalendarPage",
       "open": "programs",
       "steps": [],
-      "surface": "page"
+      "surface": "page",
+      "states": [
+        "pages/ProgramCalendarPage#shows:displayProgramStatus",
+        "pages/ProgramCalendarPage#shows:selectedTimeframeLabel",
+        "pages/ProgramCalendarPage#shows:isMobile",
+        "pages/ProgramCalendarPage#class:containerWithMobileDock when isMobile",
+        "programs/ProgramCalendarToolbar#shows:selectedRangeLabel",
+        "programs/ProgramCalendarToolbar#shows:showAddBlockButton",
+        "programs/ProgramCalendarToolbar#shows:onContinuousToggle",
+        "programs/ProgramCalendarToolbar#attr:aria-pressed=blockCreationMode",
+        "programs/ProgramCalendarToolbar#message:aria-live=polite",
+        "programs/ProgramCalendarToolbar#css:.calendarContainer [data-calendar-background]*",
+        "programs/ProgramCalendarToolbar#css:.eventGoalPrefix[data-due-tone=*",
+        "programs/ProgramCalendarToolbar#css:.calendarContainer :global(.fc-daygrid-day[data-streak-link*",
+        "programs/ProgramCalendarToolbar#css:.calendarContainerCompact :global(.fc-daygrid-day[data-streak-link*",
+        "programs/ProgramCalendarView#shows:usePageToolbar",
+        "programs/ProgramCalendarView#shows:statusActions",
+        "programs/ProgramCalendarView#class:calendarContainerCompact when compact",
+        "programs/ProgramCalendarView#css:.calendarContainer [data-calendar-background]*",
+        "programs/ProgramCalendarView#css:.eventGoalPrefix[data-due-tone=*",
+        "programs/ProgramCalendarView#css:.calendarContainer :global(.fc-daygrid-day[data-streak-link*",
+        "programs/ProgramCalendarView#css:.calendarContainerCompact :global(.fc-daygrid-day[data-streak-link*",
+        "programs/ProgramCalendarEventContent#shows:templateName",
+        "programs/ProgramCalendarEventContent#shows:title &&*",
+        "programs/ProgramCalendarEventContent#shows:goalIcon",
+        "programs/ProgramCalendarEventContent#shows:markOnly",
+        "programs/ProgramCalendarEventContent#shows:statusLabel",
+        "programs/ProgramCalendarEventContent#shows:!statusLabel && markOnly",
+        "programs/ProgramCalendarEventContent#class:eventPillProgramDayMarkOnly when markOnly",
+        "programs/ProgramCalendarEventContent#css:.calendarContainer [data-calendar-background]*",
+        "programs/ProgramCalendarEventContent#css:.eventGoalPrefix[data-due-tone=*",
+        "programs/ProgramCalendarEventContent#css:.calendarContainer :global(.fc-daygrid-day[data-streak-link*",
+        "programs/ProgramCalendarEventContent#css:.calendarContainerCompact :global(.fc-daygrid-day[data-streak-link*",
+        "programs/ProgramStatusBadge#attr:data-status=variant",
+        "programs/ProgramPageTitle#shows:index > 0",
+        "programs/ProgramSvgIcons#shows:title"
+      ]
     },
     {
       "id": "page.analytics",
       "component": "pages/Analytics",
       "open": "analytics",
       "steps": [],
-      "surface": "page"
+      "surface": "page",
+      "states": [
+        "pages/Analytics#shows:isMobile && activeMode === 'dashboard'",
+        "pages/Analytics#class:leftPanelWithMobileFooter when activeMode === 'dashboard'",
+        "analytics/AnalyticsTopBar#shows:activeMode === 'dashboard' && (savedView*",
+        "analytics/AnalyticsTopBar#shows:savedView",
+        "analytics/AnalyticsTopBar#shows:activeMode === 'dashboard'",
+        "analytics/AnalyticsTopBar#shows:activeMode === 'dashboard' && showFiltersToggle",
+        "analytics/AnalyticsTopBar#class:modeButtonActive when activeMode === 'dashboard'",
+        "analytics/AnalyticsTopBar#attr:aria-selected=activeMode === 'dashboard'",
+        "analytics/AnalyticsEvidenceNotice#*"
+      ]
     },
     {
       "id": "page.activities",
       "component": "pages/ManageActivities",
       "open": "manage-activities",
       "steps": [],
-      "surface": "page"
+      "surface": "page",
+      "states": [
+        "pages/ManageActivities#shows:group.description",
+        "pages/ManageActivities#shows:isRoot",
+        "pages/ManageActivities#shows:!isCollapsed",
+        "pages/ManageActivities#shows:childrenGroups.length > 0",
+        "pages/ManageActivities#shows:showUngroupedHeading",
+        "pages/ManageActivities#class:groupContainerRoot when isRoot",
+        "pages/ManageActivities#class:dropZone when catalogueView === 'activities'",
+        "pages/ManageActivities#class:groupTitleRoot when isRoot",
+        "pages/ManageActivities#class:ungroupedDropZone when catalogueView === 'activities'",
+        "pages/ManageActivities#css:.moveBtn:disabled",
+        "ActivityCard#shows:*",
+        "ActivityCard#class:*",
+        "circuits/CircuitDefinitionCard#shows:*"
+      ]
     },
     {
       "id": "page.templates",
       "component": "pages/CreateSessionTemplate",
       "open": "manage-session-templates",
       "steps": [],
-      "surface": "page"
+      "surface": "page",
+      "states": [
+        "pages/CreateSessionTemplate#shows:templates.length > 0",
+        "TemplateCard#shows:isUsedInActiveProgram",
+        "TemplateCard#shows:template.description",
+        "TemplateCard#shows:averageDuration",
+        "TemplateCard#shows:template.template_data?.sections?.length > 0",
+        "TemplateCard#shows:onDuplicate",
+        "TemplateCard#shows:onArchiveToggle"
+      ]
     },
     {
       "id": "settings.general",
@@ -1174,7 +1526,9 @@
           "checkpoint": "shape-chosen",
           "states": [
             "GoalCharacteristicsSettings#shows:dirty",
-            "GoalCharacteristicsSettings#css:.shape[aria-checked='true']"
+            "GoalCharacteristicsSettings#css:.shape[aria-checked='true']",
+            "GoalCharacteristicsSettings#shows:customized*",
+            "GoalLevelReviewSettings#css:.shape[aria-checked='true']"
           ]
         },
         {
@@ -1392,7 +1746,9 @@
       "surface": "modal",
       "states": [
         "settings/StorageConnectionsPanel#shows:isError",
-        "settings/StorageConnectionsPanel#message:role=alert (2)"
+        "settings/StorageConnectionsPanel#message:role=alert (2)",
+        "settings/StorageConnectionsPanel#shows:error",
+        "settings/StorageConnectionsPanel#message:role=alert"
       ]
     },
     {
@@ -1406,7 +1762,13 @@
           }
         },
         {
-          "checkpoint": "continuous"
+          "checkpoint": "continuous",
+          "states": [
+            "programs/ProgramCalendarToolbar#css:.continuousToggle:has(input:checked)",
+            "programs/ProgramCalendarView#class:calendarContainerContinuous when continuous",
+            "programs/ProgramCalendarView#css:.continuousToggle:has(input:checked)",
+            "programs/ProgramCalendarEventContent#css:.continuousToggle:has(input:checked)"
+          ]
         },
         {
           "tap": {
@@ -1441,7 +1803,19 @@
           }
         },
         {
-          "checkpoint": "selecting"
+          "checkpoint": "selecting",
+          "states": [
+            "pages/ProgramCalendarPage#css:.dayStatusBulkBar button:disabled",
+            "programs/ProgramCalendarToolbar#class:createModeBtnActive when blockCreationMode",
+            "programs/ProgramCalendarToolbar#css:.calendarContainerSelecting*",
+            "programs/ProgramCalendarView#class:calendarContainerSelecting when blockCreationMode",
+            "programs/ProgramCalendarView#css:.calendarContainerSelecting*",
+            "programs/ProgramCalendarEventContent#css:.calendarContainerSelecting*",
+            "programs/ProgramDayStatusBulkBar#shows:onPlanTimeOff",
+            "programs/ProgramDayStatusBulkBar#shows:hasFutureDate",
+            "programs/ProgramDayStatusBulkBar#message:aria-live=polite",
+            "programs/ProgramDayStatusBulkBar#css:.dayStatusBulkBar button:disabled"
+          ]
         }
       ],
       "surface": "region",
@@ -1463,7 +1837,20 @@
           }
         }
       ],
-      "surface": "sheet"
+      "surface": "sheet",
+      "states": [
+        "programs/ProgramSidePane#shows:program && activeView === 'goals'",
+        "programs/ProgramSidebar#shows:!hideGoals",
+        "programs/ProgramSidebar#shows:hideGoalsHeader",
+        "programs/ProgramSidebar#shows:(hasCompleted || showCompleted || canCreate)*",
+        "programs/ProgramSidebar#shows:canCreate",
+        "programs/ProgramSidebar#shows:hasCompleted || showCompleted",
+        "goals/GoalDueText#*",
+        "goals/GoalHierarchyList#shows:getGoalRightSlot",
+        "goals/GoalHierarchyList#shows:(node.deadline || (isCompleted && node.completed_at))",
+        "goals/GoalHierarchyList#shows:isCompleted",
+        "goals/GoalHierarchyList#shows:showAddChild"
+      ]
     },
     {
       "id": "programs.day-pane",
@@ -1480,7 +1867,26 @@
           }
         },
         {
-          "checkpoint": "pane"
+          "checkpoint": "pane",
+          "states": [
+            "programs/ProgramSidePane#shows:scope === 'day'",
+            "programs/ProgramSidePane#shows:dayBlockLabel",
+            "programs/ProgramSidePane#shows:program && scope === 'day'*",
+            "programs/ProgramDayPane#shows:occurrenceGoals.length",
+            "programs/ProgramDayPane#shows:date >= today && !detail.occurrences.length",
+            "programs/ProgramDayPane#class:activityDone when done",
+            "programs/ProgramDaySessionRow#shows:session.template",
+            "programs/ProgramDaySessionRow#shows:actions.length",
+            "programs/ProgramDaySessionRow#attr:aria-expanded=open",
+            "programs/ProgramDayScheduleActions#shows:!mode",
+            "programs/ProgramDayScheduleActions#shows:onMoveDay",
+            "programs/ProgramDayScheduleActions#shows:onUnscheduleDay",
+            "programs/ProgramDayScheduleActions#attr:aria-busy=pending",
+            "programs/ProgramDayPeriodBanner#shows:onEdit",
+            "programs/ProgramDayStatusMenu#shows:manualStatus",
+            "programs/ProgramDayStatusMenu#attr:aria-expanded=open",
+            "programs/ProgramDayStatusMenu#message:role=status"
+          ]
         },
         {
           "tap": {
@@ -1488,7 +1894,14 @@
           }
         },
         {
-          "checkpoint": "move"
+          "checkpoint": "move",
+          "states": [
+            "programs/ProgramDayScheduleActions#shows:mode === 'move'",
+            "programs/ProgramDayScheduleActions#shows:onMoveDraftChange",
+            "programs/ProgramCalendarToolbar#css:.calendarContainer[data-selection-mode=\"move\"]*",
+            "programs/ProgramCalendarView#css:.calendarContainer[data-selection-mode=\"move\"]*",
+            "programs/ProgramCalendarEventContent#css:.calendarContainer[data-selection-mode=\"move\"]*"
+          ]
         },
         {
           "tap": {
@@ -1501,7 +1914,10 @@
           }
         },
         {
-          "checkpoint": "remove"
+          "checkpoint": "remove",
+          "states": [
+            "programs/ProgramDayScheduleActions#attr:aria-busy=pending"
+          ]
         },
         {
           "tap": {
@@ -1529,7 +1945,17 @@
           }
         },
         {
-          "checkpoint": "default"
+          "checkpoint": "default",
+          "states": [
+            "pages/ProgramCalendarPage#class:mainColumnBlocksMode when viewMode !== 'calendar'",
+            "pages/ProgramCalendarPage#class:blocksModePanel when viewMode !== 'calendar'",
+            "pages/ProgramCalendarPage#class:daysModePanel when viewMode === 'days'",
+            "programs/days/ProgramDaysView#shows:columnDates.length",
+            "programs/days/ProgramDaysView#class:mainHeader when showDayHeading",
+            "programs/days/ProgramDaysView#message:aria-live=polite*",
+            "programs/days/ProgramDaysView#css:.stripArrow:disabled",
+            "programs/days/ProgramDaysView#css:.stripDate[aria-pressed='true']"
+          ]
         },
         {
           "tap": {
@@ -1538,7 +1964,12 @@
         },
         {
           "checkpoint": "navigator",
-          "surface": "sheet"
+          "surface": "sheet",
+          "states": [
+            "programs/ProgramSidePane#shows:showDaysGoals",
+            "programs/days/ProgramDaysView#css:.bucket[aria-pressed='true']",
+            "programs/days/ProgramDaysView#css:.bucketColored[aria-pressed='true']"
+          ]
         },
         {
           "tap": {
@@ -1547,7 +1978,11 @@
         },
         {
           "checkpoint": "compare-on",
-          "surface": "sheet"
+          "surface": "sheet",
+          "states": [
+            "programs/days/ProgramDaysView#shows:columnDates.length",
+            "programs/days/ProgramDaysView#css:.bucket[aria-pressed='true']"
+          ]
         },
         {
           "tap": {
@@ -1579,7 +2014,12 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "modals/ProgramBuilder#shows:errors.goals",
+        "modals/ProgramBuilder#shows:errors.dateRange",
+        "modals/ProgramBuilder#shows:errors.form"
+      ]
     },
     {
       "id": "programs.add-block-validation",
@@ -1608,7 +2048,10 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "modals/ProgramBlockModal#css:.weekStartOption:has(input:checked)*"
+      ]
     },
     {
       "id": "programs.day-edit-validation",
@@ -1645,7 +2088,10 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "modals/ProgramDayModal#css:.addDateBtn:disabled"
+      ]
     },
     {
       "id": "programs.period-validation",
@@ -1668,7 +2114,10 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "programs/CalendarPeriodModal#message:role=alert"
+      ]
     },
     {
       "id": "programs.overview-loading",
@@ -1686,7 +2135,10 @@
           }
         }
       ],
-      "surface": "sheet"
+      "surface": "sheet",
+      "states": [
+        "pages/ProgramCalendarPage#shows:loading || (viewMode !== 'calendar' && detailLoading)"
+      ]
     },
     {
       "id": "programs.overview-error",
@@ -1704,7 +2156,11 @@
           }
         }
       ],
-      "surface": "sheet"
+      "surface": "sheet",
+      "states": [
+        "programs/ProgramOverview#message:role=alert",
+        "programs/ProgramBlocksPanel#message:role=alert"
+      ]
     },
     {
       "id": "programs.days-loading",
@@ -1723,7 +2179,10 @@
         }
       ],
       "surface": "region",
-      "region": "programs-days-main"
+      "region": "programs-days-main",
+      "states": [
+        "programs/days/ProgramDaysView#shows:occurrencesQuery.isLoading"
+      ]
     },
     {
       "id": "programs.days-error",
@@ -1742,7 +2201,11 @@
         }
       ],
       "surface": "region",
-      "region": "programs-days-main"
+      "region": "programs-days-main",
+      "states": [
+        "programs/days/ProgramDaysView#shows:occurrencesQuery.error",
+        "programs/days/ProgramDaysView#message:role=alert"
+      ]
     },
     {
       "id": "selection.new-fractal",
