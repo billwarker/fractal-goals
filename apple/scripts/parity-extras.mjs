@@ -9,9 +9,11 @@
  */
 import { createRequire } from 'node:module';
 
+import { SHOWCASE_ROOT_ID } from '../../client/e2e/demoIds.js';
+
 const { request } = createRequire(`${process.cwd()}/`)('@playwright/test');
 const BASE = process.env.PARITY_BASE_URL || 'http://127.0.0.1:8012';
-const ROOT = 'sweep-showcase-root';
+const ROOT = SHOWCASE_ROOT_ID;
 
 const api = await request.newContext({ baseURL: `${BASE}/api/` });
 const login = await api.post('auth/login', { data: { username_or_email: 'sweep_admin', password: 'SweepAdmin123!' } });

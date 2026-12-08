@@ -7,7 +7,7 @@ import XCTest
 /// apple/scripts/perf-run.sh.
 @MainActor
 final class PerformanceTests: XCTestCase {
-    static let root = "sweep-showcase-root"
+    static let root = UITestServer.showcaseRootId
     /// The large seed's newest session (one a day for three years).
     static let session = "large-session-1094"
     static let runs = 5

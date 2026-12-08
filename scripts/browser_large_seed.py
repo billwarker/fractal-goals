@@ -1,7 +1,7 @@
 """A deterministic, production-sized fractal seed for performance testing (P1.1).
 
 Selected via `BROWSER_SERVER_SEED=large` in `scripts/browser_test_server.py`.
-Uses the same `sweep-admin` / `sweep_admin` credentials and `sweep-showcase-root` root ID
+Uses the same `sweep-admin` / `sweep_admin` credentials and `SHOWCASE_ROOT_ID` root ID
 as `browser_showcase_seed.py` so existing sign-in and deep-link flows work unchanged.
 """
 

@@ -6,7 +6,7 @@ import XCTest
 @MainActor
 final class JourneyTests: XCTestCase {
     nonisolated static let base = URL(string: UITestServer.url + "/api/")!
-    static let root = "sweep-showcase-root"
+    static let root = UITestServer.showcaseRootId
     var app: XCUIApplication!
     var token = ""
 

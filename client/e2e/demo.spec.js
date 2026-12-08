@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { DEMO_SHOWCASE, DEMO_SPANISH, demoId } from './demoIds';
+import { DEMO_SHOWCASE, DEMO_SPANISH, SHOWCASE_ROOT_ID, demoId } from './demoIds.js';
 
 // The live demo is for visitors: no saved session, nothing stored.
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -58,7 +58,7 @@ test('a visitor tours the real app read-only, switches examples, and signs up', 
 
     // Saving is refused before the network, with a toast instead of an error.
     await guide.getByRole('button', { name: 'Minimise the demo guide' }).click();
-    await page.goto(`/demo/${DEMO_SHOWCASE}/goals?goal=${demoId('sweep-showcase-root', 'sweep-goal-ii-v-i')}`);
+    await page.goto(`/demo/${DEMO_SHOWCASE}/goals?goal=${demoId(SHOWCASE_ROOT_ID, 'sweep-goal-ii-v-i')}`);
     await page.getByRole('button', { name: 'Edit' }).first().click();
     await page.locator('textarea').first().fill('An edit the demo refuses');
     await page.getByRole('button', { name: /^save/i }).first().click();

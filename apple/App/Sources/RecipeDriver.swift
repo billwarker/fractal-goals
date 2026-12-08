@@ -78,6 +78,8 @@ enum RecipeDriver {
         }
     }
 
+    static let showcaseRootId = "00000000-0000-4000-8000-000000000001"
+
     struct Failure: Error, CustomStringConvertible {
         let description: String
         init(_ description: String) { self.description = description }
@@ -142,7 +144,7 @@ enum RecipeDriver {
                 UITestRequests.shared.release()
                 recipe.network?.hold?.forEach(UITestRequests.shared.hold)
                 recipe.network?.fail?.forEach(UITestRequests.shared.fail)
-                let page = recipe.open.hasPrefix("/") ? recipe.open : "/sweep-showcase-root/\(recipe.open)"
+                let page = recipe.open.hasPrefix("/") ? recipe.open : "/\(Self.showcaseRootId)/\(recipe.open)"
                 do {
                     try await open(page, theme: theme)
                 } catch where model.phase != .ready {

@@ -16,6 +16,7 @@ import { pathToFileURL } from 'node:url';
 
 import { chromium } from '@playwright/test';
 
+import { SHOWCASE_ROOT_ID } from '../e2e/demoIds.js';
 import { root } from './catalog-components.mjs';
 import { resolveDevice } from './lib/parityDevices.mjs';
 import { showcaseContext } from './lib/showcaseSession.mjs';
@@ -29,7 +30,7 @@ const BASE = process.env.PARITY_BASE_URL || 'http://127.0.0.1:8012';
 // The app's safe area on the iPhone the native recipes run on: the space a phone's browser gives the page.
 const device = resolveDevice(option('--device', null));
 const VIEWPORT = { width: Number(option('--width', device.width)), height: Number(option('--height', device.webHeight)) };
-const ROOT_ID = 'sweep-showcase-root';
+const ROOT_ID = SHOWCASE_ROOT_ID;
 const { recipes } = JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/surface_recipes.json'), 'utf8'));
 
 /** Each kind of surface marks itself in the page (`data-parity-surface`); the topmost when several are open. */

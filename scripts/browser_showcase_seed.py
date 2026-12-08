@@ -7,7 +7,7 @@ the same seed stay comparable between runs.
 
 SWEEP_USERNAME = "sweep_admin"
 SWEEP_PASSWORD = "SweepAdmin123!"
-SHOWCASE_ROOT_ID = "sweep-showcase-root"
+SHOWCASE_ROOT_ID = "00000000-0000-4000-8000-000000000001"
 
 # Mirrors the client's default level palette (contexts/GoalLevelsContext.jsx).
 _LEVELS = (

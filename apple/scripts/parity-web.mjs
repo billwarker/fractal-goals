@@ -1,6 +1,7 @@
 // Captures mobile web screens on scripts/browser_test_server.py (8012) as the sweep's showcase user. See parity-capture.sh.
 // Resolved from client/ (the working directory), where Playwright is installed.
 import { createRequire } from 'node:module';
+import { SHOWCASE_ROOT_ID } from '../../client/e2e/demoIds.js';
 const { chromium } = createRequire(`${process.cwd()}/`)('@playwright/test');
 const out = process.argv[2];
 const pages = process.argv.slice(3);
@@ -25,7 +26,7 @@ await page.goto('http://127.0.0.1:8012/');
 await page.getByText('Play jazz guitar at a jam session').first().waitFor();
 await page.screenshot({ path: `${out}/web-selection.png` });
 for (const name of pages) {
-  await page.goto(`http://127.0.0.1:8012/sweep-showcase-root/${name}`);
+  await page.goto(`http://127.0.0.1:8012/${SHOWCASE_ROOT_ID}/${name}`);
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${out}/web-${name}.png` });

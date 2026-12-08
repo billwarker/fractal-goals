@@ -75,7 +75,7 @@ final class SurfaceRecipeTests: XCTestCase {
         app.terminate()
     }
 
-    static func page(_ recipe: Recipe) -> String { recipe.open.hasPrefix("/") ? recipe.open : "/sweep-showcase-root/\(recipe.open)" }
+    static func page(_ recipe: Recipe) -> String { recipe.open.hasPrefix("/") ? recipe.open : "/\(UITestServer.showcaseRootId)/\(recipe.open)" }
 
     private func run(_ recipes: [Recipe], theme: String, in app: XCUIApplication, to folder: URL) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

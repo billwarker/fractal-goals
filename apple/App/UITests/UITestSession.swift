@@ -4,12 +4,13 @@ import XCTest
 /// `TEST_RUNNER_PARITY_BASE_URL` names (a second server, started with BROWSER_SERVER_PORT).
 enum UITestServer: Sendable {
     nonisolated static let url = ProcessInfo.processInfo.environment["PARITY_BASE_URL"] ?? "http://127.0.0.1:8012"
+    nonisolated static let showcaseRootId = "00000000-0000-4000-8000-000000000001"
 }
 
 /// The app as the UI tests launch it: against the test server, signed in as the showcase account. The session
 /// is kept between launches (FileCredentialStore), so only the first launch of a run signs in.
 extension XCUIApplication {
-    /// `start` opens straight at a page by its web path (`/sweep-showcase-root/programs`), skipping the
+    /// `start` opens straight at a page by its web path (`/<showcaseRootId>/programs`), skipping the
     /// fractal list.
     static func showcase(theme: String? = nil, start: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
