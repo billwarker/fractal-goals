@@ -84,6 +84,10 @@ function compareParts(id, web = [], native = [], images = null, messages = { web
     const shifted = moved.filter((part) => covered(part.split(' (')[0], 'moved'));
     const set = [...missing.filter((part) => covered(part, 'missing')), ...extra.filter((part) => covered(part, 'extra')), ...shifted];
     const stillMoved = moved.filter((part) => !shifted.includes(part));
+    // Paint chosen at random on each side (a new fractal's level colours) can't match; declared as such.
+    const randomPaint = painted.filter((part) => covered(part.split(': ')[0], 'painted'));
+    painted.splice(0, painted.length, ...painted.filter((part) => !randomPaint.includes(part)));
+    set.push(...randomPaint);
     return {
         missing: missing.filter((part) => !covered(part, 'missing')),
         extra: extra.filter((part) => !covered(part, 'extra')),

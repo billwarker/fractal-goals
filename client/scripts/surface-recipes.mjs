@@ -115,8 +115,9 @@ async function step(page, each, net) {
     if (each.blur) return page.evaluate(() => document.activeElement?.blur());
     if (each.toggle) {
         const name = startsWith(each.toggle.name);
-        return page.getByRole('switch', { name }).or(page.getByRole('checkbox', { name })).or(page.getByRole('radio', { name }))
-            .first().click();
+        const control = page.getByRole('switch', { name }).or(page.getByRole('checkbox', { name })).or(page.getByRole('radio', { name })).first();
+        // A visually hidden radio (its label drawn instead, as GoalModal's levels are) is checked as its label would.
+        return control.click({ timeout: 3000 }).catch(() => control.check({ force: true }));
     }
     if (each.select) {
         const picker = page.getByRole('combobox', { name: startsWith(each.select.picker) })
@@ -151,7 +152,8 @@ function measure(selector) {
         if (tag === 'select' || role === 'combobox' || tag === 'input' && ['date', 'time', 'datetime-local', 'month', 'week', 'color'].includes(node.type)) return 'picker';
         if (['input', 'textarea'].includes(tag) || ['textbox', 'searchbox'].includes(role)) return 'field';
         // A <details>' summary is its button, as assistive technology reads it.
-        if (tag === 'button' || role === 'button' || tag === 'summary' || tag === 'a' && node.hasAttribute('href')) return 'button';
+        // A listbox's option is chosen as a button is (GoalModal's shape tray).
+        if (tag === 'button' || ['button', 'option'].includes(role) || tag === 'summary' || tag === 'a' && node.hasAttribute('href')) return 'button';
         return null;
     };
     const text = (node) => (node?.innerText ?? node?.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -168,7 +170,12 @@ function measure(selector) {
     // drawn by it, visually hidden). One labelled from elsewhere is where it is drawn, else where its label is.
     const shown = (node) => {
         const wrapping = node.closest('label');
-        if (wrapping && ['checkbox', 'radio'].includes(node.type)) return wrapping;
+        if (wrapping && ['checkbox', 'radio'].includes(node.type)) {
+            if (wrapping.getBoundingClientRect().width > 1) return wrapping;
+            // A label that's `display: contents` draws no box: what it shows (GoalModal's level name) is the control.
+            const drawn = [...wrapping.children].find((child) => child !== node && child.getBoundingClientRect().width > 1);
+            if (drawn) return drawn;
+        }
         return node.checkVisibility() && node.getBoundingClientRect().width > 1 ? node : node.labels?.[0] ?? node;
     };
     const parts = [...element.querySelectorAll('h1,h2,h3,h4,h5,h6,[role],button,summary,a[href],input,textarea,select')]

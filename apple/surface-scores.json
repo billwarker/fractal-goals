@@ -442,6 +442,46 @@
           "painted": 2
         }
       },
+      "selection.new-fractal": {
+        "light": {
+          "score": 0.899,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.878,
+          "painted": 0
+        }
+      },
+      "selection.new-fractal#empty": {
+        "light": {
+          "score": 0.945,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.905,
+          "painted": 2
+        }
+      },
+      "selection.new-fractal#long-term": {
+        "light": {
+          "score": 0.912,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.865,
+          "painted": 0
+        }
+      },
+      "selection.new-fractal#named": {
+        "light": {
+          "score": 0.936,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.896,
+          "painted": 1
+        }
+      },
       "session.activity-menu": {
         "light": {
           "score": 0.953,

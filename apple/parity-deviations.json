@@ -1,9 +1,15 @@
 {
-  "about": "Declared differences between what an overlay holds on the web and in the app (client/scripts/surface-diff.mjs), so they don't count as gaps. Each names the recipes it covers (regular expressions on the recipe id), the parts it accounts for (regular expressions on 'kind:name' as the diff prints them: missing, extra, or moved along by an affordance), its kind (an iPhone affordance, or an approved deviation) and why. Plan: planning/iphone-parity-phase-2-2026-11-30.md W3.3 and step G.",
+  "about": "Declared differences between what an overlay holds on the web and in the app (client/scripts/surface-diff.mjs), so they don't count as gaps. Each names the recipes it covers (regular expressions on the recipe id), the parts it accounts for (regular expressions on 'kind:name' as the diff prints them: missing, extra, moved along by an affordance, or painted at random), its kind (an iPhone affordance, or an approved deviation) and why. Plan: planning/iphone-parity-phase-2-2026-11-30.md W3.3 and step G.",
   "parts": [
     {
-      "recipes": ["^programs\\.", "^templates\\.", "^activities\\.", "^settings\\.goal-characteristics"],
-      "missing": ["^picker:(program|template|block|group|tag) color$", "^picker:(colours|ring)$"],
+      "recipes": ["^selection\\.new-fractal"],
+      "painted": ["^(toggle|button):(ultimate|long term|medium term) goal$", "^button:choose (ultimate|long term|medium term) icon$", "^button:(circle|square|triangle|star|hexagon|diamond|twelve point star|impossible ring|cube star|penrose tribar|impossible cube)$", "^button:create this fractal goal$", "^button:preview smart goal styling$"],
+      "kind": "random",
+      "reason": "A new fractal's level colours and icons are chosen at random each time the form opens, on the web and in the app (goalLevelRandomization.js), so their paint can't be compared."
+    },
+    {
+      "recipes": ["^programs\\.", "^templates\\.", "^activities\\.", "^settings\\.goal-characteristics", "^selection\\.new-fractal"],
+      "missing": ["^picker:(program|template|block|group|tag) color$", "^picker:(colours|ring)$", "^picker:(ultimate|long term|medium term)( secondary)? color$"],
       "extra": ["^button:color$"],
       "kind": "affordance",
       "reason": "The system's native ColorPicker button in place of the web's HTML color input."

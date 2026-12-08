@@ -1053,7 +1053,12 @@
       "component": "pages/Selection",
       "open": "/",
       "steps": [],
-      "surface": "page"
+      "surface": "page",
+      "states": [
+        "pages/Selection#shows:isAuthenticated",
+        "pages/Selection#shows:isAuthenticated (2)",
+        "pages/Selection#shows:onOpenSettings"
+      ]
     },
     {
       "id": "page.goals",
@@ -1738,6 +1743,64 @@
       ],
       "surface": "region",
       "region": "programs-days-main"
+    },
+    {
+      "id": "selection.new-fractal",
+      "component": "modals/GoalModal",
+      "covers": [
+        "pages/Selection"
+      ],
+      "open": "/",
+      "steps": [
+        {
+          "tap": {
+            "text": "New Fractal"
+          }
+        },
+        {
+          "checkpoint": "empty",
+          "states": [
+            "modals/GoalModal#shows:!parent",
+            "modals/GoalModal#shows:!parent (2)",
+            "modals/GoalModal#message:aria-live=polite",
+            "modals/GoalModal#class:goalTypeOptionSelected when selected"
+          ]
+        },
+        {
+          "type": {
+            "field": "Name (Required)",
+            "text": "Learn the cello"
+          }
+        },
+        {
+          "checkpoint": "named"
+        },
+        {
+          "toggle": {
+            "name": "Long Term Goal"
+          }
+        },
+        {
+          "checkpoint": "long-term",
+          "states": [
+            "modals/GoalModal#class:goalTypeOptionAboveRoot when aboveRoot"
+          ]
+        },
+        {
+          "tap": {
+            "button": "Choose Long Term icon"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "modals/GoalModal#shows:openIconPickerType === option.type",
+        "modals/GoalModal#attr:aria-expanded*",
+        "modals/GoalModal#class:goalTypeOptionTrayOpen*",
+        "modals/GoalModal#class:shapeTrayOptionSelected*",
+        "modals/GoalModal#attr:aria-selected*",
+        "modals/GoalModal#motion:@keyframes shapeTrayIn"
+      ]
     }
   ]
 }

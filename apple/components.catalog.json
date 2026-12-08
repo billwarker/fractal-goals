@@ -7444,9 +7444,15 @@
         "goals.detail",
         "goals.detail.options",
         "goals.detail.edit",
-        "goals.detail.add-child"
+        "goals.detail.add-child",
+        "selection.new-fractal"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "9306c6ca699f80ee",
+        "commit": "58439fa6e32f",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "states": [
         {
           "id": "shows:setGoalType(nextType); setGuidanceType(nextType); setOpenIconPickerType…",
@@ -7456,17 +7462,26 @@
         {
           "id": "shows:openIconPickerType === option.type",
           "kind": "shows",
-          "source": "client/src/components/modals/GoalModal.jsx:263"
+          "source": "client/src/components/modals/GoalModal.jsx:263",
+          "coveredBy": [
+            "selection.new-fractal"
+          ]
         },
         {
           "id": "shows:!parent",
           "kind": "shows",
-          "source": "client/src/components/modals/GoalModal.jsx:284"
+          "source": "client/src/components/modals/GoalModal.jsx:284",
+          "coveredBy": [
+            "selection.new-fractal#empty"
+          ]
         },
         {
           "id": "shows:!parent (2)",
           "kind": "shows",
-          "source": "client/src/components/modals/GoalModal.jsx:307"
+          "source": "client/src/components/modals/GoalModal.jsx:307",
+          "coveredBy": [
+            "selection.new-fractal#empty"
+          ]
         },
         {
           "id": "shows:descriptionRequired",
@@ -7481,37 +7496,58 @@
         {
           "id": "class:goalTypeOptionSelected when selected",
           "kind": "class",
-          "source": "client/src/components/modals/GoalModal.jsx:223"
+          "source": "client/src/components/modals/GoalModal.jsx:223",
+          "coveredBy": [
+            "selection.new-fractal#empty"
+          ]
         },
         {
           "id": "class:goalTypeOptionAboveRoot when aboveRoot",
           "kind": "class",
-          "source": "client/src/components/modals/GoalModal.jsx:223"
+          "source": "client/src/components/modals/GoalModal.jsx:223",
+          "coveredBy": [
+            "selection.new-fractal#long-term"
+          ]
         },
         {
           "id": "class:goalTypeOptionTrayOpen when openIconPickerType === option.type",
           "kind": "class",
-          "source": "client/src/components/modals/GoalModal.jsx:223"
+          "source": "client/src/components/modals/GoalModal.jsx:223",
+          "coveredBy": [
+            "selection.new-fractal"
+          ]
         },
         {
           "id": "class:shapeTrayOptionSelected when levelStyles[option.type].icon === shape.va…",
           "kind": "class",
-          "source": "client/src/components/modals/GoalModal.jsx:266"
+          "source": "client/src/components/modals/GoalModal.jsx:266",
+          "coveredBy": [
+            "selection.new-fractal"
+          ]
         },
         {
           "id": "attr:aria-expanded=openIconPickerType === option.type",
           "kind": "attr",
-          "source": "client/src/components/modals/GoalModal.jsx:240"
+          "source": "client/src/components/modals/GoalModal.jsx:240",
+          "coveredBy": [
+            "selection.new-fractal"
+          ]
         },
         {
           "id": "attr:aria-selected=levelStyles[option.type].icon === shape.value",
           "kind": "attr",
-          "source": "client/src/components/modals/GoalModal.jsx:268"
+          "source": "client/src/components/modals/GoalModal.jsx:268",
+          "coveredBy": [
+            "selection.new-fractal"
+          ]
         },
         {
           "id": "message:aria-live=polite",
           "kind": "message",
-          "source": "client/src/components/modals/GoalModal.jsx:277"
+          "source": "client/src/components/modals/GoalModal.jsx:277",
+          "coveredBy": [
+            "selection.new-fractal#empty"
+          ]
         },
         {
           "id": "css:.closeButton:hover",
@@ -7585,7 +7621,10 @@
         {
           "id": "motion:@keyframes shapeTrayIn",
           "kind": "motion",
-          "source": "client/src/components/modals/GoalModal.module.css:248"
+          "source": "client/src/components/modals/GoalModal.module.css:248",
+          "coveredBy": [
+            "selection.new-fractal"
+          ]
         }
       ],
       "enhancements": [],
@@ -15787,7 +15826,8 @@
       "native": "FractalUI/Selection/SelectionView.swift#SelectionView",
       "status": "partial",
       "recipes": [
-        "page.selection"
+        "page.selection",
+        "selection.new-fractal"
       ],
       "verified": {
         "webHash": "b8c3851865701158",
@@ -15804,12 +15844,18 @@
         {
           "id": "shows:isAuthenticated",
           "kind": "shows",
-          "source": "client/src/pages/Selection.jsx:276"
+          "source": "client/src/pages/Selection.jsx:276",
+          "coveredBy": [
+            "page.selection"
+          ]
         },
         {
           "id": "shows:onOpenSettings",
           "kind": "shows",
-          "source": "client/src/pages/Selection.jsx:282"
+          "source": "client/src/pages/Selection.jsx:282",
+          "coveredBy": [
+            "page.selection"
+          ]
         },
         {
           "id": "shows:!isAuthenticated",
@@ -15819,7 +15865,10 @@
         {
           "id": "shows:isAuthenticated (2)",
           "kind": "shows",
-          "source": "client/src/pages/Selection.jsx:358"
+          "source": "client/src/pages/Selection.jsx:358",
+          "coveredBy": [
+            "page.selection"
+          ]
         },
         {
           "id": "css:.profileButton:hover",

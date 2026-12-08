@@ -225,10 +225,13 @@ struct FGDateField: View {
     var latest = ""
     var placeholder = "mm/dd/yyyy"
     var size: FGTextField.Size = .md
+    /// VoiceOver's name for the field when it has no visible label (the form draws its own).
+    var spokenLabel: String?
     @State private var open = false
 
     init(_ label: String? = nil, day: Binding<String>, earliest: String = "", latest: String = "",
-         placeholder: String = "mm/dd/yyyy", size: FGTextField.Size = .md) {
+         placeholder: String = "mm/dd/yyyy", size: FGTextField.Size = .md, spokenLabel: String? = nil) {
+        self.spokenLabel = spokenLabel
         self.label = label
         _day = day
         self.earliest = earliest
@@ -274,7 +277,7 @@ struct FGDateField: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(BareButtonStyle())
-            .accessibilityLabel(label ?? placeholder)
+            .accessibilityLabel(spokenLabel ?? label ?? placeholder)
             .accessibilityValue(date.map(Self.shown.string(from:)) ?? "Empty")
             .fgDropdown(isPresented: $open, hug: true, align: .left, margin: FGDateField.margin) {
                 VStack(alignment: .trailing, spacing: Metric.spacing("sm")) {

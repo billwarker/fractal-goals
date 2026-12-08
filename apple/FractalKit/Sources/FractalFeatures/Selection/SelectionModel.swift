@@ -61,19 +61,21 @@ public final class SelectionModel {
     public var isAdmin: Bool { app.user?["is_admin"]?.bool ?? false }
 
     /// Creating a new fractal root goal (POST /fractals, online as on the web).
-    public func createFractal(name: String, description: String, startedAt: String, deadline: String) async throws -> String? {
-        var body: [String: JSONValue] = [
-            "name": .string(name.trimmingCharacters(in: .whitespacesAndNewlines)),
-            "type": .string("UltimateGoal"),
+    /// GoalModal's root create: the fractal's root at the chosen level (Ultimate, Long Term or Medium Term), and
+    /// every level's icon and colours (`level_styles`), as the web sends them.
+    public func createFractal(name: String, description: String, deadline: String, type: String,
+                              levelStyles: [String: JSONValue]) async throws -> String? {
+        let body: [String: JSONValue] = [
+            "name": .string(name),
+            "description": .string(description),
+            "deadline": deadline.isEmpty ? .null : .string(deadline),
+            "type": .string(type),
+            "parent_id": .null,
+            "level_styles": .object(levelStyles),
         ]
-        let desc = description.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !desc.isEmpty { body["description"] = .string(desc) }
-        if !startedAt.isEmpty { body["started_at"] = .string(startedAt) }
-        if !deadline.isEmpty { body["deadline"] = .string(deadline) }
         let created = try await OnlineAction.send(app, "POST", "fractals", body: .object(body))
         await app.syncNow()
-        let id = created?["id"]?.string
-        return id
+        return created?["id"]?.string
     }
 
     /// Deleting needs signal: it removes everything under the fractal, which another device may be adding to.

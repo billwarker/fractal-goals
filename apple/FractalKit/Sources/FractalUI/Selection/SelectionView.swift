@@ -196,57 +196,6 @@ struct SelectionView: View {
     }
 }
 
-/// Native New Fractal modal (pages/Selection.jsx -> GoalModal in UltimateGoal create mode).
-private struct NewFractalSheet: View {
-    let model: SelectionModel
-    let onCreated: (String?) -> Void
-    @Environment(\.dismiss) private var dismiss
-    @State private var name = ""
-    @State private var description = ""
-    @State private var startedAt = ""
-    @State private var deadline = ""
-    @State private var saving = false
-    @State private var error: String?
-
-    var body: some View {
-        WebModal(title: "New Fractal", primary: saving ? "Creating..." : "Create Fractal",
-                 primaryDisabled: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                 working: saving, error: error, primaryAction: {
-                     let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-                     guard !trimmed.isEmpty else { error = "Name is required"; return }
-                     saving = true; error = nil
-                     Task {
-                         do {
-                             let id = try await model.createFractal(name: trimmed, description: description, startedAt: startedAt, deadline: deadline)
-                             onCreated(id)
-                         } catch {
-                             self.error = error.localizedDescription
-                         }
-                         saving = false
-                     }
-                 }) {
-            VStack(alignment: .leading, spacing: 14) {
-                FormField(label: "Name", text: $name, placeholder: "Ultimate Goal name")
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Description").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textPrimary)
-                    TextField("Describe your ultimate goal...", text: $description, axis: .vertical)
-                        .inputFont(14).lineLimit(3, reservesSpace: true).padding(.vertical, Metric.spacing("sm")).inputBox()
-                }
-                HStack(alignment: .top, spacing: Metric.spacing("md")) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Start date").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textPrimary)
-                        DateField(day: $startedAt, latest: deadline)
-                    }
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Deadline").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textPrimary)
-                        DateField(day: $deadline, earliest: startedAt)
-                    }
-                }
-            }
-        }
-    }
-}
-
 /// components/modals/DeleteConfirmModal.jsx: confirm, typing a word first when asked.
 struct DeleteConfirmView: View {
     /// DeleteConfirmModal.jsx's inline styles: 15px margins between its parts and after the warning, 20px
