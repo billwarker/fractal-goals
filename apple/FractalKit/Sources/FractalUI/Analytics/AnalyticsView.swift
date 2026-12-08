@@ -304,7 +304,7 @@ struct AnalyticsChart: View {
     private var activityPicker: some View {
         SettingsSelect(options: (visualization.needsActivity ? [] : [("", "All activities")])
                        + model.activities.compactMap { activity in activity["id"]?.string.map { ($0, activity["name"]?.string ?? "") } },
-                       value: Binding(get: { model.activityId ?? "" }, set: { model.activityId = $0.isEmpty ? nil : $0 }))
+                       value: Binding(get: { model.activityId ?? "" }, set: { model.activityId = $0.isEmpty ? nil : $0 }), size: .compact)
     }
 
     private func heading(_ text: String) -> some View {

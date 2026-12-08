@@ -34,7 +34,7 @@ const PART_TOLERANCE = 4;
 const DEVIATIONS = JSON.parse(fs.readFileSync(path.join(root, 'apple/parity-deviations.json'), 'utf8')).parts;
 
 /** The surface's parts on both sides, matched in order by kind and name; declared differences set aside. */
-function compareParts(id, web = [], native = [], images = null) {
+function compareParts(id, web = [], native = [], images = null, messages = { web: [], native: null }) {
     // Names compared as words: the app joins a control's texts with commas, the web with spaces, and either may
     // carry a description after the name ("Activity, Create a reusable…" against "Activity").
     const words = (part) => part.name.toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, ' ').trim();
@@ -69,15 +69,26 @@ function compareParts(id, web = [], native = [], images = null) {
             if (difference) painted.push(`${key(part)}: ${difference}`);
         }
     }
+    // Each message the web announces is said on the iPhone too (its words, anywhere in the surface).
+    if (messages.native) {
+        const said = messages.native.map((text) => ` ${text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `).join('|');
+        for (const message of messages.web) {
+            const wanted = message.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+            if (wanted && !said.includes(` ${wanted} `) && !said.includes(wanted)) missing.push(`message:${wanted.slice(0, 80)}`);
+        }
+    }
     const declared = DEVIATIONS.filter((entry) => entry.recipes.some((pattern) => [id, id.split('#')[0]].some((key) => new RegExp(pattern).test(key))));
     const covered = (part, side) => declared.some((entry) => (entry[side] ?? []).some((pattern) => new RegExp(pattern).test(part)));
     const extra = unmatched.map(key);
-    const set = [...missing.filter((part) => covered(part, 'missing')), ...extra.filter((part) => covered(part, 'extra'))];
+    // A part an affordance pushes along (a row only the app has) is declared as moved.
+    const shifted = moved.filter((part) => covered(part.split(' (')[0], 'moved'));
+    const set = [...missing.filter((part) => covered(part, 'missing')), ...extra.filter((part) => covered(part, 'extra')), ...shifted];
+    const stillMoved = moved.filter((part) => !shifted.includes(part));
     return {
         missing: missing.filter((part) => !covered(part, 'missing')),
         extra: extra.filter((part) => !covered(part, 'extra')),
-        moved, painted, declared: set,
-        passes: missing.every((part) => covered(part, 'missing')) && extra.every((part) => covered(part, 'extra')) && !moved.length && !painted.length,
+        moved: stillMoved, painted, declared: set,
+        passes: missing.every((part) => covered(part, 'missing')) && extra.every((part) => covered(part, 'extra')) && !stillMoved.length && !painted.length,
     };
 }
 
@@ -116,7 +127,7 @@ for (const theme of ['light', 'dark']) {
         const shots = fs.existsSync(webShot) && fs.existsSync(nativeShot);
         const images = shots ? { web: readPng(webShot), native: readPng(nativeShot) } : null;
         if (images) Object.assign(images, { webScale: images.web.width / w.width, nativeScale: images.native.width / n.width });
-        const parts = w.parts && n.parts ? compareParts(id, w.parts, n.parts, images) : null;
+        const parts = w.parts && n.parts ? compareParts(id, w.parts, n.parts, images, { web: w.messages ?? [], native: n.texts ?? null }) : null;
         const score = shots ? Math.round(pixelScore(webShot, nativeShot, path.join(nativeDir, '..', 'surface-diff', theme, `${fileName(id)}.png`)) * 1000) / 1000 : null;
         entry[theme] = { web: { x: w.x, y: w.y, width: w.width, height: w.height }, delta, passes, parts, score };
         total += 1;

@@ -139,4 +139,23 @@ public enum WebCSS {
             public static let gap: CGFloat = 8
         }
     }
+    /// client/src/components/settings/SettingsControls.module.css
+    public enum SettingsControls {
+        public enum input {
+            public static let fontSize: CGFloat = 16
+            public static let minHeight: CGFloat = 44
+        }
+    }
+    /// client/src/components/modals/SettingsModal.module.css
+    public enum SettingsModal {
+        public enum back {
+            public static let minHeight: CGFloat = 44
+        }
+    }
+    /// client/src/components/settings/SettingsSection.module.css
+    public enum SettingsSection {
+        public enum header {
+            public static let marginBottom: CGFloat = 4
+        }
+    }
 }

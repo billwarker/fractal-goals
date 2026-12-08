@@ -1,5 +1,5 @@
 {
-  "about": "Declared differences between what an overlay holds on the web and in the app (client/scripts/surface-diff.mjs), so they don't count as gaps. Each names the recipes it covers (regular expressions on the recipe id), the parts it accounts for (regular expressions on 'kind:name' as the diff prints them), its kind (an iPhone affordance, or an approved deviation) and why. Plan: planning/iphone-parity-phase-2-2026-11-30.md W3.3 and step G.",
+  "about": "Declared differences between what an overlay holds on the web and in the app (client/scripts/surface-diff.mjs), so they don't count as gaps. Each names the recipes it covers (regular expressions on the recipe id), the parts it accounts for (regular expressions on 'kind:name' as the diff prints them: missing, extra, or moved along by an affordance), its kind (an iPhone affordance, or an approved deviation) and why. Plan: planning/iphone-parity-phase-2-2026-11-30.md W3.3 and step G.",
   "parts": [
     {
       "recipes": ["^programs\\.", "^templates\\.", "^activities\\."],
@@ -11,8 +11,9 @@
     {
       "recipes": ["^settings\\.modal$"],
       "extra": ["^button:sync pending and refused changes on this device$"],
+      "moved": ["^button:(privacy policy|terms of service)$"],
       "kind": "affordance",
-      "reason": "Sync settings exist only on devices that keep data offline (the iPhone app); the web has no queue to show."
+      "reason": "Sync settings exist only on devices that keep data offline (the iPhone app); the web has no queue to show. The legal links under the list sit one row lower for it."
     }
   ]
 }

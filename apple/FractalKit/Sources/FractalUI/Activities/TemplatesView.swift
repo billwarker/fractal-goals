@@ -79,7 +79,7 @@ struct TemplatesView: View {
         HStack(spacing: Metric.spacing("md")) {
             if !model.templates.isEmpty {
                 Text("Sort").font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
-                SettingsSelect(options: TemplatesModel.sorts.map { ($0.value, $0.label) }, value: $model.sort)
+                SettingsSelect(options: TemplatesModel.sorts.map { ($0.value, $0.label) }, value: $model.sort, size: .compact)
                     .frame(minHeight: 44)
             }
             Spacer(minLength: 0)
@@ -419,7 +419,7 @@ struct SectionEditorSheet: View {
             }
             ModalField(label: "Default activity group", hint: "Where \"+ Add Activity\" opens for this section.") {
                 SettingsSelect(options: [("", "(None)")] + groups.compactMap { group in group["id"]?.string.map { ($0, group["name"]?.string ?? "") } },
-                               value: $editor.groupId)
+                               value: $editor.groupId, size: .compact)
             }
         }
     }

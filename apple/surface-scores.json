@@ -582,6 +582,36 @@
           "painted": 0
         }
       },
+      "settings.account": {
+        "light": {
+          "score": 0.974,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.983,
+          "painted": 0
+        }
+      },
+      "settings.account-loading": {
+        "light": {
+          "score": 0.982,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.992,
+          "painted": 1
+        }
+      },
+      "settings.general": {
+        "light": {
+          "score": 0.976,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.985,
+          "painted": 0
+        }
+      },
       "settings.modal": {
         "light": {
           "score": 0.98,
@@ -592,23 +622,53 @@
           "painted": 0
         }
       },
-      "settings.theme": {
+      "settings.storage": {
         "light": {
-          "score": 0.948,
+          "score": 0.959,
           "painted": 0
         },
         "dark": {
-          "score": 0.96,
+          "score": 0.969,
+          "painted": 0
+        }
+      },
+      "settings.storage-error": {
+        "light": {
+          "score": 0.973,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.975,
+          "painted": 0
+        }
+      },
+      "settings.storage-loading": {
+        "light": {
+          "score": 0.976,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.98,
+          "painted": 0
+        }
+      },
+      "settings.theme": {
+        "light": {
+          "score": 0.976,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.985,
           "painted": 0
         }
       },
       "settings.theme#scheduled": {
         "light": {
-          "score": 0.953,
+          "score": 0.976,
           "painted": 0
         },
         "dark": {
-          "score": 0.965,
+          "score": 0.985,
           "painted": 0
         }
       },

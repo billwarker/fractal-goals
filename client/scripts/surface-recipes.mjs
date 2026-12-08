@@ -4,8 +4,8 @@
 // that opens (its box, colours, radius, shadow) with a screenshot of the screen and of the surface, in light
 // and dark. apple/App/UITests/SurfaceRecipeTests.swift does the same in the app; surface-diff.mjs compares.
 //
-// Steps (the file's `vocabulary`): tap, press (held), type, clear, focus, blur, toggle, select, scroll, and
-// checkpoint, which records what's open at that moment as `<id>#<name>` before the steps go on. A recipe or
+// Steps (the file's `vocabulary`): tap, press (held), type, clear, focus, blur, toggle, select, scroll, hold,
+// fail and release (the network, as `network` sets it before the page opens), and checkpoint, which records what's open at that moment as `<id>#<name>` before the steps go on. A recipe or
 // checkpoint measures an overlay (`surface`) or a part of the page marked `data-parity-region` (`surface:
 // "region"`, `region: <name>`).
 //
@@ -66,8 +66,36 @@ async function reach(page, { button, text, day }) {
     throw new Error(`Nothing named in ${JSON.stringify({ button, text, day })}`);
 }
 
-async function step(page, each) {
+/**
+ * The recipe's network, as the app's UI-test transport has it (UITestRequests): a request to the API whose path
+ * contains a held fragment waits until released, one containing a failed fragment answers 500. Everything
+ * else goes on to the context's own routes.
+ */
+function network(page) {
+    const rules = { hold: [], fail: [], released: null, release: () => {} };
+    const reset = () => {
+        rules.release();
+        rules.hold = [];
+        rules.fail = [];
+        rules.released = new Promise((resolve) => { rules.release = resolve; });
+    };
+    reset();
+    const handler = async (route) => {
+        const { pathname } = new URL(route.request().url());
+        if (rules.fail.some((fragment) => pathname.includes(fragment))) {
+            return route.fulfill({ status: 500, json: { error: 'Test failure' } });
+        }
+        if (rules.hold.some((fragment) => pathname.includes(fragment))) await rules.released;
+        return route.fallback();
+    };
+    return { rules, reset, handler, held: () => rules.hold.length > 0 };
+}
+
+async function step(page, each, net) {
     if (each.tap) return (await reach(page, each.tap)).click();
+    if (each.hold) return net.rules.hold.push(each.hold);
+    if (each.fail) return net.rules.fail.push(each.fail);
+    if (each.release) return net.reset();
     // Held, as a finger's long press.
     if (each.press) return (await reach(page, each.press)).click({ delay: 700 });
     // Key by key, as typing is, so what reacts to each keystroke (hints, search) does.
@@ -149,7 +177,18 @@ function measure(selector) {
             const part = shown(node).getBoundingClientRect();
             return { kind: kindOf(node), name: nameOf(node), x: part.x - box.x, y: part.y - box.y, width: part.width, height: part.height };
         });
+    // What it announces (an error, a status, a hint read out as it changes): the app must say the same.
+    // Its own words: a control inside it (a Retry button) is a part of its own.
+    const said = (node) => {
+        const copy = node.cloneNode(true);
+        copy.querySelectorAll('button, a, input, select, textarea').forEach((control) => control.remove());
+        return (copy.textContent ?? '').replace(/\s+/g, ' ').trim();
+    };
+    const messages = [...element.querySelectorAll('[role="alert"], [role="status"], [aria-live]')]
+        .filter((node) => node.checkVisibility() && !node.closest('[aria-hidden="true"]'))
+        .map(said).filter(Boolean);
     return {
+        messages,
         x: box.x, y: box.y, width: box.width, height: box.height,
         radius: parseFloat(style.borderTopLeftRadius), borderWidth: parseFloat(style.borderTopWidth),
         background: style.backgroundColor, border: style.borderTopColor, shadow: style.boxShadow,
@@ -157,10 +196,14 @@ function measure(selector) {
     };
 }
 
-/** Waits until the surface stops moving (an opening animation), rather than for a fixed time. */
-async function settled(page, selector) {
+/**
+ * Waits until the surface stops moving (an opening animation), rather than for a fixed time. While requests
+ * are held, the loading state is what's wanted: no waiting for it to finish.
+ */
+async function settled(page, selector, loading = false) {
     const surface = page.locator(selector).last();
     await surface.waitFor({ timeout: 5000 });
+    if (loading) return page.waitForTimeout(300);
     // Wait for lazy JS chunks (e.g. GoalOptionsView) and API calls (e.g. saved views, heatmaps) to finish.
     await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
     // Wait for any inline loading states ("Loading saved views...", "Loading heatmap...", spinners) inside the surface to clear.
@@ -190,10 +233,10 @@ async function settled(page, selector) {
 }
 
 /** What's open now, measured and captured as `key` (the recipe's id, or `<id>#<checkpoint>`). */
-async function capture(page, theme, key, { kind, selector }, component) {
+async function capture(page, theme, key, { kind, selector }, component, loading) {
     const result = (results[key] ??= {});
     Object.assign(result, { component, surface: kind });
-    await settled(page, selector);
+    await settled(page, selector, loading);
     result[theme] = await page.evaluate(measure, selector);
     fs.mkdirSync(path.join(out, theme), { recursive: true });
     await page.screenshot({ path: path.join(out, theme, `${fileName(key)}.screen.png`) });
@@ -215,23 +258,29 @@ async function run(shared, theme, recipe) {
         now.setHours(theme === 'dark' ? 23 : 12, 0, 0, 0);
         await page.clock.setFixedTime(now);
     }
+    const net = network(page);
+    net.rules.hold.push(...recipe.network?.hold ?? []);
+    net.rules.fail.push(...recipe.network?.fail ?? []);
+    await page.route('**/api/**', net.handler);
     try {
         await page.goto(recipe.open.startsWith('/') ? `${BASE}${recipe.open}` : `${BASE}/${ROOT_ID}/${recipe.open}`);
-        await page.waitForLoadState('networkidle');
+        if (!net.held()) await page.waitForLoadState('networkidle');
         // Each tap waits for its target to be visible and still, as Playwright's clicks do.
         for (const each of recipe.steps) {
             if (each.checkpoint) {
                 key = `${recipe.id}#${each.checkpoint}`;
-                await capture(page, theme, key, target(each.surface ? each : recipe), recipe.component);
+                await capture(page, theme, key, target(each.surface ? each : recipe), recipe.component, net.held());
             } else {
-                await step(page, each);
+                await step(page, each, net);
             }
         }
         key = recipe.id;
-        await capture(page, theme, key, target(recipe), recipe.component);
+        await capture(page, theme, key, target(recipe), recipe.component, net.held());
     } catch (error) {
         (results[key] ??= { component: recipe.component, surface: target(recipe).kind })[theme] = { error: error.message.split('\n')[0] };
     } finally {
+        net.reset();
+        await page.unroute('**/api/**', net.handler);
         if (page !== shared) await page.close();
     }
 }
@@ -263,9 +312,10 @@ async function main() {
                 await route.fulfill({ response, json: body ?? undefined });
             });
             await context.route('**/api/auth/preferences', (route) => route.fulfill({ status: 204, body: '' }));
+            // The preference is System, as the app's account has it; the emulated colour scheme picks light or dark.
             await context.addInitScript((mode) => {
                 localStorage.setItem('theme', mode);
-                localStorage.setItem('theme-preference', JSON.stringify({ mode }));
+                localStorage.setItem('theme-preference', JSON.stringify({ mode: 'system' }));
             }, theme);
             const pending = [...queue];
             const pages = [first, ...await Promise.all(Array.from({ length: Math.min(PAGES, pending.length) - 1 }, () => context.newPage()))];

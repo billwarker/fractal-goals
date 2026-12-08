@@ -33,7 +33,7 @@ let package = Package(
             swiftSettings: strict
         ),
         // Colours and type from client/src/design-tokens.css.
-        .target(name: "FractalDesign", resources: [.process("Tokens.json"), .process("GoalIcons.json"), .copy("Fonts")], swiftSettings: strict),
+        .target(name: "FractalDesign", resources: [.process("Tokens.json"), .process("GoalIcons.json"), .copy("Fonts"), .copy("Providers")], swiftSettings: strict),
         // What each screen shows and does, without SwiftUI, so it is tested here.
         .target(name: "FractalFeatures", dependencies: ["FractalSync", "FractalDomain", "FractalDesign"], swiftSettings: strict),
         .target(name: "FractalUI", dependencies: ["FractalFeatures", "FractalDesign"], swiftSettings: strict),

@@ -8,6 +8,9 @@
     "SessionActivityItem": "client/src/components/sessionDetail/SessionActivityItem.module.css",
     "SessionDetail": "client/src/pages/SessionDetail.module.css",
     "SessionInfoPanel": "client/src/components/sessionDetail/SessionInfoPanel.module.css",
-    "SessionOptions": "client/src/components/sessionDetail/SessionOptionsModal.module.css"
+    "SessionOptions": "client/src/components/sessionDetail/SessionOptionsModal.module.css",
+    "SettingsControls": "client/src/components/settings/SettingsControls.module.css",
+    "SettingsModal": "client/src/components/modals/SettingsModal.module.css",
+    "SettingsSection": "client/src/components/settings/SettingsSection.module.css"
   }
 }

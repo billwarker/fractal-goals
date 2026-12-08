@@ -1,6 +1,6 @@
 {
   "about": "Hand-set sizes and colours per FractalUI file (apple/scripts/check-native-literals.mjs). Budgets only fall.",
-  "total": 1160,
+  "total": 1150,
   "files": {
     "apple/FractalKit/Sources/FractalUI/Activities/ActivitiesView.swift": 25,
     "apple/FractalKit/Sources/FractalUI/Activities/ActivitySheets.swift": 32,
@@ -28,8 +28,8 @@
     "apple/FractalKit/Sources/FractalUI/Notes/NotesFilterPane.swift": 27,
     "apple/FractalKit/Sources/FractalUI/Notes/NotesView.swift": 37,
     "apple/FractalKit/Sources/FractalUI/Programs/ProgramForms.swift": 21,
-    "apple/FractalKit/Sources/FractalUI/Programs/ProgramsView.swift": 47,
-    "apple/FractalKit/Sources/FractalUI/Programs/SessionPlanEditor.swift": 47,
+    "apple/FractalKit/Sources/FractalUI/Programs/ProgramsView.swift": 46,
+    "apple/FractalKit/Sources/FractalUI/Programs/SessionPlanEditor.swift": 45,
     "apple/FractalKit/Sources/FractalUI/Root/AppHeader.swift": 28,
     "apple/FractalKit/Sources/FractalUI/Root/SignInView.swift": 2,
     "apple/FractalKit/Sources/FractalUI/Selection/SelectionView.swift": 15,
@@ -44,6 +44,6 @@
     "apple/FractalKit/Sources/FractalUI/Sessions/CreateSessionView.swift": 52,
     "apple/FractalKit/Sources/FractalUI/Sessions/SessionsFilterPane.swift": 19,
     "apple/FractalKit/Sources/FractalUI/Sessions/SessionsView.swift": 38,
-    "apple/FractalKit/Sources/FractalUI/Settings/SettingsView.swift": 46
+    "apple/FractalKit/Sources/FractalUI/Settings/SettingsView.swift": 39
   }
 }

@@ -354,6 +354,8 @@ struct FGToggleTabs<Value: Hashable>: View {
     @Binding var selection: Value
     var size: Size = .fill
     var minTabHeight: CGFloat? = nil
+    /// ViewToggleTabs `semantics="radio"`: a choice of value, not tabs; each tab reads as a toggle.
+    var radio = false
 
     var body: some View {
         let spec = ComponentSpecs.named("toggleTabs.\(size.rawValue)")
@@ -377,6 +379,7 @@ struct FGToggleTabs<Value: Hashable>: View {
                 }
                 .buttonStyle(BareButtonStyle())
                 .accessibilityAddTraits(item.value == selection ? .isSelected : [])
+                .accessibilityAddTraits(radio ? .isToggle : [])
             }
         }
         .padding(track.padding.top + track.borderWidth)

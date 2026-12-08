@@ -9,6 +9,11 @@ extension View {
         let extra = max(0, lineHeight - size * 1.302)
         return self.lineSpacing(extra).padding(.vertical, extra / 2)
     }
+
+    /// Text at a web type size on the web's line height for it (`--line-height-base` unless the CSS sets another).
+    func webLines(_ size: String, _ height: String = "base") -> some View {
+        lineHeight(Metric.fontSize(size), Metric.fontSize(size) * Metric.lineHeight(height))
+    }
 }
 
 /// components/common/CompletionCheckBadge.jsx: a tick when done, bars when paused, a turning ring while

@@ -20,6 +20,7 @@ struct SettingsView: View {
         static let maxWidth: CGFloat = 800
         static let maxHeight: CGFloat = 620
         static let edgeInset: CGFloat = 32
+        // The row as the web draws it: `.mobileItem`'s 56pt minimum, which its label and summary lines grow to 63.
         static let mobileRowMinHeight: CGFloat = 63 // web: client/src/components/modals/SettingsModal.module.css .mobileItem
     }
 
@@ -97,7 +98,7 @@ struct SettingsView: View {
                                 Text(section.summary).font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
                             }
                             Spacer()
-                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                            FGIcon(WebIcons.chevron, rotation: .degrees(-90)).foregroundStyle(Palette.textSecondary)
                         }
                         .padding(.horizontal, Metric.spacing("lg")).padding(.vertical, Metric.spacing("sm"))
                         .frame(minHeight: Web.mobileRowMinHeight).contentShape(Rectangle())
@@ -126,17 +127,17 @@ struct SettingsView: View {
         }
     }
 
+    /// `.mobileSectionHeader`: "All settings" back to the list, and the section's name as a breadcrumb.
     private func sectionHeader(_ label: String) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: Metric.spacing("sm")) {
                 Button { open = nil } label: {
                     HStack(spacing: Metric.spacing("2xs")) {
-                        Image(systemName: "chevron.left").font(.system(size: 14, weight: .semibold))
+                        FGIcon(WebIcons.chevron, rotation: .degrees(90))
                         Text("All settings").font(Metric.font("md"))
                     }
-                    .foregroundStyle(Palette.brand).padding(.horizontal, Metric.spacing("sm")).frame(minHeight: 44)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(BackButtonStyle())
                 Spacer()
                 Text(label).font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textSecondary).lineLimit(1)
                     .padding(.trailing, Metric.spacing("sm"))
@@ -144,6 +145,17 @@ struct SettingsView: View {
             .padding(.horizontal, Metric.spacing("sm"))
             Rectangle().fill(Palette.border).frame(height: 1).padding(.horizontal, Metric.spacing("md"))
         }
+    }
+}
+
+/// SettingsModal.module.css `.back`: the whole 44pt row is the button, as the web's is.
+private struct BackButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(Palette.brand)
+            .padding(.horizontal, Metric.spacing("sm"))
+            .frame(minHeight: WebCSS.SettingsModal.back.minHeight)
+            .contentShape(Rectangle())
     }
 }
 
@@ -174,11 +186,15 @@ struct SettingsSection<Content: View>: View {
                 // The rule under the title takes its own height, as the web's border does.
                 .padding(.bottom, 1)
                 .overlay(alignment: .bottom) { Rectangle().fill(danger ? AnyShapeStyle(Palette.danger.opacity(0.4)) : AnyShapeStyle(Palette.border)).frame(height: 1) }
+                // The heading is the whole title box, rule included, as the web's <h4> is.
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isHeader)
             if let description {
                 Text(description).specText(descriptionBox).padding(.top, titleBox.space(to: descriptionBox))
             }
+            // Rows follow the header's own margin; after a description, where the web put them.
             VStack(alignment: .leading, spacing: 0) { content }
-                .padding(.top, description == nil ? rowBox.y - titleBox.height : descriptionBox.space(to: rowBox))
+                .padding(.top, description == nil ? WebCSS.SettingsSection.header.marginBottom : descriptionBox.space(to: rowBox))
         }
         .padding(danger ? Metric.spacing("md") : 0)
         .background(danger ? AnyShapeStyle(Palette.danger.opacity(0.05)) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
@@ -188,15 +204,18 @@ struct SettingsSection<Content: View>: View {
     }
 }
 
-/// One setting: label and help, the control beside it (or under it when `stacked`).
+/// One setting: label and help, the control beside it (or under it when `stacked`). On a phone only a switch
+/// stays beside its label; anything wider moves under it, as SettingsSection.module.css's phone rule has it.
 struct SettingsRow<Control: View>: View {
     let label: String
     var description: String?
     var stacked = false
     var first = false
     @ViewBuilder let control: Control
+    @Environment(\.viewport) private var viewport
 
     var body: some View {
+        let stacked = stacked || viewport.isMobile && Control.self != SettingsSwitch.self
         VStack(spacing: 0) {
             if !first { SettingsDivider() }
             let spec = ComponentSpecs.settingsSection
@@ -225,43 +244,56 @@ struct SettingsRow<Control: View>: View {
 struct SettingsSwitch: View {
     @Binding var isOn: Bool
     var label: String
-
-    var body: some View {
-        Toggle(label, isOn: $isOn).toggleStyle(.fgSwitch)
-    }
-}
-
-/// SettingsControls.module.css `.input` / `.select`.
-extension View {
-    func settingsField() -> some View {
-        font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
-            .padding(.horizontal, Metric.spacing("sm"))
-            .frame(minHeight: 32)
-            .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
-    }
-}
-
-/// A web <select>: the value, a chevron, the options in a menu.
-struct SettingsSelect: View {
-    let options: [(value: String, label: String)]
-    @Binding var value: String
     var disabled = false
 
     var body: some View {
+        Toggle(label, isOn: $isOn).toggleStyle(.fgSwitch).disabled(disabled)
+    }
+}
+
+/// SettingsControls.module.css `.input` / `.select`, at phone width: 44pt tall in 16pt text, so iOS doesn't zoom.
+/// `.compact` is the 32pt field other screens' selects borrowed before they had their own.
+enum SettingsFieldSize { case settings, compact }
+
+extension View {
+    func settingsField(_ size: SettingsFieldSize = .settings) -> some View {
+        font(size == .settings ? Metric.font(size: WebCSS.SettingsControls.input.fontSize) : Metric.font("sm"))
+            .foregroundStyle(Palette.textPrimary)
+            .padding(.horizontal, Metric.spacing("sm"))
+            .frame(minHeight: size == .settings ? WebCSS.SettingsControls.input.minHeight : SettingsSelect.compactHeight)
+            .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(ThemeColor("color-border-input"), lineWidth: 1))
+    }
+}
+
+/// A web <select>: the value, a chevron, the options in a menu. Named as the row labels it (`label`), its
+/// value read after, as a select is; without a label, read by its value.
+struct SettingsSelect: View {
+    static let disabledOpacity = 0.6 // web: client/src/components/settings/SettingsControls.module.css .input:disabled
+    static let compactHeight: CGFloat = 32 // web: client/src/components/settings/SettingsControls.module.css .input
+    var label: String?
+    let options: [(value: String, label: String)]
+    @Binding var value: String
+    var disabled = false
+    var size: SettingsFieldSize = .settings
+
+    var body: some View {
+        let current = options.first { $0.value == value }?.label ?? value
         Menu {
             ForEach(options, id: \.value) { option in Button(option.label) { value = option.value } }
         } label: {
             HStack {
-                Text(options.first { $0.value == value }?.label ?? value).lineLimit(1)
+                Text(current).lineLimit(1)
                 Spacer()
-                Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                FGIcon(WebIcons.chevron).foregroundStyle(Palette.textSecondary)
             }
-            .settingsField()
+            .settingsField(size)
             .contentShape(Rectangle())
         }
         .disabled(disabled)
-        .opacity(disabled ? 0.6 : 1)
+        .opacity(disabled ? Self.disabledOpacity : 1)
+        .accessibilityLabel(label ?? current)
+        .accessibilityValue(label == nil ? "" : current)
     }
 }
 
@@ -298,7 +330,7 @@ struct GeneralSettingsPage: View {
                                    label: "Use this device’s timezone")
                 }
                 SettingsRow(label: "Timezone", stacked: true) {
-                    SettingsSelect(options: TimeZone.knownTimeZoneIdentifiers.map { ($0, $0) },
+                    SettingsSelect(label: "Timezone", options: TimeZone.knownTimeZoneIdentifiers.map { ($0, $0) },
                                    value: Binding(get: { matchesDevice ? device : model.timeZonePreference }, set: { model.timeZonePreference = $0 }),
                                    disabled: matchesDevice)
                 }
@@ -312,9 +344,10 @@ struct GeneralSettingsPage: View {
                                                       var next = model.theme
                                                       next.mode = ThemePreference.Mode(rawValue: raw) ?? .system
                                                       model.theme = next
-                                                  }), size: .compact)
+                                                  }), size: .compact, radio: true)
                         if model.theme.mode == .schedule {
-                            HStack(spacing: Metric.spacing("md")) {
+                            // `.schedule`: the two wrap onto lines of their own when they don't fit side by side.
+                            FlowLayout(spacing: Metric.spacing("md"), lineSpacing: Metric.spacing("md")) {
                                 timeField("Dark from", \.darkFrom)
                                 timeField("Light from", \.lightFrom)
                             }
@@ -336,6 +369,8 @@ struct GeneralSettingsPage: View {
                                 #endif
                                 .onSubmit(saveWindow)
                                 .settingsField().frame(width: 72)
+                                // Named on the whole box, as the web's input is.
+                                .accessibilityLabel("Active goal window")
                             Text("days").font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
                         }
                     }
@@ -344,11 +379,23 @@ struct GeneralSettingsPage: View {
                                                      set: { on in run { try await model.saveProgress(["enabled": .bool(on)]) } }),
                                        label: "Progress comparisons")
                     }
-                    SettingsRow(label: "Show changes as", description: "How the difference from the previous instance is written.", stacked: true) {
-                        ToggleTabs(items: [("percent", "Percent (▲12%)"), ("absolute", "Absolute (+5)")],
-                                   value: Binding(get: { model.progressSettings?["delta_display_mode"]?.string ?? "percent" },
-                                                  set: { mode in run { try await model.saveProgress(["delta_display_mode": .string(mode)]) } }))
+                    SettingsRow(label: "Show changes as", description: "How the difference from the previous instance is written.") {
+                        SettingsSelect(label: "Show changes as", options: [("percent", "Percent (▲12%)"), ("absolute", "Absolute (+5)")],
+                                       value: Binding(get: { model.progressSettings?["delta_display_mode"]?.string ?? "percent" },
+                                                      set: { mode in run { try await model.saveProgress(["delta_display_mode": .string(mode)]) } }),
+                                       disabled: model.progressSettings?["enabled"]?.bool == false)
                     }
+                }
+            }
+            // PrivacySettings: the Privacy Policy's right to object to product analytics. An iPhone sends no browser
+            // privacy signal, so the web's other description never applies here.
+            SettingsSection(title: "Privacy") {
+                SettingsRow(label: "Share usage analytics",
+                            description: "Which pages you open and whether syncing works, never what you write. See the Privacy Policy, section 2.3.",
+                            first: true) {
+                    SettingsSwitch(isOn: Binding(get: { model.usageAnalytics },
+                                                 set: { on in run { try await model.setUsageAnalytics(on) } }),
+                                   label: "Share usage analytics", disabled: model.user == nil)
                 }
             }
             if let failure { Text(failure).font(Metric.font("sm")).foregroundStyle(Palette.danger) }
@@ -367,20 +414,57 @@ struct GeneralSettingsPage: View {
     }
 
     private func timeField(_ title: String, _ key: WritableKeyPath<ThemePreference, String>) -> some View {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
-        return VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-            Text(title).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
-            DatePicker(title, selection: Binding(
-                get: { formatter.date(from: model.theme[keyPath: key]) ?? Date() },
-                set: { date in var next = model.theme; next[keyPath: key] = formatter.string(from: date); model.theme = next }),
-                       displayedComponents: .hourAndMinute)
-                .labelsHidden()
-        }
+        SettingsTimeField(title: title, value: Binding(
+            get: { model.theme[keyPath: key] },
+            set: { value in var next = model.theme; next[keyPath: key] = value; model.theme = next }))
     }
 
     private func run(_ action: @escaping () async throws -> Void) {
         Task { do { failure = nil; try await action() } catch { failure = OnlineAction.message(error) } }
+    }
+}
+
+/// AppearanceSettings `.time`: the name, then the time in a settings field. Tapping it opens the system's time
+/// wheel under it, as Safari does for the web's time input, the way FGDateField opens its calendar.
+struct SettingsTimeField: View {
+    let title: String
+    /// "HH:mm", as the web's input keeps it.
+    @Binding var value: String
+    @State private var open = false
+
+    /// `width: auto`: Chrome draws a time input this wide at the phone's 16px.
+    private static let chromeWidth: CGFloat = 141 // web: client/src/components/settings/AppearanceSettings.module.css .time input
+
+    private static let stored: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "HH:mm"
+        return formatter
+    }()
+
+    var body: some View {
+        let time = Self.stored.date(from: value) ?? Date()
+        let shown = time.formatted(date: .omitted, time: .shortened)
+        HStack(spacing: Metric.spacing("sm")) {
+            Text(title).font(Metric.font("sm")).foregroundStyle(Palette.textSecondary).accessibilityHidden(true)
+            Button { open.toggle() } label: {
+                Text(shown).settingsField().frame(minWidth: Self.chromeWidth, alignment: .leading).contentShape(Rectangle())
+            }
+            .buttonStyle(BareButtonStyle())
+            .accessibilityLabel(title)
+            .accessibilityValue(shown)
+            .fgDropdown(isPresented: $open, hug: true, align: .left, margin: FGDateField.margin) {
+                DatePicker(title, selection: Binding(get: { time }, set: { value = Self.stored.string(from: $0) }),
+                           displayedComponents: .hourAndMinute)
+                    #if os(iOS)
+                    .datePickerStyle(.wheel)
+                    #endif
+                    .labelsHidden()
+                    .padding(Metric.spacing("sm"))
+                    .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border))
+            }
+        }
     }
 }
 
@@ -400,6 +484,8 @@ struct SettingsInput: View {
 /// AccountSettings: plan, usage, password, email, signed-in devices, export and deletion.
 struct AccountSettingsPage: View {
     let model: SettingsModel
+    @Environment(AppModel.self) private var app
+    @Environment(\.colorScheme) private var scheme
     @State private var current = ""
     @State private var newPassword = ""
     @State private var email = ""
@@ -426,56 +512,20 @@ struct AccountSettingsPage: View {
                             description: "Subscription: \(status.replacingOccurrences(of: "_", with: " "))", first: true) { EmptyView() }
             }
             SettingsSection(title: "Usage", description: "What counts toward your plan’s limits.") {
-                let fractals = model.fractals
-                if !fractals.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Count from").font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textSecondary)
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 6) {
-                                Button {
-                                    model.usageRootIds = []
-                                    Task { await model.reloadUsage() }
-                                } label: {
-                                    Text("All fractals").font(Metric.font("xs", weight: .medium))
-                                        .foregroundStyle(model.usageRootIds.isEmpty ? Palette.brand : Palette.textPrimary)
-                                        .padding(.horizontal, 10).padding(.vertical, 5)
-                                        .background(model.usageRootIds.isEmpty ? AnyShapeStyle(ColorMix("color-brand-primary", 14, "color-bg-card")) : AnyShapeStyle(Palette.cardAlt), in: Capsule())
-                                        .overlay(Capsule().strokeBorder(model.usageRootIds.isEmpty ? Palette.brand : Palette.border))
-                                }
-                                .buttonStyle(.plain)
-                                ForEach(fractals, id: \.id) { f in
-                                    let on = model.usageRootIds.contains(f.id)
-                                    Button {
-                                        if on { model.usageRootIds.remove(f.id) } else { model.usageRootIds.insert(f.id) }
-                                        Task { await model.reloadUsage() }
-                                    } label: {
-                                        Text(f.name).font(Metric.font("xs", weight: .medium))
-                                            .foregroundStyle(on ? Palette.brand : Palette.textPrimary)
-                                            .padding(.horizontal, 10).padding(.vertical, 5)
-                                            .background(on ? AnyShapeStyle(ColorMix("color-brand-primary", 14, "color-bg-card")) : AnyShapeStyle(Palette.cardAlt), in: Capsule())
-                                            .overlay(Capsule().strokeBorder(on ? Palette.brand : Palette.border))
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                        }
-                    }
-                    .padding(.vertical, Metric.spacing("xs"))
-                }
                 if model.usage == nil {
-                    ProgressView().padding(.vertical, Metric.spacing("sm"))
+                    FGLoadingState(label: "Loading usage…", variant: .inline)
                 } else {
-                    VStack(spacing: Metric.spacing("sm")) {
+                    usageScope
+                    VStack(spacing: 0) {
                         ForEach(model.quotaRows, id: \.resource) { row in usage(row) }
                     }
-                    .padding(.top, Metric.spacing("sm"))
                 }
             }
             SettingsSection(title: "Password") {
                 form {
                     SettingsInput(label: "Current password", text: $current, secure: true)
                     SettingsInput(label: "New password", text: $newPassword, secure: true)
-                    submit("Update password", disabled: current.isEmpty || newPassword.count < 8) {
+                    submit("Update password", disabled: current.isEmpty || newPassword.count < 8, primary: true) {
                         let values = (current, newPassword)
                         run { try await model.changePassword(current: values.0, new: values.1) }
                     }
@@ -485,7 +535,7 @@ struct AccountSettingsPage: View {
                 form {
                     FormField(label: "New email address", text: $email, content: .email)
                     SettingsInput(label: "Current password", text: $emailPassword, secure: true)
-                    submit("Update email", disabled: email.isEmpty || emailPassword.isEmpty) {
+                    submit("Update email", disabled: email.isEmpty || emailPassword.isEmpty, primary: true) {
                         let values = (email, emailPassword)
                         run { try await model.changeEmail(values.0, password: values.1); message = "Email updated successfully" }
                     }
@@ -549,35 +599,107 @@ struct AccountSettingsPage: View {
         .sheet(item: $exported) { file in ShareLink(item: file.url) { Label("Save or share the export", systemImage: "square.and.arrow.up") }.padding() }
     }
 
+    /// AccountSettings `.scope`: "Count from" and what it counts, then a checkbox per fractal (All fractals
+    /// first), each with its root goal's level icon, and "Current" on the open one.
+    private var usageScope: some View {
+        let selected = model.usageRootIds
+        return VStack(alignment: .leading, spacing: Web.scopeTitleGap) {
+            (Text("Count from ").font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.textPrimary)
+                + Text(selected.isEmpty ? "All fractals" : "\(selected.count) selected").font(Metric.font("sm")).foregroundStyle(Palette.textSecondary))
+                .webLines("sm")
+            VStack(spacing: 0) {
+                scopeOption(name: "All fractals", on: selected.isEmpty, current: false, icon: nil) {
+                    model.usageRootIds = []
+                }
+                ForEach(model.fractals) { fractal in
+                    Rectangle().fill(Palette.border).frame(height: 1)
+                    scopeOption(name: fractal.name, on: selected.contains(fractal.id), current: fractal.id == model.rootId, icon: fractal) {
+                        if selected.contains(fractal.id) { model.usageRootIds.remove(fractal.id) } else { model.usageRootIds.insert(fractal.id) }
+                    }
+                }
+            }
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
+        }
+        .padding(.vertical, Metric.spacing("sm"))
+    }
+
+    private func scopeOption(name: String, on: Bool, current: Bool, icon: SelectionModel.Fractal?, toggle: @escaping () -> Void) -> some View {
+        let dark = scheme == .dark
+        let levels = app.goalLevels(rootId: icon?.id)
+        return Toggle(isOn: Binding(get: { on }, set: { _ in toggle(); Task { await model.reloadUsage() } })) {
+            HStack(spacing: Web.scopeGap) {
+                Group {
+                    if let fractal = icon {
+                        GoalIcon(shape: levels.icon(for: fractal.goal), color: Color(hex: levels.color(for: fractal.goal, dark: dark)),
+                                 secondaryColor: Color(hex: levels.secondaryColor(for: fractal.goal, dark: dark)),
+                                 isSmart: fractal.isSmart, size: Web.scopeIcon)
+                    }
+                }
+                .frame(width: Web.scopeIcon)
+                Text(name).font(Metric.font("sm")).foregroundStyle(Palette.textPrimary).lineLimit(1).truncationMode(.tail)
+                Spacer(minLength: 0)
+                if current { Text("Current").font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
+            }
+        }
+        .toggleStyle(FGCheckboxStyle())
+        .padding(.horizontal, Metric.spacing("md"))
+        .frame(minHeight: Web.scopeRow)
+        // The whole row is the checkbox's label, as the web's <label> is: one control the row's size.
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    /// AccountSettings.module.css's sizes.
+    private enum Web {
+        static let scopeTitleGap: CGFloat = 6 // web: client/src/components/settings/AccountSettings.module.css .scopeTitle
+        static let scopeGap: CGFloat = 10 // web: client/src/components/settings/AccountSettings.module.css .scopeOption
+        static let scopeRow: CGFloat = 40 // web: client/src/components/settings/AccountSettings.module.css .scopeOption
+        static let scopeIcon: CGFloat = 18 // web: client/src/components/settings/AccountSettings.jsx FractalRootIcon size
+        static let meter: CGFloat = 4 // web: client/src/components/settings/AccountSettings.module.css .meter
+        static let formWidth: CGFloat = 360 // web: client/src/components/settings/AccountSettings.module.css .form
+    }
+
     static func lastUsed(_ value: String?) -> String {
         guard let value, let date = ISO8601DateFormatter().date(from: value) else { return "" }
         return date.formatted(.dateTime.month(.abbreviated).day().year())
     }
 
+    /// `.usageItem`: the resource and what's used (of its limit), a meter under a limited one, red from 90%.
     private func usage(_ row: SettingsModel.QuotaRow) -> some View {
         VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-            HStack {
-                Text(row.label.prefix(1).uppercased() + row.label.dropFirst()).font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
-                Spacer()
-                (Text("\(row.used)").foregroundStyle(Palette.textPrimary)
-                    + Text(row.limit.map { " of \($0)" } ?? " · no limit").foregroundStyle(Palette.textSecondary))
-                    .font(Metric.font("sm"))
+            HStack(alignment: .firstTextBaseline, spacing: Metric.spacing("sm")) {
+                Text(row.label.prefix(1).uppercased() + row.label.dropFirst()).foregroundStyle(Palette.textPrimary)
+                Spacer(minLength: 0)
+                (Text(row.used.formatted()).fontWeight(.medium).foregroundStyle(Palette.textPrimary)
+                    + Text(row.limit.map { " of \($0.formatted())" } ?? " · no limit").foregroundStyle(Palette.textSecondary))
+                    .monospacedDigit()
             }
+            .font(Metric.font("sm"))
+            .webLines("sm")
             if row.limit != nil {
                 GeometryReader { proxy in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(Palette.border.opacity(0.6))
-                        Capsule().fill(row.percent >= 90 ? Palette.warning : Palette.brand)
-                            .frame(width: proxy.size.width * CGFloat(row.percent) / 100)
+                        Capsule().fill(ThemeColor("color-toggle-track"))
+                        Capsule().fill(row.percent >= 90 ? Palette.danger : Palette.brand)
+                            .frame(width: proxy.size.width * CGFloat(min(row.percent, 100)) / 100)
                     }
                 }
-                .frame(height: 4)
+                .frame(height: Web.meter)
+                .accessibilityElement()
+                .accessibilityLabel("\(row.label) used")
+                .accessibilityValue("\(row.used) of \(row.limit ?? 0)")
             }
         }
+        .padding(.vertical, Metric.spacing("sm"))
+        .overlay(alignment: .bottom) { Rectangle().fill(ColorMix("color-border", 55, "transparent")).frame(height: 1) }
     }
 
+    /// `.form`: no wider than 360pt, the submit at its own width; fields the form's 4pt gap and the Input
+    /// atom's own 8pt margin apart.
     private func form<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: Metric.spacing("md")) { content() }.padding(.top, Metric.spacing("sm"))
+        VStack(alignment: .leading, spacing: Metric.spacing("xs") + Metric.spacing("sm")) { content() }
+            .frame(maxWidth: Web.formWidth, alignment: .leading)
+            .padding(.top, Metric.spacing("sm"))
     }
 
     private func submit(_ title: String, disabled: Bool, primary: Bool = false, action: @escaping () -> Void) -> some View {
@@ -612,86 +734,142 @@ struct SmallButtonStyle: ButtonStyle {
 
 /// StorageConnectionsPanel: each provider's state, connect through the system sign-in window,
 /// disconnect, where new uploads go, and the limits.
+/// StorageConnectionsPanel: a card per provider (its status, account, where uploads go, connect, reconnect and a
+/// confirmed disconnect), where new uploads go when several are connected, and the limits.
 struct StorageSettingsPage: View {
     let model: SettingsModel
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
-    @State private var message: String?
+    @Environment(\.openURL) private var openURL
+    /// What the last action said (`status` on the web: a connect's result, a disconnect, a new destination).
+    @State private var status: (ok: Bool, message: String)?
+    @State private var busy = false
 
-    static func name(_ provider: String) -> String {
-        provider == "google_drive" ? "Google Drive" : provider == "dropbox" ? "Dropbox" : provider
+    /// storageConnectionCopy's STORAGE_PROVIDERS.
+    static let copy: [String: (scope: String, uploadFolder: String)] = [
+        "google_drive": ("Fractal Goals can open only files you pick or upload through Fractal Goals.", "My Drive › Fractal Goals"),
+        "dropbox": ("Fractal Goals can open only the Apps/Fractal Goals folder.", "Apps › Fractal Goals"),
+    ]
+
+    /// storageConnectionCopy's RESULTS: what a connection's result says.
+    static func result(_ provider: String, _ result: String) -> (ok: Bool, message: String) {
+        let label = Media.label(provider)
+        let message = switch result {
+        case "connected": "\(label) connected."
+        case "cancelled": "\(label) connection cancelled. Nothing was changed."
+        case "expired": "That connection request expired. Connect again."
+        case "wrong_browser": "Finish connecting in the browser where you started. Connect again from here."
+        case "account_mismatch": "Reconnect the same \(label) account you used before, so existing attachments keep working."
+        case "permissions": "\(label) didn’t grant the access Fractal Goals needs. Connect again and allow access."
+        case "unavailable": "\(label) is unavailable right now. Try again in a few minutes."
+        default: "\(label) couldn’t be connected. Try again."
+        }
+        return (result == "connected", message)
     }
 
     var body: some View {
         let providers = model.storage?["providers"]?.array ?? []
         let connected = providers.filter { $0["connected"]?.bool == true }
-        let destination = Media.destination(model.storage)
         VStack(alignment: .leading, spacing: Metric.spacing("xl")) {
             SettingsSection(title: "Cloud storage",
                             description: "Attach pictures, video and audio to notes from your own cloud storage. Originals stay in your account; Fractal Goals keeps only a reference to each file.") {
-                if model.storage == nil { ProgressView().padding(.vertical, Metric.spacing("sm")) }
-                ForEach(Array(providers.enumerated()), id: \.offset) { index, provider in
-                    let id = provider["provider"]?.string ?? ""
-                    SettingsRow(label: Self.name(id), description: [status(provider), provider["account_label"]?.string].compactMap { $0 }.joined(separator: " · "),
-                                first: index == 0) {
-                        if provider["connected"]?.bool == true {
-                            Button("Disconnect") { run { try await model.disconnect(id) } }.buttonStyle(SmallButtonStyle())
-                        } else if provider["configured"]?.bool != false {
-                            Button(provider["status"]?.string == "reconnect_required" ? "Reconnect" : "Connect") { connect(id) }
-                                .buttonStyle(SmallButtonStyle(variant: .primary))
+                if let status {
+                    Text(status.message).font(Metric.font("sm"))
+                        .foregroundStyle(status.ok ? ThemeColor("color-brand-success") : Palette.danger)
+                }
+                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                    if let failure = model.storageFailure {
+                        // The button follows the sentence inline, a space after it.
+                        HStack(spacing: 0) {
+                            Text("Storage accounts couldn’t load. ").font(Metric.font("sm")).foregroundStyle(Palette.danger)
+                            Button("Retry") { Task { await model.loadStorage() } }.buttonStyle(.fg(.secondary, size: .sm))
+                        }
+                        .accessibilityHint(failure)
+                    } else if model.storage == nil {
+                        FGLoadingState(label: "Loading storage accounts…", variant: .inline)
+                    } else {
+                        ForEach(Array(providers.enumerated()), id: \.offset) { _, provider in
+                            StorageProviderCard(provider: provider, busy: busy, connect: connect, disconnect: disconnect)
+                        }
+                        if !providers.isEmpty && providers.allSatisfy({ $0["status"]?.string == "unavailable" }) {
+                            Text("You can still paste shared links to pictures and video into any note.").storageMuted()
                         }
                     }
                 }
+                .padding(.top, Metric.spacing("sm"))
             }
-            if connected.count > 1 {
-                SettingsSection(title: "Save new uploads to", description: "Files you paste, drop or upload from this device go to this account.") {
-                    ForEach(Array(connected.enumerated()), id: \.offset) { index, provider in
-                        let id = provider["provider"]?.string ?? ""
-                        Button { run { try await model.setDestination(id) } } label: {
-                            HStack {
-                                Image(systemName: destination == id ? "largecircle.fill.circle" : "circle")
-                                    .foregroundStyle(destination == id ? Palette.brand : Palette.textSecondary)
-                                Text(Self.name(id)).font(Metric.font("md")).foregroundStyle(Palette.textPrimary)
-                                Spacer()
-                            }
-                            .padding(.vertical, Metric.spacing("sm")).contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(destination == id ? .isSelected : [])
+            if connected.count > 1 { destinations(connected) }
+            SettingsSection(title: "Limits") {
+                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                    ForEach(limitLines(model.storage?["limits"]), id: \.self) { line in
+                        HStack(alignment: .firstTextBaseline, spacing: Metric.spacing("sm")) { Text("•"); Text(line).fixedSize(horizontal: false, vertical: true) }
+                            .panelLines("sm")
                     }
                 }
-            }
-            if let limits = model.storage?["limits"] {
-                SettingsSection(title: "Limits") {
-                    VStack(alignment: .leading, spacing: 6) {
-                        ForEach(limitLines(limits), id: \.self) { line in
-                            HStack(alignment: .firstTextBaseline, spacing: Metric.spacing("sm")) { Text("•"); Text(line).fixedSize(horizontal: false, vertical: true) }
-                        }
-                        Text("Disconnecting or deleting a note never deletes files from your storage.")
-                            .foregroundStyle(Palette.textSecondary).padding(.top, Metric.spacing("xs"))
+                .font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
+                .padding(.vertical, Metric.spacing("sm"))
+                // The sentence, then the link inline after it, wrapping as the web's text does: word by word, each
+                // carrying its space. Read as one sentence, then the link.
+                let words = "Disconnecting or deleting a note never deletes files from your storage.".split(separator: " ")
+                FlowLayout(alignment: .firstTextBaseline) {
+                    ForEach(Array(words.enumerated()), id: \.offset) { index, word in
+                        Text("\(word) ").storageMuted()
+                            .accessibilityLabel(words.joined(separator: " "))
+                            .accessibilityHidden(index > 0)
                     }
-                    .font(Metric.font("sm")).foregroundStyle(Palette.textPrimary).padding(.top, Metric.spacing("sm"))
+                    Button { openURL(model.privacyURL) } label: {
+                        Text("Privacy Policy").font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.brand)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
-            if let message { Text(message).font(Metric.font("sm")).foregroundStyle(Palette.textSecondary) }
         }
         .task { await model.loadStorage() }
     }
 
-    private func limitLines(_ limits: JSONValue) -> [String] {
+    /// "Save new uploads to": a radio card per connected account, the chosen one edged in the brand colour.
+    private func destinations(_ connected: [JSONValue]) -> some View {
+        let destination = Media.destination(model.storage)
+        return SettingsSection(title: "Save new uploads to", description: "Files you paste, drop or upload from this device go to this account.") {
+            VStack(spacing: Metric.spacing("sm")) {
+                ForEach(Array(connected.enumerated()), id: \.offset) { _, provider in
+                    let id = provider["provider"]?.string ?? ""
+                    let chosen = destination == id
+                    // A radio in its label, as the web's `.destination` is: the whole card chooses it.
+                    Toggle(isOn: Binding(get: { chosen }, set: { if $0 { choose(id) } })) {
+                        HStack(spacing: Metric.spacing("md")) {
+                            FGStorageProviderIcon(provider: id, size: StorageProviderCard.destinationIcon)
+                            VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                                Text(Media.label(id)).font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                                Text(provider["account_label"]?.string ?? "").storageMuted()
+                            }
+                            Spacer(minLength: 0)
+                        }
+                    }
+                    .toggleStyle(FGRadioStyle())
+                    .disabled(busy)
+                    .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, Metric.spacing("md"))
+                    .frame(minHeight: StorageProviderCard.touchTarget)
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("md"))
+                        .strokeBorder(chosen ? Palette.brand : ThemeColor("color-border-card"), lineWidth: 1))
+                }
+            }
+            .padding(.top, Metric.spacing("sm"))
+        }
+    }
+
+    private func limitLines(_ limits: JSONValue?) -> [String] {
         var lines: [String] = []
-        if let bytes = limits["max_file_bytes"]?.number { lines.append("Up to \(ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .binary)) per file") }
-        if let count = limits["max_attachments"]?.number { lines.append("Up to \(Int(count)) attachments per note") }
+        if let bytes = limits?["max_file_bytes"]?.number, bytes > 0 { lines.append("Up to \(Self.formatBytes(bytes)) per file") }
+        if let count = limits?["max_attachments"]?.number, count > 0 { lines.append("Up to \(Int(count)) attachments per note") }
         lines.append("JPEG, PNG, WebP and GIF pictures; MP4 and WebM video; MP3, M4A, WAV, FLAC and OGG audio")
         lines.append("Attachments need an internet connection; note text still works offline")
         return lines
     }
 
-    private func status(_ provider: JSONValue) -> String {
-        if provider["configured"]?.bool == false { return "Not available on this server" }
-        switch provider["status"]?.string {
-        case "reconnect_required": return "Reconnect to keep using it"
-        default: return provider["connected"]?.bool == true ? "Connected" : "Not connected"
-        }
+    /// The web's formatBytes: whole MB, or GB to one place from 1024 MB.
+    static func formatBytes(_ bytes: Double) -> String {
+        let mib = bytes / (1024 * 1024)
+        return mib >= 1024 ? String(format: "%.1f GB", mib / 1024) : "\(Int(mib.rounded())) MB"
     }
 
     /// openConsent: the provider's consent in the system sign-in window, back on "fractalgoals://".
@@ -699,13 +877,161 @@ struct StorageSettingsPage: View {
         run {
             guard let url = try await model.consentURL(provider) else { return }
             let ended = try await webAuthenticationSession.authenticate(using: url, callbackURLScheme: "fractalgoals")
-            let result = try await model.finishConnecting(provider, callback: ended)
-            message = result == "connected" ? "\(Self.name(provider)) connected" : "Not connected (\(result))"
+            status = Self.result(provider, try await model.finishConnecting(provider, callback: ended))
+        }
+    }
+
+    private func disconnect(_ provider: String) {
+        run {
+            try await model.disconnect(provider)
+            status = (true, "\(Media.label(provider)) disconnected.")
+        }
+    }
+
+    private func choose(_ provider: String) {
+        run {
+            try await model.setDestination(provider)
+            status = (true, "New uploads will be saved to \(Media.label(provider)).")
         }
     }
 
     private func run(_ action: @escaping () async throws -> Void) {
-        Task { do { message = nil; try await action() } catch { message = OnlineAction.message(error) } }
+        Task {
+            busy = true
+            defer { busy = false }
+            do { status = nil; try await action() } catch { status = (false, OnlineAction.message(error)) }
+        }
+    }
+}
+
+/// StorageConnectionsPanel's ProviderCard: the provider's mark, name and status badge, the account, then what
+/// its status calls for.
+struct StorageProviderCard: View {
+    let provider: JSONValue
+    let busy: Bool
+    let connect: (String) -> Void
+    let disconnect: (String) -> Void
+    @State private var confirming = false
+
+    static let icon: CGFloat = 28 // web: client/src/components/settings/StorageConnectionsPanel.jsx ProviderCard StorageProviderIcon size
+    static let destinationIcon: CGFloat = 20 // web: client/src/components/settings/StorageConnectionsPanel.jsx destinations StorageProviderIcon size
+    static let touchTarget: CGFloat = 44 // web: client/src/components/settings/StorageConnectionsPanel.module.css .destination
+    static let detailsRowGap: CGFloat = 6 // web: client/src/components/settings/StorageConnectionsPanel.module.css .details
+    static let panelLineHeight: CGFloat = 1.5 // web: client/src/components/settings/StorageConnectionsPanel.module.css .panel
+
+    /// STATUS_BADGES.
+    static let badges: [String: (String, FGBadge.Variant)] = [
+        "active": ("Connected", .success), "reconnect_required": ("Needs reconnecting", .warning),
+        "disconnected": ("Disconnected", .neutral), "not_connected": ("Not connected", .neutral), "unavailable": ("Unavailable", .neutral),
+    ]
+
+    var body: some View {
+        let id = provider["provider"]?.string ?? ""
+        let label = Media.label(id)
+        let status = provider["status"]?.string ?? ""
+        let count = Int(provider["attachment_count"]?.number ?? 0)
+        let account = provider["account_label"]?.string
+        let (badge, variant) = Self.badges[status] ?? (status, .neutral)
+        VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+            HStack(spacing: Metric.spacing("sm")) {
+                FGStorageProviderIcon(provider: id, size: Self.icon)
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: Metric.spacing("sm")) {
+                        Text(label).font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                            .accessibilityAddTraits(.isHeader)
+                        Spacer(minLength: 0)
+                        FGBadge(badge, variant: variant, size: .sm)
+                    }
+                    if let account, ["active", "reconnect_required"].contains(status) {
+                        Text(account).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary).lineLimit(1).truncationMode(.tail)
+                    }
+                }
+            }
+            if status == "unavailable" {
+                Text("\(label) isn’t available on this deployment yet.").storageMuted()
+            }
+            if status == "active" {
+                Grid(alignment: .leading, horizontalSpacing: Metric.spacing("md"), verticalSpacing: Self.detailsRowGap) {
+                    detail("Uploads to", StorageSettingsPage.copy[id]?.uploadFolder ?? "")
+                    if let since = provider["connected_at"]?.string.flatMap(SessionCardContent.parseDate) {
+                        detail("Since", since.formatted(.dateTime.month(.abbreviated).day().year()))
+                    }
+                    detail("Used by", Self.attachments(count))
+                }
+                .font(Metric.font("xs"))
+                .panelLines("xs")
+                if confirming {
+                    VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                        Text("\(count > 0 ? "\(Self.attachments(count)) will stop displaying until you reconnect. " : "")Your files stay in \(label), and Fractal Goals’ access is revoked.")
+                            .font(Metric.font("xs")).foregroundStyle(Palette.textPrimary).fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: Metric.spacing("sm")) {
+                            Button("Cancel") { confirming = false }.buttonStyle(.fg(.secondary, size: .sm)).disabled(busy)
+                            Button("Disconnect") { disconnect(id) }.buttonStyle(.fg(.danger, size: .sm)).disabled(busy)
+                        }
+                    }
+                    .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, Metric.spacing("md"))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(ThemeColor("color-bg-elevated"), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel("Confirm disconnecting \(label)")
+                } else {
+                    actions { Button("Disconnect \(label)") { confirming = true }.buttonStyle(.fg(.secondary, size: .sm)).disabled(busy) }
+                }
+            }
+            if status == "reconnect_required" {
+                Text("Access to \(account ?? label) expired or was removed in \(label).\(count > 0 ? " \(Self.attachments(count)) can’t display until you reconnect." : "")")
+                    .font(Metric.font("xs")).foregroundStyle(ThemeColor("color-warning")).fixedSize(horizontal: false, vertical: true)
+            }
+            if status == "disconnected" && count > 0 {
+                Text("\(Self.attachments(count)) from \(account ?? label) can’t display until you reconnect that account.").storageMuted()
+            }
+            if ["not_connected", "disconnected", "reconnect_required"].contains(status) {
+                Text(StorageSettingsPage.copy[id]?.scope ?? "").storageMuted()
+                actions {
+                    Button(status == "not_connected" ? "Connect \(label)" : "Reconnect \(label)") { connect(id) }
+                        .buttonStyle(.fg(.primary, size: .sm)).disabled(busy)
+                }
+            }
+        }
+        .padding(Metric.spacing("md"))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ThemeColor("color-bg-card-alt"), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md"))
+            .strokeBorder(status == "reconnect_required" ? ThemeColor("color-warning") : ThemeColor("color-border-card"), lineWidth: 1))
+    }
+
+    static func attachments(_ count: Int) -> String { "\(count) attachment\(count == 1 ? "" : "s")" }
+
+    /// `.details`: the term in secondary text, the value beside it on one line.
+    private func detail(_ term: String, _ value: String) -> some View {
+        GridRow {
+            Text(term).foregroundStyle(Palette.textSecondary)
+            Text(value).foregroundStyle(Palette.textPrimary).lineLimit(1).truncationMode(.tail)
+        }
+    }
+
+    /// `.card > .actions`: on the card's bottom edge, over a rule.
+    private func actions<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        HStack(spacing: Metric.spacing("sm")) { content() }
+            .padding(.top, Metric.spacing("md"))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay(alignment: .top) { Rectangle().fill(ThemeColor("color-border-card")).frame(height: 1) }
+    }
+}
+
+private extension Text {
+    /// StorageConnectionsPanel `.muted`.
+    @MainActor func storageMuted() -> some View {
+        font(Metric.font("xs")).foregroundStyle(Palette.textSecondary).fixedSize(horizontal: false, vertical: true)
+            .panelLines("xs")
+    }
+}
+
+private extension View {
+    /// StorageConnectionsPanel `.panel`: every line in it 1.5 of its type size.
+    @MainActor func panelLines(_ size: String) -> some View {
+        let points = Metric.fontSize(size)
+        return lineHeight(points, points * StorageProviderCard.panelLineHeight)
     }
 }
 

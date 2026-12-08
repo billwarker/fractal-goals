@@ -1,11 +1,11 @@
 {
   "about": "Places FractalUI builds by hand what a shared component does, per file (apple/scripts/check-native-reuse.mjs). Budgets only fall.",
-  "total": 1061,
+  "total": 959,
   "byKind": {
-    "handText": 839,
-    "plainButton": 189,
-    "systemMenu": 15,
-    "spinner": 8,
+    "handText": 769,
+    "plainButton": 161,
+    "systemMenu": 13,
+    "spinner": 6,
     "closeGlyph": 7,
     "systemDialog": 3
   },
@@ -35,8 +35,8 @@
     "apple/FractalKit/Sources/FractalUI/Notes/NotesFilterPane.swift": 33,
     "apple/FractalKit/Sources/FractalUI/Notes/NotesView.swift": 9,
     "apple/FractalKit/Sources/FractalUI/Programs/ProgramForms.swift": 12,
-    "apple/FractalKit/Sources/FractalUI/Programs/ProgramsView.swift": 120,
-    "apple/FractalKit/Sources/FractalUI/Programs/SessionPlanEditor.swift": 49,
+    "apple/FractalKit/Sources/FractalUI/Programs/ProgramsView.swift": 25,
+    "apple/FractalKit/Sources/FractalUI/Programs/SessionPlanEditor.swift": 43,
     "apple/FractalKit/Sources/FractalUI/Root/AppHeader.swift": 10,
     "apple/FractalKit/Sources/FractalUI/Root/RootView.swift": 5,
     "apple/FractalKit/Sources/FractalUI/Root/SignInView.swift": 13,
@@ -54,6 +54,6 @@
     "apple/FractalKit/Sources/FractalUI/Sessions/CreateSessionView.swift": 45,
     "apple/FractalKit/Sources/FractalUI/Sessions/SessionsFilterPane.swift": 12,
     "apple/FractalKit/Sources/FractalUI/Sessions/SessionsView.swift": 25,
-    "apple/FractalKit/Sources/FractalUI/Settings/SettingsView.swift": 48
+    "apple/FractalKit/Sources/FractalUI/Settings/SettingsView.swift": 47
   }
 }

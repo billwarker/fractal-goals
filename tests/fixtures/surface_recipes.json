@@ -16,7 +16,11 @@
     "scroll": "{to}: the element whose text starts with `to`, scrolled into view.",
     "checkpoint": "A name: what is open now is recorded as `<id>#<name>` (frame, parts, screenshots), then the steps go on. Takes the recipe's surface, or its own `surface` and `region`. States in the catalogue are covered by `<id>#<name>`. Its `states` lists the catalogue states it shows, as `<component>#<state id>` (`*` matches any text; parity-states.mjs prints the ids).",
     "region": "With `surface: \"region\"`: the part of the page marked `data-parity-region=\"<name>\"` on the web and `.parityRegion(\"<name>\")` in the app, measured as an overlay is.",
-    "clock": "\"theme\": the web runs the recipe at an hour that keeps the run's theme (noon light, 23:00 dark), for steps that change the theme by the time of day, as the app's test appearance holds it."
+    "clock": "\"theme\": the web runs the recipe at an hour that keeps the run's theme (noon light, 23:00 dark), for steps that change the theme by the time of day, as the app's test appearance holds it.",
+    "network": "{hold, fail}: lists of API path fragments, set before the page opens. A request whose path contains a held fragment waits until released; one containing a failed fragment answers 500 (`{\"error\": \"Test failure\"}`). For loading and error states. The web routes it; the app's UI-test transport does (apple/App/Sources/UITestNetwork.swift; the app's own runner only).",
+    "hold": "An API path fragment: requests to it wait from now until `release`.",
+    "fail": "An API path fragment: requests to it answer 500 from now until `release`.",
+    "release": "true: held requests go on, and no request is held or failed any more."
   },
   "recipes": [
     {
@@ -1096,6 +1100,220 @@
       "open": "manage-session-templates",
       "steps": [],
       "surface": "page"
+    },
+    {
+      "id": "settings.general",
+      "component": "settings/GeneralSettings",
+      "covers": [
+        "settings/SettingsSection"
+      ],
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "General"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "settings.goal-characteristics",
+      "component": "GoalCharacteristicsSettings",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "Goal Characteristics"
+          }
+        },
+        {
+          "checkpoint": "levels"
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "settings.account",
+      "component": "settings/AccountSettings",
+      "covers": [
+        "settings/DeviceList"
+      ],
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "Account"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "settings.account-loading",
+      "component": "settings/AccountSettings",
+      "open": "goals",
+      "network": {
+        "hold": [
+          "account/usage"
+        ]
+      },
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "Account"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "settings.ai",
+      "component": "agent/AgentConnectionsPanel",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "AI Connections"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "settings.ai-loading",
+      "component": "agent/AgentConnectionsPanel",
+      "open": "goals",
+      "network": {
+        "hold": [
+          "agent/"
+        ]
+      },
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "AI Connections"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "settings.ai-error",
+      "component": "agent/AgentConnectionsPanel",
+      "open": "goals",
+      "network": {
+        "fail": [
+          "agent/"
+        ]
+      },
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "AI Connections"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "settings.storage",
+      "component": "settings/StorageConnectionsPanel",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "Cloud Storage"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "settings.storage-loading",
+      "component": "settings/StorageConnectionsPanel",
+      "open": "goals",
+      "network": {
+        "hold": [
+          "storage/connections"
+        ]
+      },
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "Cloud Storage"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "settings.storage-error",
+      "component": "settings/StorageConnectionsPanel",
+      "open": "goals",
+      "network": {
+        "fail": [
+          "storage/connections"
+        ]
+      },
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "Cloud Storage"
+          }
+        }
+      ],
+      "surface": "modal"
     }
   ]
 }

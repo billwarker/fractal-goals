@@ -11,9 +11,10 @@ struct ToggleTabs: View {
     @Binding var value: String
     var compact = false
     var size: FGToggleTabs<String>.Size = .fill
+    var radio = false
 
     var body: some View {
-        FGToggleTabs(items: items, selection: $value, size: compact ? .compact : size)
+        FGToggleTabs(items: items, selection: $value, size: compact ? .compact : size, radio: radio)
             .fixedSize(horizontal: compact, vertical: false)
     }
 }

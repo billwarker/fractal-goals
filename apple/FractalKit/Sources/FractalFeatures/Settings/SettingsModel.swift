@@ -33,11 +33,12 @@ public final class SettingsModel {
         ("sync", "Sync", "Pending and refused changes on this device"),
     ]
 
-    public var fractals: [(id: String, name: String)] {
+    /// The account's fractals, in the order the fractal list shows them (as /fractals returns them).
+    public var fractals: [SelectionModel.Fractal] {
         let all = (try? app.account?.mirror.entities("goal")) ?? []
         return all.filter { ($0.data["attributes"]?["parent_id"] ?? .null).isNull }
-            .map { ($0.id, $0.data["name"]?.string ?? "Fractal") }
-            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+            .map(SelectionModel.fractal)
+            .sorted { ($0.createdAt ?? .distantPast, $0.id) < ($1.createdAt ?? .distantPast, $1.id) }
     }
 
     public func goalLevels() -> [JSONValue] {
@@ -96,6 +97,15 @@ public final class SettingsModel {
     public var animatedIcons: Bool {
         get { app.animatedIcons }
         set { app.animatedIcons = newValue }
+    }
+
+    /// PrivacySettings: product analytics are shared unless the account turned them off
+    /// (usePageViewTelemetry.js usageAnalyticsAllowed).
+    public var usageAnalytics: Bool { user?["preferences"]?["usage_analytics"]?.bool != false }
+
+    public func setUsageAnalytics(_ allowed: Bool) async throws {
+        let updated = try await OnlineAction.send(app, "PATCH", "auth/preferences", body: ["preferences": ["usage_analytics": .bool(allowed)]])
+        if let updated { app.updateUser(updated) }
     }
 
     /// The fractal's `progress_settings`, from its root goal.
@@ -201,8 +211,17 @@ public final class SettingsModel {
 
     // MARK: Cloud storage
 
+    /// The Privacy Policy on the web, which Cloud Storage's limits link to.
+    public var privacyURL: URL { app.configuration.baseURL.appending(path: "privacy") }
+
+    /// The storage connections read: what it holds, whether it's still asking, and the server's refusal.
+    private var storageRead: CachedRead?
+    public var storageLoading: Bool { storageRead?.loading ?? true }
+    public var storageFailure: String? { storageRead?.failure }
+
     public func loadStorage() async {
-        let read = Media.connections(app)
+        let read = storageRead ?? Media.connections(app)
+        storageRead = read
         await read.load()
         storage = read.value
     }

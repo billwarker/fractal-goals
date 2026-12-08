@@ -180,6 +180,12 @@ public final class AppModel {
     }
 
     /// Signed in with this account and no network, for previews and snapshot tests.
+    /// The signed-in user as the server answered a change to them (Settings → Privacy), when it's the same user.
+    public func updateUser(_ updated: JSONValue) {
+        guard updated["id"] != nil, updated["id"] == user?["id"] else { return }
+        user = updated
+    }
+
     package func preview(account: AccountSync, user: JSONValue) {
         self.account = account
         self.user = user

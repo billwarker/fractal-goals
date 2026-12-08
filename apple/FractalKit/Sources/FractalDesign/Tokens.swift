@@ -92,6 +92,10 @@ public enum Palette {
 public enum Metric {
     public static func spacing(_ name: String) -> CGFloat { CGFloat(DesignTokens.shared.spacing[name] ?? 8) }
     public static func radius(_ name: String) -> CGFloat { CGFloat(DesignTokens.shared.radius[name] ?? 8) }
+    /// A web type size (a `--font-size-*` token) in points, for working out a line height from it.
+    public static func fontSize(_ name: String) -> CGFloat { CGFloat(DesignTokens.shared.fontSize[name] ?? 15) }
+    /// A web line height (a `--line-height-*` token), as a multiple of the type size.
+    public static func lineHeight(_ name: String) -> CGFloat { CGFloat(DesignTokens.shared.lineHeight[name] ?? 1.55) }
     /// A web type size (a `--font-size-*` token) in DM Sans, the web's typeface, growing with Dynamic Type.
     public static func font(_ name: String, weight: Font.Weight = .regular) -> Font {
         font(size: DesignTokens.shared.fontSize[name] ?? 15, weight: weight)

@@ -166,7 +166,7 @@ struct AnalyticsFiltersPane: View {
                 Spacer()
                 Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.textSecondary)
             }
-            .settingsField()
+            .settingsField(.compact)
         }
         .buttonStyle(.plain)
     }
@@ -219,7 +219,7 @@ struct AnalyticsChartControls: View {
                 grain
                 label("Group by")
                 SettingsSelect(options: [("", "Nothing"), ("template", "Session template"), ("programDay", "Program day")],
-                               value: binding("groupBy", ""))
+                               value: binding("groupBy", ""), size: .compact)
             case ("activities", "activityTrends"):
                 label("Measure")
                 ToggleTabs(items: [("count", "Activities"), ("duration", "Time")], value: binding("measure", "count"))
@@ -246,7 +246,7 @@ struct AnalyticsChartControls: View {
                     label("Metric")
                     SettingsSelect(options: metrics.compactMap { metric in metric["id"]?.string.map { ($0, metric["name"]?.string ?? "") } },
                                    value: Binding(get: { model.state["metric"]?.string ?? metrics.first { $0["track_progress"]?.bool != false }?["id"]?.string ?? "" },
-                                                  set: { model.state["metric"] = .string($0) }))
+                                                  set: { model.state["metric"] = .string($0) }), size: .compact)
                 }
             default:
                 label("This chart has no settings.")

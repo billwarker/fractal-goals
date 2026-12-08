@@ -40,6 +40,9 @@ enum RecipeDriver {
             struct Scroll: Decodable { let to: String }
 
             let tap: Target?
+            let hold: String?
+            let fail: String?
+            let release: Bool?
             let press: Target?
             let type: Field?
             let clear: Field?
@@ -59,6 +62,13 @@ enum RecipeDriver {
         let steps: [Step]
         let surface: String
         let region: String?
+        /// Requests held or failed from before the page opens.
+        let network: Network?
+
+        struct Network: Decodable {
+            let hold: [String]?
+            let fail: [String]?
+        }
 
         var kind: String { Recipe.marker(surface, region) }
 
@@ -129,6 +139,9 @@ enum RecipeDriver {
             do {
                 // A saved session another server's database doesn't know signs the app out once it syncs.
                 if model.phase != .ready { try await signedIn(model) }
+                UITestRequests.shared.release()
+                recipe.network?.hold?.forEach(UITestRequests.shared.hold)
+                recipe.network?.fail?.forEach(UITestRequests.shared.fail)
                 try await open(recipe.open.hasPrefix("/") ? recipe.open : "/sweep-showcase-root/\(recipe.open)", theme: theme)
                 if dump { try describe(elements()).write(to: folder.appending(path: "\(recipe.id).before.txt"), atomically: true, encoding: .utf8) }
                 for step in recipe.steps {
@@ -142,8 +155,10 @@ enum RecipeDriver {
                 }
                 key = recipe.id
                 results[key] = try await capture(recipe.kind, as: key, to: folder)
+                UITestRequests.shared.release()
             } catch {
                 results[key] = ["error": "\(error)"]
+                UITestRequests.shared.release()
                 if dump { try? describe(elements()).write(to: folder.appending(path: "\(recipe.id).failed.txt"), atomically: true, encoding: .utf8) }
             }
         }
@@ -153,9 +168,18 @@ enum RecipeDriver {
 
     /// What's open now (the surface marked `parity.<kind>`), measured and captured as `key`.
     private static func capture(_ kind: String, as key: String, to folder: URL) async throws -> [String: Any] {
-        let frame = try await surface(kind)
+        var frame = try await surface(kind)
+        // Inline loading states ("Loading usage…") cleared first, as the web runner waits for them, unless the
+        // recipe holds requests to see one.
+        if !UITestRequests.shared.holding {
+            try? await until(seconds: 5, "loading to finish") {
+                !visibleTexts(of: kind, in: frame).contains { $0.hasPrefix("Loading") || $0.contains(", Loading") }
+            }
+            frame = try await surface(kind)
+        }
         let screen = window?.bounds ?? .zero
-        let contents = await parts(of: kind, in: frame)
+        var said: [String] = []
+        let contents = await parts(of: kind, in: frame, texts: &said)
         // `#` would end a URL in the report (surface-recipes.mjs fileName).
         let file = key.replacingOccurrences(of: "#", with: "~")
         if let image = screenshot() {
@@ -163,13 +187,28 @@ enum RecipeDriver {
             try crop(image, to: frame)?.pngData()?.write(to: folder.appending(path: "\(file).png"))
         }
         return ["x": frame.minX, "y": frame.minY, "width": frame.width, "height": frame.height,
-                "screenWidth": screen.width, "screenHeight": screen.height, "parts": contents]
+                "screenWidth": screen.width, "screenHeight": screen.height, "parts": contents, "texts": said]
+    }
+
+    /// Everything the surface says on screen now (each element's label), for the web's messages to be found in.
+    private static func visibleTexts(of surfaceKind: String, in surface: CGRect) -> [String] {
+        let all = hostedElements()
+        guard let marker = all.last(where: { identifier($0.element) == "parity.\(surfaceKind)" }) else { return [] }
+        let own = marker.panel.map { panel in all.filter { $0.panel === panel } } ?? all.filter { $0.host === marker.host }
+        return own.map(\.element).compactMap { element in
+            let frame = element.accessibilityFrame
+            guard surface.contains(CGPoint(x: frame.midX, y: frame.midY)), let label = element.accessibilityLabel, !label.isEmpty else { return nil }
+            return label
+        }
     }
 
     // MARK: Steps
 
     private static func perform(_ step: Recipe.Step) async throws {
         if let target = step.tap { return try await tap(target) }
+        if let fragment = step.hold { return UITestRequests.shared.hold(fragment) }
+        if let fragment = step.fail { return UITestRequests.shared.fail(fragment) }
+        if step.release == true { return UITestRequests.shared.release() }
         if let target = step.press { return try await press(target) }
         if let field = step.type {
             let responder = try await focus(field.field)
@@ -422,7 +461,7 @@ enum RecipeDriver {
     /// toggles, each with its accessible name and box within the surface.
     /// Only the surface's own: the elements in the group `.paritySurface` makes of the panel (`parity.panel.<kind>`),
     /// or failing that its hosting view, not the page showing through behind it.
-    private static func parts(of surfaceKind: String, in surface: CGRect) async -> [[String: Any]] {
+    private static func parts(of surfaceKind: String, in surface: CGRect, texts: inout [String]) async -> [[String: Any]] {
         // SwiftUI leaves what's scrolled out of sight out of the accessibility tree, where the web lists the
         // whole panel: scroll the surface's own scroll view through, a screenful at a time, and place each part
         // where it sits in the content, as the web's boxes are.
@@ -445,6 +484,8 @@ enum RecipeDriver {
             // On subsequent scroll offsets, skip anything outside the scroll view's bounds: headers/footers
             // were already captured at `top`, and scrolled-past children can still report frames overlapping them.
             let scrolling = scroll.map { $0.convert($0.bounds, to: nil).offsetBy(dx: -surface.minX, dy: -surface.minY) }
+            // And what it says, the whole way down.
+            for text in visibleTexts(of: surfaceKind, in: surface) where !texts.contains(text) { texts.append(text) }
             for part in visibleParts(of: surfaceKind, in: surface) {
                 var part = part
                 let x = part["x"] as? CGFloat ?? 0

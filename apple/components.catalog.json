@@ -3859,12 +3859,17 @@
       "usedBy": 1,
       "imports": [],
       "webHash": "db27d35a4911dfed",
-      "native": null,
+      "native": "FractalUI/Primitives/FGStorageProviderIcon.swift#FGStorageProviderIcon",
       "status": "missing",
       "gallery": [
         "icon.storageProvider"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "db27d35a4911dfed",
+        "commit": "1bb418d62d59",
+        "method": "mapped",
+        "date": "2026-12-08"
+      },
       "stateSummary": {
         "total": 0,
         "uncovered": 0
