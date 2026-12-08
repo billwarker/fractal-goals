@@ -233,7 +233,10 @@
         {
           "id": "shows:dirty",
           "kind": "shows",
-          "source": "client/src/components/GoalCharacteristicsSettings.jsx:39"
+          "source": "client/src/components/GoalCharacteristicsSettings.jsx:39",
+          "coveredBy": [
+            "settings.goal-characteristics#shape-chosen"
+          ]
         },
         {
           "id": "shows:customized (2)",
@@ -243,7 +246,10 @@
         {
           "id": "attr:aria-checked=selected",
           "kind": "attr",
-          "source": "client/src/components/GoalCharacteristicsSettings.jsx:130"
+          "source": "client/src/components/GoalCharacteristicsSettings.jsx:130",
+          "coveredBy": [
+            "settings.goal-characteristics#level-open"
+          ]
         },
         {
           "id": "css:.input:focus-visible",
@@ -286,7 +292,10 @@
         {
           "id": "css:.shape[aria-checked='true']",
           "kind": "css",
-          "source": "client/src/components/GoalCharacteristicsSettings.module.css:129"
+          "source": "client/src/components/GoalCharacteristicsSettings.module.css:129",
+          "coveredBy": [
+            "settings.goal-characteristics#shape-chosen"
+          ]
         },
         {
           "id": "css:.shape:focus-visible",
@@ -1169,22 +1178,34 @@
         {
           "id": "shows:embeddedProvidersQuery.isLoading",
           "kind": "shows",
-          "source": "client/src/components/agent/AgentConnectionsPanel.jsx:61"
+          "source": "client/src/components/agent/AgentConnectionsPanel.jsx:61",
+          "coveredBy": [
+            "settings.ai-loading"
+          ]
         },
         {
           "id": "shows:embeddedProvidersQuery.isError",
           "kind": "shows",
-          "source": "client/src/components/agent/AgentConnectionsPanel.jsx:62"
+          "source": "client/src/components/agent/AgentConnectionsPanel.jsx:62",
+          "coveredBy": [
+            "settings.ai-error"
+          ]
         },
         {
           "id": "shows:!embeddedProvidersQuery.isLoading && !embeddedProvidersQuery.isError",
           "kind": "shows",
-          "source": "client/src/components/agent/AgentConnectionsPanel.jsx:63"
+          "source": "client/src/components/agent/AgentConnectionsPanel.jsx:63",
+          "coveredBy": [
+            "settings.ai"
+          ]
         },
         {
           "id": "shows:enabled",
           "kind": "shows",
-          "source": "client/src/components/agent/AgentConnectionsPanel.jsx:89"
+          "source": "client/src/components/agent/AgentConnectionsPanel.jsx:89",
+          "coveredBy": [
+            "settings.ai"
+          ]
         },
         {
           "id": "shows:enabled && endpoint",
@@ -1194,22 +1215,34 @@
         {
           "id": "shows:enabled (2)",
           "kind": "shows",
-          "source": "client/src/components/agent/AgentConnectionsPanel.jsx:104"
+          "source": "client/src/components/agent/AgentConnectionsPanel.jsx:104",
+          "coveredBy": [
+            "settings.ai"
+          ]
         },
         {
           "id": "shows:connectionsQuery.isLoading",
           "kind": "shows",
-          "source": "client/src/components/agent/AgentConnectionsPanel.jsx:124"
+          "source": "client/src/components/agent/AgentConnectionsPanel.jsx:124",
+          "coveredBy": [
+            "settings.ai-loading"
+          ]
         },
         {
           "id": "shows:connectionsQuery.isError",
           "kind": "shows",
-          "source": "client/src/components/agent/AgentConnectionsPanel.jsx:125"
+          "source": "client/src/components/agent/AgentConnectionsPanel.jsx:125",
+          "coveredBy": [
+            "settings.ai-error"
+          ]
         },
         {
           "id": "shows:!connectionsQuery.isLoading && !connectionsQuery.isError && connections…",
           "kind": "shows",
-          "source": "client/src/components/agent/AgentConnectionsPanel.jsx:130"
+          "source": "client/src/components/agent/AgentConnectionsPanel.jsx:130",
+          "coveredBy": [
+            "settings.ai"
+          ]
         },
         {
           "id": "shows:revoke.isError",
@@ -1219,7 +1252,10 @@
         {
           "id": "message:role=alert",
           "kind": "message",
-          "source": "client/src/components/agent/AgentConnectionsPanel.jsx:62"
+          "source": "client/src/components/agent/AgentConnectionsPanel.jsx:62",
+          "coveredBy": [
+            "settings.ai-error"
+          ]
         },
         {
           "id": "message:role=status",
@@ -1229,7 +1265,10 @@
         {
           "id": "message:role=alert (2)",
           "kind": "message",
-          "source": "client/src/components/agent/AgentConnectionsPanel.jsx:126"
+          "source": "client/src/components/agent/AgentConnectionsPanel.jsx:126",
+          "coveredBy": [
+            "settings.ai-error"
+          ]
         },
         {
           "id": "message:role=alert (3)",
@@ -8001,7 +8040,10 @@
         {
           "id": "shows:isMobile",
           "kind": "shows",
-          "source": "client/src/components/modals/SettingsModal.jsx:170"
+          "source": "client/src/components/modals/SettingsModal.jsx:170",
+          "coveredBy": [
+            "settings.modal"
+          ]
         },
         {
           "id": "attr:aria-selected=id === activeId",
@@ -11366,6 +11408,10 @@
       "webHash": "6b4f5d9b9d41baa6",
       "native": "FractalUI/Programs/ProgramOverview.swift#ProgramOverview",
       "status": "partial",
+      "recipes": [
+        "programs.overview-loading",
+        "programs.overview-error"
+      ],
       "verified": {
         "webHash": "6b4f5d9b9d41baa6",
         "commit": "2f871e895ef5",
@@ -12954,7 +13000,9 @@
       "native": "FractalUI/Programs/ProgramDaysView.swift#ProgramDaysView",
       "status": "partial",
       "recipes": [
-        "programs.days-view"
+        "programs.days-view",
+        "programs.days-loading",
+        "programs.days-error"
       ],
       "verified": {
         "webHash": "8b912a423ae2d4fd",
@@ -14556,17 +14604,26 @@
         {
           "id": "shows:!accountUsage",
           "kind": "shows",
-          "source": "client/src/components/settings/AccountSettings.jsx:75"
+          "source": "client/src/components/settings/AccountSettings.jsx:75",
+          "coveredBy": [
+            "settings.account-loading"
+          ]
         },
         {
           "id": "shows:accountUsage",
           "kind": "shows",
-          "source": "client/src/components/settings/AccountSettings.jsx:76"
+          "source": "client/src/components/settings/AccountSettings.jsx:76",
+          "coveredBy": [
+            "settings.account"
+          ]
         },
         {
           "id": "shows:fractal.id === activeRootId",
           "kind": "shows",
-          "source": "client/src/components/settings/AccountSettings.jsx:106"
+          "source": "client/src/components/settings/AccountSettings.jsx:106",
+          "coveredBy": [
+            "settings.account"
+          ]
         },
         {
           "id": "shows:fractalsLoading",
@@ -14692,7 +14749,10 @@
         {
           "id": "shows:activeRootId",
           "kind": "shows",
-          "source": "client/src/components/settings/GeneralSettings.jsx:148"
+          "source": "client/src/components/settings/GeneralSettings.jsx:148",
+          "coveredBy": [
+            "settings.general"
+          ]
         },
         {
           "id": "shows:capabilities.reminders",
@@ -14785,27 +14845,42 @@
         {
           "id": "shows:description",
           "kind": "shows",
-          "source": "client/src/components/settings/SettingsSection.jsx:12"
+          "source": "client/src/components/settings/SettingsSection.jsx:12",
+          "coveredBy": [
+            "settings.general"
+          ]
         },
         {
           "id": "shows:controlId",
           "kind": "shows",
-          "source": "client/src/components/settings/SettingsSection.jsx:28"
+          "source": "client/src/components/settings/SettingsSection.jsx:28",
+          "coveredBy": [
+            "settings.general"
+          ]
         },
         {
           "id": "shows:description (2)",
           "kind": "shows",
-          "source": "client/src/components/settings/SettingsSection.jsx:31"
+          "source": "client/src/components/settings/SettingsSection.jsx:31",
+          "coveredBy": [
+            "settings.general"
+          ]
         },
         {
           "id": "class:danger when tone === 'danger'",
           "kind": "class",
-          "source": "client/src/components/settings/SettingsSection.jsx:9"
+          "source": "client/src/components/settings/SettingsSection.jsx:9",
+          "coveredBy": [
+            "settings.account"
+          ]
         },
         {
           "id": "class:stacked when stacked",
           "kind": "class",
-          "source": "client/src/components/settings/SettingsSection.jsx:26"
+          "source": "client/src/components/settings/SettingsSection.jsx:26",
+          "coveredBy": [
+            "settings.general"
+          ]
         }
       ],
       "enhancements": [],
@@ -14873,7 +14948,10 @@
         {
           "id": "shows:['not_connected', 'disconnected', 'reconnect_required'].includes(item.s…",
           "kind": "shows",
-          "source": "client/src/components/settings/StorageConnectionsPanel.jsx:97"
+          "source": "client/src/components/settings/StorageConnectionsPanel.jsx:97",
+          "coveredBy": [
+            "settings.storage"
+          ]
         },
         {
           "id": "shows:status",
@@ -14888,17 +14966,26 @@
         {
           "id": "shows:isLoading",
           "kind": "shows",
-          "source": "client/src/components/settings/StorageConnectionsPanel.jsx:156"
+          "source": "client/src/components/settings/StorageConnectionsPanel.jsx:156",
+          "coveredBy": [
+            "settings.storage-loading"
+          ]
         },
         {
           "id": "shows:isError",
           "kind": "shows",
-          "source": "client/src/components/settings/StorageConnectionsPanel.jsx:157"
+          "source": "client/src/components/settings/StorageConnectionsPanel.jsx:157",
+          "coveredBy": [
+            "settings.storage-error"
+          ]
         },
         {
           "id": "shows:!isLoading && !isError",
           "kind": "shows",
-          "source": "client/src/components/settings/StorageConnectionsPanel.jsx:162"
+          "source": "client/src/components/settings/StorageConnectionsPanel.jsx:162",
+          "coveredBy": [
+            "settings.storage"
+          ]
         },
         {
           "id": "shows:connected.length > 1",
@@ -14908,12 +14995,18 @@
         {
           "id": "shows:limits?.max_file_bytes",
           "kind": "shows",
-          "source": "client/src/components/settings/StorageConnectionsPanel.jsx:200"
+          "source": "client/src/components/settings/StorageConnectionsPanel.jsx:200",
+          "coveredBy": [
+            "settings.storage"
+          ]
         },
         {
           "id": "shows:limits?.max_attachments",
           "kind": "shows",
-          "source": "client/src/components/settings/StorageConnectionsPanel.jsx:201"
+          "source": "client/src/components/settings/StorageConnectionsPanel.jsx:201",
+          "coveredBy": [
+            "settings.storage"
+          ]
         },
         {
           "id": "class:success when status.ok",
@@ -14923,7 +15016,10 @@
         {
           "id": "attr:data-status=item.status",
           "kind": "attr",
-          "source": "client/src/components/settings/StorageConnectionsPanel.jsx:42"
+          "source": "client/src/components/settings/StorageConnectionsPanel.jsx:42",
+          "coveredBy": [
+            "settings.storage"
+          ]
         },
         {
           "id": "message:role=alert",
@@ -14933,7 +15029,10 @@
         {
           "id": "message:role=alert (2)",
           "kind": "message",
-          "source": "client/src/components/settings/StorageConnectionsPanel.jsx:158"
+          "source": "client/src/components/settings/StorageConnectionsPanel.jsx:158",
+          "coveredBy": [
+            "settings.storage-error"
+          ]
         },
         {
           "id": "css:.card[data-status='reconnect_required']",

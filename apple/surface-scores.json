@@ -602,6 +602,36 @@
           "painted": 1
         }
       },
+      "settings.ai": {
+        "light": {
+          "score": 0.967,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.97,
+          "painted": 0
+        }
+      },
+      "settings.ai-error": {
+        "light": {
+          "score": 0.962,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.965,
+          "painted": 0
+        }
+      },
+      "settings.ai-loading": {
+        "light": {
+          "score": 0.961,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.964,
+          "painted": 0
+        }
+      },
       "settings.general": {
         "light": {
           "score": 0.976,
@@ -609,6 +639,46 @@
         },
         "dark": {
           "score": 0.985,
+          "painted": 0
+        }
+      },
+      "settings.goal-characteristics": {
+        "light": {
+          "score": 0.961,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.983,
+          "painted": 0
+        }
+      },
+      "settings.goal-characteristics#level-open": {
+        "light": {
+          "score": 0.962,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.98,
+          "painted": 0
+        }
+      },
+      "settings.goal-characteristics#levels": {
+        "light": {
+          "score": 0.962,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.983,
+          "painted": 0
+        }
+      },
+      "settings.goal-characteristics#shape-chosen": {
+        "light": {
+          "score": 0.962,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.979,
           "painted": 0
         }
       },
@@ -628,7 +698,7 @@
           "painted": 0
         },
         "dark": {
-          "score": 0.969,
+          "score": 0.97,
           "painted": 0
         }
       },

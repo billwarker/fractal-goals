@@ -142,13 +142,22 @@ enum RecipeDriver {
                 UITestRequests.shared.release()
                 recipe.network?.hold?.forEach(UITestRequests.shared.hold)
                 recipe.network?.fail?.forEach(UITestRequests.shared.fail)
-                try await open(recipe.open.hasPrefix("/") ? recipe.open : "/sweep-showcase-root/\(recipe.open)", theme: theme)
+                let page = recipe.open.hasPrefix("/") ? recipe.open : "/sweep-showcase-root/\(recipe.open)"
+                do {
+                    try await open(page, theme: theme)
+                } catch where model.phase != .ready {
+                    // Signed out on the way (a sync the server refused the saved session for): in again, and once more.
+                    try await signedIn(model)
+                    try await open(page, theme: theme)
+                }
                 if dump { try describe(elements()).write(to: folder.appending(path: "\(recipe.id).before.txt"), atomically: true, encoding: .utf8) }
                 for step in recipe.steps {
                     if let checkpoint = step.checkpoint {
                         key = "\(recipe.id)#\(checkpoint)"
                         let kind = step.surface.map { Recipe.marker($0, step.region) } ?? recipe.kind
                         results[key] = try await capture(kind, as: key, to: folder)
+                        // Captured: a later step's failure is the recipe's.
+                        key = recipe.id
                     } else {
                         try await perform(step)
                     }

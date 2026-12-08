@@ -1,8 +1,8 @@
 {
-  "about": "How to open each interaction-revealed surface on mobile web and in the iPhone app, on the showcase account (planning/iphone-component-parity-system-2026-11-30.md \u00a74b). Steps name elements by role and accessible name, which both platforms must share: client/scripts/surface-recipes.mjs runs them on the web, apple/App/UITests/SurfaceRecipeTests.swift in the app, and client/scripts/surface-diff.mjs compares the surfaces they open.",
+  "about": "How to open each interaction-revealed surface on mobile web and in the iPhone app, on the showcase account (planning/iphone-component-parity-system-2026-11-30.md §4b). Steps name elements by role and accessible name, which both platforms must share: client/scripts/surface-recipes.mjs runs them on the web, apple/App/UITests/SurfaceRecipeTests.swift in the app, and client/scripts/surface-diff.mjs compares the surfaces they open.",
   "vocabulary": {
     "open": "A page: goals, programs, sessions, analytics, notes, manage-activities, manage-session-templates (under the showcase fractal), or a path from the root (`/` is the fractal list).",
-    "tap.button": "The button whose accessible name starts with this text.",
+    "tap.button": "The button whose accessible name starts with this text (on the web, a <details>' summary containing it too).",
     "tap.text": "The element whose label or text starts with this text.",
     "tap.day": "today: today's cell in the program calendar.",
     "surface": "What opens: modal (a Modal's panel), dropdown (an anchored menu), sheet (a bottom sheet), card (the chosen activity card, in place on the page), region (a marked part of the page: see `region`), page (the whole screen: the web's viewport, the app's safe area; its parts are what's on screen).",
@@ -392,7 +392,10 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "modals/SettingsModal#shows:isMobile"
+      ]
     },
     {
       "id": "notes.filter-activity",
@@ -1120,7 +1123,13 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "settings/GeneralSettings#shows:activeRootId",
+        "settings/SettingsSection#shows:description*",
+        "settings/SettingsSection#shows:controlId",
+        "settings/SettingsSection#class:stacked when stacked"
+      ]
     },
     {
       "id": "settings.goal-characteristics",
@@ -1139,6 +1148,34 @@
         },
         {
           "checkpoint": "levels"
+        },
+        {
+          "tap": {
+            "button": "Ultimate Goal"
+          }
+        },
+        {
+          "checkpoint": "level-open",
+          "states": [
+            "GoalCharacteristicsSettings#attr:aria-checked=selected"
+          ]
+        },
+        {
+          "toggle": {
+            "name": "Square"
+          }
+        },
+        {
+          "checkpoint": "shape-chosen",
+          "states": [
+            "GoalCharacteristicsSettings#shows:dirty",
+            "GoalCharacteristicsSettings#css:.shape[aria-checked='true']"
+          ]
+        },
+        {
+          "tap": {
+            "button": "Ultimate Goal"
+          }
         }
       ],
       "surface": "modal"
@@ -1162,7 +1199,12 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "settings/AccountSettings#shows:accountUsage",
+        "settings/AccountSettings#shows:fractal.id === activeRootId",
+        "settings/SettingsSection#class:danger when tone === 'danger'"
+      ]
     },
     {
       "id": "settings.account-loading",
@@ -1185,7 +1227,10 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "settings/AccountSettings#shows:!accountUsage"
+      ]
     },
     {
       "id": "settings.ai",
@@ -1203,7 +1248,13 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "agent/AgentConnectionsPanel#shows:!embeddedProvidersQuery.isLoading && !embeddedProvidersQuery.isError",
+        "agent/AgentConnectionsPanel#shows:enabled",
+        "agent/AgentConnectionsPanel#shows:enabled (2)",
+        "agent/AgentConnectionsPanel#shows:!connectionsQuery.isLoading*"
+      ]
     },
     {
       "id": "settings.ai-loading",
@@ -1226,7 +1277,11 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "agent/AgentConnectionsPanel#shows:embeddedProvidersQuery.isLoading",
+        "agent/AgentConnectionsPanel#shows:connectionsQuery.isLoading"
+      ]
     },
     {
       "id": "settings.ai-error",
@@ -1249,7 +1304,13 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "agent/AgentConnectionsPanel#shows:embeddedProvidersQuery.isError",
+        "agent/AgentConnectionsPanel#shows:connectionsQuery.isError",
+        "agent/AgentConnectionsPanel#message:role=alert",
+        "agent/AgentConnectionsPanel#message:role=alert (2)"
+      ]
     },
     {
       "id": "settings.storage",
@@ -1267,7 +1328,14 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "settings/StorageConnectionsPanel#shows:!isLoading && !isError",
+        "settings/StorageConnectionsPanel#shows:['not_connected'*",
+        "settings/StorageConnectionsPanel#shows:limits?.max_file_bytes",
+        "settings/StorageConnectionsPanel#shows:limits?.max_attachments",
+        "settings/StorageConnectionsPanel#attr:data-status=item.status"
+      ]
     },
     {
       "id": "settings.storage-loading",
@@ -1290,7 +1358,10 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "settings/StorageConnectionsPanel#shows:isLoading"
+      ]
     },
     {
       "id": "settings.storage-error",
@@ -1313,7 +1384,11 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "settings/StorageConnectionsPanel#shows:isError",
+        "settings/StorageConnectionsPanel#message:role=alert (2)"
+      ]
     },
     {
       "id": "programs.calendar-toolbar",
@@ -1589,6 +1664,80 @@
         }
       ],
       "surface": "modal"
+    },
+    {
+      "id": "programs.overview-loading",
+      "component": "programs/ProgramOverview",
+      "open": "programs",
+      "network": {
+        "hold": [
+          "/metrics"
+        ]
+      },
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Sidebar"
+          }
+        }
+      ],
+      "surface": "sheet"
+    },
+    {
+      "id": "programs.overview-error",
+      "component": "programs/ProgramOverview",
+      "open": "programs",
+      "network": {
+        "fail": [
+          "/metrics"
+        ]
+      },
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Sidebar"
+          }
+        }
+      ],
+      "surface": "sheet"
+    },
+    {
+      "id": "programs.days-loading",
+      "component": "programs/days/ProgramDaysView",
+      "open": "programs",
+      "network": {
+        "hold": [
+          "/plans"
+        ]
+      },
+      "steps": [
+        {
+          "tap": {
+            "text": "Days"
+          }
+        }
+      ],
+      "surface": "region",
+      "region": "programs-days-main"
+    },
+    {
+      "id": "programs.days-error",
+      "component": "programs/days/ProgramDaysView",
+      "open": "programs",
+      "network": {
+        "fail": [
+          "/plans"
+        ]
+      },
+      "steps": [
+        {
+          "tap": {
+            "text": "Days"
+          }
+        }
+      ],
+      "surface": "region",
+      "region": "programs-days-main"
     }
   ]
 }

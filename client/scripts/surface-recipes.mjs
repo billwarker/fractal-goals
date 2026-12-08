@@ -54,7 +54,13 @@ const field = (page, name) => page.getByRole('textbox', { name: startsWith(name)
 
 /** What a tap or press reaches: a button by its name, an element by its text, or today in the calendar. */
 async function reach(page, { button, text, day }) {
-    if (button) return page.getByRole('button', { name: new RegExp(`^${escape(button)}`) }).first();
+    // A <details>' summary is a button too, though Playwright's roles leave it out (its text can start with an
+    // animated icon's <style>, so it's matched anywhere in it).
+    if (button) {
+        return page.getByRole('button', { name: new RegExp(`^${escape(button)}`) })
+            .or(page.locator('summary').filter({ hasText: button }))
+            .filter({ visible: true }).first();
+    }
     if (text) return page.getByText(text, { exact: false }).first();
     if (day === 'today') {
         const today = await page.evaluate(() => {
@@ -144,7 +150,8 @@ function measure(selector) {
         // Anything that chooses a value from a list or a system control (the app's are menus and pickers).
         if (tag === 'select' || role === 'combobox' || tag === 'input' && ['date', 'time', 'datetime-local', 'month', 'week', 'color'].includes(node.type)) return 'picker';
         if (['input', 'textarea'].includes(tag) || ['textbox', 'searchbox'].includes(role)) return 'field';
-        if (tag === 'button' || role === 'button' || tag === 'a' && node.hasAttribute('href')) return 'button';
+        // A <details>' summary is its button, as assistive technology reads it.
+        if (tag === 'button' || role === 'button' || tag === 'summary' || tag === 'a' && node.hasAttribute('href')) return 'button';
         return null;
     };
     const text = (node) => (node?.innerText ?? node?.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -164,7 +171,7 @@ function measure(selector) {
         if (wrapping && ['checkbox', 'radio'].includes(node.type)) return wrapping;
         return node.checkVisibility() && node.getBoundingClientRect().width > 1 ? node : node.labels?.[0] ?? node;
     };
-    const parts = [...element.querySelectorAll('h1,h2,h3,h4,h5,h6,[role],button,a[href],input,textarea,select')]
+    const parts = [...element.querySelectorAll('h1,h2,h3,h4,h5,h6,[role],button,summary,a[href],input,textarea,select')]
         .filter((node) => kindOf(node) && shown(node).checkVisibility() && shown(node).getBoundingClientRect().width > 1
             && !node.closest('[aria-hidden="true"]') && !(node.type === 'hidden'))
         .filter((node) => {
@@ -270,6 +277,8 @@ async function run(shared, theme, recipe) {
             if (each.checkpoint) {
                 key = `${recipe.id}#${each.checkpoint}`;
                 await capture(page, theme, key, target(each.surface ? each : recipe), recipe.component, net.held());
+                // Captured: a later step's failure is the recipe's.
+                key = recipe.id;
             } else {
                 await step(page, each, net);
             }

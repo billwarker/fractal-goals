@@ -91,6 +91,7 @@ final class SurfaceRecipeTests: XCTestCase {
                     if let checkpoint = step.checkpoint {
                         key = "\(recipe.id)#\(checkpoint)"
                         results[key] = try capture(step.surface.map { Recipe.marker($0, step.region) } ?? recipe.marker, as: key, in: app, to: folder)
+                        key = recipe.id
                     } else {
                         try perform(step, in: app)
                     }

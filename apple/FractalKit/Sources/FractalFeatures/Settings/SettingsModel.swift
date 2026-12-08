@@ -14,7 +14,6 @@ public final class SettingsModel {
     public var usageRootIds: Set<String> = []
     public private(set) var devices: [JSONValue] = []
     public private(set) var storage: JSONValue?
-    public private(set) var aiConnections: [JSONValue] = []
     public private(set) var onboarding: JSONValue?
     let app: AppModel
 
@@ -41,33 +40,76 @@ public final class SettingsModel {
             .sorted { ($0.createdAt ?? .distantPast, $0.id) < ($1.createdAt ?? .distantPast, $1.id) }
     }
 
-    public func goalLevels() -> [JSONValue] {
-        app.goalLevels(rootId: rootId).levels
-    }
+    // MARK: AI Connections (AgentConnectionsPanel)
 
-    public func updateLevel(_ levelId: String, fields: [String: JSONValue]) async throws {
-        _ = try await OnlineAction.send(app, "PUT", "goal-levels/\(levelId)", body: .object(fields))
-        await app.syncNow()
-    }
+    /// The deployment's feature flags (useFeatureFlags): off unless the server says on.
+    public private(set) var flags: [String: Bool] = [:]
+    /// The AI products connected to the account; nil while loading.
+    public private(set) var agentConnections: [JSONValue]?
+    public private(set) var agentConnectionsFailure: String?
+    /// The embedded assistant's providers and billing notice; nil while loading.
+    public private(set) var embeddedProviders: JSONValue?
+    public private(set) var embeddedProvidersFailed = false
 
-    public func loadAIConnections() async {
+    public func loadAgent() async {
         guard let api = app.account?.api else { return }
-        if let res = try? await api.get("ai/connections", as: JSONValue.self) {
-            aiConnections = res["connections"]?.array ?? res.array ?? []
+        async let flagsAnswer = try? api.get("feature-flags", as: JSONValue.self)
+        async let providers = Result { try await api.get("agent/embedded/providers", as: JSONValue.self) }
+        async let connections = Result { try await api.get("agent/connections", as: JSONValue.self) }
+        flags = ((await flagsAnswer)?["flags"]?.object ?? [:]).compactMapValues(\.bool)
+        switch await providers {
+        case .success(let value): embeddedProviders = value; embeddedProvidersFailed = false
+        case .failure: embeddedProvidersFailed = true
+        }
+        switch await connections {
+        case .success(let value): agentConnections = value["items"]?.array ?? []; agentConnectionsFailure = nil
+        case .failure(let error): agentConnectionsFailure = (error as? APIError)?.message ?? "Please try again."
         }
     }
 
-    public func createAIConnection(name: String, provider: String, apiKey: String) async throws {
-        _ = try await OnlineAction.send(app, "POST", "ai/connections", body: [
-            "name": .string(name), "provider": .string(provider), "api_key": .string(apiKey),
-        ])
-        await loadAIConnections()
+    /// Revoking blocks the product's future access and stops queued work that hasn't run.
+    public func revokeAgentConnection(_ id: String) async throws {
+        _ = try await OnlineAction.send(app, "DELETE", "agent/connections/\(id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? id)")
+        if let api = app.account?.api, let answer = try? await api.get("agent/connections", as: JSONValue.self) {
+            agentConnections = answer["items"]?.array ?? []
+        }
     }
 
-    public func deleteAIConnection(_ id: String) async throws {
-        _ = try await OnlineAction.send(app, "DELETE", "ai/connections/\(id)")
-        await loadAIConnections()
+    /// The levels Goal Characteristics edits: all but Completed, which has colours of its own.
+    public func goalLevels() -> [JSONValue] {
+        app.goalLevels(rootId: rootId).levels.filter { $0["name"]?.string != "Completed" }
     }
+
+    /// A level's changes, for this fractal when one is open (GoalLevelsContext sends `root_id`), else the defaults.
+    public func updateLevel(_ levelId: String, fields: [String: JSONValue]) async throws {
+        var body = fields
+        if let rootId { body["root_id"] = .string(rootId) }
+        _ = try await OnlineAction.send(app, "PUT", "goal-levels/\(levelId)", body: .object(body))
+        await app.syncNow()
+    }
+
+    /// A level back to the system's characteristics.
+    public func resetLevel(_ levelId: String) async throws {
+        _ = try await OnlineAction.send(app, "DELETE", "goal-levels/\(levelId)")
+        await app.syncNow()
+    }
+
+    /// Completed goals' colours: the account's, else the web's greens.
+    public var completedColors: (primary: String, secondary: String, customized: Bool) {
+        let preferences = user?["preferences"]
+        let primary = preferences?["completed_primary_color"]?.string
+        let secondary = preferences?["completed_secondary_color"]?.string
+        return (primary ?? "#4caf50", secondary ?? "#2e7d32", primary != nil || secondary != nil)
+    }
+
+    /// Saves completed goals' colours to the account; nil clears one (back to the default).
+    public func saveCompletedColors(_ colors: [String: JSONValue]) async throws {
+        let updated = try await OnlineAction.send(app, "PATCH", "auth/preferences", body: ["preferences": .object(colors)])
+        if let updated { app.updateUser(updated) }
+    }
+
+
+
 
     public func loadOnboarding() async {
         guard let api = app.account?.api else { return }

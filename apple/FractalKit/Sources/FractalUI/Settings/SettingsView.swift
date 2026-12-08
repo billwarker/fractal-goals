@@ -35,6 +35,11 @@ struct SettingsView: View {
         SettingsModel.sections.filter {
             if $0.id == "styling" { return model.rootId != nil }
             if $0.id == "getting-started" { return model.onboarding?["enabled"]?.bool == true }
+            // useVisibleSettingsSections: when the deployment allows AI, or the account has a connection to revoke.
+            if $0.id == "ai-connections" {
+                return model.flags["ai_agent_connectors"] == true || model.flags["ai_agent_embedded"] == true
+                    || !(model.agentConnections?.isEmpty ?? true)
+            }
             return true
         }
     }
@@ -74,7 +79,10 @@ struct SettingsView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Palette.card)
-        .task { await model.loadOnboarding() }
+        .task {
+            await model.loadOnboarding()
+            await model.loadAgent()
+        }
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
         #endif
@@ -276,6 +284,10 @@ struct SettingsSelect: View {
     @Binding var value: String
     var disabled = false
     var size: SettingsFieldSize = .settings
+    /// Sized to its widest option, as Chrome sizes a select with `width: auto`, rather than to the value shown.
+    var widestOption = false
+    /// What Chrome's arrow takes beyond the app's chevron and its gap, in a select sized to its options (measured).
+    static let chromeArrowExtra: CGFloat = 8.7 // web: client/src/components/settings/SettingsControls.module.css .select
 
     var body: some View {
         let current = options.first { $0.value == value }?.label ?? value
@@ -283,7 +295,11 @@ struct SettingsSelect: View {
             ForEach(options, id: \.value) { option in Button(option.label) { value = option.value } }
         } label: {
             HStack {
-                Text(current).lineLimit(1)
+                ZStack(alignment: .leading) {
+                    if widestOption { ForEach(options, id: \.value) { Text($0.label).lineLimit(1).hidden() } }
+                    Text(current).lineLimit(1)
+                }
+                .padding(.trailing, widestOption ? Self.chromeArrowExtra : 0)
                 Spacer()
                 FGIcon(WebIcons.chevron).foregroundStyle(Palette.textSecondary)
             }
@@ -1037,146 +1053,579 @@ private extension View {
 
 // MARK: Goal Characteristics
 
+/// GoalCharacteristicsSettings in its section: a collapsible panel per level (its appearance, rules,
+/// deadlines, children and reviews, saved per level), then completed goals' colours.
 struct GoalCharacteristicsPage: View {
     let model: SettingsModel
-    @State private var message: String?
-    @Environment(\.colorScheme) private var scheme
-
-    static let basicShapes = ["circle", "square", "triangle", "diamond", "hexagon", "star", "twelve-point-star"]
-    static let sortOptions: [(id: String, label: String)] = [
-        ("manual", "Manual order"), ("deadline", "Deadline"), ("created_at", "Created date"), ("completion_rate", "Completion"),
-    ]
+    @State private var message: (ok: Bool, text: String)?
 
     var body: some View {
-        let levels = model.goalLevels()
-        let shapes = Self.basicShapes + GoalIllusions.shared.names
-        VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
-            if let message { Text(message).font(Metric.font("sm")).foregroundStyle(Palette.brand) }
-            SettingsSection(title: "Goal Levels", description: "Customise each level’s icon, colour, child sorting and reviews.") {
-                VStack(spacing: Metric.spacing("md")) {
+        SettingsSection(title: model.rootId == nil ? "Default goal characteristics" : "Goal characteristics for this fractal",
+                        description: "Shape, colours and rules for each level. Changes here are saved for your account only.") {
+            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                if let message {
+                    Text(message.text).font(Metric.font("sm")).foregroundStyle(message.ok ? ThemeColor("color-brand-success") : Palette.danger)
+                }
+                let levels = model.goalLevels()
+                if levels.isEmpty {
+                    FGLoadingState(label: "Loading goal levels…")
+                } else {
                     ForEach(levels, id: \.self) { level in
-                        let id = level["id"]?.string ?? ""
-                        let name = level["name"]?.string ?? "Level"
-                        let icon = level["icon"]?.string ?? "circle"
-                        let primary = level["color"]?.string ?? "#3a86ff"
-                        let secondary = level["secondary_color"]?.string ?? "#1e293b"
-                        let sort = level["sort_children_by"]?.string ?? "manual"
-                        let reviews = level["uses_reviews"]?.bool ?? false
-                        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-                            HStack(spacing: 10) {
-                                GoalIcon(shape: icon, color: Color(hex: primary), secondaryColor: Color(hex: secondary), isSmart: true, size: 28)
-                                Text(name).font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                                Spacer()
-                                Menu {
-                                    ForEach(shapes, id: \.self) { s in
-                                        Button(s) { save(id, ["icon": .string(s)]) }
-                                    }
-                                } label: {
-                                    Text(icon).font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.brand)
-                                        .padding(.horizontal, Metric.spacing("sm")).padding(.vertical, Metric.spacing("xs"))
-                                        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                                }
-                            }
-                            HStack(spacing: Metric.spacing("md")) {
-                                Menu {
-                                    ForEach(Self.sortOptions, id: \.id) { opt in
-                                        Button(opt.label) { save(id, ["sort_children_by": .string(opt.id)]) }
-                                    }
-                                } label: {
-                                    HStack(spacing: Metric.spacing("xs")) {
-                                        Text("Sort: \(Self.sortOptions.first { $0.id == sort }?.label ?? sort)")
-                                            .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
-                                        Image(systemName: "chevron.down").font(.system(size: 9)).foregroundStyle(Palette.textMuted)
-                                    }
-                                }
-                                Spacer()
-                                Toggle("Reviews", isOn: Binding(get: { reviews }, set: { save(id, ["uses_reviews": .bool($0)]) }))
-                                    .toggleStyle(CheckboxStyle())
-                                    .font(Metric.font("xs"))
-                            }
+                        GoalLevelPanel(model: model, level: level, report: { message = $0 })
+                    }
+                    CompletedGoalsPanel(model: model, report: { message = $0 })
+                }
+            }
+            .padding(.top, Metric.spacing("md"))
+        }
+    }
+
+    /// ICON_SHAPES, then the illusion shapes (goalCharacteristics.js, illusionShapes.js).
+    static let shapes: [(value: String, label: String)] = [
+        ("circle", "Circle"), ("square", "Square"), ("triangle", "Triangle"), ("star", "Star"), ("hexagon", "Hexagon"),
+        ("diamond", "Diamond"), ("twelve-point-star", "Twelve Point Star"), ("impossible-ring", "Impossible Ring"),
+        ("cube-star", "Cube Star"), ("penrose-tribar", "Penrose Tribar"), ("impossible-cube", "Impossible Cube"),
+    ]
+    /// DEADLINE_UNITS.
+    static let deadlineUnits: [(value: String, label: String)] = [
+        ("minutes", "Minutes"), ("hours", "Hours"), ("days", "Days"), ("weeks", "Weeks"), ("months", "Months"),
+        ("years", "Years"), ("decades", "Decades"),
+    ]
+    /// REVIEW_CADENCE_UNITS (goalReview.js).
+    static let reviewUnits = ["days", "weeks", "months", "years"].map { ($0, $0) }
+    static let sorts: [(value: String, label: String)] = [
+        ("", "Manual"), ("deadline", "Deadline"), ("created_at", "Date created"), ("completion_rate", "Completion rate"),
+    ]
+}
+
+/// GoalCharacteristicsSettings.module.css's sizes.
+enum GoalCharacteristicsWeb {
+    static let levelIcon: CGFloat = 22 // web: client/src/components/GoalCharacteristicsSettings.jsx LevelIcon size
+    static let summaryHeight: CGFloat = 44 // web: client/src/components/GoalCharacteristicsSettings.module.css .levelSummary
+    static let badgePadX: CGFloat = 6 // web: client/src/components/GoalCharacteristicsSettings.module.css .badge
+    static let groupTracking: CGFloat = 0.06 // web: client/src/components/GoalCharacteristicsSettings.module.css .groupTitle
+    static let shapeGap: CGFloat = 6 // web: client/src/components/GoalCharacteristicsSettings.module.css .shapes
+    static let shape: CGFloat = 44 // web: client/src/components/GoalCharacteristicsSettings.module.css .shape
+    static let shapeIcon: CGFloat = 18 // web: client/src/components/GoalCharacteristicsSettings.jsx GoalIcon size
+    static let colorWidth: CGFloat = 52 // web: client/src/components/GoalCharacteristicsSettings.module.css .color input
+    static let colorHeight: CGFloat = 44 // web: client/src/components/GoalCharacteristicsSettings.module.css .color input
+    static let amountGap: CGFloat = 6 // web: client/src/components/GoalCharacteristicsSettings.module.css .amount
+    static let wideNumber: CGFloat = 96 // web: client/src/components/GoalCharacteristicsSettings.module.css .wideNumber
+    static let number: CGFloat = 72 // web: client/src/components/settings/SettingsControls.module.css .number
+    static let unsavedTint: Double = 14 // web: client/src/components/GoalCharacteristicsSettings.module.css .unsaved
+}
+
+/// LevelPanel: a `<details>` whose summary shows the level's icon and name, "Customized" when the account changed
+/// it and "Unsaved changes" while edits wait; open, its settings, then Restore default and Save changes.
+struct GoalCharacteristicsPanel<Icon: View, Content: View>: View {
+    let title: String
+    let customized: Bool
+    let dirty: Bool
+    let save: () -> Void
+    let reset: () -> Void
+    @ViewBuilder let icon: Icon
+    @ViewBuilder let content: Content
+    @State private var open = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button { open.toggle() } label: {
+                HStack(spacing: Metric.spacing("sm")) {
+                    icon
+                    Text(title).font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                    if customized { badge("Customized", unsaved: false) }
+                    if dirty { badge("Unsaved changes", unsaved: true) }
+                    Spacer(minLength: 0)
+                    FGIcon(WebIcons.chevron, rotation: .degrees(open ? 180 : 0)).foregroundStyle(Palette.textSecondary)
+                }
+                .padding(.horizontal, Metric.spacing("md"))
+                .frame(minHeight: GoalCharacteristicsWeb.summaryHeight)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(open ? .isSelected : [])
+            if open {
+                VStack(alignment: .leading, spacing: 0) {
+                    content
+                    HStack(spacing: Metric.spacing("sm")) {
+                        Spacer(minLength: 0)
+                        if customized { Button("Restore default", action: reset).buttonStyle(.fg(.secondary, size: .sm)) }
+                        Button("Save changes", action: save).buttonStyle(.fg(.primary, size: .sm)).disabled(!dirty)
+                    }
+                    .padding(.top, Metric.spacing("md"))
+                }
+                .padding(.top, Metric.spacing("xs")).padding(.horizontal, Metric.spacing("md")).padding(.bottom, Metric.spacing("md"))
+                .overlay(alignment: .top) { Rectangle().fill(ThemeColor("color-border-card")).frame(height: 1) }
+            }
+        }
+        .background(ThemeColor("color-bg-card-alt"), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(ThemeColor("color-border-card"), lineWidth: 1))
+    }
+
+    /// `.badge` and `.unsaved`.
+    private func badge(_ text: String, unsaved: Bool) -> some View {
+        Text(text).font(Metric.font("2xs", weight: unsaved ? .semibold : .regular)).lineLimit(1)
+            .foregroundStyle(unsaved ? Palette.brand : Palette.textSecondary)
+            .padding(.vertical, Metric.spacing("2xs")).padding(.horizontal, GoalCharacteristicsWeb.badgePadX)
+            .background(unsaved ? AnyShapeStyle(ColorMix("color-brand-primary", GoalCharacteristicsWeb.unsavedTint, "transparent")) : AnyShapeStyle(.clear),
+                        in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+            .overlay {
+                if !unsaved { RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1) }
+            }
+    }
+}
+
+/// `.group`: a small upper-case heading over its rows.
+private struct GoalCharacteristicsGroup<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // `<h5>`'s line box: the tight line height, shorter than DM Sans' own line.
+            Text(title.uppercased()).font(Metric.font("2xs", weight: .semibold))
+                .tracking(Metric.fontSize("2xs") * GoalCharacteristicsWeb.groupTracking)
+                .foregroundStyle(Palette.textSecondary)
+                .frame(height: Metric.fontSize("2xs") * Metric.lineHeight("tight"))
+                .accessibilityAddTraits(.isHeader)
+            content
+        }
+        .padding(.top, Metric.spacing("md"))
+    }
+}
+
+/// LevelSettings: one level's settings, its edits kept until saved.
+private struct GoalLevelPanel: View {
+    let model: SettingsModel
+    let level: JSONValue
+    let report: ((ok: Bool, text: String)) -> Void
+    @State private var edits: [String: JSONValue] = [:]
+    @State private var confirmingReset = false
+    @Environment(\.colorScheme) private var scheme
+
+    private var id: String { level["id"]?.string ?? "" }
+    private func value(_ field: String) -> JSONValue? { edits[field] ?? level[field] }
+    private func set(_ field: String, _ value: JSONValue) { edits[field] = value }
+
+    var body: some View {
+        let name = value("name")?.string ?? "Level"
+        let shape = value("icon")?.string ?? "circle"
+        let color = value("color")?.string ?? "#4f9cf9"
+        let secondary = value("secondary_color")?.string ?? color
+        let usesReviews = value("uses_reviews")?.bool ?? false
+        GoalCharacteristicsPanel(title: name, customized: !(level["owner_id"] ?? .null).isNull, dirty: !edits.isEmpty,
+                                 save: save, reset: { confirmingReset = true }) {
+            GoalIcon(shape: shape, color: Color(hex: color), secondaryColor: Color(hex: secondary), isSmart: true,
+                     size: GoalCharacteristicsWeb.levelIcon)
+        } content: {
+            GoalCharacteristicsGroup(title: "Appearance") {
+                SettingsRow(label: "Shape", stacked: true, first: true) {
+                    FlowLayout(spacing: GoalCharacteristicsWeb.shapeGap, lineSpacing: GoalCharacteristicsWeb.shapeGap) {
+                        // Chosen only when the level's own icon is that shape, as the web compares it (no fallback).
+                        ForEach(GoalCharacteristicsPage.shapes, id: \.value) { option in
+                            shapeButton(option, selected: value("icon")?.string == option.value, color: color)
                         }
-                        .padding(Metric.spacing("md"))
-                        .background(Palette.appBackground, in: RoundedRectangle(cornerRadius: 6))
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border))
+                    }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel("\(name) shape")
+                }
+                SettingsRow(label: "Colours", description: "The icon, and the fill of its SMART ring.") {
+                    HStack(spacing: Metric.spacing("md")) {
+                        colorField("Main", color) { set("color", .string($0)) }
+                        colorField("Ring", secondary) { set("secondary_color", .string($0)) }
+                    }
+                }
+            }
+            GoalCharacteristicsGroup(title: "Rules") {
+                switchRow("Track activities", "Sessions and activities can count toward these goals.", "track_activities", fallback: true, first: true)
+                switchRow("Require SMART", "Goals here must meet every SMART criterion.", "requires_smart", fallback: false)
+                switchRow("Require a description", nil, "description_required", fallback: false)
+            }
+            GoalCharacteristicsGroup(title: "Deadlines") {
+                SettingsRow(label: "Allowed deadline", description: "How far ahead a deadline can be. Leave blank for no limit.",
+                            stacked: true, first: true) {
+                    FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: Metric.spacing("sm")) {
+                        amount("deadline_min_value", "deadline_min_unit", placeholder: "Min", unitLabel: "Shortest deadline unit",
+                               units: GoalCharacteristicsPage.deadlineUnits, fallbackUnit: "days", named: "Allowed deadline")
+                        FGText("to", size: .sm, tone: .secondary)
+                        amount("deadline_max_value", "deadline_max_unit", placeholder: "Max", unitLabel: "Longest deadline unit",
+                               units: GoalCharacteristicsPage.deadlineUnits, fallbackUnit: "days")
+                    }
+                }
+                SettingsRow(label: "Default deadline", description: "Filled in for new goals. Leave blank for none.") {
+                    amount("default_deadline_offset_value", "default_deadline_offset_unit", placeholder: "—", unitLabel: "Default deadline unit",
+                           units: GoalCharacteristicsPage.deadlineUnits, fallbackUnit: "days", named: "Default deadline")
+                }
+            }
+            GoalCharacteristicsGroup(title: "Children") {
+                SettingsRow(label: "Most children", description: "Leave blank for no limit.", first: true) {
+                    countField("max_children", placeholder: "No limit", width: GoalCharacteristicsWeb.wideNumber, label: "Most children")
+                }
+                SettingsRow(label: "Sort children by") {
+                    SettingsSelect(label: "Sort children by", options: GoalCharacteristicsPage.sorts,
+                                   value: Binding(get: { value("sort_children_by")?.string ?? "" },
+                                                  set: { set("sort_children_by", $0.isEmpty ? .null : .string($0)) }))
+                }
+            }
+            GoalCharacteristicsGroup(title: "Reviews") {
+                switchRow("Review goals at this level", "Goals here get periodic reviews (SMART's R).", "uses_reviews", fallback: false, first: true)
+                SettingsRow(label: "Review every", description: "Leave blank for no review schedule by default.") {
+                    amount("review_cadence_value", "review_cadence_unit", placeholder: "—", unitLabel: "Review interval unit",
+                           units: GoalCharacteristicsPage.reviewUnits, fallbackUnit: "months", named: "Review every", minimum: 1,
+                           disabled: !usesReviews, unitDisabled: !usesReviews || (value("review_cadence_value") ?? .null).isNull)
+                }
+            }
+        }
+        .alert("Restore this level to the system default characteristics?", isPresented: $confirmingReset) {
+            Button("Cancel", role: .cancel) {}
+            Button("Restore default", role: .destructive, action: reset)
+        }
+    }
+
+    /// `.shape`: a radio drawn as a tile, the level's colour on the chosen one, the others muted.
+    private func shapeButton(_ option: (value: String, label: String), selected: Bool, color: String) -> some View {
+        let tint = selected ? Color(hex: color) : Palette.textMuted.color(dark: scheme == .dark)
+        return Button { set("icon", .string(option.value)) } label: {
+            GoalIcon(shape: option.value, color: tint, secondaryColor: tint, isSmart: false, size: GoalCharacteristicsWeb.shapeIcon)
+                .frame(width: GoalCharacteristicsWeb.shape, height: GoalCharacteristicsWeb.shape)
+                .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
+                    .strokeBorder(selected ? AnyShapeStyle(Color(hex: color)) : AnyShapeStyle(ThemeColor("color-border")), lineWidth: selected ? 2 : 1))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(option.label)
+        .accessibilityAddTraits(.isToggle)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// ColorPair's colour: the system's picker for the web's colour input, named as the web's label.
+    private func colorField(_ label: String, _ hex: String, _ choose: @escaping (String) -> Void) -> some View {
+        HStack(spacing: GoalCharacteristicsWeb.amountGap) {
+            ColorPicker(label, selection: Binding(get: { Color(hex: hex) }, set: { $0.hexString.map(choose) }), supportsOpacity: false)
+                .labelsHidden()
+                .frame(width: GoalCharacteristicsWeb.colorWidth, height: GoalCharacteristicsWeb.colorHeight)
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1).allowsHitTesting(false))
+                // One control named as the web's input: the first by its row ("Colours"), the second by its own label.
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(label == "Main" ? "Colours" : label)
+            Text(label).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary).accessibilityHidden(true)
+        }
+    }
+
+    private func switchRow(_ label: String, _ description: String?, _ field: String, fallback: Bool, first: Bool = false) -> some View {
+        SettingsRow(label: label, description: description, first: first) {
+            SettingsSwitch(isOn: Binding(get: { value(field)?.bool ?? fallback }, set: { set(field, .bool($0)) }), label: label)
+        }
+    }
+
+    /// A whole number, blank for none (parseCount).
+    private func countField(_ field: String, placeholder: String, width: CGFloat, label: String, minimum: Int = 0, disabled: Bool = false) -> some View {
+        TextField(placeholder, text: Binding(
+            get: { value(field)?.number.map { String(Int($0)) } ?? "" },
+            set: { text in set(field, Int(text).map { .number(Double(max(minimum, $0))) } ?? .null) }))
+            #if os(iOS)
+            .keyboardType(.numberPad)
+            #endif
+            .settingsField().frame(width: width)
+            .disabled(disabled).opacity(disabled ? SettingsSelect.disabledOpacity : 1)
+            .accessibilityLabel(label)
+    }
+
+    /// AmountWithUnit: a count, named by its row when it's the row's control (else by its placeholder), then its unit.
+    private func amount(_ field: String, _ unitField: String, placeholder: String, unitLabel: String, units: [(value: String, label: String)],
+                        fallbackUnit: String, named: String? = nil, minimum: Int = 0, disabled: Bool = false, unitDisabled: Bool = false) -> some View {
+        HStack(spacing: GoalCharacteristicsWeb.amountGap) {
+            countField(field, placeholder: placeholder, width: GoalCharacteristicsWeb.number, label: named ?? placeholder, minimum: minimum, disabled: disabled)
+            SettingsSelect(label: unitLabel, options: units,
+                           value: Binding(get: { value(unitField)?.string ?? fallbackUnit }, set: { set(unitField, .string($0)) }),
+                           disabled: unitDisabled, widestOption: true)
+                .fixedSize()
+        }
+    }
+
+    private func save() {
+        let changes = edits
+        Task {
+            do {
+                try await model.updateLevel(id, fields: changes)
+                edits = [:]
+                report((true, "Settings saved."))
+            } catch { report((false, "Failed to save settings: \(OnlineAction.message(error))")) }
+        }
+    }
+
+    private func reset() {
+        Task {
+            do {
+                try await model.resetLevel(id)
+                edits = [:]
+                report((true, "Reset to defaults."))
+            } catch { report((false, "Failed to reset level: \(OnlineAction.message(error))")) }
+        }
+    }
+}
+
+/// CompletedGoalSettings: completed goals' colours, kept on the account.
+private struct CompletedGoalsPanel: View {
+    let model: SettingsModel
+    let report: ((ok: Bool, text: String)) -> Void
+    @State private var edits: [String: JSONValue] = [:]
+    @State private var confirmingReset = false
+
+    var body: some View {
+        let saved = model.completedColors
+        let primary = edits["completed_primary_color"]?.string ?? saved.primary
+        let secondary = edits["completed_secondary_color"]?.string ?? saved.secondary
+        GoalCharacteristicsPanel(title: "Completed goals", customized: saved.customized, dirty: !edits.isEmpty,
+                                 save: save, reset: { confirmingReset = true }) {
+            GoalIcon(shape: "check", color: Color(hex: primary), secondaryColor: Color(hex: secondary), isSmart: true,
+                     size: GoalCharacteristicsWeb.levelIcon)
+        } content: {
+            GoalCharacteristicsGroup(title: "Appearance") {
+                SettingsRow(label: "Colours", description: "Used for every completed goal and its connections in the tree.", first: true) {
+                    HStack(spacing: Metric.spacing("md")) {
+                        picker("Main", primary) { edits["completed_primary_color"] = .string($0) }
+                        picker("Ring", secondary) { edits["completed_secondary_color"] = .string($0) }
                     }
                 }
             }
         }
+        .alert("Restore completed goals to default green colors?", isPresented: $confirmingReset) {
+            Button("Cancel", role: .cancel) {}
+            Button("Restore default", role: .destructive, action: reset)
+        }
     }
 
-    private func save(_ id: String, _ fields: [String: JSONValue]) {
-        guard !id.isEmpty else { return }
+    private func picker(_ label: String, _ hex: String, _ choose: @escaping (String) -> Void) -> some View {
+        HStack(spacing: GoalCharacteristicsWeb.amountGap) {
+            ColorPicker(label, selection: Binding(get: { Color(hex: hex) }, set: { $0.hexString.map(choose) }), supportsOpacity: false)
+                .labelsHidden()
+                .frame(width: GoalCharacteristicsWeb.colorWidth, height: GoalCharacteristicsWeb.colorHeight)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(label == "Main" ? "Colours" : label)
+            Text(label).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary).accessibilityHidden(true)
+        }
+    }
+
+    private func save() {
+        let changes = edits
         Task {
-            do { try await model.updateLevel(id, fields: fields); message = "Saved" } catch { message = OnlineAction.message(error) }
+            do {
+                try await model.saveCompletedColors(changes)
+                edits = [:]
+                report((true, "Completed goal colors saved."))
+            } catch { report((false, "Failed to save settings: \(OnlineAction.message(error))")) }
+        }
+    }
+
+    private func reset() {
+        Task {
+            do {
+                try await model.saveCompletedColors(["completed_primary_color": .null, "completed_secondary_color": .null])
+                edits = [:]
+                report((true, "Reset to defaults."))
+            } catch { report((false, "Failed to reset colors: \(OnlineAction.message(error))")) }
         }
     }
 }
 
 // MARK: AI Connections
 
+/// AgentConnectionsPanel: the embedded assistant's providers, how to connect ChatGPT or Claude (when the
+/// deployment allows connectors), and the AI products connected to the account, each revocable.
 struct AIConnectionsPage: View {
     let model: SettingsModel
-    @State private var name = ""
-    @State private var provider = "openai"
-    @State private var apiKey = ""
-    @State private var message: String?
+    @Environment(\.openURL) private var openURL
+    @State private var revoking = false
+    @State private var revokeFailed = false
+
+    /// The web's VITE_AGENT_MCP_RESOURCE_URI: the server URL people paste into their AI product. The web build
+    /// sets none, so neither does the app, and both say it isn't configured.
+    static let endpoint: String? = nil
+
+    /// providerSetup.
+    static let setup: [(id: String, label: String, url: String, guide: String, instructions: String)] = [
+        ("chatgpt", "ChatGPT", "https://chatgpt.com",
+         "https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt",
+         "Open Settings → Apps, create a custom MCP app, and paste the Fractal server URL."),
+        ("claude", "Claude", "https://claude.ai",
+         "https://support.anthropic.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp",
+         "Open Settings → Connectors, add a custom remote MCP connector, and paste the Fractal server URL."),
+    ]
 
     var body: some View {
+        let enabled = model.flags["ai_agent_connectors"] ?? false
         VStack(alignment: .leading, spacing: Metric.spacing("xl")) {
-            if let message { Text(message).font(Metric.font("sm")).foregroundStyle(Palette.brand) }
-            SettingsSection(title: "Connected Assistants", description: "Assistants and API keys connected to your Fractal account.") {
-                if model.aiConnections.isEmpty {
-                    Text("No AI connections configured yet.").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
-                        .padding(.vertical, 6)
-                } else {
-                    VStack(spacing: Metric.spacing("sm")) {
-                        ForEach(model.aiConnections, id: \.self) { conn in
-                            HStack {
-                                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                                    Text(conn["name"]?.string ?? conn["provider"]?.string ?? "Connection")
-                                        .font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                                    Text(conn["provider"]?.string ?? "").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
-                                }
-                                Spacer()
-                                if let id = conn["id"]?.string {
-                                    Button("Remove", role: .destructive) {
-                                        Task {
-                                            do { try await model.deleteAIConnection(id); message = "Connection removed" }
-                                            catch { message = OnlineAction.message(error) }
-                                        }
-                                    }
-                                    .font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.danger)
+            SettingsSection(title: "Embedded assistant",
+                            description: "Use the Fractal Goals chat window to plan changes across goals, sessions, activities, metrics, programs, notes, and templates. Every change is previewed here before it can run.") {
+                section {
+                    if model.embeddedProvidersFailed {
+                        paragraph("Embedded assistant availability is unavailable right now. Try again later.", tone: .danger)
+                    } else if let providers = model.embeddedProviders {
+                        note(providers["billing_notice"]?.string ?? "Embedded requests use the provider account configured for this Fractal deployment.")
+                        let list = providers["providers"]?.array ?? []
+                        if list.isEmpty {
+                            paragraph("No embedded provider is enabled for this deployment yet.")
+                        } else {
+                            ForEach(Array(list.enumerated()), id: \.offset) { _, provider in
+                                card {
+                                    heading(provider["id"]?.string == "openai" ? "OpenAI" : "Anthropic")
+                                    (Text("Available model: ") + Text(provider["model"]?.string ?? "").fontWeight(.semibold))
+                                        .font(Metric.font("sm")).foregroundStyle(Palette.textSecondary).aiLines()
                                 }
                             }
-                            .padding(10)
-                            .background(Palette.appBackground, in: RoundedRectangle(cornerRadius: 6))
-                            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border))
                         }
+                    } else {
+                        paragraph("Checking embedded provider availability…")
                     }
                 }
             }
-            SettingsSection(title: "Add Connection") {
-                VStack(alignment: .leading, spacing: 10) {
-                    SettingsInput(label: "Name", text: $name)
-                    ToggleTabs(items: [("openai", "OpenAI"), ("anthropic", "Anthropic"), ("google", "Gemini")], value: $provider)
-                    SettingsInput(label: "API Key", text: $apiKey, secure: true)
-                    Button("Add Connection") {
-                        let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
-                        let k = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
-                        guard !n.isEmpty, !k.isEmpty else { return }
-                        Task {
-                            do {
-                                try await model.createAIConnection(name: n, provider: provider, apiKey: k)
-                                name = ""; apiKey = ""; message = "Connection added"
-                            } catch { message = OnlineAction.message(error) }
+            SettingsSection(title: enabled ? "Connect ChatGPT or Claude" : "AI connections are paused",
+                            description: enabled ? "Add Fractal Goals in the AI product you already use. Sign in to that product there, then it will return you to Fractal to approve the fractals and permissions it can access." : nil) {
+                section {
+                    if enabled {
+                        note("Choose an available model inside ChatGPT or Claude; the provider handles its subscription usage. Fractal does not receive a provider subscription token or use its API keys. Connector features depend on your provider plan: ChatGPT currently limits MCP write actions to Business, Enterprise, and Edu, while Pro supports read and fetch. Claude remote connectors are available on Pro, Max, Team, and Enterprise plans.")
+                        paragraph("The MCP server URL is not configured for this app deployment.")
+                        ForEach(Self.setup, id: \.id) { provider in
+                            card {
+                                heading(provider.label)
+                                paragraph(provider.instructions)
+                                FlowLayout(spacing: AIConnectionsWeb.gap, lineSpacing: AIConnectionsWeb.gap) {
+                                    link("Open \(provider.label)", provider.url)
+                                    link("View setup guide", provider.guide)
+                                }
+                            }
                         }
+                    } else {
+                        paragraph("New AI connections are unavailable while this integration is disabled. Existing connections remain listed below so you can revoke them.")
+                            .accessibilityAddTraits(.updatesFrequently)
                     }
-                    .buttonStyle(AppButtonStyle())
-                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    paragraph("AI proposals never write until you approve them here. Revoking a connection blocks future access and stops any queued work that has not run.")
+                }
+            }
+            SettingsSection(title: "Connected services") {
+                section {
+                    if let failure = model.agentConnectionsFailure {
+                        paragraph("Connections are unavailable: \(failure)", tone: .danger)
+                    } else if let connections = model.agentConnections {
+                        if connections.isEmpty { paragraph("No AI products are connected to this account.") }
+                        ForEach(Array(connections.enumerated()), id: \.offset) { _, connection in
+                            connectionRow(connection)
+                        }
+                    } else {
+                        FGLoadingState(label: "Loading connections…", variant: .inline)
+                    }
+                    if revokeFailed { paragraph("Could not revoke this connection. Please retry.", tone: .danger) }
                 }
             }
         }
-        .task { await model.loadAIConnections() }
+        .task { await model.loadAgent() }
+    }
+
+    /// `.connection`: the product, its fractals, permissions and when, then Revoke (stacked on phones).
+    private func connectionRow(_ connection: JSONValue) -> some View {
+        let list = { (key: String) in (connection[key]?.array ?? []).compactMap(\.string).joined(separator: ", ") }
+        let created = connection["created_at"]?.string.flatMap(SessionCardContent.parseDate)
+        return VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+            VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                FGText(connection["client_name"]?.string ?? "", size: .sm, weight: .semibold)
+                paragraph("Fractals: \(list("root_ids").isEmpty ? "None" : list("root_ids"))")
+                paragraph("Permissions: \(list("scopes").isEmpty ? "None" : list("scopes"))")
+                paragraph("Connected \(created.map { $0.formatted(date: .numeric, time: .omitted) } ?? "recently")")
+            }
+            Button("Revoke") { revoke(connection["id"]?.string ?? "") }
+                .buttonStyle(AIConnectionsButtonStyle())
+                .disabled(revoking)
+        }
+        .padding(AIConnectionsWeb.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(RoundedRectangle(cornerRadius: AIConnectionsWeb.cardRadius).strokeBorder(ThemeColor("color-border-card"), lineWidth: 1))
+    }
+
+    private func revoke(_ id: String) {
+        Task {
+            revoking = true
+            defer { revoking = false }
+            do { revokeFailed = false; try await model.revokeAgentConnection(id) } catch { revokeFailed = true }
+        }
+    }
+
+    /// `.section`.
+    private func section<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) { content() }.padding(.top, Metric.spacing("sm"))
+    }
+
+    private enum Tone { case secondary, danger }
+
+    /// `.section p`: 13pt secondary text on a 1.5 line.
+    private func paragraph(_ text: String, tone: Tone = .secondary) -> some View {
+        Text(text).font(Metric.font("sm")).foregroundStyle(tone == .danger ? Palette.danger : Palette.textSecondary)
+            .fixedSize(horizontal: false, vertical: true).aiLines()
+    }
+
+    /// `.modelNote`: the paragraph in a panel edged in the brand colour.
+    private func note(_ text: String) -> some View {
+        paragraph(text)
+            .padding(Metric.spacing("md"))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(ThemeColor("color-bg-elevated"), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+            .overlay(alignment: .leading) { Rectangle().fill(Palette.brand).frame(width: AIConnectionsWeb.noteEdge) }
+            .clipShape(RoundedRectangle(cornerRadius: Metric.radius("sm")))
+    }
+
+    /// `.providerCard`.
+    private func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: AIConnectionsWeb.cardGap) { content() }
+            .padding(AIConnectionsWeb.cardPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay(RoundedRectangle(cornerRadius: AIConnectionsWeb.cardRadius).strokeBorder(ThemeColor("color-border-card"), lineWidth: 1))
+    }
+
+    /// `.providerCard h4`.
+    private func heading(_ text: String) -> some View {
+        Text(text).font(Metric.font("sm", weight: .bold)).foregroundStyle(Palette.textPrimary).webLines("sm").accessibilityAddTraits(.isHeader)
+    }
+
+    /// `.providerCard a`: 40pt tall on touch screens.
+    private func link(_ title: String, _ url: String) -> some View {
+        Button { URL(string: url).map { openURL($0) } } label: {
+            Text(title).font(Metric.font("sm", weight: .semibold)).foregroundStyle(ThemeColor("color-link"))
+                .frame(minHeight: AIConnectionsWeb.linkHeight)
+        }
+        .buttonStyle(BareButtonStyle())
+        .accessibilityAddTraits(.isLink)
+    }
+}
+
+/// AgentConnectionsPanel.module.css's sizes.
+enum AIConnectionsWeb {
+    static let gap: CGFloat = 14 // web: client/src/components/agent/AgentConnectionsPanel.module.css .providerCard
+    static let cardGap: CGFloat = 10 // web: client/src/components/agent/AgentConnectionsPanel.module.css .providerCard
+    static let cardPadding: CGFloat = 14 // web: client/src/components/agent/AgentConnectionsPanel.module.css .providerCard
+    static let cardRadius: CGFloat = 10 // web: client/src/components/agent/AgentConnectionsPanel.module.css .providerCard
+    static let noteEdge: CGFloat = 3 // web: client/src/components/agent/AgentConnectionsPanel.module.css .modelNote
+    static let linkHeight: CGFloat = 40 // web: client/src/components/agent/AgentConnectionsPanel.module.css .providerCard a
+    static let buttonHeight: CGFloat = 40 // web: client/src/components/agent/AgentConnectionsPanel.module.css .connection button
+    static let lineHeight: CGFloat = 1.5 // web: client/src/components/agent/AgentConnectionsPanel.module.css .section p
+}
+
+/// `.connection button`: an elevated, outlined button, 40pt tall.
+private struct AIConnectionsButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+            .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, Metric.spacing("md"))
+            .frame(minHeight: AIConnectionsWeb.buttonHeight)
+            .background(ThemeColor("color-bg-elevated"), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(ThemeColor("color-border-card"), lineWidth: 1))
+    }
+}
+
+private extension View {
+    /// `.section p`'s 1.5 line.
+    @MainActor func aiLines() -> some View {
+        lineHeight(Metric.fontSize("sm"), Metric.fontSize("sm") * AIConnectionsWeb.lineHeight)
     }
 }
 
