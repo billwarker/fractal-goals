@@ -62,6 +62,8 @@ enum RecipeDriver {
         let steps: [Step]
         let surface: String
         let region: String?
+        /// "signed-out" signs out before the recipe and signs back in afterward.
+        let session: String?
         /// Requests held or failed from before the page opens.
         let network: Network?
 
@@ -99,6 +101,8 @@ enum RecipeDriver {
             for theme in themes {
                 try await run(recipes.filter { only?.contains($0.id) ?? true }, theme: theme, to: directory.appending(path: theme), model: model)
             }
+            // Keep the showcase session signed in for subsequent runs if the last recipe was signed-out.
+            if model.phase != .ready { try? await signedIn(model) }
         } catch {
             try? Data("\(error)".utf8).write(to: directory.appending(path: "error.txt"))
         }
@@ -139,18 +143,22 @@ enum RecipeDriver {
         for recipe in recipes {
             var key = recipe.id
             do {
-                // A saved session another server's database doesn't know signs the app out once it syncs.
-                if model.phase != .ready { try await signedIn(model) }
                 UITestRequests.shared.release()
                 recipe.network?.hold?.forEach(UITestRequests.shared.hold)
                 recipe.network?.fail?.forEach(UITestRequests.shared.fail)
                 let page = recipe.open.hasPrefix("/") ? recipe.open : "/\(Self.showcaseRootId)/\(recipe.open)"
-                do {
-                    try await open(page, theme: theme)
-                } catch where model.phase != .ready {
-                    // Signed out on the way (a sync the server refused the saved session for): in again, and once more.
-                    try await signedIn(model)
-                    try await open(page, theme: theme)
+                if recipe.session == "signed-out" {
+                    try await openSignedOut(page, theme: theme, surfaceKind: recipe.kind, model: model)
+                } else {
+                    // A saved session another server's database doesn't know signs the app out once it syncs.
+                    if model.phase != .ready { try await signedIn(model) }
+                    do {
+                        try await open(page, theme: theme)
+                    } catch where model.phase != .ready {
+                        // Signed out on the way (a sync the server refused the saved session for): in again, and once more.
+                        try await signedIn(model)
+                        try await open(page, theme: theme)
+                    }
                 }
                 if dump { try describe(elements()).write(to: folder.appending(path: "\(recipe.id).before.txt"), atomically: true, encoding: .utf8) }
                 for step in recipe.steps {
@@ -357,6 +365,21 @@ enum RecipeDriver {
             return { ($0.accessibilityLabel ?? "").hasPrefix(today) }
         }
         throw Failure("unknown step")
+    }
+
+    /// Signs out, pins the theme, and waits for the signed-out screen's surface to appear.
+    private static func openSignedOut(_ path: String, theme: String, surfaceKind: String, model: AppModel) async throws {
+        var link = URLComponents(string: "fractalgoals://ui-test/open")!
+        link.queryItems = [URLQueryItem(name: "path", value: path), URLQueryItem(name: "theme", value: theme)]
+        UITestControl.shared.handle(link.url!)
+        if model.phase != .signedOut {
+            await model.signOut()
+            try await until(seconds: 10, "the app to sign out") { model.phase == .signedOut }
+        }
+        try await until(seconds: 10, "the signed-out \(surfaceKind)") {
+            elements().contains { identifier($0) == "parity.\(surfaceKind)" }
+        }
+        await untilSteady { elements().count }
     }
 
     /// Back to a page, with whatever the last recipe opened closed, once its screens are built.

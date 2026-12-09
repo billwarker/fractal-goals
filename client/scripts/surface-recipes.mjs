@@ -117,8 +117,9 @@ async function step(page, each, net) {
     if (each.toggle) {
         const name = startsWith(each.toggle.name);
         const control = page.getByRole('switch', { name }).or(page.getByRole('checkbox', { name })).or(page.getByRole('radio', { name })).first();
-        // A visually hidden radio (its label drawn instead, as GoalModal's levels are) is checked as its label would.
-        return control.click({ timeout: 3000 }).catch(() => control.check({ force: true }));
+        await control.scrollIntoViewIfNeeded().catch(() => {});
+        // A visually hidden radio or scrolled checkbox (as GoalModal's levels or AuthModal's consent are).
+        return control.click({ timeout: 3000 }).catch(() => control.evaluate((node) => node.click()));
     }
     if (each.select) {
         const picker = page.getByRole('combobox', { name: startsWith(each.select.picker) })
@@ -229,6 +230,8 @@ async function settled(page, selector, loading = false) {
     // The opening transitions, once they have started (two frames on), to their end.
     // Content that arrives later starts its own, so look again until none is left: not the ones that never
     // end (a spinner), and never longer than a second in all.
+    // Wait for in-flight requests (such as form submission) to settle before measuring, unless held.
+    if (!loading) await page.waitForLoadState('networkidle').catch(() => {});
     await page.evaluate(async () => {
         const frame = () => new Promise((done) => requestAnimationFrame(done));
         const deadline = performance.now() + 1000;
@@ -264,13 +267,27 @@ async function capture(page, theme, key, { kind, selector }, component, loading)
 /** A result's key as a file name: `#` would end a URL in the report. */
 export const fileName = (key) => key.replace('#', '~');
 
-async function run(shared, theme, recipe) {
+async function run(browser, shared, theme, recipe) {
     let key = recipe.id;
+    let signedOutContext = null;
+    // A signed-out recipe runs in a fresh context without the saved showcase session.
     // A recipe whose steps can change the theme by the time of day (Settings' Scheduled) runs at an hour that
     // keeps the run's theme, as the app's test appearance holds it: on a page of its own, so the clock goes
     // with it.
-    const page = recipe.clock === 'theme' ? await shared.context().newPage() : shared;
-    if (page !== shared) {
+    let page = shared;
+    if (recipe.session === 'signed-out') {
+        signedOutContext = await browser.newContext({
+            viewport: VIEWPORT, deviceScaleFactor: 3, isMobile: true, hasTouch: true, colorScheme: theme, reducedMotion: 'reduce',
+        });
+        await signedOutContext.addInitScript((mode) => {
+            localStorage.setItem('theme', mode);
+            localStorage.setItem('theme-preference', JSON.stringify({ mode: 'system' }));
+        }, theme);
+        page = await signedOutContext.newPage();
+    } else if (recipe.clock === 'theme') {
+        page = await shared.context().newPage();
+    }
+    if (recipe.clock === 'theme' && page !== shared) {
         const now = new Date();
         now.setHours(theme === 'dark' ? 23 : 12, 0, 0, 0);
         await page.clock.setFixedTime(now);
@@ -282,6 +299,12 @@ async function run(shared, theme, recipe) {
     try {
         await page.goto(recipe.open.startsWith('/') ? `${BASE}${recipe.open}` : `${BASE}/${ROOT_ID}/${recipe.open}`);
         if (!net.held()) await page.waitForLoadState('networkidle');
+        // Signed out on mobile web, `/` is the fractal list with a LOG IN link that opens AuthModal;
+        // on iPhone, signing out shows SignInView directly.
+        if (recipe.session === 'signed-out' && recipe.surface === 'modal' && recipe.open === '/') {
+            const loginLink = page.getByText('LOG IN', { exact: true }).first();
+            if (await loginLink.isVisible()) await loginLink.dispatchEvent('click');
+        }
         // Each tap waits for its target to be visible and still, as Playwright's clicks do.
         for (const each of recipe.steps) {
             if (each.checkpoint) {
@@ -300,7 +323,8 @@ async function run(shared, theme, recipe) {
     } finally {
         net.reset();
         await page.unroute('**/api/**', net.handler);
-        if (page !== shared) await page.close();
+        if (signedOutContext) await signedOutContext.close();
+        else if (page !== shared) await page.close();
     }
 }
 
@@ -339,7 +363,7 @@ async function main() {
             const pending = [...queue];
             const pages = [first, ...await Promise.all(Array.from({ length: Math.min(PAGES, pending.length) - 1 }, () => context.newPage()))];
             await Promise.all(pages.map(async (page) => {
-                for (let recipe = pending.shift(); recipe; recipe = pending.shift()) await run(page, theme, recipe);
+                for (let recipe = pending.shift(); recipe; recipe = pending.shift()) await run(browser, page, theme, recipe);
             }));
             await context.close();
         }));

@@ -112,6 +112,116 @@
           "painted": 6
         }
       },
+      "auth.login": {
+        "light": {
+          "score": 0.699,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.705,
+          "painted": 1
+        }
+      },
+      "auth.login#empty": {
+        "light": {
+          "score": 0.722,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.741,
+          "painted": 1
+        }
+      },
+      "auth.login#error": {
+        "light": {
+          "score": 0.708,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.724,
+          "painted": 1
+        }
+      },
+      "auth.signup": {
+        "light": {
+          "score": 0.818,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.835,
+          "painted": 1
+        }
+      },
+      "auth.signup#empty": {
+        "light": {
+          "score": 0.831,
+          "painted": 4
+        },
+        "dark": {
+          "score": 0.855,
+          "painted": 1
+        }
+      },
+      "create-session": {
+        "light": {
+          "score": 0.934,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.953,
+          "painted": 0
+        }
+      },
+      "create-session#start": {
+        "light": {
+          "score": 0.935,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.956,
+          "painted": 1
+        }
+      },
+      "create-session#template-source": {
+        "light": {
+          "score": 0.935,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.956,
+          "painted": 1
+        }
+      },
+      "create-session.program-day": {
+        "light": {
+          "score": 0.9,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.918,
+          "painted": 0
+        }
+      },
+      "create-session.quick": {
+        "light": {
+          "score": 0.925,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.95,
+          "painted": 0
+        }
+      },
+      "create-session.quick#empty": {
+        "light": {
+          "score": 0.937,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.952,
+          "painted": 0
+        }
+      },
       "goals.detail": {
         "light": {
           "score": 0.928,

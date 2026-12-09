@@ -31,7 +31,7 @@ public struct RootView: View {
                         onBack: { resetToken = nil })
                 } else {
                     SignInView(form: signInForm ?? SignInModel(app: model, legal: legal), appURL: model.configuration.baseURL)
-                        .id(signInForm.map(ObjectIdentifier.init))
+                        .id("\(signInForm.map { ObjectIdentifier($0).hashValue } ?? 0)-\(UITestControl.shared.generation)")
                 }
             case .downloading(let count):
                 DownloadingView(count: count)

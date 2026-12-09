@@ -19,10 +19,12 @@ struct FGStepHeader: View {
                     Text("\(number)").specLabel(numberBox)
                         .frame(width: numberBox.width, height: numberBox.height)
                         .background(numberBox.background, in: Circle())
-                        .accessibilityHidden(true)
                 }
-                Text(title).specText(titleBox).accessibilityAddTraits(.isHeader)
+                Text(title).specText(titleBox)
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(number.map { "\($0) \(title)" } ?? title)
+            .accessibilityAddTraits(.isHeader)
             if let subtitle {
                 // Under the title, past the number when there is one.
                 Text(subtitle).specText(subtitleBox).padding(.leading, number == nil ? 0 : subtitleBox.x)

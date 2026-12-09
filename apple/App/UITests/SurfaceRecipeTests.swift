@@ -48,6 +48,7 @@ final class SurfaceRecipeTests: XCTestCase {
         let steps: [Step]
         let surface: String
         let region: String?
+        let session: String?
 
         var marker: String { Recipe.marker(surface, region) }
 

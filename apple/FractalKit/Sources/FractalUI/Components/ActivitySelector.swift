@@ -20,6 +20,7 @@ struct FGActivitySelector: View {
     var searchPlaceholder = "Search activities..."
     var showTypeToggle = false
     var columns = 2
+    var onSelectActivity: ((JSONValue) -> Void)? = nil
     var onSelectCircuit: ((JSONValue) -> Void)? = nil
     var onCreateActivity: (() -> Void)? = nil
     /// ActivitySelectorPanel's create action while circuits are shown ("+ Create New Activity Circuit").
@@ -265,6 +266,8 @@ struct FGActivitySelector: View {
             if copyMode, let onCopyActivity {
                 copyMode = false
                 onCopyActivity(activity)
+            } else if let onSelectActivity {
+                onSelectActivity(activity)
             } else if on {
                 selectedActivityIds.remove(id)
             } else {
@@ -277,7 +280,7 @@ struct FGActivitySelector: View {
                     .foregroundStyle(Palette.textPrimary)
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                if !copyMode {
+                if !copyMode, onSelectActivity == nil {
                     PickerCheck(checked: on)
                 }
             }
@@ -289,7 +292,7 @@ struct FGActivitySelector: View {
             .overlay(RoundedRectangle(cornerRadius: Layout.rowRadius).strokeBorder(on ? Palette.brand : Palette.border, lineWidth: Layout.borderWidth))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Select \(name)")
+        .accessibilityLabel(onSelectActivity != nil ? name : "Select \(name)")
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 

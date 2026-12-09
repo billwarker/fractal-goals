@@ -7317,12 +7317,21 @@
         "contexts/AuthContext"
       ],
       "webHash": "48b0a8777d4d598d",
-      "native": null,
+      "native": "FractalUI/Root/SignInView.swift#SignInView",
       "status": "missing",
-      "verified": null,
+      "recipes": [
+        "auth.login",
+        "auth.signup"
+      ],
+      "verified": {
+        "webHash": "48b0a8777d4d598d",
+        "commit": "df403e66c852",
+        "method": "mapped",
+        "date": "2026-12-09"
+      },
       "stateSummary": {
         "total": 7,
-        "uncovered": 6
+        "uncovered": 1
       },
       "enhancements": [],
       "deviations": [],
@@ -16108,6 +16117,11 @@
       "webHash": "cf0c801266577613",
       "native": "FractalUI/Sessions/CreateSessionView.swift#CreateSessionView",
       "status": "partial",
+      "recipes": [
+        "create-session",
+        "create-session.quick",
+        "create-session.program-day"
+      ],
       "verified": {
         "webHash": "e444f7d515ae7217",
         "commit": "8c3e4b69ad6d",
@@ -16116,7 +16130,13 @@
       },
       "stateSummary": {
         "total": 14,
-        "uncovered": 14
+        "uncovered": 6
+      },
+      "stateDecisions": {
+        "shows:!isMobile": {
+          "decision": "n/a-phone",
+          "reason": "Desktop two-column goal-scope sidebar; on phone width Session Goals opens in a bottom sheet."
+        }
       },
       "enhancements": [],
       "deviations": [],

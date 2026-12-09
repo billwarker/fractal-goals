@@ -1,6 +1,6 @@
 {
   "about": "Hand-set sizes and colours per FractalUI file (apple/scripts/check-native-literals.mjs). Budgets only fall.",
-  "total": 1126,
+  "total": 1116,
   "files": {
     "apple/FractalKit/Sources/FractalUI/Activities/ActivitiesView.swift": 25,
     "apple/FractalKit/Sources/FractalUI/Activities/ActivitySheets.swift": 32,
@@ -42,7 +42,7 @@
     "apple/FractalKit/Sources/FractalUI/SessionDetail/SessionSidePane.swift": 51,
     "apple/FractalKit/Sources/FractalUI/SessionDetail/SessionTagEditor.swift": 3,
     "apple/FractalKit/Sources/FractalUI/Sessions/ActivityCardView.swift": 25,
-    "apple/FractalKit/Sources/FractalUI/Sessions/CreateSessionView.swift": 52,
+    "apple/FractalKit/Sources/FractalUI/Sessions/CreateSessionView.swift": 42,
     "apple/FractalKit/Sources/FractalUI/Sessions/SessionsFilterPane.swift": 16,
     "apple/FractalKit/Sources/FractalUI/Sessions/SessionsView.swift": 38,
     "apple/FractalKit/Sources/FractalUI/Settings/SettingsView.swift": 34

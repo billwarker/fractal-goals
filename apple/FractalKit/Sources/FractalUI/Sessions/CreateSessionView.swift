@@ -17,10 +17,24 @@ struct CreateSessionView: View {
     @State private var message: String?
     @State private var failure: String?
 
+    private enum Layout {
+        static let sourceCardGap: CGFloat = 10 // web: client/src/components/createSession/SourceSelector.module.css @media (max-width: 768px) .grid
+        static let sourceCardMinHeight: CGFloat = 76 // web: client/src/components/createSession/SourceSelector.module.css @media (max-width: 768px) .card
+        static let sourceCardPadY: CGFloat = 11 // web: client/src/components/createSession/SourceSelector.module.css @media (max-width: 768px) .card
+        static let sourceIconSize: CGFloat = 38 // web: client/src/components/createSession/SourceSelector.module.css .icon
+        static let sourceDescLineSpacing: CGFloat = 4.5 // web: client/src/components/createSession/SourceSelector.module.css .description (line-height: 1.35)
+        static let hiddenHeadingTopOffset: CGFloat = 22 // web: client/src/components/layout/PageHeader.module.css @media (max-width: 768px) .pageHeader
+        static let selectablePad: CGFloat = 14 // web: client/src/components/common/SelectableCard.module.css .card
+        static let templateCardMinHeight: CGFloat = 160 // web: client/src/components/createSession/TemplatePicker.module.css .card
+        static let footerPadY: CGFloat = 10 // web: client/src/components/createSession/CreateSessionActions.module.css @media (max-width: 768px) .footerContainer
+        static let footerButtonPadX: CGFloat = 18 // web: client/src/components/createSession/CreateSessionActions.module.css @media (max-width: 768px) .footerContainer .button
+        static let footerButtonMinHeight: CGFloat = 44 // web: client/src/components/createSession/CreateSessionActions.module.css @media (max-width: 768px) .footerContainer .button
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             AppHeader(model: app.header(rootId: model.rootId), current: nil, path: $path)
-            if model.source != .quick { goalsBar }
+            if model.source != .quick { goalsBar } else { hiddenPageHeading }
             ScrollView {
                 VStack(spacing: 14) {
                     if let message {
@@ -53,12 +67,6 @@ struct CreateSessionView: View {
                                   initialHideCompleted: true,
                                   apply: { model.goalIds = $0 }, close: { pickingGoals = false })
             }
-            if addingActivity {
-                FGActivityPickerModal(activities: model.activities, groups: model.groups, initial: [], apply: { ids in
-                    let byId = Dictionary(model.activities.compactMap { a in a["id"]?.string.map { ($0, a) } }, uniquingKeysWith: { a, _ in a })
-                    model.quick.add(ids.compactMap { byId[$0] }.map { ($0, nil) })
-                }, close: { addingActivity = false }, title: "Add activities", allowGroupSelection: false)
-            }
         }
         .alert(failure ?? "", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
             Button("OK", role: .cancel) {}
@@ -81,6 +89,17 @@ struct CreateSessionView: View {
 
     // MARK: Session Goals
 
+    /// PageHeader.jsx hides the h1 visually on mobile while keeping it in the accessibility tree at top-leading.
+    private var hiddenPageHeading: some View {
+        Text("Create Session")
+            .font(Metric.font("lg", weight: .bold))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: 1)
+            .padding(.top, Layout.hiddenHeadingTopOffset)
+            .opacity(0.01)
+            .accessibilityAddTraits(.isHeader)
+    }
+
     private var goalsBar: some View {
         HStack {
             Button { pickingGoals = true } label: {
@@ -98,10 +117,12 @@ struct CreateSessionView: View {
                 .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(pickingGoals ? "Hide Session Goals" : "Show Session Goals")
             Spacer()
         }
         .padding(.horizontal, Metric.spacing("md")).padding(.vertical, Metric.spacing("md"))
         .background(Palette.appBackground)
+        .overlay(alignment: .topLeading) { hiddenPageHeading }
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
     }
 
@@ -134,31 +155,44 @@ struct CreateSessionView: View {
 
     private var sourceStep: some View {
         step(1, "Choose Session Source") {
-            ForEach(model.programIds, id: \.self) { id in
-                sourceCard(icon: "calendar", title: Text("From ") + Text(model.programName(id)).foregroundStyle(Palette.brand),
-                           detail: "Select a day from your current training program",
-                           selected: model.source == .program && model.programId == id) { model.choose(program: id) }
+            VStack(spacing: Layout.sourceCardGap) {
+                ForEach(model.programIds, id: \.self) { id in
+                    sourceCard(icon: "calendar", title: Text("From ") + Text(model.programName(id)).foregroundStyle(Palette.brand),
+                               detail: "Select a day from your current training program",
+                               selected: model.source == .program && model.programId == id) { model.choose(program: id) }
+                }
+                sourceCard(icon: "list.clipboard", title: Text("From Template"), detail: "Choose any template manually",
+                           selected: model.source == .template) { model.choose(source: .template) }
+                sourceCard(icon: "bolt", title: Text("Quick Session"), detail: "Log activities you've done, no template needed",
+                           selected: model.source == .quick) { model.choose(source: .quick) }
             }
-            sourceCard(icon: "list.clipboard", title: Text("From Template"), detail: "Choose any template manually",
-                       selected: model.source == .template) { model.choose(source: .template) }
-            sourceCard(icon: "bolt", title: Text("Quick Session"), detail: "Log activities you've done, no template needed",
-                       selected: model.source == .quick) { model.choose(source: .quick) }
         }
     }
 
     private func sourceCard(icon: String, title: Text, detail: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        selectable(selected, action: action) {
-            HStack(spacing: 14) {
-                Image(systemName: icon).font(.system(size: 18)).foregroundStyle(Palette.brand)
-                    .frame(width: 44, height: 44).background(Palette.brand.opacity(0.1), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
-                VStack(alignment: .leading, spacing: 3) {
-                    title.font(Metric.font(size: 17, weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                    Text(detail).font(Metric.font("md")).foregroundStyle(Palette.textSecondary).multilineTextAlignment(.leading)
+        Button(action: action) {
+            HStack(spacing: Metric.spacing("md")) {
+                Image(systemName: icon).font(Metric.font("lg")).foregroundStyle(Palette.brand)
+                    .frame(width: Layout.sourceIconSize, height: Layout.sourceIconSize)
+                    .background(Palette.brand.opacity(0.1), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                    title.font(Metric.font("lg", weight: .bold)).foregroundStyle(Palette.textPrimary)
+                    Text(detail).font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
+                        .lineSpacing(Layout.sourceDescLineSpacing)
+                        .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
-                if selected { Image(systemName: "checkmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.success) }
+                if selected { Image(systemName: "checkmark").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.success) }
             }
+            .padding(.vertical, Layout.sourceCardPadY)
+            .padding(.horizontal, Metric.spacing("md"))
+            .frame(maxWidth: .infinity, minHeight: Layout.sourceCardMinHeight, alignment: .leading)
+            .background(selected ? Palette.cardAlt : Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(selected ? Palette.success : Palette.border, lineWidth: selected ? 2 : 1.5))
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private var templateStep: some View {
@@ -204,8 +238,10 @@ struct CreateSessionView: View {
                 if let description = template["description"]?.string, !description.isEmpty {
                     Text(description).font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
                 }
-                if selected { Text("✓ Selected").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.success) }
+                Spacer(minLength: 0)
+                if selected { Text("✓ Selected").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.success) }
             }
+            .frame(minHeight: Layout.templateCardMinHeight - Layout.selectablePad * 2, alignment: .topLeading)
         }
     }
 
@@ -230,11 +266,26 @@ struct CreateSessionView: View {
 
     /// ProgramDayPicker: today's days for the program, then the chosen day's sessions.
     private var programStep: some View {
-        step(2, "Select a Program Day") {
-            let days = model.daysForProgram
-            if days.isEmpty {
-                Text("Nothing is scheduled today in \(model.programId.map(model.programName) ?? "this program"). Start from a template, or log a quick session.")
-                    .font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
+        let days = model.daysForProgram
+        let previousDays = (model.dayOptions.value?["previous_days"]?.array ?? []).filter {
+            $0["program_id"]?.string == model.programId
+        }
+        let stepTitle = days.isEmpty
+            ? (previousDays.isEmpty ? "Select a Day from Your Program" : "Select a Previous Program Day")
+            : "Select a Program Day"
+        return step(2, stepTitle) {
+            if days.isEmpty && previousDays.isEmpty {
+                VStack(spacing: Metric.spacing("md")) {
+                    Text("No program days today, and none before today.")
+                        .font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
+                        .multilineTextAlignment(.center)
+                    if !model.templates.isEmpty {
+                        Button("Select Template Instead") { model.choose(source: .template) }
+                            .buttonStyle(.fg(.primary))
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, Metric.spacing("lg"))
             }
             ForEach(days, id: \.self) { day in
                 let selected = model.selectedDay?["day_id"] == day["day_id"]
@@ -257,9 +308,6 @@ struct CreateSessionView: View {
                     templateCard(template, badge: done ? "Done today" : session["is_required"]?.bool == false ? "Optional" : "Required")
                         .simultaneousGesture(TapGesture().onEnded { model.choose(daySession: session) })
                 }
-            }
-            let previousDays = (model.dayOptions.value?["previous_days"]?.array ?? []).filter {
-                $0["program_id"]?.string == model.programId
             }
             if !previousDays.isEmpty {
                 VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
@@ -310,12 +358,28 @@ struct CreateSessionView: View {
                 .font(Metric.font("base")).foregroundStyle(Palette.textSecondary)
             ForEach(Array(model.quick.items.enumerated()), id: \.element.id) { index, item in quickItem(item, index: index) }
             if model.quick.items.count < QuickDraft.maxActivities {
-                Button { addingActivity = true } label: {
-                    Text("+ Add activity").font(Metric.font("md")).foregroundStyle(Palette.textPrimary)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                if addingActivity {
+                    FGActivitySelector(
+                        activities: model.activities,
+                        groups: model.groups,
+                        selectedActivityIds: .constant([]),
+                        allowGroupSelection: false,
+                        onSelectActivity: { activity in
+                            model.quick.add([(activity, nil)])
+                            addingActivity = false
+                        }
+                    )
+                    .padding(Metric.spacing("md"))
+                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
+                } else {
+                    Button { addingActivity = true } label: {
+                        Text("+ Add activity").font(Metric.font("md")).foregroundStyle(Palette.textPrimary)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
         }
     }
@@ -424,7 +488,8 @@ struct CreateSessionView: View {
     @ViewBuilder private var recentQuick: some View {
         let recent = model.recentQuick
         VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-            Text("Recent Quick Sessions").font(Metric.font(size: 20, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+            Text("Recent Quick Sessions").font(Metric.font("xl", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                .accessibilityAddTraits(.isHeader)
             Text("Your latest quick session for each distinct set of activities. Pick one to log the same activities, with last time's values in each field.")
                 .font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
             if recent.isEmpty {
@@ -465,12 +530,13 @@ struct CreateSessionView: View {
             VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                 Text(quick ? "Complete Session" : "Create Session").font(Metric.font("lg", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                     .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
                 if quick {
-                    Text(model.quick.items.isEmpty ? "Add an activity to complete" : "\(model.quick.items.count) activit\(model.quick.items.count == 1 ? "y" : "ies")")
+                    Text(model.quick.items.isEmpty ? "Add an activity to complete" : "Quick session · \(model.quick.items.count) activit\(model.quick.items.count == 1 ? "y" : "ies")")
                         .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                         .lineLimit(1)
                 } else if let template = model.selectedTemplate {
-                    HStack(spacing: 6) {
+                    HStack(spacing: Metric.spacing("xs")) {
                         Text("Creating:")
                             .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                             .lineLimit(1).fixedSize()
@@ -481,15 +547,19 @@ struct CreateSessionView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Button(model.working ? "Starting…" : quick ? "Complete Session" : "Create Session") { submit() }
-                .font(Metric.font("md", weight: .semibold)).foregroundStyle(.white).lineLimit(1).fixedSize()
-                .padding(.horizontal, 14).frame(minHeight: 42)
-                .background(Palette.success.opacity(ready ? 1 : 0.55), in: RoundedRectangle(cornerRadius: 6))
-                .buttonStyle(.plain)
-                .disabled(!ready || model.working)
+            Button(action: submit) {
+                Text(model.working ? "Starting…" : quick ? "Complete Session" : "Create Session")
+                    .lineLimit(1).fixedSize()
+                    .padding(.horizontal, Metric.spacing("2xs"))
+            }
+            .buttonStyle(.fg(.success, size: .md, minHeight: Layout.footerButtonMinHeight))
+            .disabled(!ready || model.working)
         }
-        .padding(.horizontal, 14).padding(.vertical, Metric.spacing("md"))
-        .background(Palette.card)
+        .padding(.horizontal, Metric.spacing("md")).padding(.vertical, Layout.footerPadY)
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
+        .padding(.horizontal, Metric.spacing("md")).padding(.vertical, Metric.spacing("sm"))
+        .background(Palette.appBackground)
         .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
     }
 

@@ -2302,6 +2302,186 @@
         "modals/GoalModal#attr:aria-selected*",
         "modals/GoalModal#motion:@keyframes shapeTrayIn"
       ]
+    },
+    {
+      "id": "auth.login",
+      "component": "modals/AuthModal",
+      "open": "/",
+      "session": "signed-out",
+      "steps": [
+        {
+          "checkpoint": "empty",
+          "states": [
+            "modals/AuthModal#shows:isLogin",
+            "modals/AuthModal#shows:isLogin (2)"
+          ]
+        },
+        {
+          "type": {
+            "field": "Username or Email",
+            "text": "nobody@example.com"
+          }
+        },
+        {
+          "type": {
+            "field": "Password",
+            "text": "wrongpass"
+          }
+        },
+        {
+          "tap": {
+            "button": "LOG IN"
+          }
+        },
+        {
+          "checkpoint": "error"
+        },
+        {
+          "clear": {
+            "field": "Username or Email"
+          }
+        },
+        {
+          "tap": {
+            "button": "Forgot password?"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "auth.signup",
+      "component": "modals/AuthModal",
+      "open": "/",
+      "session": "signed-out",
+      "steps": [
+        {
+          "tap": {
+            "button": "SIGN UP"
+          }
+        },
+        {
+          "checkpoint": "empty",
+          "states": [
+            "modals/AuthModal#shows:!isLogin",
+            "modals/AuthModal#shows:!isLogin (2)"
+          ]
+        },
+        {
+          "type": {
+            "field": "Password",
+            "text": "short"
+          }
+        },
+        {
+          "blur": true
+        },
+        {
+          "toggle": {
+            "name": "I am 16 or older"
+          }
+        },
+        {
+          "toggle": {
+            "name": "I am 16 or older"
+          }
+        },
+        {
+          "blur": true
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "modals/AuthModal#shows:touched.acceptedTerms && errors.acceptedTerms"
+      ]
+    },
+    {
+      "id": "create-session",
+      "component": "pages/CreateSession",
+      "open": "create-session",
+      "steps": [
+        {
+          "checkpoint": "start",
+          "surface": "page",
+          "states": [
+            "pages/CreateSession#shows:showSourceChoice",
+            "pages/CreateSession#shows:isMobile",
+            "pages/CreateSession#shows:isMobile && !quickSelected"
+          ]
+        },
+        {
+          "tap": {
+            "text": "From Template"
+          }
+        },
+        {
+          "checkpoint": "template-source",
+          "surface": "page",
+          "states": [
+            "pages/CreateSession#shows:(effectiveSessionSource === 'template' || (!effectiveSessionSource && !…"
+          ]
+        },
+        {
+          "tap": {
+            "text": "Daily practice"
+          }
+        }
+      ],
+      "surface": "page",
+      "states": [
+        "pages/CreateSession#shows:selectedTemplate"
+      ]
+    },
+    {
+      "id": "create-session.quick",
+      "component": "pages/CreateSession",
+      "open": "create-session",
+      "steps": [
+        {
+          "tap": {
+            "text": "Quick Session"
+          }
+        },
+        {
+          "checkpoint": "empty",
+          "states": [
+            "pages/CreateSession#shows:quickSelected"
+          ]
+        },
+        {
+          "tap": {
+            "button": "+ Add activity"
+          }
+        },
+        {
+          "type": {
+            "field": "Search activities...",
+            "text": "Scale"
+          }
+        },
+        {
+          "tap": {
+            "text": "Scale practice"
+          }
+        }
+      ],
+      "surface": "page"
+    },
+    {
+      "id": "create-session.program-day",
+      "component": "pages/CreateSession",
+      "open": "create-session",
+      "steps": [
+        {
+          "tap": {
+            "text": "From Winter woodshed"
+          }
+        }
+      ],
+      "surface": "page",
+      "states": [
+        "pages/CreateSession#shows:!quickSelected && (effectiveSessionSource === 'program' || (hasProgramD…"
+      ]
     }
   ]
 }
