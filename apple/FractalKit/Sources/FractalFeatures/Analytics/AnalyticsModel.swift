@@ -28,6 +28,9 @@ public final class AnalyticsModel {
     public private(set) var evidence = Evidence(sessions: [], instances: [:]) { didSet { rescope() } }
     /// The evidence the filters leave, kept up to date as they and the data change.
     public private(set) var scopedEvidence = Evidence(sessions: [], instances: [:])
+    /// The query console, behind the `analytics_sql_explorer` flag as on the web (Analytics.jsx `showSqlExplorer`):
+    /// off unless the server says on.
+    public private(set) var showsQueryConsole = false
     public private(set) var evidenceLoading = false
     public private(set) var evidenceStale = false
     public let goals: CachedRead
@@ -116,7 +119,9 @@ public final class AnalyticsModel {
         async let rollup: Void = rollup.load()
         async let evidence: Void = loadEvidence()
         async let tags: Void = tagCatalog.load()
+        async let flags = try? app.account?.api.get("feature-flags", as: JSONValue.self)
         _ = await (goals, rollup, evidence, tags)
+        showsQueryConsole = (await flags)?["flags"]?["analytics_sql_explorer"]?.bool ?? false
         rescope()
     }
 

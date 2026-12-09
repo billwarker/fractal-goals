@@ -109,7 +109,9 @@ struct AnalyticsView: View {
                             activePaneIndex = extraPanes.count
                         }
                     }
-                    HeaderButton(title: "Query Console") { consoleOpen = true }
+                    if model.showsQueryConsole {
+                        HeaderButton(title: "Query Console") { consoleOpen = true }
+                    }
                 }
             }
             if let failure { Text(failure).font(Metric.font("sm")).foregroundStyle(Palette.danger) }
