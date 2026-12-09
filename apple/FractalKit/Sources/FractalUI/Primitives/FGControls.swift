@@ -268,7 +268,7 @@ struct FGDateField: View {
                 HStack(spacing: 0) {
                     Text(date.map(Self.shown.string(from:)) ?? placeholder)
                         .font(field.font)
-                        .foregroundStyle(date == nil ? AnyShapeStyle(Palette.textMuted) : AnyShapeStyle(field.foreground))
+                        .foregroundStyle(field.foreground)
                     Spacer(minLength: 0)
                     FGIcon(WebIcons.calendar).foregroundStyle(Palette.textMuted)
                 }

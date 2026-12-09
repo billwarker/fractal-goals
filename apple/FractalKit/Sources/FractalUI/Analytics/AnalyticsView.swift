@@ -18,6 +18,7 @@ struct AnalyticsView: View {
     @State private var picker: Picker?
     @State private var extraPanes: [AnalyticsModel] = []
     @State private var activePaneIndex = 0
+    @State private var headerMinimized = false
     @State private var consoleOpen = false
     @State private var settingGoal = false
     @State private var annotationsOpen = false
@@ -41,7 +42,7 @@ struct AnalyticsView: View {
                             .task { await pane.observe() }
                     }
                 }
-                .padding(.horizontal, Metric.spacing("lg")).padding(.top, Metric.spacing("lg")).padding(.bottom, MobilePageFooter.height + 16)
+                .padding(.horizontal, AnalyticsWeb.windowInsetH).padding(.top, Metric.spacing("lg")).padding(.bottom, MobilePageFooter.height + 16)
             }
             .gridPaper()
             .refreshable { await model.refresh() }
@@ -92,31 +93,42 @@ struct AnalyticsView: View {
         return .object(object)
     } }
 
+    private enum AnalyticsWeb {
+        static let headerGap: CGFloat = 8 // web: client/src/components/analytics/AnalyticsTopBar.module.css .topBar
+        static let titleSize: CGFloat = 18 // web: client/src/components/analytics/AnalyticsTopBar.module.css .viewTitle
+        static let titleHeight: CGFloat = 22 // web: client/src/components/analytics/AnalyticsTopBar.module.css .viewTitle
+        static let windowControlWidth: CGFloat = 34 // web: client/src/components/analytics/ProfileWindow.module.css .headerBtn
+        static let windowControlHeight: CGFloat = 44 // web: client/src/components/analytics/ProfileWindow.module.css .headerBtn
+        static let closeControlWidth: CGFloat = 44 // web: client/src/components/analytics/ProfileWindow.module.css .closeBtn
+        static let cardHeight: CGFloat = 112 // web: client/src/components/analytics/ProfileWindow.module.css .categoryCard
+        static let cardGap: CGFloat = 16 // web: client/src/components/analytics/ProfileWindow.module.css .categoryCard
+        static let cardPadding: CGFloat = 16 // web: client/src/components/analytics/ProfileWindow.module.css .categoryCard
+        static let windowInsetH: CGFloat = 21 // web: client/src/pages/Analytics.module.css .gridSurface + ProfileWindow padding
+    }
+
     private var header: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(model.viewName).font(Metric.font(size: 24, weight: .bold)).foregroundStyle(Palette.textPrimary).lineLimit(2)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: Metric.spacing("sm")) {
-                    if model.hasUnsavedChanges && model.visualization != nil {
-                        HeaderButton(title: "Save", variant: .primary) {
-                            if model.viewId == nil { name = ""; naming = true } else { run { try await model.save() } }
-                        }
+        VStack(alignment: .leading, spacing: AnalyticsWeb.headerGap) {
+            Text(model.viewName)
+                .font(Metric.font(size: AnalyticsWeb.titleSize, weight: .bold))
+                .foregroundStyle(Palette.textPrimary)
+                .frame(maxWidth: .infinity, minHeight: AnalyticsWeb.titleHeight, alignment: .leading)
+                .lineLimit(2)
+                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: Metric.spacing("sm")) {
+                Spacer(minLength: 0)
+                if model.hasUnsavedChanges && model.visualization != nil {
+                    HeaderButton(title: "Save", variant: .primary) {
+                        if model.viewId == nil { name = ""; naming = true } else { run { try await model.save() } }
                     }
-                    HeaderButton(title: "Saved Analytics") { savedOpen = true }
-                    if extraPanes.count < 3 {
-                        HeaderButton(title: "+ Split") {
-                            extraPanes.append(AnalyticsModel(app: app, rootId: model.rootId))
-                            activePaneIndex = extraPanes.count
-                        }
-                    }
-                    if model.showsQueryConsole {
-                        HeaderButton(title: "Query Console") { consoleOpen = true }
-                    }
+                }
+                HeaderButton(title: "Saved Analytics") { savedOpen = true }
+                if model.showsQueryConsole {
+                    HeaderButton(title: "Query Console") { consoleOpen = true }
                 }
             }
             if let failure { Text(failure).font(Metric.font("sm")).foregroundStyle(Palette.danger) }
         }
-        .padding(.horizontal, Metric.spacing("md")).padding(.vertical, Metric.spacing("md"))
+        .padding(.horizontal, Metric.spacing("md")).padding(.vertical, Metric.spacing("sm"))
         .background(Palette.appBackground)
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
     }
@@ -127,7 +139,7 @@ struct AnalyticsView: View {
         let isFocused = activePaneIndex == paneIndex
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-                HStack(spacing: Metric.spacing("sm")) {
+                HStack(spacing: Metric.spacing("xs")) {
                     if pane.category != nil {
                         iconButton("house", label: "Analytics home") { pane.choose(category: nil) }
                         iconButton("arrow.left", label: "Back") {
@@ -148,28 +160,42 @@ struct AnalyticsView: View {
                         .foregroundStyle(isFocused ? Palette.brand : Palette.textSecondary)
                         .buttonStyle(.plain)
                     }
-                    if removable {
-                        iconButton("xmark", label: "Close chart pane") {
+                    iconButton("rectangle.split.2x1", label: "Split panel", width: AnalyticsWeb.windowControlWidth) {
+                        if extraPanes.count < 3 {
+                            extraPanes.append(AnalyticsModel(app: app, rootId: model.rootId))
+                            activePaneIndex = extraPanes.count
+                        }
+                    }
+                    iconButton(headerMinimized ? "chevron.down" : "chevron.up", label: "Minimize analytics panel header", width: AnalyticsWeb.windowControlWidth) {
+                        headerMinimized.toggle()
+                    }
+                    iconButton("xmark", label: "Close analytics window", width: AnalyticsWeb.closeControlWidth) {
+                        if removable {
                             let idx = paneIndex - 1
                             if idx >= 0 && idx < extraPanes.count { extraPanes.remove(at: idx) }
                             if activePaneIndex >= paneIndex { activePaneIndex = max(0, activePaneIndex - 1) }
                         }
                     }
+                    .disabled(!removable)
                 }
-                HStack(spacing: 10) {
-                    Image(systemName: titleIcon(for: pane)).font(.system(size: 15)).foregroundStyle(Palette.textPrimary)
-                    Text(pane.current?.name ?? AnalyticsModel.categories.first { $0.id == pane.category }?.name ?? "Analytics")
-                        .font(Metric.font(size: 17, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                if !headerMinimized {
+                    HStack(spacing: 10) {
+                        Image(systemName: titleIcon(for: pane)).font(.system(size: 15)).foregroundStyle(Palette.textPrimary)
+                        Text(pane.current?.name ?? AnalyticsModel.categories.first { $0.id == pane.category }?.name ?? "Analytics")
+                            .font(Metric.font(size: 17, weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                    }
                 }
             }
             .padding(14)
             Rectangle().fill(Palette.border).frame(height: 1)
             VStack(alignment: .leading, spacing: 14) {
                 if pane.category == nil {
-                    ForEach(AnalyticsModel.categories, id: \.id) { category in
-                        choiceCard(category.name, icon: Self.categoryIcons[category.id] ?? "chart.bar") {
-                            activePaneIndex = paneIndex
-                            pane.choose(category: category.id)
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: Metric.spacing("md")), GridItem(.flexible(), spacing: Metric.spacing("md"))], spacing: Metric.spacing("md")) {
+                        ForEach(AnalyticsModel.categories, id: \.id) { category in
+                            choiceCard(category.name, icon: Self.categoryIcons[category.id] ?? "chart.bar") {
+                                activePaneIndex = paneIndex
+                                pane.choose(category: category.id)
+                            }
                         }
                     }
                 } else if let current = pane.current {
@@ -221,9 +247,9 @@ struct AnalyticsView: View {
         return model.category.flatMap { Self.categoryIcons[$0] } ?? "chart.bar"
     }
 
-    private func iconButton(_ name: String, label: String, action: @escaping () -> Void) -> some View {
+    private func iconButton(_ name: String, label: String, width: CGFloat = 36, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: name).font(.system(size: 14)).foregroundStyle(Palette.textPrimary).frame(width: 36, height: 40)
+            Image(systemName: name).font(.system(size: 14)).foregroundStyle(Palette.textSecondary).frame(width: width, height: AnalyticsWeb.windowControlHeight)
                 .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
         }
         .buttonStyle(.plain)
@@ -232,13 +258,13 @@ struct AnalyticsView: View {
 
     private func choiceCard(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 28) {
+            VStack(alignment: .leading, spacing: AnalyticsWeb.cardGap) {
                 Image(systemName: icon).font(.system(size: 15)).foregroundStyle(Palette.textSecondary).frame(width: 40, height: 40)
                     .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
                 Text(title).font(Metric.font("lg", weight: .medium)).foregroundStyle(Palette.textPrimary)
             }
-            .padding(18)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(AnalyticsWeb.cardPadding)
+            .frame(maxWidth: .infinity, minHeight: AnalyticsWeb.cardHeight, alignment: .topLeading)
             .background(Palette.card.opacity(0.7), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
             .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
             .contentShape(Rectangle())
@@ -682,7 +708,7 @@ struct SavedAnalyticsSheet: View {
         static let segmentHeight: CGFloat = 30
         static let listGap: CGFloat = 7
         static let rowMinHeight: CGFloat = 52
-        static let rowVerticalPadding: CGFloat = 11
+        static let rowVerticalPadding: CGFloat = 15 // web: client/src/components/analytics/SavedAnalyticsModal.module.css .row
     }
 
     private static let filters: [(id: String, label: String)] = [
@@ -753,6 +779,7 @@ struct SavedAnalyticsSheet: View {
                         VStack(spacing: Web.listGap) {
                             ForEach(views, id: \.self) { view in row(view, selected: selectedPreview?["id"]?.string == view["id"]?.string) }
                         }
+                        .padding(.bottom, Web.listGap)
                     }
                 }
             }

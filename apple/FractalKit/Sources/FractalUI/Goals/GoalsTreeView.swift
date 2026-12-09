@@ -198,7 +198,7 @@ struct FlowTreeNode: View {
                     Text("Due: \(due.label)")
                         .fontWeight(.bold).monospacedDigit()
                         .foregroundStyle(due.tone == .overdue ? Palette.danger : due.tone == .soon ? Palette.warning : Palette.success)
-                        .accessibilityLabel(due.description)
+                        .accessibilityLabel("Due: \(due.label) \(due.description)")
                 }
             }
             .font(Metric.font(size: mobile ? 10 : 12))

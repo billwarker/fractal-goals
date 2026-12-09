@@ -213,29 +213,31 @@ struct TemplateBuilderSheet: View {
     var body: some View {
         WebModal(title: template == nil ? "Create Template" : "Edit Template", primary: template == nil ? "Save Template" : "Update Template",
                  working: working, error: error, primaryAction: save) {
+            VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
             ModalField(label: "Template Name") { WebTextField(placeholder: "e.g., Morning Guitar Practice", text: $draft.name) }
             ModalField(label: "Description") { WebTextField(placeholder: "Describe this practice template...", text: $draft.description, multiline: true) }
             ModalField(label: "Template Color") {
-                HStack(spacing: Metric.spacing("sm")) {
-                    ForEach(Self.colors, id: \.self) { color in
-                        Button { draft.color = color } label: {
-                            Circle().fill(Color(hex: color)).frame(width: 26, height: 26)
-                                .overlay(Circle().strokeBorder(Palette.textPrimary, lineWidth: draft.color.uppercased() == color ? 2 : 0))
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(color)
-                    }
+                HStack(spacing: Metric.spacing("md")) {
+                    ColorPicker("Template Color", selection: Binding(get: { Color(hex: draft.color) }, set: { if let hex = $0.hexString { draft.color = hex } }), supportsOpacity: false)
+                        .labelsHidden()
+                        .frame(width: TemplateWeb.colorWidth, height: TemplateWeb.colorHeight)
+                        .accessibilityLabel("Template Color")
+                    FGText(draft.color.uppercased(), size: .sm, tone: .secondary)
                 }
             }
             ModalField(label: "Preview") {
                 TemplateNameBadge(name: draft.name.isEmpty ? "Template Name" : draft.name, color: draft.color, size: .md)
             }
-            HStack {
-                Text("Total Duration: ").font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
-                    + Text("\(draft.totalMinutes) minutes").font(Metric.font("sm", weight: .bold)).foregroundStyle(Palette.textPrimary)
-                Spacer()
-                Button("+ Add Section") { sectionEditor = SectionEditor() }.buttonStyle(SmallButtonStyle(variant: .primary))
+            VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+                Text("Total Duration: ").font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
+                    + Text("\(draft.totalMinutes) minutes").font(Metric.font("md", weight: .bold)).foregroundStyle(Palette.textPrimary)
+                Button("+ Add Section") { sectionEditor = SectionEditor() }
+                    .buttonStyle(.fg(.primary, fullWidth: true, minHeight: TemplateWeb.actionHeight))
             }
+            .padding(Metric.spacing("lg"))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: TemplateWeb.hairline))
             Text("Sections").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             if draft.sections.isEmpty {
@@ -244,6 +246,8 @@ struct TemplateBuilderSheet: View {
                     .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
             }
             ForEach(Array(draft.sections.indices), id: \.self) { index in section(index) }
+            }
+            .padding(.horizontal, TemplateWeb.bodyPadX)
         }
         .onAppear { if let seed { draft = TemplateDraft(seed, copy: copy) } }
         .fgModal(item: $sectionEditor) { editor in sectionSheet(editor) }
@@ -306,12 +310,12 @@ struct TemplateBuilderSheet: View {
                                                            groupId: section.fields["default_activity_group_id"]?.string ?? "") } label: {
                         FGIcon(WebIcons.editPencil, size: 14)
                     }
-                    .buttonStyle(SmallButtonStyle()).accessibilityLabel("Edit section")
+                    .buttonStyle(SmallButtonStyle()).accessibilityLabel("Edit section \(section.name)")
                     // The web's ↑ and ↓: DM Sans has no arrows, so the browser draws them in the system font.
                     Button { draft.moveSection(index, up: true) } label: { Text("↑").font(.system(size: 12, weight: .medium)) }
-                        .buttonStyle(SmallButtonStyle()).disabled(index == 0).accessibilityLabel("Move section up")
+                        .buttonStyle(SmallButtonStyle()).disabled(index == 0).accessibilityLabel("Move section \(section.name) up")
                     Button { draft.moveSection(index, up: false) } label: { Text("↓").font(.system(size: 12, weight: .medium)) }
-                        .buttonStyle(SmallButtonStyle()).disabled(index == draft.sections.count - 1).accessibilityLabel("Move section down")
+                        .buttonStyle(SmallButtonStyle()).disabled(index == draft.sections.count - 1).accessibilityLabel("Move section \(section.name) down")
                     Button { draft.sections.remove(at: index) } label: { FGIcon(WebIcons.close, size: 14) }
                         .buttonStyle(SmallButtonStyle(variant: .danger)).accessibilityLabel("Remove section")
                 }
@@ -321,10 +325,8 @@ struct TemplateBuilderSheet: View {
             ForEach(Array(section.items.enumerated()), id: \.offset) { itemIndex, item in
                 itemRow(item, section: index, at: itemIndex, count: section.items.count)
             }
-            HStack(spacing: Metric.spacing("sm")) {
-                Button("+ Add Activity") { addingTo = index }.buttonStyle(SmallButtonStyle())
-                Button("+ Create Circuit") { creatingCircuitForSection = index }.buttonStyle(SmallButtonStyle())
-            }
+            Button("+ Add Activity") { addingTo = index }
+                .buttonStyle(.fg(.secondary, size: .sm, fullWidth: true))
         }
         .padding(10)
         .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
@@ -352,13 +354,13 @@ struct TemplateBuilderSheet: View {
             Button("Plan") { editingPlan = PlanTarget(section: index, item: itemIndex) }
                 .font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.brand).buttonStyle(.plain)
             Button("↑") { draft.moveItem(section: index, item: itemIndex, up: true) }.font(Metric.font("sm")).buttonStyle(.plain)
-                .disabled(itemIndex == 0).accessibilityLabel("Move up")
+                .disabled(itemIndex == 0).accessibilityLabel("Move \(name) up")
             Button("↓") { draft.moveItem(section: index, item: itemIndex, up: false) }.font(Metric.font("sm")).buttonStyle(.plain)
-                .disabled(itemIndex == count - 1).accessibilityLabel("Move down")
+                .disabled(itemIndex == count - 1).accessibilityLabel("Move \(name) down")
             Button { draft.sections[index].items.remove(at: itemIndex) } label: {
                 Image(systemName: "xmark").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.textSecondary).frame(width: 28, height: 28)
             }
-            .buttonStyle(.plain).accessibilityLabel("Remove \(name)")
+            .buttonStyle(.plain).accessibilityLabel("Remove activity")
         }
         .foregroundStyle(Palette.textSecondary)
         .padding(Metric.spacing("sm"))
@@ -474,4 +476,12 @@ private struct TemplateItemPlanSheet: View {
             setsCount = max(1, initial?["sets"]?.array?.count ?? 3)
         }
     }
+}
+
+private enum TemplateWeb {
+    static let colorWidth: CGFloat = 44 // web: client/src/components/modals/TemplateBuilderModal.module.css .colorInput
+    static let colorHeight: CGFloat = 36 // web: client/src/components/modals/TemplateBuilderModal.module.css .colorInput
+    static let actionHeight: CGFloat = 44 // web: client/src/components/modals/TemplateBuilderModal.module.css .addSectionBtn
+    static let hairline: CGFloat = 1 // web: client/src/components/modals/TemplateBuilderModal.module.css .durationSummary
+    static let bodyPadX: CGFloat = 20 // web: client/src/components/modals/TemplateBuilderModal.module.css .formContainer (36px total - 16px ModalBody)
 }

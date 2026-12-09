@@ -465,8 +465,25 @@ struct HierarchyNode: View {
         .frame(width: mobile ? min(viewport.vw(72), 270) : min(viewport.vw(58), 340), alignment: .topLeading)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
+        .accessibilityLabel(spokenLabel)
         .accessibilityAddTraits(.isButton)
+        .accessibilityAction(.default, open)
         .accessibilityHint(node.paused ? "Paused" : "")
+    }
+
+    private var spokenLabel: String {
+        let m = model.meta(node)
+        var parts = [node.name]
+        if let completed = m.completed {
+            parts.append(completed)
+        } else {
+            if let age = m.age { parts.append(age) }
+            if let due = m.due { parts.append("Due: \(due.label) \(due.description)") }
+            if !node.completed, let child = GoalTree.childTypeName(for: node.type) {
+                parts.append("+ Add \(child)")
+            }
+        }
+        return parts.joined(separator: " ")
     }
 
     @ViewBuilder private var stepNumber: some View {
@@ -497,7 +514,7 @@ struct HierarchyNode: View {
                         Text("Due: \(due.label)")
                             .fontWeight(.bold).monospacedDigit()
                             .foregroundStyle(due.tone == .overdue ? Palette.danger : due.tone == .soon ? Palette.warning : Palette.success)
-                            .accessibilityLabel(due.description)
+                            .accessibilityLabel("Due: \(due.label) \(due.description)")
                     }
                 }
                 if !node.completed, let child = GoalTree.childTypeName(for: node.type) {
