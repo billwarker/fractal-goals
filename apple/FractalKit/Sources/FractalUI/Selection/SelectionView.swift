@@ -138,23 +138,22 @@ struct SelectionView: View {
     private func card(_ fractal: SelectionModel.Fractal) -> some View {
         let levels = app.goalLevels(rootId: fractal.id)
         let openFractal = { swapPage { path.append(.goals(rootId: fractal.id)) } }
-        return VStack(spacing: .zero) {
+        // The whole card opens the fractal (.cardOpen::after covers it) and lifts as it's pressed (.card:active).
+        return Button(action: openFractal) { VStack(spacing: .zero) {
             VStack(spacing: .zero) {
-                // .cardTitle (<h3>) with .cardOpen (<button>): title row exposes both heading and button at web's box.
-                ZStack {
-                    FGText(fractal.name, size: .xl, weight: .bold)
-                        .multilineTextAlignment(.center)
-                        .frame(minHeight: SelectionWeb.cardTitleHeight)
-                        .accessibilityAddTraits(.isHeader)
-                    Button(action: openFractal) {
-                        FGText(fractal.name, size: .xl, weight: .bold)
-                            .multilineTextAlignment(.center)
-                            .frame(minHeight: SelectionWeb.cardTitleHeight)
-                            .foregroundStyle(.clear)
+                // .cardTitle is an <h3> holding the .cardOpen <button>: the title is drawn once, and read as both the
+                // heading and the button, each at the title row's box.
+                FGText(fractal.name, size: .xl, weight: .bold)
+                    .multilineTextAlignment(.center)
+                    .frame(minHeight: SelectionWeb.cardTitleHeight)
+                    .accessibilityAddTraits(.isHeader)
+                    .overlay {
+                        Color.clear
+                            .accessibilityElement()
+                            .accessibilityLabel(fractal.name)
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityAction(.default, openFractal)
                     }
-                    .buttonStyle(BareButtonStyle())
-                    .accessibilityLabel(fractal.name)
-                }
                 .padding(.vertical, Metric.spacing("xs"))
                 .padding(.bottom, Metric.spacing("sm"))
                 // .cardType: xs, bold, upper case, 0.5pt apart, secondary.
@@ -177,7 +176,8 @@ struct SelectionView: View {
         .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("lg")))
         .overlay(RoundedRectangle(cornerRadius: Metric.radius("lg")).strokeBorder(Palette.border, lineWidth: SelectionWeb.hairline))
         .contentShape(RoundedRectangle(cornerRadius: Metric.radius("lg")))
-        .onTapGesture(perform: openFractal)
+        }
+        .buttonStyle(FractalCardStyle())
         .overlay(alignment: .topTrailing) {
             // .deleteBtn: a 30pt circle 8 from the corner, its × at 14, muted and 75% on touch screens.
             Button { deleting = fractal } label: {
@@ -305,4 +305,16 @@ private enum SelectionWeb {
     static let titleShadowAlpha: Double = 0.8 // web: client/src/pages/Selection.jsx titleOverlay textShadow
     static let titleShadowRadius: CGFloat = 5 // web: client/src/pages/Selection.jsx titleOverlay textShadow
     static let titleShadowY: CGFloat = 2 // web: client/src/pages/Selection.jsx titleOverlay textShadow
+}
+
+/// `.card:active`: the card rises 2pt and shrinks to 99% while pressed.
+private struct FractalCardStyle: ButtonStyle {
+    static let pressedLift: CGFloat = -2 // web: client/src/pages/Selection.module.css .card:active
+    static let pressedScale: CGFloat = 0.99 // web: client/src/pages/Selection.module.css .card:active
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? Self.pressedScale : 1)
+            .offset(y: configuration.isPressed ? Self.pressedLift : 0)
+    }
 }

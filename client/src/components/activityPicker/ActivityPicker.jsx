@@ -309,7 +309,7 @@ function ActivityPicker({
     });
 
     return (
-        <div className={`${styles.picker} ${variant === 'panel' ? styles.panel : ''}`}>
+        <div className={`${styles.picker} ${variant === 'panel' ? styles.panel : ''}`} data-parity-region="activity-picker">
             <div className={styles.body}>
                 {showHeader && (
                     <ActivityPickerHeader

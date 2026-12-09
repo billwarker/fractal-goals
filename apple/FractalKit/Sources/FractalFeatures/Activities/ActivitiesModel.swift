@@ -254,17 +254,21 @@ public final class ActivitiesModel {
         _ = try await OnlineAction.send(app, "PUT", "\(rootId)/activity-groups/reorder", body: ["group_ids": .array(ordered.map(JSONValue.string))])
     }
 
-    /// CircuitBuilderModal's payload: name, description, group and the ordered slots.
-    public func save(circuit: JSONValue?, name: String, description: String, groupId: String?, slots: [JSONValue]) async throws {
+    /// CircuitBuilderModal's payload: name, description, group and the ordered slots. Returns the circuit created, if
+    /// any, so the template builder can add it to the section it was made from.
+    @discardableResult
+    public func save(circuit: JSONValue?, name: String, description: String, groupId: String?, slots: [JSONValue]) async throws -> JSONValue? {
         var body: [String: JSONValue] = ["name": .string(name), "description": .string(description),
                                          "group_id": groupId.map(JSONValue.string) ?? .null, "slots": .array(slots)]
         if let id = circuit?["id"]?.string {
             if let version = circuit?["version"], !version.isNull { body["version"] = version }
             _ = try await OnlineAction.send(app, "PATCH", "\(rootId)/circuits/\(id)", body: .object(body))
-        } else {
-            _ = try await OnlineAction.send(app, "POST", "\(rootId)/circuits", body: .object(body))
+            await circuits.load()
+            return nil
         }
+        let created = try await OnlineAction.send(app, "POST", "\(rootId)/circuits", body: .object(body))
         await circuits.load()
+        return created
     }
 
     public func archive(circuit id: String) async throws {

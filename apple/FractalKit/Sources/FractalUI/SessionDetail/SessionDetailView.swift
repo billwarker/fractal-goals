@@ -405,7 +405,7 @@ struct SessionActivityPickerSheet: View {
         }
         .fgModal(isPresented: $creatingCircuit) {
             let actModel = ActivitiesModel(app: app, rootId: model.rootId)
-            CircuitBuilderSheet(model: actModel, circuit: nil, copy: false, onCreated: {
+            CircuitBuilderSheet(model: actModel, circuit: nil, copy: false, onCreated: { _ in
                 Task { await circuits?.load() }
             })
             .task { await actModel.observe() }

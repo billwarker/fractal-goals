@@ -62,7 +62,7 @@ struct ActivitiesView: View {
         .toolbar(.hidden, for: .navigationBar)
         #endif
         .task { await model.observe() }
-        .fgModal(item: $sheet) { sheet in ActivitySheetView(sheet: sheet, model: model, onCircuitCreated: { view = "circuits" }) }
+        .fgModal(item: $sheet) { sheet in ActivitySheetView(sheet: sheet, model: model, onCircuitCreated: { _ in view = "circuits" }) }
         // The web's DeleteConfirmModal, not a system alert.
         .fgModal(item: $deleting) { target in
             DeleteConfirmView(title: deleteTitle(target), message: deleteMessage(target), confirmText: deleteButton(target)) {

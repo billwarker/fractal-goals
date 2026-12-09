@@ -108,13 +108,13 @@ struct ProgramOverview<BlocksContent: View>: View {
     }
 
     private func statCell(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: ProgramsWeb.toolbarGap) {
-            FGText(label, size: .xxs, tone: .muted, weight: .semibold)
+        // .stats dt (10px, 700, muted) over dd (18px, 800, 5px above), 12px in: the nearest text sizes, 11 and 18.
+        VStack(alignment: .leading, spacing: ProgramsWeb.statGap) {
+            FGText(label, size: .xxs, tone: .muted, weight: .bold)
                 .tracking(ProgramsWeb.statLabelTracking)
-            FGText(value, size: .lg, weight: .bold).monospacedDigit()
+            FGText(value, size: .xl, weight: .bold).monospacedDigit()
         }
-        .padding(.vertical, ProgramsWeb.statPadV)
-        .padding(.horizontal, Metric.spacing("md"))
+        .padding(ProgramsWeb.statPad)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 

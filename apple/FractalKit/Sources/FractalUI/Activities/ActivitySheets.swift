@@ -25,7 +25,7 @@ enum ActivitySheet: Identifiable {
 struct ActivitySheetView: View {
     let sheet: ActivitySheet
     let model: ActivitiesModel
-    var onCircuitCreated: () -> Void = {}
+    var onCircuitCreated: (JSONValue?) -> Void = { _ in }
 
     var body: some View {
         switch sheet {
@@ -373,7 +373,7 @@ struct CircuitBuilderSheet: View {
     let model: ActivitiesModel
     let circuit: JSONValue?
     let copy: Bool
-    var onCreated: () -> Void = {}
+    var onCreated: (JSONValue?) -> Void = { _ in }
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
     @State private var description = ""
@@ -473,9 +473,10 @@ struct CircuitBuilderSheet: View {
         working = true
         Task {
             do {
-                try await model.save(circuit: editing ? circuit : nil, name: trimmed, description: description.trimmingCharacters(in: .whitespaces),
-                                     groupId: groupId.isEmpty ? nil : groupId, slots: slots)
-                if !editing { onCreated() }
+                let created = try await model.save(circuit: editing ? circuit : nil, name: trimmed,
+                                                   description: description.trimmingCharacters(in: .whitespaces),
+                                                   groupId: groupId.isEmpty ? nil : groupId, slots: slots)
+                if !editing { onCreated(created) }
                 dismiss()
             } catch {
                 self.error = OnlineAction.message(error)

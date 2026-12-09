@@ -83,7 +83,7 @@ struct CircuitRunCard: View {
         }
         .fgModal(isPresented: $editingDefinition) {
             let actModel = ActivitiesModel(app: app, rootId: model.rootId)
-            CircuitBuilderSheet(model: actModel, circuit: run, copy: false, onCreated: {})
+            CircuitBuilderSheet(model: actModel, circuit: run, copy: false, onCreated: { _ in })
                 .task { await actModel.observe() }
         }
         .accessibilityElement(children: .contain)

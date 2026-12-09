@@ -24,6 +24,8 @@ struct FGActivitySelector: View {
     var onCreateActivity: (() -> Void)? = nil
     /// ActivitySelectorPanel's create action while circuits are shown ("+ Create New Activity Circuit").
     var onCreateCircuit: (() -> Void)? = nil
+    /// "+ Copy Existing Activity Circuit": a circuit chosen in copy mode, to duplicate into a new one.
+    var onCopyCircuit: ((JSONValue) -> Void)? = nil
     var onCopyActivity: ((JSONValue) -> Void)? = nil
     var onCreateGroup: (() -> Void)? = nil
 
@@ -92,7 +94,8 @@ struct FGActivitySelector: View {
 
             if copyMode {
                 HStack {
-                    Text("Select an existing activity definition to duplicate.")
+                    // ActivityPickerHeader: "Copy mode: " and ActivitySelectorPanel's description for the open tab.
+                    Text("Copy mode: select an existing activity \(selectingCircuits ? "circuit" : "definition") to duplicate into a new one.")
                         .font(Metric.font("xs"))
                         .foregroundStyle(Palette.textSecondary)
                     Spacer()
@@ -122,9 +125,14 @@ struct FGActivitySelector: View {
             }
 
             if selectingCircuits {
-                if let onCreateCircuit {
+                if onCreateCircuit != nil || onCopyCircuit != nil {
                     VStack(spacing: Metric.spacing("xs")) {
-                        actionButton("+ Create New Activity Circuit", action: onCreateCircuit)
+                        if let onCreateCircuit {
+                            actionButton("+ Create New Activity Circuit", action: onCreateCircuit)
+                        }
+                        if onCopyCircuit != nil {
+                            actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Circuit") { copyMode.toggle() }
+                        }
                     }
                     .padding(.top, Metric.spacing("xs"))
                 }
@@ -297,7 +305,14 @@ struct FGActivitySelector: View {
             ForEach(matches, id: \.self) { circuit in
                 let name = circuit["name"]?.string ?? ""
                 let slotCount = circuit["slots"]?.array?.count ?? 0
-                Button { onSelectCircuit?(circuit) } label: {
+                Button {
+                    if copyMode, let onCopyCircuit {
+                        copyMode = false
+                        onCopyCircuit(circuit)
+                    } else {
+                        onSelectCircuit?(circuit)
+                    }
+                } label: {
                     VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                         Text(name)
                             .font(Metric.font("sm", weight: .semibold))
@@ -369,6 +384,10 @@ struct FGActivityPickerModal: View {
     var groupSelectedLabel = "All selected"
     var confirmLabel = "Apply"
     var showTypeToggle = false
+    /// ActivitySelectorPanel's circuit tab: choosing a circuit, and "+ Create New Activity Circuit".
+    var onSelectCircuit: ((JSONValue) -> Void)? = nil
+    var onCreateCircuit: (() -> Void)? = nil
+    var onCopyCircuit: ((JSONValue) -> Void)? = nil
 
     @State private var selected: Set<String> = []
     @State private var seeded = false
@@ -403,8 +422,12 @@ struct FGActivityPickerModal: View {
                 allowGroupSelection: allowGroupSelection,
                 groupSelectionLabel: groupSelectionLabel,
                 groupSelectedLabel: groupSelectedLabel,
-                showTypeToggle: showTypeToggle
+                showTypeToggle: showTypeToggle,
+                onSelectCircuit: onSelectCircuit,
+                onCreateCircuit: onCreateCircuit,
+                onCopyCircuit: onCopyCircuit
             )
+            .parityRegion("activity-picker")
             .padding(.horizontal, Metric.spacing("2xs"))
 
             return AnyView(WebModal(

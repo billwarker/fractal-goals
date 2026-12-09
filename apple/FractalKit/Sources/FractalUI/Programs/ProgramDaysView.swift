@@ -48,7 +48,7 @@ struct ProgramDaysView: View {
                 FGText(detail, size: .base, tone: .secondary).multilineTextAlignment(.center)
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("\(title)\(detail)")
+            .accessibilityLabel("\(title). \(detail)")
             Button(action: perform) {
                 FGText(action, size: .base, weight: .medium)
                     .foregroundStyle(.white)

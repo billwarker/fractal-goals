@@ -106,13 +106,15 @@ struct ProgramDaysNavigator: View {
                     let dayId = day["id"]?.string ?? "\(idx)"
                     let isSelected = dayId == selected
                     let name = day["name"]?.string ?? "Program day"
-                    let dates = model.dates(of: day)
+                    let templates = day["templates"]?.array ?? []
+                    // plan-occurrences (list_program_occurrences) dates only the days with a session template, so a
+                    // day without one has no status counts and no next date.
+                    let dates = templates.isEmpty ? [] : model.dates(of: day)
                     let counts = Dictionary(grouping: dates.compactMap(model.status(on:)), by: { $0 }).mapValues(\.count)
                     let done = counts[.complete] ?? 0
                     let missed = counts[.missed] ?? 0
                     let observed = done + missed
                     let pctText = observed > 0 ? "\(Int(round(Double(done) / Double(observed) * 100)))%" : "—"
-                    let templates = day["templates"]?.array ?? []
 
                     VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                         HStack(alignment: .top, spacing: Metric.spacing("xs")) {
@@ -122,7 +124,7 @@ struct ProgramDaysNavigator: View {
                             } label: {
                                 VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                                     FGText(name, size: .base, weight: .semibold)
-                                    FGText(scheduleLabel(day, dates: dates), size: .xs, tone: .muted)
+                                    FGText(scheduleLabel(day, dates: model.dates(of: day), dated: !templates.isEmpty), size: .xs, tone: .muted)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .contentShape(Rectangle())
@@ -233,13 +235,15 @@ struct ProgramDaysNavigator: View {
         }
     }
 
-    private func scheduleLabel(_ day: JSONValue, dates: [String]) -> String {
+    /// scheduleSummary: the day's schedule from its own dates, and "Next …" only when plan-occurrences dates it
+    /// (`dated`: it has a session template).
+    private func scheduleLabel(_ day: JSONValue, dates: [String], dated: Bool) -> String {
         let weekdays = day["day_of_week"]?.array ?? []
         if weekdays.isEmpty, dates.count == 1, let only = dates.first {
-            if only > model.today { return "\(model.shortDate(only)) · Next \(model.shortDate(only))" }
+            if dated, only > model.today { return "\(model.shortDate(only)) · Next \(model.shortDate(only))" }
             return model.shortDate(only)
         }
-        return model.dayScheduleSummary(day, dates: dates)
+        return model.dayScheduleSummary(day, dates: dated ? dates : [])
     }
 
     private func reorder(days: [JSONValue], programId: String, from: Int, to: Int) {

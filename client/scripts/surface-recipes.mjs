@@ -197,6 +197,8 @@ function measure(selector) {
     const said = (node) => {
         const copy = node.cloneNode(true);
         copy.querySelectorAll('button, a, input, select, textarea').forEach((control) => control.remove());
+        // textContent runs a heading into the line under it ("…yetCreate…"); a block ends a word, as it does on screen.
+        copy.querySelectorAll('p, div, li, dt, dd, h1, h2, h3, h4, h5, h6, header, footer, section').forEach((block) => block.append(' '));
         return (copy.textContent ?? '').replace(/\s+/g, ' ').trim();
     };
     const messages = [...element.querySelectorAll('[role="alert"], [role="status"], [aria-live]')]

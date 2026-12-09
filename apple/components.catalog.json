@@ -661,10 +661,13 @@
         "atoms/Button",
         "atoms/Input"
       ],
-      "webHash": "c76571848ef50ea7",
+      "webHash": "bb4492b3eff26d73",
       "native": "FractalUI/Components/ActivitySelector.swift#FGActivitySelector",
       "coveredBy": "common/FilterPickerModals",
       "status": "partial",
+      "recipes": [
+        "templates.add-circuit"
+      ],
       "verified": {
         "webHash": "edf87baa80dd4ae5",
         "commit": "9332a1b56531",
@@ -673,7 +676,7 @@
       },
       "stateSummary": {
         "total": 22,
-        "uncovered": 18
+        "uncovered": 16
       },
       "enhancements": [],
       "deviations": [],
@@ -2026,10 +2029,13 @@
       "webHash": "d575250c60de26fb",
       "native": null,
       "status": "missing",
+      "recipes": [
+        "analytics.minimized"
+      ],
       "verified": null,
       "stateSummary": {
         "total": 23,
-        "uncovered": 17
+        "uncovered": 16
       },
       "enhancements": [],
       "deviations": [],
@@ -4428,6 +4434,9 @@
       "webHash": "99b0971986904f2e",
       "native": "FractalUI/Components/ActivitySelector.swift#FGActivitySelector",
       "status": "missing",
+      "recipes": [
+        "templates.add-circuit"
+      ],
       "verified": {
         "webHash": "99b0971986904f2e",
         "commit": "9332a1b56531",

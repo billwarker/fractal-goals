@@ -172,6 +172,38 @@
       ]
     },
     {
+      "id": "templates.add-circuit",
+      "component": "activityPicker/ActivityPicker",
+      "covers": [
+        "common/ActivitySelectorPanel"
+      ],
+      "open": "manage-session-templates",
+      "steps": [
+        {
+          "tap": {
+            "text": "Daily practice"
+          }
+        },
+        {
+          "tap": {
+            "button": "+ Add Activity"
+          }
+        },
+        {
+          "tap": {
+            "text": "Activity Circuits"
+          }
+        }
+      ],
+      "surface": "region",
+      "region": "activity-picker",
+      "states": [
+        "common/ActivitySelectorPanel#shows:showTypeToggle",
+        "activityPicker/ActivityPicker#shows:showPrimaryActions && (allowCreateActivity || allowCopyActivity || allo*",
+        "activityPicker/ActivityPicker#shows:allowCreateActivity"
+      ]
+    },
+    {
       "id": "templates.create",
       "component": "modals/TemplateBuilderModal",
       "open": "manage-session-templates",
@@ -1394,6 +1426,22 @@
         "programs/ProgramStatusBadge#attr:data-status=variant",
         "programs/ProgramPageTitle#shows:index > 0",
         "programs/ProgramSvgIcons#shows:title"
+      ]
+    },
+    {
+      "id": "analytics.minimized",
+      "component": "analytics/ProfileWindow",
+      "open": "analytics",
+      "steps": [
+        {
+          "tap": {
+            "button": "Minimize analytics panel header"
+          }
+        }
+      ],
+      "surface": "page",
+      "states": [
+        "analytics/ProfileWindow#css:.minimizedHeaderButton:disabled"
       ]
     },
     {

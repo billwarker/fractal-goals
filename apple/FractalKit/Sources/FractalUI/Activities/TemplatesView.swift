@@ -190,6 +190,8 @@ struct TemplateBuilderSheet: View {
     @State private var addingTo: Int?
     @State private var editingPlan: PlanTarget?
     @State private var creatingCircuitForSection: Int?
+    /// The circuit being copied into a new one (openCircuitBuilder('copy', …)); nil to start from scratch.
+    @State private var circuitCopySource: JSONValue?
     @State private var error: String?
     @State private var working = false
     @Environment(AppModel.self) private var app
@@ -264,20 +266,40 @@ struct TemplateBuilderSheet: View {
         }
         .fgModal(isPresented: Binding(get: { creatingCircuitForSection != nil }, set: { if !$0 { creatingCircuitForSection = nil } })) {
             let actModel = ActivitiesModel(app: app, rootId: model.rootId)
-            CircuitBuilderSheet(model: actModel, circuit: nil, copy: false, onCreated: {
+            // saveCircuitDefinition: the new circuit joins the section the picker was opened from.
+            CircuitBuilderSheet(model: actModel, circuit: circuitCopySource, copy: circuitCopySource != nil, onCreated: { created in
+                if let created, created["id"]?.string != nil, let index = creatingCircuitForSection {
+                    draft.add(Self.circuitEntry(created), toSection: index)
+                }
                 creatingCircuitForSection = nil
+                circuitCopySource = nil
                 Task { await model.circuits.load() }
             })
             .task { await actModel.observe() }
         }
         .overlay {
             if let index = addingTo {
-                FGActivityPickerModal(activities: model.activities + model.circuitList.map(Self.circuitEntry), groups: model.groups, initial: [],
+                // TemplateBuilderModal's ActivitySelectorPanel: activities and circuits on their own tabs, and a
+                // circuit created from the picker added to this section.
+                FGActivityPickerModal(activities: model.activities, groups: model.groups, circuits: model.circuitList, initial: [],
                                       apply: { ids in
-                                          let catalogue = model.activities + model.circuitList.map(Self.circuitEntry)
-                                          for id in ids { if let entry = catalogue.first(where: { $0["id"]?.string == id }) { draft.add(entry, toSection: index) } }
+                                          for id in ids { if let entry = model.activities.first(where: { $0["id"]?.string == id }) { draft.add(entry, toSection: index) } }
                                       }, close: { addingTo = nil }, title: "Add to \(draft.sections[safe: index]?.name ?? "section")",
-                                      groupSelectionLabel: "Use Group", groupSelectedLabel: "Selected")
+                                      groupSelectionLabel: "Use Group", groupSelectedLabel: "Selected", showTypeToggle: true,
+                                      onSelectCircuit: { circuit in
+                                          draft.add(Self.circuitEntry(circuit), toSection: index)
+                                          addingTo = nil
+                                      },
+                                      onCreateCircuit: {
+                                          addingTo = nil
+                                          circuitCopySource = nil
+                                          creatingCircuitForSection = index
+                                      },
+                                      onCopyCircuit: { circuit in
+                                          addingTo = nil
+                                          circuitCopySource = circuit
+                                          creatingCircuitForSection = index
+                                      })
             }
         }
     }

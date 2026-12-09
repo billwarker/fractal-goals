@@ -50,7 +50,8 @@ enum ProgramsWeb {
     static let iconTargetW: CGFloat = 30
     static let iconTargetMd: CGFloat = 32
     static let blockActionSide: CGFloat = 40 // web: client/src/components/programs/ProgramBlocksPanel.module.css .iconButton
-    static let statPadV: CGFloat = 13.5 // web: client/src/components/programs/ProgramOverview.module.css .cell
+    static let statPad: CGFloat = 12 // web: client/src/components/programs/ProgramOverview.module.css .stats > div
+    static let statGap: CGFloat = 5 // web: client/src/components/programs/ProgramOverview.module.css .stats dd
     static let statValueSize: CGFloat = 17
     static let connectorWidth: CGFloat = 18
     static let connectorHeight: CGFloat = 24

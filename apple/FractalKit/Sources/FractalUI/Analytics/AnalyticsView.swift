@@ -18,7 +18,10 @@ struct AnalyticsView: View {
     @State private var picker: Picker?
     @State private var extraPanes: [AnalyticsModel] = []
     @State private var activePaneIndex = 0
-    @State private var headerMinimized = false
+    /// ProfileWindow's isHeaderMinimized, per window.
+    @State private var minimizedPanes: Set<ObjectIdentifier> = []
+    /// The window whose split menu is open.
+    @State private var splitMenuPane: ObjectIdentifier?
     @State private var consoleOpen = false
     @State private var settingGoal = false
     @State private var annotationsOpen = false
@@ -103,6 +106,16 @@ struct AnalyticsView: View {
         static let cardHeight: CGFloat = 112 // web: client/src/components/analytics/ProfileWindow.module.css .categoryCard
         static let cardGap: CGFloat = 16 // web: client/src/components/analytics/ProfileWindow.module.css .categoryCard
         static let cardPadding: CGFloat = 16 // web: client/src/components/analytics/ProfileWindow.module.css .categoryCard
+        static let minimizedInset: CGFloat = 8 // web: client/src/components/analytics/ProfileWindow.module.css .minimizedHeaderOverlay
+        static let minimizedGap: CGFloat = 6 // web: client/src/components/analytics/ProfileWindow.module.css .minimizedHeaderOverlay
+        static let hairline: CGFloat = 1 // web: client/src/components/analytics/ProfileWindow.module.css .minimizedHeaderButton
+        static let minimizedSide: CGFloat = 34 // web: client/src/components/analytics/ProfileWindow.module.css .minimizedHeaderButton
+        static let minimizedFill: Double = 0.58 // web: client/src/components/analytics/ProfileWindow.module.css .minimizedHeaderButton (bg-surface 58%)
+        static let minimizedEdge: Double = 0.7 // web: client/src/components/analytics/ProfileWindow.module.css .minimizedHeaderButton (border 70%)
+        static let windowIcon: CGFloat = 14 // web: client/src/components/analytics/ProfileWindow.jsx header icons
+        static let minimizedIcon: CGFloat = 15 // web: client/src/components/analytics/ProfileWindow.jsx RestoreHeaderIcon size
+        static let minimizedDisabledOpacity: Double = 0.36 // web: client/src/components/analytics/ProfileWindow.module.css .minimizedHeaderButton:disabled
+        static let maxWindows = 4 // web: client/src/pages/Analytics.jsx MAX_WINDOWS
         static let windowInsetH: CGFloat = 21 // web: client/src/pages/Analytics.module.css .gridSurface + ProfileWindow padding
     }
 
@@ -137,7 +150,15 @@ struct AnalyticsView: View {
 
     private func window(for pane: AnalyticsModel, paneIndex: Int, removable: Bool) -> some View {
         let isFocused = activePaneIndex == paneIndex
+        let minimized = minimizedPanes.contains(ObjectIdentifier(pane))
+        let close = {
+            guard removable else { return }
+            let idx = paneIndex - 1
+            if idx >= 0 && idx < extraPanes.count { extraPanes.remove(at: idx) }
+            if activePaneIndex >= paneIndex { activePaneIndex = max(0, activePaneIndex - 1) }
+        }
         return VStack(alignment: .leading, spacing: 0) {
+            if !minimized {
             VStack(alignment: .leading, spacing: Metric.spacing("md")) {
                 HStack(spacing: Metric.spacing("xs")) {
                     if pane.category != nil {
@@ -160,34 +181,40 @@ struct AnalyticsView: View {
                         .foregroundStyle(isFocused ? Palette.brand : Palette.textSecondary)
                         .buttonStyle(.plain)
                     }
-                    iconButton("rectangle.split.2x1", label: "Split panel", width: AnalyticsWeb.windowControlWidth) {
-                        if extraPanes.count < 3 {
-                            extraPanes.append(AnalyticsModel(app: app, rootId: model.rootId))
-                            activePaneIndex = extraPanes.count
+                    // canSplit: only while there's room for another window. The web's menu splits side by side
+                    // ("Split Vertical") or one above the other ("Split Horizontal"); windows on a phone stack, so
+                    // only the latter is offered.
+                    if 1 + extraPanes.count < AnalyticsWeb.maxWindows {
+                        iconButton("rectangle.split.1x2", label: "Split panel", width: AnalyticsWeb.windowControlWidth) {
+                            splitMenuPane = ObjectIdentifier(pane)
+                        }
+                        .fgDropdown(isPresented: Binding(get: { splitMenuPane == ObjectIdentifier(pane) },
+                                                         set: { if !$0 { splitMenuPane = nil } }),
+                                    hug: true, align: .right) {
+                            FGDropdownMenu {
+                                FGDropdownMenuItem("Split Horizontal", first: true) {
+                                    splitMenuPane = nil
+                                    extraPanes.append(AnalyticsModel(app: app, rootId: model.rootId))
+                                    activePaneIndex = extraPanes.count
+                                }
+                            }
                         }
                     }
-                    iconButton(headerMinimized ? "chevron.down" : "chevron.up", label: "Minimize analytics panel header", width: AnalyticsWeb.windowControlWidth) {
-                        headerMinimized.toggle()
+                    iconButton("chevron.up", label: "Minimize analytics panel header", width: AnalyticsWeb.windowControlWidth) {
+                        minimizedPanes.insert(ObjectIdentifier(pane))
                     }
-                    iconButton("xmark", label: "Close analytics window", width: AnalyticsWeb.closeControlWidth) {
-                        if removable {
-                            let idx = paneIndex - 1
-                            if idx >= 0 && idx < extraPanes.count { extraPanes.remove(at: idx) }
-                            if activePaneIndex >= paneIndex { activePaneIndex = max(0, activePaneIndex - 1) }
-                        }
-                    }
-                    .disabled(!removable)
+                    iconButton("xmark", label: "Close analytics window", width: AnalyticsWeb.closeControlWidth, action: close)
+                        .disabled(!removable)
                 }
-                if !headerMinimized {
-                    HStack(spacing: 10) {
-                        Image(systemName: titleIcon(for: pane)).font(.system(size: 15)).foregroundStyle(Palette.textPrimary)
-                        Text(pane.current?.name ?? AnalyticsModel.categories.first { $0.id == pane.category }?.name ?? "Analytics")
-                            .font(Metric.font(size: 17, weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                    }
+                HStack(spacing: 10) {
+                    Image(systemName: titleIcon(for: pane)).font(.system(size: 15)).foregroundStyle(Palette.textPrimary)
+                    Text(pane.current?.name ?? AnalyticsModel.categories.first { $0.id == pane.category }?.name ?? "Analytics")
+                        .font(Metric.font(size: 17, weight: .semibold)).foregroundStyle(Palette.textPrimary)
                 }
             }
             .padding(14)
             Rectangle().fill(Palette.border).frame(height: 1)
+            }
             VStack(alignment: .leading, spacing: 14) {
                 if pane.category == nil {
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: Metric.spacing("md")), GridItem(.flexible(), spacing: Metric.spacing("md"))], spacing: Metric.spacing("md")) {
@@ -223,6 +250,20 @@ struct AnalyticsView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.appBackground.opacity(0.6), in: RoundedRectangle(cornerRadius: 10))
+        .overlay(alignment: .topTrailing) {
+            // renderMinimizedHeaderOverlay: restore and close, over the window's corner.
+            if minimized {
+                HStack(spacing: AnalyticsWeb.minimizedGap) {
+                    iconButton("chevron.down", label: "Restore analytics panel header", minimized: true) {
+                        minimizedPanes.remove(ObjectIdentifier(pane))
+                    }
+                    iconButton("xmark", label: "Close analytics window", minimized: true, action: close)
+                        .disabled(!removable)
+                        .opacity(removable ? 1 : AnalyticsWeb.minimizedDisabledOpacity)
+                }
+                .padding(AnalyticsWeb.minimizedInset)
+            }
+        }
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(isFocused ? Palette.brand : Palette.border, lineWidth: isFocused ? 1.5 : 1))
         .onTapGesture { activePaneIndex = paneIndex }
     }
@@ -247,10 +288,18 @@ struct AnalyticsView: View {
         return model.category.flatMap { Self.categoryIcons[$0] } ?? "chart.bar"
     }
 
-    private func iconButton(_ name: String, label: String, width: CGFloat = 36, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: name).font(.system(size: 14)).foregroundStyle(Palette.textSecondary).frame(width: width, height: AnalyticsWeb.windowControlHeight)
-                .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
+    /// A window control (.headerBtn), or one of the minimized window's (.minimizedHeaderButton: 34pt, muted, on a
+    /// translucent surface).
+    private func iconButton(_ name: String, label: String, width: CGFloat = 36, minimized: Bool = false,
+                            action: @escaping () -> Void) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Metric.radius("md"))
+        return Button(action: action) {
+            Image(systemName: name).font(.system(size: minimized ? AnalyticsWeb.minimizedIcon : AnalyticsWeb.windowIcon))
+                .foregroundStyle(minimized ? Palette.textMuted : Palette.textSecondary)
+                .frame(width: minimized ? AnalyticsWeb.minimizedSide : width,
+                       height: minimized ? AnalyticsWeb.minimizedSide : AnalyticsWeb.windowControlHeight)
+                .background(minimized ? AnyShapeStyle(ThemeColor("color-bg-surface").opacity(AnalyticsWeb.minimizedFill)) : AnyShapeStyle(Color.clear), in: shape)
+                .overlay(shape.strokeBorder(Palette.border.opacity(minimized ? AnalyticsWeb.minimizedEdge : 1), lineWidth: AnalyticsWeb.hairline))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
