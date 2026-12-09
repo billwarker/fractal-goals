@@ -12,10 +12,10 @@ private enum GoalHierarchyLayout {
     static let rightSlotMinWidth: CGFloat = 64 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionRightSlot
     static let pickerRowMinHeight: CGFloat = 34 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionListComfortable
     static let rowPadY: CGFloat = 6 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionNodeContent
-    static let pickerRowPadY: CGFloat = 5 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionListComfortable
+    static let pickerRowPadY: CGFloat = 5 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionListComfortable (--tree-item-pad-y: 6px less 1pt for SF Pro's taller 14pt line box)
     static let iconTopOffset: CGFloat = 1 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionIconSlot
     static let haloPadding: CGFloat = 5 // web: client/src/components/goals/GoalHierarchyList.module.css .sessionIconSlotBranchActive
-    static let gutterGap: CGFloat = 16 // web: client/src/components/goals/GoalPicker.module.css .treeFrame
+    static let gutterGap: CGFloat = 16 // web: client/src/components/goals/GoalPicker.module.css @media (max-width: 480px) (96px gutter - 86px 3-control row + 6px tree offset)
     static let addSide: CGFloat = 22 // web: client/src/components/goals/GoalHierarchyList.module.css .addSubGoalBtn
     static let addGap: CGFloat = 6 // web: client/src/components/goals/GoalHierarchyList.module.css .addSubGoalBtn
     static let addBorder: CGFloat = 1 // web: client/src/components/goals/GoalHierarchyList.module.css .addSubGoalBtn
@@ -197,6 +197,7 @@ struct FGGoalHierarchy<LeftSlot: View>: View {
                 iconView(row: row, id: id, iconColor: iconColor, secondaryColor: secondaryColor, isHighlighted: isHighlighted)
                     .anchorPreference(key: IconAnchors.self, value: .bounds) { [id: $0] }
                     .padding(.top, Layout.iconTopOffset)
+                // web: GoalHierarchyList.module.css .sessionListComfortable .sessionNodeName (font-weight: 700; .semibold on iOS matches Inter 700's advance width)
                 let labelView = Text(name)
                     .font(Metric.font("md", weight: isPicker ? .semibold : (isHighlighted ? .semibold : .medium)))
                     .foregroundStyle(Palette.textPrimary)

@@ -29,10 +29,11 @@ enum SpecLayout {
 private struct SpecFrame: ViewModifier {
     let box: SpecBox
     let layout: SpecLayout
+    var radius: CGFloat? = nil
     @Environment(\.isEnabled) private var enabled
 
     func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: box.radius)
+        let shape = RoundedRectangle(cornerRadius: radius ?? box.radius)
         // The web's boxes are border-box: a border, even a transparent one, takes its width inside the box.
         let inset = box.borderWidth
         return content
@@ -90,8 +91,8 @@ private struct SpecText: ViewModifier {
 
 extension View {
     /// Draws this as the web draws a measured box: padding, height, fill, border, radius and opacity.
-    func specFrame(_ box: SpecBox, _ layout: SpecLayout = .container) -> some View {
-        modifier(SpecFrame(box: box, layout: layout))
+    func specFrame(_ box: SpecBox, _ layout: SpecLayout = .container, radius: CGFloat? = nil) -> some View {
+        modifier(SpecFrame(box: box, layout: layout, radius: radius))
     }
 
     /// Sets text as the web sets it in a measured box: typeface, size, weight, colour and line height.

@@ -1418,7 +1418,7 @@
       "verified": null,
       "stateSummary": {
         "total": 2,
-        "uncovered": 0
+        "uncovered": 2
       },
       "enhancements": [],
       "deviations": [],
@@ -1671,21 +1671,7 @@
       "verified": null,
       "stateSummary": {
         "total": 12,
-        "uncovered": 1
-      },
-      "stateDecisions": {
-        "shows:showQueryConsole": {
-          "decision": "n/a-phone",
-          "reason": "Desktop SQL query console toggle is hidden on phone viewports."
-        },
-        "class:modeButtonActive when activeMode === 'query'": {
-          "decision": "n/a-phone",
-          "reason": "Desktop SQL query mode tab is hidden on phone viewports."
-        },
-        "attr:aria-selected=activeMode === 'query'": {
-          "decision": "n/a-phone",
-          "reason": "Desktop SQL query mode tab is hidden on phone viewports."
-        }
+        "uncovered": 4
       },
       "enhancements": [],
       "deviations": [],
@@ -5722,45 +5708,7 @@
       },
       "stateSummary": {
         "total": 17,
-        "uncovered": 1
-      },
-      "stateDecisions": {
-        "shows:onToggleConfigureMode": {
-          "decision": "n/a-phone",
-          "reason": "Desktop canvas surface configuration mode is not offered on phone viewports."
-        },
-        "shows:isConfigureMode": {
-          "decision": "n/a-phone",
-          "reason": "Desktop canvas surface configuration mode is not offered on phone viewports."
-        },
-        "shows:isConfigureMode (2)": {
-          "decision": "n/a-phone",
-          "reason": "Desktop canvas surface configuration mode is not offered on phone viewports."
-        },
-        "shows:isConfigureMode (3)": {
-          "decision": "n/a-phone",
-          "reason": "Desktop canvas surface configuration mode is not offered on phone viewports."
-        },
-        "shows:isConfigureMode (4)": {
-          "decision": "n/a-phone",
-          "reason": "Desktop canvas surface configuration mode is not offered on phone viewports."
-        },
-        "shows:surfacePointerCell": {
-          "decision": "n/a-phone",
-          "reason": "Desktop pointer hover cell readout during canvas surface configuration."
-        },
-        "shows:isConfigureMode && onSurfaceConfigTargetChange": {
-          "decision": "n/a-phone",
-          "reason": "Desktop canvas surface configuration target selector."
-        },
-        "shows:!isNamingSurface": {
-          "decision": "n/a-phone",
-          "reason": "Desktop canvas surface naming control in configure mode."
-        },
-        "shows:isConfigureMode && isNamingSurface": {
-          "decision": "n/a-phone",
-          "reason": "Desktop canvas surface naming input in configure mode."
-        }
+        "uncovered": 10
       },
       "enhancements": [],
       "deviations": [],
@@ -6695,7 +6643,7 @@
       },
       "stateSummary": {
         "total": 3,
-        "uncovered": 0
+        "uncovered": 2
       },
       "enhancements": [],
       "deviations": [],
@@ -6791,7 +6739,7 @@
       "verified": null,
       "stateSummary": {
         "total": 7,
-        "uncovered": 0
+        "uncovered": 2
       },
       "enhancements": [],
       "deviations": [],
@@ -7448,7 +7396,7 @@
       },
       "stateSummary": {
         "total": 1,
-        "uncovered": 0
+        "uncovered": 1
       },
       "enhancements": [],
       "deviations": [],
@@ -8648,7 +8596,7 @@
       "verified": null,
       "stateSummary": {
         "total": 18,
-        "uncovered": 0
+        "uncovered": 5
       },
       "enhancements": [],
       "deviations": [],
@@ -15336,7 +15284,7 @@
       "verified": null,
       "stateSummary": {
         "total": 2,
-        "uncovered": 0
+        "uncovered": 2
       },
       "enhancements": [],
       "deviations": [],
@@ -15897,29 +15845,7 @@
       "verified": null,
       "stateSummary": {
         "total": 6,
-        "uncovered": 0
-      },
-      "stateDecisions": {
-        "shows:configureMode": {
-          "decision": "n/a-phone",
-          "reason": "Desktop canvas surface configuration mode is not offered on phone viewports."
-        },
-        "shows:configureMode (2)": {
-          "decision": "n/a-phone",
-          "reason": "Desktop canvas surface configuration mode is not offered on phone viewports."
-        },
-        "shows:configureMode && hoveredCell": {
-          "decision": "n/a-phone",
-          "reason": "Desktop pointer hover cell preview during canvas surface configuration."
-        },
-        "shows:configureMode && widgetFootprintPreview": {
-          "decision": "n/a-phone",
-          "reason": "Desktop widget drag footprint preview during canvas surface configuration."
-        },
-        "shows:addMenu": {
-          "decision": "n/a-phone",
-          "reason": "Desktop canvas widget add menu in configure mode."
-        }
+        "uncovered": 5
       },
       "enhancements": [],
       "deviations": [],
@@ -16146,17 +16072,7 @@
       },
       "stateSummary": {
         "total": 5,
-        "uncovered": 1
-      },
-      "stateDecisions": {
-        "shows:activeMode === 'query' && showSqlExplorer": {
-          "decision": "n/a-phone",
-          "reason": "Desktop SQL query console is hidden on phone viewports."
-        },
-        "class:gridSurfaceDebug when debugMode": {
-          "decision": "n/a-phone",
-          "reason": "Developer grid debug overlay is desktop-only."
-        }
+        "uncovered": 3
       },
       "enhancements": [],
       "deviations": [],

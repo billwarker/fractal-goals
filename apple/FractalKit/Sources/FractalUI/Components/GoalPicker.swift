@@ -319,7 +319,7 @@ struct FGGoalPickerModal: View {
         static let footerButtonHeight: CGFloat = 44 // web: client/src/components/goals/GoalPicker.module.css .footer
         static let primaryRatio: CGFloat = 1.3 // web: client/src/components/goals/GoalPicker.module.css .primaryButton
         static let scrimOpacity: Double = 0.5 // web: client/src/components/atoms/ModalBackdrop.module.css .backdrop
-        static let disabledOpacity: Double = 0.5 // web: client/src/components/goals/GoalPicker.module.css .primaryButton
+        static let disabledOpacity: Double = 0.55 // web: client/src/components/goals/GoalPicker.module.css .primaryButton:disabled
     }
 
     private var confirmDisabled: Bool {
@@ -371,13 +371,26 @@ struct FGGoalPickerModal: View {
                         let priW = avail - secW * CGFloat(count - 1)
                         HStack(spacing: gap) {
                             if showClear {
-                                footerButton("Clear", primary: false, width: secW, disabled: false) { selected = [] }
+                                Button { selected = [] } label: {
+                                    Text("Clear").foregroundStyle(Palette.textPrimary)
+                                }
+                                .buttonStyle(.fg(.secondary, fullWidth: true, minHeight: Layout.footerButtonHeight, cornerRadius: Layout.buttonRadius, disabledOpacity: Layout.disabledOpacity))
+                                .frame(width: secW)
                             }
-                            footerButton("Cancel", primary: false, width: secW, disabled: false, action: close)
-                            footerButton(resolvedConfirmLabel, primary: true, width: priW, disabled: confirmDisabled) {
+                            Button(action: close) {
+                                Text("Cancel").foregroundStyle(Palette.textPrimary)
+                            }
+                            .buttonStyle(.fg(.secondary, fullWidth: true, minHeight: Layout.footerButtonHeight, cornerRadius: Layout.buttonRadius, disabledOpacity: Layout.disabledOpacity))
+                            .frame(width: secW)
+                            Button {
                                 apply(Array(selected))
                                 close()
+                            } label: {
+                                Text(resolvedConfirmLabel).foregroundStyle(Color.white)
                             }
+                            .buttonStyle(.fg(.primary, fullWidth: true, minHeight: Layout.footerButtonHeight, cornerRadius: Layout.buttonRadius, disabledOpacity: Layout.disabledOpacity))
+                            .frame(width: priW)
+                            .disabled(confirmDisabled)
                         }
                     }
                     .frame(height: Layout.footerButtonHeight)
@@ -407,23 +420,5 @@ struct FGGoalPickerModal: View {
                 seeded = true
             }
         }
-    }
-
-    private func footerButton(_ label: String, primary: Bool, width: CGFloat, disabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            FGText(label, size: .md, tone: primary ? .primary : .primary, weight: .semibold)
-                .foregroundStyle(primary ? AnyShapeStyle(Color.white) : AnyShapeStyle(Palette.textPrimary))
-                .lineLimit(1)
-                .frame(width: width, height: Layout.footerButtonHeight)
-                .background(primary ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.card),
-                            in: RoundedRectangle(cornerRadius: Layout.buttonRadius))
-                .overlay(RoundedRectangle(cornerRadius: Layout.buttonRadius)
-                    .strokeBorder(primary ? Palette.brand : Palette.border, lineWidth: Layout.dividerHeight))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(BareButtonStyle())
-        .disabled(disabled)
-        .compositingGroup()
-        .opacity(disabled ? Layout.disabledOpacity : 1)
     }
 }

@@ -684,11 +684,11 @@
       },
       "settings.goal-characteristics": {
         "light": {
-          "score": 0.961,
+          "score": 0.956,
           "painted": 0
         },
         "dark": {
-          "score": 0.983,
+          "score": 0.978,
           "painted": 0
         }
       },
@@ -704,11 +704,11 @@
       },
       "settings.goal-characteristics#levels": {
         "light": {
-          "score": 0.962,
+          "score": 0.957,
           "painted": 0
         },
         "dark": {
-          "score": 0.983,
+          "score": 0.977,
           "painted": 0
         }
       },

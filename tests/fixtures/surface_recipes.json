@@ -294,10 +294,7 @@
           }
         }
       ],
-      "surface": "modal",
-      "states": [
-        "modals/DeleteConfirmModal#*"
-      ]
+      "surface": "modal"
     },
     {
       "id": "templates.delete",
@@ -310,10 +307,7 @@
           }
         }
       ],
-      "surface": "modal",
-      "states": [
-        "modals/DeleteConfirmModal#*"
-      ]
+      "surface": "modal"
     },
     {
       "id": "activities.manage-metrics",
@@ -670,10 +664,7 @@
           }
         }
       ],
-      "surface": "modal",
-      "states": [
-        "modals/DeleteConfirmModal#*"
-      ]
+      "surface": "modal"
     },
     {
       "id": "goals.detail",
@@ -746,7 +737,7 @@
       "states": [
         "goals/GoalHierarchyList#shows:variant === 'session' && onGoalClick && isSelectable",
         "goals/GoalHierarchyList#shows:state === 'completed'",
-        "goals/GoalHierarchyIconAction#*"
+        "goals/GoalHierarchyIconAction#attr:aria-pressed=selected"
       ]
     },
     {
@@ -1014,7 +1005,7 @@
       "states": [
         "programs/ProgramSidePane#shows:program && activeView === 'goals'",
         "programs/ProgramSidebar#shows:!hideGoals",
-        "goals/GoalDueText#*"
+        "goals/GoalDueText#css:.due[data-due-tone='normal']"
       ]
     },
     {
@@ -1194,7 +1185,7 @@
         "notes/NoteTimeline#shows:*",
         "notes/NoteContextLine#shows:*",
         "notes/NoteCardHeadings#shows:*",
-        "notes/MarkdownNoteContent#*"
+        "notes/MarkdownNoteContent#class:compactMedia when compactMedia"
       ]
     },
     {
@@ -1260,7 +1251,8 @@
       ],
       "surface": "dropdown",
       "states": [
-        "notes/NoteOptionsMenu#*"
+        "notes/NoteOptionsMenu#attr:aria-expanded=open",
+        "notes/NoteOptionsMenu#class:optionsMenuItemDanger when item.danger"
       ]
     },
     {
@@ -1339,8 +1331,7 @@
       "surface": "page",
       "states": [
         "pages/Sessions#shows:*",
-        "pages/Sessions#class:*",
-        "sessions/WindowedSessionRow#*"
+        "pages/Sessions#class:*"
       ]
     },
     {
@@ -1419,8 +1410,7 @@
         "analytics/AnalyticsTopBar#shows:activeMode === 'dashboard'",
         "analytics/AnalyticsTopBar#shows:activeMode === 'dashboard' && showFiltersToggle",
         "analytics/AnalyticsTopBar#class:modeButtonActive when activeMode === 'dashboard'",
-        "analytics/AnalyticsTopBar#attr:aria-selected=activeMode === 'dashboard'",
-        "analytics/AnalyticsEvidenceNotice#*"
+        "analytics/AnalyticsTopBar#attr:aria-selected=activeMode === 'dashboard'"
       ]
     },
     {
@@ -1845,7 +1835,7 @@
         "programs/ProgramSidebar#shows:(hasCompleted || showCompleted || canCreate)*",
         "programs/ProgramSidebar#shows:canCreate",
         "programs/ProgramSidebar#shows:hasCompleted || showCompleted",
-        "goals/GoalDueText#*",
+        "goals/GoalDueText#css:.due[data-due-tone='normal']",
         "goals/GoalHierarchyList#shows:getGoalRightSlot",
         "goals/GoalHierarchyList#shows:(node.deadline || (isCompleted && node.completed_at))",
         "goals/GoalHierarchyList#shows:isCompleted",

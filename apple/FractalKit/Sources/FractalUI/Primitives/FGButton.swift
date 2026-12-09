@@ -23,6 +23,10 @@ struct FGButtonStyle: ButtonStyle {
     var fullWidth = false
     /// Optional minimum control height override (e.g. 44pt mobile footer buttons in GoalPickerModal).
     var minHeight: CGFloat? = nil
+    /// Optional corner radius override (e.g. 6pt footer buttons in GoalPicker.module.css).
+    var cornerRadius: CGFloat? = nil
+    /// Optional disabled opacity override (e.g. 0.55 in GoalPicker.module.css).
+    var disabledOpacity: Double? = nil
     /// A chip that's on (`active`, aria-pressed on the web).
     var active = false
     @Environment(\.isEnabled) private var enabled
@@ -33,12 +37,12 @@ struct FGButtonStyle: ButtonStyle {
             .specLabel(box)
             .lineLimit(1)
             .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: minHeight)
-            .specFrame(box, .control)
+            .specFrame(box, .control, radius: cornerRadius)
             .contentShape(Rectangle())
             // The web nudges a pressed button down a point and dims a disabled one.
             .offset(y: configuration.isPressed ? 1 : 0)
             .compositingGroup()
-            .opacity(enabled ? 1 : ComponentSpecs.buttonPrimaryMdDisabled.root.opacity)
+            .opacity(enabled ? 1 : (disabledOpacity ?? ComponentSpecs.buttonPrimaryMdDisabled.root.opacity))
     }
 }
 
@@ -152,8 +156,8 @@ extension ButtonStyle where Self == FGCornerActionStyle {
 extension ButtonStyle where Self == FGButtonStyle {
     /// The web's Button atom.
     static func fg(_ variant: FGButtonStyle.Variant = .primary, size: FGButtonStyle.Size = .md, fullWidth: Bool = false,
-                   minHeight: CGFloat? = nil, active: Bool = false) -> FGButtonStyle {
-        FGButtonStyle(variant: variant, size: size, fullWidth: fullWidth, minHeight: minHeight, active: active)
+                   minHeight: CGFloat? = nil, cornerRadius: CGFloat? = nil, disabledOpacity: Double? = nil, active: Bool = false) -> FGButtonStyle {
+        FGButtonStyle(variant: variant, size: size, fullWidth: fullWidth, minHeight: minHeight, cornerRadius: cornerRadius, disabledOpacity: disabledOpacity, active: active)
     }
 }
 

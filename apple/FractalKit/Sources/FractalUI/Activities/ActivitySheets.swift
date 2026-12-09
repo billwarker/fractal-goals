@@ -324,6 +324,7 @@ struct GroupBuilderSheet: View {
             parentId = editing?["parent_id"]?.string ?? ""
             goalIds = editing?["associated_goal_ids"]?.array?.compactMap(\.string) ?? []
         }
+        .accessibilityHidden(pickingGoals)
         .fgModal(isPresented: $pickingGoals) {
             FGGoalPickerModal(variant: .associate, title: name.isEmpty ? "Link Goals" : "Link Goals: \(name)",
                               options: model.goalOptions, levels: model.goalLevels, initial: goalIds,
