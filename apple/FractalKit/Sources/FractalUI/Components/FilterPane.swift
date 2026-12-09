@@ -222,10 +222,14 @@ struct CalendarHeatmapView: View {
     var accent: String?
     /// A day's markers: a milestone diamond, an event dot on an empty day, a paused outline.
     var markers: ((String) -> (milestone: Bool, event: Bool, paused: Bool))?
+    /// Scrolls the latest week into view on open (CalendarHeatmap.jsx `scrollToLatest`).
+    var scrollToLatest = false
     @Environment(\.colorScheme) private var scheme
     @State private var preview: String?
+    @State private var scrollPosition = ScrollPosition(edge: .leading)
 
     static let gap: CGFloat = 4
+    private static let trailingScrollThreshold = 10 // web: client/src/components/common/CalendarHeatmap.jsx scrollToLatest (11+ 24px columns overflow a phone card)
     private var size: CGFloat { cellSize }
 
     var body: some View {
@@ -234,46 +238,55 @@ struct CalendarHeatmapView: View {
             HStack(alignment: .top, spacing: 6) {
                 VStack(alignment: .leading, spacing: Self.gap) {
                     ForEach(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], id: \.self) { day in
-                        Text(day).font(Metric.font(size: 10)).foregroundStyle(Palette.textMuted).frame(height: size)
+                        Text(day).font(Metric.font(size: 10, weight: .medium)).foregroundStyle(Palette.textMuted).frame(height: size)
                     }
                 }
                 .frame(width: 30, alignment: .leading)
                 .padding(.top, (showsYears ? 41 : 24) + 2)
                 .accessibilityHidden(true)
-                ScrollViewReader { reader in
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                            if showsYears {
-                                ZStack(alignment: .topLeading) {
-                                    ForEach(Self.years(columns), id: \.column) { year in
-                                        Text(year.label).font(Metric.font(size: 10, weight: .semibold)).foregroundStyle(Palette.textSecondary)
-                                            .fixedSize().offset(x: CGFloat(year.column) * (size + Self.gap))
-                                    }
-                                }
-                                .frame(width: CGFloat(columns.count) * (size + Self.gap), height: 18, alignment: .topLeading)
-                                .accessibilityHidden(true)
-                            }
+                ScrollView(.horizontal, showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                        if showsYears {
                             ZStack(alignment: .topLeading) {
-                                ForEach(months, id: \.column) { month in
-                                    Text(month.label).font(Metric.font(size: 10)).foregroundStyle(Palette.textMuted)
-                                        .fixedSize()
-                                        .offset(x: CGFloat(month.column) * (size + Self.gap))
+                                ForEach(Self.years(columns), id: \.column) { year in
+                                    Text(year.label).font(Metric.font(size: 10, weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                                        .fixedSize().offset(x: CGFloat(year.column) * (size + Self.gap))
                                 }
                             }
-                            .frame(width: CGFloat(columns.count) * (size + Self.gap), height: showsYears ? 21 : 22, alignment: .topLeading)
+                            .frame(width: CGFloat(columns.count) * (size + Self.gap), height: 18, alignment: .topLeading)
                             .accessibilityHidden(true)
-                            HStack(alignment: .top, spacing: Self.gap) {
-                                ForEach(Array(columns.enumerated()), id: \.offset) { index, column in
-                                    VStack(spacing: Self.gap) {
-                                        ForEach(column) { cell in cellView(cell) }
-                                    }
-                                    .id(index)
-                                }
+                        }
+                        ZStack(alignment: .topLeading) {
+                            ForEach(months, id: \.column) { month in
+                                Text(month.label).font(Metric.font(size: 10)).foregroundStyle(Palette.textMuted)
+                                    .fixedSize()
+                                    .offset(x: CGFloat(month.column) * (size + Self.gap))
                             }
                         }
-                        .padding(EdgeInsets(top: 2, leading: 2, bottom: 6, trailing: 2))
+                        .frame(width: CGFloat(columns.count) * (size + Self.gap), height: showsYears ? 21 : 22, alignment: .topLeading)
+                        .accessibilityHidden(true)
+                        HStack(alignment: .top, spacing: Self.gap) {
+                            ForEach(Array(columns.enumerated()), id: \.offset) { index, column in
+                                VStack(spacing: Self.gap) {
+                                    ForEach(column) { cell in cellView(cell) }
+                                }
+                                .id(index)
+                            }
+                        }
                     }
-                    .onAppear { reader.scrollTo(columns.count - 1, anchor: .trailing) }
+                    .padding(EdgeInsets(top: 2, leading: 2, bottom: 6, trailing: 2))
+                }
+                .scrollPosition($scrollPosition)
+                .defaultScrollAnchor(scrollToLatest && columns.count > Self.trailingScrollThreshold ? .trailing : .leading)
+                .onAppear {
+                    if scrollToLatest && columns.count > Self.trailingScrollThreshold {
+                        scrollPosition.scrollTo(edge: .trailing)
+                    }
+                }
+                .onChange(of: columns.count) { _, count in
+                    if scrollToLatest && count > Self.trailingScrollThreshold {
+                        scrollPosition.scrollTo(edge: .trailing)
+                    }
                 }
             }
             if showsPreview {

@@ -12,6 +12,14 @@ struct SessionsFilterPane: View {
     @State private var minutes = ""
     @FocusState private var typing: Bool
 
+    private enum Web {
+        static let checkboxGap: CGFloat = 10 // web: client/src/components/sessions/SessionsQuerySidebar.css .sessions-query-checkbox-row
+        static let checkboxSize: CGFloat = 16 // web: client/src/components/sessions/SessionsQuerySidebar.css .sessions-query-checkbox-row input
+        static let checkboxScale: CGFloat = 0.8 // web: client/src/components/sessions/SessionsQuerySidebar.css .sessions-query-checkbox-row input (16/20)
+        static let checkboxRowHeight: CGFloat = 19 // web: client/src/components/sessions/SessionsQuerySidebar.css .sessions-query-checkbox-row-compact
+        static let heatmapPadY: CGFloat = 13 // web: client/src/components/sessions/SessionCalendarHeatmap.css .session-heatmap (--spacing-md + 1px border)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             SidePaneHeader(title: "Filters", subtitle: model.paneSubtitle, canReset: model.query.hasActiveFilters,
@@ -43,10 +51,11 @@ struct SessionsFilterPane: View {
         PaneSection {
             PaneSectionHeader(title: "Session Heatmap") {
                 Button { model.query.heatmapByDuration.toggle() } label: {
-                    HStack(spacing: Metric.spacing("sm")) {
-                        PickerCheck(checked: model.query.heatmapByDuration).scaleEffect(0.7).frame(width: 14, height: 14)
-                        Text("Heat by Session Duration").font(Metric.font("2xs")).foregroundStyle(Palette.textPrimary)
+                    HStack(spacing: Web.checkboxGap) {
+                        PickerCheck(checked: model.query.heatmapByDuration).scaleEffect(Web.checkboxScale).frame(width: Web.checkboxSize, height: Web.checkboxSize)
+                        Text("Heat by Session Duration").font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
                     }
+                    .frame(minHeight: Web.checkboxRowHeight)
                 }
                 .buttonStyle(.plain)
                 // A checkbox on the web: a toggle to VoiceOver.
@@ -74,9 +83,11 @@ struct SessionsFilterPane: View {
                         select: { date in
                             // A day with no sessions, or the chosen day again, shows every day.
                             model.query.day = date == model.query.day || (byDate[date]?.count ?? 0) == 0 ? nil : date
-                        })
+                        },
+                        scrollToLatest: true)
                 }
-                .padding(13)
+                .padding(.horizontal, Metric.spacing("md"))
+                .padding(.vertical, Web.heatmapPadY)
                 .background(Palette.cardAlt)
                 .overlay(Rectangle().strokeBorder(Palette.border, lineWidth: 1))
             } else {

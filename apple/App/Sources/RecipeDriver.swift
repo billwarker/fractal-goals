@@ -541,7 +541,10 @@ enum RecipeDriver {
         let own = marker.panel.map { panel in all.filter { $0.panel === panel } } ?? all.filter { $0.host === marker.host }
         return own.map(\.element).compactMap { element in
             let frame = element.accessibilityFrame
-            guard surface.contains(CGPoint(x: frame.midX, y: frame.midY)), let kind = kind(of: element),
+            let inSurface = marker.panel != nil
+                ? (frame.width > 0 && frame.height > 0 && frame.midY >= surface.minY && frame.midY <= surface.maxY)
+                : surface.contains(CGPoint(x: frame.midX, y: frame.midY))
+            guard inSurface, let kind = kind(of: element),
                   !(identifier(element) ?? "").hasPrefix("parity."), identifier(element) != "ui-test.page" else { return nil }
             var name = element.accessibilityLabel ?? ""
             if name.isEmpty, let field = element as? UITextField { name = field.placeholder ?? "" }
