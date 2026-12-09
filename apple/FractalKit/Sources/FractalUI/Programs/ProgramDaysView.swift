@@ -27,23 +27,28 @@ struct ProgramDaysView: View {
                         PlanDateColumn(model: model, day: day, dates: dates, path: $path, planDate: $planDate, compareDate: $compareDate)
                     }
                 } else {
-                    empty("No program days yet", "Add a day to the program to plan its sessions.", "New program day") { editDay(nil) }
+                    empty("No program days yet", "Create a program day from the side pane, give it a session template, then plan its sessions here.", "New program day") { editDay(nil) }
                 }
             }
-            .padding(Metric.spacing("lg"))
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .parityRegion("programs-days-main")
+            .padding(.horizontal, ProgramsWeb.daysMainPadH)
+            .padding(.vertical, Metric.spacing("lg"))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .gridPaper()
         .clipped()
-        .parityRegion("programs-days-main")
     }
 
     private func empty(_ title: String, _ detail: String, _ action: String, perform: @escaping () -> Void) -> some View {
         VStack(spacing: ProgramsWeb.sectionGap) {
-            FGText(title, size: .xl, weight: .semibold)
-                .accessibilityAddTraits(.isHeader)
-            FGText(detail, size: .base, tone: .secondary).multilineTextAlignment(.center)
+            VStack(spacing: ProgramsWeb.sectionGap) {
+                FGText(title, size: .xl, weight: .semibold)
+                    .accessibilityAddTraits(.isHeader)
+                FGText(detail, size: .base, tone: .secondary).multilineTextAlignment(.center)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("\(title)\(detail)")
             Button(action: perform) {
                 FGText(action, size: .base, weight: .medium)
                     .foregroundStyle(.white)

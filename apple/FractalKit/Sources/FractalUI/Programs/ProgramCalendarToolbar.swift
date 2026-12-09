@@ -8,7 +8,7 @@ struct ProgramCalendarToolbar: View {
     let model: ProgramCalendarModel
 
     var body: some View {
-        VStack(spacing: Metric.spacing("xs")) {
+        VStack(spacing: ProgramsWeb.toolbarTitleGap) {
             HStack(spacing: ProgramsWeb.toolbarGap) {
                 navButton("‹", label: "Previous month") { model.move(by: -1) }
                 navButton("›", label: "Next month") { model.move(by: 1) }

@@ -342,6 +342,56 @@
           "painted": 2
         }
       },
+      "programs.add-block-validation": {
+        "light": {
+          "score": 0.946,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.963,
+          "painted": 1
+        }
+      },
+      "programs.calendar-select": {
+        "light": {
+          "score": 0.738,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.758,
+          "painted": 0
+        }
+      },
+      "programs.calendar-select#selecting": {
+        "light": {
+          "score": 0.738,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.758,
+          "painted": 0
+        }
+      },
+      "programs.calendar-toolbar": {
+        "light": {
+          "score": 0.943,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.954,
+          "painted": 0
+        }
+      },
+      "programs.calendar-toolbar#continuous": {
+        "light": {
+          "score": 0.94,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.949,
+          "painted": 0
+        }
+      },
       "programs.create-program": {
         "light": {
           "score": 0.951,
@@ -350,6 +400,16 @@
         "dark": {
           "score": 0.972,
           "painted": 2
+        }
+      },
+      "programs.create-program-validation": {
+        "light": {
+          "score": 0.91,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.927,
+          "painted": 0
         }
       },
       "programs.day-edit": {
@@ -362,6 +422,56 @@
           "painted": 2
         }
       },
+      "programs.day-edit-validation": {
+        "light": {
+          "score": 0.936,
+          "painted": 2
+        },
+        "dark": {
+          "score": 0.961,
+          "painted": 1
+        }
+      },
+      "programs.day-pane": {
+        "light": {
+          "score": 0.887,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.922,
+          "painted": 0
+        }
+      },
+      "programs.day-pane#move": {
+        "light": {
+          "score": 0.866,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.901,
+          "painted": 0
+        }
+      },
+      "programs.day-pane#pane": {
+        "light": {
+          "score": 0.886,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.92,
+          "painted": 0
+        }
+      },
+      "programs.day-pane#remove": {
+        "light": {
+          "score": 0.871,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.903,
+          "painted": 0
+        }
+      },
       "programs.day-status": {
         "light": {
           "score": 0.975,
@@ -370,6 +480,66 @@
         "dark": {
           "score": 0.987,
           "painted": 0
+        }
+      },
+      "programs.days-error": {
+        "light": {
+          "score": 0.901,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.902,
+          "painted": 0
+        }
+      },
+      "programs.days-loading": {
+        "light": {
+          "score": 0.901,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.902,
+          "painted": 0
+        }
+      },
+      "programs.days-view": {
+        "light": {
+          "score": 0.901,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.902,
+          "painted": 0
+        }
+      },
+      "programs.days-view#compare-on": {
+        "light": {
+          "score": 0.894,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.91,
+          "painted": 1
+        }
+      },
+      "programs.days-view#default": {
+        "light": {
+          "score": 0.901,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.902,
+          "painted": 0
+        }
+      },
+      "programs.days-view#navigator": {
+        "light": {
+          "score": 0.895,
+          "painted": 3
+        },
+        "dark": {
+          "score": 0.917,
+          "painted": 1
         }
       },
       "programs.delete-program": {
@@ -422,6 +592,26 @@
           "painted": 4
         }
       },
+      "programs.overview-error": {
+        "light": {
+          "score": 0.9,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.931,
+          "painted": 0
+        }
+      },
+      "programs.overview-loading": {
+        "light": {
+          "score": 0.874,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.919,
+          "painted": 0
+        }
+      },
       "programs.period-create": {
         "light": {
           "score": 0.97,
@@ -432,6 +622,16 @@
           "painted": 1
         }
       },
+      "programs.period-validation": {
+        "light": {
+          "score": 0.948,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.967,
+          "painted": 0
+        }
+      },
       "programs.sidebar": {
         "light": {
           "score": 0.881,
@@ -440,6 +640,16 @@
         "dark": {
           "score": 0.926,
           "painted": 2
+        }
+      },
+      "programs.sidebar-goals": {
+        "light": {
+          "score": 0.935,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.947,
+          "painted": 0
         }
       },
       "selection.new-fractal": {

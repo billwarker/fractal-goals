@@ -23,6 +23,10 @@ enum ProgramsWeb {
     static let cellGap: CGFloat = 3
     static let statusMarkHeight: CGFloat = 22
     static let sessionChipHeight: CGFloat = 18
+    static let daysMainPadH: CGFloat = 24 // web: client/src/pages/ProgramCalendarPage.module.css .daysModePanel
+    static let toolbarPadH: CGFloat = 13 // web: client/src/components/programs/ProgramCalendarView.module.css .calendarContainer (--spacing-md + 1px border)
+    static let toolbarPadTop: CGFloat = 18 // web: client/src/components/programs/ProgramCalendarView.module.css .toolbar
+    static let toolbarTitleGap: CGFloat = 2 // web: client/src/components/programs/ProgramCalendarView.module.css .toolbar
     static let chipFontSize: CGFloat = 10
     static let tinyFontSize: CGFloat = 8
     static let streakFontSize: CGFloat = 9
@@ -98,8 +102,8 @@ struct ProgramsView: View {
                             }
                         } else {
                         ProgramCalendarToolbar(model: model)
-                            .padding(.horizontal, Metric.spacing("md"))
-                            .padding(.top, Metric.spacing("md"))
+                            .padding(.horizontal, ProgramsWeb.toolbarPadH)
+                            .padding(.top, ProgramsWeb.toolbarPadTop)
                             .background(Palette.card)
                             .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: ProgramsWeb.borderRule) }
                         ScrollViewReader { reader in
@@ -526,13 +530,20 @@ struct ProgramSidebarSheet: View {
             return "Active"
         }()
         let expanded = (status == "Active") != flippedBlocks.contains(blockId)
-        let weeksCount: Int = {
+        let (weeksCount, currentWeekIndex): (Int, Int?) = {
             let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
-            guard let s = f.date(from: start), let e = f.date(from: end) else { return 0 }
-            let days = max(1, Calendar(identifier: .gregorian).dateComponents([.day], from: s, to: e).day.map { $0 + 1 } ?? 1)
-            return max(1, Int(ceil(Double(days) / 7.0)))
+            guard let s = f.date(from: start), let e = f.date(from: end) else { return (0, nil) }
+            let cal = Calendar(identifier: .gregorian)
+            let days = max(1, cal.dateComponents([.day], from: s, to: e).day.map { $0 + 1 } ?? 1)
+            let total = max(1, Int(ceil(Double(days) / 7.0)))
+            guard status == "Active", let t = f.date(from: model.today) else { return (total, nil) }
+            let elapsed = max(0, cal.dateComponents([.day], from: s, to: t).day ?? 0)
+            return (total, min(total, elapsed / 7 + 1))
         }()
-        let subtitle = "\(model.shortDate(start)) – \(model.shortDate(end))\(weeksCount > 0 ? " · \(weeksCount) \(weeksCount == 1 ? "week" : "weeks")" : "")"
+        let weekText = weeksCount > 0
+            ? (currentWeekIndex.map { " · Week \($0) of \(weeksCount)" } ?? " · \(weeksCount) \(weeksCount == 1 ? "week" : "weeks")")
+            : ""
+        let subtitle = "\(model.shortDate(start)) – \(model.shortDate(end))\(weekText)"
         let name = block["name"]?.string ?? "Block"
         let toggle = { if flippedBlocks.contains(blockId) { flippedBlocks.remove(blockId) } else { flippedBlocks.insert(blockId) } }
         return VStack(alignment: .leading, spacing: ProgramsWeb.sectionGap) {

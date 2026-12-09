@@ -68,7 +68,7 @@ async function reach(page, { button, text, day }) {
             const d = new Date();
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         });
-        return page.locator(`.fc-daygrid-day[data-date="${today}"] .fc-daygrid-day-number`);
+        return page.locator(`.fc-daygrid-day[data-date="${today}"] .fc-daygrid-day-frame`);
     }
     throw new Error(`Nothing named in ${JSON.stringify({ button, text, day })}`);
 }
