@@ -26,7 +26,7 @@ struct FGActivitySelector: View {
     var groupSelectedLabel = "All selected"
     var searchPlaceholder = "Search activities..."
     var showTypeToggle = false
-    var columns = 2
+    var columns = 1
     var onSelectActivity: ((JSONValue) -> Void)? = nil
     var onSelectCircuit: ((JSONValue) -> Void)? = nil
     var onCreateActivity: (() -> Void)? = nil
@@ -43,6 +43,10 @@ struct FGActivitySelector: View {
     var selectedGroupId: String? = nil
     /// Close action rendered in the picker header row ("Close activity picker"), matching ActivityPickerHeader.
     var onClose: (() -> Void)? = nil
+    var banner: AnyView? = nil
+    /// Pins the header and search bar above an internal scroll area for the list and actions.
+    var scrollable = false
+    var maxScrollHeight: CGFloat? = nil
     var markRegion = true
 
     @State private var search = ""
@@ -78,9 +82,86 @@ struct FGActivitySelector: View {
     var body: some View {
         let query = search.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let selectingCircuits = showTypeToggle && activeTab == "circuits"
+        let currentGroup: JSONValue? = (!selectingCircuits && query.isEmpty)
+            ? browseGroupId.flatMap { id in groups.first { $0["id"]?.string == id } }
+            : nil
+        let showTopRow = showTypeToggle || onClose != nil || currentGroup != nil
+
+        let listContent = VStack(alignment: .leading, spacing: showTypeToggle ? Metric.spacing("md") : Metric.spacing("sm")) {
+            if selectingCircuits {
+                circuitsList(query: query)
+            } else if !query.isEmpty {
+                let matches = activities
+                    .filter { ($0["name"]?.string ?? "").lowercased().contains(query) }
+                    .sorted { ($0["name"]?.string ?? "").localizedCompare($1["name"]?.string ?? "") == .orderedAscending }
+                if matches.isEmpty {
+                    Text("No matching activities.")
+                        .font(Metric.font("sm"))
+                        .foregroundStyle(Palette.textMuted)
+                        .padding(.vertical, Metric.spacing("sm"))
+                } else {
+                    ForEach(matches, id: \.self) { activityRow($0) }
+                }
+            } else {
+                browseLevel(parentGroupId: browseGroupId)
+            }
+
+            if selectingCircuits {
+                if onCreateCircuit != nil || onCopyCircuit != nil {
+                    VStack(spacing: Metric.spacing("xs")) {
+                        if let onCreateCircuit, onCopyCircuit != nil {
+                            HStack(spacing: Metric.spacing("sm")) {
+                                actionButton("+ Create New Activity Circuit", minHeight: Layout.actionPairHeight, action: onCreateCircuit)
+                                actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Circuit", minHeight: Layout.actionPairHeight, active: copyMode) {
+                                    copyMode.toggle()
+                                }
+                            }
+                            .padding(.top, Metric.spacing("sm"))
+                        } else {
+                            if let onCreateCircuit {
+                                actionButton("+ Create New Activity Circuit", action: onCreateCircuit)
+                            }
+                            if onCopyCircuit != nil {
+                                actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Circuit", active: copyMode) {
+                                    copyMode.toggle()
+                                }
+                            }
+                        }
+                    }
+                    .padding(.top, Metric.spacing("xs"))
+                }
+            } else if onCreateActivity != nil || onCopyActivity != nil || onCreateGroup != nil {
+                VStack(spacing: Metric.spacing("xs")) {
+                    if let onCreateActivity, onCopyActivity != nil {
+                        HStack(spacing: Metric.spacing("sm")) {
+                            actionButton("+ Create New Activity Definition", minHeight: Layout.actionPairHeight, action: onCreateActivity)
+                            actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Definition", minHeight: Layout.actionPairHeight, active: copyMode) {
+                                copyMode.toggle()
+                            }
+                        }
+                        .padding(.top, Metric.spacing("sm"))
+                    } else {
+                        if let onCreateActivity {
+                            actionButton("+ Create New Activity Definition", action: onCreateActivity)
+                        }
+                        if onCopyActivity != nil {
+                            actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Definition", active: copyMode) {
+                                copyMode.toggle()
+                            }
+                        }
+                    }
+                    if let onCreateGroup {
+                        actionButton("+ Create New Group", action: onCreateGroup)
+                    }
+                }
+                .padding(.top, Metric.spacing("xs"))
+            }
+        }
 
         VStack(alignment: .leading, spacing: showTypeToggle ? Metric.spacing("md") : Metric.spacing("sm")) {
-            if showTypeToggle || onClose != nil {
+            if let banner { banner }
+
+            if showTopRow {
                 HStack(alignment: .center, spacing: Metric.spacing("sm")) {
                     if showTypeToggle {
                         FGToggleTabs(
@@ -89,8 +170,18 @@ struct FGActivitySelector: View {
                             minTabHeight: Layout.typeTabsHeight
                         )
                         .frame(width: Layout.typeTabsWidth, alignment: .leading)
+                    } else if let currentGroup {
+                        FGText(currentGroup["name"]?.string ?? "Group", size: .sm, weight: .bold)
+                            .lineLimit(1)
                     }
                     Spacer(minLength: 0)
+                    if let currentGroup {
+                        Button("← Back") {
+                            browseGroupId = currentGroup["parent_id"]?.string
+                        }
+                        .buttonStyle(.fg(.secondary, size: .sm))
+                        .accessibilityLabel("Back")
+                    }
                     if let onClose {
                         Button(action: onClose) {
                             FGIcon(WebIcons.close, size: Layout.closeIconSize).foregroundStyle(Palette.textSecondary)
@@ -103,23 +194,8 @@ struct FGActivitySelector: View {
                 .padding(.bottom, Metric.spacing("2xs"))
             }
 
-            if let currentGroupId = browseGroupId, !selectingCircuits, query.isEmpty {
-                let currentGroup = groups.first { $0["id"]?.string == currentGroupId }
-                HStack(spacing: Metric.spacing("sm")) {
-                    Button {
-                        browseGroupId = currentGroup?["parent_id"]?.string
-                    } label: {
-                        Text("← Back")
-                            .font(Metric.font("xs", weight: .semibold))
-                            .foregroundStyle(Palette.brand)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Back")
-                    Text(currentGroup?["name"]?.string ?? "Group")
-                        .font(Metric.font("sm", weight: .semibold))
-                        .foregroundStyle(Palette.textPrimary)
-                    Spacer(minLength: 0)
-                }
+            if showTypeToggle, let currentGroup {
+                FGText(currentGroup["name"]?.string ?? "Group", size: .sm, weight: .bold)
             }
 
             // ActivitySelectorPanel's placeholder for the open tab.
@@ -146,61 +222,19 @@ struct FGActivitySelector: View {
                 }
             }
 
-            if selectingCircuits {
-                circuitsList(query: query)
-            } else if !query.isEmpty {
-                let matches = activities
-                    .filter { ($0["name"]?.string ?? "").lowercased().contains(query) }
-                    .sorted { ($0["name"]?.string ?? "").localizedCompare($1["name"]?.string ?? "") == .orderedAscending }
-                if matches.isEmpty {
-                    Text("No matching activities.")
-                        .font(Metric.font("sm"))
-                        .foregroundStyle(Palette.textMuted)
-                        .padding(.vertical, Metric.spacing("sm"))
-                } else {
-                    ForEach(matches, id: \.self) { activityRow($0) }
+            if scrollable {
+                ViewThatFits(in: .vertical) {
+                    listContent
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let maxScrollHeight {
+                        ScrollView { listContent }
+                            .frame(maxHeight: maxScrollHeight)
+                    } else {
+                        ScrollView { listContent }
+                    }
                 }
             } else {
-                browseLevel(parentGroupId: browseGroupId)
-            }
-
-            if selectingCircuits {
-                if onCreateCircuit != nil || onCopyCircuit != nil {
-                    VStack(spacing: Metric.spacing("xs")) {
-                        if let onCreateCircuit {
-                            actionButton("+ Create New Activity Circuit", action: onCreateCircuit)
-                        }
-                        if onCopyCircuit != nil {
-                            actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Circuit") { copyMode.toggle() }
-                        }
-                    }
-                    .padding(.top, Metric.spacing("xs"))
-                }
-            } else if onCreateActivity != nil || onCopyActivity != nil || onCreateGroup != nil {
-                VStack(spacing: Metric.spacing("xs")) {
-                    if let onCreateActivity, onCopyActivity != nil {
-                        HStack(spacing: Metric.spacing("sm")) {
-                            actionButton("+ Create New Activity Definition", minHeight: Layout.actionPairHeight, action: onCreateActivity)
-                            actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Definition", minHeight: Layout.actionPairHeight) {
-                                copyMode.toggle()
-                            }
-                        }
-                        .padding(.top, Metric.spacing("sm"))
-                    } else {
-                        if let onCreateActivity {
-                            actionButton("+ Create New Activity Definition", action: onCreateActivity)
-                        }
-                        if onCopyActivity != nil {
-                            actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Definition") {
-                                copyMode.toggle()
-                            }
-                        }
-                    }
-                    if let onCreateGroup {
-                        actionButton("+ Create New Group", action: onCreateGroup)
-                    }
-                }
-                .padding(.top, Metric.spacing("xs"))
+                listContent
             }
         }
         // ActivityPicker's root (data-parity-region="activity-picker"), wherever the selector is shown.
@@ -428,15 +462,23 @@ struct FGActivitySelector: View {
         }
     }
 
-    private func actionButton(_ label: String, minHeight: CGFloat = Layout.rowMinHeight, action: @escaping () -> Void) -> some View {
+    private func actionButton(_ label: String, minHeight: CGFloat = Layout.rowMinHeight, active: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label)
-                .font(Metric.font("xs", weight: .semibold))
-                .foregroundStyle(Palette.brand)
+                .font(Metric.font("xs", weight: .bold))
+                .foregroundStyle(active ? Palette.brand : Palette.textSecondary)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, Metric.spacing("xs"))
+                .padding(.horizontal, Metric.spacing("sm"))
+                .padding(.vertical, Metric.spacing("xs"))
                 .frame(maxWidth: .infinity, minHeight: minHeight)
-                .overlay(RoundedRectangle(cornerRadius: Layout.rowRadius).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: Layout.borderWidth, dash: [4, 4])))
+                .background(active ? AnyShapeStyle(ColorMix("color-brand-primary", 10, "color-bg-card")) : AnyShapeStyle(Color.clear),
+                            in: RoundedRectangle(cornerRadius: Layout.rowRadius))
+                .overlay(
+                    RoundedRectangle(cornerRadius: Layout.rowRadius).strokeBorder(
+                        active ? Palette.brand : Palette.border,
+                        style: active ? StrokeStyle(lineWidth: Layout.borderWidth) : StrokeStyle(lineWidth: Layout.borderWidth, dash: [4, 4])
+                    )
+                )
         }
         .buttonStyle(.plain)
     }
@@ -519,41 +561,6 @@ struct FGActivityPickerModal: View {
         )
         let isMultiple = selectionMode == .multiple
         let totalSelected = selected.count + selectedCircuits.count
-        let selectorBody = VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-            if let banner { banner }
-            FGActivitySelector(
-                activities: activities,
-                groups: groups,
-                circuits: circuits,
-                selectedActivityIds: $selected,
-                selectedCircuitIds: isMultiple && onSelectCircuit != nil ? $selectedCircuits : nil,
-                selectionMode: selectionMode,
-                allowGroupSelection: isMultiple && allowGroupSelection,
-                groupSelectionLabel: groupSelectionLabel,
-                groupSelectedLabel: groupSelectedLabel,
-                showTypeToggle: showTypeToggle,
-                onSelectActivity: isMultiple ? nil : { activity in
-                    if let id = activity["id"]?.string {
-                        apply([id])
-                        close()
-                    }
-                },
-                onSelectCircuit: isMultiple ? onSelectCircuit : onSelectCircuit.map { handler in
-                    { circuit in
-                        handler(circuit)
-                        close()
-                    }
-                },
-                onCreateActivity: onCreateActivity,
-                onCreateCircuit: onCreateCircuit,
-                onCopyCircuit: onCopyCircuit,
-                onCopyActivity: onCopyActivity,
-                initialBrowseGroupId: initialBrowseGroupId,
-                onClose: showTypeToggle ? close : nil,
-                markRegion: false
-            )
-        }
-        .padding(.horizontal, Metric.spacing("2xs"))
 
         let card: (CGFloat?) -> AnyView = { maxHeight in
             AnyView(WebModal(
@@ -585,16 +592,41 @@ struct FGActivityPickerModal: View {
                     close()
                 }
             ) {
-                ViewThatFits(in: .vertical) {
-                    selectorBody
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let maxHeight {
-                        ScrollView { selectorBody }
-                            .frame(maxHeight: maxHeight)
-                    } else {
-                        ScrollView { selectorBody }
-                    }
-                }
+                FGActivitySelector(
+                    activities: activities,
+                    groups: groups,
+                    circuits: circuits,
+                    selectedActivityIds: $selected,
+                    selectedCircuitIds: isMultiple && onSelectCircuit != nil ? $selectedCircuits : nil,
+                    selectionMode: selectionMode,
+                    allowGroupSelection: isMultiple && allowGroupSelection,
+                    groupSelectionLabel: groupSelectionLabel,
+                    groupSelectedLabel: groupSelectedLabel,
+                    showTypeToggle: showTypeToggle,
+                    onSelectActivity: isMultiple ? nil : { activity in
+                        if let id = activity["id"]?.string {
+                            apply([id])
+                            close()
+                        }
+                    },
+                    onSelectCircuit: isMultiple ? onSelectCircuit : onSelectCircuit.map { handler in
+                        { circuit in
+                            handler(circuit)
+                            close()
+                        }
+                    },
+                    onCreateActivity: onCreateActivity,
+                    onCreateCircuit: onCreateCircuit,
+                    onCopyCircuit: onCopyCircuit,
+                    onCopyActivity: onCopyActivity,
+                    initialBrowseGroupId: initialBrowseGroupId,
+                    onClose: showTypeToggle ? close : nil,
+                    banner: banner,
+                    scrollable: true,
+                    maxScrollHeight: maxHeight,
+                    markRegion: false
+                )
+                .padding(.horizontal, Metric.spacing("2xs"))
             }
             .parityRegion("activity-picker"))
         }

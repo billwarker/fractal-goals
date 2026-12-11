@@ -315,7 +315,7 @@ function ActivityPicker({
 
     return (
         <div className={`${styles.picker} ${variant === 'panel' ? styles.panel : ''}`} data-parity-region="activity-picker">
-            <div className={styles.body}>
+            <div className={styles.stickyHeader}>
                 {showHeader && (
                     <ActivityPickerHeader
                         headerLeading={headerLeading}
@@ -341,6 +341,9 @@ function ActivityPicker({
                         aria-label={searchPlaceholder}
                     />
                 )}
+            </div>
+
+            <div className={styles.body}>
 
                 {isSearching ? (
                     <div className={styles.activityList}>
