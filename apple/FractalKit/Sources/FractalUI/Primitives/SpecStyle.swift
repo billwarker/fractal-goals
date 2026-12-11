@@ -269,3 +269,21 @@ extension View {
         onTapGesture(perform: action).accessibilityAction(.default, action)
     }
 }
+
+extension View {
+    /// The bar mobile Safari puts over every keyboard, with Done to leave the field (a number pad has no key
+    /// for it), and a scroll that lowers the keyboard as it's dragged. Once per page and per modal.
+    func keyboardDoneBar() -> some View {
+        #if os(iOS)
+        toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") { dismissKeyboard() }.fontWeight(.semibold)
+            }
+        }
+        .scrollDismissesKeyboard(.interactively)
+        #else
+        self
+        #endif
+    }
+}

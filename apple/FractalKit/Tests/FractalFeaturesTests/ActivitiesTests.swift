@@ -74,3 +74,21 @@ struct ActivitiesTests {
         #expect(edit.metrics[0].isBestSet && edit.metrics[0].trackProgress)
     }
 }
+
+/// ManageActivityTagsModal's usage (resultCount, usageLabel) and merge payload.
+@Suite("Tag usage and merges, as the web's tag manager counts and sends them")
+struct ActivityTagCatalogTests {
+    @Test func usageCountsDistinctTaggedInstances() {
+        #expect(ActivitiesModel.tagResults(["tagged_instances": 38, "instances": 30, "sets": 20]) == 38)
+        #expect(ActivitiesModel.tagResults(["instances": 2, "sets": 1]) == 3)
+        #expect(ActivitiesModel.tagResults(nil) == 0)
+        #expect(ActivitiesModel.tagUsageLabel(["tagged_instances": 1]) == "1 instance")
+        #expect(ActivitiesModel.tagUsageLabel(["tagged_instances": 6]) == "6 instances")
+        #expect(ActivitiesModel.tagUsageLabel([:]) == "Unused")
+    }
+
+    @Test func aMergeMovesTheSourceIntoTheTargetAtTheirVersions() {
+        let payload = ActivitiesModel.mergePayload(source: ["id": "a", "version": 3], target: ["id": "b", "version": 7])
+        #expect(payload == ["target_id": "b", "source_ids": ["a"], "versions": ["b": 7, "a": 3]])
+    }
+}

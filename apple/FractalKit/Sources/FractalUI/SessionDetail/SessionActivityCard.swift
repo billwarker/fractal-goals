@@ -816,7 +816,7 @@ struct MetricField: View {
                     TextField("", text: $draft)
                         .inputFont(13)
                         .focused($focused)
-                        .metricKeyboard(duration: definition["input_type"]?.string == "duration")
+                        .metricKeyboard(duration: definition["input_type"]?.string == "duration", text: draft)
                         // .metricInput at phone width: the value column's width; the success colour while focused.
                         .padding(.horizontal, SessionCardWeb.inputPadH).frame(maxWidth: .infinity).frame(height: SessionCardWeb.metricFieldHeight)
                         .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
@@ -863,14 +863,70 @@ struct MetricField: View {
 }
 
 extension View {
-    @ViewBuilder func metricKeyboard(duration: Bool) -> some View {
+    /// A number field's keyboard: the number pad, and (given the field's text) MathKeyBar's + − × ÷ ( ) and
+    /// "= result" in the bar over it, beside Done (keyboardDoneBar). A number pad has no operator keys.
+    @ViewBuilder func metricKeyboard(duration: Bool, text: String? = nil) -> some View {
         #if os(iOS)
-        keyboardType(duration ? .numbersAndPunctuation : .decimalPad)
+        if let text, !duration {
+            keyboardType(.decimalPad)
+                .toolbar { ToolbarItemGroup(placement: .keyboard) { MathKeys(text: text) } }
+        } else {
+            keyboardType(duration ? .numbersAndPunctuation : .decimalPad)
+        }
         #else
         self
         #endif
     }
 }
+
+#if os(iOS)
+/// MathKeyBar: the operator keys, typed at the caret of the field being edited, and "= result", which replaces
+/// the field's text with what it works out to.
+private struct MathKeys: View {
+    let text: String
+    private static let keys: [(text: String, label: String)] = [
+        ("+", "Plus"), ("−", "Minus"), ("×", "Times"), ("÷", "Divide"), ("(", "Open bracket"), (")", "Close bracket"),
+    ]
+
+    var body: some View {
+        let result = MetricValues.expressionResult(text)
+        ForEach(Self.keys, id: \.text) { key in
+            Button(key.text) { EditingField.insert(key.text) }
+                .accessibilityLabel(key.label)
+        }
+        Button(result.map { "= \(MetricValues.formatResult($0))" } ?? "=") {
+            if let result { EditingField.replace(with: MetricValues.formatResult(result)) }
+        }
+        .disabled(result == nil)
+        .accessibilityLabel(result.map { "Equals \(MetricValues.formatResult($0))" } ?? "Equals")
+    }
+}
+
+/// The text field being edited, found as the first responder.
+@MainActor
+enum EditingField {
+    fileprivate static weak var found: UIResponder?
+
+    private static func current() -> (UIResponder & UITextInput)? {
+        found = nil
+        UIApplication.shared.sendAction(#selector(UIResponder.fgReportFirstResponder), to: nil, from: nil, for: nil)
+        return found as? (UIResponder & UITextInput)
+    }
+
+    static func insert(_ text: String) { current()?.insertText(text) }
+
+    /// All of it replaced, as typing over a selection does, so the field's binding follows.
+    static func replace(with text: String) {
+        guard let field = current(), let all = field.textRange(from: field.beginningOfDocument, to: field.endOfDocument) else { return }
+        field.selectedTextRange = all
+        field.insertText(text)
+    }
+}
+
+extension UIResponder {
+    @objc fileprivate func fgReportFirstResponder() { EditingField.found = self }
+}
+#endif
 
 /// An activity's start or stop: "YYYY-MM-DD HH:MM:SS" in the user's time zone, saved when left; once
 /// it's set and the card is chosen, "±" opens useRelativeTimeAdjustment's field ("+10m", "-1h30m",

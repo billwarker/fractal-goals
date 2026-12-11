@@ -27,6 +27,27 @@
       "moved": ["^button:(privacy policy|terms of service)$"],
       "kind": "affordance",
       "reason": "Sync settings exist only on devices that keep data offline (the iPhone app); the web has no queue to show. The legal links under the list sit one row lower for it."
+    },
+    {
+      "recipes": ["^auth\\."],
+      "missing": ["^button:close$", "^button:cancel$", "^toggle:remember me on this device$"],
+      "kind": "deviation",
+      "approved": "2026-12-09",
+      "reason": "Sign in is the app's own first screen, not a dialog over a page: there's nothing to close or cancel back to, and the app always keeps you signed in on this device (the Keychain), so the web's Close, Cancel and \"Remember me\" have no job here. The card is shorter by those rows, so its frame differs too."
+    },
+    {
+      "recipes": ["^auth\\."],
+      "missing": ["^message:required$"],
+      "kind": "deviation",
+      "approved": "2026-12-09",
+      "reason": "The web form autofocuses its first field; desktop Chrome (the runner) honours that, so moving on marks the empty field touched and \"Required\" shows. Mobile Safari doesn't focus a field without a tap, and neither does the app, which shows \"Required\" when you leave an empty field, as the web does."
+    },
+    {
+      "recipes": ["."],
+      "missing": ["^button:(show|hide) math keys$"],
+      "kind": "deviation",
+      "approved": "2026-12-09",
+      "reason": "The web's math keys open from a toggle beside a number field (MathKeyBar), since a phone browser's number pad has none. In the app the same + − × ÷ ( ) and = result keys are always in the bar over the number pad while a number field is being edited, so there's no toggle."
     }
   ]
 }

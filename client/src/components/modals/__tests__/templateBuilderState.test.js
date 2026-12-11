@@ -9,6 +9,7 @@ import {
     removeSectionItem,
     validateSectionDraft,
     validateTemplate,
+    totalTemplateMinutes,
 } from '../templateBuilderState';
 
 const template = (overrides = {}) => ({
@@ -86,5 +87,12 @@ describe('buildTemplateData', () => {
         expect(data.sections).toHaveLength(2);
         expect(data.sections[0]).not.toHaveProperty('activities');
         expect(data.sections[0].items).toHaveLength(3);
+    });
+});
+
+describe('totalTemplateMinutes', () => {
+    it('adds sections\' minutes, counting a missing or blank one as none', () => {
+        expect(totalTemplateMinutes([{ duration_minutes: 5 }, { duration_minutes: '10' }, {}, { duration_minutes: '' }])).toBe(15);
+        expect(totalTemplateMinutes([])).toBe(0);
     });
 });

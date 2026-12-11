@@ -9,7 +9,7 @@
     },
     "feature": {
       "covered": 177,
-      "missing": 54,
+      "missing": 55,
       "partial": 38,
       "web-only": 21
     },
@@ -661,7 +661,7 @@
         "atoms/Button",
         "atoms/Input"
       ],
-      "webHash": "bb4492b3eff26d73",
+      "webHash": "d1a47734b71b3af3",
       "native": "FractalUI/Components/ActivitySelector.swift#FGActivitySelector",
       "coveredBy": "common/FilterPickerModals",
       "status": "partial",
@@ -4431,10 +4431,11 @@
         "atoms/GoalIcon",
         "common/ViewToggleTabs"
       ],
-      "webHash": "99b0971986904f2e",
+      "webHash": "8a352f10d94f2086",
       "native": "FractalUI/Components/ActivitySelector.swift#FGActivitySelector",
       "status": "missing",
       "recipes": [
+        "templates.add-activity",
         "templates.add-circuit"
       ],
       "verified": {
@@ -4926,6 +4927,33 @@
       "stateSummary": {
         "total": 3,
         "uncovered": 1
+      },
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
+    "common/MobileSelectorSheet": {
+      "web": "client/src/components/common/MobileSelectorSheet.jsx",
+      "layer": "feature",
+      "usedBy": 2,
+      "imports": [
+        "atoms/ModalBackdrop"
+      ],
+      "webHash": "787fbe29bb856df4",
+      "native": "FractalUI/Components/ActivitySelector.swift#FGActivityPickerModal",
+      "status": "missing",
+      "recipes": [
+        "templates.add-activity"
+      ],
+      "verified": {
+        "webHash": "ad13eb4fbba023a2",
+        "commit": "fe2f71e0056a",
+        "method": "mapped",
+        "date": "2026-12-10"
+      },
+      "stateSummary": {
+        "total": 0,
+        "uncovered": 0
       },
       "enhancements": [],
       "deviations": [],
@@ -8255,11 +8283,12 @@
         "circuits/CircuitBuilderModal",
         "common/ActivitySelectorPanel",
         "common/EmptyState",
+        "common/MobileSelectorSheet",
         "common/SectionHeader",
         "common/SessionTemplateNameBadge",
         "modals/TemplateItemPlanEditor"
       ],
-      "webHash": "414252518ef48d13",
+      "webHash": "ff9adad602a0e5df",
       "native": "FractalUI/Activities/TemplatesView.swift#TemplateBuilderSheet",
       "status": "partial",
       "recipes": [
@@ -8269,7 +8298,7 @@
       "verified": null,
       "stateSummary": {
         "total": 21,
-        "uncovered": 4
+        "uncovered": 3
       },
       "enhancements": [],
       "deviations": [],
@@ -14493,7 +14522,7 @@
       "layer": "feature",
       "usedBy": 1,
       "imports": [],
-      "webHash": "5bdeee3e79ef409c",
+      "webHash": "b24df41932c5dfe7",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -14849,11 +14878,11 @@
       "layer": "feature",
       "usedBy": 1,
       "imports": [
-        "atoms/ModalBackdrop",
         "atoms/Typography",
         "circuits/CircuitRunCard",
         "common/LoadingState",
         "common/MetaField",
+        "common/MobileSelectorSheet",
         "common/SectionHeader",
         "contexts/ActiveSessionContext",
         "sessionDetail/InstanceGoalLinkControl",
@@ -14863,7 +14892,7 @@
         "sessionDetail/SessionCircuitDefinitionBuilderModal",
         "sessionDetail/SessionSectionActivitySelector"
       ],
-      "webHash": "b3bec67b6ca7c557",
+      "webHash": "4d8d707dfa7e77e1",
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
@@ -14883,7 +14912,7 @@
       "imports": [
         "common/ActivitySelectorPanel"
       ],
-      "webHash": "9cd0e720f27f99d6",
+      "webHash": "acd33f7427e65207",
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",

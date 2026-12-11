@@ -15,6 +15,8 @@ public final class CachedRead {
     public private(set) var loading = false
     /// The server's message when it refused (not when offline: then the kept answer stands).
     public private(set) var failure: String?
+    /// A load has finished, whatever it found: what's here is all there will be until the next.
+    public private(set) var settled = false
     let app: AppModel
     let path: String
     let query: [String: String]
@@ -33,6 +35,7 @@ public final class CachedRead {
     public func load() async {
         let mirror = app.account?.mirror
         if value == nil, let kept = try? mirror?.cached(key) { value = kept }
+        defer { settled = true }
         guard let api = app.account?.api else { stale = value != nil; return }
         loading = true
         defer { loading = false }

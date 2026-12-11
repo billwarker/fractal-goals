@@ -32,6 +32,8 @@ public final class CreateSessionModel {
     public private(set) var openSessions: [JSONValue] = []
     static let quickWindow = 30
     public private(set) var loaded = false
+    private var templatesSeen = false
+    private var programsSeen = false
     public let serverTemplates: CachedRead
     public let dayOptions: CachedRead
     public let circuits: CachedRead
@@ -64,8 +66,8 @@ public final class CreateSessionModel {
 
     public func observe() async {
         async let reads: Void = refresh()
-        async let templates: Void = observe("template") { self.templatesStored = $0 }
-        async let programs: Void = observe("program") { self.programs = $0 }
+        async let templates: Void = observe("template") { self.templatesStored = $0; self.templatesSeen = true }
+        async let programs: Void = observe("program") { self.programs = $0; self.programsSeen = true }
         async let activities: Void = observe("activity") {
             self.activities = $0.sorted { ($0["name"]?.string ?? "") < ($1["name"]?.string ?? "") }
             if !self.appliedInitialActivities, !self.initialActivityIds.isEmpty, !self.activities.isEmpty {
@@ -83,7 +85,7 @@ public final class CreateSessionModel {
     }
 
     private func observe(_ type: String, _ assign: @escaping @MainActor ([JSONValue]) -> Void) async {
-        guard let mirror = app.account?.mirror else { return }
+        guard let mirror = app.account?.mirror else { assign([]); return }
         do {
             for try await entities in mirror.observe(type, rootId: rootId) { assign(entities.map(\.data)) }
         } catch {}
@@ -174,6 +176,13 @@ public final class CreateSessionModel {
     public func programName(_ id: String) -> String {
         programDays.first { $0["program_id"]?.string == id }?["program_name"]?.string
             ?? programs.first { $0["id"]?.string == id }?["name"]?.string ?? "Program"
+    }
+
+    /// Templates, programs and today's program days have all arrived (useCreateSessionPageData's `loading`
+    /// over): until then the page waits, as the web does, so a default worked out from half the data can't
+    /// show one source and then another.
+    public var sourcesLoaded: Bool {
+        templatesSeen && programsSeen && (dayOptions.value != nil || dayOptions.settled)
     }
 
     /// The source shown when none was chosen (CreateSession's defaultSessionSource).

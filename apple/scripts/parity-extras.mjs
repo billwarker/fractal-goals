@@ -50,7 +50,8 @@ if (!session) {
 
 // The session template on the next scheduled program day, so the Days view has a plan.
 const program = await call('GET', `${ROOT}/programs/sweep-program`);
-const today = new Date().toISOString().slice(0, 10);
+// This machine's date, as the seed and the runners count days (not UTC's).
+const today = new Date().toLocaleDateString('en-CA');
 const day = (program.days || []).find((candidate) => (candidate.scheduled_dates || []).some((date) => date > today))
     || (program.days || [])[0];
 if (day && !(day.templates || []).length) {
@@ -71,7 +72,8 @@ if (day && !(day.templates || []).length) {
 const views = await call('GET', `roots/${ROOT}/dashboards`);
 let view = (Array.isArray(views) ? views : views.data || views.dashboards || []).find((item) => item.name === 'Scales: tempo against reps');
 if (!view) {
-    view = await call('POST', `roots/${ROOT}/dashboards`, {
+    // Created, the view comes back as `{data, message}` (DashboardService.create_dashboard).
+    const created = await call('POST', `roots/${ROOT}/dashboards`, {
         name: 'Scales: tempo against reps',
         kind: 'view',
         layout: {
@@ -87,6 +89,7 @@ if (!view) {
             },
         },
     });
+    view = created.data || created;
 }
 const charts = await call('GET', `${ROOT}/goals/sweep-goal-ii-v-i/charts`);
 if (!(charts.charts || []).some((chart) => chart.dashboard_id === view.id)) {
@@ -211,6 +214,15 @@ if (!goalsArr.some((g) => g.name === 'Overdue sight-reading check')) {
     }).catch(() => {});
 }
 // --- End Programs fixtures (Agent B) ---
+
+// A tag used on a session's activity, so Manage Activity Tags shows usage ("Used on …", "1 instance").
+const catalog = await call('GET', `${ROOT}/activity-tags`);
+let tag = (catalog.tags || []).find((item) => item.name === 'ear-training');
+if (!tag) tag = (await call('POST', `${ROOT}/activity-tags`, { name: 'ear-training', color: '#EAB308', family_id: null })).tag || null;
+tag = tag?.id ? tag : ((await call('GET', `${ROOT}/activity-tags`)).tags || []).find((item) => item.name === 'ear-training');
+if (tag && !(tag.usage?.tagged_instances > 0)) {
+    await call('PUT', `${ROOT}/activity-instances/sweep-quick-transcribe/tags`, { tag_ids: [tag.id] });
+}
 
 console.log(`Extras ready: circuit session ${session.id}, program day ${day?.id}, view ${view.id}`);
 await api.dispose();

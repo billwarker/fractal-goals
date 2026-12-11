@@ -37,6 +37,10 @@ export default function SessionSectionActivitySelector({
             allowCreate
             allowCopy
             showTypeToggle
+            selectionMode="single"
+            closeOnSelect
+            variant="modal"
+            allowGroupSelection={false}
             initialBrowseGroupId={initialBrowseGroupId}
         />
     );

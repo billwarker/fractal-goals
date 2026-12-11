@@ -414,11 +414,14 @@ struct CalendarHeatmapView: View {
 /// A row that can be ticked in a picker.
 struct PickerCheck: View {
     let checked: Bool
+    /// `.radioControl`: round, for a picker that takes one choice.
+    var radio = false
 
     var body: some View {
-        RoundedRectangle(cornerRadius: Metric.radius("sm"))
+        let radius = radio ? .infinity : Metric.radius("sm")
+        RoundedRectangle(cornerRadius: radius)
             .fill(checked ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.input))
-            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(checked ? Palette.brand : Palette.border, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: radius).strokeBorder(checked ? Palette.brand : Palette.border, lineWidth: 1))
             .overlay { if checked { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(.white) } }
             .frame(width: 20, height: 20)
     }

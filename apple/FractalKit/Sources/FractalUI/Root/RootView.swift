@@ -141,8 +141,9 @@ struct MainView: View {
     var body: some View {
         NavigationStack(path: $path) {
             SelectionView(model: SelectionModel(app: model), path: $path)
+                .keyboardDoneBar()
                 .navigationDestination(for: Route.self) { route in
-                    switch route {
+                    Group { switch route {
                     case .web(let path): WebScreen(path: path)
                     case .goals, .sessions, .notes, .programs, .analytics(_, nil):
                         // One set of kept pages per fractal: the switcher replaces the route with another fractal's,
@@ -159,8 +160,13 @@ struct MainView: View {
                         CreateSessionView(model: CreateSessionModel(app: model, rootId: rootId,
                                                                     source: source.flatMap(CreateSessionModel.Source.init(rawValue:)),
                                                                     initialActivityIds: activities), path: $path)
-                    case .activities(let rootId): ActivitiesView(model: ActivitiesModel(app: model, rootId: rootId), path: $path)
-                    case .templates(let rootId): TemplatesView(model: TemplatesModel(app: model, rootId: rootId), path: $path)
+                    // Kept as the main pages are, so going back to them shows what they had at once.
+                    case .activities(let rootId):
+                        ActivitiesView(model: pages.model("activities:\(rootId)", make: { ActivitiesModel(app: model, rootId: rootId) },
+                                                          reads: { await $0.observe() }), path: $path)
+                    case .templates(let rootId):
+                        TemplatesView(model: pages.model("templates:\(rootId)", make: { TemplatesModel(app: model, rootId: rootId) },
+                                                         reads: { await $0.observe() }), path: $path)
                     case .analytics(let rootId, let viewId):
                         AnalyticsView(model: AnalyticsModel(app: model, rootId: rootId, initialViewId: viewId), path: $path)
                     case .goal(let rootId, let goalId, let reviewNoteId):
@@ -170,7 +176,8 @@ struct MainView: View {
                     case .session(let rootId, let sessionId, let instanceId):
                         SessionDetailView(model: SessionDetailModel(app: model, rootId: rootId, sessionId: sessionId,
                                                                     selectedInstanceId: instanceId), path: $path)
-                    }
+                    } }
+                    .keyboardDoneBar()
                 }
         }
         .tint(Palette.textPrimary)

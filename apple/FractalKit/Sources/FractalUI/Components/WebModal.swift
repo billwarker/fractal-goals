@@ -70,17 +70,19 @@ struct WebModal<Content: View>: View {
             }
         }
         VStack(spacing: 0) {
-            HStack(alignment: .center) {
-                Text(title).specText(titleBox).lineLimit(2).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                Button(action: closeModal) { FGIcon(WebIcons.close, size: 18) }
-                    .buttonStyle(.fgIcon(.danger))
-                    .foregroundStyle(close.foreground)
-                    .accessibilityLabel(closeLabel)
+            if !title.isEmpty {
+                HStack(alignment: .center) {
+                    Text(title).specText(titleBox).lineLimit(2).accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 0)
+                    Button(action: closeModal) { FGIcon(WebIcons.close, size: 18) }
+                        .buttonStyle(.fgIcon(.danger))
+                        .foregroundStyle(close.foreground)
+                        .accessibilityLabel(closeLabel)
+                }
+                .padding(EdgeInsets(top: header.padding.top, leading: header.padding.leading,
+                                    bottom: header.padding.bottom, trailing: header.padding.trailing))
+                Rectangle().fill(panel.border ?? .clear).frame(height: panel.borderWidth)
             }
-            .padding(EdgeInsets(top: header.padding.top, leading: header.padding.leading,
-                                bottom: header.padding.bottom, trailing: header.padding.trailing))
-            Rectangle().fill(panel.border ?? .clear).frame(height: panel.borderWidth)
             let bodyStack = VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: Metric.spacing("md")) {
                     if let error {

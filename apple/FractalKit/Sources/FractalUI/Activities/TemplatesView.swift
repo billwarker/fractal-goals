@@ -24,12 +24,13 @@ struct TemplatesView: View {
         let sections = model.sections
         VStack(spacing: 0) {
             AppHeader(model: app.header(rootId: model.rootId), current: nil, path: $path)
-            toolbar
+            toolbar.hiddenPageHeading("Manage Session Templates")
             ScrollView {
                 VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
                     if let failure { Text(failure).font(Metric.font("sm")).foregroundStyle(Palette.danger) }
                     if !model.loaded {
-                        Text("Loading templates…").font(Metric.font("md")).foregroundStyle(Palette.textMuted).padding(40)
+                        // LoadingState (variant page), inside the grid: the toolbar and the paper stay drawn.
+                        FGLoadingState(label: "Loading templates…", variant: .page)
                     } else if model.templates.isEmpty {
                         VStack(spacing: Metric.spacing("lg")) {
                             Text("No session templates created yet").font(Metric.font("lg")).foregroundStyle(Palette.textMuted)
@@ -60,7 +61,6 @@ struct TemplatesView: View {
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
         #endif
-        .task { await model.observe() }
         // TemplateBuilderModal.module.css .builderModal: min(92vw, 1040px) by min(86vh, 920px).
         .fgModal(item: $building, widthShare: 0.92, maxHeightShare: 0.86) { build in TemplateBuilderSheet(model: model, template: build.copy ? nil : build.template, seed: build.template, copy: build.copy) }
         // The web's DeleteConfirmModal, not a system alert.
@@ -81,6 +81,7 @@ struct TemplatesView: View {
                 Text("Sort").font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
                 SettingsSelect(options: TemplatesModel.sorts.map { ($0.value, $0.label) }, value: $model.sort, size: .compact)
                     .frame(minHeight: 44)
+                    .accessibilityLabel("Sort")
             }
             Spacer(minLength: 0)
             HeaderButton(title: "+ Create Template", variant: .primary) { building = Building(template: nil, copy: false) }
@@ -161,8 +162,8 @@ struct TemplatesView: View {
         .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
         .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
         .contentShape(Rectangle())
+        // Tapping the card opens it; VoiceOver opens it from its name badge.
         .onTapGesture { building = Building(template: template, copy: false) }
-        .accessibilityAddTraits(.isButton)
     }
 
     private func pill(_ text: String, color: ThemeColor) -> some View {
@@ -213,8 +214,9 @@ struct TemplateBuilderSheet: View {
     static let colors = ["#4A90E2", "#2ECC71", "#E67E22", "#E74C3C", "#9B59B6", "#1ABC9C", "#F1C40F", "#34495E"]
 
     var body: some View {
+        // ModalFooter sits outside the scrolling body on the web: Cancel and Update stay in reach however long it is.
         WebModal(title: template == nil ? "Create Template" : "Edit Template", primary: template == nil ? "Save Template" : "Update Template",
-                 working: working, error: error, primaryAction: save) {
+                 primaryVariant: .success, working: working, error: error, usesModalBody: false, pinFooter: true, primaryAction: save) {
             VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
             ModalField(label: "Template Name") { WebTextField(placeholder: "e.g., Morning Guitar Practice", text: $draft.name) }
             ModalField(label: "Description") { WebTextField(placeholder: "Describe this practice template...", text: $draft.description, multiline: true) }
@@ -249,7 +251,6 @@ struct TemplateBuilderSheet: View {
             }
             ForEach(Array(draft.sections.indices), id: \.self) { index in section(index) }
             }
-            .padding(.horizontal, TemplateWeb.bodyPadX)
         }
         .onAppear { if let seed { draft = TemplateDraft(seed, copy: copy) } }
         .fgModal(item: $sectionEditor) { editor in sectionSheet(editor) }
@@ -277,29 +278,43 @@ struct TemplateBuilderSheet: View {
             })
             .task { await actModel.observe() }
         }
-        .overlay {
-            if let index = addingTo {
-                // TemplateBuilderModal's ActivitySelectorPanel: activities and circuits on their own tabs, and a
-                // circuit created from the picker added to this section.
-                FGActivityPickerModal(activities: model.activities, groups: model.groups, circuits: model.circuitList, initial: [],
-                                      apply: { ids in
-                                          for id in ids { if let entry = model.activities.first(where: { $0["id"]?.string == id }) { draft.add(entry, toSection: index) } }
-                                      }, close: { addingTo = nil }, title: "Add to \(draft.sections[safe: index]?.name ?? "section")",
-                                      groupSelectionLabel: "Use Group", groupSelectedLabel: "Selected", showTypeToggle: true,
-                                      onSelectCircuit: { circuit in
-                                          draft.add(Self.circuitEntry(circuit), toSection: index)
-                                          addingTo = nil
-                                      },
-                                      onCreateCircuit: {
-                                          addingTo = nil
-                                          circuitCopySource = nil
-                                          creatingCircuitForSection = index
-                                      },
-                                      onCopyCircuit: { circuit in
-                                          addingTo = nil
-                                          circuitCopySource = circuit
-                                          creatingCircuitForSection = index
-                                      })
+        // Shared FGActivityPickerModal (same multi-select modal + footer as Sessions): pick one or more
+        // activities (or a circuit) and apply them to the section.
+        .fgModal(isPresented: Binding(get: { addingTo != nil }, set: { if !$0 { addingTo = nil } }),
+                 presentation: .card, maxHeightShare: FGActivityPickerModal.maxHeightShare) {
+            if let index = addingTo, draft.sections.indices.contains(index) {
+                FGActivityPickerModal(
+                    activities: model.activities,
+                    groups: model.groups,
+                    circuits: model.circuitList,
+                    initial: [],
+                    apply: { ids in
+                        let byId = Dictionary(model.activities.compactMap { a in a["id"]?.string.map { ($0, a) } }, uniquingKeysWith: { a, _ in a })
+                        for id in ids {
+                            if let activity = byId[id] { draft.add(activity, toSection: index) }
+                        }
+                    },
+                    close: { addingTo = nil },
+                    title: "Add Activity",
+                    allowGroupSelection: true,
+                    groupSelectionLabel: "Select all",
+                    groupSelectedLabel: "All selected",
+                    showTypeToggle: true,
+                    onSelectCircuit: { circuit in
+                        draft.add(Self.circuitEntry(circuit), toSection: index)
+                    },
+                    onCreateCircuit: {
+                        addingTo = nil
+                        circuitCopySource = nil
+                        creatingCircuitForSection = index
+                    },
+                    onCopyCircuit: { source in
+                        addingTo = nil
+                        circuitCopySource = source
+                        creatingCircuitForSection = index
+                    },
+                    initialBrowseGroupId: draft.sections[index].fields["default_activity_group_id"]?.string
+                )
             }
         }
     }
@@ -316,17 +331,22 @@ struct TemplateBuilderSheet: View {
     private func section(_ index: Int) -> some View {
         let section = draft.sections[index]
         let groupLabel = section.fields["default_activity_group_id"]?.string.flatMap { id in model.groups.first { $0["id"]?.string == id }?["name"]?.string }
+        // .sectionHeader on a phone: the name and its duration tag, the item count and default group, then the
+        // controls under them, so the name has the card's width.
         return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                    HStack(spacing: Metric.spacing("sm")) {
-                        Text(section.name).font(Metric.font("md", weight: .bold)).foregroundStyle(Palette.textPrimary)
-                        Text("\(section.minutes) min").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+            VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                    HStack(spacing: TemplateWeb.titleRowGap) {
+                        FGText(section.name, size: .base, weight: .semibold)
+                        // .sectionDurationLabel
+                        FGText("\(section.minutes) min", size: .xs, tone: .secondary)
+                            .padding(.vertical, Metric.spacing("2xs")).padding(.horizontal, Metric.spacing("sm"))
+                            .background(ThemeColor("color-bg-secondary"), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: TemplateWeb.hairline))
                     }
-                    Text("\(section.items.count) item\(section.items.count == 1 ? "" : "s")").font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
-                    if let groupLabel { Text("Opens in \(groupLabel)").font(Metric.font("xs")).foregroundStyle(Palette.textSecondary) }
+                    FGText("\(section.items.count) item\(section.items.count == 1 ? "" : "s")", size: .sm, tone: .muted)
+                    if let groupLabel { FGText("Opens in \(groupLabel)", size: .sm, tone: .muted) }
                 }
-                Spacer()
                 HStack(spacing: Metric.spacing("xs")) {
                     Button { sectionEditor = SectionEditor(index: index, name: section.name, minutes: String(section.minutes),
                                                            groupId: section.fields["default_activity_group_id"]?.string ?? "") } label: {
@@ -341,18 +361,25 @@ struct TemplateBuilderSheet: View {
                     Button { draft.sections.remove(at: index) } label: { FGIcon(WebIcons.close, size: 14) }
                         .buttonStyle(SmallButtonStyle(variant: .danger)).accessibilityLabel("Remove section")
                 }
-                // The controls keep their size; the section's name wraps instead.
-                .fixedSize()
             }
-            ForEach(Array(section.items.enumerated()), id: \.offset) { itemIndex, item in
-                itemRow(item, section: index, at: itemIndex, count: section.items.count)
+            if !section.items.isEmpty {
+                VStack(spacing: Metric.spacing("sm")) {
+                    ForEach(Array(section.items.enumerated()), id: \.offset) { itemIndex, item in
+                        itemRow(item, section: index, at: itemIndex, count: section.items.count)
+                    }
+                }
+                .padding(.leading, TemplateWeb.activitiesListPadLeft)
+                .overlay(alignment: .leading) { Rectangle().fill(Palette.border).frame(width: TemplateWeb.activitiesListBorder) }
+                .padding(.top, TemplateWeb.activitiesListTop)
             }
             Button("+ Add Activity") { addingTo = index }
                 .buttonStyle(.fg(.secondary, size: .sm, fullWidth: true))
         }
-        .padding(10)
-        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
-        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
+        // .sectionCard
+        .padding(.vertical, Metric.spacing("md")).padding(.horizontal, TemplateWeb.sectionPadX)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ThemeColor("color-bg-surface"), in: RoundedRectangle(cornerRadius: TemplateWeb.sectionRadius))
+        .overlay(RoundedRectangle(cornerRadius: TemplateWeb.sectionRadius).strokeBorder(Palette.border, lineWidth: TemplateWeb.hairline))
     }
 
     private func itemName(_ item: JSONValue) -> String {
@@ -366,28 +393,54 @@ struct TemplateBuilderSheet: View {
     private func itemRow(_ item: JSONValue, section index: Int, at itemIndex: Int, count: Int) -> some View {
         let name = itemName(item)
         let plan: JSONValue? = item["prescription"].nonNull
+        let upDisabled = itemIndex == 0
+        let downDisabled = itemIndex == count - 1
         return HStack(spacing: Metric.spacing("sm")) {
             VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                Text(name).font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                if item["type"]?.string == "circuit" { Text("Circuit").font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
-                if let plan { Text("Plan: \(Prescription.summary(plan))").font(Metric.font("xs")).foregroundStyle(Palette.textSecondary) }
+                FGText(name, size: .sm, weight: .medium)
+                if item["type"]?.string == "circuit" { FGText("Circuit", size: .xxs, tone: .muted) }
+                if let plan { FGText("Plan: \(Prescription.summary(plan))", size: .xs, tone: .secondary) }
             }
-            Spacer()
-            Button("Plan") { editingPlan = PlanTarget(section: index, item: itemIndex) }
-                .font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.brand).buttonStyle(.plain)
-            Button("↑") { draft.moveItem(section: index, item: itemIndex, up: true) }.font(Metric.font("sm")).buttonStyle(.plain)
-                .disabled(itemIndex == 0).accessibilityLabel("Move \(name) up")
-            Button("↓") { draft.moveItem(section: index, item: itemIndex, up: false) }.font(Metric.font("sm")).buttonStyle(.plain)
-                .disabled(itemIndex == count - 1).accessibilityLabel("Move \(name) down")
-            Button { draft.sections[index].items.remove(at: itemIndex) } label: {
-                Image(systemName: "xmark").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.textSecondary).frame(width: 28, height: 28)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: Metric.spacing("lg")) {
+                // .miniMoveGroup: 20×20 up/down buttons before Plan and remove, matching TemplateBuilderModal.jsx.
+                HStack(spacing: Metric.spacing("xs")) {
+                    Button { draft.moveItem(section: index, item: itemIndex, up: true) } label: {
+                        Text("↑").font(.system(size: TemplateWeb.miniMoveFont))
+                            .frame(width: TemplateWeb.miniMoveSize, height: TemplateWeb.miniMoveSize)
+                            .foregroundStyle(Palette.textSecondary)
+                            .background(upDisabled ? AnyShapeStyle(Color.clear) : AnyShapeStyle(ThemeColor("color-bg-surface")),
+                                        in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
+                                .strokeBorder(upDisabled ? AnyShapeStyle(Color.clear) : AnyShapeStyle(Palette.border), lineWidth: TemplateWeb.hairline))
+                            .opacity(upDisabled ? TemplateWeb.miniMoveDisabledOpacity : 1)
+                    }
+                    .buttonStyle(BareButtonStyle()).disabled(upDisabled).accessibilityLabel("Move \(name) up")
+                    Button { draft.moveItem(section: index, item: itemIndex, up: false) } label: {
+                        Text("↓").font(.system(size: TemplateWeb.miniMoveFont))
+                            .frame(width: TemplateWeb.miniMoveSize, height: TemplateWeb.miniMoveSize)
+                            .foregroundStyle(Palette.textSecondary)
+                            .background(downDisabled ? AnyShapeStyle(Color.clear) : AnyShapeStyle(ThemeColor("color-bg-surface")),
+                                        in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
+                                .strokeBorder(downDisabled ? AnyShapeStyle(Color.clear) : AnyShapeStyle(Palette.border), lineWidth: TemplateWeb.hairline))
+                            .opacity(downDisabled ? TemplateWeb.miniMoveDisabledOpacity : 1)
+                    }
+                    .buttonStyle(BareButtonStyle()).disabled(downDisabled).accessibilityLabel("Move \(name) down")
+                }
+                Button("Plan") { editingPlan = PlanTarget(section: index, item: itemIndex) }
+                    .buttonStyle(.fg(.secondary, size: .md))
+                Button { draft.sections[index].items.remove(at: itemIndex) } label: {
+                    FGIcon(WebIcons.close, size: TemplateWeb.miniMoveFont)
+                        .foregroundStyle(Palette.danger)
+                        .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, Metric.spacing("sm"))
+                        .background(Palette.danger.opacity(TemplateWeb.removeBgOpacity), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                }
+                .buttonStyle(BareButtonStyle()).accessibilityLabel("Remove activity")
             }
-            .buttonStyle(.plain).accessibilityLabel("Remove activity")
         }
-        .foregroundStyle(Palette.textSecondary)
-        .padding(Metric.spacing("sm"))
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+        .padding(.vertical, TemplateWeb.activityItemPadY).padding(.horizontal, Metric.spacing("md"))
+        .background(ThemeColor("color-bg-secondary"), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
     }
 
     private func sectionSheet(_ editor: SectionEditor) -> some View {
@@ -505,5 +558,15 @@ private enum TemplateWeb {
     static let colorHeight: CGFloat = 36 // web: client/src/components/modals/TemplateBuilderModal.module.css .colorInput
     static let actionHeight: CGFloat = 44 // web: client/src/components/modals/TemplateBuilderModal.module.css .addSectionBtn
     static let hairline: CGFloat = 1 // web: client/src/components/modals/TemplateBuilderModal.module.css .durationSummary
-    static let bodyPadX: CGFloat = 20 // web: client/src/components/modals/TemplateBuilderModal.module.css .formContainer (36px total - 16px ModalBody)
+    static let titleRowGap: CGFloat = 10 // web: client/src/components/modals/TemplateBuilderModal.module.css .sectionTitleRow
+    static let sectionPadX: CGFloat = 14 // web: client/src/components/modals/TemplateBuilderModal.module.css .sectionCard
+    static let sectionRadius: CGFloat = 6 // web: client/src/components/modals/TemplateBuilderModal.module.css .sectionCard
+    static let activitiesListTop: CGFloat = 6 // web: client/src/components/modals/TemplateBuilderModal.module.css .activitiesList
+    static let activitiesListPadLeft: CGFloat = 10 // web: client/src/components/modals/TemplateBuilderModal.module.css .activitiesList
+    static let activitiesListBorder: CGFloat = 2 // web: client/src/components/modals/TemplateBuilderModal.module.css .activitiesList
+    static let activityItemPadY: CGFloat = 10 // web: client/src/components/modals/TemplateBuilderModal.module.css .activityItem
+    static let miniMoveSize: CGFloat = 20 // web: client/src/components/modals/TemplateBuilderModal.module.css .miniMoveBtn
+    static let miniMoveFont: CGFloat = 10 // web: client/src/components/modals/TemplateBuilderModal.module.css .miniMoveBtn (--font-size-2xs)
+    static let miniMoveDisabledOpacity: Double = 0.3 // web: client/src/components/modals/TemplateBuilderModal.module.css .miniMoveBtn:disabled
+    static let removeBgOpacity: Double = 0.1 // web: client/src/components/modals/TemplateBuilderModal.module.css .removeActivityButton
 }

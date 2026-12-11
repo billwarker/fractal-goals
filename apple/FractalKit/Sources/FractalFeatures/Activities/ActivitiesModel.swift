@@ -311,6 +311,57 @@ public final class ActivitiesModel {
         await tags.load()
     }
 
+    /// PUT …/activity-tags/order: a family's tags (or the unfamilied ones) in their new order.
+    public func reorderTags(familyId: String?, ids: [String]) async throws {
+        _ = try await OnlineAction.send(app, "PUT", "\(rootId)/activity-tags/order",
+                                        body: ["family_id": familyId.map(JSONValue.string) ?? .null,
+                                               "tag_ids": .array(ids.map(JSONValue.string))])
+        await tags.load()
+    }
+
+    /// GET …/activity-tags/<id>/impact: what deleting the tag would remove (its `usage`).
+    public func tagImpact(_ tag: JSONValue) async throws -> JSONValue? {
+        guard let id = tag["id"]?.string else { return nil }
+        return try await OnlineAction.send(app, "GET", "\(rootId)/activity-tags/\(id)/impact")
+    }
+
+    /// POST …/activity-tags/<id>/hard-delete, confirmed by the tag's name.
+    public func hardDelete(tag: JSONValue, confirmation: String) async throws {
+        guard let id = tag["id"]?.string else { return }
+        _ = try await OnlineAction.send(app, "POST", "\(rootId)/activity-tags/\(id)/hard-delete",
+                                        body: ["version": tag["version"] ?? .null, "confirmation_name": .string(confirmation)])
+        await tags.load()
+    }
+
+    /// The merge payload ManageActivityTagsModal sends: the source becomes the target.
+    public nonisolated static func mergePayload(source: JSONValue, target: JSONValue) -> JSONValue {
+        let sourceId = source["id"]?.string ?? "", targetId = target["id"]?.string ?? ""
+        return ["target_id": .string(targetId), "source_ids": [.string(sourceId)],
+                "versions": .object([targetId: target["version"] ?? .null, sourceId: source["version"] ?? .null])]
+    }
+
+    /// POST …/activity-tags/merge-preview: the target's activities and usage after the merge.
+    public func previewMerge(_ payload: JSONValue) async throws -> JSONValue? {
+        try await OnlineAction.send(app, "POST", "\(rootId)/activity-tags/merge-preview", body: payload)
+    }
+
+    public func merge(_ payload: JSONValue) async throws {
+        _ = try await OnlineAction.send(app, "POST", "\(rootId)/activity-tags/merge", body: payload)
+        await tags.load()
+    }
+
+    /// ManageActivityTagsModal's resultCount: distinct tagged instances (a tag on an instance and its sets once).
+    public nonisolated static func tagResults(_ usage: JSONValue?) -> Int {
+        if let tagged = usage?["tagged_instances"]?.number { return Int(tagged) }
+        return Int((usage?["instances"]?.number ?? 0) + (usage?["sets"]?.number ?? 0))
+    }
+
+    /// usageLabel: "3 instances", or "Unused".
+    public nonisolated static func tagUsageLabel(_ usage: JSONValue?) -> String {
+        let count = tagResults(usage)
+        return count > 0 ? "\(count) instance\(count == 1 ? "" : "s")" : "Unused"
+    }
+
     public func save(family: JSONValue?, name: String, singleSelect: Bool) async throws {
         var body: [String: JSONValue] = ["name": .string(TagNames.canonical(name)), "single_select": .bool(singleSelect)]
         if let id = family?["id"]?.string {

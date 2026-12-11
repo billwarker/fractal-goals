@@ -126,28 +126,16 @@ struct SessionDetailView: View {
                     // A quick session has no side pane.
                     if !model.isQuick { dock }
                 }
-                // .mobileSelectorOverlay: full-viewport bottom sheet for "+ Add Activity" (covers the dock and runs under the home indicator, as on the web).
-                if let sectionIndex = pickingSection {
-                    ZStack(alignment: .bottom) {
-                        Color.black.opacity(Web.backdropOpacity).ignoresSafeArea()
-                            .onTapGesture { pickingSection = nil }
-                        SessionActivityPickerSheet(model: model, sectionIndex: sectionIndex,
-                                                   maxHeight: full * 0.82 + screen.safeAreaInsets.bottom,
-                                                   safeBottom: screen.safeAreaInsets.bottom, run: run) {
-                            pickingSection = nil
-                        }
-                    }
-                    .ignoresSafeArea(edges: .bottom)
-                    .zIndex(20)
-                }
             }
         }
         .background(Palette.appBackground)
-        // Safari's bar over the keyboard: Done leaves the field.
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") { dismissKeyboard() }.fontWeight(.semibold)
+        // Shared FGActivityPickerModal (same multi-select modal + footer as Sessions and TemplateBuilderSheet).
+        .fgModal(isPresented: Binding(get: { pickingSection != nil }, set: { if !$0 { pickingSection = nil } }),
+                 presentation: .card, maxHeightShare: FGActivityPickerModal.maxHeightShare) {
+            if let sectionIndex = pickingSection {
+                SessionActivityPickerSheet(model: model, sectionIndex: sectionIndex, run: run) {
+                    pickingSection = nil
+                }
             }
         }
         .task { await model.observe() }
@@ -309,16 +297,13 @@ struct SessionAddActivityButton: View {
     }
 }
 
-/// SessionSection's .mobileSelectorSheet: bottom sheet hosting ActivitySelectorPanel.
+/// SessionSection's MobileSelectorSheet: centered modal hosting FGActivitySelectorSheet.
 struct SessionActivityPickerSheet: View {
     let model: SessionDetailModel
     let sectionIndex: Int
-    let maxHeight: CGFloat
-    var safeBottom: CGFloat = 0
     let run: (@escaping () async throws -> Void) -> Void
     let close: () -> Void
     @Environment(AppModel.self) private var app
-    @State private var chosen: Set<String> = []
     @State private var circuits: CachedRead?
     @State private var creatingActivity = false
     @State private var copyingActivity: JSONValue?
@@ -338,54 +323,38 @@ struct SessionActivityPickerSheet: View {
     }
 
     var body: some View {
-        let topShape = UnevenRoundedRectangle(topLeadingRadius: Metric.radius("xl"), topTrailingRadius: Metric.radius("xl"))
-        ScrollView {
-            VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-                if let scope = model.goalScope { GoalScopeIndicator(model: model, scope: scope) }
-                // ActivitySelectorPanel: the shared selector; a scoped goal narrows it to that goal's activities.
-                FGActivitySelector(activities: offeredDefinitions, groups: model.groups,
-                                   circuits: activeCircuits,
-                                   selectedActivityIds: $chosen, allowGroupSelection: false, showTypeToggle: true,
-                                   onSelectCircuit: { definition in
-                                       close()
-                                       run { try await model.addCircuit(section: sectionIndex, definition: definition) }
-                                   },
-                                   onCreateActivity: { creatingActivity = true },
-                                   onCreateCircuit: { creatingCircuit = true },
-                                   onCopyActivity: { copyingActivity = $0 })
-            }
-            .padding(.top, Metric.spacing("lg"))
-            .padding(.horizontal, Metric.spacing("lg"))
-            .padding(.bottom, Metric.spacing("lg") + safeBottom)
-        }
-        .frame(maxWidth: .infinity, maxHeight: maxHeight)
-        .fixedSize(horizontal: false, vertical: true)
-        .background(ThemeColor("color-bg-surface"), in: topShape)
-        .overlay(alignment: .top) { topShape.strokeBorder(Palette.border, lineWidth: 1) }
-        .overlay(alignment: .topTrailing) {
-            Button(action: close) {
-                FGIcon(WebIcons.close, size: SessionDetailView.closeIconSize).foregroundStyle(Palette.textSecondary)
-                    .frame(width: SessionDetailView.closeHitSize, height: SessionDetailView.closeHitSize).contentShape(Rectangle())
-            }
-            .buttonStyle(BareButtonStyle())
-            .accessibilityLabel("Close activity picker")
-            .padding(.top, Metric.spacing("lg")).padding(.trailing, Metric.spacing("lg"))
-        }
-        .paritySurface("modal")
-        .onChange(of: chosen) { _, ids in
-            guard let id = ids.first, let definition = model.definitions[id] else { return }
-            chosen = []
-            close()
-            let scope = model.goalScope
-            run {
-                let instanceId = try await model.addActivity(section: sectionIndex, definition: definition)
-                // shouldAutoLinkToScopedGoal: an activity only one-off links offer joins the scoped goal too.
-                if let scope, scope.instanceLinkedIds.contains(id), let goalId = scope.goal["id"]?.string,
-                   let instance = model.instance(instanceId) {
-                    try await model.setGoalLink(instance, goalId: goalId, linked: true)
+        FGActivityPickerModal(
+            activities: offeredDefinitions,
+            groups: model.groups,
+            circuits: activeCircuits,
+            initial: [],
+            apply: { ids in
+                let scope = model.goalScope
+                run {
+                    for id in ids {
+                        guard let definition = model.definitions[id] else { continue }
+                        let instanceId = try await model.addActivity(section: sectionIndex, definition: definition)
+                        // shouldAutoLinkToScopedGoal: an activity only one-off links offer joins the scoped goal too.
+                        if let scope, scope.instanceLinkedIds.contains(id), let goalId = scope.goal["id"]?.string,
+                           let instance = model.instance(instanceId) {
+                            try await model.setGoalLink(instance, goalId: goalId, linked: true)
+                        }
+                    }
                 }
-            }
-        }
+            },
+            close: close,
+            title: "Add Activity",
+            selectionMode: .single,
+            allowGroupSelection: false,
+            showTypeToggle: true,
+            onSelectCircuit: { definition in
+                run { try await model.addCircuit(section: sectionIndex, definition: definition) }
+            },
+            onCreateActivity: { creatingActivity = true },
+            onCopyActivity: { copyingActivity = $0 },
+            onCreateCircuit: { creatingCircuit = true },
+            banner: model.goalScope.map { AnyView(GoalScopeIndicator(model: model, scope: $0)) }
+        )
         .task {
             let read = model.makeCircuitDefinitions()
             circuits = read

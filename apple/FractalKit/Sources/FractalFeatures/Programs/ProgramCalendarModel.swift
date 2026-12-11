@@ -25,6 +25,9 @@ public final class ProgramCalendarModel {
     /// Authoritative program metrics (`GET /{rootId}/programs/{programId}/metrics`), including
     /// consistency, goals completed, current streak, progress, and per-day `chain_role` / `run_length_at_date`.
     public private(set) var metrics: JSONValue?
+    /// GET …/plan-occurrences (useProgramPlanOccurrences): each program day with a session template, its dates,
+    /// and each date's template plans; nil until loaded.
+    public private(set) var planOccurrences: [String: [JSONValue]]?
     public private(set) var stale = false
     public private(set) var failure: String?
     public var selectedDate: String?
@@ -186,6 +189,28 @@ public final class ProgramCalendarModel {
         stale = reads.contains(where: \.stale)
         failure = values.isEmpty ? reads.compactMap(\.failure).first : nil
         await loadMetrics()
+        await loadPlanOccurrences()
+    }
+
+    public func loadPlanOccurrences() async {
+        guard let programId = displayProgram?["id"]?.string else { planOccurrences = nil; return }
+        let read = CachedRead(app: app, path: "\(rootId)/programs/\(programId)/plan-occurrences",
+                              query: ["timezone": timeZone.identifier])
+        await read.load()
+        guard let days = read.value?["days"]?.array else { return }
+        planOccurrences = Dictionary(days.compactMap { entry in entry["day_id"]?.string.map { ($0, entry["dates"]?.array ?? []) } },
+                                     uniquingKeysWith: { first, _ in first })
+    }
+
+    /// The dates plan-occurrences gives a day (none for a day without a session template), once loaded.
+    public func occurrenceDates(of dayId: String) -> [String]? {
+        planOccurrences.map { ($0[dayId] ?? []).compactMap { $0["date"]?.string } }
+    }
+
+    /// hasStoredPlan: a template on this date has a stored (not just seeded) plan.
+    public func isPlanned(dayId: String, on date: String) -> Bool {
+        let occurrence = planOccurrences?[dayId]?.first { $0["date"]?.string == date }
+        return (occurrence?["templates"]?.array ?? []).contains { ["planned", "executed"].contains($0["state"]?.string ?? "") }
     }
 
     public func loadMetrics() async {
@@ -558,6 +583,25 @@ public final class ProgramCalendarModel {
 
     public func weekdayIndex(_ day: String) -> Int { date(day).map { calendar.component(.weekday, from: $0) - 1 } ?? 0 }
 
+    /// scheduleSummary's next date: "today", or "Fri, Dec 11".
+    public func nextDate(_ day: String) -> String {
+        if day == today { return "today" }
+        guard let value = date(day) else { return day }
+        let formatter = DateFormatter()
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "EEE, MMM d"
+        return formatter.string(from: value)
+    }
+
+    /// formatLiteralDate with a long weekday: "Thursday, Dec 10, 2026".
+    public func weekdayDate(_ day: String) -> String {
+        guard let value = date(day) else { return day }
+        let formatter = DateFormatter()
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "EEEE, MMM d, yyyy"
+        return formatter.string(from: value)
+    }
+
     public func longDate(_ day: String) -> String {
         guard let value = date(day) else { return day }
         let formatter = DateFormatter()
@@ -586,11 +630,8 @@ public final class ProgramCalendarModel {
         let nextLabel: String
         if next == today {
             nextLabel = "today"
-        } else if let value = date(next) {
-            let formatter = DateFormatter()
-            formatter.timeZone = timeZone
-            formatter.dateFormat = "EEE, MMM d"
-            nextLabel = formatter.string(from: value)
+        } else if date(next) != nil {
+            nextLabel = nextDate(next)
         } else {
             nextLabel = next
         }

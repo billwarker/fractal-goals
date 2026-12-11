@@ -77,6 +77,21 @@ public enum MetricValues {
         return next
     }
 
+    /// MathKeyBar's "= result": what an expression typed in a field works out to ("12+4" → 16), nil unless the text
+    /// is an expression (an operator past a leading sign) that works out.
+    public static func expressionResult(_ text: String) -> Double? {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        let body = trimmed.hasPrefix("+") || trimmed.hasPrefix("-") ? String(trimmed.dropFirst()) : trimmed
+        guard body.rangeOfCharacter(from: CharacterSet(charactersIn: "+-*/×÷−()")) != nil else { return nil }
+        return Arithmetic.evaluate(trimmed)
+    }
+
+    /// MathKeyBar's formatResult: no float noise ("0.30000000000000004" → "0.3"), no trailing zeros.
+    public static func formatResult(_ value: Double) -> String {
+        let rounded = (value * 1_000_000).rounded() / 1_000_000
+        return rounded.rounded() == rounded && abs(rounded) < 1e15 ? String(Int(rounded)) : String(rounded)
+    }
+
     /// normalizeMetricValueForStorage: what to store for what was typed; "" for nothing, nil when it
     /// can't be read (the field keeps its draft).
     public static func storage(_ definition: JSONValue?, _ typed: String) -> String? {

@@ -9,7 +9,18 @@ struct PlanBucketRows: View {
     let buckets: (blocks: [ProgramCalendarModel.DayBlockBucket], outside: [String])
     let chosen: String
     @Binding var planDate: String?
+    /// How many of these dates are done, and a date as "Dec 10", for each bucket's name.
+    let done: ([String]) -> Int
+    let shortDate: (String) -> String
     @Environment(\.colorScheme) private var scheme
+
+    /// PlanBucketRows' rangeText and countText: "Week 1, Nov 24 – Nov 30, 1 date, 0 done".
+    private func spoken(_ name: String, start: String, end: String, dates: [String]) -> String {
+        let range = start == end ? shortDate(start) : "\(shortDate(start)) – \(shortDate(end))"
+        let count = dates.isEmpty ? "no dates for this day"
+            : "\(dates.count) \(dates.count == 1 ? "date" : "dates"), \(done(dates)) done"
+        return "\(name), \(range), \(count)"
+    }
 
     var body: some View {
         let activeBlock = buckets.blocks.first { $0.start <= chosen && chosen <= $0.end }
@@ -38,7 +49,7 @@ struct PlanBucketRows: View {
                                 .opacity(empty ? ProgramsWeb.emptyBucketOpacity : 1)
                         }
                         .buttonStyle(BareButtonStyle())
-                        .disabled(empty)
+                        .accessibilityLabel(spoken(block.name, start: block.start, end: block.end, dates: block.dates))
                     }
                     if !buckets.outside.isEmpty {
                         Rectangle().fill(Palette.border).frame(width: ProgramsWeb.hairline)
@@ -53,6 +64,7 @@ struct PlanBucketRows: View {
                                 .background(activeOutside ? AnyShapeStyle(ColorMix("color-brand-primary", 18, "color-bg-card")) : AnyShapeStyle(Palette.card))
                         }
                         .buttonStyle(BareButtonStyle())
+                        .accessibilityLabel("Outside blocks, \(buckets.outside.count) \(buckets.outside.count == 1 ? "date" : "dates"), \(done(buckets.outside)) done")
                     }
                 }
                 .frame(height: ProgramsWeb.compactButtonHeight)
@@ -76,7 +88,8 @@ struct PlanBucketRows: View {
                                     .opacity(empty ? ProgramsWeb.disabledOpacity : 1)
                             }
                             .buttonStyle(BareButtonStyle())
-                            .disabled(empty)
+                            // Dimmed, but still focusable, as the web's empty buckets are.
+                            .accessibilityLabel(spoken("Week \(week.index)", start: week.start, end: week.end, dates: week.dates))
                         }
                     }
                     .frame(height: ProgramsWeb.weekStripHeight)

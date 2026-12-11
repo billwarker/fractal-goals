@@ -101,7 +101,8 @@ struct ProgramDaysNavigator: View {
 
             let selected = model.selectedDay?["id"]?.string
             let programId = model.displayProgram?["id"]?.string
-            VStack(spacing: Metric.spacing("sm")) {
+            // .days: 4 apart; each .day 4 in, its name 6 and 8 in, its stats and templates 8 in with room below.
+            VStack(spacing: Metric.spacing("xs")) {
                 ForEach(Array(days.enumerated()), id: \.offset) { idx, day in
                     let dayId = day["id"]?.string ?? "\(idx)"
                     let isSelected = dayId == selected
@@ -109,23 +110,26 @@ struct ProgramDaysNavigator: View {
                     let templates = day["templates"]?.array ?? []
                     // plan-occurrences (list_program_occurrences) dates only the days with a session template, so a
                     // day without one has no status counts and no next date.
-                    let dates = templates.isEmpty ? [] : model.dates(of: day)
+                    let dates = model.occurrenceDates(of: dayId) ?? (templates.isEmpty ? [] : model.dates(of: day))
                     let counts = Dictionary(grouping: dates.compactMap(model.status(on:)), by: { $0 }).mapValues(\.count)
                     let done = counts[.complete] ?? 0
                     let missed = counts[.missed] ?? 0
                     let observed = done + missed
                     let pctText = observed > 0 ? "\(Int(round(Double(done) / Double(observed) * 100)))%" : "—"
 
-                    VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                    VStack(alignment: .leading, spacing: ProgramsWeb.none) {
                         HStack(alignment: .top, spacing: Metric.spacing("xs")) {
                             Button {
                                 model.selectedDayId = day["id"]?.string
                                 close()
                             } label: {
                                 VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                                    FGText(name, size: .base, weight: .semibold)
+                                    // .dayName: md, 500 (600 when it's the chosen day).
+                                    FGText(name, size: .md, weight: isSelected ? .semibold : .medium)
                                     FGText(scheduleLabel(day, dates: model.dates(of: day), dated: !templates.isEmpty), size: .xs, tone: .muted)
                                 }
+                                .padding(.vertical, ProgramsWeb.dayNamePadY)
+                                .padding(.horizontal, Metric.spacing("sm"))
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .contentShape(Rectangle())
                             }
@@ -177,7 +181,7 @@ struct ProgramDaysNavigator: View {
                         }
 
                         if !dates.isEmpty {
-                            HStack(spacing: ProgramsWeb.sectionGap) {
+                            HStack(spacing: Metric.spacing("sm")) {
                                 HStack(spacing: ProgramsWeb.sectionGap) {
                                     ForEach([ProgramCalendarModel.Status.complete, .missed, .rest, .scheduled], id: \.self) { status in
                                         HStack(spacing: ProgramsWeb.cellGap) {
@@ -194,6 +198,8 @@ struct ProgramDaysNavigator: View {
                                     }
                                 }
                             }
+                            .padding(.horizontal, Metric.spacing("sm"))
+                            .padding(.bottom, Metric.spacing("sm"))
                         }
 
                         if !templates.isEmpty {
@@ -210,11 +216,15 @@ struct ProgramDaysNavigator: View {
                                     .accessibilityLabel("Plan \(tName) for \(name)")
                                 }
                             }
+                            .padding(.horizontal, Metric.spacing("sm"))
+                            .padding(.bottom, ProgramsWeb.dayNamePadY)
                         } else {
                             FGText("Add a session template to plan this day.", size: .xs, tone: .muted)
+                                .padding(.horizontal, Metric.spacing("sm"))
+                                .padding(.bottom, ProgramsWeb.dayNamePadY)
                         }
                     }
-                    .padding(Metric.spacing("md"))
+                    .padding(Metric.spacing("xs"))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(
                         isSelected ? AnyShapeStyle(ColorMix("color-brand-primary", 10, "color-bg-card")) : AnyShapeStyle(.clear),
@@ -240,7 +250,7 @@ struct ProgramDaysNavigator: View {
     private func scheduleLabel(_ day: JSONValue, dates: [String], dated: Bool) -> String {
         let weekdays = day["day_of_week"]?.array ?? []
         if weekdays.isEmpty, dates.count == 1, let only = dates.first {
-            if dated, only > model.today { return "\(model.shortDate(only)) · Next \(model.shortDate(only))" }
+            if dated, only >= model.today { return "\(model.shortDate(only)) · Next \(model.nextDate(only))" }
             return model.shortDate(only)
         }
         return model.dayScheduleSummary(day, dates: dated ? dates : [])

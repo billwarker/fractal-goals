@@ -78,8 +78,9 @@ private struct FGModalHost<Panel: View>: View {
             FGModalPanel(presentation: presentation) { panel.environment(\.inFGModal, true) }
                 .frame(width: resolvedSize?.width ?? widthShare.map { screen.size.width * $0 },
                        height: resolvedSize?.height)
-                .frame(maxHeight: resolvedSize == nil ? maxHeightShare.map { screen.size.height * $0 } : nil)
                 .paritySurface("modal")
+                .frame(maxHeight: resolvedSize == nil ? maxHeightShare.map { screen.size.height * $0 } : nil,
+                       alignment: presentation == .sheet ? .bottom : .center)
                 .padding(presentation == .card ? edge : 0)
                 .padding(.top, presentation == .sheet ? edge : 0)
                 .ignoresSafeArea(edges: presentation == .card ? [] : presentation == .sheet ? .bottom : .all)
@@ -135,7 +136,7 @@ private struct ModalCover<Layer: View>: ViewModifier {
             // A cover is its own presentation: it follows the app's theme itself, so a change made while it's open
             // (Settings → Appearance) reaches it, not only the screen behind.
             .fullScreenCover(isPresented: $shown, onDismiss: { isPresented = false; onDismiss?() }) {
-                layer().modifier(AppearanceFollower())
+                layer().modifier(AppearanceFollower()).keyboardDoneBar()
             }
             #else
             .sheet(isPresented: $shown, onDismiss: { isPresented = false; onDismiss?() }, content: layer)

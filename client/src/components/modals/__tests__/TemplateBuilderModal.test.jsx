@@ -106,6 +106,7 @@ describe('TemplateBuilderModal', () => {
         expect(screen.queryByRole('button', { name: 'Select Finisher' })).not.toBeInTheDocument();
         fireEvent.click(screen.getByRole('tab', { name: 'Activity Circuits' }));
         fireEvent.click(screen.getByRole('button', { name: 'Select Finisher' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Apply (1)' }));
         fireEvent.click(screen.getByRole('button', { name: 'Update Template' }));
         expect(onSave).toHaveBeenCalledTimes(1);
         expect(onSave.mock.calls[0][0].template_data.sections[0].items).toEqual([

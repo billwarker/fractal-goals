@@ -52,6 +52,8 @@ function ActivityPicker({
     groupSelectionLabel = 'Link Group',
     groupSelectedLabel = 'Linked',
     counts = {},
+    extraSelectedCount = 0,
+    onClearExtra,
     onChange,
     onConfirm,
     onCancel,
@@ -156,8 +158,9 @@ function ActivityPicker({
         const nextGroupIds = new Set();
         setPendingActivityIds(nextActivityIds);
         setPendingGroupIds(nextGroupIds);
+        onClearExtra?.();
         publishChange(nextActivityIds, nextGroupIds);
-    }, [publishChange]);
+    }, [onClearExtra, publishChange]);
 
     const handleConfirm = useCallback(() => {
         onConfirm?.({
@@ -216,10 +219,12 @@ function ActivityPicker({
         }
     };
 
-    const totalSelected = pendingActivityIds.size + pendingGroupIds.size;
-    const selectedSummary = formatActivityPickerSelectionSummary(
-        pendingActivityIds.size, pendingGroupIds.size, itemLabelSingular, itemLabelPlural
-    );
+    const totalSelected = pendingActivityIds.size + pendingGroupIds.size + extraSelectedCount;
+    const selectedSummary = extraSelectedCount > 0
+        ? (totalSelected === 0 ? 'None selected' : `${totalSelected} selected`)
+        : formatActivityPickerSelectionSummary(
+            pendingActivityIds.size, pendingGroupIds.size, itemLabelSingular, itemLabelPlural
+        );
 
     useEffect(() => {
         if (!registerFooterActions) {
@@ -434,7 +439,7 @@ function ActivityPicker({
                             onClick={handleConfirm}
                             disabled={totalSelected === 0}
                         >
-                            {confirmLabel} {selectionMode === 'multiple' ? `(${totalSelected})` : ''}
+                            {selectionMode === 'multiple' ? `${confirmLabel} (${totalSelected})` : confirmLabel}
                         </Button>
                     </div>
                 </div>

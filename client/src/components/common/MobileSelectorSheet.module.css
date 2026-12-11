@@ -1,0 +1,24 @@
+/* A phone's picker modal: centered over everything (SessionSection, TemplateBuilderModal). */
+.overlay {
+    position: fixed;
+    inset: 0;
+    /* Above the modal it can open from (the template builder). */
+    z-index: var(--z-modal-2);
+    background: var(--color-scrim);
+    display: grid;
+    place-items: center;
+    padding: var(--spacing-sm);
+}
+
+.sheet {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--color-bg-surface);
+    border-radius: var(--border-radius-lg);
+    border: 1px solid var(--color-border);
+    width: 100%;
+    max-width: 480px;
+    max-height: 86vh;
+    box-shadow: var(--shadow-lg);
+}

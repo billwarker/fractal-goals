@@ -19,9 +19,11 @@
 #      (e.g. http://192.168.1.42:8001), not 127.0.0.1.
 #
 # Usage:
-#   DEVELOPMENT_TEAM=ABCDE12345 apple/scripts/device-install.sh <server-url> [--device <id-or-name>] [--no-launch] [--debug]
+#   DEVELOPMENT_TEAM=ABCDE12345 apple/scripts/device-install.sh [server-url] [--device <id-or-name>] [--no-launch] [--debug]
+#   (default server-url: https://my.fractalgoals.com)
 #
 # Examples:
+#   DEVELOPMENT_TEAM=ABCDE12345 apple/scripts/device-install.sh
 #   DEVELOPMENT_TEAM=ABCDE12345 apple/scripts/device-install.sh http://192.168.1.42:8001
 #   DEVELOPMENT_TEAM=ABCDE12345 apple/scripts/device-install.sh https://staging.fractalgoals.com --device "Will's iPhone"
 set -euo pipefail
@@ -36,9 +38,12 @@ usage() {
     exit 1
 }
 
-[ $# -ge 1 ] || usage
-SERVER_URL="$1"
-shift
+if [ $# -ge 1 ] && [[ "$1" != -* ]]; then
+    SERVER_URL="$1"
+    shift
+else
+    SERVER_URL="https://my.fractalgoals.com"
+fi
 
 DEVICE_ARG=""
 LAUNCH=1

@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { chromium } from '@playwright/test';
+import { chromium, request } from '@playwright/test';
 
 import { SHOWCASE_ROOT_ID } from '../e2e/demoIds.js';
 import { root } from './catalog-components.mjs';
@@ -264,6 +264,29 @@ async function capture(page, theme, key, { kind, selector }, component, loading)
     else await page.locator(selector).last().screenshot({ path: path.join(out, theme, `${fileName(key)}.png`) });
 }
 
+let showcaseApi = null;
+/** The showcase account's API, signed in with a token as apple/scripts/parity-extras.mjs is. */
+async function api() {
+    if (!showcaseApi) {
+        const signIn = await request.newContext({ baseURL: `${BASE}/api/` });
+        const answer = await (await signIn.post('auth/login', { data: { username_or_email: 'sweep_admin', password: 'SweepAdmin123!' } })).json();
+        await signIn.dispose();
+        showcaseApi = await request.newContext({
+            baseURL: `${BASE}/api/`, extraHTTPHeaders: { Authorization: `Bearer ${answer.token || answer.access_token}` },
+        });
+    }
+    return showcaseApi;
+}
+
+/** Opens or closes parity-extras.mjs's "Circuit practice", the session it leaves running for the captures
+ * (`running: "none"`: Create Session opens a running session instead, so its recipes need none). */
+async function setCircuitPractice(open) {
+    const client = await api();
+    const list = await (await client.get(`${ROOT_ID}/sessions?limit=200`)).json().catch(() => ({}));
+    const session = (list.sessions || []).find((each) => each.name === 'Circuit practice');
+    if (session) await client.put(`${ROOT_ID}/sessions/${session.id}`, { data: { completed: !open } });
+}
+
 /** A result's key as a file name: `#` would end a URL in the report. */
 export const fileName = (key) => key.replace('#', '~');
 
@@ -343,7 +366,12 @@ async function main() {
     const queue = recipes.filter((recipe) => !only || only.includes(recipe.id));
     // One entry per recipe before the themes start, so the two runs write into the same object.
     for (const recipe of queue) results[recipe.id] = { ...results[recipe.id], component: recipe.component, surface: target(recipe).kind };
-    try {
+    // Recipes with running: "none" close "Circuit practice" on the server; run them in their own pass after
+    // the normal batch so parallel pages don't re-open it mid-recipe (causing Create Session to redirect).
+    const normal = queue.filter((recipe) => recipe.running !== 'none');
+    const withoutRunning = queue.filter((recipe) => recipe.running === 'none');
+    async function runBatch(batch) {
+        if (!batch.length) return;
         await Promise.all(['light', 'dark'].map(async (theme) => {
             // Signed in as the showcase account from the saved state (lib/showcaseSession.mjs): no sign-in per run.
             const { context, page: first } = await showcaseContext(browser, BASE, { viewport: VIEWPORT, deviceScaleFactor: 3, isMobile: true, hasTouch: true, colorScheme: theme, reducedMotion: 'reduce' });
@@ -360,13 +388,24 @@ async function main() {
                 localStorage.setItem('theme', mode);
                 localStorage.setItem('theme-preference', JSON.stringify({ mode: 'system' }));
             }, theme);
-            const pending = [...queue];
+            const pending = [...batch];
             const pages = [first, ...await Promise.all(Array.from({ length: Math.min(PAGES, pending.length) - 1 }, () => context.newPage()))];
             await Promise.all(pages.map(async (page) => {
                 for (let recipe = pending.shift(); recipe; recipe = pending.shift()) await run(browser, page, theme, recipe);
             }));
             await context.close();
         }));
+    }
+    try {
+        await runBatch(normal);
+        if (withoutRunning.length) {
+            await setCircuitPractice(false);
+            try {
+                await runBatch(withoutRunning);
+            } finally {
+                await setCircuitPractice(true);
+            }
+        }
     } finally {
         await browser.close();
     }

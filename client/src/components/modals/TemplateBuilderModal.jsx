@@ -23,6 +23,8 @@ import useTemplateItemPlans from './useTemplateItemPlans';
 import { summarizePrescription } from '../../utils/prescriptionModel';
 import { prepareCircuitDefinitionCopy, prepareCircuitDefinitionDraft } from '../../utils/circuitDefinition';
 import ModalBackdrop from '../atoms/ModalBackdrop';
+import MobileSelectorSheet from '../common/MobileSelectorSheet';
+import useIsMobile from '../../hooks/useIsMobile';
 import {
     buildActivityGroupOptions,
     buildActivityPreview,
@@ -34,6 +36,7 @@ import {
 } from './templateBuilderItems';
 import {
     buildTemplateData,
+    totalTemplateMinutes,
     moveSection,
     moveSectionItem,
     removeSection,
@@ -41,6 +44,12 @@ import {
     validateSectionDraft,
     validateTemplate,
 } from './templateBuilderState';
+
+/** The section's activity picker: in place on a wide screen, a sheet over the builder on a phone. */
+function ActivitySelectorPlacement({ isMobile, onClose, children }) {
+    if (isMobile) return <MobileSelectorSheet onClose={onClose}>{children}</MobileSelectorSheet>;
+    return <div className={styles.inlineActivitySelector}>{children}</div>;
+}
 
 function TemplateBuilderModalContent({
     onClose,
@@ -92,7 +101,7 @@ function TemplateBuilderModalContent({
         () => new Map(sectionActivityDefinitions.map((definition) => [definition.id, definition])),
         [sectionActivityDefinitions],
     );
-    const totalDuration = currentTemplate.sections.reduce((sum, section) => sum + section.duration_minutes, 0);
+    const totalDuration = totalTemplateMinutes(currentTemplate.sections);
     const activityGroupOptions = useMemo(
         () => buildActivityGroupOptions(activityGroups),
         [activityGroups]
@@ -108,6 +117,7 @@ function TemplateBuilderModalContent({
         setShowSectionModal(false);
     };
 
+    const isMobile = useIsMobile();
     const resetActivityPicker = () => {
         setShowActivityModal(false);
         setSelectedSectionIndex(null);
@@ -243,28 +253,6 @@ function TemplateBuilderModalContent({
         }
     };
 
-    const handleSelectSectionDefaultGroup = (sectionIndex, group) => {
-        if (!group?.id) return;
-        setCurrentTemplate((previous) => {
-            const updatedSections = [...previous.sections];
-            const targetSection = updatedSections[sectionIndex];
-            if (!targetSection) {
-                return previous;
-            }
-
-            updatedSections[sectionIndex] = {
-                ...targetSection,
-                default_activity_group_id: group.id,
-            };
-
-            return {
-                ...previous,
-                sections: updatedSections,
-            };
-        });
-        resetActivityPicker();
-    };
-
     const handleRemoveSection = (index) => setCurrentTemplate((previous) => removeSection(previous, index));
     const handleRemoveActivity = (sectionIndex, activityIndex) => setCurrentTemplate(
         (previous) => removeSectionItem(previous, sectionIndex, activityIndex),
@@ -303,9 +291,10 @@ function TemplateBuilderModalContent({
                 title={isExistingTemplate ? 'Edit Template' : 'Create Template'}
                 size="xl"
                 className={styles.builderModal}
+                bodyClassName={styles.builderBody}
                 stackLevel={stackLevel}
             >
-                <ModalBody>
+                <ModalBody className={styles.builderScrollBody}>
                     <div className={styles.contentArea}>
                         <div className={styles.formGroup}>
                             <Input
@@ -547,7 +536,7 @@ function TemplateBuilderModalContent({
                                                         )}
 
                                                         {showActivityModal && selectedSectionIndex === sectionIndex && (
-                                                            <div className={styles.inlineActivitySelector}>
+                                                            <ActivitySelectorPlacement isMobile={isMobile} onClose={resetActivityPicker}>
                                                                 <ActivitySelectorPanel
                                                                     activities={sectionActivityDefinitions}
                                                                     circuits={sectionCircuits}
@@ -567,14 +556,16 @@ function TemplateBuilderModalContent({
                                                                             prepareCircuitDefinitionCopy(circuit),
                                                                         )
                                                                         : undefined}
-                                                                    onSelectGroup={(group) => handleSelectSectionDefaultGroup(sectionIndex, group)}
+                                                                    selectionMode="multiple"
+                                                                    showFooter={true}
+                                                                    variant={isMobile ? 'modal' : 'panel'}
                                                                     allowGroupSelection={true}
-                                                                    groupSelectionLabel="Set as Default"
-                                                                    groupSelectedLabel="Default Group"
+                                                                    groupSelectionLabel="Select all"
+                                                                    groupSelectedLabel="All selected"
                                                                     closeOnSelect={true}
                                                                     initialBrowseGroupId={section.default_activity_group_id || null}
                                                                 />
-                                                            </div>
+                                                            </ActivitySelectorPlacement>
                                                         )}
                                                     </div>
                                                 </div>

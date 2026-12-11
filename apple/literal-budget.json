@@ -1,12 +1,13 @@
 {
   "about": "Hand-set sizes and colours per FractalUI file (apple/scripts/check-native-literals.mjs). Budgets only fall.",
-  "total": 1116,
+  "total": 1105,
   "files": {
-    "apple/FractalKit/Sources/FractalUI/Activities/ActivitiesView.swift": 25,
-    "apple/FractalKit/Sources/FractalUI/Activities/ActivitySheets.swift": 32,
-    "apple/FractalKit/Sources/FractalUI/Activities/TemplatesView.swift": 31,
+    "apple/FractalKit/Sources/FractalUI/Activities/ActivitiesView.swift": 24,
+    "apple/FractalKit/Sources/FractalUI/Activities/ActivitySheets.swift": 28,
+    "apple/FractalKit/Sources/FractalUI/Activities/TemplatesView.swift": 24,
     "apple/FractalKit/Sources/FractalUI/Analytics/AnalyticsFiltersPane.swift": 6,
     "apple/FractalKit/Sources/FractalUI/Analytics/AnalyticsView.swift": 62,
+    "apple/FractalKit/Sources/FractalUI/Components/ActivitySelector.swift": 1,
     "apple/FractalKit/Sources/FractalUI/Components/FilterPane.swift": 28,
     "apple/FractalKit/Sources/FractalUI/Components/FormField.swift": 1,
     "apple/FractalKit/Sources/FractalUI/Components/GoalHierarchy.swift": 1,

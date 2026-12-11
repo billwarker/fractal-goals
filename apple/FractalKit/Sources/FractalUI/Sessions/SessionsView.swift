@@ -107,9 +107,10 @@ struct SessionsView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Metric.spacing("md")) {
                 HeaderButton(title: "Manage Session Templates", variant: .primary) {
-                    path.append(.page("/\(model.rootId)/manage-session-templates"))
+                    swapPage { path.append(.page("/\(model.rootId)/manage-session-templates")) }
                 }
-                HeaderButton(title: "Manage Activities") { path.append(.page("/\(model.rootId)/manage-activities")) }
+                // In place, as the web's links change pages: no slide.
+                HeaderButton(title: "Manage Activities") { swapPage { path.append(.page("/\(model.rootId)/manage-activities")) } }
             }
             .padding(.horizontal, Metric.spacing("md"))
             .padding(.bottom, Metric.spacing("2xs"))

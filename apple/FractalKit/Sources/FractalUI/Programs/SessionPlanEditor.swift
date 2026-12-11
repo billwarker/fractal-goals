@@ -73,6 +73,7 @@ struct SessionPlanCard: View {
     let reload: () async -> Void
     @State private var sections: [JSONValue] = []
     @State private var dirty = false
+    @State private var saving = false
     @State private var selectedItemKey: String?
 
     private var templateId: String { entry["template"]?["id"]?.string ?? "" }
@@ -130,12 +131,15 @@ struct SessionPlanCard: View {
                 HStack(spacing: Metric.spacing("sm")) {
                     Button {
                         let snapshot = sections
+                        saving = true
                         run {
+                            defer { saving = false }
                             try await model.savePlan(programId: programId, dayId: dayId, templateId: templateId, date: date,
                                                      sections: snapshot, rowVersion: entry["row_version"])
                         }
-                    } label: { pill(dirty ? "Save plan" : "Saved", filled: dirty) }
-                        .buttonStyle(.plain).disabled(!dirty)
+                    } label: { pill(saving ? "Saving…" : entry["plan_id"]?.string != nil ? "Save" : "Save plan", filled: true) }
+                        // SessionPlanCard: "Save plan" until it's stored, then "Save", disabled while nothing changed.
+                        .buttonStyle(.plain).disabled(saving || (!dirty && entry["plan_id"]?.string != nil))
                     if dirty {
                         Button { sections = entry["sections"]?.array ?? []; dirty = false } label: { pill("Discard changes") }.buttonStyle(.plain)
                     }
@@ -173,6 +177,9 @@ struct SessionPlanCard: View {
             Text((section["name"]?.string ?? "Section \(index + 1)").uppercased())
                 .font(Metric.font("2xs", weight: .semibold)).tracking(0.6)
                 .foregroundStyle(Palette.textMuted)
+                // PlanSection's title is a heading, read as written (CSS upper-cases it).
+                .accessibilityLabel(section["name"]?.string ?? "Section \(index + 1)")
+                .accessibilityAddTraits(.isHeader)
             if items.isEmpty { Text("No activities in this section.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
             ForEach(Array(items.enumerated()), id: \.offset) { itemIndex, item in
                 itemView(item, section: index, index: itemIndex, count: items.count)
@@ -219,8 +226,12 @@ struct SessionPlanCard: View {
                         .foregroundStyle(Palette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                         // VoiceOver selects the item by its name; its buttons keep their own actions.
-                        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-                        .accessibilityAction(.default) { selectedItemKey = isSelected ? nil : itemKey }
+                        // Read as the activity's name, as the web's is; choosing the activity the Goals pane follows
+                        // (usePlanRowSelection's row click) is one of its actions, which doesn't make it a button.
+                        .accessibilityAddTraits(isSelected ? .isSelected : [])
+                        .accessibilityAction(named: isSelected ? "Stop following in Goals" : "Follow in Goals") {
+                            selectedItemKey = isSelected ? nil : itemKey
+                        }
                     if isCircuit {
                         Text("Circuit")
                             .font(Metric.font("2xs", weight: .medium))
@@ -272,7 +283,8 @@ struct SessionPlanCard: View {
                             Text("#\(setIndex + 1)").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textMuted).frame(width: 24, alignment: .leading)
                             FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: 6) {
                                 ForEach(metrics, id: \.self) { metric in
-                                    inlineMetricField(metric, value: Prescription.entry(set["metrics"]?.array ?? [], metricId: metric["id"]?.string ?? "", splitId: nil)) { number in
+                                    inlineMetricField(metric, value: Prescription.entry(set["metrics"]?.array ?? [], metricId: metric["id"]?.string ?? "", splitId: nil),
+                                                      setIndex: setIndex) { number in
                                         edit { PlanDraft.setPrescription($0, section: section, item: index,
                                                                          to: Prescription.withSetValue(prescription, set: setIndex, metricId: metric["id"]?.string ?? "",
                                                                                                        splitId: nil, to: number)) }
@@ -395,12 +407,15 @@ struct SessionPlanCard: View {
     }
 
     /// Inline metric row matching mobile web: `Form [ 9 v ] Rating` or `Reps [ 10 ] Count`.
-    private func inlineMetricField(_ metric: JSONValue, value: Double?, set: @escaping (Double?) -> Void) -> some View {
+    private func inlineMetricField(_ metric: JSONValue, value: Double?, setIndex: Int? = nil,
+                                   set: @escaping (Double?) -> Void) -> some View {
         HStack(spacing: 6) {
             Text(metric["name"]?.string ?? "")
                 .font(Metric.font("xs"))
                 .foregroundStyle(Palette.textSecondary)
-            PlanValueField(metric: metric, value: value, readOnly: readOnly || !loaded, commit: set)
+            // PrescriptionEditor's field name: "Set 2 planned Reps", "planned Bars".
+            PlanValueField(metric: metric, value: value, readOnly: readOnly || !loaded, commit: set,
+                           spokenName: "\(setIndex.map { "Set \($0 + 1) " } ?? "")planned \(metric["name"]?.string ?? "")")
             if let unit = metric["unit"]?.string, !unit.isEmpty {
                 Text(unit)
                     .font(Metric.font("xs"))
@@ -416,6 +431,7 @@ struct PlanValueField: View {
     let value: Double?
     let readOnly: Bool
     let commit: (Double?) -> Void
+    var spokenName: String? = nil
     @State private var draft = ""
     @FocusState private var focused: Bool
 
@@ -450,12 +466,14 @@ struct PlanValueField: View {
                 .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
             }
             .disabled(readOnly)
+            .accessibilityLabel(spokenName ?? metric["name"]?.string ?? "")
         } else {
             TextField("—", text: $draft)
+                .accessibilityLabel(spokenName ?? metric["name"]?.string ?? "")
                 .inputFont(13)
                 .focused($focused)
                 .disabled(readOnly)
-                .metricKeyboard(duration: false)
+                .metricKeyboard(duration: false, text: draft)
                 .padding(.horizontal, 6).frame(width: 68, height: 32)
                 .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                 .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
@@ -464,7 +482,12 @@ struct PlanValueField: View {
                 .onChange(of: focused) { _, now in
                     guard !now, draft != shown else { return }
                     let trimmed = draft.trimmingCharacters(in: .whitespaces)
-                    commit(trimmed.isEmpty ? nil : Double(trimmed))
+                    // As a session's field does: an expression ("12+4") is stored as what it works out to.
+                    if trimmed.isEmpty {
+                        commit(nil)
+                    } else if let stored = MetricValues.storage(metric, trimmed), let value = Double(stored) {
+                        commit(value)
+                    }
                 }
         }
     }

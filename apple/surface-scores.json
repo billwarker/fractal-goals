@@ -1104,11 +1104,11 @@
       },
       "templates.create": {
         "light": {
-          "score": 0.816,
-          "painted": 0
+          "score": 0.848,
+          "painted": 1
         },
         "dark": {
-          "score": 0.871,
+          "score": 0.863,
           "painted": 0
         }
       },
@@ -1124,11 +1124,11 @@
       },
       "templates.edit": {
         "light": {
-          "score": 0.853,
+          "score": 0.846,
           "painted": 1
         },
         "dark": {
-          "score": 0.874,
+          "score": 0.865,
           "painted": 1
         }
       }

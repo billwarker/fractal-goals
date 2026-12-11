@@ -50,3 +50,27 @@ struct MetricValuesTests {
         #expect(throws: (any Error).self) { try TimeExpression.resolve("10m", base: base) }
     }
 }
+
+/// MathKeyBar's "= result" (evaluateArithmeticExpression on what the field holds, then formatResult).
+@Suite("Math keys' result, as the web's key bar works it out")
+struct MathKeyResultTests {
+    @Test func anExpressionWorksOut() {
+        #expect(MetricValues.expressionResult("12+4") == 16)
+        #expect(MetricValues.expressionResult("2 × (3 + 4)") == 14)
+        #expect(MetricValues.expressionResult("100 − 2.5") == 97.5)
+        #expect(MetricValues.expressionResult("(5+5)÷2") == 5)
+    }
+
+    @Test func aPlainOrBrokenValueHasNoResult() {
+        #expect(MetricValues.expressionResult("12") == nil)
+        #expect(MetricValues.expressionResult("-12") == nil)
+        #expect(MetricValues.expressionResult("4/0") == nil)
+        #expect(MetricValues.expressionResult("2+") == nil)
+    }
+
+    @Test func resultsReadWithoutFloatNoise() {
+        #expect(MetricValues.formatResult(0.1 + 0.2) == "0.3")
+        #expect(MetricValues.formatResult(16) == "16")
+        #expect(MetricValues.formatResult(2.5) == "2.5")
+    }
+}

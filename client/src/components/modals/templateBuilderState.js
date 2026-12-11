@@ -62,6 +62,11 @@ export function validateTemplate(template) {
     return template.sections.length === 0 ? 'Add at least one section to the template.' : null;
 }
 
+/** The template's length: its sections' minutes, a section without a number counting as none (not NaN). */
+export function totalTemplateMinutes(sections = []) {
+    return sections.reduce((sum, section) => sum + (Number(section.duration_minutes) || 0), 0);
+}
+
 /** The `template_data` payload saved for a template. */
 export function buildTemplateData(template, { totalDuration }) {
     return {

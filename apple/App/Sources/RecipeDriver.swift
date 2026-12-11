@@ -1,4 +1,5 @@
 #if DEBUG
+import FractalAPI
 import FractalFeatures
 import FractalUI
 import Darwin
@@ -64,6 +65,8 @@ enum RecipeDriver {
         let region: String?
         /// "signed-out" signs out before the recipe and signs back in afterward.
         let session: String?
+        /// "none" closes parity-extras.mjs's running "Circuit practice" session while the recipe runs.
+        let running: String?
         /// Requests held or failed from before the page opens.
         let network: Network?
 
@@ -146,6 +149,7 @@ enum RecipeDriver {
                 UITestRequests.shared.release()
                 recipe.network?.hold?.forEach(UITestRequests.shared.hold)
                 recipe.network?.fail?.forEach(UITestRequests.shared.fail)
+                if recipe.running == "none" { await setCircuitPractice(open: false, model: model) }
                 let page = recipe.open.hasPrefix("/") ? recipe.open : "/\(Self.showcaseRootId)/\(recipe.open)"
                 if recipe.session == "signed-out" {
                     try await openSignedOut(page, theme: theme, surfaceKind: recipe.kind, model: model)
@@ -175,9 +179,11 @@ enum RecipeDriver {
                 key = recipe.id
                 results[key] = try await capture(recipe.kind, as: key, to: folder)
                 UITestRequests.shared.release()
+                if recipe.running == "none" { await setCircuitPractice(open: true, model: model) }
             } catch {
                 results[key] = ["error": "\(error)"]
                 UITestRequests.shared.release()
+                if recipe.running == "none" { await setCircuitPractice(open: true, model: model) }
                 if dump { try? describe(elements()).write(to: folder.appending(path: "\(recipe.id).failed.txt"), atomically: true, encoding: .utf8) }
             }
         }
@@ -212,8 +218,8 @@ enum RecipeDriver {
     /// Everything the surface says on screen now (each element's label), for the web's messages to be found in.
     private static func visibleTexts(of surfaceKind: String, in surface: CGRect) -> [String] {
         let all = hostedElements()
-        guard let marker = all.last(where: { identifier($0.element) == "parity.\(surfaceKind)" }) else { return [] }
-        let own = marker.panel.map { panel in all.filter { $0.panel === panel } } ?? all.filter { $0.host === marker.host }
+        guard let marker = topmostMarker(of: surfaceKind, in: all) else { return [] }
+        let own = marker.panel.map { panel in all.filter { $0.panels.contains { $0 === panel } } } ?? all.filter { $0.host === marker.host }
         return own.map(\.element).compactMap { element in
             let frame = element.accessibilityFrame
             guard surface.contains(CGPoint(x: frame.midX, y: frame.midY)), let label = element.accessibilityLabel, !label.isEmpty else { return nil }
@@ -224,6 +230,11 @@ enum RecipeDriver {
     // MARK: Steps
 
     private static func perform(_ step: Recipe.Step) async throws {
+        // A finger on another control ends the typing, as a click blurs the web's field: the keyboard goes,
+        // and the sheet is measured at its own height.
+        if step.tap != nil || step.press != nil || step.toggle != nil || step.select != nil {
+            await endEditing()
+        }
         if let target = step.tap { return try await tap(target) }
         if let fragment = step.hold { return UITestRequests.shared.hold(fragment) }
         if let fragment = step.fail { return UITestRequests.shared.fail(fragment) }
@@ -248,7 +259,7 @@ enum RecipeDriver {
         }
         if let field = step.focus { _ = try await focus(field.field); return }
         if step.blur == true {
-            window?.endEditing(true)
+            await endEditing()
             return
         }
         if let toggle = step.toggle {
@@ -367,6 +378,16 @@ enum RecipeDriver {
         throw Failure("unknown step")
     }
 
+    /// Closes or re-opens parity-extras.mjs's "Circuit practice" session so Create Session recipes don't redirect to it.
+    private static func setCircuitPractice(open: Bool, model: AppModel) async {
+        guard let account = model.account else { return }
+        if let session = (try? account.mirror.entities("session"))?.first(where: { $0.data["name"]?.string == "Circuit practice" }) {
+            let body: JSONValue = ["completed": .bool(!open)]
+            _ = try? await account.api.request("PUT", "\(Self.showcaseRootId)/sessions/\(session.id)", body: try? body.data())
+            await model.syncNow()
+        }
+    }
+
     /// Signs out, pins the theme, and waits for the signed-out screen's surface to appear.
     private static func openSignedOut(_ path: String, theme: String, surfaceKind: String, model: AppModel) async throws {
         var link = URLComponents(string: "fractalgoals://ui-test/open")!
@@ -453,7 +474,7 @@ enum RecipeDriver {
         try await until(seconds: 5, "a \(kind) to open and settle") {
             // Its layout frame (the value) and where it's drawn (its accessibility frame, which a sheet's slide-in
             // moves while the layout frame is already final), both still.
-            let marker = elements().last { identifier($0) == "parity.\(kind)" }
+            let marker = topmostMarker(of: kind, in: hostedElements())?.element
             let reading = marker.map { "\($0.accessibilityValue ?? "")|\($0.accessibilityFrame.integral)" }
             still = reading != nil && reading == last ? still + 1 : 0
             last = reading
@@ -540,9 +561,15 @@ enum RecipeDriver {
         return found.sorted { ($0["y"] as? CGFloat ?? 0, $0["x"] as? CGFloat ?? 0) < ($1["y"] as? CGFloat ?? 0, $1["x"] as? CGFloat ?? 0) }
     }
 
+    /// Ends editing, and waits for the keyboard to go when there was one.
+    private static func endEditing() async {
+        guard window?.endEditing(true) == true else { return }
+        try? await Task.sleep(for: .milliseconds(400))
+    }
+
     /// The tallest vertical scroll view inside the surface's own hosting view whose content runs past it, if any.
     private static func scrollView(of surfaceKind: String, in surface: CGRect) -> UIScrollView? {
-        let host = hostedElements().last { identifier($0.element) == "parity.\(surfaceKind)" }?.host
+        let host = topmostMarker(of: surfaceKind, in: hostedElements())?.host
         guard let root = host ?? window else { return nil }
         var found: [UIScrollView] = []
         func walk(_ view: UIView) {
@@ -560,8 +587,8 @@ enum RecipeDriver {
     private static func visibleParts(of surfaceKind: String, in surface: CGRect) -> [[String: Any]] {
         let all = hostedElements()
         // The recipe's own surface: a sheet left open beneath a modal has a marker too.
-        guard let marker = all.last(where: { identifier($0.element) == "parity.\(surfaceKind)" }) else { return [] }
-        let own = marker.panel.map { panel in all.filter { $0.panel === panel } } ?? all.filter { $0.host === marker.host }
+        guard let marker = topmostMarker(of: surfaceKind, in: all) else { return [] }
+        let own = marker.panel.map { panel in all.filter { $0.panels.contains { $0 === panel } } } ?? all.filter { $0.host === marker.host }
         return own.map(\.element).compactMap { element in
             let frame = element.accessibilityFrame
             let inSurface = surfaceKind != "page" && marker.panel != nil
@@ -602,34 +629,65 @@ enum RecipeDriver {
     /// Every accessibility element in the app's windows, in tree order.
     private static func elements() -> [NSObject] { hostedElements().map(\.element) }
 
-    private typealias Placed = (element: NSObject, host: UIView?, panel: NSObject?)
+    private typealias Placed = (element: NSObject, host: UIView?, panel: NSObject?, panels: [NSObject])
 
     /// Every accessibility element in tree order, with the view hosting it (a SwiftUI hosting view: a modal's
     /// is its own).
-    /// With the innermost panel group it's in (`parity.panel.<kind>`, SpecStyle.swift ParitySurface), if any.
+    /// With the innermost panel group it's in (`parity.panel.<kind>`, SpecStyle.swift ParitySurface), if any, and every
+    /// panel around it: a region marked inside another (a plan card in the Days view) is still part of the outer one, as
+    /// a nested `data-parity-region` is on the web.
     private static func hostedElements() -> [Placed] {
         var found: [Placed] = []
         var seen = Set<ObjectIdentifier>()
-        func walk(_ object: NSObject, _ host: UIView?, _ panel: NSObject?) {
+        func walk(_ object: NSObject, _ host: UIView?, _ panels: [NSObject]) {
             guard seen.insert(ObjectIdentifier(object)).inserted else { return }
             if let view = object as? UIView, view.isHidden || view.alpha == 0 { return }
             // The nearest SwiftUI hosting view (_UIHostingView), not a scroll view inside it.
             let host = (object as? UIView).flatMap { String(describing: type(of: $0)).contains("HostingView") ? $0 : nil } ?? host
-            let panel = (identifier(object) ?? "").hasPrefix("parity.panel.") ? object : panel
-            if object.isAccessibilityElement { found.append((object, host, panel)) }
+            let panels = (identifier(object) ?? "").hasPrefix("parity.panel.") ? panels + [object] : panels
+            if object.isAccessibilityElement { found.append((object, host, panels.last, panels)) }
             if let children = object.accessibilityElements as? [NSObject] {
-                children.forEach { walk($0, host, panel) }
+                children.forEach { walk($0, host, panels) }
             } else {
                 let count = object.accessibilityElementCount()
                 if count != NSNotFound {
-                    for index in 0..<count { (object.accessibilityElement(at: index) as? NSObject).map { walk($0, host, panel) } }
+                    for index in 0..<count { (object.accessibilityElement(at: index) as? NSObject).map { walk($0, host, panels) } }
                 }
             }
-            if let view = object as? UIView { view.subviews.forEach { walk($0, host, panel) } }
+            if let view = object as? UIView { view.subviews.forEach { walk($0, host, panels) } }
         }
         let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
-        windows.filter { !$0.isHidden }.forEach { walk($0, nil, nil) }
+        windows.filter { !$0.isHidden }.forEach { walk($0, nil, []) }
         return found
+    }
+
+    /// The `parity.<kind>` marker in the topmost presented view controller (highest presentation depth,
+    /// breaking ties by last in tree order). UIWindow's accessibilityElements visits the frontmost modal
+    /// before view.subviews visits older covers, so tree-order `.last` would pick an earlier modal behind it.
+    private static func topmostMarker(of kind: String, in all: [Placed]) -> Placed? {
+        let target = "parity.\(kind)"
+        let matches = all.filter { identifier($0.element) == target }
+        guard matches.count > 1 else { return matches.first }
+        var stack: [UIView] = []
+        var vc = window?.rootViewController
+        while let current = vc {
+            if let view = current.viewIfLoaded { stack.append(view) }
+            vc = current.presentedViewController
+        }
+        func depth(of placed: Placed) -> Int {
+            guard let host = placed.host else { return -1 }
+            return stack.lastIndex { host.isDescendant(of: $0) } ?? -1
+        }
+        var best = matches[0]
+        var bestDepth = depth(of: best)
+        for candidate in matches.dropFirst() {
+            let d = depth(of: candidate)
+            if d >= bestDepth {
+                best = candidate
+                bestDepth = d
+            }
+        }
+        return best
     }
 
     /// SwiftUI's elements answer `accessibilityIdentifier` without declaring UIAccessibilityIdentification.

@@ -74,3 +74,20 @@ struct CreateSessionTests {
                                      groupNames: [:]) == nil)
     }
 }
+
+/// CreateSession waits for its page data (useCreateSessionPageData's `loading`) before picking a default source,
+/// so the template list doesn't show and then vanish once programs arrive.
+@Suite("Create Session's default source waits for its data")
+@MainActor
+struct CreateSessionLoadingTests {
+    @Test func noDefaultUntilTemplatesProgramsAndDaysHaveArrived() async {
+        let app = AppModel(configuration: APIConfiguration(baseURL: URL(string: "https://api.test")!, build: 1, deviceName: "iPhone"),
+                           credentials: MemoryCredentialStore(), directory: FileManager.default.temporaryDirectory)
+        let model = CreateSessionModel(app: app, rootId: "r1")
+        #expect(!model.sourcesLoaded)
+        await model.observe()
+        // Signed out there's nothing to start from, and nothing left to wait for: a quick session.
+        #expect(model.sourcesLoaded)
+        #expect(model.defaultSource == .quick)
+    }
+}

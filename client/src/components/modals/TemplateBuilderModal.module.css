@@ -141,9 +141,21 @@
     max-height: min(86vh, 920px);
 }
 
+.builderBody {
+    overflow: hidden;
+    padding: 0;
+}
+
+.builderScrollBody {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
 .builderFooter {
-    position: sticky;
-    bottom: 0;
+    flex-shrink: 0;
     z-index: 3;
     background: var(--color-bg-surface);
     box-shadow: 0 -12px 24px color-mix(in srgb, var(--color-bg-app) 26%, transparent);
@@ -624,6 +636,19 @@
     .sectionHeader {
         flex-direction: column;
         gap: var(--spacing-md);
+    }
+
+    /* The modal body's own padding is the only margin on a phone: the sections get the width. */
+    .builderBody {
+        padding: 0;
+    }
+
+    .builderScrollBody {
+        padding: var(--spacing-md);
+    }
+
+    .contentArea {
+        padding: 0;
     }
 }
 

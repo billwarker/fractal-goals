@@ -38,7 +38,7 @@ struct ActivitiesView: View {
         let catalogue = ActivitiesModel.catalogue(items: items, groups: model.groups, search: search, includeEmptyGroups: !circuitsView)
         VStack(spacing: 0) {
             AppHeader(model: app.header(rootId: model.rootId), current: nil, path: $path)
-            toolbar
+            toolbar.hiddenPageHeading("Manage Activities")
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if let failure { Text(failure).font(Metric.font("sm")).foregroundStyle(Palette.danger) }
@@ -46,7 +46,8 @@ struct ActivitiesView: View {
                         Text(notice).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                     }
                     if !model.loaded {
-                        Text("Loading activities…").font(Metric.font("md")).foregroundStyle(Palette.textMuted).padding(40)
+                        // LoadingState (variant page), inside the grid: the toolbar and the paper stay drawn.
+                        FGLoadingState(label: "Loading activities…", variant: .page)
                     } else {
                         ForEach(catalogue.rootGroups, id: \.self) { group in groupCard(group, catalogue: catalogue, level: 0) }
                         ungrouped(catalogue, items: items)
@@ -61,7 +62,6 @@ struct ActivitiesView: View {
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
         #endif
-        .task { await model.observe() }
         .fgModal(item: $sheet) { sheet in ActivitySheetView(sheet: sheet, model: model, onCircuitCreated: { _ in view = "circuits" }) }
         // The web's DeleteConfirmModal, not a system alert.
         .fgModal(item: $deleting) { target in
@@ -246,8 +246,8 @@ struct ActivitiesView: View {
             Button("Duplicate") { sheet = .activity(activity, copy: true) }.buttonStyle(GhostButtonStyle())
             Button("Delete") { deleting = .activity(activity) }.buttonStyle(GhostButtonStyle())
         }
+        // Tapping the card opens it; VoiceOver opens it from its name (the card's own buttons keep theirs).
         .onTapGesture(perform: open)
-        .accessibilityAddTraits(.isButton)
         .contextMenu { moveMenu(activity) }
     }
 
@@ -276,8 +276,8 @@ struct ActivitiesView: View {
             Button("Duplicate") { sheet = .circuit(circuit, copy: true) }.buttonStyle(GhostButtonStyle())
             Button("Delete") { deleting = .circuit(circuit) }.buttonStyle(GhostButtonStyle())
         }
+        // Tapping the card opens it; VoiceOver opens it from its name (the card's own buttons keep theirs).
         .onTapGesture(perform: open)
-        .accessibilityAddTraits(.isButton)
     }
 
     // MARK: Writes
@@ -333,7 +333,9 @@ struct CatalogueCard<Indicators: View, Actions: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             VStack(alignment: .leading, spacing: 3) {
+                // .cardTitle is the card's heading.
                 Text(name).font(Metric.font("base", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
                     .accessibilityAction(.default, open)
                 if let description, !description.isEmpty {
                     Text(description).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)

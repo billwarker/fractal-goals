@@ -34,18 +34,23 @@ struct CreateSessionView: View {
     var body: some View {
         VStack(spacing: 0) {
             AppHeader(model: app.header(rootId: model.rootId), current: nil, path: $path)
-            if model.source != .quick { goalsBar } else { hiddenPageHeading }
+            let waiting = !model.sourcesLoaded && model.chosenSource == nil
+            if waiting || model.source == .quick { hiddenPageHeading } else { goalsBar }
             ScrollView {
                 VStack(spacing: 14) {
                     if let message {
                         Text(message).font(Metric.font("sm")).foregroundStyle(Palette.success).frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    sourceStep
-                    switch model.source {
-                    case .program: programStep
-                    case .template: templateStep
-                    case .quick: quickStep; recentQuick
-                    case nil: EmptyView()
+                    if waiting {
+                        FGLoadingState(variant: .page)
+                    } else {
+                        sourceStep
+                        switch model.source {
+                        case .program: programStep
+                        case .template: templateStep
+                        case .quick: quickStep; recentQuick
+                        case nil: EmptyView()
+                        }
                     }
                 }
                 .padding(.horizontal, Metric.spacing("md")).padding(.top, Metric.spacing("md")).padding(.bottom, 120)
@@ -53,7 +58,7 @@ struct CreateSessionView: View {
             .gridPaper()
         }
         .background(Palette.appBackground)
-        .overlay(alignment: .bottom) { footer }
+        .overlay(alignment: .bottom) { if model.sourcesLoaded || model.chosenSource != nil { footer } }
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
         #endif
@@ -204,7 +209,7 @@ struct CreateSessionView: View {
                         .font(Metric.font("md")).foregroundStyle(Palette.textSecondary)
                     HStack(spacing: 10) {
                         HeaderButton(title: "+ Create Starter Template", variant: .primary) {
-                            path.append(.templates(rootId: model.rootId))
+                            swapPage { path.append(.templates(rootId: model.rootId)) }
                         }
                         HeaderButton(title: "Quick Session") { model.choose(source: .quick) }
                     }

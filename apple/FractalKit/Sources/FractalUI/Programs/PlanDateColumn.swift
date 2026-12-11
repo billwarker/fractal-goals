@@ -19,9 +19,14 @@ struct PlanDateColumn: View {
         let chosen = planDate.flatMap { dates.contains($0) ? $0 : nil } ?? dates.first { $0 >= model.today } ?? dates.last ?? ""
         let buckets = model.dayBuckets(dates: dates)
 
+        // ProgramDaysView's announcement: which date's plans show, said when it changes (aria-live).
+        let shown = [chosen] + (model.compareDays && compareDate != nil && compareDate != chosen ? [compareDate ?? ""] : [])
+        let announcement = chosen.isEmpty ? "" : "Showing plans for \(shown.map(model.weekdayDate).joined(separator: " and "))"
+
         VStack(alignment: .leading, spacing: ProgramsWeb.sectionGap) {
-            PlanBucketRows(buckets: buckets, chosen: chosen, planDate: $planDate)
-            PlanOccurrenceStrip(model: model, dates: dates, chosen: chosen, planDate: $planDate)
+            PlanBucketRows(buckets: buckets, chosen: chosen, planDate: $planDate,
+                           done: { $0.filter { model.status(on: $0) == .complete }.count }, shortDate: model.shortDate)
+            PlanOccurrenceStrip(model: model, dates: dates, chosen: chosen, planDate: $planDate, dayId: day["id"]?.string)
 
             if let programId = model.displayProgram?["id"]?.string, let dayId = day["id"]?.string, !chosen.isEmpty {
                 if model.compareDays, dates.count > 1 {
@@ -69,6 +74,15 @@ struct PlanDateColumn: View {
                         : nil,
                     path: $path
                 )
+            }
+        }
+        // Behind the column, so it takes no room: the visually hidden paragraph the web keeps for screen readers.
+        .background(alignment: .topLeading) {
+            if !announcement.isEmpty {
+                Color.clear.frame(width: ProgramsWeb.hairline, height: ProgramsWeb.hairline)
+                    .accessibilityElement()
+                    .accessibilityLabel(announcement)
+                    .onChange(of: announcement) { _, text in AccessibilityNotification.Announcement(text).post() }
             }
         }
     }

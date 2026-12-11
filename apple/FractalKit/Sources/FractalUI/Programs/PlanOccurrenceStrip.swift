@@ -9,6 +9,14 @@ struct PlanOccurrenceStrip: View {
     let dates: [String]
     let chosen: String
     @Binding var planDate: String?
+    /// The rail's name (ProgramDaysView's railLabel), and the day whose plans mark its dates.
+    var label = "Program day dates"
+    var dayId: String?
+
+    /// PlanOccurrenceStrip's STATUS_LABEL.
+    private static let statusWords: [ProgramCalendarModel.Status: String] = [
+        .complete: "completed", .missed: "missed", .rest: "rest day", .scheduled: "scheduled",
+    ]
 
     var body: some View {
         let chosenIndex = dates.firstIndex(of: chosen)
@@ -24,7 +32,7 @@ struct PlanOccurrenceStrip: View {
             }
             .buttonStyle(BareButtonStyle())
             .disabled((chosenIndex ?? 0) <= 0)
-            .accessibilityLabel("Previous date")
+            .accessibilityLabel("\(label): previous date")
 
             ScrollViewReader { reader in
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -51,7 +59,12 @@ struct PlanOccurrenceStrip: View {
                             }
                             .buttonStyle(BareButtonStyle())
                             .id(date)
-                            .accessibilityLabel("\(model.longDate(date))\(date == model.today ? ", today" : "")")
+                            .accessibilityLabel([
+                                model.weekdayDate(date),
+                                Self.statusWords[model.status(on: date) ?? .scheduled] ?? "scheduled",
+                                dayId.map { model.isPlanned(dayId: $0, on: date) } == true ? "planned" : "not planned yet",
+                                date == model.today ? "today" : nil,
+                            ].compactMap { $0 }.joined(separator: ", "))
                             .accessibilityAddTraits(selected ? .isSelected : [])
                         }
                     }
@@ -73,7 +86,7 @@ struct PlanOccurrenceStrip: View {
             }
             .buttonStyle(BareButtonStyle())
             .disabled((chosenIndex ?? dates.count) >= dates.count - 1)
-            .accessibilityLabel("Next date")
+            .accessibilityLabel("\(label): next date")
         }
     }
 }

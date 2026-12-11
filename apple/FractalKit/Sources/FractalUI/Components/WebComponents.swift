@@ -200,3 +200,20 @@ struct InputFont: ViewModifier {
 extension View {
     func inputFont(_ size: CGFloat) -> some View { modifier(InputFont(size: size)) }
 }
+
+extension View {
+    /// PageHeader's title, which the web hides at phone width but still reads as the page's heading: here a
+    /// heading of no size behind this view.
+    func hiddenPageHeading(_ title: String) -> some View {
+        background(alignment: .topLeading) {
+            Text(title)
+                .frame(width: HiddenHeading.side, height: HiddenHeading.side)
+                .clipped()
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+}
+
+private enum HiddenHeading {
+    static let side: CGFloat = 1 // web: client/src/components/programs/days/ProgramDaysNavigator.module.css .visuallyHidden
+}

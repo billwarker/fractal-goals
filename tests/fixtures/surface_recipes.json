@@ -18,6 +18,7 @@
     "region": "With `surface: \"region\"`: the part of the page marked `data-parity-region=\"<name>\"` on the web and `.parityRegion(\"<name>\")` in the app, measured as an overlay is.",
     "clock": "\"theme\": the web runs the recipe at an hour that keeps the run's theme (noon light, 23:00 dark), for steps that change the theme by the time of day, as the app's test appearance holds it.",
     "network": "{hold, fail}: lists of API path fragments, set before the page opens. A request whose path contains a held fragment waits until released; one containing a failed fragment answers 500 (`{\"error\": \"Test failure\"}`). For loading and error states. The web routes it; the app's UI-test transport does (apple/App/Sources/UITestNetwork.swift; the app's own runner only).",
+    "running": "\"none\": no session left running while the recipe runs (parity-extras.mjs's \"Circuit practice\" is closed, then reopened), since Create Session opens a running session instead. The web runner does this; the app's driver opens the page directly, so it doesn't redirect.",
     "hold": "An API path fragment: requests to it wait from now until `release`.",
     "fail": "An API path fragment: requests to it answer 500 from now until `release`.",
     "release": "true: held requests go on, and no request is held or failed any more."
@@ -169,6 +170,30 @@
         "common/ActivitySummaryRail#shows:*",
         "prescriptions/PrescriptionEditor#shows:*",
         "prescriptions/CircuitPrescriptionEditor#shows:*"
+      ]
+    },
+    {
+      "id": "templates.add-activity",
+      "component": "common/ActivitySelectorPanel",
+      "covers": [
+        "common/MobileSelectorSheet"
+      ],
+      "open": "manage-session-templates",
+      "steps": [
+        {
+          "tap": {
+            "text": "Daily practice"
+          }
+        },
+        {
+          "tap": {
+            "button": "+ Add Activity"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "modals/TemplateBuilderModal#shows:showActivityModal && selectedSectionIndex === sectionIndex"
       ]
     },
     {
@@ -2397,6 +2422,7 @@
     },
     {
       "id": "create-session",
+      "running": "none",
       "component": "pages/CreateSession",
       "open": "create-session",
       "steps": [
@@ -2434,6 +2460,7 @@
     },
     {
       "id": "create-session.quick",
+      "running": "none",
       "component": "pages/CreateSession",
       "open": "create-session",
       "steps": [
@@ -2469,6 +2496,7 @@
     },
     {
       "id": "create-session.program-day",
+      "running": "none",
       "component": "pages/CreateSession",
       "open": "create-session",
       "steps": [
