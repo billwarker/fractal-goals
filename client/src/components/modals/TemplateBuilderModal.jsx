@@ -6,8 +6,10 @@ import Modal from '../atoms/Modal';
 import ModalBody from '../atoms/ModalBody';
 import ModalFooter from '../atoms/ModalFooter';
 import Button from '../atoms/Button';
+import IconButton from '../atoms/IconButton';
 import { EditPencilIcon } from '../atoms/AppIcons';
 import CloseIcon from '../atoms/CloseIcon';
+import TrashIcon from '../atoms/TrashIcon';
 import Input from '../atoms/Input';
 import Select from '../atoms/Select';
 import TextArea from '../atoms/TextArea';
@@ -376,65 +378,68 @@ function TemplateBuilderModalContent({
                                                         className={styles.sectionHeader}
                                                         contentClassName={styles.sectionInfo}
                                                         title={(
-                                                            <div className={styles.sectionTitleRow}>
-                                                                <strong className={styles.sectionName}>{section.name}</strong>
-                                                                <span className={styles.sectionDurationLabel}>
-                                                                    {section.duration_minutes} min
-                                                                </span>
-                                                            </div>
-                                                        )}
-                                                        meta={(
-                                                            <div className={styles.sectionMetaStack}>
-                                                                <p className={styles.sectionMeta}>
-                                                                    {section.activities?.length || 0} item{(section.activities?.length || 0) !== 1 ? 's' : ''}
-                                                                </p>
-                                                                {section.default_activity_group_id && (
-                                                                    <p className={styles.sectionMeta}>
-                                                                        Opens in {activityGroupLabelById.get(section.default_activity_group_id) || 'selected group'}
-                                                                    </p>
-                                                                )}
-                                                            </div>
+                                                            <strong className={styles.sectionName}>{section.name}</strong>
                                                         )}
                                                         actions={(
                                                             <div className={styles.sectionControls}>
-                                                                <Button
+                                                                <IconButton
                                                                     size="sm"
-                                                                    variant="secondary"
+                                                                    variant="subtle"
+                                                                    className={styles.sectionActionButton}
                                                                     onClick={() => handleEditSection(sectionIndex)}
                                                                     title="Edit section"
                                                                     aria-label={`Edit section ${section.name}`}
                                                                 >
-                                                                    <EditPencilIcon size={14} />
-                                                                </Button>
-                                                                <Button
+                                                                    <EditPencilIcon size={13} />
+                                                                </IconButton>
+                                                                <IconButton
                                                                     size="sm"
-                                                                    variant="secondary"
+                                                                    variant="subtle"
+                                                                    className={styles.sectionActionButton}
                                                                     onClick={() => handleMoveSection(sectionIndex, 'up')}
                                                                     disabled={sectionIndex === 0}
                                                                     aria-label={`Move section ${section.name} up`}
                                                                 >
                                                                     ↑
-                                                                </Button>
-                                                                <Button
+                                                                </IconButton>
+                                                                <IconButton
                                                                     size="sm"
-                                                                    variant="secondary"
+                                                                    variant="subtle"
+                                                                    className={styles.sectionActionButton}
                                                                     onClick={() => handleMoveSection(sectionIndex, 'down')}
                                                                     disabled={sectionIndex === currentTemplate.sections.length - 1}
                                                                     aria-label={`Move section ${section.name} down`}
                                                                 >
                                                                     ↓
-                                                                </Button>
-                                                                <Button
+                                                                </IconButton>
+                                                                <IconButton
                                                                     size="sm"
-                                                                    variant="danger"
+                                                                    variant="subtle"
+                                                                    className={`${styles.sectionActionButton} ${styles.sectionActionDanger}`}
                                                                     onClick={() => handleRemoveSection(sectionIndex)}
                                                                     aria-label="Remove section"
                                                                 >
-                                                                    <CloseIcon size={14} />
-                                                                </Button>
+                                                                    <TrashIcon size={13} />
+                                                                </IconButton>
                                                             </div>
                                                         )}
                                                     />
+
+                                                    <div className={styles.sectionMetaStack}>
+                                                        <div className={styles.sectionSubheadingRow}>
+                                                            <span className={styles.sectionDurationLabel}>
+                                                                {section.duration_minutes} min
+                                                            </span>
+                                                            <p className={styles.sectionMeta}>
+                                                                {section.activities?.length || 0} item{(section.activities?.length || 0) !== 1 ? 's' : ''}
+                                                            </p>
+                                                        </div>
+                                                        {section.default_activity_group_id && (
+                                                            <p className={styles.sectionMeta}>
+                                                                Opens in {activityGroupLabelById.get(section.default_activity_group_id) || 'selected group'}
+                                                            </p>
+                                                        )}
+                                                    </div>
 
                                                     <div className={styles.activitiesList}>
                                                         {(section.activities || []).map((activity, activityIndex) => {

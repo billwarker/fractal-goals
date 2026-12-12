@@ -331,49 +331,54 @@ struct TemplateBuilderSheet: View {
     private func section(_ index: Int) -> some View {
         let section = draft.sections[index]
         let groupLabel = section.fields["default_activity_group_id"]?.string.flatMap { id in model.groups.first { $0["id"]?.string == id }?["name"]?.string }
-        // .sectionHeader on a phone: the name and its duration tag, the item count and default group, then the
-        // controls under them, so the name has the card's width.
+        // .sectionHeader: name + compact icon controls on row 1, duration + item count subheading row beneath.
         return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-            VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                    HStack(spacing: TemplateWeb.titleRowGap) {
-                        FGText(section.name, size: .base, weight: .semibold)
-                        // .sectionDurationLabel
-                        FGText("\(section.minutes) min", size: .xs, tone: .secondary)
-                            .padding(.vertical, Metric.spacing("2xs")).padding(.horizontal, Metric.spacing("sm"))
-                            .background(ThemeColor("color-bg-secondary"), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: TemplateWeb.hairline))
+            VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                HStack(alignment: .center, spacing: Metric.spacing("sm")) {
+                    FGText(section.name, size: .base, weight: .semibold)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(spacing: Metric.spacing("xs")) {
+                        Button { sectionEditor = SectionEditor(index: index, name: section.name, minutes: String(section.minutes),
+                                                               groupId: section.fields["default_activity_group_id"]?.string ?? "") } label: {
+                            FGIcon(WebIcons.editPencil, size: TemplateWeb.sectionActionIcon)
+                        }
+                        .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: TemplateWeb.sectionActionSize)).accessibilityLabel("Edit section \(section.name)")
+                        // The web's ↑ and ↓: DM Sans has no arrows, so the browser draws them in the system font.
+                        Button { draft.moveSection(index, up: true) } label: { Text("↑").font(.system(size: TemplateWeb.sectionActionArrow, weight: .medium)) }
+                            .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: TemplateWeb.sectionActionSize)).disabled(index == 0).accessibilityLabel("Move section \(section.name) up")
+                        Button { draft.moveSection(index, up: false) } label: { Text("↓").font(.system(size: TemplateWeb.sectionActionArrow, weight: .medium)) }
+                            .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: TemplateWeb.sectionActionSize)).disabled(index == draft.sections.count - 1).accessibilityLabel("Move section \(section.name) down")
+                        Button { draft.sections.remove(at: index) } label: { FGIcon(WebIcons.trash, size: TemplateWeb.sectionActionIcon) }
+                            .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: TemplateWeb.sectionActionSize)).accessibilityLabel("Remove section")
                     }
+                }
+                HStack(spacing: Metric.spacing("sm")) {
+                    // .sectionDurationLabel
+                    FGText("\(section.minutes) min", size: .xs, tone: .secondary)
+                        .padding(.vertical, Metric.spacing("2xs")).padding(.horizontal, Metric.spacing("sm"))
+                        .background(ThemeColor("color-bg-secondary"), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: TemplateWeb.hairline))
                     FGText("\(section.items.count) item\(section.items.count == 1 ? "" : "s")", size: .sm, tone: .muted)
-                    if let groupLabel { FGText("Opens in \(groupLabel)", size: .sm, tone: .muted) }
                 }
-                HStack(spacing: Metric.spacing("xs")) {
-                    Button { sectionEditor = SectionEditor(index: index, name: section.name, minutes: String(section.minutes),
-                                                           groupId: section.fields["default_activity_group_id"]?.string ?? "") } label: {
-                        FGIcon(WebIcons.editPencil, size: 14)
-                    }
-                    .buttonStyle(SmallButtonStyle()).accessibilityLabel("Edit section \(section.name)")
-                    // The web's ↑ and ↓: DM Sans has no arrows, so the browser draws them in the system font.
-                    Button { draft.moveSection(index, up: true) } label: { Text("↑").font(.system(size: 12, weight: .medium)) }
-                        .buttonStyle(SmallButtonStyle()).disabled(index == 0).accessibilityLabel("Move section \(section.name) up")
-                    Button { draft.moveSection(index, up: false) } label: { Text("↓").font(.system(size: 12, weight: .medium)) }
-                        .buttonStyle(SmallButtonStyle()).disabled(index == draft.sections.count - 1).accessibilityLabel("Move section \(section.name) down")
-                    Button { draft.sections.remove(at: index) } label: { FGIcon(WebIcons.close, size: 14) }
-                        .buttonStyle(SmallButtonStyle(variant: .danger)).accessibilityLabel("Remove section")
-                }
+                if let groupLabel { FGText("Opens in \(groupLabel)", size: .sm, tone: .muted) }
             }
-            if !section.items.isEmpty {
-                VStack(spacing: Metric.spacing("sm")) {
-                    ForEach(Array(section.items.enumerated()), id: \.offset) { itemIndex, item in
-                        itemRow(item, section: index, at: itemIndex, count: section.items.count)
-                    }
+            VStack(spacing: Metric.spacing("sm")) {
+                ForEach(Array(section.items.enumerated()), id: \.offset) { itemIndex, item in
+                    itemRow(item, section: index, at: itemIndex, count: section.items.count)
                 }
-                .padding(.leading, TemplateWeb.activitiesListPadLeft)
-                .overlay(alignment: .leading) { Rectangle().fill(Palette.border).frame(width: TemplateWeb.activitiesListBorder) }
-                .padding(.top, TemplateWeb.activitiesListTop)
+                Button { addingTo = index } label: {
+                    FGText("+ Add Activity", size: .xs, tone: .muted)
+                        .padding(.vertical, Metric.spacing("sm"))
+                        .padding(.horizontal, TemplateWeb.addPromptPadX)
+                        .frame(maxWidth: .infinity)
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: TemplateWeb.hairline, dash: [4, 3])))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(BareButtonStyle())
             }
-            Button("+ Add Activity") { addingTo = index }
-                .buttonStyle(.fg(.secondary, size: .sm, fullWidth: true))
+            .padding(.leading, TemplateWeb.activitiesListPadLeft)
+            .overlay(alignment: .leading) { Rectangle().fill(Palette.border).frame(width: TemplateWeb.activitiesListBorder) }
+            .padding(.top, TemplateWeb.activitiesListTop)
         }
         // .sectionCard
         .padding(.vertical, Metric.spacing("md")).padding(.horizontal, TemplateWeb.sectionPadX)
@@ -569,4 +574,8 @@ private enum TemplateWeb {
     static let miniMoveFont: CGFloat = 10 // web: client/src/components/modals/TemplateBuilderModal.module.css .miniMoveBtn (--font-size-2xs)
     static let miniMoveDisabledOpacity: Double = 0.3 // web: client/src/components/modals/TemplateBuilderModal.module.css .miniMoveBtn:disabled
     static let removeBgOpacity: Double = 0.1 // web: client/src/components/modals/TemplateBuilderModal.module.css .removeActivityButton
+    static let sectionActionSize: CGFloat = 28 // web: client/src/components/modals/TemplateBuilderModal.module.css .sectionActionButton
+    static let sectionActionIcon: CGFloat = 13 // web: client/src/components/modals/TemplateBuilderModal.jsx EditPencilIcon/TrashIcon
+    static let sectionActionArrow: CGFloat = 12 // web: client/src/components/modals/TemplateBuilderModal.module.css .sectionActionButton (--font-size-xs)
+    static let addPromptPadX: CGFloat = 10 // web: client/src/components/modals/TemplateBuilderModal.module.css .addActivityPrompt
 }

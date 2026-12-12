@@ -57,13 +57,16 @@ struct FGIconButtonStyle: ButtonStyle {
 
     var variant: Variant = .ghost
     var size: Size = .md
+    var dimension: CGFloat? = nil
     @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
         let box = ComponentSpecs.named("iconButton.\(variant.rawValue).\(size.rawValue)").root
+        let w = dimension ?? box.width
+        let h = dimension ?? box.height
         configuration.label
             .foregroundStyle(box.foreground)
-            .frame(width: box.width, height: box.height)
+            .frame(width: w, height: h)
             .background(box.background, in: RoundedRectangle(cornerRadius: box.radius))
             .overlay {
                 if let border = box.border, !border.isClear {
@@ -163,8 +166,9 @@ extension ButtonStyle where Self == FGButtonStyle {
 
 extension ButtonStyle where Self == FGIconButtonStyle {
     /// The web's IconButton atom.
-    static func fgIcon(_ variant: FGIconButtonStyle.Variant = .ghost, size: FGIconButtonStyle.Size = .md) -> FGIconButtonStyle {
-        FGIconButtonStyle(variant: variant, size: size)
+    static func fgIcon(_ variant: FGIconButtonStyle.Variant = .ghost, size: FGIconButtonStyle.Size = .md,
+                       dimension: CGFloat? = nil) -> FGIconButtonStyle {
+        FGIconButtonStyle(variant: variant, size: size, dimension: dimension)
     }
 }
 

@@ -283,18 +283,21 @@
 .sectionHeader {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: var(--spacing-sm);
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-xs);
 }
 
 .sectionInfo {
     flex: 1;
+    min-width: 0;
 }
 
 .sectionTitleRow {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: var(--spacing-xs) 10px;
     margin-bottom: var(--spacing-2xs);
 }
 
@@ -323,11 +326,34 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
+    margin-bottom: var(--spacing-sm);
+}
+
+.sectionSubheadingRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-sm);
 }
 
 .sectionControls {
     display: flex;
+    align-items: center;
     gap: var(--spacing-xs);
+    flex-shrink: 0;
+}
+
+.sectionActionButton {
+    width: 28px;
+    height: 28px;
+    min-height: 28px;
+    font-size: var(--font-size-xs);
+}
+
+.sectionActionDanger:hover:not(:disabled),
+.sectionActionDanger:focus-visible {
+    border-color: var(--color-brand-danger);
+    color: var(--color-brand-danger);
 }
 
 .controlButton {
@@ -630,11 +656,6 @@
     .actionBar {
         flex-direction: column;
         align-items: stretch;
-        gap: var(--spacing-md);
-    }
-
-    .sectionHeader {
-        flex-direction: column;
         gap: var(--spacing-md);
     }
 

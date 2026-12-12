@@ -3451,7 +3451,7 @@
     "atoms/IconButton": {
       "web": "client/src/components/atoms/IconButton.jsx",
       "layer": "primitive",
-      "usedBy": 16,
+      "usedBy": 17,
       "imports": [],
       "webHash": "91d33d12a275e462",
       "native": "FractalUI/Primitives/FGButton.swift#FGIconButtonStyle",
@@ -4016,7 +4016,7 @@
     "atoms/TrashIcon": {
       "web": "client/src/components/atoms/TrashIcon.jsx",
       "layer": "primitive",
-      "usedBy": 1,
+      "usedBy": 2,
       "imports": [],
       "webHash": "bc3189eeb9275826",
       "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
@@ -8273,6 +8273,7 @@
         "atoms/AppIcons",
         "atoms/Button",
         "atoms/CloseIcon",
+        "atoms/IconButton",
         "atoms/Input",
         "atoms/Modal",
         "atoms/ModalBackdrop",
@@ -8280,6 +8281,7 @@
         "atoms/ModalFooter",
         "atoms/Select",
         "atoms/TextArea",
+        "atoms/TrashIcon",
         "circuits/CircuitBuilderModal",
         "common/ActivitySelectorPanel",
         "common/EmptyState",
@@ -8288,7 +8290,7 @@
         "common/SessionTemplateNameBadge",
         "modals/TemplateItemPlanEditor"
       ],
-      "webHash": "ff9adad602a0e5df",
+      "webHash": "494103b0560cdf9e",
       "native": "FractalUI/Activities/TemplatesView.swift#TemplateBuilderSheet",
       "status": "partial",
       "recipes": [
@@ -8297,7 +8299,7 @@
       ],
       "verified": null,
       "stateSummary": {
-        "total": 21,
+        "total": 23,
         "uncovered": 3
       },
       "enhancements": [],
