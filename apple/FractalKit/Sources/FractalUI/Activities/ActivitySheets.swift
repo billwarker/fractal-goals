@@ -56,25 +56,51 @@ struct GroupSelect: View {
 
 /// components/ActivityBuilder.jsx and activityBuilder/ActivityBuilderForm.jsx.
 /// @web ActivityBuilder
+/// @web activityBuilder/ActivityBuilderForm
+/// @web activityBuilder/ActivityAssociationsField
+/// @web activityBuilder/ActivityMetricsSection
 struct ActivityBuilderSheet: View {
     let model: ActivitiesModel
     let editing: JSONValue?
     let seed: JSONValue?
     let copy: Bool
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     @State private var draft = ActivityDraft()
     @State private var error: String?
     @State private var working = false
     @State private var pickingGoals = false
+    @State private var creatingGroup = false
+    @State private var creatorMetricIndex: Int?
+    @State private var newMetricName = ""
+    @State private var newMetricUnit = ""
+    @State private var newMetricType = "number"
+    @State private var newMetricMult = true
+    @State private var newMetricAdd = true
+    @State private var newMetricHigher = true
+    @State private var creatingMetric = false
     @State private var removing: [String] = []
 
-    /// Sizes the web renders from atoms and inline styles rather than ActivityBuilder.module.css's rules
-    /// (those come from WebCSS.ActivityBuilder).
+    /// Sizes the web renders from atoms and ActivityMetricsSection.module.css (ActivityBuilder.module.css
+    /// rules come from WebCSS.ActivityBuilder).
     private enum Web {
-        static let flagsLineGap: CGFloat = 10
-        static let metricUnitWidth: CGFloat = 96
-        static let removeButtonWidth: CGFloat = 32
-        static let removeButtonHeight: CGFloat = 40
+        static let removeButtonWidth: CGFloat = 32 // web: client/src/components/activityBuilder/ActivityMetricsSection.module.css .inlineBlock2
+        static let removeButtonHeight: CGFloat = 38 // web: client/src/components/atoms/Button.module.css .button min-height
+        static let removeIconSize: CGFloat = 14 // web: client/src/components/activityBuilder/ActivityMetricsSection.jsx CloseIcon
+        static let goalIconSize: CGFloat = 12 // web: client/src/components/activityBuilder/ActivityAssociationsField.jsx GoalIcon
+        static let summaryItemGap: CGFloat = 6 // web: client/src/components/ActivityBuilder.module.css .summaryItem
+        static let summaryTracking: CGFloat = 0.5 // web: client/src/components/ActivityBuilder.module.css .summaryLabel
+        static let metaGap: CGFloat = 6 // web: client/src/components/activityBuilder/ActivityMetricsSection.module.css .metricMeta
+        static let badgePadX: CGFloat = 6 // web: client/src/components/activityBuilder/ActivityMetricsSection.module.css .metaBadge
+        static let badgeTintPct: Double = 15 // web: client/src/components/activityBuilder/ActivityMetricsSection.module.css .metaBadge
+        static let progressPadX: CGFloat = 10 // web: client/src/components/activityBuilder/ActivityMetricsSection.module.css .progressTrackingSection
+        static let progressRadius: CGFloat = 6 // web: client/src/components/activityBuilder/ActivityMetricsSection.module.css .progressTrackingSection
+        static let progressBgPct: Double = 5 // web: client/src/components/activityBuilder/ActivityMetricsSection.module.css .progressTrackingSection
+        static let progressBorderPct: Double = 20 // web: client/src/components/activityBuilder/ActivityMetricsSection.module.css .progressTrackingSection
+        static let progressControlsGap: CGFloat = 18 // web: client/src/components/activityBuilder/ActivityMetricsSection.module.css .progressTrackingControls
+        static let creatorPad: CGFloat = 10 // web: client/src/components/activityBuilder/ActivityMetricsSection.module.css .inlineCreator
+        static let creatorDash: CGFloat = 4 // web: client/src/components/activityBuilder/ActivityMetricsSection.module.css .inlineCreator dashed border
+        static let hairline: CGFloat = 1 // web: client/src/components/ActivityBuilder.module.css .metricCard border
     }
 
     private var title: String {
@@ -86,26 +112,20 @@ struct ActivityBuilderSheet: View {
     var body: some View {
         WebModal(title: title, primary: editing == nil ? "Create Activity" : "Save Activity",
                  primaryDisabled: false, working: working, footerFill: true, error: error,
-                 primaryAction: submit) {
+                 pinFooter: true, primaryAction: submit) {
             VStack(alignment: .leading, spacing: WebCSS.ActivityBuilder.formGrid.gap) {
                 FGTextField("Activity Name", text: $draft.name, placeholder: "e.g. Scale Practice")
-                FGTextField("Description", text: $draft.description, placeholder: "Optional description", axis: .vertical, rows: 3)
-                GroupSelect(label: "Activity Group", model: model, groupId: groupBinding)
+                    .padding(.bottom, Metric.spacing("sm"))
+                FGTextField("Description", text: $draft.description, placeholder: "Optional description", axis: .vertical, rows: 4)
+                    .padding(.bottom, Metric.spacing("sm"))
+                FGSelect(label: "Activity Group",
+                         options: [("", "(No Group)")] + model.groupChoices.map { ($0.id, $0.label) } + [("__create__", "+ Create new activity group…")],
+                         selection: groupBinding)
+                    .padding(.bottom, Metric.spacing("sm"))
 
-                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                    HStack {
-                        Text("Associated Goals (\(draft.goalIds.count))")
-                            .font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textSecondary)
-                        Spacer()
-                        Button("Select Goals") { pickingGoals = true }
-                            .font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.brand)
-                            .buttonStyle(BareButtonStyle())
-                    }
-                    Text("Goals with associated activities meet the SMART \"Achievable\" criterion")
-                        .font(Metric.font(size: WebCSS.ActivityBuilder.helperText.fontSize)).foregroundStyle(Palette.textMuted)
-                }
+                associatedGoalsSection
 
-                FlowLayout(spacing: WebCSS.ActivityBuilder.flagsContainer.gap, lineSpacing: Web.flagsLineGap) {
+                FlowLayout(spacing: WebCSS.ActivityBuilder.flagsContainer.gap, lineSpacing: WebCSS.ActivityBuilder.flagsContainer.gap) {
                     Toggle("Track Sets", isOn: $draft.hasSets).toggleStyle(.fgCheckbox)
                     Toggle("Track Splits", isOn: $draft.hasSplits).toggleStyle(.fgCheckbox)
                     Toggle("Enable Metrics", isOn: Binding(get: { draft.hasMetrics }, set: { draft.setHasMetrics($0) })).toggleStyle(.fgCheckbox)
@@ -116,6 +136,7 @@ struct ActivityBuilderSheet: View {
                     FGSelect(label: "Delta display (overrides root setting)",
                              options: [("", "Inherit from root"), ("percent", "Percent (▲12%)"), ("absolute", "Absolute (+5)")],
                              selection: Binding(get: { draft.deltaDisplayMode ?? "" }, set: { draft.deltaDisplayMode = $0.isEmpty ? nil : $0 }))
+                        .padding(.bottom, Metric.spacing("sm"))
                 }
                 if draft.hasSplits { splits }
                 if draft.hasMetrics { metrics }
@@ -124,13 +145,16 @@ struct ActivityBuilderSheet: View {
         .onAppear {
             if let seed { draft = ActivityDraft(seed, copy: copy) }
         }
-        .accessibilityHidden(pickingGoals)
+        .accessibilityHidden(pickingGoals || creatingGroup)
         .fgModal(isPresented: $pickingGoals) {
             FGGoalPickerModal(variant: .associate, title: "Associate \"\(draft.name)\"",
                               options: model.goalOptions, levels: model.goalLevels, initial: draft.goalIds,
                               showAncestorControls: false, showClear: false, requireChange: true,
                               confirmLabelForCount: { $0 > 0 ? "Associate \($0) \($0 == 1 ? "Goal" : "Goals")" : "Save Associations" },
                               apply: { draft.goalIds = $0 }, close: { pickingGoals = false })
+        }
+        .fgModal(isPresented: $creatingGroup) {
+            GroupBuilderSheet(model: model, editing: nil)
         }
         .fgModal(isPresented: Binding(get: { !removing.isEmpty }, set: { if !$0 { removing = [] } })) {
             DeleteConfirmView(title: "Removing Metrics",
@@ -143,9 +167,50 @@ struct ActivityBuilderSheet: View {
         }
     }
 
-    /// Choosing a group adds the goals it's linked to.
+    private var associatedGoalsSection: some View {
+        let summary = model.goalAssociationSummary(for: draft.goalIds)
+        return VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+            HStack {
+                FGText("Associated Goals (\(draft.goalIds.count))", size: .xs, tone: .secondary, weight: .semibold)
+                Spacer()
+                Button { pickingGoals = true } label: {
+                    FGText("Select Goals", size: .sm, tone: .brand, weight: .medium)
+                }
+                .buttonStyle(.fg(.ghost, size: .sm))
+            }
+            if !summary.isEmpty {
+                HStack(alignment: .top, spacing: .zero) {
+                    ForEach(summary, id: \.type) { item in
+                        let stub: JSONValue = ["type": .string(item.type)]
+                        let colorHex = model.goalLevels.color(for: stub, dark: colorScheme == .dark)
+                        let secondaryHex = model.goalLevels.secondaryColor(for: stub, dark: colorScheme == .dark)
+                        let parts = [item.direct > 0 ? "\(item.direct) direct" : nil,
+                                     item.inherited > 0 ? "\(item.inherited) inherited" : nil].compactMap { $0 }
+                        HStack(alignment: .top, spacing: Web.summaryItemGap) {
+                            GoalIcon(shape: model.goalLevels.icon(for: stub), color: Color(hex: colorHex),
+                                     secondaryColor: Color(hex: secondaryHex), isSmart: false, size: Web.goalIconSize)
+                            VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                                Text(item.label.uppercased())
+                                    .font(Metric.font("2xs", weight: .semibold))
+                                    .tracking(Web.summaryTracking)
+                                    .foregroundStyle(Color(hex: colorHex))
+                                FGText(parts.joined(separator: ", "), size: .xxs, tone: .secondary)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                .padding(.top, Metric.spacing("sm"))
+            }
+            FGText("Goals with associated activities meet the SMART \"Achievable\" criterion", size: .xxs, tone: .muted)
+                .padding(.top, Metric.spacing("xs"))
+        }
+    }
+
+    /// Choosing a group adds the goals it's linked to; "__create__" opens the group builder.
     private var groupBinding: Binding<String> {
         Binding(get: { draft.groupId }, set: { id in
+            if id == "__create__" { creatingGroup = true; return }
             draft.groupId = id
             let linked = model.groups.first { $0["id"]?.string == id }?["associated_goal_ids"]?.array?.compactMap(\.string) ?? []
             draft.goalIds = Array(NSOrderedSet(array: draft.goalIds + linked)) as? [String] ?? draft.goalIds
@@ -153,53 +218,185 @@ struct ActivityBuilderSheet: View {
     }
 
     private var metrics: some View {
-        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-            HStack {
-                Text("Metrics (Max 3)").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                Spacer()
-                if draft.metrics.count < ActivityDraft.maxMetrics {
-                    Menu {
-                        Button("New metric") { draft.metrics.append(.init()) }
-                        ForEach(model.metricList, id: \.self) { metric in
-                            Button("\(metric["name"]?.string ?? "") (\(metric["unit"]?.string ?? ""))") {
-                                draft.metrics.append(.init(fractalMetricId: metric["id"]?.string, name: metric["name"]?.string ?? "",
-                                                           unit: metric["unit"]?.string ?? "",
-                                                           multiplicative: metric["is_multiplicative"]?.bool ?? true))
+        let options: [(String, String)] = [("", "— Select a metric —")]
+            + model.metricList.compactMap { m in m["id"]?.string.map { ($0, "\(m["name"]?.string ?? "") (\(m["unit"]?.string ?? ""))") } }
+            + [("__create__", "+ Create new metric…")]
+
+        return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+            FGText("Metrics (Max 3)", size: .xs, tone: .secondary, weight: .semibold)
+            ForEach(Array(draft.metrics.indices), id: \.self) { index in
+                let metric = draft.metrics[index]
+                let linked = metric.fractalMetricId.flatMap { fid in model.metricList.first { $0["id"]?.string == fid } }
+                let metricTracksProgress = metric.trackProgress
+                VStack(alignment: .leading, spacing: Web.metaGap) {
+                    HStack(spacing: Metric.spacing("sm")) {
+                        FGSelect(label: nil, options: options, selection: metricSelectionBinding(for: index))
+                            .accessibilityLabel("Metric \(index + 1)")
+                        if draft.metrics.count > 1 {
+                            Button {
+                                if creatorMetricIndex == index { creatorMetricIndex = nil }
+                                draft.metrics.remove(at: index)
+                            } label: {
+                                FGIcon(WebIcons.close, size: Web.removeIconSize)
+                                    .foregroundStyle(Palette.danger)
+                                    .frame(width: Web.removeButtonWidth, height: Web.removeButtonHeight)
+                            }
+                            .buttonStyle(BareButtonStyle())
+                            .accessibilityLabel("Remove metric")
+                        }
+                    }
+
+                    if creatorMetricIndex == index {
+                        inlineMetricCreator(for: index)
+                    }
+
+                    if let linked {
+                        metricMetaBadges(linked)
+                    }
+
+                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                        FlowLayout(spacing: Web.progressControlsGap, lineSpacing: Metric.spacing("xs")) {
+                            Toggle("Track Progress", isOn: Binding(get: { draft.metrics[index].trackProgress },
+                                                                   set: { draft.setMetricProgress(index, $0) }))
+                                .toggleStyle(.fgCheckbox)
+                                .padding(.leading, Metric.spacing("xs"))
+                            if draft.hasSets {
+                                Toggle("Best Set Metric", isOn: Binding(get: { draft.metrics[index].isBestSet },
+                                                                        set: { draft.setBestSet(index, $0) }))
+                                    .toggleStyle(.fgCheckbox)
+                                    .padding(.leading, Metric.spacing("xs"))
                             }
                         }
-                    } label: { Text("+ Add Metric").font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.brand) }
-                }
-            }
-            ForEach(Array(draft.metrics.indices), id: \.self) { index in
-                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                    HStack(spacing: Metric.spacing("sm")) {
-                        FGTextField(text: $draft.metrics[index].name, placeholder: "Name")
-                        FGTextField(text: $draft.metrics[index].unit, placeholder: "Unit")
-                            .frame(width: Web.metricUnitWidth)
-                        Button { draft.metrics.remove(at: index) } label: {
-                            FGIcon(WebIcons.close, size: 14).foregroundStyle(Palette.textSecondary)
-                                .frame(width: Web.removeButtonWidth, height: Web.removeButtonHeight)
-                        }
-                        .buttonStyle(BareButtonStyle())
-                        .accessibilityLabel("Remove metric \(index + 1)")
-                    }
-                    FlowLayout(spacing: WebCSS.ActivityBuilder.metricFlags.gap, lineSpacing: Metric.spacing("xs")) {
-                        if draft.hasSets {
-                            Toggle("Best set", isOn: Binding(get: { draft.metrics[index].isBestSet }, set: { draft.setBestSet(index, $0) }))
-                                .toggleStyle(.fgCheckbox)
-                        }
-                        Toggle("Multiplicative", isOn: $draft.metrics[index].multiplicative).toggleStyle(.fgCheckbox)
-                        if draft.trackProgress {
-                            Toggle("Track progress", isOn: Binding(get: { draft.metrics[index].trackProgress },
-                                                                     set: { draft.setMetricProgress(index, $0) }))
-                                .toggleStyle(.fgCheckbox)
+                        if !metricTracksProgress {
+                            FGText("Progress comparisons disabled for this metric", size: .xxs, tone: .muted).italic()
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, Web.progressPadX)
+                    .background(ColorMix("color-brand-primary", Web.progressBgPct, "transparent"),
+                                in: RoundedRectangle(cornerRadius: Web.progressRadius))
+                    .overlay(RoundedRectangle(cornerRadius: Web.progressRadius)
+                        .strokeBorder(ColorMix("color-brand-primary", Web.progressBorderPct, "transparent"), lineWidth: Web.hairline))
+                    .padding(.top, Metric.spacing("sm"))
                 }
                 .padding(WebCSS.ActivityBuilder.metricCard.padding)
                 .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: WebCSS.ActivityBuilder.metricCard.borderRadius))
-                .overlay(RoundedRectangle(cornerRadius: WebCSS.ActivityBuilder.metricCard.borderRadius).strokeBorder(Palette.border, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: WebCSS.ActivityBuilder.metricCard.borderRadius).strokeBorder(Palette.border, lineWidth: Web.hairline))
             }
+            if draft.metrics.count < ActivityDraft.maxMetrics {
+                Button("+ Add Metric") { draft.metrics.append(.init()) }
+                    .buttonStyle(.fg(.secondary, size: .sm))
+            }
+        }
+    }
+
+    private func metricSelectionBinding(for index: Int) -> Binding<String> {
+        Binding(
+            get: { draft.metrics[index].fractalMetricId ?? "" },
+            set: { selectedId in
+                if selectedId == "__create__" {
+                    creatorMetricIndex = index
+                    newMetricName = ""
+                    newMetricUnit = ""
+                    newMetricType = "number"
+                    newMetricMult = true
+                    newMetricAdd = true
+                    newMetricHigher = true
+                    return
+                }
+                if creatorMetricIndex == index { creatorMetricIndex = nil }
+                guard let chosen = model.metricList.first(where: { $0["id"]?.string == selectedId }) else { return }
+                draft.metrics[index].fractalMetricId = chosen["id"]?.string
+                draft.metrics[index].name = chosen["name"]?.string ?? ""
+                draft.metrics[index].unit = chosen["unit"]?.string ?? ""
+                draft.metrics[index].multiplicative = chosen["is_multiplicative"]?.bool ?? true
+            }
+        )
+    }
+
+    private func metricMetaBadges(_ linked: JSONValue) -> some View {
+        let inputType = linked["input_type"]?.string ?? "number"
+        let desc = linked["description"]?.string ?? ""
+        return FlowLayout(spacing: Web.metaGap, lineSpacing: Web.metaGap) {
+            if linked["is_multiplicative"]?.bool == true {
+                metaBadge("Multiplicative", tone: .danger, colorToken: "color-brand-danger")
+            }
+            if linked["is_additive"]?.bool == true {
+                metaBadge("Additive", tone: .brand, colorToken: "color-brand-primary")
+            }
+            metaBadge(linked["higher_is_better"]?.bool == false ? "Lower is better" : "Higher is better",
+                      tone: .brand, colorToken: "color-brand-primary")
+            if inputType != "number" {
+                metaBadge(inputType, tone: .brand, colorToken: "color-brand-primary")
+            }
+            if !desc.isEmpty {
+                FGText(desc, size: .xs, tone: .secondary).italic()
+            }
+        }
+    }
+
+    private func metaBadge(_ label: String, tone: FGText.Tone, colorToken: ColorMix.Source) -> some View {
+        FGText(label, size: .xxs, tone: tone, weight: .semibold)
+            .padding(.vertical, Metric.spacing("2xs")).padding(.horizontal, Web.badgePadX)
+            .background(ColorMix(colorToken, Web.badgeTintPct, "transparent"), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+    }
+
+    private func inlineMetricCreator(for index: Int) -> some View {
+        VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+            FGTextField("Metric name", text: $newMetricName, placeholder: "e.g. Reps")
+            FGTextField("Unit", text: $newMetricUnit, placeholder: "e.g. reps")
+            FGSelect(label: "Data type",
+                     options: [("integer", "Integer"), ("number", "Decimal"), ("duration", "Duration")],
+                     selection: $newMetricType)
+            FlowLayout(spacing: Metric.spacing("md"), lineSpacing: Metric.spacing("xs")) {
+                Toggle("Multiplicative", isOn: $newMetricMult).toggleStyle(.fgCheckbox)
+                Toggle("Additive", isOn: $newMetricAdd).toggleStyle(.fgCheckbox)
+                Toggle("Higher is better", isOn: $newMetricHigher).toggleStyle(.fgCheckbox)
+            }
+            HStack(spacing: Metric.spacing("sm")) {
+                Spacer(minLength: 0)
+                Button("Cancel") { creatorMetricIndex = nil }
+                    .buttonStyle(.fg(.secondary, size: .sm))
+                    .disabled(creatingMetric)
+                Button(creatingMetric ? "Creating…" : "Create Metric") { createInlineMetric(for: index) }
+                    .buttonStyle(.fg(.success, size: .sm))
+                    .disabled(newMetricName.trimmingCharacters(in: .whitespaces).isEmpty
+                              || newMetricUnit.trimmingCharacters(in: .whitespaces).isEmpty
+                              || creatingMetric)
+            }
+        }
+        .padding(Web.creatorPad)
+        .background(ThemeColor("color-bg-hover"), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md"))
+            .strokeBorder(Palette.border, style: StrokeStyle(lineWidth: Web.hairline, dash: [Web.creatorDash])))
+    }
+
+    private func createInlineMetric(for index: Int) {
+        let name = newMetricName.trimmingCharacters(in: .whitespaces)
+        let unit = newMetricUnit.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty, !unit.isEmpty, !creatingMetric else { return }
+        creatingMetric = true
+        let body: JSONValue = [
+            "name": .string(name),
+            "unit": .string(unit),
+            "input_type": .string(newMetricType),
+            "is_multiplicative": .bool(newMetricMult),
+            "is_additive": .bool(newMetricAdd),
+            "higher_is_better": .bool(newMetricHigher),
+        ]
+        Task {
+            do {
+                if let created = try await model.save(metric: nil, body), draft.metrics.indices.contains(index) {
+                    draft.metrics[index].fractalMetricId = created["id"]?.string
+                    draft.metrics[index].name = created["name"]?.string ?? name
+                    draft.metrics[index].unit = created["unit"]?.string ?? unit
+                    draft.metrics[index].multiplicative = created["is_multiplicative"]?.bool ?? newMetricMult
+                }
+                creatorMetricIndex = nil
+            } catch {
+                self.error = OnlineAction.message(error)
+            }
+            creatingMetric = false
         }
     }
 

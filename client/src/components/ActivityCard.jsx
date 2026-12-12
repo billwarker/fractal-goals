@@ -1,6 +1,7 @@
 import React from 'react';
 import Linkify from './atoms/Linkify';
-import DeleteButton from './atoms/DeleteButton';
+import IconButton from './atoms/IconButton';
+import TrashIcon from './atoms/TrashIcon';
 import CatalogueUsageMetadata from './activities/CatalogueUsageMetadata';
 import styles from './ActivityCard.module.css';
 import Button from './atoms/Button';
@@ -98,12 +99,19 @@ function ActivityCard({
                     >
                         Duplicate
                     </Button>
-                    <DeleteButton
+                    <IconButton
+                        variant="subtle"
+                        size="sm"
+                        className={styles.deleteAction}
+                        aria-label="Delete"
+                        title="Delete activity"
                         onClick={(e) => {
                             e.stopPropagation();
                             onDelete(activity);
                         }}
-                    />
+                    >
+                        <TrashIcon size={14} />
+                    </IconButton>
                 </div>
             )}
         </div>

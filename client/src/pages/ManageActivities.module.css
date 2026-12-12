@@ -97,18 +97,15 @@
 }
 
 .deleteGroupBtn {
-    padding: 6px var(--spacing-md);
-    background: transparent;
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-sm);
+    width: 28px;
+    height: 28px;
+    min-height: 28px;
     color: var(--color-text-muted);
-    cursor: pointer;
-    font-size: var(--font-size-xs);
-    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
-.deleteGroupBtn:hover {
-    border-color: var(--color-text-muted);
+.deleteGroupBtn:hover:not(:disabled),
+.deleteGroupBtn:focus-visible {
+    border-color: var(--color-brand-danger);
     color: var(--color-brand-danger);
 }
 
@@ -256,10 +253,17 @@
     }
 
     .groupHeader {
-        flex-direction: column;
-        align-items: stretch;
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
         gap: var(--spacing-sm);
         margin-bottom: var(--spacing-md);
+    }
+
+    .inlineBlock2 {
+        flex: 1;
+        min-width: 0;
+        align-items: flex-start;
     }
 
     .groupTitle {
@@ -273,9 +277,28 @@
     }
 
     .groupActions {
-        width: 100%;
-        justify-content: flex-start;
-        flex-wrap: wrap;
+        width: auto;
+        justify-content: flex-end;
+        flex-shrink: 0;
+        gap: var(--spacing-xs);
+    }
+
+    .moveButtons {
+        margin-right: 0;
+        gap: var(--spacing-2xs);
+    }
+
+    .moveBtn {
+        width: 28px;
+        height: 28px;
+        justify-content: center;
+        padding: 0;
+        font-size: var(--font-size-sm);
+    }
+
+    .editGroupBtn {
+        height: 28px;
+        padding: 0 var(--spacing-sm);
     }
 
     .grid {

@@ -70,6 +70,57 @@ public final class ActivitiesModel {
 
     public var goalLevels: GoalLevels { app.goalLevels(rootId: rootId) }
 
+    public struct GoalLevelSummary: Equatable, Sendable {
+        public let type: String
+        public let label: String
+        public let direct: Int
+        public let inherited: Int
+    }
+
+    /// activityBuilderUtils.buildGoalAssociationSummary: direct and inherited counts per goal level.
+    public func goalAssociationSummary(for selectedGoalIds: [String]) -> [GoalLevelSummary] {
+        guard !selectedGoalIds.isEmpty else { return [] }
+        let selected = Set(selectedGoalIds)
+        var childrenByParent: [String: [String]] = [:]
+        for goal in goals {
+            guard let id = goal["id"]?.string,
+                  let parentId = goal["attributes"]?["parent_id"]?.string ?? goal["parent_id"]?.string else { continue }
+            childrenByParent[parentId, default: []].append(id)
+        }
+        var memo: [String: Bool] = [:]
+        func hasSelectedDescendant(_ id: String) -> Bool {
+            if let cached = memo[id] { return cached }
+            memo[id] = false
+            for child in childrenByParent[id] ?? [] {
+                if selected.contains(child) || hasSelectedDescendant(child) {
+                    memo[id] = true
+                    return true
+                }
+            }
+            return false
+        }
+        var counts: [String: (direct: Int, inherited: Int)] = [:]
+        for goal in goals {
+            guard let id = goal["id"]?.string,
+                  let type = goal["attributes"]?["type"]?.string ?? goal["type"]?.string else { continue }
+            let isDirect = selected.contains(id)
+            let isInherited = !isDirect && hasSelectedDescendant(id)
+            guard isDirect || isInherited else { continue }
+            var entry = counts[type] ?? (0, 0)
+            if isDirect { entry.direct += 1 }
+            if isInherited { entry.inherited += 1 }
+            counts[type] = entry
+        }
+        let order: [(String, String)] = [
+            ("UltimateGoal", "Ultimate"), ("LongTermGoal", "Long Term"), ("MidTermGoal", "Mid Term"),
+            ("ShortTermGoal", "Short Term"), ("ImmediateGoal", "Immediate"),
+        ]
+        return order.compactMap { type, label in
+            guard let entry = counts[type] else { return nil }
+            return GoalLevelSummary(type: type, label: label, direct: entry.direct, inherited: entry.inherited)
+        }
+    }
+
     /// CatalogueUsageMetadata's summary for an activity: instances, last used, average duration.
     public func usage(activity id: String) -> JSONValue? { summary.value?["summary_by_activity"]?[id] }
 
@@ -200,7 +251,7 @@ public final class ActivitiesModel {
                 names.insert(group["name"]?.string ?? "", at: 0)
                 current = group["parent_id"]?.string.flatMap { byId[$0] }
             }
-            return names.joined(separator: " / ")
+            return names.joined(separator: " - ")
         }
         func visit(_ group: JSONValue) {
             guard let id = group["id"]?.string else { return }
@@ -276,14 +327,17 @@ public final class ActivitiesModel {
         await circuits.load()
     }
 
-    /// ManageMetricsModal: a fractal metric created or changed.
-    public func save(metric id: String?, _ body: JSONValue) async throws {
+    /// ManageMetricsModal / ActivityMetricsSection: a fractal metric created or changed.
+    @discardableResult
+    public func save(metric id: String?, _ body: JSONValue) async throws -> JSONValue? {
+        let saved: JSONValue?
         if let id {
-            _ = try await OnlineAction.send(app, "PUT", "\(rootId)/fractal-metrics/\(id)", body: body)
+            saved = try await OnlineAction.send(app, "PUT", "\(rootId)/fractal-metrics/\(id)", body: body)
         } else {
-            _ = try await OnlineAction.send(app, "POST", "\(rootId)/fractal-metrics", body: body)
+            saved = try await OnlineAction.send(app, "POST", "\(rootId)/fractal-metrics", body: body)
         }
         await metrics.load()
+        return saved
     }
 
     public func delete(metric id: String) async throws {

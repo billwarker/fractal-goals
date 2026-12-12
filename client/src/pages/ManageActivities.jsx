@@ -12,6 +12,8 @@ import ManageActivityTagsModal from '../components/modals/ManageActivityTagsModa
 import DeleteConfirmModal from '../components/modals/DeleteConfirmModal';
 import GroupBuilderModal from '../components/modals/GroupBuilderModal';
 import { InboxIcon } from '../components/atoms/AppIcons';
+import IconButton from '../components/atoms/IconButton';
+import TrashIcon from '../components/atoms/TrashIcon';
 import Linkify from '../components/atoms/Linkify';
 import PageHeader from '../components/layout/PageHeader';
 import LoadingState from '../components/common/LoadingState';
@@ -364,12 +366,16 @@ function ManageActivities() {
                         >
                             Edit
                         </Button>
-                        <Button unstyled
+                        <IconButton
+                            variant="subtle"
+                            size="sm"
                             onClick={() => handleDeleteGroupClick(group)}
                             className={styles.deleteGroupBtn}
+                            aria-label="Delete"
+                            title="Delete group"
                         >
-                            Delete
-                        </Button>
+                            <TrashIcon size={13} />
+                        </IconButton>
                     </div>
                 </div>
 

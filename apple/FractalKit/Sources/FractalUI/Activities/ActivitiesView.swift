@@ -138,29 +138,35 @@ struct ActivitiesView: View {
             .sorted { ($0["sort_order"]?.number ?? 0) < ($1["sort_order"]?.number ?? 0) }
         let index = siblings.firstIndex { $0["id"]?.string == id }
         return AnyView(VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-                HStack(alignment: .top, spacing: 10) {
+            HStack(alignment: .top, spacing: Metric.spacing("sm")) {
+                HStack(alignment: .top, spacing: ActivitiesWeb.headerGap) {
                     Button { if collapsed.contains(id) { collapsed.remove(id) } else { collapsed.insert(id) } } label: {
                         Text(isCollapsed ? "+" : "-").font(Metric.font("md")).foregroundStyle(Palette.textPrimary)
-                            .frame(width: 24, height: 24).background(Palette.textPrimary.opacity(0.05), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                            .frame(width: ActivitiesWeb.collapseSize, height: ActivitiesWeb.collapseSize)
+                            .background(Palette.textPrimary.opacity(ActivitiesWeb.collapseTint), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(BareButtonStyle())
                     .accessibilityLabel(isCollapsed ? "Expand \(group["name"]?.string ?? "")" : "Collapse \(group["name"]?.string ?? "")")
                     VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                        Text(group["name"]?.string ?? "").font(Metric.font(size: level == 0 ? 20 : 18)).foregroundStyle(Palette.textPrimary)
+                        Text(group["name"]?.string ?? "").font(Metric.font(size: level == 0 ? ActivitiesWeb.rootTitleSize : ActivitiesWeb.nestedTitleSize))
+                            .foregroundStyle(Palette.textPrimary)
                         if let description = group["description"]?.string, !description.isEmpty {
                             Text(description).font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
                         }
                     }
                 }
-                HStack(spacing: Metric.spacing("sm")) {
+                .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: Metric.spacing("xs")) {
                     if level == 0 {
                         moveButton("↑", disabled: index == 0) { move(group, up: true) }
                         moveButton("↓", disabled: index == siblings.count - 1) { move(group, up: false) }
                     }
                     Button("Edit") { sheet = .group(group) }.buttonStyle(GroupButtonStyle())
-                    Button("Delete") { deleting = .group(group) }.buttonStyle(GroupButtonStyle(outlined: true))
-                    Spacer()
+                    Button { deleting = .group(group) } label: {
+                        FGIcon(WebIcons.trash, size: ActivitiesWeb.groupTrashIcon)
+                    }
+                    .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: ActivitiesWeb.groupActionSize))
+                    .accessibilityLabel("Delete")
                 }
             }
             if !isCollapsed {
@@ -179,9 +185,12 @@ struct ActivitiesView: View {
     }
 
     private func moveButton(_ label: String, disabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(label, action: action).font(Metric.font("xl")).foregroundStyle(Palette.textPrimary)
-            .buttonStyle(.plain).disabled(disabled).opacity(disabled ? 0.3 : 1).frame(minWidth: 32, minHeight: 32)
-            .accessibilityLabel(label == "↑" ? "Move group up" : "Move group down")
+        Button(action: action) {
+            FGText(label, size: .sm, tone: .primary)
+                .frame(width: ActivitiesWeb.groupActionSize, height: ActivitiesWeb.groupActionSize)
+        }
+        .buttonStyle(BareButtonStyle()).disabled(disabled).opacity(disabled ? ActivitiesWeb.disabledOpacity : 1)
+        .accessibilityLabel(label == "↑" ? "Move group up" : "Move group down")
     }
 
     private func emptyGroup(_ text: String) -> some View {
@@ -244,7 +253,11 @@ struct ActivitiesView: View {
             }
         } actions: {
             Button("Duplicate") { sheet = .activity(activity, copy: true) }.buttonStyle(GhostButtonStyle())
-            Button("Delete") { deleting = .activity(activity) }.buttonStyle(GhostButtonStyle())
+            Button { deleting = .activity(activity) } label: {
+                FGIcon(WebIcons.trash, size: ActivitiesWeb.cardTrashIcon)
+            }
+            .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: ActivitiesWeb.cardActionSize))
+            .accessibilityLabel("Delete")
         }
         // Tapping the card opens it; VoiceOver opens it from its name (the card's own buttons keep theirs).
         .onTapGesture(perform: open)
@@ -274,7 +287,11 @@ struct ActivitiesView: View {
             }
         } actions: {
             Button("Duplicate") { sheet = .circuit(circuit, copy: true) }.buttonStyle(GhostButtonStyle())
-            Button("Delete") { deleting = .circuit(circuit) }.buttonStyle(GhostButtonStyle())
+            Button { deleting = .circuit(circuit) } label: {
+                FGIcon(WebIcons.trash, size: ActivitiesWeb.cardTrashIcon)
+            }
+            .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: ActivitiesWeb.cardActionSize))
+            .accessibilityLabel("Delete")
         }
         // Tapping the card opens it; VoiceOver opens it from its name (the card's own buttons keep theirs).
         .onTapGesture(perform: open)
@@ -344,7 +361,10 @@ struct CatalogueCard<Indicators: View, Actions: View>: View {
             }
             FlowLayout(spacing: Metric.spacing("xs"), lineSpacing: 4) { indicators }
             Rectangle().fill(Palette.border).frame(height: 1).padding(.top, Metric.spacing("2xs"))
-            HStack(spacing: Metric.spacing("sm")) { actions }
+            HStack(spacing: Metric.spacing("sm")) {
+                Spacer(minLength: 0)
+                actions
+            }
         }
         .padding(Metric.spacing("md"))
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -368,26 +388,38 @@ struct Indicator: View {
     }
 }
 
-/// `.ghostAction`: Duplicate and Delete under a card.
+/// `.ghostAction`: Duplicate under a card.
 struct GhostButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
-            .padding(.horizontal, Metric.spacing("md")).frame(minHeight: 44)
+            .padding(.horizontal, Metric.spacing("md")).frame(minHeight: ActivitiesWeb.cardActionSize)
             .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
-            .opacity(configuration.isPressed ? 0.7 : 1)
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: ActivitiesWeb.hairline))
+            .opacity(configuration.isPressed ? ActivitiesWeb.pressedOpacity : 1)
     }
 }
 
-/// `.editGroupBtn` and `.deleteGroupBtn`.
+/// `.editGroupBtn`: compact 28pt group header button on mobile.
 struct GroupButtonStyle: ButtonStyle {
-    var outlined = false
-
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(Metric.font("sm")).foregroundStyle(outlined ? Palette.textMuted : Palette.textPrimary)
-            .padding(.horizontal, Metric.spacing("md")).frame(minHeight: 32)
-            .background(outlined ? AnyShapeStyle(.clear) : AnyShapeStyle(Palette.input), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: outlined ? 1 : 0))
-            .opacity(configuration.isPressed ? 0.7 : 1)
+        configuration.label.font(Metric.font("xs")).foregroundStyle(Palette.textPrimary)
+            .padding(.horizontal, Metric.spacing("sm")).frame(minHeight: ActivitiesWeb.groupActionSize)
+            .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+            .opacity(configuration.isPressed ? ActivitiesWeb.pressedOpacity : 1)
     }
+}
+
+private enum ActivitiesWeb {
+    static let headerGap: CGFloat = 10 // web: client/src/pages/ManageActivities.module.css .inlineBlock2
+    static let collapseSize: CGFloat = 24 // web: client/src/pages/ManageActivities.module.css .inlineBlock3
+    static let collapseTint: Double = 0.05 // web: client/src/pages/ManageActivities.module.css .inlineBlock3
+    static let rootTitleSize: CGFloat = 20 // web: client/src/pages/ManageActivities.module.css .groupTitleRoot
+    static let nestedTitleSize: CGFloat = 18 // web: client/src/pages/ManageActivities.module.css .groupTitleNested
+    static let groupActionSize: CGFloat = 28 // web: client/src/pages/ManageActivities.module.css .deleteGroupBtn / .moveBtn
+    static let groupTrashIcon: CGFloat = 13 // web: client/src/pages/ManageActivities.jsx TrashIcon
+    static let cardActionSize: CGFloat = 36 // web: client/src/components/ActivityCard.module.css .ghostAction / .deleteAction
+    static let cardTrashIcon: CGFloat = 14 // web: client/src/components/ActivityCard.jsx TrashIcon
+    static let disabledOpacity: Double = 0.3 // web: client/src/pages/ManageActivities.module.css .moveBtn:disabled
+    static let pressedOpacity: Double = 0.7 // web: client/src/components/ActivityCard.module.css .ghostAction
+    static let hairline: CGFloat = 1 // web: client/src/components/ActivityCard.module.css .ghostAction border
 }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
-import DeleteButton from '../atoms/DeleteButton';
+import IconButton from '../atoms/IconButton';
+import TrashIcon from '../atoms/TrashIcon';
 import Button from '../atoms/Button';
 import CatalogueUsageMetadata from '../activities/CatalogueUsageMetadata';
 import DeleteConfirmModal from '../modals/DeleteConfirmModal';
@@ -94,7 +95,16 @@ export default function CircuitDefinitionCard({ circuit, rootId, activities, act
                     >
                         Duplicate
                     </Button>
-                    <DeleteButton onClick={() => setIsConfirmingArchive(true)} title="Delete circuit" />
+                    <IconButton
+                        variant="subtle"
+                        size="sm"
+                        className={activityStyles.deleteAction}
+                        aria-label="Delete"
+                        title="Delete circuit"
+                        onClick={() => setIsConfirmingArchive(true)}
+                    >
+                        <TrashIcon size={14} />
+                    </IconButton>
                 </div>
             </article>
 
