@@ -414,6 +414,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: var(--spacing-sm);
     border: 1px solid transparent;
 }
 
@@ -425,7 +426,14 @@
 .activityActions {
     display: flex;
     align-items: center;
-    gap: var(--spacing-lg);
+    gap: var(--spacing-sm);
+}
+
+.activityTrailingControls {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    flex-shrink: 0;
 }
 
 .miniMoveGroup {
@@ -479,19 +487,22 @@
 }
 
 .removeActivityButton {
-    padding: var(--spacing-xs) var(--spacing-sm);
-    background: rgba(211, 47, 47, 0.1);
-    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: transparent;
+    border: 1px solid transparent;
     border-radius: var(--border-radius-sm);
-    color: var(--color-error);
+    color: var(--color-text-secondary);
     cursor: pointer;
-    font-size: var(--font-size-2xs);
-    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+    transition: border-color 0.2s ease, color 0.2s ease;
 }
 
 .removeActivityButton:hover {
-    background: var(--color-error);
-    color: white;
+    color: var(--color-text-primary);
+    border-color: var(--color-border);
 }
 
 .addActivityPrompt {
@@ -648,6 +659,19 @@
     cursor: pointer;
 }
 
+.planToggle {
+    white-space: nowrap;
+}
+
+.planEditor {
+    margin: -4px 0 var(--spacing-sm);
+    padding: 10px var(--spacing-md);
+    background: var(--color-bg-subtle);
+    border: 1px solid var(--color-border);
+    border-top: none;
+    border-radius: 0 0 var(--border-radius-sm) var(--border-radius-sm);
+}
+
 @media (max-width: 768px) {
     .sessionMetaGrid {
         grid-template-columns: 1fr;
@@ -671,19 +695,80 @@
     .contentArea {
         padding: 0;
     }
-}
 
-.planToggle {
-    white-space: nowrap;
-}
+    .sectionCard {
+        padding-inline: 0;
+    }
 
-.planEditor {
-    margin: -4px 0 var(--spacing-sm);
-    padding: 10px var(--spacing-md);
-    background: var(--color-bg-subtle);
-    border: 1px solid var(--color-border);
-    border-top: none;
-    border-radius: 0 0 var(--border-radius-sm) var(--border-radius-sm);
+    .sectionHeader,
+    .sectionMetaStack {
+        padding-inline: var(--spacing-sm);
+    }
+
+    .activitiesList {
+        padding-left: 0;
+        border-left: none;
+    }
+
+    .addActivityPrompt {
+        width: calc(100% - 2 * var(--spacing-sm));
+        margin-inline: var(--spacing-sm);
+    }
+
+    .activityItem {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: var(--spacing-sm);
+        row-gap: 0;
+        padding: 10px var(--spacing-sm);
+        margin-bottom: var(--spacing-sm);
+        border-inline: none;
+        border-radius: 0;
+    }
+
+    .activityInfo {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .activityTrailingControls {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: start;
+    }
+
+    .activityActions {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: var(--spacing-sm);
+    }
+
+    .activityActions > * {
+        margin-top: var(--spacing-xs);
+    }
+
+    .planToggle {
+        height: 28px;
+        min-height: 28px;
+        padding: 0 var(--spacing-sm);
+        font-size: var(--font-size-xs);
+    }
+
+    .miniMoveBtn {
+        width: 28px;
+        height: 28px;
+        font-size: var(--font-size-xs);
+    }
+
+    .planEditor {
+        margin: calc(-1 * var(--spacing-sm)) 0 var(--spacing-sm);
+        padding: var(--spacing-sm);
+        border-inline: none;
+        border-radius: 0;
+    }
 }
 
 .inlineBlock1 {

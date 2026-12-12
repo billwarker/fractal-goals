@@ -17,6 +17,7 @@ public final class TemplatesModel {
     public private(set) var loaded = false
     public let server: CachedRead
     public let circuits: CachedRead
+    public let tagCatalog: CachedRead
     public var sort: String {
         didSet { UserDefaults.standard.set(sort, forKey: "sessionTemplateSort:\(rootId)") }
     }
@@ -31,6 +32,7 @@ public final class TemplatesModel {
         self.rootId = rootId
         server = CachedRead(app: app, path: "\(rootId)/session-templates")
         circuits = CachedRead(app: app, path: "\(rootId)/circuits")
+        tagCatalog = CachedRead(app: app, path: "\(rootId)/activity-tags", query: ["include_archived": "true"])
         sort = UserDefaults.standard.string(forKey: "sessionTemplateSort:\(rootId)") ?? "recentlyUsed"
     }
 
@@ -52,7 +54,8 @@ public final class TemplatesModel {
     public func refresh() async {
         async let server: Void = server.load()
         async let circuits: Void = circuits.load()
-        _ = await (server, circuits)
+        async let tagCatalog: Void = tagCatalog.load()
+        _ = await (server, circuits, tagCatalog)
     }
 
     /// This phone's templates, with the server's stats and program use where it has them.

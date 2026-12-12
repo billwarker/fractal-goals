@@ -116,6 +116,7 @@ export default function PrescriptionEditor({
     // A value's change from the compared plan sits beside it, as on the session page.
     const renderValueCell = (column, entries, previousEntries, setIndex = null, deltas = null) => (
         <div key={column.key} className={styles.valueCell}>
+            <span className={styles.mobileMetricLabel} aria-hidden="true">{columnLabel(column)}</span>
             <MetricValueEditor
                 metricDef={column.metric}
                 value={getEntryValue(entries, column.metric.id, column.split?.id ?? null) ?? ''}

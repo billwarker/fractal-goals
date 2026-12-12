@@ -32,6 +32,11 @@
     -webkit-overflow-scrolling: touch;
 }
 
+.panel .body {
+    overflow: visible;
+    overscroll-behavior-y: auto;
+}
+
 .header {
     display: flex;
     flex-wrap: wrap;

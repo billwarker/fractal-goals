@@ -661,7 +661,7 @@
         "atoms/Button",
         "atoms/Input"
       ],
-      "webHash": "3f67941fc6f2e70a",
+      "webHash": "cc1ce91fd1c063e9",
       "native": "FractalUI/Components/ActivitySelector.swift#FGActivitySelector",
       "coveredBy": "common/FilterPickerModals",
       "status": "partial",
@@ -690,7 +690,7 @@
         "atoms/Button",
         "atoms/CloseButton"
       ],
-      "webHash": "df565bcc446896b8",
+      "webHash": "2ac2f7bd5ff94e4d",
       "native": null,
       "coveredBy": "common/FilterPickerModals",
       "status": "partial",
@@ -736,7 +736,7 @@
       "imports": [
         "atoms/Button"
       ],
-      "webHash": "e9c1812636134957",
+      "webHash": "8ddc7647d2c10e14",
       "native": null,
       "coveredBy": "common/FilterPickerModals",
       "status": "partial",
@@ -8288,9 +8288,10 @@
         "common/MobileSelectorSheet",
         "common/SectionHeader",
         "common/SessionTemplateNameBadge",
-        "modals/TemplateItemPlanEditor"
+        "modals/TemplateItemPlanEditor",
+        "prescriptions/PlanTagEditor"
       ],
-      "webHash": "494103b0560cdf9e",
+      "webHash": "e23f38f8985b691c",
       "native": "FractalUI/Activities/TemplatesView.swift#TemplateBuilderSheet",
       "status": "partial",
       "recipes": [
@@ -8299,7 +8300,7 @@
       ],
       "verified": null,
       "stateSummary": {
-        "total": 23,
+        "total": 22,
         "uncovered": 3
       },
       "enhancements": [],
@@ -8315,14 +8316,19 @@
         "prescriptions/CircuitPrescriptionEditor",
         "prescriptions/PrescriptionEditor"
       ],
-      "webHash": "20e28ec01d2ddc00",
-      "native": null,
+      "webHash": "1065f384a4fb6884",
+      "native": "FractalUI/Programs/SessionPlanEditor.swift#PrescriptionInlineEditor",
       "coveredBy": "modals/TemplateBuilderModal",
       "status": "partial",
       "recipes": [
         "templates.edit"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "1065f384a4fb6884",
+        "commit": "7b7f63eedcc2",
+        "method": "mapped",
+        "date": "2026-12-12"
+      },
       "stateSummary": {
         "total": 0,
         "uncovered": 0
@@ -9026,12 +9032,17 @@
         "prescriptions/PlanTagEditor",
         "sessionDetail/MetricValueEditor"
       ],
-      "webHash": "165507a28bd10795",
-      "native": null,
+      "webHash": "0ae98fba30c95788",
+      "native": "FractalUI/Programs/SessionPlanEditor.swift#PrescriptionInlineEditor",
       "status": "missing",
-      "verified": null,
+      "verified": {
+        "webHash": "3df658599b73eb2d",
+        "commit": "7b7f63eedcc2",
+        "method": "mapped",
+        "date": "2026-12-12"
+      },
       "stateSummary": {
-        "total": 23,
+        "total": 24,
         "uncovered": 9
       },
       "enhancements": [],
@@ -9123,13 +9134,13 @@
       "layer": "feature",
       "usedBy": 2,
       "imports": [],
-      "webHash": "ae7eacfbdc3b8f28",
+      "webHash": "e20034e4c2ad450b",
       "native": null,
       "coveredBy": "pages/ProgramCalendarPage",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 8,
+        "total": 9,
         "uncovered": 3
       },
       "enhancements": [],
@@ -9157,14 +9168,19 @@
     "prescriptions/PlanTagEditor": {
       "web": "client/src/components/prescriptions/PlanTagEditor.jsx",
       "layer": "composite",
-      "usedBy": 3,
+      "usedBy": 4,
       "imports": [
         "sessionDetail/ActivityTagEditor"
       ],
       "webHash": "41568e9369bafe25",
-      "native": null,
+      "native": "FractalUI/Programs/SessionPlanEditor.swift#PlanTagEditor",
       "status": "missing",
-      "verified": null,
+      "verified": {
+        "webHash": "41568e9369bafe25",
+        "commit": "7b7f63eedcc2",
+        "method": "mapped",
+        "date": "2026-12-12"
+      },
       "stateSummary": {
         "total": 0,
         "uncovered": 0
@@ -9187,12 +9203,17 @@
         "prescriptions/PlanTagEditor",
         "sessionDetail/MetricValueEditor"
       ],
-      "webHash": "b0cc8a9c38a8ceaf",
-      "native": null,
+      "webHash": "870554fc7a6ea12b",
+      "native": "FractalUI/Programs/SessionPlanEditor.swift#PrescriptionInlineEditor",
       "status": "missing",
-      "verified": null,
+      "verified": {
+        "webHash": "4aace3b624842520",
+        "commit": "7b7f63eedcc2",
+        "method": "mapped",
+        "date": "2026-12-12"
+      },
       "stateSummary": {
-        "total": 22,
+        "total": 23,
         "uncovered": 6
       },
       "enhancements": [],
@@ -14156,13 +14177,18 @@
         "atoms/Input"
       ],
       "webHash": "1d1a071c46ef7ddf",
-      "native": null,
+      "native": "FractalUI/SessionDetail/SessionTagEditor.swift#AddTagButton",
       "status": "missing",
       "recipes": [
         "session.card",
         "session.tag-picker"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "1d1a071c46ef7ddf",
+        "commit": "7b7f63eedcc2",
+        "method": "mapped",
+        "date": "2026-12-12"
+      },
       "stateSummary": {
         "total": 29,
         "uncovered": 7
@@ -14273,12 +14299,12 @@
         "atoms/Select",
         "common/MathKeyBar"
       ],
-      "webHash": "403a538a8cfdaa03",
+      "webHash": "77d95c29a3dcef51",
       "native": null,
       "status": "missing",
       "verified": null,
       "stateSummary": {
-        "total": 61,
+        "total": 62,
         "uncovered": 5
       },
       "enhancements": [],

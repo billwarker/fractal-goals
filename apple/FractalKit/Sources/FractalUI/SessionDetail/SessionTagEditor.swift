@@ -20,19 +20,7 @@ struct SessionTagEditor: View {
         // .editor: the trigger first (triggerFirst), then the chosen tags, 6pt apart.
         FlowLayout(spacing: TagPickerWeb.rowGap, lineSpacing: TagPickerWeb.rowGap) {
             if editable {
-                Button { picking = true } label: {
-                    // Button secondary sm with .addTag: a green "+" and "Tag", 26pt tall.
-                    HStack(spacing: Metric.spacing("xs")) {
-                        FGText("+", size: .lg, tone: .success, weight: .semibold)
-                        FGText("Tag", size: .xxs, tone: .secondary, weight: .medium)
-                    }
-                    .padding(.vertical, Metric.spacing("2xs")).padding(.horizontal, Metric.spacing("sm"))
-                    .frame(height: TagPickerWeb.addTagHeight)
-                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Add tag")
+                AddTagButton { picking = true }
             }
             ForEach(Array(tags.enumerated()), id: \.offset) { _, tag in TagChip(tag: tag) }
         }
@@ -41,6 +29,29 @@ struct SessionTagEditor: View {
             TagPicker(model: model, instance: instance, setId: setId, assigned: tags, inherited: inherited, run: run,
                       close: { picking = false })
         }
+    }
+}
+
+/// Shared "+ Tag" trigger button used across SessionTagEditor, CircuitTagRow, and PlanTagEditor.
+/// Matches mobile web's `.addTag` button: green "+" (`color-brand-success`) and "Tag", 26pt tall.
+/// @web sessionDetail/ActivityTagEditor
+struct AddTagButton: View {
+    var accessibilityLabel = "Add tag"
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: Metric.spacing("xs")) {
+                FGText("+", size: .lg, tone: .success, weight: .semibold)
+                FGText("Tag", size: .xxs, tone: .secondary, weight: .medium)
+            }
+            .padding(.vertical, Metric.spacing("2xs")).padding(.horizontal, Metric.spacing("sm"))
+            .frame(height: TagPickerWeb.addTagHeight)
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: TagPickerWeb.hairline))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(BareButtonStyle())
+        .accessibilityLabel(accessibilityLabel)
     }
 }
 
@@ -76,6 +87,7 @@ enum TagPickerWeb {
     static let groupHeadingSize: CGFloat = 9 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .pickerGroup
     static let rowGap: CGFloat = 6 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .editor
     static let addTagHeight: CGFloat = 26 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .addTag
+    static let hairline: CGFloat = 1 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .addTag border
     static let selectedTint: Double = 0.22 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .selected
     static let shadowOpacity: Double = 0.32 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .picker
     static let colorWidth: CGFloat = 42 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .inlineManager

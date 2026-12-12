@@ -189,19 +189,13 @@ struct TemplateBuilderSheet: View {
     @State private var draft = TemplateDraft()
     @State private var sectionEditor: SectionEditor?
     @State private var addingTo: Int?
-    @State private var editingPlan: PlanTarget?
+    @State private var openPlans: Set<String> = []
     @State private var creatingCircuitForSection: Int?
     /// The circuit being copied into a new one (openCircuitBuilder('copy', …)); nil to start from scratch.
     @State private var circuitCopySource: JSONValue?
     @State private var error: String?
     @State private var working = false
     @Environment(AppModel.self) private var app
-
-    struct PlanTarget: Identifiable {
-        let section: Int
-        let item: Int
-        var id: String { "\(section):\(item)" }
-    }
 
     struct SectionEditor: Identifiable {
         var index: Int?
@@ -254,17 +248,6 @@ struct TemplateBuilderSheet: View {
         }
         .onAppear { if let seed { draft = TemplateDraft(seed, copy: copy) } }
         .fgModal(item: $sectionEditor) { editor in sectionSheet(editor) }
-        .fgModal(item: $editingPlan) { target in
-            TemplateItemPlanSheet(
-                name: itemName(draft.sections[target.section].items[target.item]),
-                initial: draft.sections[target.section].items[target.item]["prescription"]
-            ) { updated in
-                var obj = draft.sections[target.section].items[target.item].object ?? [:]
-                obj["prescription"] = updated
-                draft.sections[target.section].items[target.item] = .object(obj)
-                editingPlan = nil
-            }
-        }
         .fgModal(isPresented: Binding(get: { creatingCircuitForSection != nil }, set: { if !$0 { creatingCircuitForSection = nil } })) {
             let actModel = ActivitiesModel(app: app, rootId: model.rootId)
             // saveCircuitDefinition: the new circuit joins the section the picker was opened from.
@@ -362,6 +345,7 @@ struct TemplateBuilderSheet: View {
                 }
                 if let groupLabel { FGText("Opens in \(groupLabel)", size: .sm, tone: .muted) }
             }
+            .padding(.horizontal, Metric.spacing("sm"))
             VStack(spacing: Metric.spacing("sm")) {
                 ForEach(Array(section.items.enumerated()), id: \.offset) { itemIndex, item in
                     itemRow(item, section: index, at: itemIndex, count: section.items.count)
@@ -375,13 +359,12 @@ struct TemplateBuilderSheet: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(BareButtonStyle())
+                .padding(.horizontal, Metric.spacing("sm"))
             }
-            .padding(.leading, TemplateWeb.activitiesListPadLeft)
-            .overlay(alignment: .leading) { Rectangle().fill(Palette.border).frame(width: TemplateWeb.activitiesListBorder) }
             .padding(.top, TemplateWeb.activitiesListTop)
         }
-        // .sectionCard
-        .padding(.vertical, Metric.spacing("md")).padding(.horizontal, TemplateWeb.sectionPadX)
+        // .sectionCard (structural levels share edges on phones, matching SessionSectionView).
+        .padding(.vertical, Metric.spacing("md"))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ThemeColor("color-bg-surface"), in: RoundedRectangle(cornerRadius: TemplateWeb.sectionRadius))
         .overlay(RoundedRectangle(cornerRadius: TemplateWeb.sectionRadius).strokeBorder(Palette.border, lineWidth: TemplateWeb.hairline))
@@ -396,56 +379,111 @@ struct TemplateBuilderSheet: View {
     }
 
     private func itemRow(_ item: JSONValue, section index: Int, at itemIndex: Int, count: Int) -> some View {
+        let isCircuit = item["type"]?.string == "circuit"
+        let definition = !isCircuit
+            ? (item["activity_definition_id"]?.string ?? item["activity_id"]?.string).flatMap { id in model.activities.first { $0["id"]?.string == id } }
+            : nil
+        let circuit = isCircuit
+            ? item["circuit_definition_id"]?.string.flatMap { id in model.circuitList.first { $0["id"]?.string == id } }
+            : nil
         let name = itemName(item)
         let plan: JSONValue? = item["prescription"].nonNull
+        let planKey = item["item_key"]?.string ?? "\(index):\(itemIndex)"
+        let isPlanOpen = openPlans.contains(planKey)
+        let planSummary = Prescription.summary(plan)
+        let itemTagIds = (plan?["tags"]?.array ?? []).compactMap(\.string)
         let upDisabled = itemIndex == 0
         let downDisabled = itemIndex == count - 1
-        return HStack(spacing: Metric.spacing("sm")) {
-            VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                FGText(name, size: .sm, weight: .medium)
-                if item["type"]?.string == "circuit" { FGText("Circuit", size: .xxs, tone: .muted) }
-                if let plan { FGText("Plan: \(Prescription.summary(plan))", size: .xs, tone: .secondary) }
+        return VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                HStack(alignment: .top, spacing: Metric.spacing("sm")) {
+                    VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                        FGText(name, size: .sm, weight: .medium)
+                        FGText(isCircuit ? "Circuit" : "Activity", size: .xxs, tone: .muted)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // Align Plan + ↑/↓/× on Row 1, directly under section's 28pt action buttons.
+                    HStack(spacing: Metric.spacing("xs")) {
+                        if definition != nil || circuit != nil {
+                            Button {
+                                if isPlanOpen { openPlans.remove(planKey) } else { openPlans.insert(planKey) }
+                            } label: {
+                                FGText(planSummary.isEmpty ? "Plan" : planSummary, size: .xs, tone: isPlanOpen ? .brand : .primary, weight: .medium)
+                                    .padding(.horizontal, Metric.spacing("sm"))
+                                    .frame(height: TemplateWeb.sectionActionSize)
+                                    .background(isPlanOpen ? AnyShapeStyle(ColorMix("color-brand-primary", TemplateWeb.planActiveTint, "color-bg-surface"))
+                                                : AnyShapeStyle(ThemeColor("color-bg-surface")),
+                                                in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
+                                        .strokeBorder(isPlanOpen ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Palette.border), lineWidth: TemplateWeb.hairline))
+                            }
+                            .buttonStyle(BareButtonStyle())
+                            .fixedSize(horizontal: true, vertical: false)
+                        }
+                        Button { draft.moveItem(section: index, item: itemIndex, up: true) } label: {
+                            FGText("↑", size: .xs, tone: .secondary)
+                                .frame(width: TemplateWeb.sectionActionSize, height: TemplateWeb.sectionActionSize)
+                                .background(upDisabled ? AnyShapeStyle(Color.clear) : AnyShapeStyle(ThemeColor("color-bg-surface")),
+                                            in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
+                                    .strokeBorder(upDisabled ? AnyShapeStyle(Color.clear) : AnyShapeStyle(Palette.border), lineWidth: TemplateWeb.hairline))
+                                .opacity(upDisabled ? TemplateWeb.miniMoveDisabledOpacity : 1)
+                        }
+                        .buttonStyle(BareButtonStyle()).disabled(upDisabled).accessibilityLabel("Move \(name) up")
+                        Button { draft.moveItem(section: index, item: itemIndex, up: false) } label: {
+                            FGText("↓", size: .xs, tone: .secondary)
+                                .frame(width: TemplateWeb.sectionActionSize, height: TemplateWeb.sectionActionSize)
+                                .background(downDisabled ? AnyShapeStyle(Color.clear) : AnyShapeStyle(ThemeColor("color-bg-surface")),
+                                            in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
+                                    .strokeBorder(downDisabled ? AnyShapeStyle(Color.clear) : AnyShapeStyle(Palette.border), lineWidth: TemplateWeb.hairline))
+                                .opacity(downDisabled ? TemplateWeb.miniMoveDisabledOpacity : 1)
+                        }
+                        .buttonStyle(BareButtonStyle()).disabled(downDisabled).accessibilityLabel("Move \(name) down")
+                        Button { draft.sections[index].items.remove(at: itemIndex) } label: {
+                            FGIcon(WebIcons.close, size: TemplateWeb.itemRemoveIcon)
+                        }
+                        .buttonStyle(.fgIcon(.ghost, size: .sm, dimension: TemplateWeb.sectionActionSize))
+                        .accessibilityLabel("Remove activity")
+                    }
+                }
+                if (definition != nil || circuit != nil) && (isPlanOpen || !itemTagIds.isEmpty) {
+                    PlanTagEditor(
+                        catalog: model.tagCatalog.value,
+                        selectedTagIds: itemTagIds,
+                        editable: isPlanOpen
+                    ) { nextTags in
+                        var obj = draft.sections[index].items[itemIndex].object ?? [:]
+                        obj["prescription"] = Prescription.withTags(plan, nextTags) ?? .null
+                        draft.sections[index].items[itemIndex] = .object(obj)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: Metric.spacing("lg")) {
-                // .miniMoveGroup: 20×20 up/down buttons before Plan and remove, matching TemplateBuilderModal.jsx.
-                HStack(spacing: Metric.spacing("xs")) {
-                    Button { draft.moveItem(section: index, item: itemIndex, up: true) } label: {
-                        Text("↑").font(.system(size: TemplateWeb.miniMoveFont))
-                            .frame(width: TemplateWeb.miniMoveSize, height: TemplateWeb.miniMoveSize)
-                            .foregroundStyle(Palette.textSecondary)
-                            .background(upDisabled ? AnyShapeStyle(Color.clear) : AnyShapeStyle(ThemeColor("color-bg-surface")),
-                                        in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
-                                .strokeBorder(upDisabled ? AnyShapeStyle(Color.clear) : AnyShapeStyle(Palette.border), lineWidth: TemplateWeb.hairline))
-                            .opacity(upDisabled ? TemplateWeb.miniMoveDisabledOpacity : 1)
-                    }
-                    .buttonStyle(BareButtonStyle()).disabled(upDisabled).accessibilityLabel("Move \(name) up")
-                    Button { draft.moveItem(section: index, item: itemIndex, up: false) } label: {
-                        Text("↓").font(.system(size: TemplateWeb.miniMoveFont))
-                            .frame(width: TemplateWeb.miniMoveSize, height: TemplateWeb.miniMoveSize)
-                            .foregroundStyle(Palette.textSecondary)
-                            .background(downDisabled ? AnyShapeStyle(Color.clear) : AnyShapeStyle(ThemeColor("color-bg-surface")),
-                                        in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
-                                .strokeBorder(downDisabled ? AnyShapeStyle(Color.clear) : AnyShapeStyle(Palette.border), lineWidth: TemplateWeb.hairline))
-                            .opacity(downDisabled ? TemplateWeb.miniMoveDisabledOpacity : 1)
-                    }
-                    .buttonStyle(BareButtonStyle()).disabled(downDisabled).accessibilityLabel("Move \(name) down")
+            .padding(.vertical, TemplateWeb.activityItemPadY).padding(.horizontal, Metric.spacing("sm"))
+            .background(ThemeColor("color-bg-secondary"))
+
+            if isPlanOpen, definition != nil || circuit != nil {
+                PrescriptionInlineEditor(
+                    isCircuit: isCircuit,
+                    definition: definition,
+                    circuit: circuit,
+                    activities: model.activities,
+                    prescription: plan,
+                    tagCatalog: model.tagCatalog.value,
+                    readOnly: false,
+                    showNoteField: true
+                ) { updated in
+                    var obj = draft.sections[index].items[itemIndex].object ?? [:]
+                    obj["prescription"] = updated ?? .null
+                    draft.sections[index].items[itemIndex] = .object(obj)
                 }
-                Button("Plan") { editingPlan = PlanTarget(section: index, item: itemIndex) }
-                    .buttonStyle(.fg(.secondary, size: .md))
-                Button { draft.sections[index].items.remove(at: itemIndex) } label: {
-                    FGIcon(WebIcons.close, size: TemplateWeb.miniMoveFont)
-                        .foregroundStyle(Palette.danger)
-                        .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, Metric.spacing("sm"))
-                        .background(Palette.danger.opacity(TemplateWeb.removeBgOpacity), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                }
-                .buttonStyle(BareButtonStyle()).accessibilityLabel("Remove activity")
+                .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, Metric.spacing("xs"))
+                .background(Palette.cardAlt)
+                .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: TemplateWeb.hairline) }
+                .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: TemplateWeb.hairline) }
             }
         }
-        .padding(.vertical, TemplateWeb.activityItemPadY).padding(.horizontal, Metric.spacing("md"))
-        .background(ThemeColor("color-bg-secondary"), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
     }
 
     private func sectionSheet(_ editor: SectionEditor) -> some View {
@@ -520,62 +558,20 @@ extension Array {
     subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }
 
-/// TemplateItemPlanEditor: edit an item's default planned sets/rounds and plan note in the template builder.
-private struct TemplateItemPlanSheet: View {
-    let name: String
-    let initial: JSONValue?
-    let save: (JSONValue) -> Void
-    @Environment(\.dismiss) private var dismiss
-    @State private var notes = ""
-    @State private var setsCount = 3
-
-    var body: some View {
-        WebModal(title: "Plan: \(name)", primary: "Save Plan", primaryAction: {
-            var obj = initial?.object ?? [:]
-            let trimmed = notes.trimmingCharacters(in: .whitespacesAndNewlines)
-            obj["notes"] = trimmed.isEmpty ? .null : .string(trimmed)
-            var sets = obj["sets"]?.array ?? []
-            if sets.count < setsCount {
-                while sets.count < setsCount { sets.append(["metrics": .array([])]) }
-            } else if sets.count > setsCount {
-                sets = Array(sets.prefix(setsCount))
-            }
-            obj["sets"] = .array(sets)
-            save(.object(obj))
-        }) {
-            VStack(alignment: .leading, spacing: 14) {
-                Stepper("Planned sets: \(setsCount)", value: $setsCount, in: 1...20)
-                    .font(Metric.font("sm", weight: .semibold))
-                ModalField(label: "Plan note", hint: "Shown at the top of the activity card during the session") {
-                    WebTextField(placeholder: "e.g. Focus on tempo, pause 2s at bottom", text: $notes, multiline: true)
-                }
-            }
-        }
-        .onAppear {
-            notes = initial?["notes"]?.string ?? ""
-            setsCount = max(1, initial?["sets"]?.array?.count ?? 3)
-        }
-    }
-}
-
 private enum TemplateWeb {
     static let colorWidth: CGFloat = 44 // web: client/src/components/modals/TemplateBuilderModal.module.css .colorInput
     static let colorHeight: CGFloat = 36 // web: client/src/components/modals/TemplateBuilderModal.module.css .colorInput
     static let actionHeight: CGFloat = 44 // web: client/src/components/modals/TemplateBuilderModal.module.css .addSectionBtn
     static let hairline: CGFloat = 1 // web: client/src/components/modals/TemplateBuilderModal.module.css .durationSummary
     static let titleRowGap: CGFloat = 10 // web: client/src/components/modals/TemplateBuilderModal.module.css .sectionTitleRow
-    static let sectionPadX: CGFloat = 14 // web: client/src/components/modals/TemplateBuilderModal.module.css .sectionCard
     static let sectionRadius: CGFloat = 6 // web: client/src/components/modals/TemplateBuilderModal.module.css .sectionCard
     static let activitiesListTop: CGFloat = 6 // web: client/src/components/modals/TemplateBuilderModal.module.css .activitiesList
-    static let activitiesListPadLeft: CGFloat = 10 // web: client/src/components/modals/TemplateBuilderModal.module.css .activitiesList
-    static let activitiesListBorder: CGFloat = 2 // web: client/src/components/modals/TemplateBuilderModal.module.css .activitiesList
     static let activityItemPadY: CGFloat = 10 // web: client/src/components/modals/TemplateBuilderModal.module.css .activityItem
-    static let miniMoveSize: CGFloat = 20 // web: client/src/components/modals/TemplateBuilderModal.module.css .miniMoveBtn
-    static let miniMoveFont: CGFloat = 10 // web: client/src/components/modals/TemplateBuilderModal.module.css .miniMoveBtn (--font-size-2xs)
     static let miniMoveDisabledOpacity: Double = 0.3 // web: client/src/components/modals/TemplateBuilderModal.module.css .miniMoveBtn:disabled
-    static let removeBgOpacity: Double = 0.1 // web: client/src/components/modals/TemplateBuilderModal.module.css .removeActivityButton
+    static let itemRemoveIcon: CGFloat = 12 // web: client/src/components/modals/TemplateBuilderModal.jsx CloseIcon
     static let sectionActionSize: CGFloat = 28 // web: client/src/components/modals/TemplateBuilderModal.module.css .sectionActionButton
     static let sectionActionIcon: CGFloat = 13 // web: client/src/components/modals/TemplateBuilderModal.jsx EditPencilIcon/TrashIcon
     static let sectionActionArrow: CGFloat = 12 // web: client/src/components/modals/TemplateBuilderModal.module.css .sectionActionButton (--font-size-xs)
     static let addPromptPadX: CGFloat = 10 // web: client/src/components/modals/TemplateBuilderModal.module.css .addActivityPrompt
+    static let planActiveTint: Double = 12 // web: client/src/components/atoms/Button.module.css .secondary[aria-expanded=true]
 }

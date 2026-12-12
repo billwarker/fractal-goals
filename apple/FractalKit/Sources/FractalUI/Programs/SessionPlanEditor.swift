@@ -75,6 +75,7 @@ struct SessionPlanCard: View {
     @State private var dirty = false
     @State private var saving = false
     @State private var selectedItemKey: String?
+    @State private var tagCatalog: CachedRead?
 
     private var templateId: String { entry["template"]?["id"]?.string ?? "" }
     private var readOnly: Bool { date < model.today }
@@ -156,6 +157,11 @@ struct SessionPlanCard: View {
         .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
         .parityRegion("programs-plan-card")
         .onAppear { sections = entry["sections"]?.array ?? [] }
+        .task {
+            let read = model.makeTagCatalog()
+            tagCatalog = read
+            await read.load()
+        }
     }
 
     private func edit(_ change: ([JSONValue]) -> [JSONValue]) {
@@ -214,8 +220,6 @@ struct SessionPlanCard: View {
         let itemKey = item["item_key"]?.string ?? "\(section):\(index)"
         let isSelected = selectedItemKey == itemKey
         let prescription = item["prescription"].present
-        let metrics = (definition?["metric_definitions"]?.array ?? []).filter { $0["is_active"]?.bool != false }
-        let usesSets = definition?["has_sets"]?.bool == true
         let hasNote = !(prescription?["notes"]?.string ?? "").isEmpty
 
         return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
@@ -261,81 +265,28 @@ struct SessionPlanCard: View {
                     .foregroundStyle(Palette.textSecondary)
                 }
             }
-            let itemTags = item["tags"]?.array ?? prescription?["tags"]?.array ?? []
-            if !itemTags.isEmpty {
-                FlowLayout(spacing: Metric.spacing("xs"), lineSpacing: 4) {
-                    ForEach(itemTags, id: \.self) { tag in
-                        Text(tag["name"]?.string ?? tag.string ?? "")
-                            .font(Metric.font(size: 10, weight: .medium)).foregroundStyle(Palette.textSecondary)
-                            .padding(.horizontal, 6).padding(.vertical, Metric.spacing("2xs"))
-                            .background(Palette.card, in: Capsule())
-                            .overlay(Capsule().strokeBorder(Palette.border))
-                    }
+            let itemTagIds = (prescription?["tags"]?.array ?? []).compactMap(\.string)
+            if !itemTagIds.isEmpty || (!readOnly && loaded && isSelected) {
+                PlanTagEditor(
+                    catalog: tagCatalog?.value,
+                    selectedTagIds: itemTagIds,
+                    editable: !readOnly && loaded && isSelected
+                ) { nextTags in
+                    edit { PlanDraft.setPrescription($0, section: section, item: index, to: Prescription.withTags(prescription, nextTags)) }
                 }
             }
-            if isCircuit {
-                circuitPlanBody(circuit: circuit, prescription: prescription, section: section, index: index)
-            } else if definition != nil, !metrics.isEmpty {
-                if usesSets {
-                    let sets = prescription?["sets"]?.array ?? []
-                    ForEach(Array(sets.enumerated()), id: \.offset) { setIndex, set in
-                        HStack(spacing: 6) {
-                            Text("#\(setIndex + 1)").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textMuted).frame(width: 24, alignment: .leading)
-                            FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: 6) {
-                                ForEach(metrics, id: \.self) { metric in
-                                    inlineMetricField(metric, value: Prescription.entry(set["metrics"]?.array ?? [], metricId: metric["id"]?.string ?? "", splitId: nil),
-                                                      setIndex: setIndex) { number in
-                                        edit { PlanDraft.setPrescription($0, section: section, item: index,
-                                                                         to: Prescription.withSetValue(prescription, set: setIndex, metricId: metric["id"]?.string ?? "",
-                                                                                                       splitId: nil, to: number)) }
-                                    }
-                                }
-                            }
-                            Spacer(minLength: 0)
-                            if !readOnly {
-                                Button { edit { PlanDraft.setPrescription($0, section: section, item: index, to: Prescription.withRemovedSet(prescription, at: setIndex)) } } label: {
-                                    Image(systemName: "xmark").font(.system(size: 11)).foregroundStyle(Palette.textMuted).frame(width: 26, height: 26)
-                                }
-                                .buttonStyle(.plain).accessibilityLabel("Remove set \(setIndex + 1)")
-                            }
-                        }
-                    }
-                    if !readOnly && loaded {
-                        Button {
-                            edit { PlanDraft.setPrescription($0, section: section, item: index, to: Prescription.withAddedSet(prescription)) }
-                        } label: {
-                            Text("+ Add set")
-                                .font(Metric.font("xs", weight: .medium))
-                                .foregroundStyle(Palette.textPrimary)
-                                .padding(.horizontal, 10).padding(.vertical, 6)
-                                .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                } else {
-                    FlowLayout(spacing: 10, lineSpacing: 6) {
-                        ForEach(metrics, id: \.self) { metric in
-                            inlineMetricField(metric, value: Prescription.entry(prescription?["metrics"]?.array ?? [], metricId: metric["id"]?.string ?? "", splitId: nil)) { number in
-                                edit { PlanDraft.setPrescription($0, section: section, item: index,
-                                                                 to: Prescription.withFlatValue(prescription, metricId: metric["id"]?.string ?? "", splitId: nil, to: number)) }
-                            }
-                        }
-                    }
-                }
-            } else if !Prescription.summary(prescription).isEmpty {
-                Text(Prescription.summary(prescription)).font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
-            }
-            if !readOnly && loaded && (isSelected || hasNote) {
-                TextField("Plan note", text: Binding(get: { prescription?["notes"]?.string ?? "" }, set: { text in
-                    edit { PlanDraft.setPrescription($0, section: section, item: index, to: Prescription.withNotes(prescription, text)) }
-                }))
-                .inputFont(12)
-                .padding(.horizontal, Metric.spacing("sm")).frame(minHeight: 32)
-                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
-            } else if let notes = prescription?["notes"]?.string, !notes.isEmpty {
-                Text(notes).font(Metric.font("xs")).italic().foregroundStyle(Palette.textSecondary)
+            PrescriptionInlineEditor(
+                isCircuit: isCircuit,
+                definition: definition,
+                circuit: circuit,
+                activities: model.activities,
+                prescription: prescription,
+                tagCatalog: tagCatalog?.value,
+                readOnly: readOnly || !loaded,
+                showNoteField: !readOnly && loaded && (isSelected || hasNote),
+                notePlaceholder: "Plan note"
+            ) { updated in
+                edit { PlanDraft.setPrescription($0, section: section, item: index, to: updated) }
             }
         }
         .padding(10)
@@ -344,8 +295,158 @@ struct SessionPlanCard: View {
         .contentShape(Rectangle())
         .onTapGesture { selectedItemKey = isSelected ? nil : itemKey }
     }
+}
 
-    @ViewBuilder private func circuitPlanBody(circuit: JSONValue?, prescription: JSONValue?, section: Int, index: Int) -> some View {
+/// Shared inline prescription editor used by both Program Day planning (`SessionPlanCard`)
+/// and the Template Builder (`TemplateBuilderSheet`).
+/// @web prescriptions/PrescriptionEditor
+/// @web prescriptions/CircuitPrescriptionEditor
+/// @web modals/TemplateItemPlanEditor
+struct PrescriptionInlineEditor: View {
+    let isCircuit: Bool
+    let definition: JSONValue?
+    let circuit: JSONValue?
+    let activities: [JSONValue]
+    let prescription: JSONValue?
+    var tagCatalog: JSONValue? = nil
+    var readOnly = false
+    var showNoteField = true
+    var notePlaceholder = "Add a programming note for this activity…"
+    let onChange: (JSONValue?) -> Void
+    @State private var selectedSetIndex: Int?
+
+    var body: some View {
+        let metrics = (definition?["metric_definitions"]?.array ?? []).filter { $0["is_active"]?.bool != false }
+        let usesSets = definition?["has_sets"]?.bool == true
+        let sets = prescription?["sets"]?.array ?? []
+        let activeSetIndex = selectedSetIndex.flatMap { sets.indices.contains($0) ? $0 : nil }
+        let activityTagIds = (prescription?["tags"]?.array ?? []).compactMap(\.string)
+
+        VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+            if isCircuit {
+                circuitPlanBody.padding(.horizontal, Metric.spacing("xs"))
+            } else if definition != nil, !metrics.isEmpty {
+                if usesSets {
+                    ForEach(Array(sets.enumerated()), id: \.offset) { setIndex, set in
+                        let isSelected = activeSetIndex == setIndex
+                        let setTagIds = (set["tags"]?.array ?? []).compactMap(\.string)
+                        let setNote = set["notes"]?.string ?? ""
+                        VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                            if metrics.count > 1 {
+                                HStack(spacing: Metric.spacing("xs")) {
+                                    FGText("S\(setIndex + 1)", size: .xs, tone: .secondary, weight: .semibold)
+                                    Spacer(minLength: 0)
+                                    if isSelected || !setTagIds.isEmpty {
+                                        PlanTagEditor(
+                                            catalog: tagCatalog,
+                                            selectedTagIds: setTagIds,
+                                            inheritedTagIds: activityTagIds,
+                                            editable: !readOnly && isSelected
+                                        ) { nextTags in
+                                            onChange(Prescription.withSetTags(prescription, set: setIndex, nextTags))
+                                        }
+                                    }
+                                    if !readOnly { removeSetButton(at: setIndex) }
+                                }
+                                ForEach(metrics, id: \.self) { metric in
+                                    inlineMetricField(metric, value: Prescription.entry(set["metrics"]?.array ?? [], metricId: metric["id"]?.string ?? "", splitId: nil),
+                                                      setIndex: setIndex) { number in
+                                        onChange(Prescription.withSetValue(prescription, set: setIndex, metricId: metric["id"]?.string ?? "", splitId: nil, to: number))
+                                    }
+                                }
+                            } else {
+                                HStack(spacing: Metric.spacing("xs")) {
+                                    FGText("S\(setIndex + 1)", size: .xs, tone: .secondary, weight: .semibold)
+                                        .frame(width: PlanEditorWeb.setLabelWidth, alignment: .leading)
+                                    ForEach(metrics, id: \.self) { metric in
+                                        inlineMetricField(metric, value: Prescription.entry(set["metrics"]?.array ?? [], metricId: metric["id"]?.string ?? "", splitId: nil),
+                                                          setIndex: setIndex) { number in
+                                            onChange(Prescription.withSetValue(prescription, set: setIndex, metricId: metric["id"]?.string ?? "", splitId: nil, to: number))
+                                        }
+                                    }
+                                    Spacer(minLength: 0)
+                                    if !readOnly { removeSetButton(at: setIndex) }
+                                }
+                                if isSelected || !setTagIds.isEmpty {
+                                    PlanTagEditor(
+                                        catalog: tagCatalog,
+                                        selectedTagIds: setTagIds,
+                                        inheritedTagIds: activityTagIds,
+                                        editable: !readOnly && isSelected
+                                    ) { nextTags in
+                                        onChange(Prescription.withSetTags(prescription, set: setIndex, nextTags))
+                                    }
+                                }
+                            }
+                            if !isSelected && !setNote.isEmpty {
+                                FGText(setNote, size: .xs, tone: .muted).italic()
+                            }
+                        }
+                        .padding(.vertical, Metric.spacing("xs"))
+                        .padding(.horizontal, Metric.spacing("xs"))
+                        .background(isSelected ? AnyShapeStyle(ColorMix("color-brand-success", PlanEditorWeb.selectedTintPct, "transparent")) : AnyShapeStyle(Color.clear),
+                                    in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
+                            .strokeBorder(isSelected ? AnyShapeStyle(Palette.success) : AnyShapeStyle(Color.clear), lineWidth: PlanEditorWeb.hairline))
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            guard !readOnly else { return }
+                            selectedSetIndex = isSelected ? nil : setIndex
+                        }
+                    }
+                    if !readOnly {
+                        Button("+ Add set") {
+                            onChange(Prescription.withAddedSet(prescription))
+                        }
+                        .buttonStyle(.fg(.secondary, size: .sm))
+                        .padding(.horizontal, Metric.spacing("xs"))
+                        .padding(.top, Metric.spacing("2xs"))
+                    }
+                } else {
+                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                        ForEach(metrics, id: \.self) { metric in
+                            inlineMetricField(metric, value: Prescription.entry(prescription?["metrics"]?.array ?? [], metricId: metric["id"]?.string ?? "", splitId: nil)) { number in
+                                onChange(Prescription.withFlatValue(prescription, metricId: metric["id"]?.string ?? "", splitId: nil, to: number))
+                            }
+                        }
+                    }
+                    .padding(.horizontal, Metric.spacing("xs"))
+                }
+            } else if !Prescription.summary(prescription).isEmpty {
+                FGText(Prescription.summary(prescription), size: .xs, tone: .muted)
+                    .padding(.horizontal, Metric.spacing("xs"))
+            }
+            if !readOnly && showNoteField {
+                let placeholder = activeSetIndex.map { "Add a programming note for set \($0 + 1)…" }
+                    ?? (usesSets ? "Add a programming note for this activity, or pick a set…" : notePlaceholder)
+                let noteBinding = Binding<String>(
+                    get: {
+                        if let idx = activeSetIndex { return sets[idx]["notes"]?.string ?? "" }
+                        return prescription?["notes"]?.string ?? ""
+                    },
+                    set: { text in
+                        if let idx = activeSetIndex {
+                            onChange(Prescription.withSetNotes(prescription, set: idx, text))
+                        } else {
+                            onChange(Prescription.withNotes(prescription, text))
+                        }
+                    }
+                )
+                TextField(placeholder, text: noteBinding)
+                    .inputFont(PlanEditorWeb.noteFont)
+                    .padding(.horizontal, Metric.spacing("sm")).frame(minHeight: PlanEditorWeb.noteHeight)
+                    .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: PlanEditorWeb.hairline))
+                    .padding(.horizontal, Metric.spacing("xs"))
+                    .padding(.top, Metric.spacing("2xs"))
+            } else if let notes = prescription?["notes"]?.string, !notes.isEmpty {
+                FGText(notes, size: .xs, tone: .secondary).italic()
+                    .padding(.horizontal, Metric.spacing("xs"))
+            }
+        }
+    }
+
+    @ViewBuilder private var circuitPlanBody: some View {
         let rounds = prescription?["rounds"]?.array ?? []
         let slots = circuit?["slots"]?.array ?? []
         VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
@@ -354,9 +455,9 @@ struct SessionPlanCard: View {
                     HStack {
                         Text("Round \(rIdx + 1)").font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textSecondary)
                         Spacer()
-                        if !readOnly && loaded {
+                        if !readOnly {
                             Button {
-                                edit { PlanDraft.setPrescription($0, section: section, item: index, to: Prescription.withRemovedRound(prescription, at: rIdx)) }
+                                onChange(Prescription.withRemovedRound(prescription, at: rIdx))
                             } label: {
                                 Image(systemName: "xmark").font(.system(size: 11)).foregroundStyle(Palette.textMuted).frame(width: 24, height: 24)
                             }
@@ -366,19 +467,18 @@ struct SessionPlanCard: View {
                     let roundActs = round["activities"]?.array ?? []
                     ForEach(Array(slots.enumerated()), id: \.offset) { _, slot in
                         let slotId = slot["id"]?.string ?? ""
-                        let actDef = slot["activity_definition_id"]?.string.flatMap { id in model.activities.first { $0["id"]?.string == id } }
+                        let actDef = slot["activity_definition_id"]?.string.flatMap { id in activities.first { $0["id"]?.string == id } }
                         let slotMetrics = (actDef?["metric_definitions"]?.array ?? []).filter { $0["is_active"]?.bool != false }
                         let entries = roundActs.first { $0["slot_id"]?.string == slotId }?["metrics"]?.array ?? []
                         VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                             Text(actDef?["name"]?.string ?? slot["name"]?.string ?? "Activity")
                                 .font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textPrimary)
                             if !slotMetrics.isEmpty {
-                                FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: 4) {
+                                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                                     ForEach(slotMetrics, id: \.self) { metric in
                                         inlineMetricField(metric, value: Prescription.entry(entries, metricId: metric["id"]?.string ?? "", splitId: nil)) { number in
-                                            edit { PlanDraft.setPrescription($0, section: section, item: index,
-                                                                             to: Prescription.withCircuitRoundValue(prescription, round: rIdx, slotId: slotId,
-                                                                                                                    metricId: metric["id"]?.string ?? "", splitId: nil, to: number)) }
+                                            onChange(Prescription.withCircuitRoundValue(prescription, round: rIdx, slotId: slotId,
+                                                                                        metricId: metric["id"]?.string ?? "", splitId: nil, to: number))
                                         }
                                     }
                                 }
@@ -390,9 +490,9 @@ struct SessionPlanCard: View {
                 .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                 .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
             }
-            if !readOnly && loaded {
+            if !readOnly {
                 Button {
-                    edit { PlanDraft.setPrescription($0, section: section, item: index, to: Prescription.withAddedRound(prescription)) }
+                    onChange(Prescription.withAddedRound(prescription))
                 } label: {
                     Text("+ Add round")
                         .font(Metric.font("xs", weight: .medium))
@@ -406,6 +506,17 @@ struct SessionPlanCard: View {
         }
     }
 
+    private func removeSetButton(at setIndex: Int) -> some View {
+        Button {
+            selectedSetIndex = nil
+            onChange(Prescription.withRemovedSet(prescription, at: setIndex))
+        } label: {
+            FGIcon(WebIcons.close, size: PlanEditorWeb.removeIconSize)
+        }
+        .buttonStyle(.fgIcon(.ghost, size: .sm, dimension: PlanEditorWeb.removeButtonSize))
+        .accessibilityLabel("Remove set \(setIndex + 1)")
+    }
+
     /// Inline metric row matching mobile web: `Form [ 9 v ] Rating` or `Reps [ 10 ] Count`.
     private func inlineMetricField(_ metric: JSONValue, value: Double?, setIndex: Int? = nil,
                                    set: @escaping (Double?) -> Void) -> some View {
@@ -414,7 +525,7 @@ struct SessionPlanCard: View {
                 .font(Metric.font("xs"))
                 .foregroundStyle(Palette.textSecondary)
             // PrescriptionEditor's field name: "Set 2 planned Reps", "planned Bars".
-            PlanValueField(metric: metric, value: value, readOnly: readOnly || !loaded, commit: set,
+            PlanValueField(metric: metric, value: value, readOnly: readOnly, commit: set,
                            spokenName: "\(setIndex.map { "Set \($0 + 1) " } ?? "")planned \(metric["name"]?.string ?? "")")
             if let unit = metric["unit"]?.string, !unit.isEmpty {
                 Text(unit)
@@ -491,4 +602,167 @@ struct PlanValueField: View {
                 }
         }
     }
+}
+
+/// Interactive tag editor for planned activities and sets, backed by the fractal's tag catalog.
+/// @web prescriptions/PlanTagEditor
+struct PlanTagEditor: View {
+    let catalog: JSONValue?
+    let selectedTagIds: [String]
+    var inheritedTagIds: [String] = []
+    let editable: Bool
+    let onChange: ([String]) -> Void
+    @State private var picking = false
+    @State private var search = ""
+
+    private var allTags: [JSONValue] { catalog?["tags"]?.array ?? [] }
+    private var families: [JSONValue] { catalog?["families"]?.array ?? [] }
+
+    private var resolvedTags: [JSONValue] {
+        let byId = Dictionary(allTags.compactMap { tag in tag["id"]?.string.map { ($0, tag) } }, uniquingKeysWith: { first, _ in first })
+        return selectedTagIds.map { id in byId[id] ?? ["id": .string(id), "name": .string(id)] }
+    }
+
+    private var groups: [(key: String, label: String, single: Bool, tags: [JSONValue])] {
+        let inherited = Set(inheritedTagIds)
+        let needle = search.trimmingCharacters(in: .whitespaces).lowercased()
+        let visible = allTags.filter { tag in
+            let id = tag["id"]?.string ?? ""
+            return (tag["archived"]?.bool != true || selectedTagIds.contains(id))
+                && !inherited.contains(id)
+                && (needle.isEmpty || (tag["name"]?.string ?? "").lowercased().contains(needle))
+        }
+        let order = { (a: JSONValue, b: JSONValue) -> Bool in
+            let (x, y) = (a["sort_order"]?.number ?? 0, b["sort_order"]?.number ?? 0)
+            if x != y { return x < y }
+            return (a["name"]?.string ?? "").localizedCompare(b["name"]?.string ?? "") == .orderedAscending
+        }
+        let sorted = families.sorted(by: order)
+        let familyIds = Set(sorted.compactMap { $0["id"]?.string })
+        var result = sorted.map { family in
+            (key: family["id"]?.string ?? "", label: family["name"]?.string ?? "", single: family["single_select"]?.bool == true,
+             tags: visible.filter { $0["family_id"]?.string == family["id"]?.string }.sorted(by: order))
+        }
+        result.append((key: "other", label: sorted.isEmpty ? "Tags" : "Other tags", single: false,
+                       tags: visible.filter { !familyIds.contains($0["family_id"]?.string ?? "") }.sorted(by: order)))
+        return result.filter { !$0.tags.isEmpty }
+    }
+
+    var body: some View {
+        FlowLayout(spacing: TagPickerWeb.rowGap, lineSpacing: TagPickerWeb.rowGap) {
+            if editable {
+                AddTagButton { picking = true }
+            }
+            ForEach(Array(resolvedTags.enumerated()), id: \.offset) { _, tag in TagChip(tag: tag) }
+        }
+        .fgDropdown(isPresented: $picking, width: TagPickerWeb.width, margin: TagPickerWeb.margin) {
+            pickerContent
+        }
+    }
+
+    private var pickerContent: some View {
+        VStack(alignment: .leading, spacing: .zero) {
+            HStack(spacing: Metric.spacing("sm")) {
+                FGText("CHOOSE TAGS", size: .xxs, tone: .secondary, weight: .bold)
+                Spacer(minLength: 0)
+                Button { picking = false } label: {
+                    FGIcon(WebIcons.close, size: TagPickerWeb.closeGlyph)
+                }
+                .buttonStyle(.fgIcon(.ghost, size: .sm, dimension: TagPickerWeb.closeSide))
+                .accessibilityLabel("Close tag picker")
+            }
+            .padding(.top, Metric.spacing("2xs")).padding(.horizontal, Metric.spacing("2xs")).padding(.bottom, Metric.spacing("sm"))
+            let assignable = allTags.filter { $0["archived"]?.bool != true }.count - inheritedTagIds.count
+            if assignable > PlanEditorWeb.searchThreshold {
+                TextField("Search tags", text: $search)
+                    .inputFont(PlanEditorWeb.noteFont)
+                    .padding(.vertical, Metric.spacing("xs")).padding(.horizontal, Metric.spacing("sm"))
+                    .frame(minHeight: TagPickerWeb.fieldMinHeight)
+                    .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: PlanEditorWeb.hairline))
+                    .padding(.bottom, TagPickerWeb.rowGap)
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                    let sections = groups
+                    ForEach(Array(sections.enumerated()), id: \.element.key) { index, group in
+                        VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                            HStack(alignment: .firstTextBaseline, spacing: TagPickerWeb.rowGap) {
+                                FGText(group.label.uppercased(), size: .xxs, tone: .muted, weight: .bold)
+                                if group.single { FGText("Single select", size: .xxs, tone: .muted, weight: .medium) }
+                            }
+                            .padding(.horizontal, Metric.spacing("sm")).padding(.bottom, Metric.spacing("2xs"))
+                            ForEach(Array(group.tags.enumerated()), id: \.offset) { _, tag in tagRow(tag, single: group.single) }
+                        }
+                        .padding(.top, index > 0 ? Metric.spacing("sm") : 0)
+                        .overlay(alignment: .top) { if index > 0 { Rectangle().fill(Palette.border).frame(height: PlanEditorWeb.hairline) } }
+                        .padding(.top, index > 0 ? Metric.spacing("sm") : 0)
+                    }
+                    if sections.isEmpty {
+                        FGText(search.isEmpty ? "No existing tags" : "No matching tags", size: .xs, tone: .muted)
+                            .padding(.vertical, TagPickerWeb.emptyPadV).padding(.horizontal, Metric.spacing("sm"))
+                    }
+                }
+                .padding(.top, Metric.spacing("2xs")).padding(.bottom, Metric.spacing("sm"))
+            }
+            .frame(maxHeight: TagPickerWeb.optionsMaxHeight)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(Metric.spacing("sm"))
+        .background(ThemeColor("color-bg-secondary"), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: PlanEditorWeb.hairline))
+        .shadow(color: .black.opacity(TagPickerWeb.shadowOpacity), radius: PlanEditorWeb.shadowRadius, y: PlanEditorWeb.shadowY)
+    }
+
+    private func tagRow(_ tag: JSONValue, single: Bool) -> some View {
+        let id = tag["id"]?.string ?? ""
+        let on = selectedTagIds.contains(id)
+        let color = tag["color"]?.string.map { Color(hex: $0) } ?? Palette.success.color(dark: false)
+        return Button {
+            onChange(SessionDetailModel.toggle(selectedTagIds, tag: tag, families: families, catalog: allTags))
+        } label: {
+            HStack(spacing: Metric.spacing("sm")) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: single ? PlanEditorWeb.radioRadius : PlanEditorWeb.checkRadius)
+                        .fill(on ? AnyShapeStyle(color) : AnyShapeStyle(Palette.input))
+                    RoundedRectangle(cornerRadius: single ? PlanEditorWeb.radioRadius : PlanEditorWeb.checkRadius)
+                        .strokeBorder(on ? AnyShapeStyle(color) : AnyShapeStyle(ThemeColor("color-border-hover")), lineWidth: PlanEditorWeb.hairline)
+                    if on {
+                        if single {
+                            Circle().fill(Color.white).frame(width: TagPickerWeb.radioDot, height: TagPickerWeb.radioDot)
+                        } else {
+                            FGIcon(WebIcons.check, size: PlanEditorWeb.checkIconSize, strokeWidth: PlanEditorWeb.checkStroke).foregroundStyle(Color.white)
+                        }
+                    }
+                }
+                .frame(width: TagPickerWeb.mark, height: TagPickerWeb.mark)
+                Circle().fill(color).frame(width: TagPickerWeb.dot, height: TagPickerWeb.dot)
+                FGText("\(tag["name"]?.string ?? "")\(tag["archived"]?.bool == true ? " (archived)" : "")", size: .xs, tone: on ? .primary : .secondary)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, Metric.spacing("xs")).padding(.horizontal, Metric.spacing("sm"))
+            .frame(minHeight: TagPickerWeb.optionMinHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(BareButtonStyle())
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+private enum PlanEditorWeb {
+    static let hairline: CGFloat = 1 // web: client/src/components/prescriptions/PrescriptionEditor.module.css .setBlock
+    static let setLabelWidth: CGFloat = 24 // web: client/src/components/prescriptions/PrescriptionEditor.module.css .setToggle
+    static let selectedTintPct: Double = 10 // web: client/src/components/prescriptions/PrescriptionEditor.module.css .setBlockSelected
+    static let removeButtonSize: CGFloat = 28 // web: client/src/components/prescriptions/PrescriptionEditor.module.css .rowActionSpacer
+    static let removeIconSize: CGFloat = 12 // web: client/src/components/prescriptions/PrescriptionEditor.jsx CloseIcon
+    static let noteFont: CGFloat = 12 // web: client/src/components/prescriptions/PrescriptionEditor.module.css .composerInput (--font-size-xs)
+    static let noteHeight: CGFloat = 32 // web: client/src/components/prescriptions/PrescriptionEditor.module.css .composerInput
+    static let searchThreshold = 5 // web: client/src/components/sessionDetail/ActivityTagEditor.jsx picker search threshold
+    static let shadowRadius: CGFloat = 15 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .picker
+    static let shadowY: CGFloat = 12 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .picker
+    static let radioRadius: CGFloat = 6.5 // web: client/src/components/atoms/Input.jsx radio border-radius
+    static let checkRadius: CGFloat = 2.5 // web: client/src/components/atoms/Input.jsx checkbox border-radius
+    static let checkIconSize: CGFloat = 10 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .pickerOption
+    static let checkStroke: CGFloat = 3 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .pickerOption
 }

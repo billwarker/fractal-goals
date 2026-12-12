@@ -126,7 +126,7 @@
     min-height: 30px;
     padding: 6px var(--spacing-sm);
     font: inherit;
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-xs) !important;
     color: var(--color-text-primary);
     background: var(--color-bg-input);
     border: 1px solid var(--color-border-input);
@@ -394,4 +394,141 @@
 
 .roundSlotField .valueInput {
     width: 64px;
+}
+
+.mobileMetricLabel {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .setTable {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xs);
+        overflow-x: visible;
+    }
+
+    .setTable .headerRow {
+        display: none;
+    }
+
+    /* Keep sets flat (no nested card border when unselected) and pull the selection border
+       out by 4px so set labels and the remove × align flush with the activity row above. */
+    .setTable .setBlock {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--spacing-xs);
+        margin-inline: calc(-1 * var(--spacing-xs));
+        padding: var(--spacing-xs);
+        border-color: transparent;
+    }
+
+    .setTable .setBlockSelected,
+    .setTable .setBlockSelected:hover {
+        border-color: var(--color-brand-success);
+    }
+
+    .setTable .setRow {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--spacing-xs) var(--spacing-sm);
+    }
+
+    .setTable .setToggle {
+        grid-column: 1;
+        grid-row: 1;
+        min-width: 22px;
+    }
+
+    .setTable .setRow > button:last-child,
+    .setTable .setRow > .rowActionSpacer {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+        width: 28px;
+        height: 28px;
+        min-width: 28px;
+        min-height: 28px;
+    }
+
+    /* Single-metric sets stay on one compact row like iOS: `S1  Hold Time [ — ] Seconds  ×`. */
+    .setTable .setRow:not(:has(.valueCell ~ .valueCell)) {
+        row-gap: 0;
+    }
+
+    .setTable .setRow:not(:has(.valueCell ~ .valueCell)) .valueCell {
+        grid-column: 2;
+        grid-row: 1;
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xs);
+    }
+
+    .setTable .setRow:not(:has(.valueCell ~ .valueCell)) .mobileMetricLabel {
+        display: inline;
+        flex: 0 0 auto;
+        font-size: var(--font-size-xs);
+        color: var(--color-text-secondary);
+        white-space: nowrap;
+    }
+
+    .setTable .setRow:not(:has(.valueCell ~ .valueCell)) .setExtras {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-content: flex-start;
+    }
+
+    .setTable .setRow:not(:has(.valueCell ~ .valueCell)) .setExtras > * {
+        margin-top: var(--spacing-xs);
+    }
+
+    /* Multi-metric sets stack each metric on its own row with tags in the top header row. */
+    .setTable .setRow:has(.valueCell ~ .valueCell) .setExtras {
+        grid-column: 2;
+        grid-row: 1;
+        justify-content: flex-end;
+    }
+
+    .setTable .setRow:has(.valueCell ~ .valueCell) .valueCell {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+    }
+
+    .setTable .setRow:has(.valueCell ~ .valueCell) .mobileMetricLabel {
+        display: block;
+        flex: 0 0 auto;
+        min-width: 84px;
+        max-width: 42%;
+        font-size: var(--font-size-xs);
+        color: var(--color-text-secondary);
+        overflow-wrap: anywhere;
+    }
+
+    .setTable .valueInput {
+        flex: 0 1 72px;
+        min-width: 56px;
+        max-width: 96px;
+    }
+
+    .setTable .setRow:has(.valueCell ~ .valueCell) .valueInput {
+        flex: 1 1 64px;
+        max-width: none;
+    }
+
+    .setTable .setNote {
+        grid-column: 1 / -1;
+    }
+
+    .flatRow {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .flatField {
+        flex: 0 0 auto;
+    }
 }

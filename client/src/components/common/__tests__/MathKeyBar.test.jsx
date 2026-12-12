@@ -39,6 +39,8 @@ describe('MathKeyBar', () => {
     it('opens operator keys under a number field from the +− button beside it on a touch screen', () => {
         mockPointer(true);
         const { input } = renderEditor();
+        // Before focus, the +− toggle stays hidden so unfocused metric fields stay clean.
+        expect(screen.queryByRole('button', { name: 'Show math keys' })).not.toBeInTheDocument();
         // Focusing alone opens nothing: the keys come when asked for.
         fireEvent.focus(input);
         expect(screen.queryByRole('toolbar', { name: 'Math keys' })).not.toBeInTheDocument();
@@ -53,6 +55,7 @@ describe('MathKeyBar', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Show math keys' }));
         fireEvent.blur(input);
         expect(screen.queryByRole('toolbar', { name: 'Math keys' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Show math keys' })).not.toBeInTheDocument();
     });
 
     it('stays away on a mouse and keyboard', () => {

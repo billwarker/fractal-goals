@@ -357,18 +357,7 @@ struct CircuitTagRow: View {
         if editable || !tags.isEmpty {
             FlowLayout(spacing: TagPickerWeb.rowGap, lineSpacing: TagPickerWeb.rowGap) {
                 if editable {
-                    Button { picking = true } label: {
-                        HStack(spacing: Metric.spacing("xs")) {
-                            FGText("+", size: .lg, tone: .success, weight: .semibold)
-                            FGText("Tag", size: .xxs, tone: .secondary, weight: .medium)
-                        }
-                        .padding(.vertical, Metric.spacing("2xs")).padding(.horizontal, Metric.spacing("sm"))
-                        .frame(minHeight: TagPickerWeb.addTagHeight)
-                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(roundId == nil ? "Add circuit tag" : "Add round tag")
+                    AddTagButton(accessibilityLabel: roundId == nil ? "Add circuit tag" : "Add round tag") { picking = true }
                 }
                 ForEach(Array(tags.enumerated()), id: \.offset) { _, tag in TagChip(tag: tag) }
             }

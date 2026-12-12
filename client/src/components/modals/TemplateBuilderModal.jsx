@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useParams } from 'react-router-dom';
 
 import styles from './TemplateBuilderModal.module.css';
 import Modal from '../atoms/Modal';
@@ -19,10 +20,11 @@ import CircuitBuilderModal from '../circuits/CircuitBuilderModal';
 import EmptyState from '../common/EmptyState';
 import SectionHeader from '../common/SectionHeader';
 import SessionTemplateNameBadge from '../common/SessionTemplateNameBadge';
+import PlanTagEditor from '../prescriptions/PlanTagEditor';
 import TemplateItemPlanEditor from './TemplateItemPlanEditor';
 import useTemplateItemPlans from './useTemplateItemPlans';
 
-import { summarizePrescription } from '../../utils/prescriptionModel';
+import { summarizePrescription, withCircuitTags, withPrescriptionTags } from '../../utils/prescriptionModel';
 import { prepareCircuitDefinitionCopy, prepareCircuitDefinitionDraft } from '../../utils/circuitDefinition';
 import ModalBackdrop from '../atoms/ModalBackdrop';
 import MobileSelectorSheet from '../common/MobileSelectorSheet';
@@ -120,6 +122,7 @@ function TemplateBuilderModalContent({
     };
 
     const isMobile = useIsMobile();
+    const { rootId } = useParams();
     const resetActivityPicker = () => {
         setShowActivityModal(false);
         setSelectedSectionIndex(null);
@@ -455,13 +458,41 @@ function TemplateBuilderModalContent({
                                                             <div className={styles.activityItem}>
                                                                 <div className={styles.activityInfo}>
                                                                     <div className={styles.activityName}>{activity.name}</div>
-                                                                    {activity.type && (
-                                                                        <div className={styles.activityType}>
-                                                                            {activity.type}
-                                                                        </div>
-                                                                    )}
+                                                                    <div className={styles.activityType}>
+                                                                        {isTemplateCircuitItem(activity) ? 'Circuit' : 'Activity'}
+                                                                    </div>
                                                                 </div>
                                                                 <div className={styles.activityActions}>
+                                                                    <PlanTagEditor
+                                                                        rootId={canPlan ? rootId : null}
+                                                                        definition={planDefinition}
+                                                                        scopeId={planCircuit?.id}
+                                                                        tagIds={activity.prescription?.tags || []}
+                                                                        editable={isPlanOpen}
+                                                                        scopeLabel={planCircuit ? 'Circuit tags' : null}
+                                                                        onChangeTags={(tagIds) => updatePrescription(
+                                                                            sectionIndex,
+                                                                            activityIndex,
+                                                                            (planCircuit ? withCircuitTags : withPrescriptionTags)(
+                                                                                activity.prescription,
+                                                                                tagIds,
+                                                                            ),
+                                                                        )}
+                                                                    />
+                                                                </div>
+                                                                <div className={styles.activityTrailingControls}>
+                                                                    {canPlan && (
+                                                                        <Button
+                                                                            size="sm"
+                                                                            variant="secondary"
+                                                                            className={styles.planToggle}
+                                                                            onClick={() => togglePlan(planKey)}
+                                                                            aria-expanded={isPlanOpen}
+                                                                            title="Planned values and notes"
+                                                                        >
+                                                                            {summarizePrescription(activity.prescription) || 'Plan'}
+                                                                        </Button>
+                                                                    )}
                                                                     <div className={styles.miniMoveGroup}>
                                                                         <Button unstyled
                                                                             type="button"
@@ -490,25 +521,13 @@ function TemplateBuilderModalContent({
                                                                             ↓
                                                                         </Button>
                                                                     </div>
-                                                                    {canPlan && (
-                                                                        <Button
-                                                                            size="sm"
-                                                                            variant="secondary"
-                                                                            className={styles.planToggle}
-                                                                            onClick={() => togglePlan(planKey)}
-                                                                            aria-expanded={isPlanOpen}
-                                                                            title="Planned values and notes"
-                                                                        >
-                                                                            {summarizePrescription(activity.prescription) || 'Plan'}
-                                                                        </Button>
-                                                                    )}
                                                                     <Button unstyled
                                                                         type="button"
                                                                         onClick={() => handleRemoveActivity(sectionIndex, activityIndex)}
                                                                         className={styles.removeActivityButton}
                                                                         aria-label="Remove activity"
                                                                     >
-                                                                        <CloseIcon size={14} />
+                                                                        <CloseIcon size={12} />
                                                                     </Button>
                                                                 </div>
                                                             </div>

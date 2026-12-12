@@ -76,6 +76,7 @@ extension View {
 
 private struct SpecText: ViewModifier {
     let box: SpecBox
+    var foreground: SpecColor? = nil
 
     func body(content: Content) -> some View {
         // The web gives every line its full line height, half the difference above the text and half
@@ -83,7 +84,7 @@ private struct SpecText: ViewModifier {
         content
             .font(box.font)
             .tracking(box.letterSpacing ?? 0)
-            .foregroundStyle(box.foreground)
+            .foregroundStyle(foreground ?? box.foreground)
             .lineSpacing(box.lineSpacing)
             .padding(.vertical, box.leading / 2)
     }
@@ -96,8 +97,8 @@ extension View {
     }
 
     /// Sets text as the web sets it in a measured box: typeface, size, weight, colour and line height.
-    func specText(_ box: SpecBox) -> some View {
-        modifier(SpecText(box: box))
+    func specText(_ box: SpecBox, foreground: SpecColor? = nil) -> some View {
+        modifier(SpecText(box: box, foreground: foreground))
     }
 
     /// Type and colour only, for a one-line control whose height the box sets.

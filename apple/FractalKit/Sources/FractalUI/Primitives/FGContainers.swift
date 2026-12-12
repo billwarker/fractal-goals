@@ -86,7 +86,7 @@ struct FGText: View {
         let box = ComponentSpecs.named("text.\(size.rawValue)").root
         let color = tone == .primary ? box.foreground : ComponentSpecs.named("text.md.\(tone.rawValue)").root.foreground
         let fontWeight = weight == .normal ? box.weight : ComponentSpecs.named("text.md.\(weight.rawValue)").root.weight
-        Text(text).specText(box).fontWeight(fontWeight).foregroundStyle(color)
+        Text(text).specText(box, foreground: color).fontWeight(fontWeight)
     }
 }
 

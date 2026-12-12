@@ -94,6 +94,28 @@ public enum Prescription {
 
     public static func withNotes(_ value: JSONValue?, _ notes: String) -> JSONValue? { with(value, "notes", .string(notes)) }
 
+    public static func withTags(_ value: JSONValue?, _ tagIds: [String]) -> JSONValue? {
+        with(value, "tags", .array(tagIds.map(JSONValue.string)))
+    }
+
+    public static func withSetNotes(_ value: JSONValue?, set index: Int, _ notes: String) -> JSONValue? {
+        var sets = value?["sets"]?.array ?? []
+        guard sets.indices.contains(index) else { return value }
+        var row = sets[index].object ?? ["metrics": []]
+        row["notes"] = .string(notes)
+        sets[index] = .object(row)
+        return with(value, "sets", .array(sets))
+    }
+
+    public static func withSetTags(_ value: JSONValue?, set index: Int, _ tagIds: [String]) -> JSONValue? {
+        var sets = value?["sets"]?.array ?? []
+        guard sets.indices.contains(index) else { return value }
+        var row = sets[index].object ?? ["metrics": []]
+        row["tags"] = .array(tagIds.map(JSONValue.string))
+        sets[index] = .object(row)
+        return with(value, "sets", .array(sets))
+    }
+
     public static func withSetValue(_ value: JSONValue?, set index: Int, metricId: String, splitId: String?, to number: Double?) -> JSONValue? {
         var sets = value?["sets"]?.array ?? []
         while sets.count <= index { sets.append(["metrics": []]) }
