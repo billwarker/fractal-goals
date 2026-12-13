@@ -209,7 +209,7 @@ struct SessionDetailsPane: View {
                 }
             }
             if model.goalsViewStale { FGText("Showing what this phone kept. Connect to refresh.", size: .xs, tone: .muted) }
-            if let view = model.goalsView, let tree = view["goal_tree"].present {
+            if let view = model.effectiveGoalsView, let tree = view["goal_tree"].present {
                 let shown = Set(["automatic_goal_ids", "manual_goal_ids", "session_goal_ids"].flatMap { view[$0]?.array?.compactMap(\.string) ?? [] })
                 let rows = Self.rows(tree, shown: shown)
                 let scopedId = model.scopedGoal?["id"]?.string
@@ -234,12 +234,14 @@ struct SessionDetailsPane: View {
                     .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
             }
         }
+        .task(id: "\(model.instances.count)-\(model.session?["updated_at"]?.string ?? "")") {
+            await model.reloadGoalsView()
+        }
         .fgModal(isPresented: $adjustingScope) {
-            let currentIds = model.goalsView?["manual_goal_ids"]?.array?.compactMap(\.string)
-                ?? model.session?["attributes"]?["goal_ids"]?.array?.compactMap(\.string) ?? []
-            let lockedIds = model.goalsView?["automatic_goal_ids"]?.array?.compactMap(\.string) ?? []
+            let currentIds = model.manualGoalIds
+            let lockedIds = model.effectiveGoalsView?["automatic_goal_ids"]?.array?.compactMap(\.string) ?? []
             let fromModel = model.goals.isEmpty ? [] : GoalTree(rootId: model.rootId, goals: Array(model.goals.values), levels: model.levels).nodes.map { ($0.goal, $0.depth) }
-            let allRows = fromModel.isEmpty ? (model.goalsView?["goal_tree"].map { Self.allTreeOptions($0) } ?? []) : fromModel
+            let allRows = fromModel.isEmpty ? (model.effectiveGoalsView?["goal_tree"].map { Self.allTreeOptions($0) } ?? []) : fromModel
             FGGoalPickerModal(variant: .associate, title: "Adjust Session Goal Scope", options: allRows,
                               levels: model.levels, initial: currentIds, lockedGoalIds: lockedIds,
                               lockedGoalLabel: "Included by session activities",
@@ -247,9 +249,7 @@ struct SessionDetailsPane: View {
                               initialHideCompleted: true,
                               apply: { chosen in
                 run {
-                    _ = try await OnlineAction.send(app, "PUT", "\(model.rootId)/sessions/\(model.sessionId)",
-                                                    body: ["goal_ids": .array(chosen.map(JSONValue.string))])
-                    await app.syncNow()
+                    try await model.updateSessionScope(goalIds: chosen)
                 }
             }, close: { adjustingScope = false })
         }
@@ -261,9 +261,7 @@ struct SessionDetailsPane: View {
                 guard !trimmed.isEmpty else { return }
                 addingSubGoalFor = nil
                 run {
-                    _ = try await OnlineAction.send(app, "POST", "\(model.rootId)/goals",
-                                                    body: ["name": .string(trimmed), "parent_id": .string(parentId)])
-                    await app.syncNow()
+                    try await model.createSubGoal(name: trimmed, parentId: parentId)
                 }
             }
             Button("Cancel", role: .cancel) {}
@@ -773,7 +771,7 @@ struct ProgressChartCard: View {
 
     private var goalThresholds: [(label: String, value: Double)] {
         guard showGoalLines, let actId = instance["activity_definition_id"]?.string,
-              let tree = model.goalsView?["goal_tree"] else { return [] }
+              let tree = model.effectiveGoalsView?["goal_tree"] else { return [] }
         var lines: [(String, Double)] = []
         func visit(_ node: JSONValue) {
             if let cond = node["condition"] ?? node["attributes"]?["condition"],

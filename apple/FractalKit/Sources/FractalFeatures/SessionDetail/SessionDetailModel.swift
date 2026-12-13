@@ -141,8 +141,90 @@ public final class SessionDetailModel {
         carriedNotes = carried.value
         previousSessionNotes = Self.flattenPreviousSessionNotes(prevNotes.value)
         self.served = served.value
-        goalsView = view.value
-        goalsViewStale = view.stale
+        if let value = view.value {
+            goalsView = value
+            goalsViewStale = view.stale
+        }
+    }
+
+    /// Re-fetches GET /fractal/{root}/sessions/{id}/goals-view without clearing a valid view on transient error.
+    public func reloadGoalsView() async {
+        let view = makeGoalsView()
+        await view.load()
+        if let value = view.value {
+            goalsView = value
+            goalsViewStale = view.stale
+        }
+    }
+
+    /// The session's manually scoped goal IDs, from goals-view or the local session record.
+    public var manualGoalIds: [String] {
+        goalsView?["manual_goal_ids"]?.array?.compactMap(\.string)
+            ?? session?["attributes"]?["goal_ids"]?.array?.compactMap(\.string)
+            ?? session?["goal_ids"]?.array?.compactMap(\.string)
+            ?? []
+    }
+
+    /// The server's goals-view when available, or a local fallback built from synced goals/activities so a
+    /// newly created or offline session still renders its goal hierarchy instead of an empty error message.
+    public var effectiveGoalsView: JSONValue? {
+        if let view = goalsView, view["goal_tree"].present != nil { return view }
+        guard !goals.isEmpty else { return nil }
+        let tree = GoalTree(rootId: rootId, goals: Array(goals.values), levels: levels)
+        guard let rootNode = tree.nodes.first(where: { $0.id == rootId }) ?? tree.nodes.first else { return nil }
+        var childrenByParent: [String: [GoalTree.Node]] = [:]
+        for node in tree.nodes {
+            if let parentId = node.parentId { childrenByParent[parentId, default: []].append(node) }
+        }
+        func buildJSON(_ node: GoalTree.Node) -> JSONValue {
+            var obj = node.goal.object ?? [:]
+            obj["children"] = .array((childrenByParent[node.id] ?? []).map(buildJSON))
+            return .object(obj)
+        }
+        var byActivity: [String: JSONValue] = [:]
+        var automatic = Set<String>()
+        for inst in instances {
+            if let defId = inst["activity_definition_id"]?.string, byActivity[defId] == nil {
+                let ids = definitions[defId]?["associated_goal_ids"]?.array?.compactMap(\.string) ?? []
+                byActivity[defId] = .array(ids.map(JSONValue.string))
+                automatic.formUnion(ids)
+            }
+            automatic.formUnion(inst["associated_goal_ids"]?.array?.compactMap(\.string) ?? [])
+        }
+        let manual = manualGoalIds
+        let all = Array(Set(manual).union(automatic))
+        return .object([
+            "goal_tree": buildJSON(rootNode),
+            "manual_goal_ids": .array(manual.map(JSONValue.string)),
+            "automatic_goal_ids": .array(automatic.sorted().map(JSONValue.string)),
+            "session_goal_ids": .array(all.map(JSONValue.string)),
+            "activity_goal_ids_by_activity": .object(byActivity),
+        ])
+    }
+
+    /// PUT …/sessions/{id} with `goal_ids`: updates the session's manual goal scope and refreshes `goalsView`.
+    public func updateSessionScope(goalIds: [String]) async throws {
+        _ = try await OnlineAction.send(app, "PUT", "\(rootId)/sessions/\(sessionId)",
+                                        body: ["goal_ids": .array(goalIds.map(JSONValue.string))])
+        await reloadGoalsView()
+    }
+
+    /// POST …/goals: creates a sub-goal from the session hierarchy, adds it to the session's manual scope
+    /// when no activity is selected (matching SessionGoalHierarchyPanel.jsx), and refreshes `goalsView`.
+    public func createSubGoal(name: String, parentId: String) async throws {
+        var body: [String: JSONValue] = ["name": .string(name), "parent_id": .string(parentId)]
+        let selectedDefId = selectedInstanceId.flatMap(instance)?["activity_definition_id"]?.string
+        if let selectedDefId { body["activity_definition_id"] = .string(selectedDefId) }
+        let created = try await OnlineAction.send(app, "POST", "\(rootId)/goals", body: .object(body))
+        let newGoalId = created?["id"]?.string ?? created?["attributes"]?["id"]?.string
+        if let newGoalId, selectedDefId == nil {
+            let existing = manualGoalIds
+            if !existing.contains(newGoalId) {
+                _ = try await OnlineAction.send(app, "PUT", "\(rootId)/sessions/\(sessionId)",
+                                                body: ["goal_ids": .array((existing + [newGoalId]).map(JSONValue.string))])
+            }
+        }
+        await reloadGoalsView()
     }
 
     var stats: JSONValue? {
@@ -631,6 +713,7 @@ public final class SessionDetailModel {
 
     public func removeActivity(_ instanceId: String) async throws {
         try await submit(SessionOps.removeActivity(rootId: rootId, session: try current(), instanceId: instanceId))
+        Task { await self.reloadGoalsView() }
     }
 
     public func addActivity(section: Int, definition: JSONValue, after: String? = nil) async throws -> String {
@@ -638,6 +721,7 @@ public final class SessionDetailModel {
         let group = definition["group_id"]?.string.flatMap { id in groups.first { $0["id"]?.string == id } }?["name"]?.string
         try await submit(SessionOps.addActivity(rootId: rootId, session: try current(), sectionIndex: section, definition: definition,
                                                 groupName: group, after: after, id: id))
+        Task { await self.reloadGoalsView() }
         return id
     }
 
