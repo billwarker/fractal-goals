@@ -57,13 +57,13 @@ beforeEach(() => {
 
 it('groups tags under families in picker order, with Other tags last', () => {
     renderModal();
-    expect(screen.getByText('3 tags · 2 tag families')).toBeInTheDocument();
+    expect(screen.getByText('3 tags · 2 tag groups')).toBeInTheDocument();
     const grip = screen.getByRole('region', { name: 'Grip' });
     expect(within(grip).getByText('Single select')).toBeInTheDocument();
     expect([...grip.querySelectorAll('li strong')].map((name) => name.textContent)).toEqual(['Wide', 'Narrow']);
-    expect(within(grip).getByText('Used on Run, Squat')).toBeInTheDocument();
+    expect(within(grip).getByText('4 instances')).toBeInTheDocument();
     // An empty family stays visible so tags can be moved into it.
-    expect(within(screen.getByRole('region', { name: 'Surface' })).getByText(/No tags in this tag family yet/)).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Surface' })).getByText(/No tags in this tag group yet/)).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Other tags' })).getByText('Rehab')).toBeInTheDocument();
     expect(screen.queryByText('Old')).not.toBeInTheDocument();
 });
@@ -118,21 +118,21 @@ it('reorders tags within their whole family and reorders families', async () => 
     await waitFor(() => expect(mutations.reorderFamilies).toHaveBeenCalledWith(['surface', 'grip']));
 });
 
-it('creates a single-select tag family and deletes one, keeping its tags', async () => {
+it('creates a single-select tag group and deletes one, keeping its tags', async () => {
     renderModal();
-    fireEvent.click(screen.getByRole('button', { name: 'New tag family' }));
-    const editor = screen.getByRole('region', { name: 'Create tag family' });
+    fireEvent.click(screen.getByRole('tab', { name: 'New tag group' }));
+    const editor = screen.getByRole('region', { name: 'Create tag group' });
     fireEvent.change(within(editor).getByRole('textbox'), { target: { value: 'grip ' } });
-    expect(within(editor).getByRole('alert')).toHaveTextContent('A tag family named “Grip” already exists.');
+    expect(within(editor).getByRole('alert')).toHaveTextContent('A tag group named “Grip” already exists.');
     fireEvent.change(within(editor).getByRole('textbox'), { target: { value: 'Intensity' } });
     fireEvent.click(within(editor).getByRole('checkbox'));
-    fireEvent.click(within(editor).getByRole('button', { name: 'Create tag family' }));
+    fireEvent.click(within(editor).getByRole('button', { name: 'Create tag group' }));
     await waitFor(() => expect(mutations.createFamily).toHaveBeenCalledWith({ name: 'Intensity', single_select: true }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete tag family Grip' }));
-    const dialog = screen.getByRole('dialog', { name: 'Delete tag family?' });
+    fireEvent.click(screen.getByRole('button', { name: 'Delete tag group Grip' }));
+    const dialog = screen.getByRole('dialog', { name: 'Delete tag group?' });
     expect(dialog).toHaveTextContent('Its tags are kept and move to Other tags.');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete tag family' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete tag group' }));
     await waitFor(() => expect(mutations.deleteFamily).toHaveBeenCalledWith({ familyId: 'grip', version: 1 }));
 });
 
@@ -170,9 +170,9 @@ it('cancels a merge back to editing', () => {
 
 it('opens a tag from its row and enables saving only after a change', () => {
     renderModal();
-    // Tag rows have no Edit button; tag family headers keep theirs.
+    // Tag rows have no Edit button; tag group headers keep theirs.
     expect([...document.querySelectorAll('li button')].map((button) => button.textContent)).not.toContain('Edit');
-    expect(screen.getByRole('button', { name: 'Edit tag family Grip' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit tag group Grip' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Edit Wide' }));
     const editor = screen.getByRole('region', { name: 'Edit Wide' });
     const save = within(editor).getByRole('button', { name: 'Save changes' });
@@ -214,9 +214,9 @@ it('previews destructive impact and requires the tag name', async () => {
     await waitFor(() => expect(mutations.hardDeleteTag).toHaveBeenCalledWith({ definitionId: 'wide', version: 1, confirmation_name: 'wide' }));
 });
 
-it('renders the filtered empty state as a single readable message', () => {
+it('opens a tag group by selecting its header', () => {
     renderModal();
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Search tags and activities' }), { target: { value: 'zzz' } });
-    expect(screen.getByText('No tags match these filters.')).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Grip' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit tag group Grip' }));
+    const editor = screen.getByRole('region', { name: 'Edit tag group Grip' });
+    expect(within(editor).getByRole('textbox')).toHaveValue('Grip');
 });

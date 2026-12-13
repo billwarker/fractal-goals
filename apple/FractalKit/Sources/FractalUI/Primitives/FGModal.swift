@@ -5,10 +5,20 @@ private struct InFGModalKey: EnvironmentKey {
     static let defaultValue = false
 }
 
+private struct FGModalDismissKey: EnvironmentKey {
+    static let defaultValue: (@MainActor @Sendable () -> Void)? = nil
+}
+
 extension EnvironmentValues {
     var inFGModal: Bool {
         get { self[InFGModalKey.self] }
         set { self[InFGModalKey.self] = newValue }
+    }
+
+    /// Closes the enclosing `fgModal` without a slide-down transition.
+    var fgModalDismiss: (@MainActor @Sendable () -> Void)? {
+        get { self[FGModalDismissKey.self] }
+        set { self[FGModalDismissKey.self] = newValue }
     }
 }
 
@@ -66,7 +76,12 @@ private struct FGModalHost<Panel: View>: View {
     var fixedSize: ((CGSize) -> CGSize)? = nil
     let panel: Panel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.fgModalDismiss) private var fgModalDismiss
     @State private var shown = false
+
+    private func closeModal() {
+        if let fgModalDismiss { fgModalDismiss() } else { dismiss() }
+    }
 
     var body: some View {
         // The backdrop's padding: how close a card comes to the screen's edges.
@@ -74,7 +89,7 @@ private struct FGModalHost<Panel: View>: View {
         GeometryReader { screen in
         let resolvedSize = fixedSize?(screen.size)
         ZStack(alignment: presentation == .sheet ? .bottom : .center) {
-            FGModalBackdrop { dismiss() }.opacity(shown ? 1 : 0)
+            FGModalBackdrop { closeModal() }.opacity(shown ? 1 : 0)
             FGModalPanel(presentation: presentation) { panel.environment(\.inFGModal, true) }
                 .frame(width: resolvedSize?.width ?? widthShare.map { screen.size.width * $0 },
                        height: resolvedSize?.height)
@@ -99,7 +114,7 @@ extension View {
     func fgModal(isPresented: Binding<Bool>, presentation: FGModalPresentation = .card, widthShare: CGFloat? = nil,
                  maxHeightShare: CGFloat? = nil, size: ((CGSize) -> CGSize)? = nil, onDismiss: (() -> Void)? = nil,
                  @ViewBuilder content: @escaping () -> some View) -> some View {
-        modifier(ModalCover(isPresented: isPresented, onDismiss: onDismiss) {
+        modifier(ModalCover(isPresented: isPresented, presentation: presentation, onDismiss: onDismiss) {
             FGModalHost(presentation: presentation, widthShare: widthShare, maxHeightShare: maxHeightShare,
                         fixedSize: size, panel: content())
         })
@@ -118,12 +133,22 @@ extension View {
     }
 }
 
-/// The cover a modal shows in, appearing in place (the host fades it in) rather than sliding up.
+/// The cover a modal shows in, appearing and disappearing in place rather than sliding up/down.
 private struct ModalCover<Layer: View>: ViewModifier {
     @Binding var isPresented: Bool
+    let presentation: FGModalPresentation
     let onDismiss: (() -> Void)?
     @ViewBuilder let layer: () -> Layer
     @State private var shown = false
+
+    private func closeWithoutSlide() {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            shown = false
+            isPresented = false
+        }
+    }
 
     func body(content: Content) -> some View {
         content
@@ -136,13 +161,46 @@ private struct ModalCover<Layer: View>: ViewModifier {
             // A cover is its own presentation: it follows the app's theme itself, so a change made while it's open
             // (Settings → Appearance) reaches it, not only the screen behind.
             .fullScreenCover(isPresented: $shown, onDismiss: { isPresented = false; onDismiss?() }) {
-                layer().modifier(AppearanceFollower()).keyboardDoneBar()
+                layer()
+                    .environment(\.fgModalDismiss, presentation == .sheet ? nil : closeWithoutSlide)
+                    .background { if presentation != .sheet { ModalNoSlideTransition() } }
+                    .modifier(AppearanceFollower())
+                    .keyboardDoneBar()
             }
             #else
-            .sheet(isPresented: $shown, onDismiss: { isPresented = false; onDismiss?() }, content: layer)
+            .sheet(isPresented: $shown, onDismiss: { isPresented = false; onDismiss?() }) {
+                layer().environment(\.fgModalDismiss, presentation == .sheet ? nil : closeWithoutSlide)
+            }
             #endif
     }
 }
+
+#if os(iOS)
+/// Prevents UIKit's default vertical slide-down transition when a modal inside `fullScreenCover` calls
+/// `@Environment(\.dismiss)` directly, so modals disappear in place instead of sliding down.
+private struct ModalNoSlideTransition: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+    func updateUIViewController(_ uiViewController: Controller, context: Context) { uiViewController.apply() }
+
+    final class Controller: UIViewController {
+        override func didMove(toParent parent: UIViewController?) {
+            super.didMove(toParent: parent)
+            apply()
+        }
+
+        override func viewWillAppear(_ animated: Bool) {
+            super.viewWillAppear(animated)
+            apply()
+        }
+
+        func apply() {
+            var root: UIViewController? = self
+            while let parent = root?.parent { root = parent }
+            root?.modalTransitionStyle = .crossDissolve
+        }
+    }
+}
+#endif
 
 /// A scroll view as tall as its content, up to the space it's offered: a modal's body, which the web lets
 /// size the card until it reaches the screen's height.

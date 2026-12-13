@@ -2761,7 +2761,7 @@
       "imports": [
         "atoms/Select"
       ],
-      "webHash": "ef8074734323c690",
+      "webHash": "dbbd159d4b56d0ac",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -3462,7 +3462,7 @@
     "atoms/IconButton": {
       "web": "client/src/components/atoms/IconButton.jsx",
       "layer": "primitive",
-      "usedBy": 20,
+      "usedBy": 22,
       "imports": [],
       "webHash": "91d33d12a275e462",
       "native": "FractalUI/Primitives/FGButton.swift#FGIconButtonStyle",
@@ -4027,7 +4027,7 @@
     "atoms/TrashIcon": {
       "web": "client/src/components/atoms/TrashIcon.jsx",
       "layer": "primitive",
-      "usedBy": 5,
+      "usedBy": 7,
       "imports": [],
       "webHash": "bc3189eeb9275826",
       "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
@@ -5376,7 +5376,7 @@
     "common/ViewToggleTabs": {
       "web": "client/src/components/common/ViewToggleTabs.jsx",
       "layer": "primitive",
-      "usedBy": 11,
+      "usedBy": 13,
       "imports": [
         "atoms/Button"
       ],
@@ -7802,14 +7802,17 @@
       "imports": [
         "atoms/Badge",
         "atoms/Button",
+        "atoms/IconButton",
         "atoms/Input",
         "atoms/Modal",
         "atoms/ModalBody",
         "atoms/ModalFooter",
         "atoms/Select",
-        "common/LoadingState"
+        "atoms/TrashIcon",
+        "common/LoadingState",
+        "common/ViewToggleTabs"
       ],
-      "webHash": "00ff71d87032343b",
+      "webHash": "dfbce9a5fd72ab25",
       "native": "FractalUI/Activities/ActivitySheets.swift#ManageTagsSheet",
       "status": "partial",
       "recipes": [
@@ -7822,8 +7825,8 @@
         "date": "2026-12-01"
       },
       "stateSummary": {
-        "total": 29,
-        "uncovered": 24
+        "total": 30,
+        "uncovered": 22
       },
       "stateDecisions": {
         "css:.tagChip:focus-visible": {
@@ -7842,15 +7845,18 @@
       "usedBy": 1,
       "imports": [
         "atoms/Button",
+        "atoms/IconButton",
         "atoms/Input",
         "atoms/Modal",
         "atoms/ModalBody",
         "atoms/TextArea",
+        "atoms/TrashIcon",
         "common/LoadingState",
+        "common/ViewToggleTabs",
         "modals/DeleteConfirmModal",
         "modals/MetricInputSettingsFields"
       ],
-      "webHash": "cdafc5f603386ae8",
+      "webHash": "4f5832f42ec26549",
       "native": "FractalUI/Activities/ActivitySheets.swift#ManageMetricsSheet",
       "status": "partial",
       "recipes": [
@@ -7863,7 +7869,7 @@
         "date": "2026-12-01"
       },
       "stateSummary": {
-        "total": 9,
+        "total": 11,
         "uncovered": 1
       },
       "enhancements": [],
@@ -7878,7 +7884,7 @@
       "imports": [
         "atoms/Select"
       ],
-      "webHash": "03cea7c72976a366",
+      "webHash": "536165a83e20f495",
       "native": null,
       "coveredBy": "modals/ManageMetricsModal",
       "status": "partial",
@@ -7887,7 +7893,7 @@
       ],
       "verified": null,
       "stateSummary": {
-        "total": 1,
+        "total": 3,
         "uncovered": 0
       },
       "enhancements": [],

@@ -691,6 +691,7 @@ struct ManageMetricsSheet: View {
     let model: ActivitiesModel
     @State private var editing: JSONValue?
     @State private var copyingFrom: String?
+    @State private var tab = "list"
     @State private var form = MetricForm()
     @State private var deleting: JSONValue?
     @State private var error: String?
@@ -707,6 +708,13 @@ struct ManageMetricsSheet: View {
         static let nameGap: CGFloat = 6 // web: client/src/components/modals/ManageMetricsModal.module.css .metricNameRow
         static let badgePadX: CGFloat = 6 // web: client/src/components/modals/ManageMetricsModal.module.css .badge
         static let badgeFill: Double = 0.15 // web: client/src/components/modals/ManageMetricsModal.module.css .badge (brand 15%)
+        static let actionButtonSize: CGFloat = 28 // web: client/src/components/modals/ManageMetricsModal.module.css .rowActionButton
+        static let actionIconSize: CGFloat = 13 // web: client/src/components/modals/ManageMetricsModal.jsx CopyIcon/TrashIcon
+        static let hairline: CGFloat = 1 // web: client/src/components/modals/ManageMetricsModal.module.css .mobileTabs border
+        static let copyIcon = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+            .init("M11 9h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"),
+            .init("M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"),
+        ]) // web: client/src/components/atoms/AppIcons.jsx CopyIcon
     }
 
     private func toggleText(_ name: String, hint: String) -> some View {
@@ -766,15 +774,22 @@ struct ManageMetricsSheet: View {
 
     var body: some View {
         WebModal(title: "Manage Metrics",
-                 primary: editing != nil ? "Save Changes" : "Create Metric",
+                 primary: tab == "editor" ? (editing != nil ? "Save Changes" : "Create Metric") : nil,
                  secondaryTitle: "Close",
                  primaryVariant: .success,
                  primaryDisabled: form.name.trimmingCharacters(in: .whitespaces).isEmpty || form.unit.trimmingCharacters(in: .whitespaces).isEmpty,
-                 working: working, error: error, usesModalBody: false, primaryAction: save) {
+                 working: working, error: error, usesModalBody: false, pinFooter: true,
+                 leadingActionTitle: tab == "editor" && (editing != nil || copyingFrom != nil) ? (editing != nil ? "Cancel Edit" : "Cancel Copy") : nil,
+                 leadingAction: resetForm, primaryAction: save) {
             VStack(alignment: .leading, spacing: 0) {
-                listSection
-                Rectangle().fill(Palette.border).frame(height: 1)
-                formSection
+                FGToggleTabs(items: [("list", "Metrics"), ("editor", "Metric Builder")], selection: $tab)
+                    .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, Metric.spacing("md"))
+                Rectangle().fill(Palette.border).frame(height: Web.hairline)
+                if tab == "list" {
+                    listSection
+                } else {
+                    formSection
+                }
             }
         }
         .task { await model.metrics.load() }
@@ -820,22 +835,36 @@ struct ManageMetricsSheet: View {
                             editing = metric
                             copyingFrom = nil
                             form = MetricForm(metric)
+                            tab = "editor"
                         } label: {
                             VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                                 // .metricTop: the name and its badges (× multiplicative, + additive, a non-number
-                                // input type), then Copy and Delete.
+                                // input type), then Copy and Delete icon buttons.
                                 HStack(spacing: Metric.spacing("sm")) {
                                     FlowLayout(spacing: Web.nameGap, lineSpacing: Web.nameGap) {
                                         Text(metric["name"]?.string ?? "").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                                         if metric["is_multiplicative"]?.bool != false { badge("×") }
                                         if metric["is_additive"]?.bool != false { badge("+") }
-                                        if let type = metric["input_type"]?.string, type != "number" { badge(type) }
+                                        if let type = metric["input_type"]?.string, type != "number", type != "integer" { badge(type) }
                                     }
                                     Spacer(minLength: 0)
-                                    Button("Copy") { editing = nil; copyingFrom = metric["name"]?.string; form = MetricForm(metric) }
-                                        .font(Metric.font("sm")).foregroundStyle(Palette.brand)
-                                    Button("Delete") { deleting = metric }
-                                        .font(Metric.font("sm")).foregroundStyle(Palette.danger)
+                                    HStack(spacing: Metric.spacing("xs")) {
+                                        Button {
+                                            editing = nil
+                                            copyingFrom = metric["name"]?.string
+                                            form = MetricForm(metric)
+                                            tab = "editor"
+                                        } label: {
+                                            FGIcon(Web.copyIcon, size: Web.actionIconSize)
+                                        }
+                                        .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: Web.actionButtonSize))
+                                        .accessibilityLabel("Copy")
+                                        Button { deleting = metric } label: {
+                                            FGIcon(WebIcons.trash, size: Web.actionIconSize)
+                                        }
+                                        .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: Web.actionButtonSize))
+                                        .accessibilityLabel("Delete")
+                                    }
                                 }
                                 // .metricBottom: the unit, and how many activities use it.
                                 HStack(spacing: Metric.spacing("sm")) {
@@ -906,10 +935,6 @@ struct ManageMetricsSheet: View {
             FGTextField("Min value", text: $form.min, placeholder: "Optional")
             FGTextField("Max value", text: $form.max, placeholder: "Optional")
             FGTextField("Description", text: $form.description, placeholder: "Optional notes shown as a tooltip in the activity builder", axis: .vertical)
-            if editing != nil || copyingFrom != nil {
-                Button(editing != nil ? "Cancel Edit" : "Cancel Copy") { resetForm() }
-                    .buttonStyle(.fg(.secondary, size: .sm))
-            }
         }
         .padding(Metric.spacing("lg"))
     }
@@ -919,6 +944,7 @@ struct ManageMetricsSheet: View {
         copyingFrom = nil
         form = MetricForm()
         error = nil
+        tab = "list"
     }
 
     private func save() {
@@ -945,10 +971,7 @@ struct ManageMetricsSheet: View {
 /// @web modals/ManageActivityTagsModal
 struct ManageTagsSheet: View {
     let model: ActivitiesModel
-    @State private var search = ""
-    @State private var statusFilter = "active"
-    @State private var activityFilter = "all"
-    @State private var usageFilter = "all"
+    @State private var tab = "list"
     @State private var draft = Draft()
     @State private var error: String?
     @State private var working = false
@@ -978,12 +1001,16 @@ struct ManageTagsSheet: View {
         static let swatchSize: CGFloat = 12
         static let rowGap: CGFloat = 10 // web: client/src/components/modals/ManageActivityTagsModal.module.css .list li
         static let rowPadV: CGFloat = 10 // web: client/src/components/modals/ManageActivityTagsModal.module.css .list li
-        static let rowPadH: CGFloat = 12 // web: client/src/components/modals/ManageActivityTagsModal.module.css .list li
+        static let rowPadH: CGFloat = 10 // web: client/src/components/modals/ManageActivityTagsModal.module.css @media (max-width: 640px) .list li
         static let rowRadius: CGFloat = 8 // web: client/src/components/modals/ManageActivityTagsModal.module.css .list li
         static let rowMinHeight: CGFloat = 58 // web: client/src/components/modals/ManageActivityTagsModal.module.css .list li
-        static let actionGap: CGFloat = 7 // web: client/src/components/modals/ManageActivityTagsModal.module.css .actions
+        static let actionGap: CGFloat = 6 // web: client/src/components/modals/ManageActivityTagsModal.module.css .actions
         static let archivedOpacity: Double = 0.65 // web: client/src/components/modals/ManageActivityTagsModal.module.css .list li.archived
         static let selectedFill: Double = 8 // web: client/src/components/modals/ManageActivityTagsModal.module.css .list li.selected (brand 8%)
+        static let trashSize: CGFloat = 28 // web: client/src/components/modals/ManageActivityTagsModal.module.css .trashBtn
+        static let trashIcon: CGFloat = 13 // web: client/src/components/modals/ManageActivityTagsModal.jsx TrashIcon
+        static let arrowFont: CGFloat = 13 // web: client/src/components/modals/ManageActivityTagsModal.module.css .iconActionBtn
+        static let hairline: CGFloat = 1 // web: client/src/components/modals/ManageActivityTagsModal.module.css .groupCard border
     }
 
     struct Draft {
@@ -1001,19 +1028,7 @@ struct ManageTagsSheet: View {
     }
 
     private var tags: [JSONValue] {
-        let query = search.trimmingCharacters(in: .whitespaces).lowercased()
-        // ManageActivityTagsModal's filter: status, the activity it's used on, usage (resultCount), and a search
-        // over the tag's name and its activities' names.
-        return allTags.filter { tag in
-            let statusMatches = statusFilter == "all" || (statusFilter == "archived") == Self.isArchived(tag)
-            let used = Self.activities(of: tag)
-            let activityMatches = activityFilter == "all" || used.contains { $0["id"]?.string == activityFilter }
-            let usage = ActivitiesModel.tagResults(tag["usage"])
-            let usageMatches = usageFilter == "all" || (usageFilter == "used" ? usage > 0 : usage == 0)
-            let searchMatches = query.isEmpty || (tag["name"]?.string ?? "").lowercased().contains(query)
-                || used.contains { ($0["name"]?.string ?? "").lowercased().contains(query) }
-            return statusMatches && activityMatches && usageMatches && searchMatches
-        }
+        allTags.filter { !Self.isArchived($0) }
     }
 
     private var allTags: [JSONValue] { model.tags.value?["tags"]?.array ?? [] }
@@ -1024,19 +1039,61 @@ struct ManageTagsSheet: View {
 
     private static func activities(of tag: JSONValue) -> [JSONValue] { tag["activities"]?.array ?? [] }
 
+    private var editorPrimaryTitle: String? {
+        guard tab == "editor" else { return nil }
+        if mergeSource != nil { return "Merge tags" }
+        return draft.isFamily ? (draft.family == nil ? "Create tag group" : "Save tag group")
+            : (draft.tag == nil ? "Create tag" : "Save changes")
+    }
+
+    private var editorPrimaryDisabled: Bool {
+        if mergeSource != nil { return mergePreview == nil }
+        return draft.name.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    private func cancelEditor() {
+        mergeSource = nil
+        mergeTargetId = nil
+        mergePreview = nil
+        draft = Draft()
+        error = nil
+        tab = "list"
+    }
+
+    private func submitEditor() {
+        if mergeSource != nil {
+            if ActivitiesModel.tagResults(mergeSource?["usage"]) > 0 { confirmingMerge = true } else { performMerge() }
+        } else {
+            save()
+        }
+    }
+
     var body: some View {
-        WebModal(title: "Manage Activity Tags", error: error) {
-            VStack(alignment: .leading, spacing: Web.layoutGap) {
-                if mergeSource != nil { mergePanel } else { editorCard }
-                catalogSection
+        WebModal(title: "Manage Activity Tags",
+                 primary: editorPrimaryTitle,
+                 secondaryTitle: "Cancel",
+                 primaryDisabled: editorPrimaryDisabled,
+                 working: working, error: error, usesModalBody: false, pinFooter: true,
+                 secondaryAction: cancelEditor,
+                 primaryAction: submitEditor) {
+            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                FGToggleTabs(items: [("list", "Tags"), ("editor", "Tag Builder")], selection: $tab)
+                if tab == "list" {
+                    catalogSection
+                } else if mergeSource != nil {
+                    mergePanel
+                } else {
+                    editorCard
+                }
             }
+            .padding(Metric.spacing("sm"))
         }
         .task { await model.tags.load() }
         .fgModal(isPresented: Binding(get: { deletingFamily != nil }, set: { if !$0 { deletingFamily = nil } })) {
             if let family = deletingFamily {
-                DeleteConfirmView(title: "Delete tag family?",
-                                  message: "Delete the tag family \"\(family["name"]?.string ?? "")\"? Its tags are kept and move to Other tags.",
-                                  confirmText: "Delete tag family") {
+                DeleteConfirmView(title: "Delete tag group?",
+                                  message: "Delete the tag group \"\(family["name"]?.string ?? "")\"? Its tags are kept and move to Other tags.",
+                                  confirmText: "Delete tag group") {
                     do {
                         error = nil
                         try await model.delete(family: family)
@@ -1101,27 +1158,23 @@ struct ManageTagsSheet: View {
 
     private var editorCard: some View {
         VStack(alignment: .leading, spacing: Web.editorGap) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                    Text(draft.isFamily ? (draft.family == nil ? "Create a tag family" : "Edit tag family")
-                         : (draft.tag == nil ? "Create a tag" : "Edit tag"))
-                        .font(Metric.font("md", weight: .bold)).foregroundStyle(Palette.textPrimary)
-                    Text(draft.isFamily ? "Tags in a tag family appear together, in order, in every tag picker."
-                         : "Names and colors update everywhere this tag appears.")
-                        .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
-                }
-                Spacer(minLength: 0)
-                if draft.isFamily || draft.tag != nil {
-                    Button("Cancel") { draft = Draft(); error = nil }.buttonStyle(.fg(.secondary, size: .sm))
-                }
+            FGToggleTabs(items: [(false, "New tag"), (true, "New tag group")],
+                         selection: Binding(get: { draft.isFamily }, set: { isFamily in
+                             draft = isFamily ? Draft(isFamily: true) : Draft()
+                             error = nil
+                         }))
+            VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                Text(draft.isFamily ? (draft.family == nil ? "Create a tag group" : "Edit tag group")
+                     : (draft.tag == nil ? "Create a tag" : "Edit tag"))
+                    .font(Metric.font("md", weight: .bold)).foregroundStyle(Palette.textPrimary)
+                Text(draft.isFamily ? "Tags in a tag group appear together, in order, in every tag picker."
+                     : "Names and colors update everywhere this tag appears.")
+                    .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             }
             FGTextField("Name", text: $draft.name, placeholder: draft.isFamily ? "e.g. Grip, Intensity, Surface" : "")
             if draft.isFamily {
-                Toggle("Single select — an activity or set can have only one tag from this family.", isOn: $draft.singleSelect)
+                Toggle("Single select — an activity or set can have only one tag from this group.", isOn: $draft.singleSelect)
                     .toggleStyle(.fgCheckbox)
-                Button(draft.family == nil ? "Create tag family" : "Save tag family", action: save)
-                    .buttonStyle(.fg(.primary, fullWidth: true))
-                    .disabled(working || draft.name.trimmingCharacters(in: .whitespaces).isEmpty)
             } else {
                 VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                     Text("Color").font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textSecondary)
@@ -1135,14 +1188,33 @@ struct ManageTagsSheet: View {
                     .padding(Metric.spacing("2xs"))
                     .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
                 }
-                FGSelect(label: "Tag family",
-                         options: [("", "No tag family (Other tags)")] + families.compactMap { family in
+                FGSelect(label: "Tag group",
+                         options: [("", "No tag group (Other tags)")] + families.compactMap { family in
                              family["id"]?.string.map { ($0, family["name"]?.string ?? "") }
                          },
                          selection: $draft.familyId)
-                Button(draft.tag == nil ? "Create tag" : "Save changes", action: save)
-                    .buttonStyle(.fg(.primary, fullWidth: true))
-                    .disabled(working || draft.name.trimmingCharacters(in: .whitespaces).isEmpty)
+                if let editingTag = draft.tag {
+                    let used = Self.activities(of: editingTag)
+                    VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                        Rectangle().fill(Palette.border).frame(height: Web.hairline)
+                        FGText(used.isEmpty ? "NOT USED ON ANY ACTIVITY YET" : "USED ON \(used.count) ACTIVIT\(used.count == 1 ? "Y" : "IES")",
+                               size: .xs, tone: .secondary, weight: .bold)
+                        if !used.isEmpty {
+                            VStack(spacing: Metric.spacing("xs")) {
+                                ForEach(Array(used.enumerated()), id: \.offset) { _, activity in
+                                    let count = Int(activity["instances"]?.number ?? 0)
+                                    HStack {
+                                        FGText(activity["name"]?.string ?? "", size: .sm).lineLimit(1)
+                                        Spacer(minLength: Metric.spacing("sm"))
+                                        FGText("\(count) instance\(count == 1 ? "" : "s")", size: .xs, tone: .muted)
+                                    }
+                                    .padding(.vertical, Metric.spacing("2xs"))
+                                }
+                            }
+                        }
+                    }
+                    .padding(.top, Metric.spacing("xs"))
+                }
             }
         }
         .padding(Web.editorPadding)
@@ -1154,27 +1226,10 @@ struct ManageTagsSheet: View {
         let activeCount = (model.tags.value?["tags"]?.array ?? []).filter { $0["archived_at"]?.string == nil && $0["is_archived"]?.bool != true }.count
         return VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                Text("\(activeCount) tag\(activeCount == 1 ? "" : "s") · \(families.count) tag famil\(families.count == 1 ? "y" : "ies")")
+                Text("\(activeCount) tag\(activeCount == 1 ? "" : "s") · \(families.count) tag group\(families.count == 1 ? "" : "s")")
                     .font(Metric.font("md", weight: .bold)).foregroundStyle(Palette.textPrimary)
-                Text("Any tag can be used on any activity. Tag families group tags in pickers.")
+                Text("Any tag can be used on any activity. Tag groups organize tags in pickers.")
                     .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
-            }
-            HStack(spacing: Metric.spacing("sm")) {
-                Button("New tag family") { draft = Draft(isFamily: true) }.buttonStyle(.fg(.secondary, size: .sm))
-                Button("New tag") { draft = Draft() }.buttonStyle(.fg(.primary, size: .sm))
-            }
-            VStack(spacing: Metric.spacing("sm")) {
-                // The web's filters' names (aria-label), which differ from what they show.
-                FGTextField(text: $search, placeholder: "Search tags or activities")
-                    .accessibilityLabel("Search tags and activities")
-                FGSelect(label: nil, options: [("active", "Active"), ("archived", "Archived"), ("all", "All status")], selection: $statusFilter)
-                    .accessibilityLabel("Filter tag status")
-                FGSelect(label: nil, options: [("all", "Used on any activity")] + model.activities.compactMap { a in
-                    a["id"]?.string.map { ($0, a["name"]?.string ?? "") }
-                }, selection: $activityFilter)
-                    .accessibilityLabel("Filter by activity")
-                FGSelect(label: nil, options: [("all", "All usage"), ("used", "Used"), ("unused", "Unused")], selection: $usageFilter)
-                    .accessibilityLabel("Filter by usage")
             }
             let grouped = families.map { family in (family as JSONValue?, tags.filter { $0["family_id"]?.string == family["id"]?.string }) }
             let familyIds = Set(families.compactMap { $0["id"]?.string })
@@ -1183,29 +1238,65 @@ struct ManageTagsSheet: View {
                 Text("No tags yet. Create one, or add tags from any activity in a session.")
                     .font(Metric.font("sm")).foregroundStyle(Palette.textMuted).padding(Metric.spacing("lg"))
             } else {
-                ForEach(Array((grouped + [(nil, other)]).enumerated()), id: \.offset) { _, entry in
+                ForEach(Array((grouped + [(nil, other)]).enumerated()), id: \.offset) { groupIndex, entry in
                     let (family, rows) = entry
                     if family != nil || !rows.isEmpty {
-                        VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                            HStack {
-                                Text((family?["name"]?.string ?? (families.isEmpty ? "Tags" : "Other tags")).uppercased())
-                                    .font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textSecondary)
-                                if family?["single_select"]?.bool == true { FGBadge("Single select", size: .sm) }
-                                Spacer()
+                        let groupSelected = family != nil && mergeSource == nil && draft.isFamily && draft.family?["id"]?.string == family?["id"]?.string
+                        VStack(alignment: .leading, spacing: family != nil ? 0 : Metric.spacing("xs")) {
+                            HStack(alignment: .top, spacing: Web.actionGap) {
                                 if let family {
-                                    Button("Edit") {
-                                        draft = Draft(family: family, isFamily: true, name: family["name"]?.string ?? "",
+                                    let familyName = family["name"]?.string ?? ""
+                                    Button {
+                                        draft = Draft(family: family, isFamily: true, name: familyName,
                                                       singleSelect: family["single_select"]?.bool ?? false)
+                                        tab = "editor"
+                                    } label: {
+                                        VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                                            Text(familyName.uppercased())
+                                                .font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textSecondary)
+                                                .lineLimit(1)
+                                            if family["single_select"]?.bool == true { FGBadge("Single select", size: .sm) }
+                                        }
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .contentShape(Rectangle())
                                     }
-                                    .font(Metric.font("xs")).foregroundStyle(Palette.brand)
-                                    Button("Delete") { deletingFamily = family }
-                                        .font(Metric.font("xs")).foregroundStyle(Palette.danger)
+                                    .buttonStyle(BareButtonStyle())
+                                    .accessibilityLabel("Edit tag group \(familyName)")
+                                    reorderButton("↑", label: "Move \(familyName) earlier", disabled: groupIndex == 0) { reorderFamily(family, by: -1) }
+                                    reorderButton("↓", label: "Move \(familyName) later", disabled: groupIndex >= families.count - 1) { reorderFamily(family, by: 1) }
+                                    Button { deletingFamily = family } label: {
+                                        FGIcon(WebIcons.trash, size: Web.trashIcon)
+                                    }
+                                    .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: Web.trashSize))
+                                    .accessibilityLabel("Delete tag group \(familyName)")
+                                } else {
+                                    Text((families.isEmpty ? "Tags" : "Other tags").uppercased())
+                                        .font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textSecondary)
+                                    Spacer()
                                 }
                             }
-                            ForEach(Array(rows.enumerated()), id: \.offset) { idx, tag in
-                                tagRow(tag, idx: idx, rows: rows)
+                            .padding(.vertical, family != nil ? Web.rowPadV : 0)
+                            .padding(.horizontal, family != nil ? Web.rowPadH : 0)
+                            if rows.isEmpty {
+                                FGText("No tags in this tag group yet. Open a tag to move it here.", size: .xs, tone: .muted)
+                                    .padding(.horizontal, Web.rowPadH)
+                                    .padding(.bottom, Web.rowPadV)
+                            } else {
+                                ForEach(Array(rows.enumerated()), id: \.offset) { idx, tag in
+                                    if family != nil {
+                                        Rectangle().fill(Palette.border).frame(height: Web.hairline)
+                                    }
+                                    tagRow(tag, idx: idx, rows: rows, inGroupCard: family != nil)
+                                }
                             }
                         }
+                        .background(groupSelected ? AnyShapeStyle(ColorMix("color-brand-primary", Web.selectedFill, "color-bg-card-alt"))
+                                    : family != nil ? AnyShapeStyle(Palette.cardAlt) : AnyShapeStyle(Color.clear),
+                                    in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+                        .clipShape(RoundedRectangle(cornerRadius: family != nil ? Metric.radius("md") : 0))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md"))
+                            .strokeBorder(groupSelected ? AnyShapeStyle(Palette.brand)
+                                          : family != nil ? AnyShapeStyle(Palette.border) : AnyShapeStyle(Color.clear), lineWidth: Web.hairline))
                     }
                 }
             }
@@ -1214,11 +1305,10 @@ struct ManageTagsSheet: View {
 
     /// A tag in the list (ManageActivityTagsModal's li, at phone width): its dot, its name over the activities
     /// it's used on, its usage at the right, and its actions under them. In merge mode a row is a choice of target.
-    private func tagRow(_ tag: JSONValue, idx: Int, rows: [JSONValue]) -> some View {
+    private func tagRow(_ tag: JSONValue, idx: Int, rows: [JSONValue], inGroupCard: Bool) -> some View {
         let archived = Self.isArchived(tag)
         let tagId = tag["id"]?.string ?? ""
         let name = tag["name"]?.string ?? ""
-        let used = Self.activities(of: tag)
         let isSource = mergeSource?["id"]?.string == tagId
         let isTarget = mergeTargetId == tagId
         let canTarget = mergeSource != nil && !isSource && !archived
@@ -1227,18 +1317,22 @@ struct ManageTagsSheet: View {
         let family = allTags.filter { $0["family_id"]?.string == tag["family_id"]?.string }
         let place = family.firstIndex { $0["id"]?.string == tagId } ?? idx
         return VStack(alignment: .leading, spacing: Web.rowGap) {
-            HStack(spacing: Web.rowGap) {
-                Circle().fill(Color(hex: tag["color"]?.string ?? "#64748B")).frame(width: Web.swatchSize, height: Web.swatchSize)
+            HStack(alignment: .top, spacing: Web.rowGap) {
+                Circle().fill(Color(hex: tag["color"]?.string ?? "#64748B"))
+                    .frame(width: Web.swatchSize, height: Web.swatchSize)
+                    .padding(.top, Metric.spacing("2xs"))
                 Button {
                     if mergeSource == nil {
                         draft = Draft(tag: tag, name: name, color: tag["color"]?.string ?? "#64748B", familyId: tag["family_id"]?.string ?? "")
+                        tab = "editor"
                     } else if canTarget {
                         chooseMergeTarget(tag)
+                        tab = "editor"
                     }
                 } label: {
                     VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                         FGText(name, size: .md, weight: .semibold).lineLimit(1)
-                        FGText(used.isEmpty ? "Not used yet" : "Used on \(used.compactMap { $0["name"]?.string }.joined(separator: ", "))",
+                        FGText(archived ? "Archived" : ActivitiesModel.tagUsageLabel(tag["usage"]),
                                size: .xs, tone: .muted).lineLimit(1)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -1251,20 +1345,32 @@ struct ManageTagsSheet: View {
                     FGText(isSource ? "Merging" : isTarget ? "Merge into" : canTarget ? "Choose" : "", size: .xs,
                            tone: isSource || isTarget ? .brand : .muted, weight: isSource || isTarget ? .semibold : .normal)
                 } else {
-                    FGText(archived ? "Archived" : ActivitiesModel.tagUsageLabel(tag["usage"]), size: .xxs, tone: .muted)
+                    HStack(spacing: Web.actionGap) {
+                        reorderButton("↑", label: "Move \(name) earlier", disabled: place == 0) { reorder(tag, in: family, by: -1) }
+                        reorderButton("↓", label: "Move \(name) later", disabled: place == family.count - 1) { reorder(tag, in: family, by: 1) }
+                        Button { prepareDelete(tag) } label: {
+                            FGIcon(WebIcons.trash, size: Web.trashIcon)
+                        }
+                        .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: Web.trashSize))
+                        .accessibilityLabel("Delete \(name)")
+                    }
                 }
             }
             if mergeSource == nil {
-                // .actions: ↑ ↓ Merge… Archive (or Restore) Delete, as links.
                 HStack(spacing: Web.actionGap) {
-                    tagAction("↑", label: "Move \(name) earlier", disabled: place == 0) { reorder(tag, in: family, by: -1) }
-                    tagAction("↓", label: "Move \(name) later", disabled: place == family.count - 1) { reorder(tag, in: family, by: 1) }
                     if archived {
-                        tagAction("Restore", label: "Restore \(name)") { run { try await model.setArchived(tag: tag, false) } }
+                        Button("Restore") { run { try await model.setArchived(tag: tag, false) } }
+                            .buttonStyle(.fg(.secondary, size: .sm))
+                            .accessibilityLabel("Restore \(name)")
                     }
-                    tagAction("Merge…", label: "Merge \(name) into another tag") { startMerge(tag) }
-                    if !archived { tagAction("Archive", label: "Archive \(name)") { archivingTag = tag } }
-                    tagAction("Delete", label: "Delete \(name)", danger: true) { prepareDelete(tag) }
+                    Button("Merge…") { startMerge(tag) }
+                        .buttonStyle(.fg(.secondary, size: .sm))
+                        .accessibilityLabel("Merge \(name) into another tag")
+                    if !archived {
+                        Button("Archive") { archivingTag = tag }
+                            .buttonStyle(.fg(.secondary, size: .sm))
+                            .accessibilityLabel("Archive \(name)")
+                    }
                 }
                 .padding(.leading, Web.swatchSize + Web.rowGap)
             }
@@ -1272,20 +1378,29 @@ struct ManageTagsSheet: View {
         .padding(.vertical, Web.rowPadV).padding(.horizontal, Web.rowPadH)
         .frame(maxWidth: .infinity, minHeight: Web.rowMinHeight, alignment: .leading)
         .background(selected ? AnyShapeStyle(ColorMix("color-brand-primary", Web.selectedFill, "color-bg-card")) : AnyShapeStyle(Palette.card),
-                    in: RoundedRectangle(cornerRadius: Web.rowRadius))
-        .overlay(RoundedRectangle(cornerRadius: Web.rowRadius).strokeBorder(selected ? Palette.brand : Palette.border, lineWidth: 1))
+                    in: RoundedRectangle(cornerRadius: inGroupCard ? 0 : Web.rowRadius))
+        .overlay {
+            if !inGroupCard {
+                RoundedRectangle(cornerRadius: Web.rowRadius).strokeBorder(selected ? Palette.brand : Palette.border, lineWidth: Web.hairline)
+            }
+        }
         .opacity(archived ? Web.archivedOpacity : 1)
     }
 
-    private func tagAction(_ title: String, label: String, disabled: Bool = false, danger: Bool = false,
-                           action: @escaping () -> Void) -> some View {
+    private func reorderButton(_ symbol: String, label: String, disabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            FGText(title, size: .sm, tone: danger ? .danger : .brand)
+            Text(symbol).font(.system(size: Web.arrowFont, weight: .medium))
         }
-        .buttonStyle(BareButtonStyle())
+        .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: Web.trashSize))
         .disabled(disabled)
-        .opacity(disabled ? Web.archivedOpacity : 1)
         .accessibilityLabel(label)
+    }
+
+    private func reorderFamily(_ family: JSONValue, by offset: Int) {
+        var ids = families.compactMap { $0["id"]?.string }
+        guard let from = ids.firstIndex(of: family["id"]?.string ?? ""), ids.indices.contains(from + offset) else { return }
+        ids.swapAt(from, from + offset)
+        run { try await model.reorderFamilies(ids: ids) }
     }
 
     private func reorder(_ tag: JSONValue, in family: [JSONValue], by offset: Int) {
@@ -1362,15 +1477,6 @@ struct ManageTagsSheet: View {
                 FGText("\(previewActivities) activit\(previewActivities == 1 ? "y" : "ies") · \(ActivitiesModel.tagUsageLabel(mergePreview["usage"])) after merging",
                        size: .sm, tone: .secondary)
             }
-            HStack(spacing: Web.rowGap) {
-                Button("Cancel") { mergeSource = nil; mergeTargetId = nil; mergePreview = nil }
-                    .buttonStyle(.fg(.secondary))
-                Button("Merge tags") {
-                    if ActivitiesModel.tagResults(mergeSource?["usage"]) > 0 { confirmingMerge = true } else { performMerge() }
-                }
-                .buttonStyle(.fg(.primary, fullWidth: true))
-                .disabled(working || mergePreview == nil)
-            }
         }
         .padding(Web.editorPadding)
         .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
@@ -1387,6 +1493,7 @@ struct ManageTagsSheet: View {
                     try await model.save(tag: draft.tag, name: draft.name, color: draft.color, familyId: draft.familyId.isEmpty ? nil : draft.familyId)
                 }
                 self.draft = Draft()
+                tab = "list"
                 error = nil
             } catch {
                 self.error = OnlineAction.message(error)

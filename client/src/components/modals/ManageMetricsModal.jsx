@@ -10,11 +10,14 @@ import {
 import { formatError } from '../../utils/mutationNotify';
 import notify from '../../utils/notify';
 import Button from '../atoms/Button';
+import IconButton from '../atoms/IconButton';
 import Input from '../atoms/Input';
 import Modal from '../atoms/Modal';
 import ModalBody from '../atoms/ModalBody';
 import TextArea from '../atoms/TextArea';
+import TrashIcon from '../atoms/TrashIcon';
 import LoadingState from '../common/LoadingState';
+import ViewToggleTabs from '../common/ViewToggleTabs';
 import DeleteConfirmModal from './DeleteConfirmModal';
 import MetricInputSettingsFields, { defaultPrecisionForType } from './MetricInputSettingsFields';
 import styles from './ManageMetricsModal.module.css';
@@ -110,6 +113,15 @@ function validateMetricSettings({ inputType, defaultValue, predefinedValues, min
     return null;
 }
 
+function CopyIcon({ size = 13 }) {
+    return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
+    );
+}
+
 function MetricBadge({ label }) {
     return <span className={styles.badge}>{label}</span>;
 }
@@ -122,6 +134,7 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
 
     const [editingId, setEditingId] = useState(null);
     const [copyingFrom, setCopyingFrom] = useState(null); // name of metric being copied
+    const [mobileTab, setMobileTab] = useState('list');
     const [form, setForm] = useState(EMPTY_FORM);
     const [metricToDelete, setMetricToDelete] = useState(null);
     const [validationMessage, setValidationMessage] = useState('');
@@ -129,6 +142,7 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
     const handleClose = () => {
         setEditingId(null);
         setCopyingFrom(null);
+        setMobileTab('list');
         setMetricToDelete(null);
         setForm(EMPTY_FORM);
         setValidationMessage('');
@@ -138,6 +152,7 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
     const handleSelectMetric = (metric) => {
         setEditingId(metric.id);
         setCopyingFrom(null);
+        setMobileTab('editor');
         setValidationMessage('');
         setForm({
             name: metric.name || '',
@@ -160,6 +175,7 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
     const handleCopy = (metric) => {
         setEditingId(null);
         setCopyingFrom(metric.name);
+        setMobileTab('editor');
         setValidationMessage('');
         setForm({
             name: metric.name || '',
@@ -182,6 +198,7 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
     const handleCancelEdit = () => {
         setEditingId(null);
         setCopyingFrom(null);
+        setMobileTab('list');
         setForm(EMPTY_FORM);
         setValidationMessage('');
     };
@@ -281,10 +298,21 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
 
     return (
         <>
-            <Modal isOpen={isOpen} onClose={handleClose} title="Manage Metrics" size="xl">
-                <ModalBody noPadding>
+            <Modal isOpen={isOpen} onClose={handleClose} title="Manage Metrics" size="xl" bodyClassName={styles.modalBody}>
+                <ModalBody noPadding className={styles.modalBodyInner}>
+                    <div className={styles.mobileTabs}>
+                        <ViewToggleTabs
+                            size="fill"
+                            value={mobileTab}
+                            onChange={setMobileTab}
+                            items={[
+                                { value: 'list', label: 'Metrics' },
+                                { value: 'editor', label: 'Metric Builder' },
+                            ]}
+                        />
+                    </div>
                     <div className={styles.content}>
-                        <div className={styles.listSection}>
+                        <div className={`${styles.listSection} ${mobileTab === 'list' ? '' : styles.mobileHidden}`}>
                             <div className={styles.listSectionInner}>
                                 <div className={styles.sectionHeading}>Metrics</div>
                                 {isLoading ? (
@@ -305,20 +333,30 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
                                                         <div className={styles.badges}>
                                                             {m.is_multiplicative && <MetricBadge label="×" />}
                                                             {m.is_additive && <MetricBadge label="+" />}
-                                                            {m.input_type !== 'number' && <MetricBadge label={m.input_type} />}
+                                                            {m.input_type && m.input_type !== 'number' && m.input_type !== 'integer' && <MetricBadge label={m.input_type} />}
                                                         </div>
                                                     </div>
                                                     <div className={styles.metricActions}>
-                                                        <Button unstyled type="button" className={styles.linkButton} onClick={(e) => { e.stopPropagation(); handleCopy(m); }}>
-                                                            Copy
-                                                        </Button>
-                                                        <Button unstyled
-                                                            type="button"
-                                                            className={`${styles.linkButton} ${styles.deleteButton}`}
+                                                        <IconButton
+                                                            variant="subtle"
+                                                            size="sm"
+                                                            className={styles.rowActionButton}
+                                                            aria-label="Copy"
+                                                            title="Copy metric"
+                                                            onClick={(e) => { e.stopPropagation(); handleCopy(m); }}
+                                                        >
+                                                            <CopyIcon size={13} />
+                                                        </IconButton>
+                                                        <IconButton
+                                                            variant="subtle"
+                                                            size="sm"
+                                                            className={`${styles.rowActionButton} ${styles.deleteActionButton}`}
+                                                            aria-label="Delete"
+                                                            title="Delete metric"
                                                             onClick={(e) => { e.stopPropagation(); setMetricToDelete(m); }}
                                                         >
-                                                            Delete
-                                                        </Button>
+                                                            <TrashIcon size={13} />
+                                                        </IconButton>
                                                     </div>
                                                 </div>
                                                 <div className={styles.metricBottom}>
@@ -336,7 +374,7 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
                             </div>
                         </div>
 
-                        <div className={styles.formSection}>
+                        <div className={`${styles.formSection} ${mobileTab === 'editor' ? '' : styles.mobileHidden}`}>
                             <div className={styles.formScrollable}>
                                 <div className={styles.sectionHeading}>
                                     {editingId ? 'Edit Metric' : copyingFrom ? <>Create Metric <span className={styles.copySource}>(Copy of {copyingFrom})</span></> : 'Create Metric'}

@@ -31,12 +31,15 @@ struct WebModal<Content: View>: View {
     var leadingAction: (() -> Void)? = nil
     /// Override for closing the modal (defaults to SwiftUI `dismiss`).
     var onClose: (() -> Void)? = nil
+    /// Override for the secondary footer button (defaults to `closeModal`).
+    var secondaryAction: (() -> Void)? = nil
     var primaryAction: () -> Void = {}
     @ViewBuilder let content: Content
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.fgModalDismiss) private var fgModalDismiss
 
     private func closeModal() {
-        if let onClose { onClose() } else { dismiss() }
+        if let onClose { onClose() } else if let fgModalDismiss { fgModalDismiss() } else { dismiss() }
     }
 
     var body: some View {
@@ -60,7 +63,7 @@ struct WebModal<Content: View>: View {
                                 .buttonStyle(.fg(.secondary, fullWidth: footerFill))
                                 .disabled(leadingActionDisabled)
                         }
-                        Button(secondaryTitle, action: closeModal)
+                        Button(secondaryTitle, action: secondaryAction ?? closeModal)
                             .buttonStyle(.fg(.secondary, fullWidth: footerFill))
                         Button(working ? "Saving…" : primary, action: primaryAction)
                             .buttonStyle(.fg(actionVariant, fullWidth: footerFill))

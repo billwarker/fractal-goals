@@ -32,7 +32,7 @@ export default function GroupByControl({ context, dimensions }) {
             </label>
             {groupBy?.dimension === 'tag' && families.length > 0 ? (
                 <label className={`sessions-query-field ${styles.inlineBlock2}`}>
-                    <span>Tag family</span>
+                    <span>Tag group</span>
                     <Select unstyled
                         value={groupBy.familyId || ''}
                         onChange={(event) => context.updateVisualizationState({

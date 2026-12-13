@@ -365,6 +365,13 @@ public final class ActivitiesModel {
         await tags.load()
     }
 
+    /// PUT …/activity-tag-families/order: tag groups in their new order.
+    public func reorderFamilies(ids: [String]) async throws {
+        _ = try await OnlineAction.send(app, "PUT", "\(rootId)/activity-tag-families/order",
+                                        body: ["family_ids": .array(ids.map(JSONValue.string))])
+        await tags.load()
+    }
+
     /// PUT …/activity-tags/order: a family's tags (or the unfamilied ones) in their new order.
     public func reorderTags(familyId: String?, ids: [String]) async throws {
         _ = try await OnlineAction.send(app, "PUT", "\(rootId)/activity-tags/order",
