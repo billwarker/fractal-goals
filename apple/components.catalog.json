@@ -1940,7 +1940,7 @@
       "imports": [
         "analytics/annotate/SetGoalButton"
       ],
-      "webHash": "80a49d9de8339c28",
+      "webHash": "e960e7112708b6ab",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -14226,7 +14226,7 @@
         "sessionDetail/ProgressChartView",
         "sessionDetail/ProgressCompareControls"
       ],
-      "webHash": "c34562bb2604045a",
+      "webHash": "b9fbdbb61ab6d264",
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",

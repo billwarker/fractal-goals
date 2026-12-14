@@ -19,17 +19,4 @@
     min-width: 0;
 }
 
-/* On mobile the page scrolls, so the chart holds the viewport between the nav and the dock. */
-@media (max-width: 768px) {
-    .placed {
-        position: fixed;
-        top: var(--app-nav-height, 0px);
-        bottom: var(--mobile-session-footer-height, 0px);
-        z-index: calc(var(--z-sheet) - 1);
-        padding: var(--spacing-md);
-    }
-
-    .header {
-        flex-wrap: wrap;
-    }
-}
+/* Mobile viewport positioning and portrait->landscape rotation are handled by ExpandedChartFrame. */

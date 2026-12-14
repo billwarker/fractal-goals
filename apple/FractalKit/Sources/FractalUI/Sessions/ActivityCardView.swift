@@ -173,7 +173,7 @@ struct SummaryRail: View {
                     Text(row.label).foregroundStyle(Palette.textMuted)
                     (Text(row.value).foregroundStyle(Palette.textPrimary)
                         + Text(row.delta.map { " \($0)" } ?? "")
-                        .foregroundStyle(row.improved ? Palette.success : Palette.danger))
+                        .foregroundStyle(row.improved == true ? Palette.success : row.improved == false ? Palette.danger : Palette.textMuted))
                         .fontWeight(.semibold)
                 }
             }

@@ -97,6 +97,39 @@
     opacity: 0;
 }
 
+@media (max-width: 768px) {
+    .expanded.expanded {
+        position: fixed;
+        inset: 0;
+        z-index: var(--z-modal, 1200);
+        background-color: var(--color-bg-app);
+        background-image:
+            linear-gradient(var(--color-grid) 1px, transparent 1px),
+            linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+        background-size: var(--grid-unit) var(--grid-unit);
+        background-position: 0 0;
+        padding: var(--grid-unit);
+    }
+
+    .header {
+        flex-wrap: wrap;
+        gap: var(--spacing-sm);
+    }
+}
+
+@media (max-width: 768px) and (orientation: portrait) {
+    .expanded.expanded {
+        top: 50%;
+        left: 50%;
+        right: auto;
+        bottom: auto;
+        width: 100dvh;
+        height: 100dvw;
+        transform: translate(-50%, -50%) rotate(90deg);
+        transform-origin: center center;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .expanded,
     .chart {

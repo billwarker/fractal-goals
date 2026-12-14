@@ -107,6 +107,7 @@ struct GoalChartsCarousel: View {
         }
         .fgModal(item: $expandedItem) { item in
             ExpandedGoalChartSheet(item: item, model: model, run: run, path: $path)
+                .landscapeChart()
         }
     }
 

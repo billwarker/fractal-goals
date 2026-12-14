@@ -22,9 +22,26 @@ export default function ExpandedChartFrame({
 }) {
     const rootRef = useRef(null);
     const [isShown, setIsShown] = useState(false);
+    const [isMobileViewport, setIsMobileViewport] = useState(
+        () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(max-width: 768px)').matches),
+    );
     useEffect(() => {
         const frame = requestAnimationFrame(() => setIsShown(true));
         return () => cancelAnimationFrame(frame);
+    }, []);
+
+    useEffect(() => {
+        if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+        const mq = window.matchMedia('(max-width: 768px)');
+        const sync = () => setIsMobileViewport(mq.matches);
+        sync();
+        mq.addEventListener?.('change', sync);
+        const orientation = window.screen?.orientation;
+        if (mq.matches) orientation?.lock?.('landscape')?.catch(() => {});
+        return () => {
+            mq.removeEventListener?.('change', sync);
+            try { orientation?.unlock?.(); } catch {}
+        };
     }, []);
 
     const isAnnotating = Boolean(setGoal?.annotating);
@@ -53,6 +70,7 @@ export default function ExpandedChartFrame({
             onKeyDown={onKeyDown}
             data-testid={testId}
             data-visible={isShown && !isLeaving}
+            data-page-grid={isMobileViewport ? '' : undefined}
         >
             <div className={styles.header}>
                 <div className={styles.titles}>

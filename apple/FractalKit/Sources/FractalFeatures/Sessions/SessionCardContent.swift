@@ -316,6 +316,8 @@ public struct ActivityCardContent: Equatable, Sendable {
         public let metrics: [Metric]
         public let splits: [Split]
         public let yield: String?
+        public let yieldDelta: String?
+        public let yieldImproved: Bool?
         public let tags: [JSONValue]
     }
 
@@ -323,9 +325,9 @@ public struct ActivityCardContent: Equatable, Sendable {
         public let label: String
         public let value: String
         public let delta: String?
-        public let improved: Bool
+        public let improved: Bool?
 
-        public init(label: String, value: String, delta: String? = nil, improved: Bool = false) {
+        public init(label: String, value: String, delta: String? = nil, improved: Bool? = nil) {
             self.label = label
             self.value = value
             self.delta = delta
@@ -344,6 +346,7 @@ public struct ActivityCardContent: Equatable, Sendable {
     public let tags: [JSONValue]
     public let sets: [SetRow]
     public let summary: [Summary]
+    public let timelineSummary: [Summary]
     public let singleMetrics: [SetRow.Metric]
     public let description: String?
     public let notes: String?
@@ -397,6 +400,14 @@ public struct ActivityCardContent: Equatable, Sendable {
         let yields = ProgressAggregations.canComputeYield(tracked)
             ? Dictionary((aggregate?.yieldPerSet ?? []).map { ($0.index, $0.yield) }, uniquingKeysWith: { first, _ in first })
             : [:]
+        let isFirstInstance = comparison?["is_first_instance"]?.bool == true
+        let prevAutoAgg = comparison?["derived_summary"]?["prev_auto_aggregations"]
+        let prevYields: [Int: Double] = (!isFirstInstance && ProgressAggregations.canComputeYield(tracked))
+            ? Dictionary((prevAutoAgg?["yield_per_set"]?.array ?? []).compactMap { row -> (Int, Double)? in
+                guard let idx = row["set_index"]?.number.map(Int.init), let y = row["yield"]?.number else { return nil }
+                return (idx, y)
+            }, uniquingKeysWith: { first, _ in first })
+            : [:]
 
         let metricIdOf = { (metric: JSONValue) in metric["metric_id"]?.string ?? metric["metric_definition_id"]?.string }
         let splitIdOf = { (metric: JSONValue) in metric["split_id"]?.string ?? metric["split_definition_id"]?.string }
@@ -435,14 +446,18 @@ public struct ActivityCardContent: Equatable, Sendable {
                         SetRow.Split(name: splitName(split), metrics: bySplit[split]!.map { row($0, index, nil) })
                     }
                 }
+                let setYieldDelta = hasSplits ? nil : Self.yieldDelta(current: yields[index], previous: prevYields[index], mode: mode)
                 return SetRow(index: index, metrics: hasSplits ? [] : metrics.map { row($0, index, nil) }, splits: splits,
                               yield: hasSplits ? nil : yields[index].map(ProgressAggregations.format),
+                              yieldDelta: setYieldDelta?.label, yieldImproved: setYieldDelta?.improved,
                               tags: (set["tags"]?.array ?? []).filter { !activityTagIds.contains($0["id"]?.string ?? "") })
             }
             summary = aggregate.map { Self.summary($0, tracked: tracked, comparison: comparison, mode: mode) } ?? []
+            timelineSummary = aggregate.map { Self.timelineSummary($0, tracked: tracked, comparison: comparison, mode: mode) } ?? []
         } else {
             sets = []
             summary = []
+            timelineSummary = []
         }
 
         if isActivity, !hasSets, let metrics = activity["metrics"]?.array ?? activity["metric_values"]?.array {
@@ -485,6 +500,46 @@ public struct ActivityCardContent: Equatable, Sendable {
             rows.append(Summary(label: "Total \(definition["name"]?.string ?? ""):",
                                 value: "\(ProgressAggregations.format(total)) \(definition["unit"]?.string ?? "")",
                                 delta: nil, improved: false))
+        }
+        return rows
+    }
+
+    /// ActivityTimeline.jsx's renderYieldDelta: `(▲36.6%)`, `(▼12%)`, `(0%)`, or `(+50)` / `(-50)` / `(0)`.
+    static func yieldDelta(current: Double?, previous: Double?, mode: String) -> (label: String, improved: Bool?)? {
+        guard let current, let previous else { return nil }
+        let delta = current - previous
+        if abs(delta) < 0.001 { return (mode == "absolute" ? "(0)" : "(0%)", nil) }
+        if mode == "absolute" || previous == 0 {
+            let formatted = ProgressAggregations.format(abs(delta))
+            return delta > 0 ? ("(+\(formatted))", true) : ("(-\(formatted))", false)
+        }
+        let pct = ProgressAggregations.format(abs((delta / previous) * 100))
+        return delta > 0 ? ("(▲\(pct)%)", true) : ("(▼\(pct)%)", false)
+    }
+
+    /// ActivityTimeline.jsx's timelineAggSummary: "Total yield: 3450 (▲36.6%)   Best: Set 2 · 925".
+    static func timelineSummary(_ aggregate: ProgressAggregations.Result, tracked: [JSONValue], comparison: JSONValue?,
+                                mode: String) -> [Summary] {
+        let hasYield = ProgressAggregations.canComputeYield(tracked) && aggregate.totalYield != nil
+        let isFirst = comparison?["is_first_instance"]?.bool == true
+        let prevTotal = isFirst ? nil : comparison?["derived_summary"]?["prev_auto_aggregations"]?["total_yield"]?.number
+        var rows: [Summary] = []
+        if hasYield, let total = aggregate.totalYield {
+            let delta = yieldDelta(current: total, previous: prevTotal, mode: mode)
+            rows.append(Summary(label: "Total yield:", value: ProgressAggregations.format(total), delta: delta?.label, improved: delta?.improved))
+        }
+        if let best = aggregate.bestSetIndex {
+            let suffix: String
+            if hasYield, let yield = aggregate.bestSetYield {
+                suffix = " · \(ProgressAggregations.format(yield))"
+            } else {
+                suffix = tracked.compactMap { definition -> String? in
+                    guard let id = definition["id"]?.string, let found = aggregate.bestSetValues[id] else { return nil }
+                    let unit = definition["unit"]?.string ?? ""
+                    return unit.isEmpty ? " · \(ProgressAggregations.format(found))" : " · \(ProgressAggregations.format(found)) \(unit)"
+                }.joined()
+            }
+            rows.append(Summary(label: "Best:", value: "Set \(best + 1)\(suffix)", delta: nil, improved: nil))
         }
         return rows
     }

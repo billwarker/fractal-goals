@@ -534,11 +534,7 @@ struct SessionProgressPane: View {
                         FeedTemplateBadge(name: badge, color: badgeColor).fixedSize()
                             .padding(.leading, Metric.spacing("sm"))
                     } else {
-                        Text(badge).font(Metric.font("2xs", weight: .medium)).foregroundStyle(Palette.brand).fixedSize()
-                            .padding(.horizontal, 6).padding(.vertical, Metric.spacing("2xs"))
-                            .background(ColorMix("color-brand-primary", 10, "color-bg-card"), in: RoundedRectangle(cornerRadius: 3))
-                            .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(ColorMix("color-brand-primary", 45, "color-border"), lineWidth: 1))
-                            .padding(.leading, Metric.spacing("sm"))
+                        FGText(badge, size: .xs, tone: .muted).lineLimit(1)
                     }
                 }
             }
@@ -611,6 +607,15 @@ struct SessionProgressPane: View {
         }
     }
 
+    private func pastMetricView(_ metric: ActivityCardContent.SetRow.Metric) -> some View {
+        HStack(spacing: Metric.spacing("2xs")) {
+            FGText("\(metric.name):", size: .xs, tone: .muted)
+            FGText(metric.value, size: .xs, tone: .primary)
+            metricHintView(metric.hint, improved: metric.improved)
+        }
+        .fixedSize()
+    }
+
     private func pastCard(_ item: JSONValue) -> some View {
         let date = (item["session_date"]?.string ?? item["created_at"]?.string).flatMap(SessionCardContent.parseDate)
         let formatter = DateFormatter()
@@ -641,75 +646,69 @@ struct SessionProgressPane: View {
                 if !content.sets.isEmpty {
                     VStack(alignment: .leading, spacing: SidePaneWeb.chartGap) {
                         ForEach(content.sets, id: \.index) { set in
+                            if set.index > 0 {
+                                Rectangle().fill(Palette.border).frame(height: SidePaneWeb.hairline).opacity(0.45)
+                            }
                             HStack(alignment: .top, spacing: Metric.spacing("sm")) {
-                                Text("#\(set.index + 1)").font(Metric.font("2xs", weight: .bold)).foregroundStyle(Palette.textMuted)
-                                    .padding(.top, 3)
+                                FGText("#\(set.index + 1)", size: .xxs, tone: .muted, weight: .bold)
+                                    .padding(.top, Metric.spacing("2xs"))
                                 VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                                     if !set.splits.isEmpty {
                                         ForEach(set.splits, id: \.name) { split in
-                                            FlowLayout(spacing: 6, lineSpacing: 4) {
+                                            FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: Metric.spacing("xs")) {
                                                 if !split.name.isEmpty {
-                                                    Text(split.name).font(Metric.font("2xs", weight: .semibold)).foregroundStyle(Palette.textMuted)
+                                                    FGText(split.name, size: .xxs, tone: .muted, weight: .semibold)
                                                 }
                                                 ForEach(split.metrics, id: \.metricId) { metric in
-                                                    HStack(spacing: 5) {
-                                                        Text("\(metric.name): \(metric.value)")
-                                                            .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
-                                                            .padding(.horizontal, 6).padding(.vertical, Metric.spacing("2xs"))
-                                                            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                                                        metricHintView(metric.hint, improved: metric.improved)
-                                                    }
+                                                    pastMetricView(metric)
                                                 }
                                             }
                                         }
                                     } else {
-                                        FlowLayout(spacing: 6, lineSpacing: 4) {
+                                        FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: Metric.spacing("xs")) {
                                             ForEach(set.metrics, id: \.metricId) { metric in
-                                                HStack(spacing: 5) {
-                                                    Text("\(metric.name): \(metric.value)")
-                                                        .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
-                                                        .padding(.horizontal, 6).padding(.vertical, Metric.spacing("2xs"))
-                                                        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                                                    metricHintView(metric.hint, improved: metric.improved)
-                                                }
+                                                pastMetricView(metric)
+                                            }
+                                        }
+                                    }
+                                    if let yield = set.yield {
+                                        HStack(spacing: Metric.spacing("xs")) {
+                                            FGText("Yield: \(yield)", size: .xxs, tone: .secondary, weight: .medium)
+                                            if let delta = set.yieldDelta {
+                                                FGText(delta, size: .xxs,
+                                                       tone: set.yieldImproved == true ? .success : set.yieldImproved == false ? .danger : .muted,
+                                                       weight: .medium)
                                             }
                                         }
                                     }
                                     if !set.tags.isEmpty {
                                         TagBadges(tags: set.tags)
                                     }
-                                    if let yield = set.yield {
-                                        Text("Yield: \(yield)").font(Metric.font("2xs", weight: .medium)).foregroundStyle(Palette.textMuted)
-                                    }
                                 }
                             }
                         }
-                        if !content.summary.isEmpty {
-                            FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: 4) {
-                                ForEach(content.summary, id: \.label) { row in
+                        if !content.timelineSummary.isEmpty {
+                            Rectangle().fill(Palette.border).frame(height: SidePaneWeb.hairline).opacity(0.6)
+                                .padding(.top, Metric.spacing("2xs"))
+                            FlowLayout(spacing: Metric.spacing("md"), lineSpacing: Metric.spacing("xs")) {
+                                ForEach(content.timelineSummary, id: \.label) { row in
                                     HStack(spacing: Metric.spacing("xs")) {
-                                        Text(row.label).font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
-                                        Text(row.value).font(Metric.font("2xs", weight: .semibold)).foregroundStyle(Palette.textSecondary)
+                                        FGText(row.label, size: .xxs, tone: .muted)
+                                        FGText(row.value, size: .xxs, tone: .primary, weight: .semibold)
                                         if let delta = row.delta {
-                                            Text(delta).font(Metric.font("2xs", weight: .medium))
-                                                .foregroundStyle(row.improved ? Palette.success : Palette.danger)
+                                            FGText(delta, size: .xxs,
+                                                   tone: row.improved == true ? .success : row.improved == false ? .danger : .muted,
+                                                   weight: .medium)
                                         }
                                     }
                                 }
                             }
-                            .padding(.top, Metric.spacing("2xs"))
                         }
                     }
                 } else if !content.singleMetrics.isEmpty {
-                    FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: 6) {
+                    FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: Metric.spacing("xs")) {
                         ForEach(content.singleMetrics, id: \.metricId) { metric in
-                            HStack(spacing: 6) {
-                                Text("\(metric.name): \(metric.value)")
-                                    .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
-                                    .padding(.horizontal, Metric.spacing("sm")).padding(.vertical, Metric.spacing("xs"))
-                                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                                metricHintView(metric.hint, improved: metric.improved)
-                            }
+                            pastMetricView(metric)
                         }
                     }
                 }
@@ -759,7 +758,7 @@ struct SessionProgressPane: View {
 struct ProgressChartCard: View {
     let model: SessionDetailModel
     let instance: JSONValue
-    var height: CGFloat = 200
+    var height: CGFloat? = 200
     var expandable = true
     var onGrid = false
     var onExpand: ((JSONValue) -> Void)? = nil
@@ -835,6 +834,129 @@ struct ProgressChartCard: View {
         return lower...upper
     }
 
+    private func goalDomain(_ line: ProgressSeries.GoalLine) -> ClosedRange<Double> {
+        let vals = line.points.map(\.y) + (line.threshold.map { [$0] } ?? [])
+        let low = vals.min() ?? 0
+        let high = vals.max() ?? 10
+        if low == high { return (low - 1)...(high + 1) }
+        let pad = (high - low) * 0.1
+        return max(0, (low - pad).rounded(.down))...(high + pad).rounded(.up)
+    }
+
+    private func goalOpSymbol(_ op: String?) -> String {
+        switch op {
+        case ">=": return "≥"
+        case "<=": return "≤"
+        case "==": return "="
+        default: return op ?? "≥"
+        }
+    }
+
+    private func evenTicks(_ domain: ClosedRange<Double>, count: Int) -> [Double] {
+        let steps = max(1, count - 1)
+        let span = domain.upperBound - domain.lowerBound
+        return (0...steps).map { domain.lowerBound + (span * Double($0) / Double(steps)) }
+    }
+
+    @ViewBuilder private func goalChartBody(series: ProgressSeries, gridColor: Color, axisTextColor: Color) -> some View {
+        let palette = [Color(hex: "#3b82f6"), Color(hex: "#22c55e"), Color(hex: "#f59f4d")]
+        let primary = series.goalLines[0]
+        let secondary = series.goalLines.count > 1 ? series.goalLines[1] : nil
+        let pDomain = goalDomain(primary)
+        let sDomain = secondary.map(goalDomain) ?? pDomain
+        let pSpan = max(0.0001, pDomain.upperBound - pDomain.lowerBound)
+        let sSpan = max(0.0001, sDomain.upperBound - sDomain.lowerBound)
+        let mapToPrimary = { (v: Double) -> Double in
+            pDomain.lowerBound + ((v - sDomain.lowerBound) / sSpan) * pSpan
+        }
+        let mapToSecondary = { (v: Double) -> Double in
+            sDomain.lowerBound + ((v - pDomain.lowerBound) / pSpan) * sSpan
+        }
+        let ticks = trendTickIndices(count: series.points.count)
+        let yTickValues = evenTicks(pDomain, count: onGrid ? 5 : 3)
+        let indexById = Dictionary(series.points.enumerated().map { ($1.instanceId, $0) }, uniquingKeysWith: { a, _ in a })
+
+        VStack(alignment: .leading, spacing: SidePaneWeb.chartCaptionGap) {
+            Chart {
+                ForEach(Array(series.goalLines.enumerated()), id: \.element.id) { lineIdx, line in
+                    let color = palette[lineIdx % palette.count]
+                    let isSecond = lineIdx == 1
+                    ForEach(line.points) { pt in
+                        if let xIdx = indexById[pt.instanceId] {
+                            let yVal = isSecond ? mapToPrimary(pt.y) : pt.y
+                            LineMark(x: .value("Session", xIdx), y: .value(line.label, yVal), series: .value("Series", line.id))
+                                .foregroundStyle(color)
+                                .lineStyle(StrokeStyle(lineWidth: SidePaneWeb.goalLineWidth))
+                            PointMark(x: .value("Session", xIdx), y: .value(line.label, yVal))
+                                .symbol {
+                                    Circle()
+                                        .fill(pt.current ? Color(hex: "#06b6d4") : color)
+                                        .frame(width: pt.current ? SidePaneWeb.currentDotSize : SidePaneWeb.goalDotSize,
+                                               height: pt.current ? SidePaneWeb.currentDotSize : SidePaneWeb.goalDotSize)
+                                }
+                        }
+                    }
+                    if showGoalLines, let threshold = line.threshold {
+                        let yVal = isSecond ? mapToPrimary(threshold) : threshold
+                        RuleMark(y: .value(line.label, yVal))
+                            .foregroundStyle(color.opacity(0.75))
+                            .lineStyle(StrokeStyle(lineWidth: SidePaneWeb.goalLineWidth, dash: [5, 4]))
+                    }
+                }
+            }
+            .chartYScale(domain: pDomain)
+            .chartPlotStyle { plot in
+                plot.overlay(alignment: .leading) {
+                    if onGrid { Rectangle().fill(axisTextColor.opacity(SidePaneWeb.axisOpacity)).frame(width: SidePaneWeb.hairline) }
+                }
+                .overlay(alignment: .bottom) {
+                    if onGrid { Rectangle().fill(axisTextColor.opacity(SidePaneWeb.axisOpacity)).frame(height: SidePaneWeb.hairline) }
+                }
+            }
+            .chartYAxis {
+                AxisMarks(position: .leading, values: yTickValues) { value in
+                    if !onGrid {
+                        AxisGridLine(stroke: StrokeStyle(lineWidth: 0.75)).foregroundStyle(gridColor)
+                    }
+                    AxisValueLabel {
+                        if let num = value.as(Double.self) {
+                            FGText(ProgressAggregations.format(num.rounded()), size: .xxs, tone: .muted)
+                                .foregroundStyle(palette[0])
+                        }
+                    }
+                }
+                if secondary != nil {
+                    AxisMarks(position: .trailing, values: yTickValues) { value in
+                        AxisValueLabel {
+                            if let num = value.as(Double.self) {
+                                FGText(ProgressAggregations.format((mapToSecondary(num) * 10).rounded() / 10), size: .xxs, tone: .muted)
+                                    .foregroundStyle(palette[1])
+                            }
+                        }
+                    }
+                }
+            }
+            .modifier(TrendXAxis(drawTrend: true, points: series.points, ticks: ticks,
+                                 gridColor: gridColor, textColor: axisTextColor, showGrid: !onGrid, formatDate: shortDate))
+            .frame(maxHeight: .infinity)
+            .accessibilityLabel("\(series.title), \(series.points.count) sessions")
+
+            HStack(spacing: Metric.spacing("sm")) {
+                ForEach(Array(series.goalLines.enumerated()), id: \.element.id) { idx, line in
+                    HStack(spacing: Metric.spacing("2xs")) {
+                        Circle().fill(palette[idx % palette.count])
+                            .frame(width: SidePaneWeb.legendDotSize, height: SidePaneWeb.legendDotSize)
+                        let targetText = line.threshold.map { " · goal \(goalOpSymbol(line.op)) \(ProgressAggregations.format($0))\(line.unit.isEmpty ? "" : " \(line.unit)")" } ?? ""
+                        FGText("\(line.label)\(targetText)", size: .xxs, tone: .muted).lineLimit(1)
+                    }
+                }
+                FGText("· \(series.points.count) session\(series.points.count == 1 ? "" : "s")", size: .xxs, tone: .muted).lineLimit(1)
+            }
+        }
+        .frame(height: expandable ? SidePaneWeb.compactChartHeight : height)
+        .frame(maxHeight: expandable ? nil : .infinity)
+    }
+
     var body: some View {
         let series = read?.value.map(ProgressSeries.init)
         let drawTrend = forcedKind == "trend" || (forcedKind == "auto" && series?.kind == .trend)
@@ -869,7 +991,9 @@ struct ProgressChartCard: View {
                 .padding(Metric.spacing("sm"))
                 .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
             }
-            if let series, series.kind != .none, !series.points.isEmpty {
+            if let series, series.kind == .goal, !series.goalLines.isEmpty, series.goalLines.contains(where: { !$0.points.isEmpty }) {
+                goalChartBody(series: series, gridColor: gridColor, axisTextColor: axisTextColor)
+            } else if let series, series.kind != .none, !series.points.isEmpty {
                 let indexed = Array(series.points.enumerated())
                 let ticks = trendTickIndices(count: series.points.count)
                 let domain = yDomain(points: series.points)
@@ -918,9 +1042,19 @@ struct ProgressChartCard: View {
                     }
                     .chartYScale(domain: drawTrend ? domain : scatterDomain(series.points.map(\.y)))
                     .chartXScale(domain: drawTrend ? .automatic : .automatic(includesZero: false))
+                    .chartPlotStyle { plot in
+                        plot.overlay(alignment: .leading) {
+                            if onGrid { Rectangle().fill(axisTextColor.opacity(SidePaneWeb.axisOpacity)).frame(width: SidePaneWeb.hairline) }
+                        }
+                        .overlay(alignment: .bottom) {
+                            if onGrid { Rectangle().fill(axisTextColor.opacity(SidePaneWeb.axisOpacity)).frame(height: SidePaneWeb.hairline) }
+                        }
+                    }
                     .chartYAxis {
                         AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
-                            AxisGridLine(stroke: StrokeStyle(lineWidth: 0.75)).foregroundStyle(gridColor)
+                            if !onGrid {
+                                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.75)).foregroundStyle(gridColor)
+                            }
                             AxisValueLabel {
                                 if let num = value.as(Double.self) {
                                     Text(ProgressAggregations.format(num))
@@ -931,7 +1065,7 @@ struct ProgressChartCard: View {
                         }
                     }
                     .modifier(TrendXAxis(drawTrend: drawTrend, points: series.points, ticks: ticks,
-                                         gridColor: gridColor, textColor: axisTextColor, formatDate: shortDate))
+                                         gridColor: gridColor, textColor: axisTextColor, showGrid: !onGrid, formatDate: shortDate))
                     .chartXAxisLabel(!drawTrend && !expandable ? series.xLabel : "")
                     .chartYAxisLabel(!expandable ? series.yLabel : "")
                     .frame(maxHeight: .infinity)
@@ -943,6 +1077,7 @@ struct ProgressChartCard: View {
                         .lineLimit(1)
                 }
                 .frame(height: expandable ? SidePaneWeb.compactChartHeight : height)
+                .frame(maxHeight: expandable ? nil : .infinity)
             } else if read?.value == nil {
                 Text(read?.failure == nil ? "Loading chart…" : "The chart needs a connection the first time.")
                     .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
@@ -985,8 +1120,9 @@ struct ProgressChartCard: View {
         }
         .fgModal(isPresented: $expanded) {
             WebModal(title: heading) {
-                ProgressChartCard(model: model, instance: instance, height: 320, expandable: false)
+                ProgressChartCard(model: model, instance: instance, height: 240, expandable: false)
             }
+            .landscapeChart()
         }
     }
 }
@@ -1039,6 +1175,7 @@ private struct TrendXAxis: ViewModifier {
     let ticks: [Int]
     let gridColor: Color
     let textColor: Color
+    var showGrid = true
     let formatDate: (Date?) -> String
 
     func body(content: Content) -> some View {
@@ -1047,7 +1184,9 @@ private struct TrendXAxis: ViewModifier {
                 .chartXScale(domain: 0...max(1, points.count - 1))
                 .chartXAxis {
                     AxisMarks(values: ticks) { value in
-                        AxisGridLine(stroke: StrokeStyle(lineWidth: 0.75)).foregroundStyle(gridColor)
+                        if showGrid {
+                            AxisGridLine(stroke: StrokeStyle(lineWidth: 0.75)).foregroundStyle(gridColor)
+                        }
                         AxisValueLabel {
                             if let index = value.as(Int.self), points.indices.contains(index) {
                                 Text(formatDate(points[index].date))
@@ -1062,7 +1201,9 @@ private struct TrendXAxis: ViewModifier {
                 .chartXScale(domain: .automatic(includesZero: false))
                 .chartXAxis {
                     AxisMarks { value in
-                        AxisGridLine(stroke: StrokeStyle(lineWidth: 0.75)).foregroundStyle(gridColor)
+                        if showGrid {
+                            AxisGridLine(stroke: StrokeStyle(lineWidth: 0.75)).foregroundStyle(gridColor)
+                        }
                         AxisValueLabel {
                             if let num = value.as(Double.self) {
                                 Text(ProgressAggregations.format(num))
@@ -1101,4 +1242,9 @@ enum SidePaneWeb {
     static let compactChartHeight: CGFloat = 171.5 // web: client/src/components/sessionDetail/ProgressPanel.module.css .chartFade
     static let chartGap: CGFloat = 6 // web: client/src/components/sessionDetail/ProgressPanel.module.css .progressChart
     static let chartCaptionGap: CGFloat = 2 // web: client/src/components/sessionDetail/ProgressPanel.module.css .chartFade
+    static let goalLineWidth: CGFloat = 1.5 // web: client/src/components/goalDetail/ConditionProgressChart.jsx borderWidth
+    static let goalDotSize: CGFloat = 5 // web: client/src/components/goalDetail/ConditionProgressChart.jsx pointRadius
+    static let currentDotSize: CGFloat = 11 // web: client/src/components/goalDetail/ConditionProgressChart.jsx highlight pointRadius
+    static let legendDotSize: CGFloat = 6 // web: client/src/components/goalDetail/ConditionProgressChart.jsx legend swatch
+    static let axisOpacity: Double = 0.55 // web: client/src/components/analytics/chartDensityOptions.js expanded axis border
 }

@@ -14,7 +14,16 @@ public struct ProgressSeries: Sendable {
         public var id: String { instanceId }
     }
 
-    public enum Kind: Sendable, Equatable { case scatter, trend, none }
+    public struct GoalLine: Identifiable, Sendable, Equatable {
+        public let id: String
+        public let label: String
+        public let unit: String
+        public let threshold: Double?
+        public let op: String?
+        public let points: [Point]
+    }
+
+    public enum Kind: Sendable, Equatable { case goal, scatter, trend, none }
 
     public let kind: Kind
     public let title: String
@@ -22,6 +31,7 @@ public struct ProgressSeries: Sendable {
     public let xLabel: String
     public let yLabel: String
     public let points: [Point]
+    public let goalLines: [GoalLine]
 
     public static let yieldId = "__yield__"
 
@@ -49,6 +59,27 @@ public struct ProgressSeries: Sendable {
         }
 
         switch settings["kind"]?.string {
+        case "goal":
+            let chart = series["chart"]
+            let built = GoalConditionSeries.build(condition: chart?["condition"], instances: instances, activity: definition)
+            let goalName = chart?["goal_name"]?.string ?? ""
+            kind = .goal
+            title = goalName.isEmpty ? "Goal Progress" : "Goal: \(goalName)"
+            seriesName = built.series.first?.label ?? ""
+            xLabel = "Session"
+            yLabel = built.series.first.map { $0.unit.isEmpty ? $0.label : "\($0.label) (\($0.unit))" } ?? ""
+            let mapped: [GoalLine] = built.series.map { item in
+                let linePoints: [Point] = zip(built.points, item.data).compactMap { pt, value in
+                    guard let value else { return nil }
+                    return Point(instanceId: pt.instanceId, date: pt.date, x: pt.date.timeIntervalSince1970, y: value, current: pt.instanceId == current)
+                }
+                return GoalLine(id: item.id, label: item.label, unit: item.unit, threshold: item.threshold, op: item.op, points: linePoints)
+            }
+            goalLines = mapped
+            points = built.points.enumerated().map { idx, pt in
+                let y = built.series.first?.data[idx] ?? 0
+                return Point(instanceId: pt.instanceId, date: pt.date, x: pt.date.timeIntervalSince1970, y: y, current: pt.instanceId == current)
+            }
         case "scatter":
             let xId = settings["x_metric_id"]?.string, yId = settings["y_metric_id"]?.string
             let lower = metric(yId)?["higher_is_better"]?.bool == false
@@ -57,6 +88,7 @@ public struct ProgressSeries: Sendable {
             seriesName = shortName(yId)
             xLabel = label(xId)
             yLabel = label(yId)
+            goalLines = []
             points = instances.compactMap { instance in
                 guard let xId, let yId, let id = instance["id"]?.string else { return nil }
                 let rows = Self.rows(instance).compactMap { values -> (Double, Double)? in
@@ -87,6 +119,7 @@ public struct ProgressSeries: Sendable {
             }
             xLabel = "Session"
             yLabel = label(metricId)
+            goalLines = []
             let tracked = ProgressAggregations.tracked(metrics)
             points = instances.compactMap { instance -> Point? in
                 guard let metricId, let id = instance["id"]?.string, let when = date(instance) else { return nil }
@@ -108,24 +141,29 @@ public struct ProgressSeries: Sendable {
             seriesName = ""
             xLabel = ""
             yLabel = ""
+            goalLines = []
             points = []
         }
     }
 
-    /// Each set's (or the instance's) metric values without splits; skipped sets left out.
+    /// Each set's (or split's / instance's) metric values; skipped sets left out.
+    /// Activities with splits group each set's metrics by `split_id` so each split becomes a row.
     static func rows(_ instance: JSONValue) -> [[String: Double]] {
-        let read = { (metrics: [JSONValue]) -> [String: Double] in
-            var values: [String: Double] = [:]
-            for row in metrics where (row["split_id"]?.string ?? "").isEmpty {
+        let readRows = { (metrics: [JSONValue]) -> [[String: Double]] in
+            var order: [String] = []
+            var bySplit: [String: [String: Double]] = [:]
+            for row in metrics {
                 guard let id = row["metric_id"]?.string ?? row["metric_definition_id"]?.string,
                       let value = row["value"]?.number ?? row["value"]?.string.flatMap(Double.init) else { continue }
-                values[id] = value
+                let split = row["split_id"]?.string ?? row["split_definition_id"]?.string ?? ""
+                if bySplit[split] == nil { order.append(split) }
+                bySplit[split, default: [:]][id] = value
             }
-            return values
+            return order.compactMap { bySplit[$0] }.filter { !$0.isEmpty }
         }
-        if instance["has_sets"]?.bool == true, let sets = instance["sets"]?.array {
-            return sets.filter { $0["status"]?.string != "skipped" }.map { read($0["metrics"]?.array ?? []) }
+        if let sets = instance["sets"]?.array, !sets.isEmpty {
+            return sets.filter { $0["status"]?.string != "skipped" }.flatMap { readRows($0["metrics"]?.array ?? []) }
         }
-        return [read(instance["metrics"]?.array ?? [])]
+        return readRows(instance["metrics"]?.array ?? instance["metric_values"]?.array ?? [])
     }
 }
