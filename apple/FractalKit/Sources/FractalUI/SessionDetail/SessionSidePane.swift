@@ -365,6 +365,8 @@ struct SessionProgressPane: View {
     @State private var showCompare = true
     @State private var pickingSpecificTags = false
     @State private var historyLimit = 20
+    /// Whether the compare card has scrolled wholly above the pane's top, so its bar docks there.
+    @State private var compareScrolledPast = false
 
     private var instance: JSONValue? {
         model.selectedInstanceId.flatMap(model.instance) ?? model.orderedInstances.first
@@ -403,19 +405,39 @@ struct SessionProgressPane: View {
             }
             .padding(.horizontal, Metric.spacing("lg")).padding(.top, Metric.spacing("md"))
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
-                    if let instance {
-                        ProgressChartCard(model: model, instance: instance, onExpand: onExpandChart)
-                        compare(instance)
-                        pastSessions
-                    } else {
-                        Text("Select an activity to view previous sessions")
-                            .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
+                        if let instance {
+                            ProgressChartCard(model: model, instance: instance, onExpand: onExpandChart)
+                            compare(instance)
+                                .id(Self.compareAnchor)
+                                .onGeometryChange(for: Bool.self, of: { $0.frame(in: .named(Self.scrollSpace)).maxY <= 0 }) {
+                                    compareScrolledPast = $0
+                                }
+                            pastSessions
+                        } else {
+                            Text("Select an activity to view previous sessions")
+                                .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
+                        }
+                    }
+                    .padding(Metric.spacing("lg"))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .coordinateSpace(.named(Self.scrollSpace))
+                // .compareDock: the comparison in one line over the history; it takes no space, so the list never moves.
+                .overlay(alignment: .top) {
+                    if compareScrolledPast, let instance {
+                        compareBar(instance) {
+                            showCompare = true
+                            withAnimation { proxy.scrollTo(Self.compareAnchor, anchor: .top) }
+                        }
+                        .padding(.horizontal, Metric.spacing("lg")).padding(.bottom, Metric.spacing("sm"))
+                        .background(ThemeColor("color-bg-sidebar"))
+                        .transition(.opacity.combined(with: .offset(y: -SidePaneWeb.dockInOffset)))
                     }
                 }
-                .padding(Metric.spacing("lg"))
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .animation(.easeOut(duration: SidePaneWeb.dockInDuration), value: compareScrolledPast)
             }
         }
         .task(id: instance?["id"]?.string.map { "\($0):\(historyLimit):\(instance?["comparison_context"].map { "\($0)" } ?? "")" }) {
@@ -425,6 +447,51 @@ struct SessionProgressPane: View {
         }
     }
 
+    private static let compareAnchor = "progress-compare"
+    private static let scrollSpace = "progress-scroll"
+
+    /// describeComparison: the comparison's scope, its match count, and the tags it compares.
+    private func describe(_ instance: JSONValue) -> (scope: String, count: String?, tags: [JSONValue], summary: String) {
+        let context = instance["comparison_context"] ?? [:]
+        let mode = context["mode"]?.string ?? "same_tags"
+        let sameTemplate = context["same_template"]?.bool == true
+        let sameDay = context["same_program_day"]?.bool == true
+        let scope = [sameDay ? "Same day" : nil, sameTemplate ? "Same template" : nil].compactMap { $0 }.joined(separator: " | ")
+        let narrowed = mode != "all" || sameTemplate || sameDay
+        let total = Int(timeline?.value?["total"]?.number ?? 0)
+        let all = Int(timeline?.value?["total_all"]?.number ?? 0)
+        let tags = mode == "tags" ? context["tags"]?.array ?? [] : mode == "same_tags" ? instance["tags"]?.array ?? [] : []
+        return (scope.isEmpty ? "Any session" : scope,
+                timeline?.value == nil ? nil : narrowed ? "\(total) of \(all)" : "\(all) past",
+                tags, mode == "all" ? "All history" : "Untagged sessions")
+    }
+
+    /// The compared tags, or what stands for them.
+    @ViewBuilder private func compareSummary(_ described: (scope: String, count: String?, tags: [JSONValue], summary: String)) -> some View {
+        if described.tags.isEmpty {
+            FGText(described.summary, size: .xs).lineLimit(1)
+        } else {
+            TagBadges(tags: described.tags)
+        }
+    }
+
+    /// ProgressCompareBar: the comparison in one line, docked over the history once the widget has
+    /// scrolled away. Tapping it brings the widget back, open.
+    private func compareBar(_ instance: JSONValue, expand: @escaping () -> Void) -> some View {
+        let described = describe(instance)
+        return Button(action: expand) {
+            HStack(spacing: Metric.spacing("sm")) {
+                FGText(described.scope, size: .xs, tone: .secondary, weight: .bold).lineLimit(1).fixedSize()
+                compareSummary(described).frame(maxWidth: .infinity, alignment: .leading).clipped()
+                if let count = described.count { FGText(count, size: .xs, tone: .muted).fixedSize() }
+                Image(systemName: "chevron.down").font(Metric.font(size: SidePaneWeb.chevronSize, weight: .semibold))
+                    .foregroundStyle(Palette.textSecondary)
+            }
+        }
+        .buttonStyle(CompareDockStyle())
+        .accessibilityLabel("Compare with: \(described.scope). Show comparison")
+    }
+
     /// ProgressCompareControls: Any session / Same template / Same program day, and Same tags,
     /// Specific tags or All history.
     private func compare(_ instance: JSONValue) -> some View {
@@ -432,24 +499,27 @@ struct SessionProgressPane: View {
         let mode = context["mode"]?.string ?? "same_tags"
         let sameTemplate = context["same_template"]?.bool == true
         let sameDay = context["same_program_day"]?.bool == true
-        let scope = [sameDay ? "Same day" : nil, sameTemplate ? "Same template" : nil].compactMap { $0 }.joined(separator: " | ")
-        let total = timeline?.value?["total"]?.number.map { Int($0) }
-        let all = timeline?.value?["total_all"]?.number.map { Int($0) }
+        let described = describe(instance)
         return VStack(alignment: .leading, spacing: SidePaneWeb.chartGap) {
             Text("Compare with").font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 10) {
                 Button { showCompare.toggle() } label: {
-                    HStack {
-                        Text(scope.isEmpty ? "Any session" : scope).font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.textPrimary)
+                    HStack(spacing: Metric.spacing("sm")) {
+                        FGText(described.scope, size: .xs, tone: .secondary, weight: .bold).lineLimit(1)
                         Spacer()
-                        if let total, let all { FGText("\(total) of \(all)", size: .xs, tone: .muted) }
-                        Image(systemName: showCompare ? "chevron.up" : "chevron.down").font(.system(size: 10, weight: .semibold))
+                        if let count = described.count { FGText(count, size: .xs, tone: .muted) }
+                        Image(systemName: showCompare ? "chevron.up" : "chevron.down").font(Metric.font(size: SidePaneWeb.chevronSize, weight: .semibold))
                             .foregroundStyle(Palette.textSecondary)
                     }
                     .padding(.vertical, Metric.spacing("2xs")).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityValue(showCompare ? "Expanded" : "Collapsed")
+                if !showCompare {
+                    Rectangle().fill(ColorMix("color-border", SidePaneWeb.dividerMix, "transparent")).frame(height: SidePaneWeb.hairline)
+                    compareSummary(described)
+                }
                 if showCompare {
                     Text("Within").font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textSecondary)
                     VStack(alignment: .leading, spacing: SidePaneWeb.chartGap) {
@@ -580,176 +650,15 @@ struct SessionProgressPane: View {
     }
 
     private func heading(_ text: String) -> some View {
-        Text(text).font(Metric.font("2xs", weight: .semibold)).tracking(0.5).foregroundStyle(Palette.textMuted)
+        Text(text).font(Metric.font("2xs")).tracking(0.5).foregroundStyle(Palette.textMuted)
     }
 
-    private func formatPastDuration(_ seconds: Double) -> String {
-        let total = Int(seconds.rounded(.down))
-        return "\(total / 60):\(String(format: "%02d", total % 60))"
-    }
-
-    private func formatNoteTime(_ text: String?) -> String {
-        guard let date = text.flatMap(SessionCardContent.parseDate) else { return "" }
-        let formatter = DateFormatter()
-        formatter.timeZone = model.timeZone
-        formatter.dateFormat = "h:mm a"
-        return formatter.string(from: date)
-    }
-
-    private func metricHintView(_ hint: String?, improved: Bool?) -> some View {
-        Group {
-            if let hint {
-                Text(hint)
-                    .font(Metric.font("xs", weight: .medium))
-                    .foregroundStyle(improved == true ? Palette.success : improved == false ? Palette.danger : Palette.textMuted)
-                    .fixedSize()
-            }
-        }
-    }
-
-    private func pastMetricView(_ metric: ActivityCardContent.SetRow.Metric) -> some View {
-        HStack(spacing: Metric.spacing("2xs")) {
-            FGText("\(metric.name):", size: .xs, tone: .muted)
-            FGText(metric.value, size: .xs, tone: .primary)
-            metricHintView(metric.hint, improved: metric.improved)
-        }
-        .fixedSize()
-    }
-
+    /// ActivityTimeline's card, as the Progress pane shows it: no links (it passes no getSessionHref).
     private func pastCard(_ item: JSONValue) -> some View {
-        let date = (item["session_date"]?.string ?? item["created_at"]?.string).flatMap(SessionCardContent.parseDate)
-        let formatter = DateFormatter()
-        formatter.timeZone = model.timeZone
-        formatter.dateFormat = "MMM d, yyyy"
-        let template = item["session_template_name"]?.string ?? item["session_name"]?.string
-        let templateColor = SessionCardContent.templateColor(item)
         let definition = model.definition(for: item) ?? instance.flatMap(model.definition(for:))
-        let content = ActivityCardContent(activity: item.object.map { var row = $0; row["type"] = "activity"; return .object(row) } ?? item,
-                                          definition: definition, groups: model.groups, stats: nil, rootDeltaMode: nil)
-        let itemNotes = item["notes"]?.array ?? []
-        // ActivityTimeline's card, as the Progress pane shows it: no links (it passes no getSessionHref).
-        return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-                HStack {
-                    Text(date.map(formatter.string(from:)) ?? "").font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.success)
-                    Spacer()
-                    if let seconds = item["duration_seconds"]?.number, seconds > 0 {
-                        Label(formatPastDuration(seconds), systemImage: "clock")
-                            .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
-                    }
-                }
-                if let template {
-                    FeedTemplateBadge(name: template, color: templateColor)
-                }
-                if !content.tags.isEmpty {
-                    TagBadges(tags: content.tags)
-                }
-                if !content.sets.isEmpty {
-                    VStack(alignment: .leading, spacing: SidePaneWeb.chartGap) {
-                        ForEach(content.sets, id: \.index) { set in
-                            if set.index > 0 {
-                                Rectangle().fill(Palette.border).frame(height: SidePaneWeb.hairline).opacity(0.45)
-                            }
-                            HStack(alignment: .top, spacing: Metric.spacing("sm")) {
-                                FGText("#\(set.index + 1)", size: .xxs, tone: .muted, weight: .bold)
-                                    .padding(.top, Metric.spacing("2xs"))
-                                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                                    if !set.splits.isEmpty {
-                                        ForEach(set.splits, id: \.name) { split in
-                                            FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: Metric.spacing("xs")) {
-                                                if !split.name.isEmpty {
-                                                    FGText(split.name, size: .xxs, tone: .muted, weight: .semibold)
-                                                }
-                                                ForEach(split.metrics, id: \.metricId) { metric in
-                                                    pastMetricView(metric)
-                                                }
-                                            }
-                                        }
-                                    } else {
-                                        FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: Metric.spacing("xs")) {
-                                            ForEach(set.metrics, id: \.metricId) { metric in
-                                                pastMetricView(metric)
-                                            }
-                                        }
-                                    }
-                                    if let yield = set.yield {
-                                        HStack(spacing: Metric.spacing("xs")) {
-                                            FGText("Yield: \(yield)", size: .xxs, tone: .secondary, weight: .medium)
-                                            if let delta = set.yieldDelta {
-                                                FGText(delta, size: .xxs,
-                                                       tone: set.yieldImproved == true ? .success : set.yieldImproved == false ? .danger : .muted,
-                                                       weight: .medium)
-                                            }
-                                        }
-                                    }
-                                    if !set.tags.isEmpty {
-                                        TagBadges(tags: set.tags)
-                                    }
-                                }
-                            }
-                        }
-                        if !content.timelineSummary.isEmpty {
-                            Rectangle().fill(Palette.border).frame(height: SidePaneWeb.hairline).opacity(0.6)
-                                .padding(.top, Metric.spacing("2xs"))
-                            FlowLayout(spacing: Metric.spacing("md"), lineSpacing: Metric.spacing("xs")) {
-                                ForEach(content.timelineSummary, id: \.label) { row in
-                                    HStack(spacing: Metric.spacing("xs")) {
-                                        FGText(row.label, size: .xxs, tone: .muted)
-                                        FGText(row.value, size: .xxs, tone: .primary, weight: .semibold)
-                                        if let delta = row.delta {
-                                            FGText(delta, size: .xxs,
-                                                   tone: row.improved == true ? .success : row.improved == false ? .danger : .muted,
-                                                   weight: .medium)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                } else if !content.singleMetrics.isEmpty {
-                    FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: Metric.spacing("xs")) {
-                        ForEach(content.singleMetrics, id: \.metricId) { metric in
-                            pastMetricView(metric)
-                        }
-                    }
-                }
-                if !itemNotes.isEmpty {
-                    VStack(alignment: .leading, spacing: SidePaneWeb.chartGap) {
-                        Rectangle().fill(Palette.border).frame(height: 1)
-                        ForEach(Array(itemNotes.enumerated()), id: \.offset) { _, note in
-                            VStack(alignment: .leading, spacing: 3) {
-                                HStack(spacing: 6) {
-                                    let timeText = formatNoteTime(note["created_at"]?.string)
-                                    if !timeText.isEmpty {
-                                        Text(timeText)
-                                            .font(Metric.font("2xs")).italic()
-                                            .foregroundStyle(Palette.textMuted)
-                                    }
-                                    if let setIdx = note["set_index"]?.number {
-                                        Text("Set \(Int(setIdx) + 1)")
-                                            .font(Metric.font(size: 10, weight: .medium))
-                                            .foregroundStyle(Palette.textSecondary)
-                                            .padding(.horizontal, Metric.spacing("xs")).padding(.vertical, 1)
-                                            .background(Palette.input, in: RoundedRectangle(cornerRadius: 3))
-                                    }
-                                }
-                                if let text = note["content"]?.string, !text.isEmpty {
-                                    Text(text)
-                                        .font(Metric.font("xs"))
-                                        .foregroundStyle(Palette.textSecondary)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                        .multilineTextAlignment(.leading)
-                                }
-                            }
-                        }
-                    }
-                    .padding(.top, Metric.spacing("2xs"))
-                }
-            }
-            .padding(Metric.spacing("md"))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: 6))
-            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
-            .accessibilityElement(children: .contain)
+        return ActivityTimelineCard(instance: item, definition: definition, progress: item["progress_comparison"].present,
+                                    timeZone: model.timeZone, variant: .default,
+                                    deltaMode: ActivityCardContent.deltaMode(definition: definition, root: nil))
     }
 }
 
@@ -1127,6 +1036,19 @@ struct ProgressChartCard: View {
     }
 }
 
+/// .compareDockBar: a card-coloured, bordered, lifted one-line bar.
+private struct CompareDockStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .padding(.vertical, SidePaneWeb.dockPadV).padding(.horizontal, SidePaneWeb.dockPadH)
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: SidePaneWeb.trayRadius))
+            .overlay(RoundedRectangle(cornerRadius: SidePaneWeb.trayRadius)
+                .strokeBorder(configuration.isPressed ? ThemeColor("color-border-hover") : Palette.border, lineWidth: SidePaneWeb.hairline))
+            .shadow(color: .black.opacity(SidePaneWeb.dockShadowOpacity), radius: SidePaneWeb.dockShadowRadius, y: SidePaneWeb.dockShadowY)
+            .contentShape(Rectangle())
+    }
+}
+
 private struct SpecificTagsPickerSheet: View {
     let model: SessionDetailModel
     let initial: Set<String>
@@ -1239,6 +1161,15 @@ enum SidePaneWeb {
     static let hierarchyTopPad: CGFloat = 5 // web: client/src/components/sessionDetail/SessionGoalHierarchyPanel.module.css .goalList
     static let selectExtraPadV: CGFloat = 3.5 // web: client/src/components/sessionDetail/ProgressPanel.module.css .timelineSelector
     static let checkRowMinHeight: CGFloat = 20 // web: client/src/components/sessionDetail/ProgressPanel.module.css .scopeToggle
+    static let chevronSize: CGFloat = 10 // web: client/src/components/sessionDetail/ProgressCompareControls.jsx ChevronIcon size
+    static let dividerMix: Double = 70 // web: client/src/components/sessionDetail/ProgressPanel.module.css .compareDivider
+    static let dockPadV: CGFloat = 6 // web: client/src/components/sessionDetail/ProgressPanel.module.css .compareDockBar
+    static let dockPadH: CGFloat = 10 // web: client/src/components/sessionDetail/ProgressPanel.module.css .compareDockBar
+    static let dockShadowOpacity: Double = 0.25 // web: client/src/components/sessionDetail/ProgressPanel.module.css .compareDockBar
+    static let dockShadowRadius: CGFloat = 6 // web: client/src/components/sessionDetail/ProgressPanel.module.css .compareDockBar
+    static let dockShadowY: CGFloat = 4 // web: client/src/components/sessionDetail/ProgressPanel.module.css .compareDockBar
+    static let dockInOffset: CGFloat = 4 // web: client/src/components/sessionDetail/ProgressPanel.module.css compareDockIn
+    static let dockInDuration: Double = 0.15 // web: client/src/components/sessionDetail/ProgressPanel.module.css .compareDockBar
     static let compactChartHeight: CGFloat = 171.5 // web: client/src/components/sessionDetail/ProgressPanel.module.css .chartFade
     static let chartGap: CGFloat = 6 // web: client/src/components/sessionDetail/ProgressPanel.module.css .progressChart
     static let chartCaptionGap: CGFloat = 2 // web: client/src/components/sessionDetail/ProgressPanel.module.css .chartFade

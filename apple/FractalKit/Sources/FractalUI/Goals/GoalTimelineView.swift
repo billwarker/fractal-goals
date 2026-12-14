@@ -210,15 +210,32 @@ struct TimelineEntryView: View {
     }
 }
 
-/// common/ActivityTimeline.jsx ActivityTimelineCard, goal-timeline variant: the session's badge and when,
-/// "Completed activity: …" and its time, each set's values and yield, the totals, its notes.
+/// common/ActivityTimeline.jsx ActivityTimelineCard. The default variant (the Session Detail Progress
+/// pane's past sessions): the date and duration, the session's badge, each set's values with their
+/// change, its yield and change, the totals, and the notes. The goal-timeline variant leads with the
+/// session's badge and when, then "Completed activity: …" and its time.
 struct ActivityTimelineCard: View {
+    enum Variant { case `default`, goalTimeline }
+
+    private enum Web {
+        static let cardRadius: CGFloat = 6 // web: client/src/components/common/ActivityTimeline.module.css
+        static let headerGap: CGFloat = 6 // web: client/src/components/common/ActivityTimeline.module.css
+        static let setNumberWidth: CGFloat = 20 // web: client/src/components/common/ActivityTimeline.module.css
+        static let setInset: CGFloat = 28 // web: client/src/components/common/ActivityTimeline.module.css
+        static let noteTimeWidth: CGFloat = 50 // web: client/src/components/common/ActivityTimeline.module.css
+        static let clockSize: CGFloat = 11 // web: client/src/components/common/ActivityTimeline.jsx
+    }
+
     let instance: JSONValue
     let definition: JSONValue?
     let progress: JSONValue?
-    let timestamp: String?
+    var timestamp: String? = nil
     let timeZone: TimeZone
-    let openSession: () -> Void
+    var variant: Variant = .goalTimeline
+    /// deltaDisplayMode: "percent" or "absolute".
+    var deltaMode = "percent"
+    /// The session's link; without one the badge is plain, as when ProgressPanel passes no getSessionHref.
+    var openSession: (() -> Void)? = nil
 
     var body: some View {
         let sets = instance["sets"]?.array ?? []
@@ -226,48 +243,41 @@ struct ActivityTimelineCard: View {
         let tracked = ProgressAggregations.tracked(metrics)
         let aggregate: ProgressAggregations.Result? = progress?["derived_summary"]?["auto_aggregations"].flatMap { $0.object == nil ? nil : .init(server: $0) }
             ?? (sets.isEmpty || tracked.isEmpty ? nil : ProgressAggregations.compute(sets: sets, definitions: tracked))
-        let yields = ProgressAggregations.canComputeYield(tracked)
+        let yieldEligible = ProgressAggregations.canComputeYield(tracked)
+        let yields = yieldEligible
             ? Dictionary((aggregate?.yieldPerSet ?? []).map { ($0.index, $0.yield) }, uniquingKeysWith: { first, _ in first }) : [:]
-        let hasYield = ProgressAggregations.canComputeYield(tracked) && aggregate?.totalYield != nil
+        let isFirst = progress?["is_first_instance"]?.bool == true
+        let previous = progress?["derived_summary"]?["prev_auto_aggregations"]
+        let prevYields: [Int: Double] = yieldEligible && !isFirst
+            ? Dictionary((previous?["yield_per_set"]?.array ?? []).compactMap { row -> (Int, Double)? in
+                guard let index = row["set_index"]?.number.map(Int.init), let value = row["yield"]?.number else { return nil }
+                return (index, value)
+            }, uniquingKeysWith: { first, _ in first }) : [:]
+        let hasYield = yieldEligible && aggregate?.totalYield != nil
+        let instanceTags = instance["tags"]?.array ?? []
+        let instanceTagIds = Set(instanceTags.compactMap { $0["id"]?.string })
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: Metric.spacing("md")) {
-                if let session = instance["session_template_name"]?.string ?? instance["session_name"]?.string {
-                    Button(action: openSession) {
-                        FeedTemplateBadge(name: session, color: SessionCardContent.templateColor(instance))
-                    }
-                    .buttonStyle(.plain)
-                } else {
-                    Text("Completed activity").font(Metric.font("xs", weight: .semibold)).foregroundStyle(Palette.textMuted)
-                }
-                Spacer()
-                HStack(spacing: 6) {
-                    Text(Self.date(timestamp ?? instance["created_at"]?.string, timeZone)).fontWeight(.semibold)
-                    Text(Self.time(timestamp ?? instance["created_at"]?.string, timeZone))
-                }
-                .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+            if variant == .goalTimeline { goalHeader } else { defaultHeader }
+            if !instanceTags.isEmpty {
+                TagBadges(tags: instanceTags).padding(.top, Metric.spacing("2xs")).padding(.bottom, Metric.spacing("sm"))
             }
-            .padding(.bottom, Metric.spacing("sm"))
-            HStack(alignment: .firstTextBaseline) {
-                Text("Completed activity: \(instance["name"]?.string ?? instance["definition_name"]?.string ?? "Activity")")
-                    .font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
-                Spacer(minLength: 8)
-                if let duration = duration {
-                    Label(duration, systemImage: "clock").labelStyle(.titleAndIcon)
-                        .font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textMuted)
-                }
-            }
-            .padding(.bottom, 6)
-            if !(instance["tags"]?.array ?? []).isEmpty { TagBadges(tags: instance["tags"]?.array ?? []).padding(.bottom, Metric.spacing("sm")) }
             if !sets.isEmpty {
                 VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                     ForEach(Array(sets.enumerated()), id: \.offset) { index, set in
-                        setRow(index: index, set: set, metrics: metrics, yield: yields[index])
+                        setRow(index: index, set: set, metrics: metrics,
+                               yield: yields[index], yieldDelta: ActivityCardContent.yieldDelta(current: yields[index], previous: prevYields[index], mode: deltaMode),
+                               tags: (set["tags"]?.array ?? []).filter { !instanceTagIds.contains($0["id"]?.string ?? "") })
                     }
                     if hasYield || aggregate?.bestSetIndex != nil {
                         FlowLayout(spacing: Metric.spacing("md"), lineSpacing: 4) {
                             if hasYield, let total = aggregate?.totalYield {
-                                (Text("Total yield: ").foregroundStyle(Palette.textMuted)
-                                    + Text(ProgressAggregations.format(total)).bold().foregroundStyle(Palette.textSecondary))
+                                let delta = isFirst ? nil
+                                    : ActivityCardContent.yieldDelta(current: total, previous: previous?["total_yield"]?.number, mode: deltaMode)
+                                HStack(alignment: .firstTextBaseline, spacing: Metric.spacing("xs")) {
+                                    FGText("Total yield:", size: .xxs, tone: .muted)
+                                    FGText(ProgressAggregations.format(total), size: .xxs, tone: .secondary, weight: .semibold)
+                                    if let delta { indicator(delta.label, improved: delta.improved) }
+                                }
                             }
                             if let best = aggregate?.bestSetIndex {
                                 let detail = hasYield ? aggregate?.bestSetYield.map { " · \(ProgressAggregations.format($0))" } ?? ""
@@ -275,11 +285,12 @@ struct ActivityTimelineCard: View {
                                         guard let id = metric["id"]?.string, let value = aggregate?.bestSetValues[id] else { return nil }
                                         return " · \(ProgressAggregations.format(value)) \(metric["unit"]?.string ?? "")"
                                     }.joined()
-                                (Text("Best: ").foregroundStyle(Palette.textMuted)
-                                    + Text("Set \(best + 1)\(detail)").bold().foregroundStyle(Palette.textSecondary))
+                                HStack(alignment: .firstTextBaseline, spacing: Metric.spacing("xs")) {
+                                    FGText("Best:", size: .xxs, tone: .muted)
+                                    FGText("Set \(best + 1)\(detail)", size: .xxs, tone: .secondary, weight: .semibold)
+                                }
                             }
                         }
-                        .font(Metric.font("2xs"))
                         .padding(.vertical, Metric.spacing("xs")).padding(.horizontal, Metric.spacing("sm"))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .overlay(alignment: .top) {
@@ -289,25 +300,104 @@ struct ActivityTimelineCard: View {
                     }
                 }
             } else if let values = instance["metric_values"]?.array, !values.isEmpty {
-                FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: 4) {
+                FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: Metric.spacing("sm")) {
                     ForEach(Array(values.enumerated()), id: \.offset) { _, value in
-                        Text("\(value["name"]?.string ?? ""): \(ProgressAggregations.display(value["value"])) \(value["unit"]?.string ?? "")")
-                            .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
+                        let id = value["metric_definition_id"]?.string ?? value["metric_id"]?.string
+                        metricRow(Text("\(value["name"]?.string ?? ""): \(ProgressAggregations.display(value["value"])) \(value["unit"]?.string ?? "")"),
+                                  hint: id.flatMap { ProgressHint.text(metricId: $0, comparison: progress, mode: deltaMode) })
                     }
                 }
             }
-            ForEach(Array((instance["notes"]?.array ?? []).enumerated()), id: \.offset) { _, note in
-                HStack(alignment: .top, spacing: 6) {
-                    Text(Self.time(note["created_at"]?.string, timeZone)).font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
-                    NoteMarkdown(text: note["content"]?.string ?? "")
-                }
-                .padding(.top, 6)
-            }
+            notes
         }
         .padding(Metric.spacing("md"))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 1))
+        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Web.cardRadius))
+        .overlay(RoundedRectangle(cornerRadius: Web.cardRadius).strokeBorder(Palette.border, lineWidth: 1))
+    }
+
+    private var when: String? { timestamp ?? instance["session_date"]?.string ?? instance["created_at"]?.string }
+
+    @ViewBuilder private var sessionBadge: some View {
+        if let session = instance["session_template_name"]?.string ?? instance["session_name"]?.string {
+            let badge = FeedTemplateBadge(name: session, color: SessionCardContent.templateColor(instance))
+            if let openSession {
+                Button(action: openSession) { badge }.buttonStyle(.plain)
+            } else {
+                badge
+            }
+        }
+    }
+
+    /// .timelineCardHeader, then the session's badge under it.
+    @ViewBuilder private var defaultHeader: some View {
+        HStack(alignment: .center) {
+            FGText(Self.date(when, timeZone), size: .xs, tone: .success, weight: .medium)
+            Spacer(minLength: Web.headerGap)
+            if let duration {
+                HStack(spacing: Metric.spacing("xs")) {
+                    Image(systemName: "clock").font(Metric.font(size: Web.clockSize)).foregroundStyle(Palette.textMuted)
+                    FGText(duration, size: .xxs, tone: .muted)
+                }
+                .fixedSize()
+            }
+        }
+        .padding(.bottom, Web.headerGap)
+        if instance["session_name"]?.string != nil {
+            sessionBadge.padding(.bottom, Metric.spacing("sm"))
+        }
+    }
+
+    @ViewBuilder private var goalHeader: some View {
+        HStack(alignment: .top, spacing: Metric.spacing("md")) {
+            if instance["session_template_name"]?.string ?? instance["session_name"]?.string != nil {
+                sessionBadge
+            } else {
+                FGText("Completed activity", size: .xs, tone: .muted, weight: .semibold)
+            }
+            Spacer()
+            HStack(spacing: Web.headerGap) {
+                Text(Self.date(when, timeZone)).fontWeight(.semibold)
+                Text(Self.time(when, timeZone))
+            }
+            .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+        }
+        .padding(.bottom, Metric.spacing("sm"))
+        HStack(alignment: .firstTextBaseline) {
+            Text("Completed activity: \(instance["name"]?.string ?? instance["definition_name"]?.string ?? "Activity")")
+                .font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
+            Spacer(minLength: Metric.spacing("sm"))
+            if let duration = duration {
+                Label(duration, systemImage: "clock").labelStyle(.titleAndIcon)
+                    .font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textMuted)
+            }
+        }
+        .padding(.bottom, Web.headerGap)
+    }
+
+    /// .timelineCardNotes: a rule, then each note's time, its set, and its text.
+    @ViewBuilder private var notes: some View {
+        let notes = instance["notes"]?.array ?? []
+        if !notes.isEmpty {
+            VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                ForEach(Array(notes.enumerated()), id: \.offset) { _, note in
+                    HStack(alignment: .top, spacing: Metric.spacing("sm")) {
+                        FGText(Self.time(note["created_at"]?.string, timeZone), size: .xxs, tone: .muted)
+                            .frame(minWidth: Web.noteTimeWidth, alignment: .leading)
+                        if let set = note["set_index"]?.number {
+                            FGText("Set \(Int(set) + 1)", size: .xxs, tone: .secondary)
+                                .padding(.vertical, Metric.spacing("2xs")).padding(.horizontal, Metric.spacing("xs"))
+                                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                                .fixedSize()
+                        }
+                        NoteMarkdown(text: note["content"]?.string ?? "")
+                    }
+                }
+            }
+            .padding(.top, Metric.spacing("sm"))
+            .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
+            .padding(.top, Metric.spacing("sm"))
+        }
     }
 
     private var duration: String? {
@@ -323,33 +413,61 @@ struct ActivityTimelineCard: View {
         return "\(whole / 60):" + String(format: "%02d", whole % 60)
     }
 
-    private func setRow(index: Int, set: JSONValue, metrics: [JSONValue], yield: Double?) -> some View {
+    /// .timelineProgressIndicator: "(▲14.3%)" in the change's colour.
+    private func indicator(_ label: String, improved: Bool?) -> some View {
+        FGText(label, size: .xs, tone: improved == true ? .success : improved == false ? .danger : .muted, weight: .medium)
+            .fixedSize()
+    }
+
+    /// .timelineMetricRow: the value on the input's background, then its change.
+    private func metricRow(_ label: Text, hint: (label: String, tone: ProgressHint.Tone)?) -> some View {
+        HStack(spacing: Web.headerGap) {
+            label.font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
+                .padding(.vertical, Metric.spacing("2xs")).padding(.horizontal, Metric.spacing("sm"))
+                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+            if let hint {
+                indicator(hint.label, improved: hint.tone == .improved ? true : hint.tone == .regressed ? false : nil)
+            }
+        }
+        .fixedSize()
+    }
+
+    /// .timelineSet at phone width: "#n" and the values, then the yield and the set's own tags under
+    /// the values.
+    private func setRow(index: Int, set: JSONValue, metrics: [JSONValue], yield: Double?,
+                        yieldDelta: (label: String, improved: Bool?)?, tags: [JSONValue]) -> some View {
         let splits = definition?["split_definitions"]?.array ?? []
         return VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-            HStack(alignment: .firstTextBaseline, spacing: Metric.spacing("sm")) {
-                Text("#\(index + 1)").font(Metric.font("2xs")).foregroundStyle(Palette.textMuted).frame(minWidth: 20, alignment: .leading)
-                FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: 4) {
+            HStack(alignment: .top, spacing: Metric.spacing("sm")) {
+                FGText("#\(index + 1)", size: .xxs, tone: .muted).frame(minWidth: Web.setNumberWidth, alignment: .leading)
+                FlowLayout(spacing: Metric.spacing("sm"), lineSpacing: Metric.spacing("sm")) {
                     ForEach(Array((set["metrics"]?.array ?? []).enumerated()), id: \.offset) { _, metric in
                         let id = metric["metric_id"]?.string ?? metric["metric_definition_id"]?.string
                         let definition = metrics.first { $0["id"]?.string == id }
                         let split = splits.first { $0["id"]?.string == (metric["split_id"]?.string ?? metric["split_definition_id"]?.string) }
-                        let hint = id.flatMap { ProgressHint.text(metricId: $0, setIndex: index, comparison: progress, mode: "percent") }
-                        (Text(split?["name"]?.string.map { "\($0) " } ?? "").foregroundStyle(Palette.textMuted)
+                        let label = (split?["name"]?.string.map {
+                                Text("\($0)  ").font(Metric.font("2xs", weight: .semibold)).foregroundStyle(Palette.textMuted)
+                            } ?? Text(""))
                             + Text(definition?["name"]?.string.map { "\($0): " } ?? "").foregroundStyle(Palette.textMuted)
-                            + Text(ProgressAggregations.display(metric["value"])).foregroundStyle(Palette.textPrimary)
-                            + Text(definition?["unit"]?.string.map { " \($0)" } ?? "").foregroundStyle(Palette.textPrimary)
-                            + Text(hint.map { " \($0.label)" } ?? "")
-                                .foregroundStyle(hint?.tone == .improved ? Palette.success : hint?.tone == .regressed ? Palette.danger : Palette.textMuted))
-                            .font(Metric.font("sm"))
+                            + Text(ProgressAggregations.display(metric["value"]))
+                            + Text(definition?["unit"]?.string.map { " \($0)" } ?? "").foregroundStyle(Palette.textMuted)
+                        metricRow(label, hint: id.flatMap { ProgressHint.text(metricId: $0, setIndex: index, comparison: progress, mode: deltaMode) })
                     }
                 }
             }
             if let yield {
-                Text("Yield: \(ProgressAggregations.format(yield))").font(Metric.font("2xs", weight: .semibold)).foregroundStyle(Palette.textSecondary)
-                    .padding(.leading, 28)
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                    FGText("Yield: \(ProgressAggregations.format(yield))", size: .xxs, tone: .secondary, weight: .semibold)
+                    if let yieldDelta, progress?["is_first_instance"]?.bool != true {
+                        Text(" ")
+                        indicator(yieldDelta.label, improved: yieldDelta.improved)
+                    }
+                }
+                .padding(.leading, Web.setInset)
             }
+            if !tags.isEmpty { TagBadges(tags: tags).padding(.leading, Web.setInset) }
         }
-        .padding(.vertical, 6).padding(.horizontal, Metric.spacing("sm"))
+        .padding(.vertical, Metric.spacing("xs")).padding(.horizontal, Metric.spacing("sm"))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
     }

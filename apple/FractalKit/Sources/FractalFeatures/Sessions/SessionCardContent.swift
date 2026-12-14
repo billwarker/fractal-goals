@@ -505,7 +505,7 @@ public struct ActivityCardContent: Equatable, Sendable {
     }
 
     /// ActivityTimeline.jsx's renderYieldDelta: `(▲36.6%)`, `(▼12%)`, `(0%)`, or `(+50)` / `(-50)` / `(0)`.
-    static func yieldDelta(current: Double?, previous: Double?, mode: String) -> (label: String, improved: Bool?)? {
+    public static func yieldDelta(current: Double?, previous: Double?, mode: String) -> (label: String, improved: Bool?)? {
         guard let current, let previous else { return nil }
         let delta = current - previous
         if abs(delta) < 0.001 { return (mode == "absolute" ? "(0)" : "(0%)", nil) }
@@ -545,7 +545,7 @@ public struct ActivityCardContent: Equatable, Sendable {
     }
 
     /// resolveEffectiveDeltaDisplayMode: the activity's choice, else the fractal's, else percent.
-    static func deltaMode(definition: JSONValue?, root: String?) -> String {
+    public static func deltaMode(definition: JSONValue?, root: String?) -> String {
         for mode in [definition?["delta_display_mode"]?.string, root] where mode == "percent" || mode == "absolute" {
             return mode!
         }
