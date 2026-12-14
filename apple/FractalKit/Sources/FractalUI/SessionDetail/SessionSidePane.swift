@@ -678,6 +678,8 @@ struct ProgressChartCard: View {
     @State private var expanded = false
     /// Where the plot sits on the page grid when expanded (pageGridSnap).
     @State private var snap = GridSnapLayout()
+    /// The session touched or dragged to in the expanded chart, shown in a tooltip.
+    @State private var selectedPoint: Int?
 
     private var goalThresholds: [(label: String, value: Double)] {
         guard showGoalLines, let actId = instance["activity_definition_id"]?.string,
@@ -710,6 +712,26 @@ struct ProgressChartCard: View {
             if indices.last != idx { indices.append(idx) }
         }
         return indices
+    }
+
+    /// The touched session: a rule through it on a line over time, and its tooltip.
+    @ChartContentBuilder private func selectionMarks(_ series: ProgressSeries, drawTrend: Bool, color: Color) -> some ChartContent {
+        if let selectedPoint, series.points.indices.contains(selectedPoint) {
+            let point = series.points[selectedPoint]
+            let tip = ChartTooltip(title: ChartTooltip.title(point.date, timeZone: model.timeZone), lines: drawTrend
+                ? ["\(series.yLabel): \(ProgressAggregations.format(point.y))"]
+                : ["\(series.xLabel): \(ProgressAggregations.format(point.x))", "\(series.yLabel): \(ProgressAggregations.format(point.y))"])
+            if drawTrend {
+                RuleMark(x: .value("Session", selectedPoint))
+                    .foregroundStyle(color)
+                    .lineStyle(StrokeStyle(lineWidth: SidePaneWeb.hairline))
+                    .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) { tip }
+            } else {
+                PointMark(x: .value(series.xLabel, point.x), y: .value(series.yLabel, point.y))
+                    .symbolSize(0)
+                    .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) { tip }
+            }
+        }
     }
 
     private func shortDate(_ date: Date?) -> String {
@@ -791,7 +813,10 @@ struct ProgressChartCard: View {
         let palette = [Color(hex: "#3b82f6"), Color(hex: "#22c55e"), Color(hex: "#f59f4d")]
         let primary = series.goalLines[0]
         let secondary = series.goalLines.count > 1 ? series.goalLines[1] : nil
-        let pDomain = goalDomain(primary)
+        let primaryRange = goalDomain(primary)
+        // On the page grid the ticks are fitted to the plot's height (snap.yTicks), and bound the scale.
+        let yTickValues = onGrid ? (snap.yTicks ?? evenTicks(primaryRange, count: 5)) : evenTicks(primaryRange, count: 3)
+        let pDomain = onGrid ? yTickValues.first!...yTickValues.last! : primaryRange
         let sDomain = secondary.map(goalDomain) ?? pDomain
         let pSpan = max(0.0001, pDomain.upperBound - pDomain.lowerBound)
         let sSpan = max(0.0001, sDomain.upperBound - sDomain.lowerBound)
@@ -802,7 +827,6 @@ struct ProgressChartCard: View {
             sDomain.lowerBound + ((v - pDomain.lowerBound) / pSpan) * sSpan
         }
         let ticks = trendTickIndices(count: series.points.count)
-        let yTickValues = evenTicks(pDomain, count: onGrid ? 5 : 3)
         let indexById = Dictionary(series.points.enumerated().map { ($1.instanceId, $0) }, uniquingKeysWith: { a, _ in a })
 
         VStack(alignment: .leading, spacing: SidePaneWeb.chartCaptionGap) {
@@ -817,12 +841,10 @@ struct ProgressChartCard: View {
                                 .foregroundStyle(color)
                                 .lineStyle(StrokeStyle(lineWidth: SidePaneWeb.goalLineWidth))
                             PointMark(x: .value("Session", xIdx), y: .value(line.label, yVal))
-                                .symbol {
-                                    Circle()
-                                        .fill(pt.current ? Color(hex: "#06b6d4") : color)
-                                        .frame(width: pt.current ? SidePaneWeb.currentDotSize : SidePaneWeb.goalDotSize,
-                                               height: pt.current ? SidePaneWeb.currentDotSize : SidePaneWeb.goalDotSize)
-                                }
+                                .symbol(.circle)
+                                .symbolSize(CGSize(width: pt.current ? SidePaneWeb.currentDotSize : SidePaneWeb.goalDotSize,
+                                                   height: pt.current ? SidePaneWeb.currentDotSize : SidePaneWeb.goalDotSize))
+                                .foregroundStyle(pt.current ? Color(hex: "#06b6d4") : color)
                         }
                     }
                     if showGoalLines, let threshold = line.threshold {
@@ -831,6 +853,19 @@ struct ProgressChartCard: View {
                             .foregroundStyle(color.opacity(0.75))
                             .lineStyle(StrokeStyle(lineWidth: SidePaneWeb.goalLineWidth, dash: [5, 4]))
                     }
+                }
+                if let selectedPoint, series.points.indices.contains(selectedPoint) {
+                    let point = series.points[selectedPoint]
+                    let lines = series.goalLines.compactMap { line -> String? in
+                        guard let value = line.points.first(where: { $0.instanceId == point.instanceId })?.y else { return nil }
+                        return "\(line.label): \(ProgressAggregations.format(value))\(line.unit.isEmpty ? "" : " \(line.unit)")"
+                    }
+                    RuleMark(x: .value("Session", selectedPoint))
+                        .foregroundStyle(axisTextColor)
+                        .lineStyle(StrokeStyle(lineWidth: SidePaneWeb.hairline))
+                        .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
+                            ChartTooltip(title: ChartTooltip.title(point.date, timeZone: model.timeZone), lines: lines)
+                        }
                 }
             }
             .chartYScale(domain: pDomain)
@@ -868,8 +903,11 @@ struct ProgressChartCard: View {
             }
             .modifier(TrendXAxis(drawTrend: true, points: series.points, ticks: ticks,
                                  gridColor: gridColor, textColor: axisTextColor, showGrid: !onGrid, formatDate: shortDate))
+            .chartScrubbing($selectedPoint, count: series.points.count, alongX: true, enabled: !expandable) { proxy, index in
+                proxy.position(for: (index, pDomain.lowerBound))
+            }
             .gridSnapped(snap, key: "goal:\(series.points.count):\(series.goalLines.count)",
-                         segments: (x: max(series.points.count - 1, 1), y: yTickValues.count - 1))
+                         xSegments: max(series.points.count - 1, 1), yRange: primaryRange)
             .frame(maxHeight: .infinity)
             .accessibilityLabel("\(series.title), \(series.points.count) sessions")
 
@@ -930,7 +968,7 @@ struct ProgressChartCard: View {
                 let domain = yDomain(points: series.points)
                 let natural = drawTrend ? domain : scatterDomain(series.points.map(\.y))
                 // On the page grid the ticks are round values that bound the data, one segment per run of cells.
-                let yTicks = onGrid ? GridSnap.niceTicks(natural.lowerBound, natural.upperBound, maxCount: ExpandedChartWeb.tickCount) : nil
+                let yTicks = onGrid ? (snap.yTicks ?? GridSnap.niceTicks(natural.lowerBound, natural.upperBound, maxCount: ExpandedChartWeb.tickCount)) : nil
                 let xValues = series.points.map(\.x)
                 let xTicks = onGrid && !drawTrend && !xValues.isEmpty
                     ? GridSnap.niceTicks(xValues.min()!, xValues.max()!, maxCount: ExpandedChartWeb.tickCount) : nil
@@ -941,31 +979,31 @@ struct ProgressChartCard: View {
                                 LineMark(x: .value("Session", index), y: .value(series.yLabel, point.y))
                                     .foregroundStyle(lineColor)
                                     .lineStyle(StrokeStyle(lineWidth: 1.5))
-                                PointMark(x: .value("Session", index), y: .value(series.yLabel, point.y))
-                                    .symbol {
-                                        if point.current {
-                                            Rectangle()
-                                                .fill(Color(hex: "#c99738"))
-                                                .frame(width: 9, height: 9)
-                                                .rotationEffect(.degrees(45))
-                                        } else {
-                                            Circle()
-                                                .fill(cardFill)
-                                                .overlay(Circle().stroke(lineColor, lineWidth: 1.5))
-                                                .frame(width: 5.5, height: 5.5)
-                                        }
-                                    }
+                                // Shape symbols, not a view per point, so hundreds of sessions lay out quickly:
+                                // this session's point a diamond, the others a disc in the card's colour, ringed.
+                                if point.current {
+                                    PointMark(x: .value("Session", index), y: .value(series.yLabel, point.y))
+                                        .symbol(.diamond).symbolSize(CGSize(width: SidePaneWeb.currentPointSide, height: SidePaneWeb.currentPointSide))
+                                        .foregroundStyle(Color(hex: "#c99738"))
+                                } else {
+                                    PointMark(x: .value("Session", index), y: .value(series.yLabel, point.y))
+                                        .symbol(.circle).symbolSize(CGSize(width: SidePaneWeb.trendPointSide, height: SidePaneWeb.trendPointSide))
+                                        .foregroundStyle(cardFill)
+                                    PointMark(x: .value("Session", index), y: .value(series.yLabel, point.y))
+                                        .symbol(RingSymbol(lineWidth: SidePaneWeb.trendRimWidth))
+                                        .symbolSize(CGSize(width: SidePaneWeb.trendRimSide, height: SidePaneWeb.trendRimSide))
+                                        .foregroundStyle(lineColor)
+                                }
                             } else {
                                 // ScatterPlot (compact): the first series colour at 70% with a 1pt rim; this session's point
                                 // 2 larger, rimmed in the text colour.
+                                let side = point.current ? SidePaneWeb.scatterCurrentSide : SidePaneWeb.scatterPointSide
                                 PointMark(x: .value(series.xLabel, point.x), y: .value(series.yLabel, point.y))
-                                    .symbol {
-                                        Circle()
-                                            .fill(lineColor.opacity(SidePaneWeb.pointAlpha))
-                                            .overlay(Circle().strokeBorder(point.current ? Palette.textPrimary.color(dark: dark) : lineColor,
-                                                                          lineWidth: point.current ? 2 : 1))
-                                            .frame(width: point.current ? 10 : 6, height: point.current ? 10 : 6)
-                                    }
+                                    .symbol(.circle).symbolSize(CGSize(width: side, height: side))
+                                    .foregroundStyle(lineColor.opacity(SidePaneWeb.pointAlpha))
+                                PointMark(x: .value(series.xLabel, point.x), y: .value(series.yLabel, point.y))
+                                    .symbol(RingSymbol(lineWidth: point.current ? SidePaneWeb.scatterCurrentRim : SidePaneWeb.scatterRim)).symbolSize(CGSize(width: side, height: side))
+                                    .foregroundStyle(point.current ? Palette.textPrimary.color(dark: dark) : lineColor)
                             }
                         }
                         ForEach(Array(goalThresholds.enumerated()), id: \.offset) { _, line in
@@ -976,6 +1014,7 @@ struct ProgressChartCard: View {
                                     Text(line.label).font(Metric.font(size: 10, weight: .semibold)).foregroundStyle(Palette.success)
                                 }
                         }
+                        selectionMarks(series, drawTrend: drawTrend, color: axisTextColor)
                     }
                     .chartYScale(domain: yTicks.map { $0.first!...$0.last! } ?? natural)
                     .chartXScale(domain: drawTrend ? .automatic : .automatic(includesZero: false))
@@ -1003,9 +1042,13 @@ struct ProgressChartCard: View {
                     .modifier(TrendXAxis(drawTrend: drawTrend, points: series.points, ticks: ticks,
                                          gridColor: gridColor, textColor: axisTextColor, showGrid: !onGrid, formatDate: shortDate,
                                          xTicks: xTicks))
-                    .gridSnapped(snap, key: "\(drawTrend ? "trend" : "scatter"):\(series.points.count):\(yTicks?.count ?? 0):\(xTicks?.count ?? 0)",
-                                 segments: (x: drawTrend ? max(series.points.count - 1, 1) : max((xTicks?.count ?? 1) - 1, 0),
-                                            y: max((yTicks?.count ?? 1) - 1, 0)))
+                    .chartScrubbing($selectedPoint, count: series.points.count, alongX: drawTrend, enabled: !expandable) { proxy, index in
+                        let point = series.points[index]
+                        return drawTrend ? proxy.position(for: (index, point.y)) : proxy.position(for: (point.x, point.y))
+                    }
+                    .gridSnapped(snap, key: "\(drawTrend ? "trend" : "scatter"):\(series.points.count):\(xTicks?.count ?? 0)",
+                                 xSegments: drawTrend ? max(series.points.count - 1, 1) : max((xTicks?.count ?? 1) - 1, 0),
+                                 yRange: natural)
                     // Axis titles centred on their axes, the y title turned to run along its axis.
                     .chartXAxisLabel(!drawTrend && !expandable ? series.xLabel : "", position: .bottom, alignment: .center)
                     .chartYAxisLabel(position: .leading, alignment: .center) {
@@ -1185,6 +1228,16 @@ private struct TrendXAxis: ViewModifier {
     }
 }
 
+/// A point's rim, as a shape Swift Charts draws itself (a hollow circle `lineWidth` thick, inside its bounds).
+struct RingSymbol: ChartSymbolShape {
+    let lineWidth: CGFloat
+    var perceptualUnitRect: CGRect { CGRect(x: 0, y: 0, width: 1, height: 1) }
+
+    func path(in rect: CGRect) -> Path {
+        Path(ellipseIn: rect.insetBy(dx: lineWidth / 2, dy: lineWidth / 2)).strokedPath(StrokeStyle(lineWidth: lineWidth))
+    }
+}
+
 /// A numeric axis value as the Progress charts label it.
 private func axisValueText(_ value: AxisValue, color: Color) -> some View {
     Text(value.as(Double.self).map(ProgressAggregations.format) ?? "")
@@ -1194,6 +1247,14 @@ private func axisValueText(_ value: AxisValue, color: Color) -> some View {
 
 /// Sizes the side pane takes from the web's stylesheets.
 enum SidePaneWeb {
+    static let trendPointSide: CGFloat = 5.5 // web: client/src/components/analytics/visualizations/activities/MetricTrends.jsx pointRadius
+    static let trendRimSide: CGFloat = 7 // web: client/src/components/analytics/visualizations/activities/MetricTrends.jsx pointRadius
+    static let trendRimWidth: CGFloat = 1.5 // web: client/src/components/analytics/visualizations/activities/MetricTrends.jsx borderWidth
+    static let currentPointSide: CGFloat = 12.7 // web: client/src/components/analytics/visualizations/activities/MetricTrends.jsx highlighted point
+    static let scatterPointSide: CGFloat = 6 // web: client/src/components/analytics/ScatterPlot.jsx pointRadius
+    static let scatterCurrentSide: CGFloat = 10 // web: client/src/components/analytics/ScatterPlot.jsx pointRadius (+2 highlighted)
+    static let scatterRim: CGFloat = 1 // web: client/src/components/analytics/ScatterPlot.jsx pointBorderWidth
+    static let scatterCurrentRim: CGFloat = 2 // web: client/src/components/analytics/ScatterPlot.jsx pointBorderWidth (highlighted)
     static let hairline: CGFloat = 1 // web: client/src/components/sessionDetail/SessionSidePane.module.css .divider
     static let trayRadius: CGFloat = 6 // web: client/src/components/sessionDetail/SessionSidePane.module.css .detailsPanelToggle
     static let toggleButtonHeight: CGFloat = 28 // web: client/src/components/sessionDetail/SessionSidePane.module.css .detailsPanelButton

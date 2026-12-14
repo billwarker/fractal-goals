@@ -50,12 +50,20 @@ struct ExpandedChartFrame<Subtitle: View, Actions: View, Chart: View>: View {
                 .fixedSize()
             }
             .opacity(shown ? 1 : 0)
-            chart
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .environment(\.gridSnap, GridSnapContext(cell: cell, origin: gridOrigin))
-                .onPreferenceChange(ExpandedChartDetailKey.self) { detail = $0 }
-                // Drawn while hidden, so it has settled on the grid by the time it fades in.
-                .opacity(chartShown ? 1 : 0)
+            // Built only once the screen has turned, so turning it never lays out the chart (with hundreds of
+            // points that alone can outlast the system's scene-update watchdog), then drawn while hidden so it
+            // has settled on the grid by the time it fades in.
+            Group {
+                if Self.isReady(size) {
+                    chart
+                        .environment(\.gridSnap, GridSnapContext(cell: cell, origin: gridOrigin))
+                        .onPreferenceChange(ExpandedChartDetailKey.self) { detail = $0 }
+                } else {
+                    Color.clear
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .opacity(chartShown ? 1 : 0)
         }
         // One grid cell of inset, so the chart sits on the page grid's cells.
         .padding(cell)
@@ -82,7 +90,6 @@ struct ExpandedChartFrame<Subtitle: View, Actions: View, Chart: View>: View {
             withAnimation(.easeInOut(duration: ExpandedChartWeb.fade).delay(ExpandedChartWeb.fade)) { chartShown = true }
         }
         #if os(iOS)
-        .onAppear { OrientationLock.allowLandscape() }
         .onDisappear { OrientationLock.restorePortrait() }
         #endif
         .modifier(AppearanceFollower())
@@ -175,26 +182,44 @@ extension EnvironmentValues {
     @Entry var gridSnap: GridSnapContext? = nil
 }
 
-/// Where a snapped chart puts its plot: how far it moves the chart onto the grid's lines and the plot's
-/// size in whole cells. A chart owns one (`@State`) and sizes its plot from it in `chartPlotStyle`.
+/// Where a snapped chart puts its plot: how far it moves the chart onto the grid's lines, the plot's size
+/// in whole cells, and the y ticks that fill that height with each on a line. A chart owns one (`@State`),
+/// sizes its plot from it in `chartPlotStyle` and takes `yTicks` for its y scale and marks.
 @MainActor @Observable
 final class GridSnapLayout {
+    static let maxRestartsPerSecond = 4
+
     /// The plot's size, nil until measured (the chart then lays out as it likes).
     private(set) var plotSize: CGSize?
     private(set) var shift: CGSize = .zero
+    /// Round y ticks fitted to the plot's height (GridSnap.fittedTicks), nil until measured.
+    private(set) var yTicks: [Double]?
     private var measuredFor: String?
     private var passes = 0
+    /// When the layout last started again; more than a few restarts a second means the snapped plot
+    /// keeps changing what it's measured in, so it stops adjusting rather than lay the chart out forever.
+    private var restarts: [Date] = []
+    private var settled = false
 
-    /// pageGridSnap's passes: measure the plot as laid out, move it onto the next grid lines, and take the
-    /// longest length whose `segments` each span whole cells. A second pass corrects any residue; a new
-    /// size or data (`key`) starts again.
-    func update(plot: CGRect, grid: GridSnapContext, key: String, segments: (x: Int, y: Int), xUnit: CGFloat?) {
+    /// pageGridSnap's passes: measure the plot as laid out, move it onto the next grid lines, take the
+    /// longest width whose `xSegments` each span whole cells, and fill the height with round y ticks over
+    /// `yRange`, a whole number of cells apart. A second pass corrects any residue; a new size or data
+    /// (`key`) starts again.
+    func update(plot: CGRect, grid: GridSnapContext, key: String, xSegments: Int, xUnit: CGFloat?, yRange: ClosedRange<Double>?) {
+        guard !settled else { return }
         if measuredFor != key {
+            let now = Date()
+            restarts = restarts.filter { now.timeIntervalSince($0) < 1 } + [now]
+            if restarts.count > GridSnapLayout.maxRestartsPerSecond {
+                settled = true
+                return
+            }
             measuredFor = key
             passes = 0
             if plotSize != nil || shift != .zero {
                 plotSize = nil
                 shift = .zero
+                yTicks = nil
                 return
             }
         }
@@ -202,8 +227,20 @@ final class GridSnapLayout {
         let dx = GridSnap.gridShift(plot.minX - grid.origin.x, cell: cell)
         let dy = GridSnap.gridShift(plot.minY - grid.origin.y, cell: cell)
         if passes == 0 {
-            let width = GridSnap.snappedLength(plot.width - dx, cell: cell, segments: segments.x, unit: xUnit.map(Double.init))
-            let height = GridSnap.snappedLength(plot.height - dy, cell: cell, segments: segments.y)
+            let width = GridSnap.snappedLength(plot.width - dx, cell: cell, segments: xSegments, unit: xUnit.map(Double.init))
+            let cells = Int(((plot.height - dy) / cell).rounded(.down))
+            var height = GridSnap.snappedLength(plot.height - dy, cell: cell)
+            if let yRange {
+                // Every tick on a grid line when that costs at most a cell of height; otherwise the plot fills
+                // every cell with its edges on lines and round ticks between, as pageGridSnap trades it.
+                if let fitted = GridSnap.fittedTicks(yRange.lowerBound, yRange.upperBound, cells: cells),
+                   fitted.cellsPerStep * (fitted.ticks.count - 1) >= cells - 1 {
+                    yTicks = fitted.ticks
+                    height = Double(fitted.cellsPerStep * (fitted.ticks.count - 1)) * cell
+                } else {
+                    yTicks = GridSnap.niceTicks(yRange.lowerBound, yRange.upperBound, maxCount: ExpandedChartWeb.tickCount)
+                }
+            }
             shift = CGSize(width: dx, height: dy)
             plotSize = CGSize(width: width, height: height)
             passes = 1
@@ -216,44 +253,55 @@ final class GridSnapLayout {
 
 extension View {
     /// Puts a Swift Chart's plot on the page grid when it's in an ExpandedChartFrame (pageGridSnap): the
-    /// chart moves onto the next grid lines and its plot takes `layout.plotSize`, which the chart applies
-    /// in its `chartPlotStyle`. `segments` are the steps between ticks on each axis, so each lands on a line.
-    func gridSnapped(_ layout: GridSnapLayout, key: String, segments: (x: Int, y: Int), xUnit: CGFloat? = nil) -> some View {
-        modifier(GridSnapped(layout: layout, key: key, segments: segments, xUnit: xUnit))
+    /// chart moves onto the next grid lines, its plot takes `layout.plotSize` (which the chart applies in
+    /// its `chartPlotStyle`), and `layout.yTicks` fill its height over `yRange`. `xSegments` are the steps
+    /// between x ticks, so each lands on a line.
+    func gridSnapped(_ layout: GridSnapLayout, key: String, xSegments: Int, xUnit: CGFloat? = nil,
+                     yRange: ClosedRange<Double>? = nil) -> some View {
+        modifier(GridSnapped(layout: layout, key: key, xSegments: xSegments, xUnit: xUnit, yRange: yRange))
     }
 }
 
 private struct GridSnapped: ViewModifier {
     let layout: GridSnapLayout
     let key: String
-    let segments: (x: Int, y: Int)
+    let xSegments: Int
     let xUnit: CGFloat?
+    let yRange: ClosedRange<Double>?
     @Environment(\.gridSnap) private var grid
     @State private var space: CGSize = .zero
 
     func body(content: Content) -> some View {
         if let grid {
-            content
-                .chartOverlay { proxy in
-                    GeometryReader { geometry in
-                        let plot = proxy.plotFrame.map { geometry[$0] }
-                            .map { $0.offsetBy(dx: geometry.frame(in: .global).minX, dy: geometry.frame(in: .global).minY) }
-                        Color.clear
-                            .onChange(of: plot, initial: true) { _, rect in
-                                guard let rect else { return }
-                                layout.update(plot: rect, grid: grid, key: "\(key):\(Int(space.width))x\(Int(space.height)):\(grid.cell)",
-                                              segments: segments, xUnit: xUnit)
-                            }
-                    }
-                    .allowsHitTesting(false)
-                }
-                .padding(.leading, layout.shift.width)
-                .padding(.top, layout.shift.height)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            // The space measured is what the chart is offered (a clear view taking all of it), never what the
+            // chart grows to, so snapping the plot can't change the space it was snapped for.
+            Color.clear
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay(alignment: .topLeading) { snapped(content, grid: grid) }
                 .onGeometryChange(for: CGSize.self, of: { $0.size }) { space = $0 }
         } else {
             content
         }
+    }
+
+    private func snapped(_ content: Content, grid: GridSnapContext) -> some View {
+        content
+            // Measured behind the plot, leaving chartOverlay to touch (chartScrubbing).
+            .chartBackground { proxy in
+                GeometryReader { geometry in
+                    let plot = proxy.plotFrame.map { geometry[$0] }
+                        .map { $0.offsetBy(dx: geometry.frame(in: .global).minX, dy: geometry.frame(in: .global).minY) }
+                    Color.clear
+                        .onChange(of: plot, initial: true) { _, rect in
+                            guard let rect else { return }
+                            layout.update(plot: rect, grid: grid, key: "\(key):\(Int(space.width))x\(Int(space.height)):\(grid.cell)",
+                                          xSegments: xSegments, xUnit: xUnit, yRange: yRange)
+                        }
+                }
+            }
+            .padding(.leading, layout.shift.width)
+            .padding(.top, layout.shift.height)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
 
@@ -276,7 +324,7 @@ private struct GridChart: ViewModifier {
 
     func body(content: Content) -> some View {
         if grid != nil, let low = values.min(), let high = values.max() {
-            let ticks = GridSnap.niceTicks(low, high, maxCount: ExpandedChartWeb.tickCount)
+            let ticks = layout.yTicks ?? GridSnap.niceTicks(low, high, maxCount: ExpandedChartWeb.tickCount)
             content
                 .chartYScale(domain: ticks.first!...ticks.last!)
                 .chartYAxis {
@@ -297,7 +345,7 @@ private struct GridChart: ViewModifier {
                             Rectangle().fill(Palette.textMuted.opacity(SidePaneWeb.axisOpacity)).frame(height: SidePaneWeb.hairline).offset(y: SidePaneWeb.hairline)
                         }
                 }
-                .gridSnapped(layout, key: "\(key):\(ticks.count)", segments: (x: xSegments, y: ticks.count - 1))
+                .gridSnapped(layout, key: key, xSegments: xSegments, yRange: low...high)
         } else {
             content
         }
@@ -309,4 +357,5 @@ enum ExpandedChartWeb {
     static let fade: Double = 0.2 // web: client/src/components/analytics/ExpandedChartFrame.module.css .expanded, .chart transitions
     static let tickCount = 6 // web: client/src/components/analytics/chartDensityOptions.js (expanded: Chart.js's own tick count)
 }
+
 

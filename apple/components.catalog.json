@@ -15,8 +15,8 @@
     },
     "composite": {
       "web-only": 2,
-      "missing": 35,
-      "partial": 6,
+      "missing": 34,
+      "partial": 7,
       "matched": 2
     },
     "primitive": {
@@ -1820,9 +1820,14 @@
       "usedBy": 18,
       "imports": [],
       "webHash": "3db3091b7cd0065c",
-      "native": null,
-      "status": "missing",
-      "verified": null,
+      "native": "FractalUI/Analytics/ChartScrubbing.swift#ChartTooltip",
+      "status": "partial",
+      "verified": {
+        "webHash": "3db3091b7cd0065c",
+        "commit": "454808c46214",
+        "method": "mapped",
+        "date": "2026-12-14"
+      },
       "stateSummary": {
         "total": 0,
         "uncovered": 0

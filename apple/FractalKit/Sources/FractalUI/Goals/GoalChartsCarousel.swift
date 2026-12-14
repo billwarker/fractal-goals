@@ -146,6 +146,9 @@ struct ConditionChart: View {
     var height: CGFloat? = 180
     @State private var read: CachedRead?
     @State private var snap = GridSnapLayout()
+    /// The session touched in the expanded chart.
+    @State private var selected: Int?
+    @Environment(\.gridSnap) private var grid
 
     var body: some View {
         let payload = read?.value
@@ -168,6 +171,16 @@ struct ConditionChart: View {
                                     .foregroundStyle(palette[index % 2]).symbolSize(24)
                             }
                         }
+                        if index == 0, let selected, built.points.indices.contains(selected) {
+                            RuleMark(x: .value("Session", built.points[selected].date))
+                                .foregroundStyle(Palette.textMuted)
+                                .lineStyle(StrokeStyle(lineWidth: SidePaneWeb.hairline))
+                                .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
+                                    ChartTooltip(title: ChartTooltip.title(built.points[selected].date), lines: built.series.compactMap { line in
+                                        line.data[selected].map { "\(line.label): \(ProgressAggregations.format($0))\(line.unit.isEmpty ? "" : " \(line.unit)")" }
+                                    })
+                                }
+                        }
                         if let threshold = series.threshold {
                             RuleMark(y: .value("Threshold", threshold))
                                 .foregroundStyle(palette[index % 2])
@@ -178,6 +191,9 @@ struct ConditionChart: View {
                                 }
                         }
                     }
+                }
+                .chartScrubbing($selected, count: built.points.count, alongX: true, enabled: grid != nil) { proxy, index in
+                    proxy.position(forX: built.points[index].date).map { CGPoint(x: $0, y: 0) }
                 }
                 .gridChart(snap, key: "condition:\(built.points.count)",
                            values: built.series.flatMap { $0.data.compactMap { $0 } + ($0.threshold.map { [$0] } ?? []) })
@@ -312,11 +328,28 @@ private struct ScatterChart: View {
     let series: ProgressSeries
     let color: Color
     @State private var snap = GridSnapLayout()
+    @State private var selected: Int?
+    @Environment(\.gridSnap) private var grid
 
     var body: some View {
-        Chart(series.points) { point in
-            PointMark(x: .value(series.xLabel, point.x), y: .value(series.yLabel, point.y))
-                .foregroundStyle(color.opacity(0.8)).symbolSize(36)
+        Chart {
+            ForEach(series.points) { point in
+                PointMark(x: .value(series.xLabel, point.x), y: .value(series.yLabel, point.y))
+                    .foregroundStyle(color.opacity(0.8)).symbolSize(36)
+            }
+            if let selected, series.points.indices.contains(selected) {
+                let point = series.points[selected]
+                PointMark(x: .value(series.xLabel, point.x), y: .value(series.yLabel, point.y))
+                    .symbolSize(0)
+                    .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
+                        ChartTooltip(title: ChartTooltip.title(point.date), lines: [
+                            "\(series.xLabel): \(ProgressAggregations.format(point.x))", "\(series.yLabel): \(ProgressAggregations.format(point.y))",
+                        ])
+                    }
+            }
+        }
+        .chartScrubbing($selected, count: series.points.count, alongX: false, enabled: grid != nil) { proxy, index in
+            proxy.position(for: (series.points[index].x, series.points[index].y))
         }
         .gridChart(snap, key: "scatter:\(series.points.count)", values: series.points.map(\.y))
         .chartXScale(domain: .automatic(includesZero: false))
@@ -337,6 +370,9 @@ private struct TrendLinesChart: View {
     let lines: [(label: String, points: [ProgressSeries.Point])]
     let palette: [Color]
     @State private var snap = GridSnapLayout()
+    /// The mark touched in the expanded chart; its tooltip lists every line on that date.
+    @State private var selected: Int?
+    @Environment(\.gridSnap) private var grid
 
     private var marks: [Mark] {
         lines.flatMap { line in
@@ -347,12 +383,28 @@ private struct TrendLinesChart: View {
     var body: some View {
         let labels = lines.map(\.label)
         let colors = Array(palette.prefix(max(1, labels.count)))
-        Chart(marks) { mark in
-            LineMark(x: .value("Session", mark.date), y: .value("Value", mark.value), series: .value("Metric", mark.label))
-                .foregroundStyle(by: .value("Metric", mark.label))
-            PointMark(x: .value("Session", mark.date), y: .value("Value", mark.value))
-                .foregroundStyle(by: .value("Metric", mark.label))
-                .symbolSize(20)
+        let marks = marks
+        Chart {
+            ForEach(marks) { mark in
+                LineMark(x: .value("Session", mark.date), y: .value("Value", mark.value), series: .value("Metric", mark.label))
+                    .foregroundStyle(by: .value("Metric", mark.label))
+                PointMark(x: .value("Session", mark.date), y: .value("Value", mark.value))
+                    .foregroundStyle(by: .value("Metric", mark.label))
+                    .symbolSize(20)
+            }
+            if let selected, marks.indices.contains(selected) {
+                let date = marks[selected].date
+                RuleMark(x: .value("Session", date))
+                    .foregroundStyle(Palette.textMuted)
+                    .lineStyle(StrokeStyle(lineWidth: SidePaneWeb.hairline))
+                    .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
+                        ChartTooltip(title: ChartTooltip.title(date), lines: marks.filter { $0.date == date }
+                            .map { "\($0.label): \(ProgressAggregations.format($0.value))" })
+                    }
+            }
+        }
+        .chartScrubbing($selected, count: marks.count, alongX: true, enabled: grid != nil) { proxy, index in
+            proxy.position(forX: marks[index].date).map { CGPoint(x: $0, y: 0) }
         }
         .gridChart(snap, key: "trend:\(marks.count)", values: marks.map(\.value))
         .chartYScale(domain: .automatic(includesZero: false))
