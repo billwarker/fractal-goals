@@ -14,7 +14,6 @@ struct SessionDetailView: View {
         static let closeHitSize: CGFloat = 44 // web: client/src/components/common/ActivitySelectorPanel.module.css .closeBtn
         static let expandedMinHeight: CGFloat = 280 // web: client/src/components/sessionDetail/ProgressPanel.module.css .progressChart
         static let expandedChromeInset: CGFloat = 260 // web: client/src/components/sessionDetail/ProgressPanel.module.css .progressChart
-        static let expandedCloseSide: CGFloat = 32 // web: client/src/pages/SessionDetail.module.css .mobilePaneClose
     }
     static let pickerBottomExtra = Web.pickerBottomExtra
     static let closeIconSize = Web.closeIconSize
@@ -105,39 +104,19 @@ struct SessionDetailView: View {
                 }
             }
         }
-        #if os(iOS)
-        .fullScreenCover(isPresented: Binding(get: { expandedChartInstance != nil }, set: { if !$0 { expandedChartInstance = nil } })) {
+        .expandedChart(isPresented: Binding(get: { expandedChartInstance != nil }, set: { if !$0 { expandedChartInstance = nil } })) {
             if let chartInstance = expandedChartInstance {
-                ZStack {
-                    GridPaper().ignoresSafeArea()
-                    VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-                        HStack {
-                            FGText(model.definition(for: chartInstance)?["name"]?.string ?? chartInstance["name"]?.string ?? "Progress Chart",
-                                   size: .md, weight: .bold)
-                            Spacer(minLength: 0)
-                            Button {
-                                expandedChartInstance = nil
-                                model.pane = .progress
-                            } label: {
-                                FGIcon(WebIcons.close, size: Web.closeIconSize).foregroundStyle(Palette.textPrimary)
-                                    .frame(width: Web.expandedCloseSide, height: Web.expandedCloseSide)
-                                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
-                            }
-                            .buttonStyle(BareButtonStyle())
-                            .accessibilityLabel("Close expanded chart")
-                        }
-                        ProgressChartCard(model: model, instance: chartInstance, height: nil, expandable: false, onGrid: true)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    }
-                    .padding(.horizontal, Metric.spacing("md"))
-                    .padding(.vertical, Metric.spacing("sm"))
+                ExpandedChartFrame(title: model.definition(for: chartInstance)?["name"]?.string ?? chartInstance["name"]?.string ?? "Progress Chart",
+                                   closeLabel: "Back to session", onClose: {
+                                       expandedChartInstance = nil
+                                       model.pane = .progress
+                                   }) {
+                    EmptyView()
+                } chart: {
+                    ProgressChartCard(model: model, instance: chartInstance, height: nil, expandable: false, onGrid: true)
                 }
-                .landscapeChart()
-                .modifier(AppearanceFollower())
             }
         }
-        #endif
         .task { await model.observe() }
         // Speed tests: the page's content is on screen (Perf.mark("page") in UITestControl).
         .onChange(of: model.loaded, initial: true) { _, ready in

@@ -97,7 +97,9 @@
     opacity: 0;
 }
 
-@media (max-width: 768px) {
+/* Phones: over the whole screen on the page grid, the app's header hidden. A phone held sideways is
+   wider than 768px but still a phone (short and touch-driven), so it takes this layout too. */
+@media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
     .expanded.expanded {
         position: fixed;
         inset: 0;

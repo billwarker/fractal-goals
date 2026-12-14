@@ -7,6 +7,7 @@ import UIKit
 
 @main
 struct FractalGoalsApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model: AppModel
 
     init() {
@@ -62,4 +63,12 @@ struct FractalGoalsApp: App {
         termsDocument: Bundle.main.url(forResource: "terms", withExtension: "md", subdirectory: "legal"),
         privacyDocument: Bundle.main.url(forResource: "privacy", withExtension: "md", subdirectory: "legal"))
         ?? LegalVersions(terms: "", privacy: "")
+}
+
+/// Answers UIKit's "which way may the app face?" from OrientationLock: portrait on iPhone, except
+/// while an expanded chart is open.
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        OrientationLock.mask
+    }
 }

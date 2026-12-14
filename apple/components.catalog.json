@@ -9,8 +9,8 @@
     },
     "feature": {
       "covered": 177,
-      "missing": 55,
-      "partial": 38,
+      "missing": 54,
+      "partial": 39,
       "web-only": 21
     },
     "composite": {
@@ -1940,10 +1940,18 @@
       "imports": [
         "analytics/annotate/SetGoalButton"
       ],
-      "webHash": "e960e7112708b6ab",
-      "native": null,
-      "status": "missing",
-      "verified": null,
+      "webHash": "7974a1be2a48b602",
+      "native": "FractalUI/Analytics/ExpandedChartFrame.swift#ExpandedChartFrame",
+      "status": "partial",
+      "recipes": [
+        "session.progress-expanded"
+      ],
+      "verified": {
+        "webHash": "7974a1be2a48b602",
+        "commit": "e97661645a06",
+        "method": "mapped",
+        "date": "2026-12-14"
+      },
       "stateSummary": {
         "total": 7,
         "uncovered": 5

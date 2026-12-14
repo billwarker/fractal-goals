@@ -202,35 +202,6 @@ private struct ModalNoSlideTransition: UIViewControllerRepresentable {
 }
 #endif
 
-extension View {
-    /// Requests landscape orientation while an expanded analytics chart is open on iPhone,
-    /// restoring portrait when it closes.
-    func landscapeChart() -> some View {
-        modifier(LandscapeChartModifier())
-    }
-}
-
-private struct LandscapeChartModifier: ViewModifier {
-    func body(content: Content) -> some View {
-        #if os(iOS)
-        content
-            .onAppear { Self.request(.landscapeRight) }
-            .onDisappear { Self.request(.portrait) }
-        #else
-        content
-        #endif
-    }
-
-    #if os(iOS)
-    @MainActor
-    private static func request(_ mask: UIInterfaceOrientationMask) {
-        guard UIDevice.current.userInterfaceIdiom == .phone,
-              let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
-        scene.requestGeometryUpdate(.iOS(interfaceOrientations: mask)) { _ in }
-    }
-    #endif
-}
-
 /// A scroll view as tall as its content, up to the space it's offered: a modal's body, which the web lets
 /// size the card until it reaches the screen's height.
 struct FittingScroll<Content: View>: View {

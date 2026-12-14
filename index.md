@@ -593,6 +593,16 @@ simplified `compact` density (`applyChartDensity`, `useContainerDensity`). Embed
 bounded data (`/activities/<id>/analytics-evidence`, 500 newest). UI lives in
 `client/src/components/goalCharts/`. Expanded goal charts and Session Detail's expanded Progress chart
 share `analytics/ExpandedChartFrame` and `ChartGoalSurface`. See [Goal charts plan](planning/goal-analytics-charts.md).
+On phones (`PHONE_QUERY`: `(max-width: 768px)`, or a short touch screen held sideways) the frame covers
+the screen on its own page grid with the header hidden, rotated 90° when the phone is upright, and
+`pageGridSnap` puts the plot's edges on grid lines. The iPhone app mirrors it in
+`FractalUI/Analytics/ExpandedChartFrame.swift`, presented full screen (`expandedChart`) by Session
+Detail, the Progress pane and goal charts. It is the only iPhone screen allowed in landscape:
+`OrientationLock` (answered by the app delegate) keeps every other screen portrait, and iPad turns
+freely. Charts inside it snap with `gridChart`/`gridSnapped` (`FractalFeatures/Analytics/GridSnap.swift`,
+ported from `pageGridSnap.js` with the same test cases). The `session.progress-expanded` recipe
+captures it; its frame differs from the web's by design (the web rotates inside an upright viewport,
+the app turns the screen). See [Landscape expanded charts](planning/landscape-expanded-charts-2026-12-14.md).
 
 Saved Analytics lists goal links and chart identity in a batched read (`DashboardService.list_dashboards`).
 Views and dashboards can be pinned, renamed, duplicated and ordered by last opening; opening and

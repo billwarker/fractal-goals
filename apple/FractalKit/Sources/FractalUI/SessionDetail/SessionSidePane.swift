@@ -676,6 +676,8 @@ struct ProgressChartCard: View {
     @State private var showGoalLines = true
     @State private var forcedKind: String = "auto"
     @State private var expanded = false
+    /// Where the plot sits on the page grid when expanded (pageGridSnap).
+    @State private var snap = GridSnapLayout()
 
     private var goalThresholds: [(label: String, value: Double)] {
         guard showGoalLines, let actId = instance["activity_definition_id"]?.string,
@@ -761,6 +763,24 @@ struct ProgressChartCard: View {
         }
     }
 
+    /// Chart settings (Auto / Trend / Scatter, goal lines), in the header or, on the page grid, the corner.
+    private var settingsButton: some View {
+        Button { showSettings.toggle() } label: {
+            Image(systemName: "slider.horizontal.3").font(.system(size: 12)).foregroundStyle(Palette.textSecondary)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Chart settings")
+    }
+
+    /// CompactChartFrame's caption: what's plotted and over how many sessions.
+    private func caption(_ series: ProgressSeries, drawTrend: Bool) -> String? {
+        let sessions = "\(series.points.count) session\(series.points.count == 1 ? "" : "s")"
+        if series.kind == .goal { return sessions }
+        guard series.kind != .none, !series.points.isEmpty else { return nil }
+        let what = drawTrend ? (series.seriesName.isEmpty ? series.yLabel : series.seriesName) : "\(series.yLabel) vs \(series.xLabel)"
+        return "\(what) · \(sessions)"
+    }
+
     private func evenTicks(_ domain: ClosedRange<Double>, count: Int) -> [Double] {
         let steps = max(1, count - 1)
         let span = domain.upperBound - domain.lowerBound
@@ -815,11 +835,12 @@ struct ProgressChartCard: View {
             }
             .chartYScale(domain: pDomain)
             .chartPlotStyle { plot in
-                plot.overlay(alignment: .leading) {
+                plot.frame(width: snap.plotSize?.width, height: snap.plotSize?.height)
+                .overlay(alignment: .leading) {
                     if onGrid { Rectangle().fill(axisTextColor.opacity(SidePaneWeb.axisOpacity)).frame(width: SidePaneWeb.hairline) }
                 }
                 .overlay(alignment: .bottom) {
-                    if onGrid { Rectangle().fill(axisTextColor.opacity(SidePaneWeb.axisOpacity)).frame(height: SidePaneWeb.hairline) }
+                    if onGrid { Rectangle().fill(axisTextColor.opacity(SidePaneWeb.axisOpacity)).frame(height: SidePaneWeb.hairline).offset(y: SidePaneWeb.hairline) }
                 }
             }
             .chartYAxis {
@@ -847,6 +868,8 @@ struct ProgressChartCard: View {
             }
             .modifier(TrendXAxis(drawTrend: true, points: series.points, ticks: ticks,
                                  gridColor: gridColor, textColor: axisTextColor, showGrid: !onGrid, formatDate: shortDate))
+            .gridSnapped(snap, key: "goal:\(series.points.count):\(series.goalLines.count)",
+                         segments: (x: max(series.points.count - 1, 1), y: yTickValues.count - 1))
             .frame(maxHeight: .infinity)
             .accessibilityLabel("\(series.title), \(series.points.count) sessions")
 
@@ -859,7 +882,9 @@ struct ProgressChartCard: View {
                         FGText("\(line.label)\(targetText)", size: .xxs, tone: .muted).lineLimit(1)
                     }
                 }
-                FGText("· \(series.points.count) session\(series.points.count == 1 ? "" : "s")", size: .xxs, tone: .muted).lineLimit(1)
+                if !onGrid {
+                    FGText("· \(series.points.count) session\(series.points.count == 1 ? "" : "s")", size: .xxs, tone: .muted).lineLimit(1)
+                }
             }
         }
         .frame(height: expandable ? SidePaneWeb.compactChartHeight : height)
@@ -877,17 +902,14 @@ struct ProgressChartCard: View {
         let heading = (series?.title.isEmpty == false ? series?.title : nil) ?? "Progress Chart"
 
         VStack(alignment: .leading, spacing: SidePaneWeb.chartGap) {
-            HStack(spacing: Metric.spacing("sm")) {
-                // .progressChartHeader: xs, bold, secondary, clear of the corner's icon.
-                FGText(heading, size: .xs, tone: .secondary, weight: .bold)
-                    .padding(.trailing, SidePaneWeb.chartHeaderClearance)
-                Spacer()
-                if !expandable {
-                    Button { showSettings.toggle() } label: {
-                        Image(systemName: "slider.horizontal.3").font(.system(size: 12)).foregroundStyle(Palette.textSecondary)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Chart settings")
+            // On the page grid the expanded frame's header carries the title and caption (ExpandedProgressChart).
+            if !onGrid {
+                HStack(spacing: Metric.spacing("sm")) {
+                    // .progressChartHeader: xs, bold, secondary, clear of the corner's icon.
+                    FGText(heading, size: .xs, tone: .secondary, weight: .bold)
+                        .padding(.trailing, SidePaneWeb.chartHeaderClearance)
+                    Spacer()
+                    if !expandable { settingsButton }
                 }
             }
             if showSettings && !expandable {
@@ -906,6 +928,12 @@ struct ProgressChartCard: View {
                 let indexed = Array(series.points.enumerated())
                 let ticks = trendTickIndices(count: series.points.count)
                 let domain = yDomain(points: series.points)
+                let natural = drawTrend ? domain : scatterDomain(series.points.map(\.y))
+                // On the page grid the ticks are round values that bound the data, one segment per run of cells.
+                let yTicks = onGrid ? GridSnap.niceTicks(natural.lowerBound, natural.upperBound, maxCount: ExpandedChartWeb.tickCount) : nil
+                let xValues = series.points.map(\.x)
+                let xTicks = onGrid && !drawTrend && !xValues.isEmpty
+                    ? GridSnap.niceTicks(xValues.min()!, xValues.max()!, maxCount: ExpandedChartWeb.tickCount) : nil
                 VStack(alignment: .leading, spacing: SidePaneWeb.chartCaptionGap) {
                     Chart {
                         ForEach(indexed, id: \.element.id) { index, point in
@@ -949,41 +977,48 @@ struct ProgressChartCard: View {
                                 }
                         }
                     }
-                    .chartYScale(domain: drawTrend ? domain : scatterDomain(series.points.map(\.y)))
+                    .chartYScale(domain: yTicks.map { $0.first!...$0.last! } ?? natural)
                     .chartXScale(domain: drawTrend ? .automatic : .automatic(includesZero: false))
                     .chartPlotStyle { plot in
-                        plot.overlay(alignment: .leading) {
+                        plot.frame(width: snap.plotSize?.width, height: snap.plotSize?.height)
+                        .overlay(alignment: .leading) {
                             if onGrid { Rectangle().fill(axisTextColor.opacity(SidePaneWeb.axisOpacity)).frame(width: SidePaneWeb.hairline) }
                         }
                         .overlay(alignment: .bottom) {
-                            if onGrid { Rectangle().fill(axisTextColor.opacity(SidePaneWeb.axisOpacity)).frame(height: SidePaneWeb.hairline) }
+                            if onGrid { Rectangle().fill(axisTextColor.opacity(SidePaneWeb.axisOpacity)).frame(height: SidePaneWeb.hairline).offset(y: SidePaneWeb.hairline) }
                         }
                     }
                     .chartYAxis {
-                        AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
-                            if !onGrid {
-                                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.75)).foregroundStyle(gridColor)
+                        if let yTicks {
+                            AxisMarks(position: .leading, values: yTicks) { value in
+                                AxisValueLabel { axisValueText(value, color: axisTextColor) }
                             }
-                            AxisValueLabel {
-                                if let num = value.as(Double.self) {
-                                    Text(ProgressAggregations.format(num))
-                                        .font(Metric.font(size: 10))
-                                        .foregroundStyle(axisTextColor)
-                                }
+                        } else {
+                            AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
+                                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.75)).foregroundStyle(gridColor)
+                                AxisValueLabel { axisValueText(value, color: axisTextColor) }
                             }
                         }
                     }
                     .modifier(TrendXAxis(drawTrend: drawTrend, points: series.points, ticks: ticks,
-                                         gridColor: gridColor, textColor: axisTextColor, showGrid: !onGrid, formatDate: shortDate))
-                    .chartXAxisLabel(!drawTrend && !expandable ? series.xLabel : "")
-                    .chartYAxisLabel(!expandable ? series.yLabel : "")
+                                         gridColor: gridColor, textColor: axisTextColor, showGrid: !onGrid, formatDate: shortDate,
+                                         xTicks: xTicks))
+                    .gridSnapped(snap, key: "\(drawTrend ? "trend" : "scatter"):\(series.points.count):\(yTicks?.count ?? 0):\(xTicks?.count ?? 0)",
+                                 segments: (x: drawTrend ? max(series.points.count - 1, 1) : max((xTicks?.count ?? 1) - 1, 0),
+                                            y: max((yTicks?.count ?? 1) - 1, 0)))
+                    // Axis titles centred on their axes, the y title turned to run along its axis.
+                    .chartXAxisLabel(!drawTrend && !expandable ? series.xLabel : "", position: .bottom, alignment: .center)
+                    .chartYAxisLabel(position: .leading, alignment: .center) {
+                        // Reading up the axis, as Chart.js turns a y title (Charts turns it the other way).
+                        if !expandable { Text(series.yLabel).rotationEffect(.degrees(180)) }
+                    }
                     .frame(maxHeight: .infinity)
                     .accessibilityLabel("\(heading), \(series.points.count) sessions")
 
                     // CompactChartFrame's caption: what's plotted and over how many sessions.
-                    let what = drawTrend ? (series.seriesName.isEmpty ? series.yLabel : series.seriesName) : "\(series.yLabel) vs \(series.xLabel)"
-                    FGText("\(what) · \(series.points.count) session\(series.points.count == 1 ? "" : "s")", size: .xxs, tone: .muted)
-                        .lineLimit(1)
+                    if !onGrid, let caption = caption(series, drawTrend: drawTrend) {
+                        FGText(caption, size: .xxs, tone: .muted).lineLimit(1)
+                    }
                 }
                 .frame(height: expandable ? SidePaneWeb.compactChartHeight : height)
                 .frame(maxHeight: expandable ? nil : .infinity)
@@ -1007,7 +1042,10 @@ struct ProgressChartCard: View {
         }
         .overlay(alignment: .topTrailing) {
             if expandable { FGIcon(WebIcons.expand, size: SidePaneWeb.expandIcon).foregroundStyle(Palette.textMuted).padding(SidePaneWeb.expandInset).allowsHitTesting(false) }
+            if onGrid { settingsButton }
         }
+        .preference(key: ExpandedChartDetailKey.self,
+                    value: onGrid ? ExpandedChartDetail(title: heading, caption: series.flatMap { caption($0, drawTrend: drawTrend) }) : nil)
         .contentShape(Rectangle())
         .onTapGesture {
             if expandable {
@@ -1027,11 +1065,13 @@ struct ProgressChartCard: View {
             read = next
             await next.load()
         }
-        .fgModal(isPresented: $expanded) {
-            WebModal(title: heading) {
-                ProgressChartCard(model: model, instance: instance, height: 240, expandable: false)
+        .expandedChart(isPresented: $expanded) {
+            ExpandedChartFrame(title: model.definition(for: instance)?["name"]?.string ?? instance["name"]?.string ?? heading,
+                               closeLabel: "Back to session", onClose: { expanded = false }) {
+                EmptyView()
+            } chart: {
+                ProgressChartCard(model: model, instance: instance, height: nil, expandable: false, onGrid: true)
             }
-            .landscapeChart()
         }
     }
 }
@@ -1099,6 +1139,8 @@ private struct TrendXAxis: ViewModifier {
     let textColor: Color
     var showGrid = true
     let formatDate: (Date?) -> String
+    /// Round x ticks bounding a scatter's values, when it's snapped to the page grid.
+    var xTicks: [Double]? = nil
 
     func body(content: Content) -> some View {
         if drawTrend {
@@ -1109,13 +1151,23 @@ private struct TrendXAxis: ViewModifier {
                         if showGrid {
                             AxisGridLine(stroke: StrokeStyle(lineWidth: 0.75)).foregroundStyle(gridColor)
                         }
-                        AxisValueLabel {
+                        AxisValueLabel(anchor: showGrid ? nil : .top, collisionResolution: showGrid ? .automatic : .disabled) {
                             if let index = value.as(Int.self), points.indices.contains(index) {
                                 Text(formatDate(points[index].date))
                                     .font(Metric.font(size: 10))
                                     .foregroundStyle(textColor)
                             }
                         }
+                    }
+                }
+        } else if let xTicks, let first = xTicks.first, let last = xTicks.last {
+            content
+                .chartXScale(domain: first...last)
+                .chartXAxis {
+                    AxisMarks(values: xTicks) { value in
+                        // Centred under its tick, as Chart.js draws them.
+                        // Every round tick is labelled, the ends included.
+                        AxisValueLabel(anchor: .top, collisionResolution: .disabled) { axisValueText(value, color: textColor) }
                     }
                 }
         } else {
@@ -1126,17 +1178,18 @@ private struct TrendXAxis: ViewModifier {
                         if showGrid {
                             AxisGridLine(stroke: StrokeStyle(lineWidth: 0.75)).foregroundStyle(gridColor)
                         }
-                        AxisValueLabel {
-                            if let num = value.as(Double.self) {
-                                Text(ProgressAggregations.format(num))
-                                    .font(Metric.font(size: 10))
-                                    .foregroundStyle(textColor)
-                            }
-                        }
+                        AxisValueLabel { axisValueText(value, color: textColor) }
                     }
                 }
         }
     }
+}
+
+/// A numeric axis value as the Progress charts label it.
+private func axisValueText(_ value: AxisValue, color: Color) -> some View {
+    Text(value.as(Double.self).map(ProgressAggregations.format) ?? "")
+        .font(Metric.font(size: 10))
+        .foregroundStyle(color)
 }
 
 /// Sizes the side pane takes from the web's stylesheets.

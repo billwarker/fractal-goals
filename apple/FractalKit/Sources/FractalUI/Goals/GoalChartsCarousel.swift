@@ -105,9 +105,8 @@ struct GoalChartsCarousel: View {
             async let loadViews: Void = saved.load()
             _ = await (loadCharts, loadViews)
         }
-        .fgModal(item: $expandedItem) { item in
+        .expandedChart(item: $expandedItem) { item in
             ExpandedGoalChartSheet(item: item, model: model, run: run, path: $path)
-                .landscapeChart()
         }
     }
 
@@ -143,8 +142,10 @@ struct GoalChartsCarousel: View {
 /// ConditionProgressChart (compact): each contributing session against the threshold's dashed line.
 struct ConditionChart: View {
     let model: GoalDetailModel
-    var height: CGFloat = 180
+    /// nil fills the space it's given (the expanded chart).
+    var height: CGFloat? = 180
     @State private var read: CachedRead?
+    @State private var snap = GridSnapLayout()
 
     var body: some View {
         let payload = read?.value
@@ -178,6 +179,8 @@ struct ConditionChart: View {
                         }
                     }
                 }
+                .gridChart(snap, key: "condition:\(built.points.count)",
+                           values: built.series.flatMap { $0.data.compactMap { $0 } + ($0.threshold.map { [$0] } ?? []) })
                 .chartYScale(domain: .automatic(includesZero: false))
                 .frame(height: height)
                 .accessibilityLabel(built.series.first.map { "\($0.label) over sessions" } ?? "Progress chart")
@@ -191,7 +194,8 @@ struct ConditionChart: View {
     }
 }
 
-/// Expanded chart modal with "Set Goal from Chart" (creates a child goal with a threshold condition).
+/// ExpandedGoalChart: a goal's chart over the whole screen on the page grid (ExpandedChartFrame), with
+/// "Set goal", which creates a child goal with a threshold condition from the chart.
 struct ExpandedGoalChartSheet: View {
     let item: GoalChartsCarousel.ExpandedChartItem
     let model: GoalDetailModel
@@ -205,68 +209,67 @@ struct ExpandedGoalChartSheet: View {
 
     var body: some View {
         let saved = SavedViewChart(layout: item.layout)
-        WebModal(title: item.name) {
-            VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
-                if item.dashboardId == nil {
-                    ConditionChart(model: model, height: 300)
-                } else if saved.drawsNatively {
-                    SavedViewChartView(evidence: model.makeActivityEvidence, view: saved, height: 300)
-                } else {
-                    Button {
-                        dismiss()
-                        path.append(.analytics(rootId: model.rootId, viewId: item.dashboardId))
-                    } label: {
-                        Label("Open full view in Analytics", systemImage: "chart.xyaxis.line")
-                            .font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.brand)
-                            .frame(maxWidth: .infinity, minHeight: 160)
-                            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
-                    }
-                    .buttonStyle(.plain)
+        let charted = item.dashboardId == nil || saved.drawsNatively
+        ExpandedChartFrame(title: item.name, closeLabel: "Back to goal", onClose: { dismiss() }) {
+            if charted, model.canAddChild, model.childTypes.first != nil {
+                Button("Set goal") {
+                    goalName = item.name
+                    settingGoal = true
                 }
-                if model.canAddChild, let childType = model.childTypes.first {
-                    Divider().overlay(Palette.border)
-                    if !settingGoal {
-                        Button("Set Goal from Chart") {
-                            goalName = item.name
-                            settingGoal = true
-                        }
-                        .buttonStyle(AppButtonStyle(variant: .secondary))
-                    } else {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("Create child goal from chart").font(Metric.font("sm", weight: .bold)).foregroundStyle(Palette.textPrimary)
-                            FormField(label: "Goal name", text: $goalName, placeholder: "Target goal")
-                            FormField(label: "Target value (optional)", text: $targetValue, placeholder: "e.g. 100")
-                            VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                                Text("Deadline").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textPrimary)
-                                DateField(day: $deadline)
-                            }
-                            HStack(spacing: Metric.spacing("sm")) {
-                                Button("Cancel") { settingGoal = false }.buttonStyle(AppButtonStyle(variant: .secondary))
-                                Button("Create Goal") {
-                                    var values = GoalFormValues()
-                                    values.name = goalName.trimmingCharacters(in: .whitespacesAndNewlines)
-                                    values.deadline = deadline
-                                    if let actId = saved.activityId, !targetValue.isEmpty, Double(targetValue) != nil {
-                                        values.completionCondition = "activity_threshold"
-                                        var draft = GoalCondition.Draft()
-                                        draft.activityId = actId
-                                        if let firstMetric = model.activities[actId]?["metric_definitions"]?.array?.first?["id"]?.string {
-                                            draft.rules = [GoalCondition.Rule(metricId: firstMetric, op: ">=", value: targetValue)]
-                                        }
-                                        values.conditionDraft = draft
-                                    }
-                                    run {
-                                        _ = try await model.createChild(type: childType, values: values)
-                                        dismiss()
-                                    }
-                                }
-                                .buttonStyle(AppButtonStyle())
-                                .disabled(goalName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                            }
-                        }
+                .buttonStyle(.fg(.secondary, size: .sm))
+            }
+        } chart: {
+            if item.dashboardId == nil {
+                ConditionChart(model: model, height: nil)
+            } else if saved.drawsNatively {
+                SavedViewChartView(evidence: model.makeActivityEvidence, view: saved, height: nil)
+            } else {
+                Button {
+                    dismiss()
+                    path.append(.analytics(rootId: model.rootId, viewId: item.dashboardId))
+                } label: {
+                    Label("Open full view in Analytics", systemImage: "chart.xyaxis.line")
+                        .font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.brand)
+                        .frame(maxWidth: .infinity, minHeight: 160)
+                        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .fgModal(isPresented: $settingGoal) {
+            WebModal(title: "Create child goal from chart", primary: "Create Goal",
+                     primaryDisabled: goalName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                     primaryAction: { createGoal(activityId: saved.activityId) }) {
+                VStack(alignment: .leading, spacing: 10) {
+                    FormField(label: "Goal name", text: $goalName, placeholder: "Target goal")
+                    FormField(label: "Target value (optional)", text: $targetValue, placeholder: "e.g. 100")
+                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                        Text("Deadline").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textPrimary)
+                        DateField(day: $deadline)
                     }
                 }
             }
+        }
+    }
+
+    private func createGoal(activityId: String?) {
+        guard let childType = model.childTypes.first else { return }
+        var values = GoalFormValues()
+        values.name = goalName.trimmingCharacters(in: .whitespacesAndNewlines)
+        values.deadline = deadline
+        if let activityId, !targetValue.isEmpty, Double(targetValue) != nil {
+            values.completionCondition = "activity_threshold"
+            var draft = GoalCondition.Draft()
+            draft.activityId = activityId
+            if let firstMetric = model.activities[activityId]?["metric_definitions"]?.array?.first?["id"]?.string {
+                draft.rules = [GoalCondition.Rule(metricId: firstMetric, op: ">=", value: targetValue)]
+            }
+            values.conditionDraft = draft
+        }
+        run {
+            _ = try await model.createChild(type: childType, values: values)
+            settingGoal = false
+            dismiss()
         }
     }
 }
@@ -277,7 +280,8 @@ struct SavedViewChartView: View {
     /// One activity's evidence (GET /activities/{id}/analytics-evidence).
     let evidence: (String) -> CachedRead
     let view: SavedViewChart
-    var height: CGFloat = 180
+    /// nil fills the space it's given (the expanded chart).
+    var height: CGFloat? = 180
     @State private var read: CachedRead?
 
     var body: some View {
@@ -307,12 +311,14 @@ struct SavedViewChartView: View {
 private struct ScatterChart: View {
     let series: ProgressSeries
     let color: Color
+    @State private var snap = GridSnapLayout()
 
     var body: some View {
         Chart(series.points) { point in
             PointMark(x: .value(series.xLabel, point.x), y: .value(series.yLabel, point.y))
                 .foregroundStyle(color.opacity(0.8)).symbolSize(36)
         }
+        .gridChart(snap, key: "scatter:\(series.points.count)", values: series.points.map(\.y))
         .chartXScale(domain: .automatic(includesZero: false))
         .chartYScale(domain: .automatic(includesZero: false))
         .chartXAxisLabel(series.xLabel)
@@ -330,6 +336,7 @@ private struct TrendLinesChart: View {
 
     let lines: [(label: String, points: [ProgressSeries.Point])]
     let palette: [Color]
+    @State private var snap = GridSnapLayout()
 
     private var marks: [Mark] {
         lines.flatMap { line in
@@ -347,6 +354,7 @@ private struct TrendLinesChart: View {
                 .foregroundStyle(by: .value("Metric", mark.label))
                 .symbolSize(20)
         }
+        .gridChart(snap, key: "trend:\(marks.count)", values: marks.map(\.value))
         .chartYScale(domain: .automatic(includesZero: false))
         .chartForegroundStyleScale(domain: labels, range: colors)
     }
