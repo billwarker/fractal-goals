@@ -180,7 +180,7 @@ struct SummaryRail: View {
         }
         .font(Metric.font("2xs"))
         .lineHeight(11, 17.05)
-        .padding(.top, 5)
+        .padding(.top, Metric.spacing("xs"))
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .top) {
             Line().stroke(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [3, 3])).frame(height: 1)

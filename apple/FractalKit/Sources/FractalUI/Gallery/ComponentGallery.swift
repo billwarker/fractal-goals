@@ -218,7 +218,8 @@ public enum ComponentGallery {
         add("settingsSection") {
             SettingsSection(title: "Regional", description: "Dates and times follow this timezone.") {
                 SettingsRow(label: "Use this device's timezone", description: "Dates follow America/Toronto.", first: true) {
-                    Toggle("Use this device's timezone", isOn: .constant(true)).toggleStyle(.fgSwitch)
+                    // As Settings builds it: a SettingsSwitch keeps its place beside the label at phone width.
+                    SettingsSwitch(isOn: .constant(true), label: "Use this device's timezone")
                 }
             }
         }

@@ -39,25 +39,25 @@
     },
     "activitySummaryRail.compact": {
       "light": {
-        "score": 0.921,
+        "score": 0.918,
         "dw": 0,
         "dh": 1.01
       },
       "dark": {
-        "score": 0.921,
+        "score": 0.918,
         "dw": 0,
         "dh": 1.01
       }
     },
     "activityTagBadges": {
       "light": {
-        "score": 0.988,
-        "dw": 0,
+        "score": 0.937,
+        "dw": -0.03,
         "dh": 0
       },
       "dark": {
-        "score": 0.987,
-        "dw": 0,
+        "score": 0.937,
+        "dw": -0.03,
         "dh": 0
       }
     },
@@ -1863,48 +1863,48 @@
     },
     "templateNameBadge.feed": {
       "light": {
-        "score": 0.912,
+        "score": 0.919,
         "dw": -0.48,
         "dh": 0
       },
       "dark": {
-        "score": 0.911,
+        "score": 0.919,
         "dw": -0.48,
         "dh": 0
       }
     },
     "templateNameBadge.lg": {
       "light": {
-        "score": 0.996,
+        "score": 0.952,
         "dw": 0.11,
         "dh": 0
       },
       "dark": {
-        "score": 0.996,
+        "score": 0.952,
         "dw": 0.11,
         "dh": 0
       }
     },
     "templateNameBadge.md": {
       "light": {
-        "score": 0.924,
+        "score": 0.917,
         "dw": -0.23,
         "dh": 0
       },
       "dark": {
-        "score": 0.924,
+        "score": 0.916,
         "dw": -0.23,
         "dh": 0
       }
     },
     "templateNameBadge.sm": {
       "light": {
-        "score": 0.979,
+        "score": 0.919,
         "dw": -0.48,
         "dh": 0
       },
       "dark": {
-        "score": 0.978,
+        "score": 0.919,
         "dw": -0.48,
         "dh": 0
       }
@@ -2091,12 +2091,12 @@
     },
     "textArea.default": {
       "light": {
-        "score": 0.987,
+        "score": 0.98,
         "dw": 0,
         "dh": 0.05
       },
       "dark": {
-        "score": 0.993,
+        "score": 0.986,
         "dw": 0,
         "dh": 0.05
       }
