@@ -120,7 +120,9 @@ jobs:
         working-directory: apple/App
         run: |
           set -o pipefail
-          DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['name'] for r, ds in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in ds if d['name'].startswith('iPhone')))")
+          # The phone the app is built and its parity captured on; the Xcode 27 image ships newer ones.
+          DEVICE="iPhone 17 Pro"
+          xcrun simctl list devices available | grep -q "^ *$DEVICE (" || xcrun simctl create "$DEVICE" "$DEVICE"
           echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
           # The gallery capture below reuses this build.
           xcodebuild test -project FractalGoals.xcodeproj -scheme FractalGoals \
@@ -151,7 +153,7 @@ jobs:
     if: github.event_name == 'pull_request'
     # Xcode 27.2, the toolchain the app is built with; macos-15 defaults to Xcode 16.4 (Swift 6.1).
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:

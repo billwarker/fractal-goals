@@ -238,7 +238,7 @@ def replace_activity_instance_tags(current_user, root_id, instance_id, validated
     session = get_db_session()
     try:
         return _service_response(*ActivityTagAssignmentService(session).replace_instance_tags(
-            root_id, instance_id, current_user.id, validated_data['tag_ids'], version=validated_data.get('version')
+            root_id, instance_id, current_user.id, validated_data.get('tag_ids', []), version=validated_data.get('version')
         ))
     finally:
         session.close()
@@ -252,7 +252,7 @@ def replace_activity_set_tags(current_user, root_id, set_id, validated_data):
     session = get_db_session()
     try:
         return _service_response(*ActivityTagAssignmentService(session).replace_set_tags(
-            root_id, set_id, current_user.id, validated_data['tag_ids'], version=validated_data.get('version')
+            root_id, set_id, current_user.id, validated_data.get('tag_ids', []), version=validated_data.get('version')
         ))
     finally:
         session.close()
@@ -615,7 +615,7 @@ def set_activity_group_goals(current_user, root_id, group_id, validated_data):
             root_id,
             group_id,
             current_user.id,
-            validated_data['goal_ids'],
+            validated_data.get('goal_ids', []),
         )
         if error:
             return jsonify(error_body(error)), status
@@ -774,7 +774,7 @@ def set_activity_goals(current_user, root_id, activity_id, validated_data):
             root_id,
             activity_id,
             current_user.id,
-            validated_data['goal_ids'],
+            validated_data.get('goal_ids', []),
         )
         if error:
             return jsonify({"error": error}), status

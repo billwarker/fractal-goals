@@ -48,7 +48,8 @@ class _ProgramHelpersMixin:
     def _require_root_access(cls, session, root_id: str, current_user_id: str | None = None):
         root = validate_root_goal(session, root_id, owner_id=current_user_id) if current_user_id else validate_root_goal(session, root_id)
         if not root:
-            raise ValueError("Fractal not found or access denied")
+            # A ValueError still (callers catch that); 404 where the error's status is used.
+            raise ProgramServiceValidationError({"error": "Fractal not found or access denied"}, 404)
         return root
 
     @classmethod

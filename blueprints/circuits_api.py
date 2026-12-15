@@ -244,7 +244,7 @@ def update_circuit_member_metrics(current_user, root_id, run_id, member_id):
             run_id,
             member_id,
             current_user.id,
-            data["metrics"],
+            (data or {}).get("metrics", []),
         ),
         "Error updating circuit member metrics",
     )
