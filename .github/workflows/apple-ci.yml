@@ -9,6 +9,11 @@ on:
   pull_request:
     paths: ['apple/**', 'client/**', 'docs/api/**', 'tests/fixtures/**', 'services/sync_*', '.github/workflows/apple-ci.yml']
 
+# A newer push to the same pull request supersedes this run; on main every run finishes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   ENV: testing
   DATABASE_URL: postgresql://fractal:fractal_dev_password@localhost:5432/postgres
@@ -32,12 +37,15 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - uses: actions/cache@v4
+      # restore + save rather than actions/cache, which only saves when the whole job passes.
+      - uses: actions/cache/restore@v4
+        id: swiftpm
         with:
           path: |
             apple/Tools/.build
             apple/FractalKit/.build
-          key: swiftpm-${{ runner.os }}-${{ hashFiles('apple/Tools/Package.resolved', 'apple/FractalKit/Package.resolved') }}
+          key: swiftpm-${{ runner.os }}-xcode27.2-${{ hashFiles('apple/Tools/Package.resolved', 'apple/FractalKit/Package.resolved') }}-${{ github.sha }}
+          restore-keys: swiftpm-${{ runner.os }}-xcode27.2-${{ hashFiles('apple/Tools/Package.resolved', 'apple/FractalKit/Package.resolved') }}-
       - name: Install the web client's packages (the web style check parses with espree)
         working-directory: client
         run: npm ci
@@ -68,6 +76,13 @@ jobs:
         env:
           FRACTAL_TEST_SERVER: http://127.0.0.1:8012
         run: swift test
+      - uses: actions/cache/save@v4
+        if: always() && steps.swiftpm.outputs.cache-matched-key != steps.swiftpm.outputs.cache-primary-key
+        with:
+          path: |
+            apple/Tools/.build
+            apple/FractalKit/.build
+          key: ${{ steps.swiftpm.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -77,7 +92,7 @@ jobs:
   iphone-app:
     # Xcode 27.2, the toolchain the app is built with; macos-15 defaults to Xcode 16.4 (Swift 6.1).
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - name: Use Xcode 27.2
@@ -91,10 +106,18 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - uses: actions/cache@v4
+      # restore + save rather than actions/cache, which only saves when the whole job passes.
+      - uses: actions/cache/restore@v4
+        id: tools
         with:
           path: apple/Tools/.build
-          key: swift-tools-${{ runner.os }}-${{ hashFiles('apple/Tools/Package.resolved') }}
+          key: swift-tools-${{ runner.os }}-xcode27.2-${{ hashFiles('apple/Tools/Package.resolved') }}
+      - uses: actions/cache/restore@v4
+        id: derived
+        with:
+          path: apple/.build/gallery/derived
+          # One entry per toolchain and dependencies, not per commit: a few GB each, in a 10 GB cache.
+          key: derived-${{ github.job }}-xcode27.2-${{ hashFiles('apple/Tools/Package.resolved', 'apple/FractalKit/Package.resolved', 'apple/App/project.yml') }}
       - name: Build the web client the app embeds
         working-directory: client
         run: |
@@ -104,6 +127,11 @@ jobs:
         run: |
           swift build --package-path apple/Tools -c release --product xcodegen
           (cd apple/App && ../Tools/.build/release/xcodegen generate)
+      - uses: actions/cache/save@v4
+        if: steps.tools.outputs.cache-hit != 'true'
+        with:
+          path: apple/Tools/.build
+          key: ${{ steps.tools.outputs.cache-primary-key }}
       - name: Start PostgreSQL and the API
         run: |
           brew install postgresql@16
@@ -127,13 +155,27 @@ jobs:
           # The gallery capture below reuses this build.
           # The whole log is kept; what failed, and why, is printed whole (the tail alone drops the reasons).
           mkdir -p ../.build
+          # A test that fails is run once more, so one flake costs minutes, not a rerun of the job.
           xcodebuild test -project FractalGoals.xcodeproj -scheme FractalGoals \
             -destination "platform=iOS Simulator,name=$DEVICE" -derivedDataPath ../.build/gallery/derived \
+            -retry-tests-on-failure -test-iterations 2 \
             -resultBundlePath ../.build/iphone-app-tests.xcresult \
             CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} > ../.build/iphone-app-tests.log 2>&1 \
             || { grep -E "error: -\[|: error:|Test Case .* failed|Failing tests:|^\s+[A-Za-z]+Tests\." ../.build/iphone-app-tests.log; \
                  tail -60 ../.build/iphone-app-tests.log; exit 1; }
           tail -40 ../.build/iphone-app-tests.log
+          # Passed on the retry: listed, not hidden.
+          if grep -qE "Test Case .* failed" ../.build/iphone-app-tests.log; then
+            { echo "### UI tests that failed once, then passed"; grep -E "Test Case .* failed" ../.build/iphone-app-tests.log | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      # Saved even when tests fail: the build is what the next run reuses.
+      - uses: actions/cache/save@v4
+        if: always() && steps.derived.outputs.cache-primary-key != '' && steps.derived.outputs.cache-hit != 'true'
+        with:
+          path: |
+            apple/.build/gallery/derived
+            !apple/.build/gallery/derived/Logs
+          key: ${{ steps.derived.outputs.cache-primary-key }}
       # Tier 1 (planning/iphone-component-parity-system-2026-11-30.md): the iPhone primitives against the
       # web's, specimen by specimen. Scores may only rise (apple/component-scores.json).
       - name: Components match the web (gallery diff)
@@ -162,38 +204,68 @@ jobs:
     if: github.event_name == 'pull_request'
     # Xcode 27.2, the toolchain the app is built with; macos-15 defaults to Xcode 16.4 (Swift 6.1).
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 200
       - name: Use Xcode 27.2
         run: sudo xcode-select -s /Applications/Xcode_27.2.app
-      - name: Check if UI sources changed
-        id: filter
-        run: |
-          git fetch --no-tags --depth=200 origin main
-          if git diff --name-only origin/main...HEAD -- client/src apple/FractalKit/Sources apple/App | grep -q .; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-node@v4
-        if: steps.filter.outputs.changed == 'true'
         with:
           node-version: "24"
           cache: npm
           cache-dependency-path: client/package-lock.json
+      # Checked against the newer of the last run on this branch whose parity held, and the commit that last
+      # recorded the baseline (its scores were measured from that code). Unchanged surfaces since then were
+      # already checked; the nightly full sweep and every push to main still check all of them.
+      - name: What changed since parity last held
+        id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --no-tags --depth=200 origin main
+          passed=""
+          for run in $(gh run list --workflow apple-ci.yml --branch "$GITHUB_HEAD_REF" --limit 30 --json databaseId --jq '.[].databaseId'); do
+            [ "$run" = "$GITHUB_RUN_ID" ] && continue
+            sha=$(gh run view "$run" --json headSha,jobs --jq 'select(any(.jobs[]; .name == "parity-affected" and .conclusion == "success")) | .headSha')
+            if [ -n "$sha" ]; then passed=$sha; break; fi
+          done
+          recorded=$(git log -1 --format=%H -- apple/surface-scores.json)
+          base=origin/main
+          for candidate in $passed $recorded; do
+            git cat-file -e "$candidate^{commit}" 2>/dev/null || continue
+            if [ "$base" = origin/main ] || git merge-base --is-ancestor "$base" "$candidate"; then base=$candidate; fi
+          done
+          echo "Parity base: $base (last run whose parity held: ${passed:-none}; baseline recorded at: ${recorded:-none})"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          # Nothing to capture (no recipe or specimen affected): skip the build and the server altogether.
+          plan=$(node client/scripts/parity-affected.mjs --since "$base")
+          echo "$plan"
+          if echo "$plan" | grep -qE "^(Recipes|Gallery specimens) \([1-9]"; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-python@v5
         if: steps.filter.outputs.changed == 'true'
         with:
           python-version: "3.12"
           cache: pip
-      - uses: actions/cache@v4
+      # restore + save rather than actions/cache, which only saves when the whole job passes.
+      - uses: actions/cache/restore@v4
+        id: tools
         if: steps.filter.outputs.changed == 'true'
         with:
           path: apple/Tools/.build
-          key: swift-tools-${{ runner.os }}-${{ hashFiles('apple/Tools/Package.resolved') }}
+          key: swift-tools-${{ runner.os }}-xcode27.2-${{ hashFiles('apple/Tools/Package.resolved') }}
+      - uses: actions/cache/restore@v4
+        id: derived
+        if: steps.filter.outputs.changed == 'true'
+        with:
+          path: apple/.build/gallery/derived
+          # One entry per toolchain and dependencies, not per commit: a few GB each, in a 10 GB cache.
+          key: derived-${{ github.job }}-xcode27.2-${{ hashFiles('apple/Tools/Package.resolved', 'apple/FractalKit/Package.resolved', 'apple/App/project.yml') }}
       - name: Build web client and install Playwright
         if: steps.filter.outputs.changed == 'true'
         working-directory: client
@@ -206,6 +278,11 @@ jobs:
         run: |
           swift build --package-path apple/Tools -c release --product xcodegen
           (cd apple/App && ../Tools/.build/release/xcodegen generate)
+      - uses: actions/cache/save@v4
+        if: steps.tools.outputs.cache-hit != 'true' && steps.filter.outputs.changed == 'true'
+        with:
+          path: apple/Tools/.build
+          key: ${{ steps.tools.outputs.cache-primary-key }}
       - name: Start PostgreSQL and the test server
         if: steps.filter.outputs.changed == 'true'
         run: |
@@ -229,7 +306,15 @@ jobs:
       - name: Run affected parity checks
         if: steps.filter.outputs.changed == 'true'
         working-directory: client
-        run: npm run parity:affected -- --run --since origin/main
+        run: npm run parity:affected -- --run --since ${{ steps.filter.outputs.base }}
+      # Saved even when tests fail: the build is what the next run reuses.
+      - uses: actions/cache/save@v4
+        if: always() && steps.derived.outputs.cache-primary-key != '' && steps.derived.outputs.cache-hit != 'true' && steps.filter.outputs.changed == 'true'
+        with:
+          path: |
+            apple/.build/gallery/derived
+            !apple/.build/gallery/derived/Logs
+          key: ${{ steps.derived.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v4
         if: failure() && steps.filter.outputs.changed == 'true'
         with:

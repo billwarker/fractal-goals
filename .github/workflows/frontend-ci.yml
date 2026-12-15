@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request: {}
 
+# A newer push to the same pull request supersedes this run; on main every run finishes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   frontend:
     timeout-minutes: 20
