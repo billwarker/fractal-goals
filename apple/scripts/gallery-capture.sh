@@ -20,6 +20,8 @@ cd "$ROOT/apple/App"
 xcodebuild build -project FractalGoals.xcodeproj -scheme FractalGoals -configuration Debug \
   -destination "platform=iOS Simulator,name=$DEVICE" -derivedDataPath "$DERIVED" CODE_SIGNING_ALLOWED=NO -quiet
 APP="$(find "$DERIVED/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name '*.app' | head -1)"
+# Booted and settled before the app goes on (a fresh CI runner may still be booting after the build).
+xcrun simctl bootstatus "$DEVICE" -b >/dev/null
 xcrun simctl install "$DEVICE" "$APP"
 xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" 2>/dev/null || true
 SIMCTL_CHILD_GALLERY_DIR="$OUT" xcrun simctl launch "$DEVICE" "$BUNDLE_ID" --gallery >/dev/null

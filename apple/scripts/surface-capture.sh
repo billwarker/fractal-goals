@@ -64,6 +64,9 @@ else
     CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -quiet
   touch "$STAMP"
 fi
+# Booted and settled before the app goes on: on a fresh CI runner the boot above can still be under way, or
+# have stopped, by the time a long build ends.
+xcrun simctl bootstatus "${UDID:-$DEVICE}" -b >/dev/null
 APP="$(find "$DERIVED/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name '*.app' | head -1)"
 BUNDLE_ID="$(grep -m1 'PRODUCT_BUNDLE_IDENTIFIER' "$ROOT/apple/App/project.yml" | sed 's/.*: *//')"
 SERVER="${PARITY_BASE_URL:-http://127.0.0.1:8012}"
