@@ -20,10 +20,13 @@ env:
 
 jobs:
   parity-nightly:
-    runs-on: macos-15
+    # Xcode 27.2, the toolchain the app is built with; macos-15 defaults to Xcode 16.4 (Swift 6.1).
+    runs-on: xcode-27
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - name: Use Xcode 27.2
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -57,6 +60,14 @@ jobs:
           python -m pip install -r requirements.txt
           (cd client && python ../scripts/browser_test_server.py > ../browser-server.log 2>&1 &)
           curl -s --retry 60 --retry-connrefused --retry-delay 1 http://127.0.0.1:8012/api/readyz
+          # What the seed lacks that recipes open: a saved view, a running circuit session, a templated day.
+          (cd client && node ../apple/scripts/parity-extras.mjs)
+      - name: Simulators the captures name
+        # The Xcode 27 image ships newer iPhones; the captures are sized to these two.
+        run: |
+          for model in "iPhone 17 Pro" "iPhone 16e"; do
+            xcrun simctl list devices available | grep -q "^ *$model (" || xcrun simctl create "$model" "$model"
+          done
       - name: Component gallery diff
         working-directory: client
         run: npm run parity:diff
