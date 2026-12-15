@@ -49,7 +49,9 @@ final class JourneyTests: XCTestCase {
         let field = app.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
-        field.typeText(name)
+        // Return puts the keyboard away; Goal Detail's footer, with Create, steps aside while it's up.
+        field.typeText(name + "\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5), "the keyboard should go away")
         tap("Create")
         sleep(2)
         let created = try await goals().contains { $0["name"] as? String == name }

@@ -164,7 +164,8 @@ if (contents.length) {
 
 // The ratchet: each surface's pixels, and how many of its parts are painted differently, in each theme.
 const SCORES = path.join(root, 'apple/surface-scores.json');
-const SLACK = 0.005;
+// Above the run-to-run noise CI's simulator shows on unchanged surfaces (up to 0.009).
+const SLACK = 0.012;
 // Per device: a surface's pixels differ with the screen it's drawn on.
 const scoresFile = fs.existsSync(SCORES) ? JSON.parse(fs.readFileSync(SCORES, 'utf8')) : { devices: {} };
 const recorded = scoresFile.devices[device.name] ?? {};
