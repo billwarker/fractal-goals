@@ -125,9 +125,15 @@ jobs:
           xcrun simctl list devices available | grep -q "^ *$DEVICE (" || xcrun simctl create "$DEVICE" "$DEVICE"
           echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
           # The gallery capture below reuses this build.
+          # The whole log is kept; what failed, and why, is printed whole (the tail alone drops the reasons).
+          mkdir -p ../.build
           xcodebuild test -project FractalGoals.xcodeproj -scheme FractalGoals \
             -destination "platform=iOS Simulator,name=$DEVICE" -derivedDataPath ../.build/gallery/derived \
-            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} | tail -200
+            -resultBundlePath ../.build/iphone-app-tests.xcresult \
+            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} > ../.build/iphone-app-tests.log 2>&1 \
+            || { grep -E "error: -\[|: error:|Test Case .* failed|Failing tests:|^\s+[A-Za-z]+Tests\." ../.build/iphone-app-tests.log; \
+                 tail -60 ../.build/iphone-app-tests.log; exit 1; }
+          tail -40 ../.build/iphone-app-tests.log
       # Tier 1 (planning/iphone-component-parity-system-2026-11-30.md): the iPhone primitives against the
       # web's, specimen by specimen. Scores may only rise (apple/component-scores.json).
       - name: Components match the web (gallery diff)
@@ -140,7 +146,10 @@ jobs:
         if: failure()
         with:
           name: iphone-app-server-log
-          path: browser-server.log
+          path: |
+            browser-server.log
+            apple/.build/iphone-app-tests.log
+            apple/.build/iphone-app-tests.xcresult
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

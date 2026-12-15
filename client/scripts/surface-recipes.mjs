@@ -370,7 +370,7 @@ async function main() {
     // the normal batch so parallel pages don't re-open it mid-recipe (causing Create Session to redirect).
     const normal = queue.filter((recipe) => recipe.running !== 'none');
     const withoutRunning = queue.filter((recipe) => recipe.running === 'none');
-    async function runBatch(batch) {
+    async function runBatch(batch, pageCount = PAGES) {
         if (!batch.length) return;
         await Promise.all(['light', 'dark'].map(async (theme) => {
             // Signed in as the showcase account from the saved state (lib/showcaseSession.mjs): no sign-in per run.
@@ -389,7 +389,7 @@ async function main() {
                 localStorage.setItem('theme-preference', JSON.stringify({ mode: 'system' }));
             }, theme);
             const pending = [...batch];
-            const pages = [first, ...await Promise.all(Array.from({ length: Math.min(PAGES, pending.length) - 1 }, () => context.newPage()))];
+            const pages = [first, ...await Promise.all(Array.from({ length: Math.min(pageCount, pending.length) - 1 }, () => context.newPage()))];
             await Promise.all(pages.map(async (page) => {
                 for (let recipe = pending.shift(); recipe; recipe = pending.shift()) await run(browser, page, theme, recipe);
             }));
@@ -402,6 +402,21 @@ async function main() {
             await setCircuitPractice(false);
             try {
                 await runBatch(withoutRunning);
+            } finally {
+                await setCircuitPractice(true);
+            }
+        }
+        // A slow server (a shared CI machine) can time a recipe out while the others crowd it: each that
+        // failed runs once more on its own, so only what fails alone is reported.
+        const failed = (recipe) => Object.entries(results)
+            .some(([id, result]) => id.split('#')[0] === recipe.id && (result.light?.error || result.dark?.error));
+        const again = normal.filter(failed);
+        if (again.length) await runBatch(again, 1);
+        const againWithout = withoutRunning.filter(failed);
+        if (againWithout.length) {
+            await setCircuitPractice(false);
+            try {
+                await runBatch(againWithout, 1);
             } finally {
                 await setCircuitPractice(true);
             }
