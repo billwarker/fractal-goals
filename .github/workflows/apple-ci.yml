@@ -114,6 +114,8 @@ jobs:
           python -m pip install -r requirements.txt
           (cd client && python ../scripts/browser_test_server.py > ../browser-server.log 2>&1 &)
           curl -s --retry 60 --retry-connrefused --retry-delay 1 http://127.0.0.1:8012/api/readyz
+          # The journeys and captures open what the seed lacks: a running circuit session, a saved view, a templated day.
+          (cd client && node ../apple/scripts/parity-extras.mjs)
       - name: Build and test on the simulator
         working-directory: apple/App
         run: |

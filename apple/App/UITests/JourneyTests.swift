@@ -218,9 +218,10 @@ final class JourneyTests: XCTestCase {
         tap("+ ADD SESSION")
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Quick Session")).firstMatch.tap()
         tap("+ Add activity")
-        XCTAssertTrue(app.staticTexts["Add activities"].firstMatch.waitForExistence(timeout: 5), "the activity picker")
-        app.buttons["Select Transcription"].firstMatch.tap()
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Apply'")).firstMatch.tap()
+        // The activities open in place, as on the web; choosing one adds it.
+        let transcription = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Select Transcription'")).firstMatch
+        XCTAssertTrue(transcription.waitForExistence(timeout: 5), "the activity picker")
+        transcription.tap()
         setNetwork(offline: true)
         tap("Complete Session")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Quick session saved on this device'")).firstMatch
@@ -253,8 +254,9 @@ final class JourneyTests: XCTestCase {
         let expand = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Expand chart")).firstMatch
         XCTAssertTrue(expand.waitForExistence(timeout: 10), "Expand chart button")
         expand.tap()
-        XCTAssertTrue(app.buttons["Close expanded chart"].firstMatch.waitForExistence(timeout: 5), "Close expanded chart")
-        tap("Close expanded chart")
+        // The expanded chart's header names its way back, as the web's ExpandedProgressChart does.
+        XCTAssertTrue(app.buttons["Back to session"].firstMatch.waitForExistence(timeout: 5), "Back to session")
+        tap("Back to session")
         XCTAssertTrue(app.buttons["Close panel"].firstMatch.waitForExistence(timeout: 5), "Progress pane reopened")
         tap("Close panel")
 

@@ -113,4 +113,23 @@ struct MirrorQueryTests {
 private actor AsyncCounter {
     var value = 0
     func add() { value += 1 }
+
+    /// Each mirror reads its own records, though the decoded-record cache is shared across the process.
+    @Test func mirrorsWithTheSameRowsReadTheirOwnRecords() throws {
+        func note(_ content: String) -> Mirror.Change {
+            .init(type: "note", id: "n", rootId: "r", deleted: false, data: ["id": "n", "content": .string(content)])
+        }
+        let phone = try Mirror(userId: "phone", path: nil)
+        let laptop = try Mirror(userId: "laptop", path: nil)
+        // Same row, same length, different words.
+        try phone.apply([note("Written on the phone")], cursor: "c1")
+        try laptop.apply([note("Written on the Mac!!")], cursor: "c1")
+        #expect(try phone.entities("note").first?.data["content"] == "Written on the phone")
+        #expect(try laptop.entities("note").first?.data["content"] == "Written on the Mac!!")
+
+        // A snapshot replaces every row, so row numbers come back holding other data.
+        try phone.stage([note("Changed on the web..")], nextPage: nil)
+        try phone.finishSnapshot(cursor: "c2")
+        #expect(try phone.entities("note").first?.data["content"] == "Changed on the web..")
+    }
 }

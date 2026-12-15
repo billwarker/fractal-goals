@@ -275,9 +275,11 @@ public final class Mirror: Sendable {
         return found
     }
 
-    /// Records decoded before, by the stored row (a changed record is written as a new row, so a row's data
-    /// never changes) and its length: a re-read decodes only what changed since.
-    private static let decodedRows = OSAllocatedUnfairLock<[RowKey: JSONValue]>(initialState: [:])
+    /// Records decoded before, by the stored row and its length, each kept with the bytes it was decoded from:
+    /// a re-read decodes only what changed since. A hit counts only when the bytes are the same, because the
+    /// cache is shared by every mirror in the process (one per account, several in tests) and a row's number
+    /// can come back with other data (a snapshot replaces every row; a replaced newest row keeps its number).
+    private static let decodedRows = OSAllocatedUnfairLock<[RowKey: (data: Data, value: JSONValue)]>(initialState: [:])
 
     private struct RowKey: Hashable {
         let rowid: Int64
@@ -287,12 +289,12 @@ public final class Mirror: Sendable {
 
     private static func decoded(_ data: Data, rowid: Int64, summary: Bool, keep: Bool) throws -> JSONValue {
         let key = RowKey(rowid: rowid, summary: summary, length: data.count)
-        if keep, let known = decodedRows.withLock({ $0[key] }) { return known }
+        if keep, let known = decodedRows.withLock({ $0[key] }), known.data == data { return known.value }
         let value = try JSONDecoder().decode(JSONValue.self, from: data)
         if keep {
             decodedRows.withLock { cache in
                 if cache.count > 40_000 { cache.removeAll(keepingCapacity: true) }
-                cache[key] = value
+                cache[key] = (data, value)
             }
         }
         return value
