@@ -254,8 +254,8 @@
       },
       "goals.detail.activities": {
         "light": {
-          "score": 0.899,
-          "painted": 1
+          "score": 0.889,
+          "painted": 0
         },
         "dark": {
           "score": 0.906,
@@ -264,7 +264,7 @@
       },
       "goals.detail.add-chart": {
         "light": {
-          "score": 0.931,
+          "score": 0.932,
           "painted": 0
         },
         "dark": {
@@ -279,6 +279,12 @@
         },
         "dark": {
           "score": 0.894,
+          "painted": 0
+        }
+      },
+      "goals.detail.charts": {
+        "light": {
+          "score": 0.912,
           "painted": 0
         }
       },
@@ -330,6 +336,18 @@
         "dark": {
           "score": 0.901,
           "painted": 1
+        }
+      },
+      "goals.detail.sequence": {
+        "light": {
+          "score": 0.92,
+          "painted": 1
+        }
+      },
+      "goals.detail.timeline": {
+        "light": {
+          "score": 0.909,
+          "painted": 0
         }
       },
       "header.fractal-switcher": {
@@ -404,7 +422,7 @@
       },
       "page.goals": {
         "light": {
-          "score": 0.975,
+          "score": 0.97,
           "painted": 0
         },
         "dark": {
@@ -534,7 +552,7 @@
       },
       "programs.create-program-validation": {
         "light": {
-          "score": 0.91,
+          "score": 0.909,
           "painted": 0
         },
         "dark": {
@@ -575,7 +593,7 @@
       "programs.day-pane#move": {
         "light": {
           "score": 0.86,
-          "painted": 1
+          "painted": 0
         },
         "dark": {
           "score": 0.892,
@@ -614,7 +632,7 @@
       },
       "programs.days-error": {
         "light": {
-          "score": 0.322,
+          "score": 0.75,
           "painted": 0
         },
         "dark": {
@@ -624,7 +642,7 @@
       },
       "programs.days-loading": {
         "light": {
-          "score": 0.465,
+          "score": 0.782,
           "painted": 0
         },
         "dark": {
@@ -724,7 +742,7 @@
       },
       "programs.overview-error": {
         "light": {
-          "score": 0.9,
+          "score": 0.899,
           "painted": 0
         },
         "dark": {
@@ -784,7 +802,7 @@
       },
       "selection.new-fractal": {
         "light": {
-          "score": 0.825,
+          "score": 0.822,
           "painted": 0
         },
         "dark": {
@@ -794,7 +812,7 @@
       },
       "selection.new-fractal#empty": {
         "light": {
-          "score": 0.886,
+          "score": 0.885,
           "painted": 0
         },
         "dark": {
@@ -804,7 +822,7 @@
       },
       "selection.new-fractal#long-term": {
         "light": {
-          "score": 0.843,
+          "score": 0.842,
           "painted": 0
         },
         "dark": {
@@ -814,7 +832,7 @@
       },
       "selection.new-fractal#named": {
         "light": {
-          "score": 0.501,
+          "score": 0.533,
           "painted": 1
         },
         "dark": {
@@ -844,8 +862,8 @@
       },
       "session.adjust-scope": {
         "light": {
-          "score": 0.921,
-          "painted": 8
+          "score": 0.93,
+          "painted": 5
         },
         "dark": {
           "score": 0.939,
@@ -854,7 +872,7 @@
       },
       "session.card": {
         "light": {
-          "score": 0.642,
+          "score": 0.641,
           "painted": 15
         },
         "dark": {
@@ -934,8 +952,8 @@
       },
       "session.time-adjust": {
         "light": {
-          "score": 0.804,
-          "painted": 1
+          "score": 0.801,
+          "painted": 0
         },
         "dark": {
           "score": 0.951,
@@ -994,8 +1012,8 @@
       },
       "settings.account-loading": {
         "light": {
-          "score": 0.952,
-          "painted": 2
+          "score": 0.982,
+          "painted": 1
         },
         "dark": {
           "score": 0.992,
@@ -1044,7 +1062,7 @@
       },
       "settings.goal-characteristics": {
         "light": {
-          "score": 0.957,
+          "score": 0.956,
           "painted": 0
         },
         "dark": {
