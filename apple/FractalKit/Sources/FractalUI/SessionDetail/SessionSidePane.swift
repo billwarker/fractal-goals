@@ -681,23 +681,25 @@ struct ProgressChartCard: View {
     /// The session touched or dragged to in the expanded chart, shown in a tooltip.
     @State private var selectedPoint: Int?
 
-    private var goalThresholds: [(label: String, value: Double)] {
-        guard showGoalLines, let actId = instance["activity_definition_id"]?.string,
-              let tree = model.effectiveGoalsView?["goal_tree"] else { return [] }
-        var lines: [(String, Double)] = []
-        func visit(_ node: JSONValue) {
-            if let cond = node["condition"] ?? node["attributes"]?["condition"],
-               cond["activity_definition_id"]?.string == actId {
-                if let val = cond["target_value"]?.number {
-                    lines.append((node["name"]?.string ?? "Goal", val))
-                } else if let ruleVal = cond["rules"]?.array?.first?["value"]?.number {
-                    lines.append((node["name"]?.string ?? "Goal", ruleVal))
-                }
-            }
-            for child in node["children"]?.array ?? [] { visit(child) }
+    /// The goals on this activity (GET goals/conditions), marked on the chart as in Analytics.
+    @State private var goals: CachedRead?
+
+    /// The goals a single point on this chart can show, on the axes it plots (ProgressChartView hands
+    /// ScatterPlot and MetricTrendsChart the activity's goals).
+    private func markers(drawTrend: Bool) -> [GoalMarkers.Marker] {
+        guard showGoalLines, let settings = read?.value?["chart_settings"] else { return [] }
+        var scales: [String: String] = [:]
+        if drawTrend {
+            let plotted = settings["kind"]?.string == "activity_trend"
+                ? (settings["trend_series"]?.string == "yield" ? "yield" : settings["metric_id"]?.string)
+                : settings["y_metric_id"]?.string ?? settings["x_metric_id"]?.string
+            if let plotted { scales[plotted] = "y" }
+        } else {
+            if let x = settings["x_metric_id"]?.string { scales[x] = "x" }
+            if let y = settings["y_metric_id"]?.string { scales[y] = "y" }
         }
-        visit(tree)
-        return lines
+        return GoalMarkers.markers(goals?.value?["goals"]?.array ?? [], scaleByMetricId: scales,
+                                   setsHandling: settings["set_aggregation"]?.string ?? "top")
     }
 
     @Environment(\.colorScheme) private var scheme
@@ -750,8 +752,8 @@ struct ProgressChartCard: View {
         return (low - pad)...(high + pad)
     }
 
-    private func yDomain(points: [ProgressSeries.Point]) -> ClosedRange<Double> {
-        let allValues = points.map(\.y) + goalThresholds.map(\.value)
+    private func yDomain(points: [ProgressSeries.Point], marked: [Double]) -> ClosedRange<Double> {
+        let allValues = points.map(\.y) + marked
         let rawMin = allValues.min() ?? 0
         let rawMax = allValues.max() ?? 10
         let lower = rawMin >= 0 ? 0.0 : rawMin
@@ -953,7 +955,7 @@ struct ProgressChartCard: View {
             if showSettings && !expandable {
                 VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                     ToggleTabs(items: [("auto", "Auto"), ("trend", "Trend"), ("scatter", "Scatter")], value: $forcedKind, compact: true)
-                    Toggle("Show goal threshold lines", isOn: $showGoalLines)
+                    Toggle("Show goals on the chart", isOn: $showGoalLines)
                         .toggleStyle(CheckboxStyle())
                         .font(Metric.font("xs"))
                 }
@@ -965,17 +967,25 @@ struct ProgressChartCard: View {
             } else if let series, series.kind != .none, !series.points.isEmpty {
                 let indexed = Array(series.points.enumerated())
                 let ticks = trendTickIndices(count: series.points.count)
-                let domain = yDomain(points: series.points)
-                let natural = drawTrend ? domain : scatterDomain(series.points.map(\.y))
+                let marked = markers(drawTrend: drawTrend)
+                // Over sessions a goal stands at the latest one; on a scatter, at its x rule or the far edge.
+                let ys = series.points.map(\.y), xs = series.points.map(\.x)
+                let yEdge = (ys + marked.flatMap { $0.rules.filter { $0.scaleID == "y" }.map(\.value) }).max() ?? 0
+                let xEdge = (xs + marked.flatMap { $0.rules.filter { $0.scaleID == "x" }.map(\.value) }).max() ?? 0
+                let trendMarks = GoalMarkPlacement<Int>.place(marked, x: { $0 == nil ? max(series.points.count - 1, 0) : nil }, yEdge: yEdge)
+                let scatterMarks = GoalMarkPlacement<Double>.place(marked, x: { $0?.value ?? xEdge }, yEdge: yEdge)
+                let markedYs = drawTrend ? trendMarks.map(\.y) : scatterMarks.map(\.y)
+                let domain = yDomain(points: series.points, marked: markedYs)
+                let natural = drawTrend ? domain : scatterDomain(ys + markedYs)
                 // On the page grid the ticks are round values that bound the data, one segment per run of cells.
                 let yTicks = onGrid ? (snap.yTicks ?? GridSnap.niceTicks(natural.lowerBound, natural.upperBound, maxCount: ExpandedChartWeb.tickCount)) : nil
-                let xValues = series.points.map(\.x)
+                let xValues = xs + (drawTrend ? [] : scatterMarks.map(\.x))
                 let xTicks = onGrid && !drawTrend && !xValues.isEmpty
                     ? GridSnap.niceTicks(xValues.min()!, xValues.max()!, maxCount: ExpandedChartWeb.tickCount) : nil
                 VStack(alignment: .leading, spacing: SidePaneWeb.chartCaptionGap) {
                     Chart {
-                        ForEach(indexed, id: \.element.id) { index, point in
-                            if drawTrend {
+                        if drawTrend {
+                            ForEach(indexed, id: \.element.id) { index, point in
                                 LineMark(x: .value("Session", index), y: .value(series.yLabel, point.y))
                                     .foregroundStyle(lineColor)
                                     .lineStyle(StrokeStyle(lineWidth: 1.5))
@@ -994,25 +1004,11 @@ struct ProgressChartCard: View {
                                         .symbolSize(CGSize(width: SidePaneWeb.trendRimSide, height: SidePaneWeb.trendRimSide))
                                         .foregroundStyle(lineColor)
                                 }
-                            } else {
-                                // ScatterPlot (compact): the first series colour at 70% with a 1pt rim; this session's point
-                                // 2 larger, rimmed in the text colour.
-                                let side = point.current ? SidePaneWeb.scatterCurrentSide : SidePaneWeb.scatterPointSide
-                                PointMark(x: .value(series.xLabel, point.x), y: .value(series.yLabel, point.y))
-                                    .symbol(.circle).symbolSize(CGSize(width: side, height: side))
-                                    .foregroundStyle(lineColor.opacity(SidePaneWeb.pointAlpha))
-                                PointMark(x: .value(series.xLabel, point.x), y: .value(series.yLabel, point.y))
-                                    .symbol(RingSymbol(lineWidth: point.current ? SidePaneWeb.scatterCurrentRim : SidePaneWeb.scatterRim)).symbolSize(CGSize(width: side, height: side))
-                                    .foregroundStyle(point.current ? Palette.textPrimary.color(dark: dark) : lineColor)
                             }
-                        }
-                        ForEach(Array(goalThresholds.enumerated()), id: \.offset) { _, line in
-                            RuleMark(y: .value(line.label, line.value))
-                                .foregroundStyle(Palette.success.color(dark: dark))
-                                .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-                                .annotation(position: .top, alignment: .leading) {
-                                    Text(line.label).font(Metric.font(size: 10, weight: .semibold)).foregroundStyle(Palette.success)
-                                }
+                            goalMarks(trendMarks, levels: model.levels)
+                        } else {
+                            scatterPointMarks(series, color: lineColor, highlight: Palette.textPrimary.color(dark: dark))
+                            goalMarks(scatterMarks, levels: model.levels)
                         }
                         selectionMarks(series, drawTrend: drawTrend, color: axisTextColor)
                     }
@@ -1106,6 +1102,11 @@ struct ProgressChartCard: View {
         .task(id: "\(instance["id"]?.string ?? ""):\(instance["comparison_context"].map { "\($0)" } ?? "")") {
             guard let next = model.makeProgressSeries(instance) else { return }
             read = next
+            if let activityId = instance["activity_definition_id"]?.string, goals == nil {
+                let marked = model.makeGoalConditions(activityId: activityId)
+                goals = marked
+                Task { await marked.load() }
+            }
             await next.load()
         }
         .expandedChart(isPresented: $expanded) {

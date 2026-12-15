@@ -2149,10 +2149,15 @@
         "analytics/series/ChartLegendPanel"
       ],
       "webHash": "c78ad26e14321a0a",
-      "native": null,
+      "native": "FractalUI/Analytics/ActivityCharts.swift#ScatterChart",
       "coveredBy": "pages/Analytics",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "c78ad26e14321a0a",
+        "commit": "301123021aa8",
+        "method": "mapped",
+        "date": "2026-12-15"
+      },
       "stateSummary": {
         "total": 0,
         "uncovered": 0
@@ -2586,10 +2591,15 @@
         "common/EmptyState"
       ],
       "webHash": "87fa23e8df31b5ff",
-      "native": null,
+      "native": "FractalUI/Analytics/ActivityCharts.swift#TrendLinesChart",
       "coveredBy": "pages/Analytics",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "87fa23e8df31b5ff",
+        "commit": "301123021aa8",
+        "method": "mapped",
+        "date": "2026-12-15"
+      },
       "stateSummary": {
         "total": 0,
         "uncovered": 0

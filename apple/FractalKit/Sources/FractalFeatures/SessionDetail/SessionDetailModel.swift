@@ -1151,6 +1151,11 @@ extension SessionDetailModel {
         guard let definitionId = instance["activity_definition_id"]?.string, let instanceId = instance["id"]?.string else { return nil }
         return CachedRead(app: app, path: "\(rootId)/activities/\(definitionId)/progress-series", query: ["instance_id": instanceId])
     }
+
+    /// GET /{root}/goals/conditions?activity_id=: the goals on an activity, marked on its Progress chart.
+    public func makeGoalConditions(activityId: String) -> CachedRead {
+        CachedRead(app: app, path: "\(rootId)/goals/conditions", query: ["activity_id": activityId])
+    }
 }
 
 extension SessionDetailModel {
