@@ -604,6 +604,14 @@ ported from `pageGridSnap.js` with the same test cases). The `session.progress-e
 captures it; its frame differs from the web's by design (the web rotates inside an upright viewport,
 the app turns the screen). See [Landscape expanded charts](planning/landscape-expanded-charts-2026-12-14.md).
 
+The iPhone keyboard is handled app-wide by `FractalUI/Primitives/KeyboardAssist.swift` (installed by
+RootView). It publishes `visible`, which Session Detail uses to hide its Details/Progress dock. A tap
+outside a text field ends editing. A focused field that would sit low is scrolled to 40% of the space
+the keyboard leaves. Metric fields use the decimal pad with the operator rail above it
+(`metricKeyboard`'s MathKeys), so they have no separate ± button. Mobile web matches this on touch
+screens: `client/src/hooks/useKeyboardAssist.js` is installed by AuthenticatedRoot and does the dock,
+tap-to-dismiss and field position. MathKeyBar opens under a focused number field, with no toggle.
+
 Saved Analytics lists goal links and chart identity in a batched read (`DashboardService.list_dashboards`).
 Views and dashboards can be pinned, renamed, duplicated and ordered by last opening; opening and
 pinning preserve the content edit timestamp (migration `e3a5c7b9d1f2`). The saved browser renders one

@@ -191,6 +191,7 @@ struct MainView: View {
             }
         }
         .onDisappear { pages.stopAll() }
+        .onAppear { KeyboardAssist.shared.install() }
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active { model.startPolling() } else { model.stopPolling() }
         }

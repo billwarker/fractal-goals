@@ -4898,14 +4898,14 @@
       "imports": [
         "atoms/Button"
       ],
-      "webHash": "cdd59fc6ff3f630e",
+      "webHash": "f7f84b666a2d3dbc",
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 4,
-        "uncovered": 4
+        "total": 2,
+        "uncovered": 2
       },
       "enhancements": [],
       "deviations": [],
@@ -14330,13 +14330,13 @@
         "atoms/Select",
         "common/MathKeyBar"
       ],
-      "webHash": "191f605c047bd7cf",
+      "webHash": "3865aae72a5ab579",
       "native": null,
       "status": "missing",
       "verified": null,
       "stateSummary": {
-        "total": 62,
-        "uncovered": 5
+        "total": 60,
+        "uncovered": 4
       },
       "enhancements": [],
       "deviations": [],
@@ -16840,7 +16840,7 @@
         "sessionDetail/SessionSection",
         "sessionDetail/SessionSyncIndicator"
       ],
-      "webHash": "120629e772f2f5a4",
+      "webHash": "ebf097566d0bb9be",
       "native": "FractalUI/SessionDetail/SessionDetailView.swift#SessionDetailView",
       "status": "partial",
       "verified": {

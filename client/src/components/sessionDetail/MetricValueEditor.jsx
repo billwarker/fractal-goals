@@ -2,7 +2,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import Input from '../atoms/Input';
 import Select from '../atoms/Select';
-import MathKeyBar, { hasCoarsePointer, MathKeysToggle } from '../common/MathKeyBar';
+import MathKeyBar, { hasCoarsePointer } from '../common/MathKeyBar';
 import mathStyles from '../common/MathKeyBar.module.css';
 import {
     formatAllowedMetricValueLabel,
@@ -39,11 +39,10 @@ export default function MetricValueEditor({
         ? normalizeMetricValueForStorage(metricDef, value)
         : null;
     // Number fields take arithmetic ("2.5*4"). Touch keypads have no operators, so on touch screens
-    // a +− button beside the field opens them beneath it.
+    // the operator keys come up beneath the field with its keypad, as the iPhone app's keypad bar does.
     const [coarsePointer] = useState(hasCoarsePointer);
     const [isFocused, setIsFocused] = useState(false);
     const offersMathKeys = coarsePointer && metricDef?.input_type !== 'duration' && !disabled && !readOnly;
-    const [showMathKeys, setShowMathKeys] = useState(false);
 
     useEffect(() => {
         const input = inputRef.current;
@@ -73,10 +72,7 @@ export default function MetricValueEditor({
                 onDraftChange(nextValue);
             }}
             onBlur={(event) => {
-                if (offersMathKeys) {
-                    setIsFocused(false);
-                    setShowMathKeys(false);
-                }
+                if (offersMathKeys) setIsFocused(false);
                 const didCommit = onCommit(event.target.value);
                 if (didCommit !== false) {
                     const normalizedValue = normalizeMetricValueForStorage(metricDef, event.target.value);
@@ -120,16 +116,7 @@ export default function MetricValueEditor({
                 ) : offersMathKeys ? (
                     <div className={mathStyles.field}>
                         {valueInput}
-                        {isFocused ? (
-                            <MathKeysToggle
-                                open={showMathKeys}
-                                onToggle={() => {
-                                    setShowMathKeys((open) => !open);
-                                    inputRef.current?.focus();
-                                }}
-                            />
-                        ) : null}
-                        {showMathKeys ? <MathKeyBar inputRef={inputRef} /> : null}
+                        {isFocused ? <MathKeyBar inputRef={inputRef} /> : null}
                     </div>
                 ) : valueInput}
             </div>

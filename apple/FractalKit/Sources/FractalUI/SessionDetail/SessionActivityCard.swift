@@ -61,9 +61,6 @@ private enum SessionCardWeb {
     static let cascadePadV: CGFloat = 2 // web: client/src/components/common/MetricCascadeButton.module.css .button
     static let cascadePadH: CGFloat = 6 // web: client/src/components/common/MetricCascadeButton.module.css .button
     static let chevronSize: CGFloat = 10
-    static let mathKeyWidth: CGFloat = 30
-    static let mathKeyHeight: CGFloat = 32
-    static let mathToggleWidth: CGFloat = 36
     static let adjustRowHeight: CGFloat = 14
     static let timeFieldFontSize: CGFloat = 16
 }
@@ -776,14 +773,13 @@ struct CloseGlyph: Shape {
 }
 
 /// MetricValueEditor: the value at the metric's precision, saved when the field is left or Return is
-/// pressed; "+−" opens the operator keys a phone's keypad lacks, for "2.5*4".
+/// pressed; the keypad's bar has the operator keys it lacks, for "2.5*4" (metricKeyboard).
 struct MetricField: View {
     let definition: JSONValue
     let value: JSONValue?
     let commit: (String) -> Void
     let focus: () -> Void
     @State private var draft = ""
-    @State private var showKeys = false
     @FocusState private var focused: Bool
 
     private var shown: String { MetricValues.inputText(definition, value) }
@@ -800,7 +796,7 @@ struct MetricField: View {
 
     var body: some View {
         let options = predefinedValues
-        VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+        Group {
             if !options.isEmpty {
                 // MetricValueEditor's predefined values: the shared Select, with an empty choice that clears it.
                 FGSelect(label: nil, options: [("", "Select…")] + options.map { ($0, $0) },
@@ -812,48 +808,22 @@ struct MetricField: View {
                     .frame(width: SessionCardWeb.selectWidth)
                     .accessibilityLabel(definition["name"]?.string ?? "Metric")
             } else {
-                HStack(spacing: Metric.spacing("xs")) {
-                    TextField("", text: $draft)
-                        .inputFont(13)
-                        .focused($focused)
-                        .metricKeyboard(duration: definition["input_type"]?.string == "duration", text: draft)
+                TextField("", text: $draft)
+                    .inputFont(13)
+                    .focused($focused)
+                    .metricKeyboard(duration: definition["input_type"]?.string == "duration", text: draft)
                         // .metricInput at phone width: the value column's width; the success colour while focused.
-                        .padding(.horizontal, SessionCardWeb.inputPadH).frame(maxWidth: .infinity).frame(height: SessionCardWeb.metricFieldHeight)
-                        .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(focused ? Palette.success : Palette.border, lineWidth: SessionCardWeb.hairline))
-                        .onSubmit { focused = false }
-                        .accessibilityLabel(definition["name"]?.string ?? "Metric")
-                    if definition["input_type"]?.string != "duration" {
-                        Button { showKeys.toggle(); focused = true } label: {
-                            FGText("+−", tone: .secondary)
-                                .frame(width: SessionCardWeb.mathToggleWidth, height: SessionCardWeb.metricFieldHeight)
-                                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: SessionCardWeb.hairline))
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(showKeys ? "Hide math keys" : "Show math keys")
-                    }
-                }
-            }
-            if showKeys {
-                HStack(spacing: Metric.spacing("xs")) {
-                    ForEach(["+", "−", "×", "÷", "(", ")"], id: \.self) { key in
-                        Button { draft.append(key) } label: {
-                            Text(key).font(Metric.font("base")).foregroundStyle(Palette.textPrimary)
-                                .frame(width: SessionCardWeb.mathKeyWidth, height: SessionCardWeb.mathKeyHeight)
-                                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: SessionCardWeb.hairline))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
+                    .padding(.horizontal, SessionCardWeb.inputPadH).frame(maxWidth: .infinity).frame(height: SessionCardWeb.metricFieldHeight)
+                    .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(focused ? Palette.success : Palette.border, lineWidth: SessionCardWeb.hairline))
+                    .onSubmit { focused = false }
+                    .accessibilityLabel(definition["name"]?.string ?? "Metric")
             }
         }
         .onAppear { draft = shown }
         .onChange(of: shown) { _, next in if !focused { draft = next } }
         .onChange(of: focused) { _, now in
             if now { focus(); return }
-            showKeys = false
             guard draft != shown else { return }
             let typed = draft
             if let stored = MetricValues.storage(definition, typed) { draft = MetricValues.inputText(definition, .string(stored)) }
@@ -914,6 +884,9 @@ enum EditingField {
     }
 
     static func insert(_ text: String) { current()?.insertText(text) }
+
+    /// The field's view, for bringing it into sight over the keyboard (KeyboardAssist).
+    static func view() -> UIView? { current() as? UIView }
 
     /// All of it replaced, as typing over a selection does, so the field's binding follows.
     static func replace(with text: String) {

@@ -90,8 +90,8 @@ struct SessionDetailView: View {
                             }
                         }
                     }
-                    // A quick session has no side pane.
-                    if !model.isQuick { dock }
+                    // A quick session has no side pane; the dock steps aside while the keyboard is up.
+                    if !model.isQuick && !KeyboardAssist.shared.visible { dock }
                 }
             }
         }

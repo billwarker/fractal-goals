@@ -146,7 +146,11 @@ test('activity and session notes attach pictures from the same paperclip menu', 
     await expect(bar.getByRole('button', { name: 'Add note', exact: true })).toBeEnabled();
     await page.screenshot({ path: testInfo.outputPath('activity-quick-note.png') });
 
-    if (suffix === 'mobile') await page.getByRole('button', { name: 'Details', exact: true }).click();
+    if (suffix === 'mobile') {
+        // The dock steps aside while the keyboard is up; leaving the field brings it back.
+        await textbox.blur();
+        await page.getByRole('button', { name: 'Details', exact: true }).click();
+    }
     await page.getByRole('button', { name: 'Session Notes', exact: true }).click();
     const sessionBar = page.locator('form').filter({ has: page.getByPlaceholder('Add a session note...') });
     await expect(sessionBar.getByRole('button', { name: 'Attach pictures, video or audio', exact: true })).toBeVisible();
