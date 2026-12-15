@@ -654,12 +654,11 @@ struct CircuitBuilderSheet: View {
                 return .object(row)
             }
         }
-        .overlay {
-            if picking {
-                FGActivityPickerModal(activities: model.activities, groups: model.groups, initial: [], apply: { ids in
-                    for id in ids where slots.count < Self.maxSlots { slots.append(["activity_definition_id": .string(id)]) }
-                }, close: { picking = false }, title: "Select an activity", allowGroupSelection: false)
-            }
+        // Its own modal over the builder (web: ActivityPickerModal opens over CircuitBuilderModal).
+        .fgModal(isPresented: $picking, presentation: .card, maxHeightShare: FGActivityPickerModal.maxHeightShare) {
+            FGActivityPickerModal(activities: model.activities, groups: model.groups, initial: [], apply: { ids in
+                for id in ids where slots.count < Self.maxSlots { slots.append(["activity_definition_id": .string(id)]) }
+            }, close: { picking = false }, title: "Select an activity", allowGroupSelection: false)
         }
     }
 

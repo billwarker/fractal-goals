@@ -25,6 +25,7 @@ struct SessionDetailView: View {
     @State private var failure: String?
     @State private var conflict: (instanceId: String, running: JSONValue, target: Double?)?
     @State private var pickingSection: Int?
+    @State private var creatingCircuitForSection: Int?
     @State private var expandedChartInstance: JSONValue?
 
     var body: some View {
@@ -99,10 +100,25 @@ struct SessionDetailView: View {
         .fgModal(isPresented: Binding(get: { pickingSection != nil }, set: { if !$0 { pickingSection = nil } }),
                  presentation: .card, maxHeightShare: FGActivityPickerModal.maxHeightShare) {
             if let sectionIndex = pickingSection {
-                SessionActivityPickerSheet(model: model, sectionIndex: sectionIndex, run: run) {
+                SessionActivityPickerSheet(model: model, sectionIndex: sectionIndex, run: run, onCreateCircuit: {
+                    pickingSection = nil
+                    creatingCircuitForSection = sectionIndex
+                }) {
                     pickingSection = nil
                 }
             }
+        }
+        // useSessionCircuitDefinitionBuilder: the picker closes, the builder opens, and the new circuit joins the
+        // section the picker was opened from (as TemplateBuilderSheet does).
+        .fgModal(isPresented: Binding(get: { creatingCircuitForSection != nil }, set: { if !$0 { creatingCircuitForSection = nil } })) {
+            let actModel = ActivitiesModel(app: app, rootId: model.rootId)
+            CircuitBuilderSheet(model: actModel, circuit: nil, copy: false, onCreated: { created in
+                if let created, created["id"]?.string != nil, let index = creatingCircuitForSection {
+                    run { try await model.addCircuit(section: index, definition: created) }
+                }
+                creatingCircuitForSection = nil
+            })
+            .task { await actModel.observe() }
         }
         .expandedChart(isPresented: Binding(get: { expandedChartInstance != nil }, set: { if !$0 { expandedChartInstance = nil } })) {
             if let chartInstance = expandedChartInstance {
@@ -281,12 +297,12 @@ struct SessionActivityPickerSheet: View {
     let model: SessionDetailModel
     let sectionIndex: Int
     let run: (@escaping () async throws -> Void) -> Void
+    let onCreateCircuit: () -> Void
     let close: () -> Void
     @Environment(AppModel.self) private var app
     @State private var circuits: CachedRead?
     @State private var creatingActivity = false
     @State private var copyingActivity: JSONValue?
-    @State private var creatingCircuit = false
 
     private var offeredDefinitions: [JSONValue] {
         let scope = model.goalScope
@@ -331,7 +347,7 @@ struct SessionActivityPickerSheet: View {
             },
             onCreateActivity: { creatingActivity = true },
             onCopyActivity: { copyingActivity = $0 },
-            onCreateCircuit: { creatingCircuit = true },
+            onCreateCircuit: onCreateCircuit,
             banner: model.goalScope.map { AnyView(GoalScopeIndicator(model: model, scope: $0)) }
         )
         .task {
@@ -350,13 +366,6 @@ struct SessionActivityPickerSheet: View {
                 ActivityBuilderSheet(model: actModel, editing: nil, seed: seed, copy: true)
                     .task { await actModel.observe() }
             }
-        }
-        .fgModal(isPresented: $creatingCircuit) {
-            let actModel = ActivitiesModel(app: app, rootId: model.rootId)
-            CircuitBuilderSheet(model: actModel, circuit: nil, copy: false, onCreated: { _ in
-                Task { await circuits?.load() }
-            })
-            .task { await actModel.observe() }
         }
     }
 }
