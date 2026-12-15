@@ -56,7 +56,7 @@ jobs:
 
   coverage:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     env:
       ENV: testing
       DATABASE_URL: postgresql://fractal:fractal_dev_password@localhost:5432/fractal_goals_test

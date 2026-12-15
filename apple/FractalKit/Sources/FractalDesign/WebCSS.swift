@@ -11,15 +11,9 @@ public enum WebCSS {
         public enum formGrid {
             public static let gap: CGFloat = 16
         }
-        public enum helperText {
-            public static let fontSize: CGFloat = 11
-        }
         public enum metricCard {
             public static let borderRadius: CGFloat = 4
             public static let padding: CGFloat = 10
-        }
-        public enum metricFlags {
-            public static let gap: CGFloat = 16
         }
     }
     /// client/src/components/sessionDetail/SessionActivityItem.module.css

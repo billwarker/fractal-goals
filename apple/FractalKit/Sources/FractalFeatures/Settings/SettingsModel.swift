@@ -54,8 +54,8 @@ public final class SettingsModel {
     public func loadAgent() async {
         guard let api = app.account?.api else { return }
         async let flagsAnswer = try? api.get("feature-flags", as: JSONValue.self)
-        async let providers = Result { try await api.get("agent/embedded/providers", as: JSONValue.self) }
-        async let connections = Result { try await api.get("agent/connections", as: JSONValue.self) }
+        async let providers = Self.result { try await api.get("agent/embedded/providers", as: JSONValue.self) }
+        async let connections = Self.result { try await api.get("agent/connections", as: JSONValue.self) }
         flags = ((await flagsAnswer)?["flags"]?.object ?? [:]).compactMapValues(\.bool)
         switch await providers {
         case .success(let value): embeddedProviders = value; embeddedProvidersFailed = false
@@ -65,6 +65,11 @@ public final class SettingsModel {
         case .success(let value): agentConnections = value["items"]?.array ?? []; agentConnectionsFailure = nil
         case .failure(let error): agentConnectionsFailure = (error as? APIError)?.message ?? "Please try again."
         }
+    }
+
+    /// An async call's answer or its error (an async `Result(catching:)`, which older toolchains lack).
+    private static func result<T: Sendable>(_ body: @Sendable () async throws -> T) async -> Result<T, any Error> {
+        do { return .success(try await body()) } catch { return .failure(error) }
     }
 
     /// Revoking blocks the product's future access and stops queued work that hasn't run.
