@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { PRIVACY_VERSION, TERMS_VERSION } from '../content/legal/legalVersions';
 import { authApi, clearAccessToken, publicApi, setAccessToken } from '../utils/api';
+import { setSignedInUserId } from '../utils/api/core';
 import { setDemoReauthenticate } from '../utils/api/core';
 import { getLandingPageHref } from '../utils/marketingHost';
 import { isNetworkError } from '../utils/networkErrors';
@@ -37,6 +38,7 @@ export function AuthProvider({ children }) {
             queryClient.clear();
         }
         userIdRef.current = nextUserId;
+        setSignedInUserId(nextUserId);
         setUser(nextUser || null);
     }, [queryClient]);
 

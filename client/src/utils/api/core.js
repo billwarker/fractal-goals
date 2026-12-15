@@ -65,6 +65,16 @@ export const clearAccessToken = () => {
     accessToken = null;
 };
 
+// Who the app is signed in as now (AuthContext), so work queued for one account is never sent
+// with another account's token after a switch on the same device.
+let signedInUserId = null;
+
+export const setSignedInUserId = (userId) => {
+    signedInUserId = userId || null;
+};
+
+export const getSignedInUserId = () => signedInUserId;
+
 const processQueue = (error, token = null) => {
     failedQueue.forEach((pending) => {
         if (error) {
