@@ -244,7 +244,7 @@
       },
       "goals.detail": {
         "light": {
-          "score": 0.928,
+          "score": 0.929,
           "painted": 0
         },
         "dark": {
@@ -254,8 +254,8 @@
       },
       "goals.detail.activities": {
         "light": {
-          "score": 0.889,
-          "painted": 0
+          "score": 0.899,
+          "painted": 1
         },
         "dark": {
           "score": 0.906,
@@ -264,7 +264,7 @@
       },
       "goals.detail.add-chart": {
         "light": {
-          "score": 0.939,
+          "score": 0.931,
           "painted": 0
         },
         "dark": {
@@ -404,7 +404,7 @@
       },
       "page.goals": {
         "light": {
-          "score": 0.972,
+          "score": 0.975,
           "painted": 0
         },
         "dark": {
@@ -524,7 +524,7 @@
       },
       "programs.create-program": {
         "light": {
-          "score": 0.951,
+          "score": 0.952,
           "painted": 0
         },
         "dark": {
@@ -614,7 +614,7 @@
       },
       "programs.days-error": {
         "light": {
-          "score": 0.782,
+          "score": 0.322,
           "painted": 0
         },
         "dark": {
@@ -624,7 +624,7 @@
       },
       "programs.days-loading": {
         "light": {
-          "score": 0.782,
+          "score": 0.465,
           "painted": 0
         },
         "dark": {
@@ -724,7 +724,7 @@
       },
       "programs.overview-error": {
         "light": {
-          "score": 0.899,
+          "score": 0.9,
           "painted": 0
         },
         "dark": {
@@ -784,7 +784,7 @@
       },
       "selection.new-fractal": {
         "light": {
-          "score": 0.835,
+          "score": 0.825,
           "painted": 0
         },
         "dark": {
@@ -794,7 +794,7 @@
       },
       "selection.new-fractal#empty": {
         "light": {
-          "score": 0.923,
+          "score": 0.886,
           "painted": 0
         },
         "dark": {
@@ -804,7 +804,7 @@
       },
       "selection.new-fractal#long-term": {
         "light": {
-          "score": 0.857,
+          "score": 0.843,
           "painted": 0
         },
         "dark": {
@@ -814,8 +814,8 @@
       },
       "selection.new-fractal#named": {
         "light": {
-          "score": 0.54,
-          "painted": 2
+          "score": 0.501,
+          "painted": 1
         },
         "dark": {
           "score": 0.541,
@@ -844,8 +844,8 @@
       },
       "session.adjust-scope": {
         "light": {
-          "score": 0.93,
-          "painted": 5
+          "score": 0.921,
+          "painted": 8
         },
         "dark": {
           "score": 0.939,
@@ -854,7 +854,7 @@
       },
       "session.card": {
         "light": {
-          "score": 0.641,
+          "score": 0.642,
           "painted": 15
         },
         "dark": {
@@ -904,7 +904,7 @@
       },
       "session.progress-expanded": {
         "light": {
-          "score": 0.514,
+          "score": 0.512,
           "painted": 1
         },
         "dark": {
@@ -934,7 +934,7 @@
       },
       "session.time-adjust": {
         "light": {
-          "score": 0.803,
+          "score": 0.804,
           "painted": 1
         },
         "dark": {
@@ -994,8 +994,8 @@
       },
       "settings.account-loading": {
         "light": {
-          "score": 0.982,
-          "painted": 1
+          "score": 0.952,
+          "painted": 2
         },
         "dark": {
           "score": 0.992,
@@ -1034,7 +1034,7 @@
       },
       "settings.general": {
         "light": {
-          "score": 0.976,
+          "score": 0.977,
           "painted": 0
         },
         "dark": {
@@ -1044,7 +1044,7 @@
       },
       "settings.goal-characteristics": {
         "light": {
-          "score": 0.956,
+          "score": 0.957,
           "painted": 0
         },
         "dark": {
@@ -1124,7 +1124,7 @@
       },
       "settings.theme": {
         "light": {
-          "score": 0.976,
+          "score": 0.977,
           "painted": 0
         },
         "dark": {
