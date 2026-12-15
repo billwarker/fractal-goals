@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-
 import { useHeader } from '../../contexts/HeaderContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { getLandingPageHref } from '../../utils/marketingHost';
@@ -16,9 +15,9 @@ import { getFractalDisplay, getFractalSwitchPath } from '../../utils/fractalNavi
 import { dismissGoalDetailsForNavigation } from '../../utils/navigationEvents';
 import GoalIcon from '../atoms/GoalIcon';
 import LoadingState from '../common/LoadingState';
+import Button from '../atoms/Button';
 import NavigationSessionAction from './NavigationSessionAction';
 import styles from '../../AppRouter.module.css';
-import Button from '../atoms/Button';
 
 function FractalSwitcher({
     rootId,

@@ -3,8 +3,8 @@ import useIsMobile from '../../hooks/useIsMobile';
 import { EditPencilIcon } from '../atoms/AppIcons';
 import CloseButton from '../atoms/CloseButton';
 import ModalBackdrop from '../atoms/ModalBackdrop';
-import styles from './AnnotationModal.module.css';
 import Button from '../atoms/Button';
+import styles from './AnnotationModal.module.css';
 
 /**
  * AnnotationModal - Modal for creating/editing visualization annotations.

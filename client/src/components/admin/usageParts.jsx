@@ -1,7 +1,6 @@
 import React from 'react';
-
-import styles from './UsageViews.module.css';
 import Button from '../atoms/Button';
+import styles from './UsageViews.module.css';
 
 export const percent = (part, whole) => (whole > 0 ? `${Math.round((part / whole) * 100)}%` : '–');
 

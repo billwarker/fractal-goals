@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-
 import { useActivityTagCatalog, useActivityTagCatalogMutations } from '../../hooks/useActivityTags';
 import { fractalApi } from '../../utils/api';
 import { formatError } from '../../utils/mutationNotify';
@@ -15,9 +14,9 @@ import ModalFooter from '../atoms/ModalFooter';
 import TrashIcon from '../atoms/TrashIcon';
 import LoadingState from '../common/LoadingState';
 import ViewToggleTabs from '../common/ViewToggleTabs';
-import styles from './ManageActivityTagsModal.module.css';
 import Input from '../atoms/Input';
 import Select from '../atoms/Select';
+import styles from './ManageActivityTagsModal.module.css';
 
 const DEFAULT_COLOR = '#64748B';
 const emptyTagDraft = () => ({ kind: 'tag', id: null, version: null, name: '', color: DEFAULT_COLOR, familyId: '' });

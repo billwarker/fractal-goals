@@ -16,14 +16,14 @@
     flex: 0 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: var(--spacing-lg) var(--spacing-lg) 14px;
+    gap: 14px; /* one-off: the picker's measured 14px rhythm, mirrored by the iPhone picker; no 14px token */
+    padding: var(--spacing-lg) var(--spacing-lg) 14px; /* one-off: the picker's measured 14px rhythm, mirrored by the iPhone picker; no 14px token */
 }
 
 .body {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 14px; /* one-off: the picker's measured 14px rhythm, mirrored by the iPhone picker; no 14px token */
     flex: 1 1 auto;
     min-height: 0;
     padding: 0 var(--spacing-lg) var(--spacing-lg);
@@ -368,11 +368,11 @@
 
 @media (max-width: 720px) {
     .stickyHeader {
-        padding: 14px 14px 14px;
+        padding: 14px 14px 14px; /* one-off: the picker's measured 14px rhythm, mirrored by the iPhone picker; no 14px token */
     }
 
     .body {
-        padding: 0 14px 14px;
+        padding: 0 14px 14px; /* one-off: the picker's measured 14px rhythm, mirrored by the iPhone picker; no 14px token */
     }
 
     .header {

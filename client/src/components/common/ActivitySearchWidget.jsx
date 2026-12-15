@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import styles from './ActivitySearchWidget.module.css';
 import Button from '../atoms/Button';
+import styles from './ActivitySearchWidget.module.css';
 
 /**
  * A generic widget for discovering and selecting activities.

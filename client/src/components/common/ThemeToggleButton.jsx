@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTheme } from '../../contexts/ThemeContext';
-import styles from './ThemeToggleButton.module.css';
 import Button from '../atoms/Button';
+import styles from './ThemeToggleButton.module.css';
 
 // Flips between light and dark for this device; Settings keeps the full set of modes.
 export default function ThemeToggleButton({ className = '' }) {

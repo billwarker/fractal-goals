@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-
 import { useGoalConditionPreview } from '../../../hooks/useGoalConditionQueries';
 import { buildConditionPayload } from '../../../utils/goalConditions';
 import { describeProgress } from '../../../utils/goalConditionText';
 import Button from '../../atoms/Button';
-import styles from './Annotation.module.css';
 import Select from '../../atoms/Select';
+import styles from './Annotation.module.css';
 
 /**
  * A pinned chart point: the goal it would set, then "Create goal…" (the goal modal, seeded) or

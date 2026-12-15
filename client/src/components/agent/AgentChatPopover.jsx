@@ -4,11 +4,11 @@ import { agentApi } from '../../utils/api';
 import { queryKeys } from '../../hooks/queryKeys';
 import { FEATURE_FLAGS, isFeatureEnabled, useFeatureFlags } from '../../hooks/useFeatureFlags';
 import LoadingState from '../common/LoadingState';
+import Button from '../atoms/Button';
+import Select from '../atoms/Select';
 import AgentProposalReview from './AgentProposalReview';
 import { getErrorMessage } from './agentChatFormatting';
 import styles from './AgentChatPopover.module.css';
-import Button from '../atoms/Button';
-import Select from '../atoms/Select';
 
 const EMPTY = [];
 

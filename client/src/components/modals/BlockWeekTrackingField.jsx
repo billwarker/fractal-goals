@@ -1,10 +1,9 @@
 import React, { useId } from 'react';
 import PropTypes from 'prop-types';
-
 import { formatLiteralDate } from '../../utils/dateUtils';
 import { blockWeeks, WEEK_START_OPTIONS } from '../../utils/programBlockWeeks';
-import styles from './ProgramBlockModal.module.css';
 import Input from '../atoms/Input';
+import styles from './ProgramBlockModal.module.css';
 
 const shortDate = (value) => formatLiteralDate(value, { year: undefined });
 

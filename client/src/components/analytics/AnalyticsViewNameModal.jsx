@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-
 import CloseButton from '../atoms/CloseButton';
 import ModalBackdrop from '../atoms/ModalBackdrop';
-import styles from './AnalyticsViewsModal.module.css';
 import Button from '../atoms/Button';
 import Input from '../atoms/Input';
+import styles from './AnalyticsViewsModal.module.css';
 
 function AnalyticsViewNameModal({
     initialName = '',

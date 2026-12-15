@@ -5,11 +5,11 @@ import GoalIcon from '../components/atoms/GoalIcon';
 import ThemeToggleButton from '../components/common/ThemeToggleButton';
 import { readLocalStorageValue, writeLocalStorageValue } from '../utils/localPreferences';
 import { trackPublicEvent } from '../utils/publicTelemetry';
+import Button from '../components/atoms/Button';
 import { demoIconProps, demoRootName } from './demoExamples';
 import { buildTourSteps } from './demoTour';
 import Spotlight from './Spotlight';
 import styles from './DemoGuide.module.css';
-import Button from '../components/atoms/Button';
 
 const STEP_KEY = 'demo-guide-step';
 const COLLAPSED_KEY = 'demo-guide-collapsed';

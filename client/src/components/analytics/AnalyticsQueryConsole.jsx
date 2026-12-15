@@ -1,13 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-
 import { useAnalyticsEngine } from '../../hooks/useAnalyticsEngine';
 import { useAnalyticsViews } from '../../hooks/useDashboardQueries';
 import notify from '../../utils/notify';
 import Button from '../atoms/Button';
-import styles from './AnalyticsQueryConsole.module.css';
 import Input from '../atoms/Input';
 import Select from '../atoms/Select';
-
+import styles from './AnalyticsQueryConsole.module.css';
 
 const DEFAULT_SQL = `SELECT name, session_start, duration_seconds
 FROM sessions

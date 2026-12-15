@@ -1,8 +1,7 @@
 import React from 'react';
-
 import { familiesWithMembers, groupTagsForPicker, toggleTagSelection } from '../../utils/tagPickerOptions';
-import styles from './TagChipPicker.module.css';
 import Button from '../atoms/Button';
+import styles from './TagChipPicker.module.css';
 
 /**
  * Tags as toggle chips in their tag colours, grouped by tag family (in family order, then

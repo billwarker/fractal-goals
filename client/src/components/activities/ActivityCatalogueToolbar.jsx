@@ -1,8 +1,7 @@
 import React from 'react';
-
 import HeaderButton from '../layout/HeaderButton';
-import styles from './ActivityCatalogueToolbar.module.css';
 import Input from '../atoms/Input';
+import styles from './ActivityCatalogueToolbar.module.css';
 
 export default function ActivityCatalogueToolbar({
     searchTerm,

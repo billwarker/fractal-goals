@@ -143,7 +143,8 @@ test('the notes timeline puts its rail, brackets and indents on the background g
                 activityNode: centre(document.querySelector('[class*="activityNode"]')),
             };
         }, marker);
-        const grid = 20;
+        // The page's grid step: 20px, 16px on a phone (index.css --grid-unit).
+        const grid = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--grid-unit')));
         for (const [name, value] of Object.entries(offsets)) {
             const off = ((value % grid) + grid) % grid;
             expect(Math.min(off, grid - off), `${name} at ${value}px is off the ${grid}px grid`).toBeLessThanOrEqual(1);

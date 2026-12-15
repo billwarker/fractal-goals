@@ -157,13 +157,13 @@ class SyncFeedService:
             epoch, start = _state(self.db_session)['epoch'], self._bound()
             entity_type, after_id = _SNAPSHOT_TYPES[0], ''
         # One page runs on into the next types, so empty and small types cost no round trip.
-        page, next_page = _Page(), None
+        batch, next_page = _Page(), None
         index = _SNAPSHOT_TYPES.index(entity_type)
         while True:
-            room = limit - len(page.changes)
+            room = limit - len(batch.changes)
             rows = self._snapshot_rows(user_id, entity_type, after_id, room)
             full = len(rows) > room
-            kept = self._fill(user_id, page, rows[:room], lambda row: row)
+            kept = self._fill(user_id, batch, rows[:room], lambda row: row)
             if full or len(kept) < len(rows[:room]):
                 next_page = [epoch, start, entity_type, kept[-1][1] if kept else after_id]
                 break
@@ -171,12 +171,12 @@ class SyncFeedService:
             if index == len(_SNAPSHOT_TYPES):
                 break
             entity_type, after_id = _SNAPSHOT_TYPES[index], ''
-            if len(page.changes) >= limit or page.stopped:
+            if len(batch.changes) >= limit or batch.stopped:
                 next_page = [epoch, start, entity_type, '']
                 break
         return {
             'protocol': SYNC_PROTOCOL,
-            'changes': [change for change in page.changes if not change['deleted']],
+            'changes': [change for change in batch.changes if not change['deleted']],
             'next_page': _encode(next_page) if next_page else None,
             'cursor': None if next_page else _encode([epoch, start, '', '']),
         }

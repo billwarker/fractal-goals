@@ -4,10 +4,10 @@ import { Heading } from '../../../atoms/Typography';
 import EmptyControls from '../shared/EmptyControls';
 import GrainControl from '../shared/GrainControl';
 import StatCard from '../shared/StatCard';
-import { timeDistributionRollupRank } from './timeDistributionState';
-import styles from '../../ProfileWindow.module.css';
 import Button from '../../../atoms/Button';
 import Select from '../../../atoms/Select';
+import { timeDistributionRollupRank } from './timeDistributionState';
+import styles from '../../ProfileWindow.module.css';
 
 const GoalAgingChart = lazyChart(() => import('../../AnalyticsExtraCharts').then((module) => ({ default: module.GoalAgingChart })));
 const GoalCompletionRateByLevel = lazyChart(() => import('../../AnalyticsExtraCharts').then((module) => ({ default: module.GoalCompletionRateByLevel })));

@@ -1,12 +1,11 @@
 import React from 'react';
-
 import { getAverageDurationStat } from '../utils/durationStats';
 import Linkify from './atoms/Linkify';
 import { ClockIcon } from './atoms/AppIcons';
 import DeleteButton from './atoms/DeleteButton';
 import SessionTemplateNameBadge from './common/SessionTemplateNameBadge';
-import styles from './TemplateCard.module.css';
 import Button from './atoms/Button';
+import styles from './TemplateCard.module.css';
 
 function getActivityCount(template) {
     return template.template_data?.sections?.reduce(

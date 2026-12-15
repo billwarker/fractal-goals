@@ -1,8 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-
-import styles from './ProgramBlockModal.module.css';
 import Input from '../atoms/Input';
+import styles from './ProgramBlockModal.module.css';
 
 const DAY_MS = 86400000;
 

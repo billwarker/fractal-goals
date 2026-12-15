@@ -52,10 +52,18 @@ test('program a dated plan, see it as next week\'s hints, and see it in the sess
         bench.getByRole('group', { name: 'Set tags' }).getByRole('button', { name: 'Add tag' }),
         bench.getByRole('button', { name: 'Remove planned set 1' }),
     ].map((locator) => locator.boundingBox()));
-    expect(selectedSet.x).toBeGreaterThanOrEqual(table.x);
-    expect(selectedSet.x + selectedSet.width).toBeLessThanOrEqual(table.x + table.width + 0.5);
-    expect(setTag.x + setTag.width).toBeLessThanOrEqual(setRemove.x);
-    expect(Math.abs((setTag.y + setTag.height / 2) - (setRemove.y + setRemove.height / 2))).toBeLessThanOrEqual(2);
+    // On a phone the selection border reaches out by --spacing-xs (4px) each side, so set labels line up
+    // with the activity row above; the table doesn't clip there (PrescriptionEditor.module.css).
+    const bleed = suffix === 'mobile' ? 4 : 0;
+    expect(selectedSet.x).toBeGreaterThanOrEqual(table.x - bleed - 0.5);
+    expect(selectedSet.x + selectedSet.width).toBeLessThanOrEqual(table.x + table.width + bleed + 0.5);
+    if (suffix === 'mobile') {
+        // A one-metric set keeps its row compact on a phone, as on iOS: its tags go on the line below.
+        expect(setTag.y).toBeGreaterThanOrEqual(setRemove.y + setRemove.height - 0.5);
+    } else {
+        expect(setTag.x + setTag.width).toBeLessThanOrEqual(setRemove.x);
+        expect(Math.abs((setTag.y + setTag.height / 2) - (setRemove.y + setRemove.height / 2))).toBeLessThanOrEqual(2);
+    }
     // Clicking the activity's own container scopes back to the whole activity.
     await bench.getByText('Bench Press', { exact: true }).click();
     await expect(bench.getByLabel('Coaching note for Bench Press')).toBeVisible();

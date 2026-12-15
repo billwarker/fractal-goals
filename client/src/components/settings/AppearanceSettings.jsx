@@ -1,12 +1,11 @@
 import React from 'react';
-
 import { useTheme } from '../../contexts/ThemeContext';
 import Switch from '../atoms/Switch';
 import ViewToggleTabs from '../common/ViewToggleTabs';
+import Input from '../atoms/Input';
 import SettingsSection, { SettingsRow, rowDescriptionId } from './SettingsSection';
 import controls from './SettingsControls.module.css';
 import styles from './AppearanceSettings.module.css';
-import Input from '../atoms/Input';
 
 const MODE_OPTIONS = [
     { value: 'system', label: 'System' },

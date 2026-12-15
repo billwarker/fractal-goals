@@ -1,9 +1,8 @@
 import React, { createContext, useContext } from 'react';
-
 import EmptyState from '../common/EmptyState';
 import LoadingState from '../common/LoadingState';
-import styles from './ChartStates.module.css';
 import Button from '../atoms/Button';
+import styles from './ChartStates.module.css';
 
 /**
  * Loading, error and empty states shared by every analytics chart, on the Analytics page, in goal

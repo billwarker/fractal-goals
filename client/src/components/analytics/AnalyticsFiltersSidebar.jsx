@@ -1,14 +1,13 @@
 import React, { useId, useState } from 'react';
-
 import SidePaneHeader from '../common/SidePaneHeader';
 import SidePaneHeaderButton from '../common/SidePaneHeaderButton';
+import Button from '../atoms/Button';
 import { hasActiveGlobalFilters } from './analyticsGlobalFilters';
 import AnalyticsScopePane from './AnalyticsScopePane';
 import ChartTitle from './ChartTitle';
 import { getChartNumbers } from './chartNumbers';
 import { getChartTitle } from './chartTitles';
 import styles from './AnalyticsFiltersSidebar.module.css';
-import Button from '../atoms/Button';
 
 /** Shared filters stay above chart tabs; each tab edits only its chart's scope and settings. */
 export default function AnalyticsFiltersSidebar(props) {

@@ -1,16 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { Bar } from 'react-chartjs-2';
-
 import { formatBucketLabel, formatBucketRange, formatDuration } from '../../utils/chartFormat';
 import { bucketStarts } from '../../utils/chartGrain';
 import EmptyState from '../common/EmptyState';
+import Button from '../atoms/Button';
 import { applyChartDensity, DISABLED_CHART_ANIMATION, useChartDensity, useChartThemeDefaults } from './ChartJSWrapper';
 import { useAlignedBuckets } from './alignedAxes/AlignedAxesContext';
 import { useReportShownGrain } from './ChartStates';
 import { buildSeries, seriesColor } from './series/buildSeries';
 import ChartLegendPanel from './series/ChartLegendPanel';
 import styles from './GoalTimeDistribution.module.css';
-import Button from '../atoms/Button';
 
 /** "#rrggbb" at an opacity, for dimming the series that aren't highlighted. */
 function withAlpha(hex, alpha) {

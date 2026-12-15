@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
-
 import { evaluateArithmeticExpression } from '../../utils/sessionActivityMetrics';
-import styles from './MathKeyBar.module.css';
 import Button from '../atoms/Button';
+import styles from './MathKeyBar.module.css';
 
 const KEYS = [
     { text: '+', label: 'Plus' },

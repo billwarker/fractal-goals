@@ -1,9 +1,8 @@
 import React, { useMemo, useState } from 'react';
-
-import { formatDateTime } from './usageParts';
-import styles from './UsageViews.module.css';
 import Button from '../atoms/Button';
 import Input from '../atoms/Input';
+import { formatDateTime } from './usageParts';
+import styles from './UsageViews.module.css';
 
 const COLUMNS = [
     { key: 'username', label: 'User', type: 'text' },

@@ -5,10 +5,10 @@ import { formatError } from '../../utils/mutationNotify';
 import { getLandingPageHref } from '../../utils/marketingHost';
 import notify from '../../utils/notify';
 import LoadingState from '../common/LoadingState';
+import Button from '../atoms/Button';
 import DemoExampleRow from './DemoExampleRow';
 import { LandingPublicationSummary } from './LandingPublicationStatus';
 import styles from '../../pages/Admin.module.css';
-import Button from '../atoms/Button';
 
 export const ADMIN_LANDING_EXAMPLES_KEY = ['admin', 'landing-examples'];
 

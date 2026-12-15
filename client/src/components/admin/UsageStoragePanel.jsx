@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-
 import { adminApi } from '../../utils/api';
 import { formatError } from '../../utils/mutationNotify';
 import notify from '../../utils/notify';
+import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 import styles from '../../pages/Admin.module.css';
 import panelStyles from './UsageStoragePanel.module.css';
 import viewStyles from './UsageViews.module.css';
-import Button from '../atoms/Button';
-import Input from '../atoms/Input';
 
 const QUOTA_WARNING_SHARE = 0.8;
 

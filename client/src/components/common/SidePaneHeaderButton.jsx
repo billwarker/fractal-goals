@@ -1,6 +1,6 @@
 import React from 'react';
-import styles from './SidePaneHeaderButton.module.css';
 import Button from '../atoms/Button';
+import styles from './SidePaneHeaderButton.module.css';
 
 function SidePaneHeaderButton({
     children,

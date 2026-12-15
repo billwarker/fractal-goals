@@ -1,8 +1,7 @@
 import React from 'react';
-
+import Button from '../atoms/Button';
 import { FILTER_LABELS } from './visualizations/capabilities';
 import styles from './AnalyticsFilterTray.module.css';
-import Button from '../atoms/Button';
 
 /** Optional filter choices form the bottom tray; active filters stay shown until cleared. */
 export default function AnalyticsFilterTray({ optionalFilters, isVisible, active, onToggle }) {

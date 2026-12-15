@@ -4,9 +4,9 @@ import AttachMenuButton from '../notes/AttachMenuButton';
 import { AttachmentDraftList, AttachmentDraftNotice } from '../notes/NoteAttachmentsEditor';
 import { useAttachmentDraft } from '../../hooks/useAttachmentDraft';
 import CreateNoteIcon from '../atoms/CreateNoteIcon';
+import Button from '../atoms/Button';
 import LoadingState from './LoadingState';
 import styles from './SidePaneNotePanel.module.css';
-import Button from '../atoms/Button';
 
 function SidePaneNotePanel({
     notes = [],

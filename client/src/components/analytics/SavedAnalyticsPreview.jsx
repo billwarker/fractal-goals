@@ -1,14 +1,13 @@
 import React, { Suspense, lazy, useState } from 'react';
 import { Link } from 'react-router-dom';
-
 import Button from '../atoms/Button';
 import GoalIcon from '../atoms/GoalIcon';
 import { useGoalLevels } from '../../contexts/GoalLevelsContext';
 import { goalDeepLink } from '../../utils/goalDeepLink';
 import { MAX_CHARTS_PER_GOAL, viewAttachProblem } from '../../hooks/useGoalCharts';
+import Input from '../atoms/Input';
 import SavedViewChart from './SavedViewChart';
 import styles from './SavedAnalyticsModal.module.css';
-import Input from '../atoms/Input';
 
 const AddViewToGoalsModal = lazy(() => import('./AddViewToGoalsModal'));
 

@@ -1,8 +1,7 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-
-import styles from './ManageMetricsModal.module.css';
 import Select from '../atoms/Select';
+import styles from './ManageMetricsModal.module.css';
 
 const INPUT_TYPES = [
     { value: 'number', label: 'Number (decimal)' },

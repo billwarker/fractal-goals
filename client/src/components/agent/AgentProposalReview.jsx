@@ -1,7 +1,7 @@
 import React from 'react';
+import Button from '../atoms/Button';
 import { formatPreviewValue, getErrorMessage } from './agentChatFormatting';
 import styles from './AgentChatPopover.module.css';
-import Button from '../atoms/Button';
 
 function AgentProposalReview({ proposal, isPending, onDecision, error }) {
     if (!proposal) return null;

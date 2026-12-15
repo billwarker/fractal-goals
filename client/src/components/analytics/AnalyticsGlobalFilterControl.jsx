@@ -1,11 +1,10 @@
 import React, { useMemo, useState } from 'react';
-
 import Button from '../atoms/Button';
 import ActivityFilterModal from '../common/ActivityFilterModal';
 import GoalPickerModal from '../goals/GoalPicker';
+import Input from '../atoms/Input';
 import { normalizeGlobalFilters } from './analyticsGlobalFilters';
 import styles from './AnalyticsGlobalFilterControl.module.css';
-import Input from '../atoms/Input';
 
 function AnalyticsGlobalFilterControl({
     filters,

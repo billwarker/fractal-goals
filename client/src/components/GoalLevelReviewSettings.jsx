@@ -1,12 +1,11 @@
 import React from 'react';
-
 import { REVIEW_CADENCE_UNITS } from '../utils/goalReview';
 import Switch from './atoms/Switch';
 import { SettingsRow, rowDescriptionId } from './settings/SettingsSection';
-import controls from './settings/SettingsControls.module.css';
-import styles from './GoalCharacteristicsSettings.module.css';
 import Input from './atoms/Input';
 import Select from './atoms/Select';
+import controls from './settings/SettingsControls.module.css';
+import styles from './GoalCharacteristicsSettings.module.css';
 
 /**
  * A level's review defaults: whether its goals are reviewed (SMART's R) and how often

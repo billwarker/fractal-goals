@@ -1,17 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-
 import Button from '../atoms/Button';
 import Modal from '../atoms/Modal';
 import ModalBody from '../atoms/ModalBody';
 import DeleteConfirmModal from '../modals/DeleteConfirmModal';
 import { useAnalyticsViews } from '../../hooks/useDashboardQueries';
 import useIsMobile from '../../hooks/useIsMobile';
+import Input from '../atoms/Input';
 import { ChartIcon, VisualizationIcon } from './AnalyticsIcons';
 import SavedAnalyticsPreview from './SavedAnalyticsPreview';
 import { getVisualization, VISUALIZATION_CATEGORIES } from './visualizations/registry';
 import styles from './SavedAnalyticsModal.module.css';
-import Input from '../atoms/Input';
 
 /** The delete warning: a view on goals names them, since deleting removes it from each. */
 export function deleteViewMessage(view, goals = []) {

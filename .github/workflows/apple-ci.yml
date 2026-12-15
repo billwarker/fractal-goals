@@ -23,6 +23,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
+          cache: npm
+          cache-dependency-path: client/package-lock.json
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -33,6 +35,9 @@ jobs:
             apple/Tools/.build
             apple/FractalKit/.build
           key: swiftpm-${{ runner.os }}-${{ hashFiles('apple/Tools/Package.resolved', 'apple/FractalKit/Package.resolved') }}
+      - name: Install the web client's packages (the web style check parses with espree)
+        working-directory: client
+        run: npm ci
       - name: Parity with mobile web, design tokens and the API contract are current
         run: |
           node apple/scripts/check-parity.mjs

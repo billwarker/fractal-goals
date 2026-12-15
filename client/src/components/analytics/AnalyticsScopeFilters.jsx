@@ -1,13 +1,12 @@
 import React, { useMemo, useState } from 'react';
-
 import { useActivityTagCatalog } from '../../hooks/useActivityTagCatalog';
 import OptionSelectionModal from '../common/OptionSelectionModal';
 import SessionTemplateNameBadge from '../common/SessionTemplateNameBadge';
 import TagChipPicker from '../common/TagChipPicker';
-import AnalyticsFilterHeader from './AnalyticsFilterHeader';
-import { selectionSummary, tagSelectionSummary } from './analyticsFilterSummaries';
 import Button from '../atoms/Button';
 import Input from '../atoms/Input';
+import AnalyticsFilterHeader from './AnalyticsFilterHeader';
+import { selectionSummary, tagSelectionSummary } from './analyticsFilterSummaries';
 
 /** Session templates as options: {id, name, color, count} in name order (count: sessions). */
 function templateOptions(sessions) {

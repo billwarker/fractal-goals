@@ -6,9 +6,9 @@ import { publicApi } from '../utils/api';
 import { getAppHref } from '../utils/marketingHost';
 import { trackPublicEvent } from '../utils/publicTelemetry';
 import { waitlistSource } from '../utils/visitAttribution';
-import styles from './DemoSignupModal.module.css';
 import Button from '../components/atoms/Button';
 import Input from '../components/atoms/Input';
+import styles from './DemoSignupModal.module.css';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

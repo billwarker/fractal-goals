@@ -1,9 +1,8 @@
 import React from 'react';
-
-import { activityYieldIds, YIELD_METRIC_ID } from './yieldMetric';
-import { MetricChipsField, MetricSelectField, SetsHandlingField } from './ActivityMetricFields';
 import Button from '../../../atoms/Button';
 import Select from '../../../atoms/Select';
+import { activityYieldIds, YIELD_METRIC_ID } from './yieldMetric';
+import { MetricChipsField, MetricSelectField, SetsHandlingField } from './ActivityMetricFields';
 
 export default function ActivityMetricControls({ context }) {
     const {

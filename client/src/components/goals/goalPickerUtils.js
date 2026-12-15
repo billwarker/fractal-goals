@@ -98,3 +98,31 @@ export function filterGoalsForSearch(goals, query) {
     });
     return goals.filter((goal) => includedIds.has(goal.id));
 }
+
+/** Each GoalPicker variant's defaults (filter, associate, single). */
+export const VARIANT_DEFAULTS = {
+    filter: {
+        selectionMode: 'multiple',
+        showAncestorControls: true,
+        highlightSelectionAncestors: false,
+        connectorHighlightMode: 'bulk',
+        showGoalHighlightHalo: true,
+        showClear: true,
+    },
+    associate: {
+        selectionMode: 'multiple',
+        showAncestorControls: true,
+        highlightSelectionAncestors: true,
+        connectorHighlightMode: 'lineage',
+        showGoalHighlightHalo: false,
+        showClear: true,
+    },
+    single: {
+        selectionMode: 'single',
+        showAncestorControls: false,
+        highlightSelectionAncestors: false,
+        connectorHighlightMode: 'bulk',
+        showGoalHighlightHalo: true,
+        showClear: true,
+    },
+};

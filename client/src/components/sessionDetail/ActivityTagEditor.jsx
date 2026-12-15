@@ -12,6 +12,7 @@ import Badge from '../atoms/Badge';
 import Button from '../atoms/Button';
 import CloseButton from '../atoms/CloseButton';
 import Input from '../atoms/Input';
+import TagCreator from './TagCreator';
 import useTagCountOverflow from './useTagCountOverflow';
 import styles from './ActivityTagEditor.module.css';
 
@@ -399,28 +400,14 @@ function ActivityTagEditor({
                             <span className={styles.pickerEmpty}>{search ? 'No matching tags' : 'No existing tags'}</span>
                         )}
                     </div>
-                    <div className={styles.creator}>
-                        <Input
-                            unstyled
-                            aria-label="New tag name"
-                            placeholder="Create a tag"
-                            value={name}
-                            onChange={(event) => setName(event.target.value)}
-                            onKeyDown={(event) => {
-                                if (event.key === 'Enter') handleCreate();
-                            }}
-                        />
-                        <Button size="sm" onClick={handleCreate} disabled={!canonicalTagName(name) || isPending}>
-                            {!nameMatch ? 'Create' : nameMatch.archived ? 'Restore' : selectedIds.includes(nameMatch.id) ? 'Added' : 'Add'}
-                        </Button>
-                    </div>
-                    {nameMatch ? (
-                        <p className={styles.creatorHint} role="status">
-                            {nameMatch.archived
-                                ? `“${nameMatch.name}” is archived. Restore it to use it again.`
-                                : `“${nameMatch.name}” already exists${selectedIds.includes(nameMatch.id) ? ' and is assigned.' : '. Add it instead of creating a copy.'}`}
-                        </p>
-                    ) : null}
+                    <TagCreator
+                        name={name}
+                        onNameChange={setName}
+                        onCreate={handleCreate}
+                        nameMatch={nameMatch}
+                        isAssigned={Boolean(nameMatch) && selectedIds.includes(nameMatch.id)}
+                        disabled={isPending}
+                    />
                     {editingDefinition ? (
                         <div className={styles.inlineManager}>
                             <strong>Edit tag</strong>

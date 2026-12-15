@@ -3,9 +3,9 @@ import FractalDesign
 import FractalFeatures
 import SwiftUI
 
-/// @web goals/GoalPicker
+/// @web goals/GoalPickerPanel
 /// Shared inline goal-picker panel built directly on `FGGoalHierarchy`, matching the web's
-/// `GoalPickerPanel` (`client/src/components/goals/GoalPicker.jsx`).
+/// `GoalPickerPanel` (`client/src/components/goals/GoalPickerPanel.jsx`).
 struct FGGoalPickerPanel: View {
     enum Variant { case filter, associate, single }
 

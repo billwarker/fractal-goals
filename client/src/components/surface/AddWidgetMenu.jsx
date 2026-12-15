@@ -1,8 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-
-import { listWidgetDefinitions } from './widgetRegistry';
 import Button from '../atoms/Button';
+import { listWidgetDefinitions } from './widgetRegistry';
 
 /**
  * Dropdown anchored at a grid cell (in configure mode) for adding a widget at

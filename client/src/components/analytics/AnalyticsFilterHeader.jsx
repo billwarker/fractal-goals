@@ -1,8 +1,7 @@
 import React from 'react';
-
 import FilterSelectionTooltip from '../common/FilterSelectionTooltip';
-import styles from './AnalyticsFilterHeader.module.css';
 import Button from '../atoms/Button';
+import styles from './AnalyticsFilterHeader.module.css';
 
 /** Selection details stay beside the heading; the tooltip is portalled beyond scrolling panes. */
 export default function AnalyticsFilterHeader({ title, summary, active, onClear, ignoredBy = null }) {

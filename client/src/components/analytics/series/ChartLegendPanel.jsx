@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
-
-import styles from './ChartLegendPanel.module.css';
 import Button from '../../atoms/Button';
+import styles from './ChartLegendPanel.module.css';
 
 /**
  * The legend for many-series charts: grouped entries with each series' total and share in range.

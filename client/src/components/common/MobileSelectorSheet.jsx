@@ -10,7 +10,7 @@ import styles from './MobileSelectorSheet.module.css';
  */
 export default function MobileSelectorSheet({ onClose, children }) {
     const sheet = (
-        <ModalBackdrop className={styles.overlay} onClose={onClose} role="presentation">
+        <ModalBackdrop className={styles.backdrop} onClose={onClose} role="presentation">
             <div className={styles.sheet} data-parity-surface="modal" onClick={(event) => event.stopPropagation()}>
                 {children}
             </div>

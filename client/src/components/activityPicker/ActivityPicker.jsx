@@ -12,6 +12,7 @@ import {
     isActivityPickerEmpty,
     resolveActivityPickerBrowseState,
     toSelectionSet,
+    toggleActivitySelection,
     toggleGroupSelection,
 } from './activityPickerUtils';
 import styles from './ActivityPicker.module.css';
@@ -111,20 +112,7 @@ function ActivityPicker({
             return;
         }
 
-        let nextActivityIds;
-        if (isSingleSelect) {
-            nextActivityIds = pendingActivityIds.has(activity.id) && pendingActivityIds.size === 1
-                ? new Set()
-                : new Set([activity.id]);
-        } else {
-            nextActivityIds = new Set(pendingActivityIds);
-            if (nextActivityIds.has(activity.id)) {
-                nextActivityIds.delete(activity.id);
-            } else {
-                nextActivityIds.add(activity.id);
-            }
-        }
-
+        const nextActivityIds = toggleActivitySelection(pendingActivityIds, activity.id, isSingleSelect);
         setPendingActivityIds(nextActivityIds);
         publishChange(nextActivityIds, pendingGroupIds);
 

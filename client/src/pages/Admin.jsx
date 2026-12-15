@@ -15,10 +15,11 @@ import notify from '../utils/notify';
 import { formatError } from '../utils/mutationNotify';
 import LoadingState from '../components/common/LoadingState';
 import { copyText } from '../platform';
-import styles from './Admin.module.css';
 import Button from '../components/atoms/Button';
 import Input from '../components/atoms/Input';
 import Select from '../components/atoms/Select';
+import styles from './Admin.module.css';
+
 const ADMIN_USERS_KEY = ['admin', 'users'];
 const ADMIN_SUMMARY_KEY = ['admin', 'summary'];
 const ADMIN_INVITES_KEY = ['admin', 'invite-keys'];

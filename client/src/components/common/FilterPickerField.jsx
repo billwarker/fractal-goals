@@ -1,8 +1,7 @@
 import React from 'react';
-
+import Button from '../atoms/Button';
 import FilterSelectionTooltip from './FilterSelectionTooltip';
 import styles from './FilterPickerField.module.css';
-import Button from '../atoms/Button';
 
 /**
  * A sidebar filter that opens a picker: its name, with a filter mark once something is selected whose tooltip

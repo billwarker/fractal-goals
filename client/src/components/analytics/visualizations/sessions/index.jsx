@@ -1,5 +1,4 @@
 import React from 'react';
-
 import lazyChart from '../../lazyChart';
 import StreakTimeline from '../../StreakTimeline';
 import { Heading } from '../../../atoms/Typography';
@@ -7,9 +6,9 @@ import EmptyControls from '../shared/EmptyControls';
 import useGroupLookups from '../shared/useGroupLookups';
 import StatCard from '../shared/StatCard';
 import ChartNumberField from '../shared/ChartNumberField';
+import Button from '../../../atoms/Button';
 import { SESSION_TREND_GROUPS, SessionTrendsChart, SessionTrendsControls, sessionTrendMeasure } from './SessionTrends';
 import styles from '../../ProfileWindow.module.css';
-import Button from '../../../atoms/Button';
 
 const SessionDurationHistogram = lazyChart(() => import('../../AnalyticsExtraCharts').then((module) => ({ default: module.SessionDurationHistogram })));
 const SessionSectionPie = lazyChart(() => import('../../AnalyticsExtraCharts').then((module) => ({ default: module.SessionSectionPie })));

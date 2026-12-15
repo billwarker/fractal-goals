@@ -1,8 +1,7 @@
 import React from 'react';
-
 import CloseIcon from '../atoms/CloseIcon';
-import styles from './CardCornerActionButton.module.css';
 import Button from '../atoms/Button';
+import styles from './CardCornerActionButton.module.css';
 
 function CardCornerActionButton({
     label,

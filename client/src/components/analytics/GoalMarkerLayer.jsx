@@ -1,10 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-
 import { useGoalLevels } from '../../contexts/GoalLevelsContext';
 import GoalIcon from '../atoms/GoalIcon';
+import Button from '../atoms/Button';
 import { onGridLayoutSettled } from './pageGridSnap';
 import styles from './GoalMarkerLayer.module.css';
-import Button from '../atoms/Button';
 
 const NAME_ROOM = 200;
 const ICON_SIZE = 24;

@@ -1,5 +1,5 @@
 /* A phone's picker modal: centered over everything (SessionSection, TemplateBuilderModal). */
-.overlay {
+.backdrop {
     position: fixed;
     inset: 0;
     /* Above the modal it can open from (the template builder). */

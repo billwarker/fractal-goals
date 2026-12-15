@@ -1,15 +1,14 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-
 import { adminApi } from '../../utils/api';
 import { formatError } from '../../utils/mutationNotify';
 import notify from '../../utils/notify';
 import LoadingState from '../common/LoadingState';
 import { copyText, saveFile } from '../../platform';
-import styles from '../../pages/Admin.module.css';
 import Button from '../atoms/Button';
 import Input from '../atoms/Input';
 import Select from '../atoms/Select';
+import styles from '../../pages/Admin.module.css';
 
 const ADMIN_BETA_SIGNUPS_KEY = ['admin', 'beta-signups'];
 

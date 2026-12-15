@@ -1,7 +1,6 @@
 import React from 'react';
-
-import styles from './SelectableCard.module.css';
 import Button from '../atoms/Button';
+import styles from './SelectableCard.module.css';
 
 function SelectableCard({
     children,

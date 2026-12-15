@@ -1,10 +1,9 @@
 import React, { Suspense, lazy, useState } from 'react';
-
 import ConfirmationModal from '../ConfirmationModal';
 import HeaderButton from '../layout/HeaderButton';
 import { viewAttachProblem } from '../../hooks/useGoalCharts';
-import styles from './AnalyticsTopBar.module.css';
 import Button from '../atoms/Button';
+import styles from './AnalyticsTopBar.module.css';
 
 const AddViewToGoalsModal = lazy(() => import('./AddViewToGoalsModal'));
 

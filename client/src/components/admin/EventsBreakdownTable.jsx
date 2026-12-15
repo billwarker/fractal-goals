@@ -1,9 +1,8 @@
 import React, { useMemo, useState } from 'react';
-
-import styles from '../../pages/Admin.module.css';
-import viewStyles from './UsageViews.module.css';
 import Button from '../atoms/Button';
 import Input from '../atoms/Input';
+import styles from '../../pages/Admin.module.css';
+import viewStyles from './UsageViews.module.css';
 
 /**
  * Full domain-event breakdown for the admin usage dashboard: every event type

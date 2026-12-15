@@ -1,8 +1,7 @@
 import React from 'react';
-
-import '../../../sessions/SessionsQuerySidebar.css';
 import Button from '../../../atoms/Button';
 import Select from '../../../atoms/Select';
+import '../../../sessions/SessionsQuerySidebar.css';
 
 /**
  * Form fields for choosing what an activity chart plots, shared by Analytics' activity controls

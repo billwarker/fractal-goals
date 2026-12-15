@@ -15,6 +15,7 @@ import { copyPlanSections, formatCopyDate, planCopyEligibility } from '../../../
 import { planSectionActivityIds } from '../../../utils/planGoalsView';
 import { withCircuitTags, withPrescriptionTags } from '../../../utils/prescriptionModel';
 import { planAlignmentKeys } from '../../../utils/programDaysView';
+import { formatError } from '../../../utils/mutationNotify';
 import {
     addPlanItem,
     describePlanSource,
@@ -30,10 +31,6 @@ import PlanSection from '../../prescriptions/PlanSection';
 import { PlanCopyButton } from './PlanCopyControls';
 import ExecutedPlanSessions from './ExecutedPlanSessions';
 import styles from './ProgramDaysView.module.css';
-
-function errorMessage(error) {
-    return error?.response?.data?.error || error?.message || 'Something went wrong.';
-}
 
 const NO_SCOPE = { itemKey: null, rowIndex: null, slotId: null };
 
@@ -142,7 +139,7 @@ export default function SessionPlanCard({
             setConflict(true);
             return;
         }
-        setError(errorMessage(mutationError));
+        setError(formatError(mutationError, 'Something went wrong.'));
     };
 
     const copyFromComparison = () => {

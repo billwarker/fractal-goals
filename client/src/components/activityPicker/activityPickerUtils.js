@@ -7,6 +7,15 @@ export function toSelectionSet(value) {
     return new Set(Array.isArray(value) ? value.filter(Boolean) : []);
 }
 
+/** An activity picked or unpicked: alone when `single` (picking the only one clears it), else added or removed. */
+export function toggleActivitySelection(activityIds, activityId, single) {
+    if (single) return activityIds.has(activityId) && activityIds.size === 1 ? new Set() : new Set([activityId]);
+    const next = new Set(activityIds);
+    if (next.has(activityId)) next.delete(activityId);
+    else next.add(activityId);
+    return next;
+}
+
 /** Toggle a whole group: its activities join or leave with it. */
 export function toggleGroupSelection({ groupIds, activityIds, groupId, getActivityIdsForGroup }) {
     const nextGroupIds = new Set(groupIds);

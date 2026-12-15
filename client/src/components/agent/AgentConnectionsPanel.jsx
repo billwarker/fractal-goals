@@ -5,8 +5,8 @@ import { queryKeys } from '../../hooks/queryKeys';
 import SettingsSection from '../settings/SettingsSection';
 import LoadingState from '../common/LoadingState';
 import { canCopyText, copyText } from '../../platform';
-import styles from './AgentConnectionsPanel.module.css';
 import Button from '../atoms/Button';
+import styles from './AgentConnectionsPanel.module.css';
 
 const endpoint = import.meta.env.VITE_AGENT_MCP_RESOURCE_URI || '';
 const providerSetup = [

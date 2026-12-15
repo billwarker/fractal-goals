@@ -1,5 +1,4 @@
 import React, { Suspense, lazy, useRef, useState } from 'react';
-
 import { useGoals } from '../../contexts/GoalsContext';
 import { useOptionalOnboarding } from '../../contexts/OnboardingContext';
 import { FEATURE_FLAGS, isFeatureEnabled, useFeatureFlags } from '../../hooks/useFeatureFlags';
@@ -14,8 +13,8 @@ import GeneralSettings from '../settings/GeneralSettings';
 import SettingsSection from '../settings/SettingsSection';
 import { useVisibleSettingsSections } from '../settings/settingsSections';
 import StorageConnectionsPanel from '../settings/StorageConnectionsPanel';
-import styles from './SettingsModal.module.css';
 import Button from '../atoms/Button';
+import styles from './SettingsModal.module.css';
 
 const SyncConflictsPanel = lazy(() => import('../settings/SyncConflictsPanel'));
 

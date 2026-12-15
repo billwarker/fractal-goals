@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
-import styles from './ViewToggleTabs.module.css';
 import Button from '../atoms/Button';
+import styles from './ViewToggleTabs.module.css';
 
 const SIZE_CLASSES = { header: styles.header, compact: styles.compact };
 const NEXT_KEYS = new Set(['ArrowRight', 'ArrowDown']);
