@@ -94,6 +94,16 @@ public final class GoalTimelineModel {
 
     public var summary: String {
         "\(Int(calendar?["work_days"]?.number ?? 0)) days with recorded work · \(Int(calendar?["total_activities"]?.number ?? 0)) completed activities"
+            + Self.timeSpent(calendar?["total_duration_seconds"]?.number ?? 0)
+    }
+
+    /// GoalActivityHeatmap.jsx's timeSpent: " · 3h 20m on activities" (chartFormat's formatDuration), left out under a minute.
+    nonisolated public static func timeSpent(_ seconds: Double) -> String {
+        guard seconds >= 60 else { return "" }
+        let whole = Int(seconds.rounded())
+        let (hours, minutes) = (whole / 3600, (whole % 3600) / 60)
+        let text = hours > 0 ? (minutes > 0 ? "\(hours)h \(minutes)m" : "\(hours)h") : "\(minutes)m"
+        return " · \(text) on activities"
     }
 }
 

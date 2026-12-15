@@ -34,6 +34,8 @@ test('scopes a goal in the program Goals pane and creates a child under it', asy
     const dialog = page.getByRole('dialog', { name: 'New goal' });
     await dialog.getByRole('button', { name: 'Mid Term Goal' }).click();
     await dialog.getByLabel('Name', { exact: true }).fill(childName);
+    // The goal modal's footer steps aside while a field has the keyboard; leave the field first.
+    await page.evaluate(() => document.activeElement?.blur());
     await dialog.getByRole('button', { name: 'Create', exact: true }).click();
     await expect(dialog).toHaveCount(0);
 

@@ -173,6 +173,14 @@ public final class AnalyticsModel {
         CachedRead(app: app, path: "\(rootId)/activities/\(activityId)/analytics-evidence")
     }
 
+    /// GET /{root}/goals/conditions?activity_id=: the goals on an activity, marked on its charts (GoalMarkers).
+    public func goalConditions(_ activityId: String) -> CachedRead {
+        CachedRead(app: app, path: "\(rootId)/goals/conditions", query: ["activity_id": activityId])
+    }
+
+    /// The fractal's goal levels, for the goal markers' icons.
+    public var levels: GoalLevels { app.goalLevels(rootId: rootId) }
+
     public var allGoalRows: [JSONValue] { goals.value?["goals"]?.array ?? [] }
 
     /// What the filters leave (useVisualizationContext): sessions in the date range and session scope (and,

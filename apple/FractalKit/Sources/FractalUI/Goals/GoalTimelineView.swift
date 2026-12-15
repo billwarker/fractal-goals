@@ -35,7 +35,9 @@ struct GoalTimelineView: View {
                 ProgressView("Loading timeline calendar…").font(Metric.font("sm")).padding(.vertical, Metric.spacing("md"))
             } else {
                 if (model.calendar?["total_activities"]?.number ?? 0) == 0 {
+                    // .empty, a paragraph: its margin keeps the heatmap's year row clear of it.
                     Text("No work recorded yet. Timeline events appear as markers.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                        .padding(.bottom, Metric.spacing("lg"))
                 }
                 CalendarHeatmapView(
                     days: Array(byDate.keys),
@@ -47,7 +49,9 @@ struct GoalTimelineView: View {
                     markers: { date in
                         let day = byDate[date]
                         return ((day?["milestones"]?.number ?? 0) > 0, (day?["events"]?.number ?? 0) > 0, day?["paused"]?.bool == true)
-                    })
+                    },
+                    // As on the web (CalendarHeatmap scrollToLatest): open on the latest weeks, not the distant past.
+                    scrollToLatest: true)
                     .padding(.top, -5)
                 legend
                 Text(model.selectedDate.flatMap { byDate[$0] }.map(GoalTimelineModel.dayLabel) ?? model.summary)

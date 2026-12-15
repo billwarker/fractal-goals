@@ -6,7 +6,8 @@ import AddGoalChartMenu from './AddGoalChartMenu';
 import styles from './GoalCharts.module.css';
 
 /**
- * The "Analytics" header over a goal's chart: "n of m" with cycling, and Add chart. The chart's own
+ * The "Analytics" header over a goal's chart, on one line: a dot per chart between ‹ › (the iPhone's
+ * pager; "Chart n of m" to assistive tech), and Add chart. The chart's own
  * name (and Remove, for attached views) goes on its own line under it (see GoalChartsCarousel).
  */
 export default function GoalChartControls({
@@ -23,7 +24,11 @@ export default function GoalChartControls({
                     <IconButton size="sm" aria-label="Previous chart" onClick={cursor.previous}>
                         <ChevronIcon direction="left" size={14} />
                     </IconButton>
-                    <span className={styles.count}>{index + 1} of {items.length}</span>
+                    <span className={styles.dots} role="img" aria-label={`Chart ${index + 1} of ${items.length}`}>
+                        {items.map((entry, dot) => (
+                            <span key={entry.key} className={`${styles.dot} ${dot === index ? styles.dotCurrent : ''}`} />
+                        ))}
+                    </span>
                     <IconButton size="sm" aria-label="Next chart" onClick={cursor.next}>
                         <ChevronIcon direction="right" size={14} />
                     </IconButton>

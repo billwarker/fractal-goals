@@ -139,6 +139,7 @@ struct GoalActivitiesView: View {
                     HStack(spacing: 6) {
                         Text(linked ? "Linked" : "Unlinked").font(Metric.font(size: 10))
                             .foregroundStyle(linked ? Palette.textSecondary : Palette.textMuted)
+                            .fixedSize()
                         GroupSwitch(on: linked, color: Color(hex: color),
                                     thumb: Color(hex: ThemeColors.textColor(on: color))) {
                             let id = node.id, name = node.name
@@ -160,21 +161,19 @@ struct GoalActivitiesView: View {
             .onTapGesture { toggle(node.id, isCollapsed) }
             if !isCollapsed {
                 if !node.children.isEmpty {
-                    VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                    // Subgroups keep the outer card's width: no indent, each a band across it.
+                    VStack(alignment: .leading, spacing: 0) {
                         ForEach(node.children) { child in
                             groupContainer(child, groups: groups, nested: true, linkedAncestor: linked || linkedAncestor)
                         }
                     }
-                    .padding(.leading, Metric.spacing("sm"))
                 }
                 if !node.activities.isEmpty { grid(node.activities, groups: groups) }
             }
         }
-        .padding(.vertical, 15).padding(.horizontal, 17)
+        .padding(.vertical, GroupWeb.padV).padding(.horizontal, GroupWeb.padH)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
-        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
-        .padding(.bottom, nested ? 0 : 8))
+        .modifier(GroupBox(nested: nested)))
     }
 
     /// .activityGrid: one column on phones (≤480), else cards at least 180 wide.
@@ -334,6 +333,33 @@ struct GoalActivitiesPicker: View {
 }
 
 /// The Switch atom at its touch size (48×28), filled with the goal's colour when on.
+/// .groupContainer: a card; nested (.groupContainerNested), a band across its parent's full width (out through
+/// the parent's padding) under a hairline, so deeper groups don't narrow.
+private struct GroupBox: ViewModifier {
+    let nested: Bool
+
+    func body(content: Content) -> some View {
+        if nested {
+            content
+                .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: SidePaneWeb.hairline) }
+                .padding(.horizontal, -GroupWeb.padH)
+        } else {
+            content
+                .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: SidePaneWeb.hairline))
+                .padding(.bottom, Metric.spacing("sm"))
+        }
+    }
+}
+
+enum GroupWeb {
+    static let padV: CGFloat = 14 // web: client/src/components/goalDetail/ActivityAssociator.module.css .groupContainer
+    static let padH: CGFloat = 16 // web: client/src/components/goalDetail/ActivityAssociator.module.css .groupContainer (--spacing-lg)
+    static let switchWidth: CGFloat = 36 // web: client/src/components/goalDetail/ActivityAssociator.module.css .groupSwitch (touch)
+    static let switchHeight: CGFloat = 20 // web: client/src/components/goalDetail/ActivityAssociator.module.css .groupSwitch (touch)
+    static let thumb: CGFloat = 16 // web: client/src/components/goalDetail/ActivityAssociator.module.css .groupSwitch > span (touch)
+}
+
 private struct GroupSwitch: View {
     let on: Bool
     let color: Color
@@ -345,9 +371,12 @@ private struct GroupSwitch: View {
             Capsule().fill(on ? AnyShapeStyle(color) : AnyShapeStyle(ThemeColor("color-toggle-track")))
                 .overlay(Capsule().strokeBorder(on ? AnyShapeStyle(color) : AnyShapeStyle(Palette.textMuted), lineWidth: 1))
                 .overlay(alignment: on ? .trailing : .leading) {
-                    Circle().fill(on ? AnyShapeStyle(thumb) : AnyShapeStyle(Palette.textSecondary)).frame(width: 20, height: 20).padding(Metric.spacing("xs"))
+                    Circle().fill(on ? AnyShapeStyle(thumb) : AnyShapeStyle(Palette.textSecondary)).frame(width: GroupWeb.thumb, height: GroupWeb.thumb)
+                        .padding(Metric.spacing("2xs"))
                 }
-                .frame(width: 48, height: 28)
+                .frame(width: GroupWeb.switchWidth, height: GroupWeb.switchHeight)
+                .frame(minHeight: 44) // still a thumb-sized target
+                .contentShape(Rectangle())
                 .animation(.easeOut(duration: 0.16), value: on)
         }
         .buttonStyle(.plain)

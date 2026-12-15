@@ -320,20 +320,25 @@ extension SpecBox {
 /// @web atoms/PanningText
 struct FGPanningText: View {
     let text: String
+    /// A heading's own type (the goal header's title); the colour is the caller's. Else the atom's spec.
+    var font: Font?
     @Environment(\.fgStill) private var still
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var overflow: CGFloat = 0
 
-    init(_ text: String) {
+    init(_ text: String, font: Font? = nil) {
         self.text = text
+        self.font = font
+    }
+
+    @ViewBuilder private func styled(_ line: Text) -> some View {
+        if let font { line.font(font) } else { line.specText(ComponentSpecs.panningText.root) }
     }
 
     var body: some View {
-        let box = ComponentSpecs.panningText.root
         // Reserve time to read both ends, with a gentle speed for longer text.
         let duration = max(8, overflow / 14)
-        Text(text)
-            .specText(box)
+        styled(Text(text))
             .lineLimit(1)
             .fixedSize()
             .keyframeAnimator(initialValue: CGFloat.zero, repeating: overflow > 0 && !still && !reduceMotion) { content, x in
@@ -346,12 +351,16 @@ struct FGPanningText: View {
                     LinearKeyframe(0, duration: duration * 0.35)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            // The overflow is measured after the text first lays out (0 until then), and the animator only reads
+            // `repeating` when it starts: restart it once the overflow is known (or changes).
+            .id(overflow)
+            // No wider than the space it's offered: the text keeps its full width inside, panning over it.
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
             .clipped()
             .background {
                 // How far the text runs past the space it has.
                 GeometryReader { viewport in
-                    Text(text).specText(box).lineLimit(1).fixedSize().hidden()
+                    styled(Text(text)).lineLimit(1).fixedSize().hidden()
                         .onGeometryChange(for: CGFloat.self, of: { max(0, $0.size.width - viewport.size.width) }) { overflow = $0 }
                 }
             }

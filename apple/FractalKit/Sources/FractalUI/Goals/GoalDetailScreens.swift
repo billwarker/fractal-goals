@@ -391,6 +391,22 @@ struct GoalDeleteScreen: View {
     }
 }
 
+/// GoalDetailModal.module.css's sequence rules.
+enum SequenceWeb {
+    static let rowGap: CGFloat = 6 // web: client/src/components/GoalDetailModal.module.css .sequenceSteps / .sequenceAdd
+    static let gap: CGFloat = 10 // web: client/src/components/GoalDetailModal.module.css .sequenceStep gap
+    static let padX: CGFloat = 10 // web: client/src/components/GoalDetailModal.module.css .sequenceStep padding
+    static let handle: CGFloat = 14 // web: client/src/components/GoalDetailModal.module.css .sequenceStep grid
+    static let number: CGFloat = 20 // web: client/src/components/GoalDetailModal.module.css .sequenceStepNumber
+    static let numberTint: Double = 0.22 // web: client/src/components/GoalDetailModal.module.css .sequenceStepNumber (22% accent)
+    static let icon: CGFloat = 20 // web: client/src/components/goals/GoalSequenceSubView.jsx SequenceGoalIcon size
+    static let action: CGFloat = 26 // web: client/src/components/GoalDetailModal.module.css .sequenceStepActions button
+    static let doneOpacity: Double = 0.5 // web: client/src/components/GoalDetailModal.module.css .sequenceStep[data-completed]
+    static let addDoneOpacity: Double = 0.75 // web: client/src/components/GoalDetailModal.module.css .sequenceAddCard[data-completed]
+    static let disabledOpacity: Double = 0.4 // web: client/src/components/GoalDetailModal.module.css .sequenceStepActions button:disabled
+    static let dash: [CGFloat] = [4, 3] // web: client/src/components/GoalDetailModal.module.css .sequenceAddCard (dashed)
+}
+
 /// GoalSequenceSubView: order same-level siblings so each begins when the one before completes.
 struct GoalSequenceScreen: View {
     let model: GoalDetailModel
@@ -400,6 +416,7 @@ struct GoalSequenceScreen: View {
     @State private var saved: [String] = []
     @State private var draft: [String]?
     @State private var loaded = false
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let candidates = model.sequenceCandidates
@@ -413,34 +430,18 @@ struct GoalSequenceScreen: View {
         VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             OptionsHeading(title: "Sequence", hint: "Each goal begins when the one before it completes. Later goals wait, paused, until then.",
                            back: back)
-            ForEach(Array(steps.enumerated()), id: \.element) { index, id in
-                let goal = byId[id]
-                let done = goal?["completed"]?.bool ?? false
-                HStack(spacing: 10) {
-                    Text("\(index + 1)").font(Metric.font("sm", weight: .bold)).monospacedDigit().frame(width: 20)
-                    Text(goal?["name"]?.string ?? "Goal").font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(done ? "Done" : id == active ? "Active" : "Waits").font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
-                    Button("↑") { move(index, -1, steps) }.disabled(index == 0).accessibilityLabel("Move \(goal?["name"]?.string ?? "") earlier")
-                    Button("↓") { move(index, 1, steps) }.disabled(index == steps.count - 1).accessibilityLabel("Move later")
-                    Button("×") { draft = steps.filter { $0 != id } }.disabled(track == nil && id == model.goalId)
-                        .accessibilityLabel("Remove from the sequence")
+            // .sequenceSteps: each step a row (handle, number, level icon, name, status, ↑ ↓ ×); drag to reorder.
+            VStack(spacing: SequenceWeb.rowGap) {
+                ForEach(Array(steps.enumerated()), id: \.element) { index, id in
+                    stepRow(index: index, id: id, steps: steps, byId: byId, active: active, track: track)
                 }
-                .font(Metric.font("base"))
-                .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, 10)
-                .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(id == model.goalId ? Palette.brand : Palette.border, lineWidth: 1))
             }
             if !unsequenced.isEmpty {
-                Text("Add a sibling at the same level:").font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
-                ForEach(Array(unsequenced.enumerated()), id: \.offset) { _, goal in
-                    let done = goal["completed"]?.bool ?? false
-                    OptionCard(title: goal["name"]?.string ?? "", description: done ? "+ Add (done)" : "+ Add") {
-                        guard let id = goal["id"]?.string else { return }
-                        let firstOpen = done ? steps.firstIndex { !(byId[$0]?["completed"]?.bool ?? false) } : nil
-                        var next = steps
-                        if let firstOpen { next.insert(id, at: firstOpen) } else { next.append(id) }
-                        draft = next
+                // .sequenceAdd: each sibling a dashed card, its level icon, name and "+ Add".
+                VStack(alignment: .leading, spacing: SequenceWeb.rowGap) {
+                    FGText("Add a sibling at the same level:", size: .xs, tone: .secondary)
+                    ForEach(Array(unsequenced.enumerated()), id: \.offset) { _, goal in
+                        addCard(goal, steps: steps, byId: byId)
                     }
                 }
             }
@@ -461,6 +462,105 @@ struct GoalSequenceScreen: View {
         .onChange(of: draft) { updatePrimary(track: track) }
         .onChange(of: saved) { updatePrimary(track: track) }
         .onDisappear { primary = nil }
+    }
+
+    /// One step of the sequence: handle, number, level icon, name, status, ↑ ↓ ×; dragged to reorder.
+    private func stepRow(index: Int, id: String, steps: [String], byId: [String: JSONValue], active: String?, track: String?) -> some View {
+        let goal = byId[id]
+        let name = goal?["name"]?.string ?? "Goal"
+        let done = goal?["completed"]?.bool ?? false
+        let status = done ? "Done" : id == active ? "Active" : "Waits"
+        let border = id == model.goalId ? AnyShapeStyle(Color(hex: accent)) : AnyShapeStyle(Palette.border)
+        return HStack(spacing: SequenceWeb.gap) {
+            FGText("⠿", size: .md, tone: .muted).frame(width: SequenceWeb.handle)
+                .accessibilityHidden(true)
+            FGText("\(index + 1)", size: .xxs, weight: .bold).monospacedDigit()
+                .frame(width: SequenceWeb.number, height: SequenceWeb.number)
+                .background(Color(hex: accent).opacity(SequenceWeb.numberTint), in: Circle())
+            icon(goal)
+            FGText(name, size: .sm).lineLimit(1).truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            FGText(status, size: .xxs, tone: .muted)
+            stepActions(index: index, id: id, name: name, steps: steps, track: track)
+        }
+        .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, SequenceWeb.padX)
+        .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(border, lineWidth: SidePaneWeb.hairline))
+        .opacity(done ? SequenceWeb.doneOpacity : 1)
+        .draggable(id)
+        .dropDestination(for: String.self) { dropped, _ in
+            guard let dragged = dropped.first, let from = steps.firstIndex(of: dragged), from != index else { return false }
+            var next = steps
+            next.move(fromOffsets: IndexSet(integer: from), toOffset: from < index ? index + 1 : index)
+            draft = next
+            return true
+        }
+    }
+
+    private func stepActions(index: Int, id: String, name: String, steps: [String], track: String?) -> some View {
+        HStack(spacing: Metric.spacing("2xs")) {
+            stepButton("↑", label: "Move \(name) earlier", disabled: index == 0) { move(index, -1, steps) }
+            stepButton("↓", label: "Move \(name) later", disabled: index == steps.count - 1) { move(index, 1, steps) }
+            stepButton("×", label: "Remove \(name) from the sequence", disabled: track == nil && id == model.goalId) {
+                draft = steps.filter { $0 != id }
+            }
+        }
+    }
+
+    /// A sibling that could join: a dashed card, its level icon, name and "+ Add". A done one goes before
+    /// the first open step.
+    private func addCard(_ goal: JSONValue, steps: [String], byId: [String: JSONValue]) -> some View {
+        let done = goal["completed"]?.bool ?? false
+        let name = goal["name"]?.string ?? ""
+        return Button {
+            guard let id = goal["id"]?.string else { return }
+            let firstOpen = done ? steps.firstIndex { !(byId[$0]?["completed"]?.bool ?? false) } : nil
+            var next = steps
+            if let firstOpen { next.insert(id, at: firstOpen) } else { next.append(id) }
+            draft = next
+        } label: {
+            HStack(spacing: SequenceWeb.gap) {
+                icon(goal)
+                FGText(name, size: .sm).lineLimit(1).truncationMode(.tail)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                FGText(done ? "+ Add (done)" : "+ Add", size: .xxs, tone: .muted)
+            }
+            .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, SequenceWeb.padX)
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
+                .strokeBorder(Palette.border, style: StrokeStyle(lineWidth: SidePaneWeb.hairline, dash: SequenceWeb.dash)))
+            .contentShape(Rectangle())
+            .opacity(done ? SequenceWeb.addDoneOpacity : 1)
+        }
+        .buttonStyle(BareButtonStyle())
+        .accessibilityLabel("Add \(name)\(done ? " (completed)" : "")")
+    }
+
+    /// The goal detail's accent (--goal-detail-accent): this goal's level colour.
+    private var accent: String { model.levels.color(for: model.goal ?? [:], dark: scheme == .dark) }
+
+    /// SequenceGoalIcon: the sibling's level icon, in the completed colours once done.
+    private func icon(_ goal: JSONValue?) -> some View {
+        let dark = scheme == .dark
+        let done = goal?["completed"]?.bool == true
+        let levels = model.levels
+        return GoalIcon(shape: levels.icon(for: goal ?? [:]),
+                        color: Color(hex: done ? levels.completedColor(dark: dark) : levels.color(for: goal ?? [:], dark: dark)),
+                        secondaryColor: Color(hex: done ? levels.completedSecondaryColor(dark: dark) : levels.secondaryColor(for: goal ?? [:], dark: dark)),
+                        isSmart: false, size: SequenceWeb.icon)
+            .frame(width: SequenceWeb.icon, height: SequenceWeb.icon)
+    }
+
+    /// .sequenceStepActions button: a small bordered square.
+    private func stepButton(_ glyph: String, label: String, disabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            FGText(glyph, size: .sm, tone: .secondary)
+                .frame(minWidth: SequenceWeb.action, minHeight: SequenceWeb.action)
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: SidePaneWeb.hairline))
+        }
+        .buttonStyle(BareButtonStyle())
+        .disabled(disabled)
+        .opacity(disabled ? SequenceWeb.disabledOpacity : 1)
+        .accessibilityLabel(label)
     }
 
     private func move(_ index: Int, _ offset: Int, _ steps: [String]) {

@@ -1,6 +1,6 @@
 import React from 'react';
 import { createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import GoalActivityHeatmap from '../GoalActivityHeatmap';
+import GoalActivityHeatmap, { timeSpent } from '../GoalActivityHeatmap';
 
 const { mockQuery, mockPages } = vi.hoisted(() => ({ mockQuery: vi.fn(), mockPages: vi.fn() }));
 vi.mock('../../../hooks/useGoalActivityHeatmap', () => ({ useGoalActivityHeatmap: mockQuery }));
@@ -171,4 +171,14 @@ describe('GoalActivityHeatmap', () => {
         expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
     });
 
+});
+
+describe("a goal's time on activities", () => {
+    it('reads as the iPhone writes it (GoalTimelineModel.timeSpent)', () => {
+        expect(timeSpent(0)).toBe('');
+        expect(timeSpent(59)).toBe('');
+        expect(timeSpent(60)).toBe(' · 1m on activities');
+        expect(timeSpent(3600)).toBe(' · 1h on activities');
+        expect(timeSpent(12000)).toBe(' · 3h 20m on activities');
+    });
 });

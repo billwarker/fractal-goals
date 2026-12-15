@@ -989,6 +989,63 @@
       "surface": "dropdown"
     },
     {
+      "id": "goals.detail.charts",
+      "component": "goalCharts/GoalChartsCarousel",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Improvise over ii–V–I"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "goalCharts/GoalChartControls#*"
+      ]
+    },
+    {
+      "id": "goals.detail.timeline",
+      "component": "goalDetail/GoalActivityHeatmap",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "text": "Timeline"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "goals.detail.sequence",
+      "component": "goals/GoalSequenceSubView",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "Options"
+          }
+        },
+        {
+          "tap": {
+            "text": "Sequence"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
       "id": "programs.day-edit",
       "component": "modals/ProgramDayModal",
       "covers": [

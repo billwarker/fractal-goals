@@ -604,6 +604,14 @@ ported from `pageGridSnap.js` with the same test cases). The `session.progress-e
 captures it; its frame differs from the web's by design (the web rotates inside an upright viewport,
 the app turns the screen). See [Landscape expanded charts](planning/landscape-expanded-charts-2026-12-14.md).
 
+Goals are marked on analytics charts on the iPhone as on the web. `FractalFeatures/Goals/GoalMarkers.swift`
+ports `utils/goalConditionLines.js`. Both are checked against `tests/fixtures/goal_marker_cases.json`, and
+both read `GET /{root}/goals/conditions?activity_id=`. `FractalUI/Analytics/ChartGoalMarkers.swift` draws each
+goal as its level's icon, and holds the shared `ExpandableChartFrame` and `CompactChartFrame` and the
+compact axes (`chartDensityOptions`). The goal timeline's summary adds the time spent on activities
+(`total_duration_seconds`). The goal modal's footer hides while the keyboard is up, on both platforms,
+except for the Notes composer.
+
 The iPhone keyboard is handled app-wide by `FractalUI/Primitives/KeyboardAssist.swift` (installed by
 RootView). It publishes `visible`, which Session Detail uses to hide its Details/Progress dock. A tap
 outside a text field ends editing. A focused field that would sit low is scrolled to 40% of the space

@@ -62,17 +62,10 @@ struct GoalChartsCarousel: View {
                 Text("Track this goal with a saved analytics chart.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             } else {
                 let item = items[min(index, items.count - 1)]
+                // .nameRow: the chart's name, and "Remove this chart" on an attached view.
                 HStack(spacing: Metric.spacing("sm")) {
-                    Text(item.name).font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary).lineLimit(1)
+                    FGText(item.name, size: .xs, tone: .secondary).lineLimit(1)
                     Spacer()
-                    Button {
-                        expandedItem = ExpandedChartItem(id: item.key, name: item.name, dashboardId: item.dashboardId, layout: item.layout)
-                    } label: {
-                        Image(systemName: "arrow.up.left.and.arrow.down.right")
-                            .font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.textSecondary)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Expand chart")
                     if let id = item.dashboardId {
                         Button("Remove this chart") {
                             run { try await model.detachChart(id); index = 0; await charts?.load() }
@@ -80,11 +73,25 @@ struct GoalChartsCarousel: View {
                         .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                     }
                 }
-                if item.dashboardId == nil {
-                    ConditionChart(model: model)
-                } else if SavedViewChart(layout: item.layout).drawsNatively {
-                    SavedViewChartView(evidence: model.makeActivityEvidence, view: SavedViewChart(layout: item.layout))
-                        .id(item.key)
+                let natively = item.dashboardId == nil || SavedViewChart(layout: item.layout).drawsNatively
+                if natively {
+                    // .compactFrame in ExpandableChartFrame: the whole card expands the chart.
+                    ExpandableChartFrame(label: "Expand chart: \(item.name)", onExpand: {
+                        expandedItem = ExpandedChartItem(id: item.key, name: item.name, dashboardId: item.dashboardId, layout: item.layout)
+                    }) {
+                        Group {
+                            if item.dashboardId == nil {
+                                ConditionChart(model: model, height: nil)
+                            } else {
+                                SavedViewChartView(evidence: model.makeActivityEvidence, conditions: model.makeGoalConditions,
+                                                   levels: model.levels, view: SavedViewChart(layout: item.layout), height: nil)
+                                    .id(item.key)
+                            }
+                        }
+                        .padding(Metric.spacing("xs"))
+                        .frame(height: ChartFrameWeb.compactHeight)
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: SidePaneWeb.hairline))
+                    }
                 } else {
                     Button { path.append(.analytics(rootId: model.rootId, viewId: item.dashboardId)) } label: {
                         Label("Open this view in Analytics", systemImage: "chart.xyaxis.line")
@@ -145,6 +152,8 @@ struct ConditionChart: View {
     /// nil fills the space it's given (the expanded chart).
     var height: CGFloat? = 180
     @State private var read: CachedRead?
+    /// The goals on the condition's activity, marked on the chart (this goal first).
+    @State private var goals: CachedRead?
     @State private var snap = GridSnapLayout()
     /// The session touched in the expanded chart.
     @State private var selected: Int?
@@ -152,9 +161,18 @@ struct ConditionChart: View {
 
     var body: some View {
         let payload = read?.value
-        let built = GoalConditionSeries.build(condition: payload?["condition"].present, instances: payload?["instances"]?.array ?? [],
+        let condition = payload?["condition"].present
+        let built = GoalConditionSeries.build(condition: condition, instances: payload?["instances"]?.array ?? [],
                                               activity: payload?["activity_definition"].present)
         let palette = [Color(hex: "#3b82f6"), Color(hex: "#22c55e")]
+        // ConditionProgressChart's goalScales: a running total or count shares no axis with a goal on one session.
+        let scales = condition?["kind"]?.string == "single_session"
+            ? Dictionary(built.series.enumerated().map { ($1.id, "y\($0)") }, uniquingKeysWith: { first, _ in first }) : [:]
+        let markers = GoalMarkers.chartMarkers(goals?.value?["goals"]?.array ?? [], goalId: model.goalId, scaleByMetricId: scales,
+                                               setsHandling: GoalMarkers.setsHandling(for: condition) ?? "top",
+                                               series: built.series.map { (id: $0.id, threshold: $0.threshold, op: $0.op) })
+        let placements = GoalMarkPlacement<Date>.place(markers, x: { $0 == nil ? built.points.last?.date : nil },
+                                                       yEdge: built.series.flatMap { $0.data.compactMap { $0 } }.max() ?? 0)
         Group {
             if payload == nil {
                 Text(read?.failure == nil ? "Loading chart…" : "This chart couldn’t load.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
@@ -181,23 +199,32 @@ struct ConditionChart: View {
                                     })
                                 }
                         }
+                        // thresholdAnnotations: a line for each threshold, unseen where a goal marker stands on it
+                        // (there only so the axis reaches the marker).
                         if let threshold = series.threshold {
+                            let marked = GoalMarkers.isMarked(markers, scaleID: "y\(index)", value: threshold)
                             RuleMark(y: .value("Threshold", threshold))
-                                .foregroundStyle(palette[index % 2])
+                                .foregroundStyle(palette[index % 2].opacity(marked ? 0 : 1))
                                 .lineStyle(StrokeStyle(lineWidth: 2, dash: [6, 4]))
                                 .annotation(position: .top, alignment: .leading) {
-                                    Text("\(GoalCondition.symbols[series.op ?? ""] ?? "") \(ProgressAggregations.format(threshold))\(series.unit.isEmpty ? "" : " \(series.unit)")")
-                                        .font(Metric.font(size: 10)).foregroundStyle(palette[index % 2])
+                                    if !marked && grid != nil {
+                                        Text("\(GoalCondition.symbols[series.op ?? ""] ?? "") \(ProgressAggregations.format(threshold))\(series.unit.isEmpty ? "" : " \(series.unit)")")
+                                            .font(Metric.font(size: 10)).foregroundStyle(palette[index % 2])
+                                    }
                                 }
                         }
                     }
+                    goalMarks(placements, levels: model.levels)
                 }
                 .chartScrubbing($selected, count: built.points.count, alongX: true, enabled: grid != nil) { proxy, index in
                     proxy.position(forX: built.points[index].date).map { CGPoint(x: $0, y: 0) }
                 }
+                .compactChartAxes(grid == nil, y: built.series.flatMap { $0.data.compactMap { $0 } + ($0.threshold.map { [$0] } ?? []) }
+                                  + placements.map(\.y))
                 .gridChart(snap, key: "condition:\(built.points.count)",
                            values: built.series.flatMap { $0.data.compactMap { $0 } + ($0.threshold.map { [$0] } ?? []) })
                 .chartYScale(domain: .automatic(includesZero: false))
+                .chartLegend(grid == nil ? .hidden : .automatic)
                 .frame(height: height)
                 .accessibilityLabel(built.series.first.map { "\($0.label) over sessions" } ?? "Progress chart")
             }
@@ -206,6 +233,11 @@ struct ConditionChart: View {
             let next = model.makeConditionEvidence()
             read = next
             await next.load()
+            if let activityId = next.value?["activity_definition"]?["id"]?.string {
+                let marked = model.makeGoalConditions(activityId: activityId)
+                goals = marked
+                await marked.load()
+            }
         }
     }
 }
@@ -238,7 +270,8 @@ struct ExpandedGoalChartSheet: View {
             if item.dashboardId == nil {
                 ConditionChart(model: model, height: nil)
             } else if saved.drawsNatively {
-                SavedViewChartView(evidence: model.makeActivityEvidence, view: saved, height: nil)
+                SavedViewChartView(evidence: model.makeActivityEvidence, conditions: model.makeGoalConditions,
+                                   levels: model.levels, view: saved, height: nil)
             } else {
                 Button {
                     dismiss()
@@ -291,52 +324,97 @@ struct ExpandedGoalChartSheet: View {
 }
 
 /// A saved view about one activity, drawn as the Progress pane draws its chart: a scatter of two
-/// metrics, or each trend metric over the sessions.
+/// metrics, or each trend metric over the sessions, with the activity's goals marked at their thresholds.
 struct SavedViewChartView: View {
     /// One activity's evidence (GET /activities/{id}/analytics-evidence).
     let evidence: (String) -> CachedRead
+    /// The goals on an activity (GET goals/conditions), marked on the chart.
+    let conditions: (String) -> CachedRead
+    let levels: GoalLevels
     let view: SavedViewChart
-    /// nil fills the space it's given (the expanded chart).
+    /// nil fills the space it's given (the compact frame, or the expanded chart).
     var height: CGFloat? = 180
     @State private var read: CachedRead?
+    @State private var goals: CachedRead?
+    @Environment(\.gridSnap) private var grid
 
     var body: some View {
         let palette = [Color(hex: "#3b82f6"), Color(hex: "#22c55e"), Color(hex: "#f59f4d")]
         let lines = read?.value.map(view.series) ?? []
+        let goalRows = goals?.value?["goals"]?.array ?? []
+        let handling = view.state["setsHandling"]?.string ?? "top"
         Group {
             if read?.value == nil {
                 Text(read?.failure == nil ? "Loading chart…" : "This chart couldn’t load.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             } else if lines.allSatisfy({ $0.series.points.isEmpty }) {
                 Text("Nothing to chart yet.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             } else if let scatter = lines.first?.series, scatter.kind == .scatter {
-                ScatterChart(series: scatter, color: palette[0]).frame(height: height)
+                // ScatterPlot's goalScales: the x metric on "x", the y metric on "y".
+                var scales: [String: String] = [:]
+                let _ = view.state["metricX"]?.string.map { scales[$0] = "x" }
+                let _ = view.state["metricY"]?.string.map { scales[$0] = "y" }
+                CompactChartFrame(caption: grid == nil ? caption(scatter.title, scatter.points) : nil) {
+                    ScatterChart(series: scatter, color: palette[0], levels: levels,
+                                 markers: GoalMarkers.markers(goalRows, scaleByMetricId: scales, setsHandling: handling))
+                }
+                .frame(height: height)
             } else {
-                TrendLinesChart(lines: lines.map { ($0.label, $0.series.points) }, palette: palette).frame(height: height)
+                // MetricTrends: each metric on its own value axis ("y0", "y1"), so a goal is marked on one of them.
+                let metricIds = trendMetricIds
+                let scales = Dictionary(metricIds.enumerated().map { ($1, "y\($0)") }, uniquingKeysWith: { first, _ in first })
+                CompactChartFrame(caption: grid == nil ? caption(lines.map(\.label).joined(separator: ", "), lines.first?.series.points ?? []) : nil) {
+                    TrendLinesChart(lines: lines.map { ($0.label, $0.series.points) }, palette: palette, levels: levels,
+                                    markers: GoalMarkers.markers(goalRows, scaleByMetricId: scales, setsHandling: handling))
+                }
+                .frame(height: height)
             }
         }
         .accessibilityLabel(lines.map(\.label).filter { !$0.isEmpty }.joined(separator: ", "))
         .task {
             guard let activityId = view.activityId else { return }
             let next = evidence(activityId)
+            let marked = conditions(activityId)
             read = next
-            await next.load()
+            goals = marked
+            async let loadEvidence: Void = next.load()
+            async let loadGoals: Void = marked.load()
+            _ = await (loadEvidence, loadGoals)
         }
+    }
+
+    /// The trend chart's metrics as the goal rules name them (the Yield line is "yield").
+    private var trendMetricIds: [String] {
+        (view.state["metrics"]?.array ?? []).compactMap(\.string).map { $0 == "__yield__" ? "yield" : $0 }
+    }
+
+    /// CompactChartFrame's caption: what the chart plots, and over how many sessions.
+    private func caption(_ title: String, _ points: [ProgressSeries.Point]) -> String {
+        let sessions = Set(points.map(\.instanceId)).count
+        return "\(title) · \(sessions) session\(sessions == 1 ? "" : "s")"
     }
 }
 
 private struct ScatterChart: View {
     let series: ProgressSeries
     let color: Color
+    let levels: GoalLevels
+    var markers: [GoalMarkers.Marker] = []
     @State private var snap = GridSnapLayout()
     @State private var selected: Int?
     @Environment(\.gridSnap) private var grid
 
     var body: some View {
+        let xs = series.points.map(\.x), ys = series.points.map(\.y)
+        // A goal with no rule on an axis stands at that axis's far edge (GoalMarkerLayer: area.right / area.top).
+        let xEdge = (xs + markers.flatMap { $0.rules.filter { $0.scaleID == "x" }.map(\.value) }).max() ?? 0
+        let yEdge = (ys + markers.flatMap { $0.rules.filter { $0.scaleID == "y" }.map(\.value) }).max() ?? 0
+        let placements = GoalMarkPlacement<Double>.place(markers, x: { $0?.value ?? xEdge }, yEdge: yEdge)
         Chart {
             ForEach(series.points) { point in
                 PointMark(x: .value(series.xLabel, point.x), y: .value(series.yLabel, point.y))
-                    .foregroundStyle(color.opacity(0.8)).symbolSize(36)
+                    .foregroundStyle(color.opacity(0.8)).symbolSize(grid == nil ? 24 : 36)
             }
+            goalMarks(placements, levels: levels)
             if let selected, series.points.indices.contains(selected) {
                 let point = series.points[selected]
                 PointMark(x: .value(series.xLabel, point.x), y: .value(series.yLabel, point.y))
@@ -351,11 +429,26 @@ private struct ScatterChart: View {
         .chartScrubbing($selected, count: series.points.count, alongX: false, enabled: grid != nil) { proxy, index in
             proxy.position(for: (series.points[index].x, series.points[index].y))
         }
-        .gridChart(snap, key: "scatter:\(series.points.count)", values: series.points.map(\.y))
+        .compactChartAxes(grid == nil, y: ys + placements.map(\.y), x: xs + placements.map(\.x))
+        .gridChart(snap, key: "scatter:\(series.points.count):\(placements.count)", values: ys + placements.map(\.y))
         .chartXScale(domain: .automatic(includesZero: false))
         .chartYScale(domain: .automatic(includesZero: false))
-        .chartXAxisLabel(series.xLabel)
-        .chartYAxisLabel(series.yLabel)
+        .modifier(AxisTitles(x: series.xLabel, y: series.yLabel, shown: grid != nil))
+    }
+}
+
+/// Axis titles on the full chart; a compact chart has none (chartDensityOptions).
+private struct AxisTitles: ViewModifier {
+    let x: String
+    let y: String
+    let shown: Bool
+
+    func body(content: Content) -> some View {
+        if shown {
+            content.chartXAxisLabel(x).chartYAxisLabel(y)
+        } else {
+            content
+        }
     }
 }
 
@@ -369,6 +462,8 @@ private struct TrendLinesChart: View {
 
     let lines: [(label: String, points: [ProgressSeries.Point])]
     let palette: [Color]
+    let levels: GoalLevels
+    var markers: [GoalMarkers.Marker] = []
     @State private var snap = GridSnapLayout()
     /// The mark touched in the expanded chart; its tooltip lists every line on that date.
     @State private var selected: Int?
@@ -384,6 +479,9 @@ private struct TrendLinesChart: View {
         let labels = lines.map(\.label)
         let colors = Array(palette.prefix(max(1, labels.count)))
         let marks = marks
+        // Over sessions there is no x rule: a goal stands at the latest session, on its value.
+        let last = marks.map(\.date).max() ?? Date()
+        let placements = GoalMarkPlacement<Date>.place(markers, x: { $0 == nil ? last : nil }, yEdge: marks.map(\.value).max() ?? 0)
         Chart {
             ForEach(marks) { mark in
                 LineMark(x: .value("Session", mark.date), y: .value("Value", mark.value), series: .value("Metric", mark.label))
@@ -392,6 +490,7 @@ private struct TrendLinesChart: View {
                     .foregroundStyle(by: .value("Metric", mark.label))
                     .symbolSize(20)
             }
+            goalMarks(placements, levels: levels)
             if let selected, marks.indices.contains(selected) {
                 let date = marks[selected].date
                 RuleMark(x: .value("Session", date))
@@ -406,8 +505,10 @@ private struct TrendLinesChart: View {
         .chartScrubbing($selected, count: marks.count, alongX: true, enabled: grid != nil) { proxy, index in
             proxy.position(forX: marks[index].date).map { CGPoint(x: $0, y: 0) }
         }
-        .gridChart(snap, key: "trend:\(marks.count)", values: marks.map(\.value))
+        .compactChartAxes(grid == nil, y: marks.map(\.value) + placements.map(\.y))
+        .gridChart(snap, key: "trend:\(marks.count):\(placements.count)", values: marks.map(\.value) + placements.map(\.y))
         .chartYScale(domain: .automatic(includesZero: false))
         .chartForegroundStyleScale(domain: labels, range: colors)
+        .chartLegend(grid == nil ? .hidden : .automatic)
     }
 }

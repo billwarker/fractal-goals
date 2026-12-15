@@ -62,10 +62,10 @@ test('a saved view shows on a goal beside its threshold chart, expands inline, a
     if (suffix === 'mobile') await page.getByRole('button', { name: 'Tree', exact: true }).click();
     const charts = page.getByRole('region', { name: 'Analytics' });
     await openGoalFromTree(page, goalName, charts);
-    await expect(charts.getByText('1 of 2', { exact: true })).toBeVisible();
+    await expect(charts.getByRole('img', { name: 'Chart 1 of 2' })).toBeVisible();
     await expect(charts.getByText(viewName, { exact: true })).toBeVisible();
     await charts.getByRole('button', { name: 'Next chart' }).click();
-    await expect(charts.getByText('2 of 2', { exact: true })).toBeVisible();
+    await expect(charts.getByRole('img', { name: 'Chart 2 of 2' })).toBeVisible();
     await expect(charts.getByTitle(/^Progress toward Heatmap Guitar/)).toBeVisible();
     // Nothing in the goal's active period yet, matching its 0 / 20 progress.
     await expect(charts.getByText('No contributing sessions yet.')).toBeVisible();

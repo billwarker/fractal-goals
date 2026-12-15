@@ -1910,9 +1910,14 @@
       "usedBy": 2,
       "imports": [],
       "webHash": "57d743aa10585421",
-      "native": null,
+      "native": "FractalUI/Analytics/ChartGoalMarkers.swift#CompactChartFrame",
       "status": "missing",
-      "verified": null,
+      "verified": {
+        "webHash": "57d743aa10585421",
+        "commit": "259740a9e5b9",
+        "method": "mapped",
+        "date": "2026-12-15"
+      },
       "stateSummary": {
         "total": 0,
         "uncovered": 0
@@ -1996,9 +2001,14 @@
         "contexts/GoalLevelsContext"
       ],
       "webHash": "3334c94a3f6b5078",
-      "native": null,
+      "native": "FractalUI/Analytics/ChartGoalMarkers.swift#GoalMarkerSymbol",
       "status": "missing",
-      "verified": null,
+      "verified": {
+        "webHash": "3334c94a3f6b5078",
+        "commit": "259740a9e5b9",
+        "method": "mapped",
+        "date": "2026-12-15"
+      },
       "stateSummary": {
         "total": 8,
         "uncovered": 7
@@ -4744,9 +4754,14 @@
         "atoms/ExpandIcon"
       ],
       "webHash": "3526974ef2f052c3",
-      "native": null,
+      "native": "FractalUI/Analytics/ChartGoalMarkers.swift#ExpandableChartFrame",
       "status": "missing",
-      "verified": null,
+      "verified": {
+        "webHash": "3526974ef2f052c3",
+        "commit": "259740a9e5b9",
+        "method": "mapped",
+        "date": "2026-12-15"
+      },
       "stateSummary": {
         "total": 4,
         "uncovered": 0
@@ -5804,7 +5819,7 @@
         "atoms/DropdownMenu",
         "common/LoadingState"
       ],
-      "webHash": "451b6aa1bec460fa",
+      "webHash": "115a5a0e224a28f7",
       "native": null,
       "status": "missing",
       "recipes": [
@@ -5831,7 +5846,7 @@
         "goalCharts/GoalChartControls",
         "goalCharts/GoalChartView"
       ],
-      "webHash": "4a33fbbd8eec23e2",
+      "webHash": "b834b7edb770bd69",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -5853,14 +5868,14 @@
         "atoms/IconButton",
         "goalCharts/AddGoalChartMenu"
       ],
-      "webHash": "d65e31af07a6472c",
+      "webHash": "dda2aeba791be3c1",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 3,
-        "uncovered": 2
+        "total": 4,
+        "uncovered": 0
       },
       "enhancements": [],
       "deviations": [],
@@ -5878,7 +5893,7 @@
         "common/LoadingState",
         "goalDetail/ConditionProgressChart"
       ],
-      "webHash": "b8021fe960e9902e",
+      "webHash": "e6c2457d73644d13",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -5902,10 +5917,13 @@
         "goalCharts/GoalChartControls",
         "goalCharts/GoalChartView"
       ],
-      "webHash": "ec46f1d3c9a39dbe",
+      "webHash": "7eee80c6bb5ff41a",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
+      "recipes": [
+        "goals.detail.charts"
+      ],
       "verified": null,
       "stateSummary": {
         "total": 1,
@@ -5947,7 +5965,7 @@
         "goalDetail/ActivityMiniCard",
         "goalDetail/InlineGroupCreator"
       ],
-      "webHash": "337eea6a860e843b",
+      "webHash": "2977fa8ab534d1dc",
       "native": "FractalUI/Goals/GoalActivitiesView.swift#GoalActivitiesView",
       "status": "partial",
       "recipes": [
@@ -5975,7 +5993,7 @@
         "atoms/Button",
         "atoms/Switch"
       ],
-      "webHash": "966a26e9b618ee7d",
+      "webHash": "a4d8d14b8d35f195",
       "native": null,
       "coveredBy": "goalDetail/ActivityAssociator",
       "status": "partial",
@@ -5997,7 +6015,7 @@
         "atoms/CloseIcon",
         "atoms/InheritanceArrowIcon"
       ],
-      "webHash": "5588d60af3c59d6b",
+      "webHash": "cd8fcc762571f935",
       "native": null,
       "coveredBy": "goalDetail/ActivityAssociator",
       "status": "partial",
@@ -6184,9 +6202,12 @@
         "contexts/TimezoneContext",
         "goalDetail/GoalTimelineFeed"
       ],
-      "webHash": "591c52f0819fbb1a",
+      "webHash": "1bf6be31cbea88ca",
       "native": "FractalUI/Goals/GoalTimelineView.swift#GoalTimelineView",
       "status": "partial",
+      "recipes": [
+        "goals.detail.timeline"
+      ],
       "verified": {
         "webHash": "c302308f1604da25",
         "commit": "8c3e4b69ad6d",
@@ -6209,7 +6230,7 @@
         "atoms/Button",
         "goals/CompletionNoteFields"
       ],
-      "webHash": "c33ea38cd4a5637b",
+      "webHash": "594fd4ebd590a0a5",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -6230,7 +6251,7 @@
         "atoms/Button",
         "common/SidePaneNotePanel"
       ],
-      "webHash": "17ca69a2ea283ede",
+      "webHash": "da67556d3c1f5d8e",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -6322,7 +6343,7 @@
       "imports": [
         "atoms/Button"
       ],
-      "webHash": "c883346997bb7c83",
+      "webHash": "e7c7f8a9344e63ef",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -6395,7 +6416,7 @@
         "goalDetail/GoalReviewBanner",
         "goalDetail/GoalReviewForm"
       ],
-      "webHash": "b706ac71c9b6f264",
+      "webHash": "b4e707bc333ae74d",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -6506,7 +6527,7 @@
         "atoms/ModalBackdrop",
         "atoms/Select"
       ],
-      "webHash": "15b2c7b119ad4759",
+      "webHash": "3e5d62b437aad09c",
       "native": null,
       "coveredBy": "goalDetail/ActivityAssociator",
       "status": "partial",
@@ -6963,6 +6984,9 @@
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
+      "recipes": [
+        "goals.detail.sequence"
+      ],
       "verified": null,
       "stateSummary": {
         "total": 33,

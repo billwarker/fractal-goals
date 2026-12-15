@@ -88,47 +88,10 @@ struct GoalDetailView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .background(Palette.appBackground)
-                switch screen {
-                case .goal:
-                    switch model.tab {
-                    case .notes: composer
-                    case .timeline: EmptyView()
-                    case .activities:
-                        if picking, let activities {
-                            footerRow {
-                                footerButton("Cancel", color: color, filled: false) {
-                                    pickingActivityIds = []
-                                    picking = false
-                                }
-                                footerButton("Clear", color: color, filled: false) {
-                                    pickingActivityIds = []
-                                }
-                                .disabled(pickingActivityIds.isEmpty)
-                                .opacity(pickingActivityIds.isEmpty ? 0.5 : 1)
-                                footerButton("Add Selected", color: color, filled: true) {
-                                    let ids = Array(pickingActivityIds)
-                                    guard !ids.isEmpty else { return }
-                                    run {
-                                        try await activities.associate(ids)
-                                        activities.show("Added \(ids.count) item\(ids.count == 1 ? "" : "s")")
-                                        pickingActivityIds = []
-                                        picking = false
-                                    }
-                                }
-                                .disabled(pickingActivityIds.isEmpty)
-                                .opacity(pickingActivityIds.isEmpty ? 0.5 : 1)
-                            }
-                        } else {
-                            footerRow { footerButton("+ Associate Activities", color: color, filled: false) { pickingActivityIds = []; picking = true } }
-                        }
-                    default: footer(color: color)
-                    }
-                case .complete, .uncomplete: confirmFooter(color: color)
-                case .edit, .create: formFooter(color: color)
-                case .review:
-                    reviewFooter(color: color)
-                case .levelPicker: EmptyView()
-                default: optionsFooter(color: color)
+                // The footer steps aside while the keyboard is up (the field being typed in has the room), except
+                // the Notes tab's composer, which is that field.
+                if !KeyboardAssist.shared.visible || (screen == .goal && model.tab == .notes) {
+                    footerFor(color: color)
                 }
             }
         }
@@ -307,10 +270,11 @@ struct GoalDetailView: View {
                                                 : levels.secondaryColor(for: goal, dark: dark)),
                          isSmart: model.isSmart, size: 28)
                     .frame(width: 28, height: 28)
-                Text(screen == .create ? (formValues.name.isEmpty ? "New Goal" : formValues.name) : model.name)
-                    .font(Metric.font("2xl", weight: .bold)).foregroundStyle(text)
-                    .lineLimit(1).truncationMode(.tail)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                // A name too long for the line pans to its end and back, as on the web (PanningText).
+                FGPanningText(screen == .create ? (formValues.name.isEmpty ? "New Goal" : formValues.name) : model.name,
+                              font: Metric.font("2xl", weight: .bold))
+                    .foregroundStyle(text)
+                    .accessibilityAddTraits(.isHeader)
                 Button(action: close) {
                     FGIcon(WebIcons.close, size: 20)
                         .foregroundStyle(Palette.textSecondary)
@@ -542,6 +506,52 @@ struct GoalDetailView: View {
         .padding(Metric.spacing("lg"))
         .background(ThemeColor("color-bg-sidebar"))
         .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
+    }
+
+    /// What the footer holds on each screen and tab.
+    @ViewBuilder private func footerFor(color: String) -> some View {
+        switch screen {
+        case .goal:
+            switch model.tab {
+            case .notes: composer
+            case .timeline: EmptyView()
+            case .activities:
+                if picking, let activities {
+                    footerRow {
+                        footerButton("Cancel", color: color, filled: false) {
+                            pickingActivityIds = []
+                            picking = false
+                        }
+                        footerButton("Clear", color: color, filled: false) {
+                            pickingActivityIds = []
+                        }
+                        .disabled(pickingActivityIds.isEmpty)
+                        .opacity(pickingActivityIds.isEmpty ? 0.5 : 1)
+                        footerButton("Add Selected", color: color, filled: true) {
+                            let ids = Array(pickingActivityIds)
+                            guard !ids.isEmpty else { return }
+                            run {
+                                try await activities.associate(ids)
+                                activities.show("Added \(ids.count) item\(ids.count == 1 ? "" : "s")")
+                                pickingActivityIds = []
+                                picking = false
+                            }
+                        }
+                        .disabled(pickingActivityIds.isEmpty)
+                        .opacity(pickingActivityIds.isEmpty ? 0.5 : 1)
+                    }
+                } else {
+                    footerRow { footerButton("+ Associate Activities", color: color, filled: false) { pickingActivityIds = []; picking = true } }
+                }
+            default: footer(color: color)
+            }
+        case .complete, .uncomplete: confirmFooter(color: color)
+        case .edit, .create: formFooter(color: color)
+        case .review:
+            reviewFooter(color: color)
+        case .levelPicker: EmptyView()
+        default: optionsFooter(color: color)
+        }
     }
 
     // MARK: The footer (GoalDetailModalFooter.jsx)

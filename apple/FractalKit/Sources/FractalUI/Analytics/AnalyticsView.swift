@@ -710,7 +710,8 @@ struct AnalyticsChart: View {
         } else {
             let chart = model.savedChart
             if chart.drawsNatively {
-                SavedViewChartView(evidence: model.activityEvidence, view: chart, height: 240).id(model.activityId)
+                SavedViewChartView(evidence: model.activityEvidence, conditions: model.goalConditions, levels: model.levels,
+                                   view: chart, height: 240).id(model.activityId)
             } else {
                 empty("Choose an activity with metrics to chart.")
             }

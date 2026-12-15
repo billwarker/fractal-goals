@@ -275,6 +275,13 @@ struct TreeNode<Icon: View>: View {
     }
 }
 
+/// The spans of a session's bracket that its activity nodes stand on, from the bracket's top.
+struct BracketGaps: PreferenceKey {
+    static let space = "session-bracket"
+    static let defaultValue: [ClosedRange<CGFloat>] = []
+    static func reduce(value: inout [ClosedRange<CGFloat>], nextValue: () -> [ClosedRange<CGFloat>]) { value += nextValue() }
+}
+
 /// A run of one session's notes: the session's node on the rail and its badge, then its notes on a
 /// bracket in its colour, a note's activity on a lightning node on that bracket.
 struct SessionGroupRow: View {
@@ -314,8 +321,15 @@ struct SessionGroupRow: View {
                 }
             }
             .padding(.leading, Rail.grid)
-            .background(alignment: .leading) {
-                Rectangle().fill(ColorMix(tint, 45, "transparent")).frame(width: 2).offset(x: -1)
+            .coordinateSpace(.named(BracketGaps.space))
+            // .sessionNotes::before: the bracket, broken around each activity's node on it (useTimelineLineGaps).
+            .backgroundPreferenceValue(BracketGaps.self) { gaps in
+                GeometryReader { box in
+                    Rail.Line(gaps: gaps.map { ($0.lowerBound, $0.upperBound) })
+                        .stroke(ColorMix(tint, 45, "transparent"), lineWidth: 2)
+                        .frame(width: 2, height: box.size.height)
+                        .offset(x: -1)
+                }
             }
         }
         .padding(.top, Metric.spacing("2xs"))
@@ -367,9 +381,18 @@ struct ActivityBranchView: View {
         }
         .overlay(alignment: .topLeading) {
             TreeNode(color: "color-text-secondary") { LightningIcon().fill(Palette.textSecondary).frame(width: 12, height: 12) }
-                .offset(x: -Rail.grid - Rail.treeNode / 2, y: grouped ? 10 : 14)
+                .offset(x: -Rail.grid - Rail.treeNode / 2, y: nodeTop)
+        }
+        // Where the node stands on the session's bracket, so the bracket breaks around it.
+        .background {
+            GeometryReader { box in
+                let top = box.frame(in: .named(BracketGaps.space)).minY + nodeTop
+                Color.clear.preference(key: BracketGaps.self, value: [(top - Rail.nodeGap)...(top + Rail.treeNode + Rail.nodeGap)])
+            }
         }
     }
+
+    private var nodeTop: CGFloat { run.notes.count > 1 ? 10 : 14 }
 
     /// The instance's values with no single note's set marked.
     static func withoutSet(_ note: JSONValue) -> JSONValue {

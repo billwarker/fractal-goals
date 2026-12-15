@@ -65,16 +65,16 @@ describe('GoalChartsCarousel', () => {
         expect(screen.getByTestId('chart-view')).toHaveTextContent('view:v1');
         expect(screen.getByTestId('chart-view')).toHaveAttribute('data-density', 'compact');
         expect(screen.getByText('Bench trend')).toBeInTheDocument();
-        expect(screen.getByText('1 of 3')).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: 'Chart 1 of 3' })).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole('button', { name: 'Next chart' }));
         expect(screen.getByTestId('chart-view')).toHaveTextContent('view:v2');
-        expect(screen.getByText('2 of 3')).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: 'Chart 2 of 3' })).toBeInTheDocument();
 
         fireEvent.keyDown(screen.getByRole('region', { name: 'Analytics' }), { key: 'ArrowRight' });
-        expect(screen.getByText('3 of 3')).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: 'Chart 3 of 3' })).toBeInTheDocument();
         fireEvent.keyDown(screen.getByRole('region', { name: 'Analytics' }), { key: 'ArrowRight' });
-        expect(screen.getByText('1 of 3')).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: 'Chart 1 of 3' })).toBeInTheDocument();
         fireEvent.keyDown(screen.getByRole('region', { name: 'Analytics' }), { key: 'ArrowLeft' });
         expect(readRememberedChart('goal-1')).toBe('condition_progress');
     });
@@ -82,7 +82,7 @@ describe('GoalChartsCarousel', () => {
     it('opens on the remembered chart', () => {
         window.localStorage.setItem('fractal-goals:goal-chart:goal-1', 'view:v2');
         renderCarousel();
-        expect(screen.getByText('2 of 3')).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: 'Chart 2 of 3' })).toBeInTheDocument();
     });
 
     it('removes attached views but never the default chart', () => {

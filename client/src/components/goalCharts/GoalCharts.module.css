@@ -6,14 +6,16 @@
 }
 
 .header {
+    /* One line, as on the iPhone: the heading, then the pager and Add chart at the end. */
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: var(--spacing-xs) var(--spacing-md);
+    gap: var(--spacing-sm);
     min-width: 0;
 }
 
 .heading {
+    flex: 1 1 auto;
     font-size: var(--font-size-xs);
     font-weight: bold;
     color: var(--color-text-primary);
@@ -60,12 +62,21 @@
     gap: var(--spacing-2xs);
 }
 
-.count {
-    min-width: 3.5em;
-    text-align: center;
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-    font-variant-numeric: tabular-nums;
+.dots {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+.dot {
+    width: 6px; /* one-off: the pager dot, as the iPhone draws it */
+    height: 6px; /* one-off: the pager dot, as the iPhone draws it */
+    border-radius: 50%;
+    background: var(--color-border);
+}
+
+.dotCurrent {
+    background: var(--color-brand-primary);
 }
 
 .actions {

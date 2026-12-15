@@ -1,3 +1,4 @@
+import { useSoftKeyboardVisible } from '../../hooks/useKeyboardAssist';
 import Button from '../atoms/Button';
 import SidePaneNotePanel from '../common/SidePaneNotePanel';
 import styles from '../GoalDetailModal.module.css';
@@ -51,6 +52,10 @@ function GoalDetailModalFooter({
     displayGoalSecondaryColor,
     completedTextColor,
 }) {
+    // While the on-screen keyboard is up, the footer steps aside for the field being typed in (as on the
+    // iPhone); the note composer is that field, so it stays.
+    const keyboardVisible = useSoftKeyboardVisible();
+    if (keyboardVisible && !showGoalNoteComposer) return null;
     const footerShellStyle = showCompletionConfirmFooter
         ? {
             '--completion-accent': completionConfirmAccentColor,

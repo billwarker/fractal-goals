@@ -1,6 +1,6 @@
 {
   "about": "Hand-set sizes and colours per FractalUI file (apple/scripts/check-native-literals.mjs). Budgets only fall.",
-  "total": 1049,
+  "total": 1041,
   "files": {
     "apple/FractalKit/Sources/FractalUI/Activities/ActivitiesView.swift": 16,
     "apple/FractalKit/Sources/FractalUI/Activities/ActivitySheets.swift": 23,
@@ -18,9 +18,9 @@
     "apple/FractalKit/Sources/FractalUI/Components/SyncIndicator.swift": 8,
     "apple/FractalKit/Sources/FractalUI/Components/WebComponents.swift": 10,
     "apple/FractalKit/Sources/FractalUI/Components/WebModal.swift": 5,
-    "apple/FractalKit/Sources/FractalUI/Goals/GoalActivitiesView.swift": 41,
-    "apple/FractalKit/Sources/FractalUI/Goals/GoalChartsCarousel.swift": 19,
-    "apple/FractalKit/Sources/FractalUI/Goals/GoalDetailScreens.swift": 48,
+    "apple/FractalKit/Sources/FractalUI/Goals/GoalActivitiesView.swift": 37,
+    "apple/FractalKit/Sources/FractalUI/Goals/GoalChartsCarousel.swift": 18,
+    "apple/FractalKit/Sources/FractalUI/Goals/GoalDetailScreens.swift": 45,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalDetailView.swift": 59,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalFormView.swift": 25,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalTimelineView.swift": 36,

@@ -4,12 +4,18 @@ import Input from '../atoms/Input';
 import { useTimezone } from '../../contexts/TimezoneContext';
 import { resolveGoalLevel, useGoalLevels } from '../../contexts/GoalLevelsContext';
 import { useGoalActivityHeatmap } from '../../hooks/useGoalActivityHeatmap';
+import { formatDuration } from '../../utils/chartFormat';
 import CalendarHeatmap from '../common/CalendarHeatmap';
 import { heatmapIntensity } from '../common/calendarHeatmapModel';
 import LoadingState from '../common/LoadingState';
 import GoalTimelineFeed from './GoalTimelineFeed';
 import styles from './GoalActivityHeatmap.module.css';
 import calendarStyles from '../common/CalendarHeatmap.module.css';
+
+/** " · 3h 20m on activities": the time logged on the goal's activities, left out under a minute. */
+export function timeSpent(seconds) {
+    return Number(seconds) >= 60 ? ` · ${formatDuration(seconds)} on activities` : '';
+}
 
 function dayLabel(day) {
     return `${day.date} · ${day.activities} completed activit${day.activities === 1 ? 'y' : 'ies'} · ${day.events} event${day.events === 1 ? '' : 's'}${day.milestones ? ` · ${day.milestones} milestone${day.milestones === 1 ? '' : 's'}` : ''}${day.paused ? ' · Goal paused' : ''}`;
@@ -75,7 +81,7 @@ function GoalActivityCalendar({ rootId, goalId, goal, timezone, goalColor, snaps
                                     <span role="img" aria-label="Outline: goal paused on this day" title="Outline: goal paused on this day"><i className={styles.pausedMarker} aria-hidden="true" />Paused</span>
                                 </div>
                             </div>
-                            <p className={styles.summary} aria-live="polite" aria-atomic="true">{displayedDay ? dayLabel(displayedDay) : <>{data.work_days} days with recorded work · {data.total_activities} completed activities</>}
+                            <p className={styles.summary} aria-live="polite" aria-atomic="true">{displayedDay ? dayLabel(displayedDay) : <>{data.work_days} days with recorded work · {data.total_activities} completed activities{timeSpent(data.total_duration_seconds)}</>}
                             </p>
                         </>
                     ) : null)}

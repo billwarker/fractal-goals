@@ -202,6 +202,11 @@ extension GoalDetailModel {
     /// GET /goals/{id}/condition/evidence: the sessions that count toward the threshold in its active period.
     public func makeConditionEvidence() -> CachedRead { CachedRead(app: app, path: "\(rootId)/goals/\(goalId)/condition/evidence") }
 
+    /// GET /{root}/goals/conditions?activity_id=: the goals on an activity, marked on its charts (GoalMarkers).
+    public func makeGoalConditions(activityId: String) -> CachedRead {
+        CachedRead(app: app, path: "\(rootId)/goals/conditions", query: ["activity_id": activityId])
+    }
+
     /// GET /roots/{root}/dashboards: the saved views that could be added.
     public func makeAnalyticsViews() -> CachedRead { CachedRead(app: app, path: "roots/\(rootId)/dashboards") }
 

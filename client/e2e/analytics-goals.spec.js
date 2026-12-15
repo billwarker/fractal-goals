@@ -44,6 +44,8 @@ test('right-clicking an Activity Totals bar sets a goal from that point', async 
     if (await levelChoice.count()) await levelChoice.first().click();
     await dialog.locator('#goal-name').fill(`Practise more ${suffix}`);
     const createdResponse = page.waitForResponse((response) => response.url().endsWith(`/api/${root}/goals`) && response.request().method() === 'POST');
+    // The goal modal's footer steps aside while a field has the keyboard; leave the field first.
+    await page.evaluate(() => document.activeElement?.blur());
     await page.getByRole('button', { name: 'Create', exact: true }).click();
     expect((await createdResponse).ok()).toBeTruthy();
     await expect(page.getByRole('dialog', { name: `Practise more ${suffix}` })).toBeVisible();
@@ -158,13 +160,15 @@ test('Set goal mode extends the axes for a goal beyond the data, and leaves no t
     const goalName = `Hold it better ${suffix}`;
     await dialog.locator('#goal-name').fill(goalName);
     const created = page.waitForResponse((response) => response.url().endsWith(`/api/${root}/goals`) && response.request().method() === 'POST');
+    // The goal modal's footer steps aside while a field has the keyboard; leave the field first.
+    await page.evaluate(() => document.activeElement?.blur());
     await page.getByRole('button', { name: 'Create', exact: true }).click();
     expect((await created).ok()).toBeTruthy();
 
     // The goal opens on the open saved view itself, not a copy, with the goal marked on it.
     const details = page.getByRole('dialog', { name: goalName });
     const goalCharts = details.getByRole('region', { name: 'Analytics' });
-    await expect(goalCharts.getByText('1 of 2', { exact: true })).toBeVisible();
+    await expect(goalCharts.getByRole('img', { name: 'Chart 1 of 2' })).toBeVisible();
     await expect(goalCharts.getByText(viewName, { exact: true })).toBeVisible();
     await expect(goalCharts.getByTitle(new RegExp(`^${goalName} \\(`))).toBeVisible();
     const views = await page.evaluate(async ({ root, token }) => (await (await fetch(
@@ -259,11 +263,13 @@ test('a goal from an unsaved chart gets that chart, saved under its name and sho
     if (await levelChoice.count()) await levelChoice.first().click();
     const goalName = `Saved chart goal ${suffix}`;
     await dialog.locator('#goal-name').fill(goalName);
+    // The goal modal's footer steps aside while a field has the keyboard; leave the field first.
+    await page.evaluate(() => document.activeElement?.blur());
     await page.getByRole('button', { name: 'Create', exact: true }).click();
 
     const details = page.getByRole('dialog', { name: goalName });
     const goalCharts = details.getByRole('region', { name: 'Analytics' });
-    await expect(goalCharts.getByText('1 of 2', { exact: true })).toBeVisible();
+    await expect(goalCharts.getByRole('img', { name: 'Chart 1 of 2' })).toBeVisible();
     await expect(goalCharts.getByText(goalName, { exact: true })).toBeVisible();
     await goalCharts.getByRole('button', { name: 'Next chart' }).click();
     await expect(goalCharts.getByTitle(/^Progress toward/)).toBeVisible();
@@ -375,6 +381,8 @@ test('Metric Trends offers Set goal with one metric showing, and not with two', 
     const goalName = `Yield goal ${suffix}`;
     await dialog.locator('#goal-name').fill(goalName);
     const created = page.waitForResponse((response) => response.url().endsWith(`/api/${root}/goals`) && response.request().method() === 'POST');
+    // The goal modal's footer steps aside while a field has the keyboard; leave the field first.
+    await page.evaluate(() => document.activeElement?.blur());
     await page.getByRole('button', { name: 'Create', exact: true }).click();
     expect((await created).ok()).toBeTruthy();
     const details = page.getByRole('dialog', { name: goalName });
@@ -638,6 +646,8 @@ test('a goal can be set from an expanded Progress chart on a session', async ({ 
     const goalName = 'Goal from progress';
     await dialog.locator('#goal-name').fill(goalName);
     const created = page.waitForResponse((response) => response.url().endsWith(`/api/${root}/goals`) && response.request().method() === 'POST');
+    // The goal modal's footer steps aside while a field has the keyboard; leave the field first.
+    await page.evaluate(() => document.activeElement?.blur());
     await page.getByRole('button', { name: 'Create', exact: true }).click();
     const goal = await (await created).json();
     expect(goal.condition.rules[0].metric_definition_id).toBe(metricId);
@@ -735,6 +745,8 @@ test('a goal’s progress chart marks the goal and sets new ones', async ({ page
     const goalName = 'Goal from goal chart';
     await dialog.locator('#goal-name').fill(goalName);
     const created = page.waitForResponse((response) => response.url().endsWith(`/api/${root}/goals`) && response.request().method() === 'POST');
+    // The goal modal's footer steps aside while a field has the keyboard; leave the field first.
+    await page.evaluate(() => document.activeElement?.blur());
     await page.getByRole('button', { name: 'Create', exact: true }).click();
     const goal = await (await created).json();
     expect(goal.condition.rules[0].metric_definition_id).toBe(metricId);

@@ -17,6 +17,33 @@ struct SharedModelCaseTests {
         return value
     }
 
+    /// utils/goalConditionLines.js's goalMarkers and goalChartMarkers, over tests/fixtures/goal_marker_cases.json.
+    @Test func goalMarkersMatchTheWeb() {
+        for testCase in Self.load("goal_marker_cases.json")["cases"]?.array ?? [] {
+            let goals = testCase["goals"]?.array ?? []
+            let scales = (testCase["scales"]?.object ?? [:]).compactMapValues(\.string)
+            let handling = testCase["setsHandling"]?.string ?? "top"
+            let markers: [GoalMarkers.Marker]
+            if let goalId = testCase["goalId"]?.string {
+                let series = (testCase["series"]?.array ?? []).map { row in
+                    (id: row["id"]?.string ?? "", threshold: row["threshold"]?.number, op: row["operator"]?.string)
+                }
+                markers = GoalMarkers.chartMarkers(goals, goalId: goalId, scaleByMetricId: scales, setsHandling: handling, series: series)
+            } else {
+                markers = GoalMarkers.markers(goals, scaleByMetricId: scales, setsHandling: handling)
+            }
+            let expected = (testCase["expected"]?.array ?? []).map { marker in
+                (marker["key"]?.string ?? "", (marker["rules"]?.array ?? []).map { rule in
+                    GoalMarkers.Rule(scaleID: rule["scaleID"]?.string ?? "", value: rule["value"]?.number ?? .nan,
+                                     symbol: rule["symbol"]?.string ?? "", metricId: rule["metricId"]?.string ?? "")
+                })
+            }
+            let name = testCase["name"]?.string ?? ""
+            #expect(markers.map(\.key) == expected.map(\.0), "\(name)")
+            #expect(markers.map(\.rules) == expected.map(\.1), "\(name)")
+        }
+    }
+
     @Test func plansMatchPrescriptionModel() {
         let cases = Self.load("prescription_cases.json")
         for step in cases["steps"]?.array ?? [] {
