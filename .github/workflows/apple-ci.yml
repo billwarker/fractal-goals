@@ -106,18 +106,13 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      # restore + save rather than actions/cache, which only saves when the whole job passes.
+      # restore + save rather than actions/cache, which only saves when the whole job passes. (DerivedData isn't
+      # cached: it saved under 4 minutes of a cold build, and runs with it restored hung the simulator.)
       - uses: actions/cache/restore@v4
         id: tools
         with:
           path: apple/Tools/.build
           key: swift-tools-${{ runner.os }}-xcode27.2-${{ hashFiles('apple/Tools/Package.resolved') }}
-      - uses: actions/cache/restore@v4
-        id: derived
-        with:
-          path: apple/.build/gallery/derived
-          # One entry per toolchain and dependencies, not per commit: a few GB each, in a 10 GB cache.
-          key: derived-${{ github.job }}-xcode27.2-${{ hashFiles('apple/Tools/Package.resolved', 'apple/FractalKit/Package.resolved', 'apple/App/project.yml') }}
       - name: Build the web client the app embeds
         working-directory: client
         run: |
@@ -127,8 +122,6 @@ jobs:
         run: |
           swift build --package-path apple/Tools -c release --product xcodegen
           (cd apple/App && ../Tools/.build/release/xcodegen generate)
-          # A restored DerivedData must not claim this checkout is built (the capture scripts' stamps).
-          rm -f apple/.build/gallery/derived/.built-* apple/.build/gallery/derived/.recipes-server-*
       - uses: actions/cache/save@v4
         if: steps.tools.outputs.cache-hit != 'true'
         with:
@@ -163,24 +156,13 @@ jobs:
             -retry-tests-on-failure -test-iterations 2 \
             -resultBundlePath ../.build/iphone-app-tests.xcresult \
             CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} > ../.build/iphone-app-tests.log 2>&1 \
-            || { grep -E "error: -\[|: error:|Test Case .* failed|Failing tests:|^\s+[A-Za-z]+Tests\." ../.build/iphone-app-tests.log; \
+            || { grep -E "error: -\[|: error:|Test Case .* failed|Failing tests:|^\s+[A-Za-z]+Tests\." ../.build/iphone-app-tests.log || true; \
                  tail -60 ../.build/iphone-app-tests.log; exit 1; }
           tail -40 ../.build/iphone-app-tests.log
           # Passed on the retry: listed, not hidden.
           if grep -qE "Test Case .* failed" ../.build/iphone-app-tests.log; then
             { echo "### UI tests that failed once, then passed"; grep -E "Test Case .* failed" ../.build/iphone-app-tests.log | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
           fi
-      # Saved even when tests fail: the build is what the next run reuses.
-      - uses: actions/cache/save@v4
-        if: always() && steps.derived.outputs.cache-primary-key != '' && steps.derived.outputs.cache-hit != 'true'
-        with:
-          # Not the capture scripts' "built" stamps: restored newer than the checkout, they'd skip a needed build.
-          path: |
-            apple/.build/gallery/derived
-            !apple/.build/gallery/derived/Logs
-            !apple/.build/gallery/derived/.built-*
-            !apple/.build/gallery/derived/.recipes-server-*
-          key: ${{ steps.derived.outputs.cache-primary-key }}
       # Tier 1 (planning/iphone-component-parity-system-2026-11-30.md): the iPhone primitives against the
       # web's, specimen by specimen. Scores may only rise (apple/component-scores.json).
       - name: Components match the web (gallery diff)
@@ -257,20 +239,14 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      # restore + save rather than actions/cache, which only saves when the whole job passes.
+      # restore + save rather than actions/cache, which only saves when the whole job passes. (DerivedData isn't
+      # cached: it saved under 4 minutes of a cold build, and runs with it restored hung the simulator.)
       - uses: actions/cache/restore@v4
         id: tools
         if: steps.filter.outputs.changed == 'true'
         with:
           path: apple/Tools/.build
           key: swift-tools-${{ runner.os }}-xcode27.2-${{ hashFiles('apple/Tools/Package.resolved') }}
-      - uses: actions/cache/restore@v4
-        id: derived
-        if: steps.filter.outputs.changed == 'true'
-        with:
-          path: apple/.build/gallery/derived
-          # One entry per toolchain and dependencies, not per commit: a few GB each, in a 10 GB cache.
-          key: derived-${{ github.job }}-xcode27.2-${{ hashFiles('apple/Tools/Package.resolved', 'apple/FractalKit/Package.resolved', 'apple/App/project.yml') }}
       - name: Build web client and install Playwright
         if: steps.filter.outputs.changed == 'true'
         working-directory: client
@@ -283,8 +259,6 @@ jobs:
         run: |
           swift build --package-path apple/Tools -c release --product xcodegen
           (cd apple/App && ../Tools/.build/release/xcodegen generate)
-          # A restored DerivedData must not claim this checkout is built (the capture scripts' stamps).
-          rm -f apple/.build/gallery/derived/.built-* apple/.build/gallery/derived/.recipes-server-*
       - uses: actions/cache/save@v4
         if: steps.tools.outputs.cache-hit != 'true' && steps.filter.outputs.changed == 'true'
         with:
@@ -314,17 +288,6 @@ jobs:
         if: steps.filter.outputs.changed == 'true'
         working-directory: client
         run: npm run parity:affected -- --run --since ${{ steps.filter.outputs.base }}
-      # Saved even when tests fail: the build is what the next run reuses.
-      - uses: actions/cache/save@v4
-        if: always() && steps.derived.outputs.cache-primary-key != '' && steps.derived.outputs.cache-hit != 'true' && steps.filter.outputs.changed == 'true'
-        with:
-          # Not the capture scripts' "built" stamps: restored newer than the checkout, they'd skip a needed build.
-          path: |
-            apple/.build/gallery/derived
-            !apple/.build/gallery/derived/Logs
-            !apple/.build/gallery/derived/.built-*
-            !apple/.build/gallery/derived/.recipes-server-*
-          key: ${{ steps.derived.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v4
         if: failure() && steps.filter.outputs.changed == 'true'
         with:

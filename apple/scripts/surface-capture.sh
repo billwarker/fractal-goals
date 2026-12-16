@@ -88,7 +88,11 @@ waited=0
 until [ -f "$OUT/done" ]; do
   sleep 1
   waited=$((waited + 1))
-  if [ "$waited" -ge 600 ]; then echo "The recipes didn't finish in 10 minutes" >&2; exit 1; fi
+  if [ "$waited" -ge 600 ]; then
+    # What the app was showing when it stuck, for the artifact.
+    xcrun simctl io "${UDID:-$DEVICE}" screenshot "$OUT/stuck.png" >/dev/null 2>&1 || true
+    echo "The recipes didn't finish in 10 minutes (the screen then: $OUT/stuck.png)" >&2; exit 1
+  fi
 done
 xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" 2>/dev/null || true
 if [ -f "$OUT/error.txt" ]; then echo "The recipe driver stopped: $(cat "$OUT/error.txt")" >&2; exit 1; fi
