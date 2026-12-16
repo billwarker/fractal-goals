@@ -29,6 +29,13 @@ public final class GoalsModel {
     /// of the server when online, else the last answer this phone kept.
     public private(set) var evidence: Set<String> = []
     public private(set) var activeLineage: Set<String> = []
+    /// Bumped by every rebuild. The tree's node layers compare it, so a pan or zoom never rebuilds them.
+    public private(set) var revision = 0
+    /// Bumped only when the goals drawn change (not how they look): the canvases measure and fit again then.
+    public private(set) var layoutRevision = 0
+    /// Bumped when the goals themselves change (a sync, an edit): what each node says comes from them.
+    @ObservationIgnored private var goalsVersion = 0
+    @ObservationIgnored private var drawnIds: [String] = []
     /// Hierarchy (phones' default) or tree; kept per device, as the web keeps goalsViewMode.
     public var mode: ViewMode {
         didSet { UserDefaults.standard.set(mode.rawValue, forKey: "goals_view_mode:\(rootId)") }
@@ -114,6 +121,7 @@ public final class GoalsModel {
         do {
             for try await entities in mirror.observe("goal", rootId: rootId) {
                 goals = entities.map(\.data)
+                goalsVersion += 1
                 levels = app.goalLevels(rootId: rootId)
                 rebuildSoon()
             }
@@ -179,6 +187,46 @@ public final class GoalsModel {
         return positions
     }
 
+    @ObservationIgnored private var extentCache: [String: CGRect] = [:]
+
+    /// The hierarchy layout's extent: every node's box (`nodeWidth` across, a row high), from the left of the
+    /// step numbers and connectors; once per tree.
+    public func hierarchyExtent(nodeWidth: Double) -> CGRect {
+        let key = "hierarchy:\(nodeWidth)"
+        if let cached = extentCache[key] { return cached }
+        typealias Layout = GoalTree.HierarchyLayout
+        let nodes = tree?.nodes ?? []
+        let depth = Double(nodes.map(\.depth).max() ?? 0), rows = Double(nodes.map(\.row).max() ?? 0)
+        let extent = CGRect(x: 0, y: 0, width: Layout.origin.x + depth * Layout.indent + nodeWidth,
+                            height: Layout.origin.y + (rows + 1) * Layout.rowHeight)
+        extentCache[key] = extent
+        return extent
+    }
+
+    /// What the hierarchy draws (the view measures it, from the goals' text): once per tree and `key` (the node
+    /// width and text size it was measured at).
+    public func hierarchyDrawnBounds(key: String, measure: () -> CGRect) -> CGRect {
+        // Kept across rebuilds that show the same goals saying the same things (a new lineage only recolours them).
+        let key = "\(layoutRevision)|\(goalsVersion)|\(key)"
+        if let cached = drawnBoundsCache, cached.key == key { return cached.bounds }
+        let bounds = Perf.measure("goals.measure") { measure() }
+        drawnBoundsCache = (key, bounds)
+        return bounds
+    }
+
+    @ObservationIgnored private var drawnBoundsCache: (key: String, bounds: CGRect)?
+
+    /// The tree layout's extent: every node's layout box; once per tree and size.
+    public func treeExtent(_ dimensions: TreeLayout.Dimensions) -> CGRect {
+        let key = "tree:\(dimensions.width)x\(dimensions.height)"
+        if let cached = extentCache[key] { return cached }
+        let positions = treePositions(dimensions).values
+        let extent = CGRect(x: 0, y: 0, width: (positions.map(\.x).max() ?? 0) + dimensions.width,
+                            height: (positions.map(\.y).max() ?? 0) + dimensions.height)
+        extentCache[key] = extent
+        return extent
+    }
+
     private enum EdgesKey: Equatable {
         case hierarchy
         case tree(TreeLayout.Dimensions)
@@ -223,13 +271,21 @@ public final class GoalsModel {
         defer { Perf.end(timing) }
         treePositionsCache = nil
         edgesCache = nil
+        extentCache = [:]
+        revision += 1
         guard !goals.isEmpty else { tree = nil; activeLineage = []; return }
         if scopedProgramId != nil && !programsLoaded { return }
         let full = GoalTree(rootId: rootId, goals: goals, levels: levels, settings: .init())
         activeLineage = full.activeLineage(evidence: evidence)
         let scope = scopedProgram.map { scopedGoalIds(for: $0.program) }
-        tree = GoalTree(rootId: rootId, goals: goals, levels: levels, settings: settings,
-                        activeLineage: activeLineage, scopedGoalIds: scope)
+        let next = GoalTree(rootId: rootId, goals: goals, levels: levels, settings: settings,
+                            activeLineage: activeLineage, scopedGoalIds: scope)
+        let ids = next.nodes.map(\.id)
+        if ids != drawnIds {
+            drawnIds = ids
+            layoutRevision += 1
+        }
+        tree = next
     }
 
     /// FlowTree.jsx's empty states, when the tree draws no goals: the scoped program's, else hiding inactive
@@ -263,8 +319,54 @@ public final class GoalsModel {
         GoalTiming.today(in: app.timeZone)
     }
 
+    /// What a node shows besides its name, worked out once per rebuild (and again when the day changes), so drawing
+    /// a node reads it rather than formatting dates.
+    public struct NodeDisplay: Sendable, Equatable {
+        public let completed: String?
+        public let age: String?
+        public let due: GoalTiming.Due?
+        /// "+ Add …" names this level's child (none once completed, or for the lowest level).
+        public let addChild: String?
+        /// The whole node, as VoiceOver reads it.
+        public let spoken: String
+    }
+
+    /// Kept while the goals and the day are the same: a new lineage, scope or filter changes which nodes show and how
+    /// they're coloured, not what they say. Nodes shown for the first time are added as they come.
+    @ObservationIgnored private var displaysCache: (goalsVersion: Int, today: String, displays: [String: NodeDisplay])?
+
+    public func nodeDisplays() -> [String: NodeDisplay] {
+        let today = self.today
+        var displays = displaysCache.flatMap { $0.goalsVersion == goalsVersion && $0.today == today ? $0.displays : nil } ?? [:]
+        let missing = (tree?.nodes ?? []).filter { displays[$0.id] == nil }
+        guard !missing.isEmpty || displaysCache == nil else { return displays }
+        Perf.measure("goals.displays", "\(missing.count)") {
+            for node in missing { displays[node.id] = Self.display(node, meta(node, today: today)) }
+        }
+        displaysCache = (goalsVersion, today, displays)
+        return displays
+    }
+
+    static func display(_ node: GoalTree.Node, _ meta: (completed: String?, age: String?, due: GoalTiming.Due?)) -> NodeDisplay {
+        let addChild = node.completed ? nil : GoalTree.childTypeName(for: node.type)
+        var spoken = [node.name]
+        if let completed = meta.completed {
+            spoken.append(completed)
+        } else {
+            if let age = meta.age { spoken.append(age) }
+            if let due = meta.due { spoken.append("Due: \(due.label) \(due.description)") }
+            if let addChild { spoken.append("+ Add \(addChild)") }
+        }
+        return NodeDisplay(completed: meta.completed, age: meta.age, due: meta.due, addChild: addChild,
+                           spoken: spoken.joined(separator: " "))
+    }
+
     /// FlowTreeNode's meta line: the completed date, else "Age: …" and the due date.
     public func meta(_ node: GoalTree.Node) -> (completed: String?, age: String?, due: GoalTiming.Due?) {
+        meta(node, today: today)
+    }
+
+    private func meta(_ node: GoalTree.Node, today: String) -> (completed: String?, age: String?, due: GoalTiming.Due?) {
         if node.completed {
             let date = node.completedAt.flatMap(SessionCardContent.parseDate)
             return (date.map { "Completed: \($0.formatted(.dateTime.month(.abbreviated).day()))" }, nil, nil)

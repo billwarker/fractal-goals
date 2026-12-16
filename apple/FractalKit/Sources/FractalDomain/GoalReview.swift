@@ -96,10 +96,15 @@ public enum GoalReview {
     }
 
     static func day(_ iso: String) -> Date? {
+        dayFormatter.date(from: String(iso.prefix(10)))
+    }
+
+    /// Made once: a formatter is costly to make, and DateFormatter is safe to share across threads.
+    private nonisolated(unsafe) static let dayFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone(identifier: "UTC")
         formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.date(from: String(iso.prefix(10)))
-    }
+        return formatter
+    }()
 }

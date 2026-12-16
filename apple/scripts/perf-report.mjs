@@ -23,17 +23,35 @@ const median = (values) => {
 
 /** A page's measure name: from its link (`/<root>/session/<id>` → `page:session`), or a header tab
  * switch (`switch/sessions` → `switch:sessions`). */
-const pageName = (detail) => (detail.startsWith('switch/')
-    ? `switch:${detail.slice('switch/'.length)}`
-    : `page:${detail.split('/').filter(Boolean)[1] ?? detail}`);
+const LARGE_TREE = 'large-tree-root';
+const pageName = (detail) => {
+    if (detail.startsWith('switch/')) return `switch:${detail.slice('switch/'.length)}`;
+    const [rootId, page] = detail.split('/').filter(Boolean);
+    // The 2,000-goal fractal's Goals page is its own measure, so page:goals stays comparable.
+    if (rootId === LARGE_TREE && page === 'goals') return 'page:goals-large';
+    return `page:${page ?? detail}`;
+};
 
 const samples = {};
 const add = (name, ms) => { (samples[name] ??= []).push(ms); };
 const pagesFrom = at('pages');
+const gesturesFrom = at('goals-gestures');
 for (const line of lines) {
-    if (line.name === 'page' && pagesFrom && line.at >= pagesFrom) add(pageName(line.detail), line.ms);
+    if (line.name === 'page') {
+        const name = pageName(line.detail);
+        // The 2,000-goal tree is timed in its own test, once it has synced (from its goals-gestures phase).
+        const from = name === 'page:goals-large' ? gesturesFrom : pagesFrom;
+        if (from && line.at >= from) add(name, line.ms);
+    }
     if (['goal-detail', 'select-activity', 'create-session'].includes(line.name)) add(line.name, line.ms);
 }
+
+// Pan and zoom (FrameMonitor's lines, `detail` goals.<view>.<pan|pinch>, `ms` the gesture's 95th-percentile frame,
+// `note` "hitches=N frames=M icons=K"): the median p95 per view, hitches over all frames, the most animated icons.
+const gestureNote = (line, key) => Number(new RegExp(`${key}=(\\d+)`).exec(line.note ?? '')?.[1] ?? 0);
+const gestures = lines.filter((line) => line.name === 'frames');
+for (const line of gestures) add(`gesture:${line.detail.split('.')[1]}-p95`, line.ms);
+const gestureFrames = gestures.reduce((sum, line) => sum + gestureNote(line, 'frames'), 0);
 
 const idleFrom = at('idle-start');
 const idleTo = at('idle-end');
@@ -42,6 +60,10 @@ const measures = {
     ...Object.fromEntries(Object.entries(samples).map(([name, values]) => [name, median(values)])),
     'idle:fetch-ms': idle.reduce((sum, line) => sum + line.ms, 0),
     'idle:fetches': idle.length,
+    ...(gestures.length ? {
+        'gesture:hitch-pct': (100 * gestures.reduce((sum, line) => sum + gestureNote(line, 'hitches'), 0)) / Math.max(gestureFrames, 1),
+        'gesture:icons': Math.max(...gestures.map((line) => gestureNote(line, 'icons'))),
+    } : {}),
 };
 const firstSync = at('first-sync') && at('launch') ? at('first-sync') - at('launch') : null;
 const syncs = lines.filter((line) => line.name === 'sync' && line.at > (at('first-sync') ?? 0)).map((line) => line.ms);
@@ -57,7 +79,7 @@ const rows = Object.keys({ ...budgets, ...measures }).map((name) => {
     const value = measures[name];
     const budget = budgets[name];
     const over = value != null && budget != null && value > budget;
-    return { name, value, budget, over, samples: samples[name]?.length ?? (name.startsWith('idle') ? 1 : 0) };
+    return { name, value, budget, over, samples: samples[name]?.length ?? (name.startsWith('idle') || name.startsWith('gesture') ? 1 : 0) };
 });
 console.log('Measure'.padEnd(18), 'Median'.padStart(9), 'Budget'.padStart(8), ' n');
 for (const row of rows) {

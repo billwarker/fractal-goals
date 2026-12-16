@@ -63,9 +63,18 @@ public enum GoalTiming {
         return String(parts[0]) == String(todayIso.prefix(4)) ? label : "\(label), \(parts[0])"
     }
 
+    /// Days since 1970-01-01 of a YYYY-MM-DD date, by the Gregorian calendar's arithmetic (Howard Hinnant's
+    /// `days_from_civil`): what parsing it at midnight UTC gives, without making a date formatter for every goal.
     static func utcDay(_ iso: String) -> Int? {
-        guard let date = GoalReview.day(iso) else { return nil }
-        return Int((date.timeIntervalSince1970 / 86_400).rounded())
+        let parts = iso.prefix(10).split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3, (1...12).contains(parts[1]), (1...31).contains(parts[2]) else { return nil }
+        let (month, day) = (parts[1], parts[2])
+        let year = parts[0] - (month <= 2 ? 1 : 0)
+        let era = (year >= 0 ? year : year - 399) / 400
+        let yearOfEra = year - era * 400
+        let dayOfYear = (153 * (month + (month > 2 ? -3 : 9)) + 2) / 5 + day - 1
+        let dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear
+        return era * 146_097 + dayOfEra - 719_468
     }
 
     /// JavaScript's toFixed(1): halves round away from zero on the decimal shown.

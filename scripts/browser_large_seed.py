@@ -23,6 +23,65 @@ def _bulk(db, table, rows):
         db.execute(table.insert(), rows[i:i + _CHUNK])
 
 
+LARGE_TREE_ROOT_ID = "large-tree-root"
+# Goals per rank under the root: 1 + 8 + 64 + 400 + 1527 = 2,000.
+_LARGE_TREE_RANKS = (8, 64, 400, 1527)
+_LARGE_TREE_WORDS = ("scales", "arpeggios", "voicings", "rhythm", "tone", "phrasing", "repertoire", "ear training",
+                     "sight reading", "technique", "improvisation", "transcription", "comping", "timing")
+
+
+def _seed_large_tree(db, Goal, GoalLevel, user, now):
+    """A second, 2,000-goal fractal for the Goals tree's pan and zoom budgets (PerformanceTests' goals-gestures).
+
+    Its own root, so the 300-goal fractal's measures stay comparable. About 30% of goals are completed, about 20%
+    SMART (a description and a deadline, not tracking activities), and about 5% of the deepest goals were made this
+    week, which the evidence endpoint counts as practice, so their branches glow and run the journey flow.
+    """
+    root = LARGE_TREE_ROOT_ID
+    created = now - timedelta(days=900)
+    db.add(Goal(id=root, root_id=root, owner_id=user.id, level_id="browser-ultimate-level",
+                name="Master the guitar, end to end", created_at=created, started_at=created,
+                description="2,000-goal benchmark fractal for the Goals tree."))
+    db.flush()
+    _bulk(db, GoalLevel.__table__, [{
+        "id": f"large-tree-level-{rank}", "name": name, "rank": rank, "color": color, "secondary_color": secondary,
+        "icon": icon, "owner_id": user.id, "root_id": root, "created_at": created, "updated_at": created,
+    } for name, rank, color, secondary, icon in _LEVELS])
+    db.flush()
+
+    parents = [root]
+    total = 1
+    for rank, count in enumerate(_LARGE_TREE_RANKS, start=1):
+        deepest = rank == len(_LARGE_TREE_RANKS)
+        rows = []
+        for i in range(count):
+            gid = f"large-tree-g{rank}-{i}"
+            done = i % 10 < 3
+            smart = not done and i % 5 == 1
+            recent = deepest and not done and i % 20 == 7
+            made = now - timedelta(days=2) if recent else created + timedelta(days=rank * 40 + i % 300)
+            topic = _LARGE_TREE_WORDS[i % len(_LARGE_TREE_WORDS)]
+            # Names from a few words to a long sentence, as people write them.
+            name = (f"{topic.capitalize()} {i + 1}" if i % 3 == 0
+                    else f"Work on {topic} in every key, {i + 1}" if i % 3 == 1
+                    else f"Get {topic} clean and relaxed at a steady tempo before moving on ({i + 1})")
+            rows.append({
+                "id": gid, "root_id": root, "parent_id": parents[i % len(parents)], "owner_id": user.id,
+                "level_id": f"large-tree-level-{rank}", "name": name, "sort_order": i,
+                "description": f"{name}: what done looks like." if smart else "",
+                "track_activities": not smart, "is_smart": smart,
+                "created_at": made, "updated_at": made, "started_at": made,
+                "deadline": None if done else now + timedelta(days=7 + (i * 13) % 360),
+                "completed": done, "completed_at": (now - timedelta(days=1 + i % 200)) if done else None,
+                "completion_source": "manual" if done else None,
+            })
+        _bulk(db, Goal.__table__, rows)
+        db.flush()
+        parents = [row["id"] for row in rows]
+        total += count
+    return total
+
+
 def seed_large(db, now, config):
     """Populate a fixed, reproducible ~3-year dataset using bulk inserts."""
     from models import (
@@ -416,9 +475,12 @@ def seed_large(db, now, config):
     _bulk(db, ProgramDayOccurrenceSchedule.__table__, sched_rows)
     db.flush()
 
+    tree_goals = _seed_large_tree(db, Goal, GoalLevel, user, now)
+
     elapsed = time.perf_counter() - t0
     counts = {
         "goals": len(all_goal_ids),
+        "large_tree_goals": tree_goals,
         "goal_levels": len(level_rows),
         "activity_groups": len(group_ids),
         "activity_definitions": len(activity_rows),

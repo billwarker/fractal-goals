@@ -54,6 +54,16 @@ struct GoalEdgesCanvas: View {
         date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: GoalEdges.flowPeriod) / GoalEdges.flowPeriod
     }
 
+    /// How the active branch glows. `blur` is the web's `drop-shadow` as a Gaussian shadow filter, recomputed over
+    /// the canvas each frame; `halo` stacks three wider, fainter strokes per shadow, which costs a stroke each.
+    /// FRACTAL_EDGE_GLOW=halo picks the halo, to compare the two on a phone
+    /// (planning/iphone-goals-tree-performance-2026-12-16.md).
+    enum GlowStyle {
+        case blur, halo
+
+        static let current: GlowStyle = ProcessInfo.processInfo.environment["FRACTAL_EDGE_GLOW"] == "halo" ? .halo : .blur
+    }
+
     struct Renderer {
         let camera: HierarchyCanvas.Camera
         let scale: CGFloat
@@ -91,18 +101,27 @@ struct GoalEdgesCanvas: View {
                 let color = inks[look.ink] ?? .clear
                 var stroke = context
                 stroke.opacity = look.opacity * min(1, pixels / widthPixels)
+                let period = look.dash.reduce(0, +)
+                func style(_ lineWidth: CGFloat) -> StrokeStyle {
+                    StrokeStyle(lineWidth: lineWidth, lineCap: axisAligned ? .square : .round, lineJoin: axisAligned ? .miter : .round,
+                                dash: look.dash.map { $0 * zoom }, dashPhase: phase * period * zoom)
+                }
                 if glowStrength > 0 {
                     for glow in look.glows {
-                        stroke.addFilter(.shadow(color: color.opacity(glow.alpha * glowStrength), radius: glow.radius * zoom))
+                        switch GlowStyle.current {
+                        case .blur:
+                            stroke.addFilter(.shadow(color: color.opacity(glow.alpha * glowStrength), radius: glow.radius * zoom))
+                        case .halo:
+                            // Three bands out to the shadow's radius, a third of its alpha each: about the shadow's
+                            // strength by the line, fading to a third at its edge.
+                            for band in 1...3 {
+                                stroke.stroke(path, with: .color(color.opacity(glow.alpha * glowStrength / 3)),
+                                              style: style(width + glow.radius * zoom * CGFloat(band) * 2 / 3))
+                            }
+                        }
                     }
                 }
-                let period = look.dash.reduce(0, +)
-                stroke.stroke(path, with: .color(color), style: StrokeStyle(
-                    lineWidth: width,
-                    lineCap: axisAligned ? .square : .round,
-                    lineJoin: axisAligned ? .miter : .round,
-                    dash: look.dash.map { $0 * zoom },
-                    dashPhase: phase * period * zoom))
+                stroke.stroke(path, with: .color(color), style: style(width))
             }
         }
 

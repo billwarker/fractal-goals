@@ -1,6 +1,6 @@
 {
   "about": "Hand-set sizes and colours per FractalUI file (apple/scripts/check-native-literals.mjs). Budgets only fall.",
-  "total": 1011,
+  "total": 1008,
   "files": {
     "apple/FractalKit/Sources/FractalUI/Activities/ActivitiesView.swift": 16,
     "apple/FractalKit/Sources/FractalUI/Activities/ActivitySheets.swift": 23,
@@ -25,7 +25,7 @@
     "apple/FractalKit/Sources/FractalUI/Goals/GoalFormView.swift": 25,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalTimelineView.swift": 36,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalsTreeView.swift": 10,
-    "apple/FractalKit/Sources/FractalUI/Goals/GoalsView.swift": 19,
+    "apple/FractalKit/Sources/FractalUI/Goals/GoalsView.swift": 16,
     "apple/FractalKit/Sources/FractalUI/Notes/NoteCardView.swift": 47,
     "apple/FractalKit/Sources/FractalUI/Notes/NotesFilterPane.swift": 27,
     "apple/FractalKit/Sources/FractalUI/Notes/NotesView.swift": 37,

@@ -40,20 +40,30 @@ public struct GoalIcon: View {
 
     private func canvas(time: TimeInterval?) -> some View {
         Canvas { context, canvas in
-            context.scaleBy(x: canvas.width / 100, y: canvas.height / 100)
-            if let illusion = GoalIllusions.shared.shapes[shape] {
-                illusion.draw(in: context, color: color, secondary: secondaryColor, isSmart: isSmart, time: time)
-            } else {
-                let basic = BasicShape(name: shape)
-                if let time, isSmart {
-                    basic.drawAnimated(in: context, color: color, secondary: secondaryColor, time: time, reduced: reduced)
-                } else {
-                    basic.draw(in: context, color: color, secondary: secondaryColor, isSmart: isSmart)
-                }
-            }
+            Self.draw(shape: shape, in: context, rect: CGRect(origin: .zero, size: canvas), color: color,
+                      secondaryColor: secondaryColor, isSmart: isSmart, time: time, reduced: reduced)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
+    }
+
+    /// The icon drawn into `rect` of another canvas: GoalIcon's own drawing, for a layer that draws many at once
+    /// (the goal tree zoomed far out). `time` animates a SMART icon; nil draws it still.
+    public static func draw(shape: String, in context: GraphicsContext, rect: CGRect, color: Color, secondaryColor: Color,
+                            isSmart: Bool, time: TimeInterval? = nil, reduced: Bool = false) {
+        var context = context
+        context.translateBy(x: rect.minX, y: rect.minY)
+        context.scaleBy(x: rect.width / 100, y: rect.height / 100)
+        if let illusion = GoalIllusions.shared.shapes[shape] {
+            illusion.draw(in: context, color: color, secondary: secondaryColor, isSmart: isSmart, time: time)
+        } else {
+            let basic = BasicShape(name: shape)
+            if let time, isSmart {
+                basic.drawAnimated(in: context, color: color, secondary: secondaryColor, time: time, reduced: reduced)
+            } else {
+                basic.draw(in: context, color: color, secondary: secondaryColor, isSmart: isSmart)
+            }
+        }
     }
 }
 

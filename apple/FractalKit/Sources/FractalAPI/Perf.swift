@@ -53,6 +53,14 @@ public enum Perf {
         end(interval, note)
     }
 
+    /// Under test, a measured value of its own (a gesture's frame times): one JSON line, `ms` as given.
+    public static func log(_ name: StaticString, _ detail: String, ms: Double, note: String = "") {
+        record(name, detail, .nanoseconds(Int64(ms * 1_000_000)), note)
+    }
+
+    /// Whether the speed tests are reading the log (FRACTAL_PERF_LOG), for measuring that costs when nobody is.
+    public static var logging: Bool { log != nil }
+
     private static func record(_ name: StaticString, _ detail: String, _ elapsed: Duration, _ note: String) {
         guard let log else { return }
         let ms = Double(elapsed.components.seconds) * 1000 + Double(elapsed.components.attoseconds) / 1e15

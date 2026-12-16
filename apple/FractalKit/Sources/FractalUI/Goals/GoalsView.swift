@@ -45,7 +45,8 @@ struct GoalsView: View {
                                                 animated: scrolls && app.animatedIcons,
                                                 topInset: GoalsOptionsBar.bottom + 12,
                                                 open: openGoal, addChild: openAddChild)
-                                    .id(tree.nodes.map(\.id))
+                                    // A new set of goals is measured and fitted afresh.
+                                    .id(model.layoutRevision)
                             case .tree:
                                 TreeCanvas(tree: tree, model: model, interactive: scrolls,
                                            animated: scrolls && app.animatedIcons,
@@ -284,16 +285,13 @@ enum ViewModeIcon: Shape {
 }
 
 /// FlowTree.jsx in hierarchy layout: goals at flowTreeLayout.js positions joined by step connectors.
-/// The view starts fitted to what is drawn (flowTreeViewport.js `fitViewportToDrawn`), at most full
-/// size and at least 0.22, below the options bar; then pinch zooms (0.06 to 1.6) and drag pans.
-/// The hierarchy's node frames, gathered in one pass (HierarchyCanvas fits to them).
-private struct HierarchyNodeFrames: PreferenceKey {
-    static let defaultValue: [String: CGRect] = [:]
-    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) {
-        value.merge(nextValue()) { _, next in next }
-    }
-}
-
+/// The view starts fitted to what is drawn (flowTreeViewport.js `fitViewportToDrawn`, the drawn extent worked out
+/// by HierarchyDrawnBounds), at most full size and at least 0.22, below the options bar; then pinch zooms (0.06 to 1.6)
+/// and drag pans.
+///
+/// A pan or zoom changes only the camera: the edges redraw (in screen space), and the nodes move as one layer
+/// without being rebuilt. The nodes layer is rebuilt only for a new tree, or when the view has moved far enough
+/// that other nodes come near the screen (GoalsViewport); nodes further off aren't drawn at all.
 struct HierarchyCanvas: View {
     let tree: GoalTree
     let model: GoalsModel
@@ -304,8 +302,8 @@ struct HierarchyCanvas: View {
     var addChild: (String) -> Void = { _ in }
     @Environment(\.colorScheme) private var scheme
     @Environment(\.viewport) private var viewport
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var camera = Camera()
-    @State private var drawn: [String: CGRect] = [:]
     @State private var fittedTo: CGSize?
     @State private var gestureStart: Camera?
 
@@ -314,81 +312,101 @@ struct HierarchyCanvas: View {
         var offset: CGPoint = .zero
     }
 
-    private typealias Layout = GoalTree.HierarchyLayout
     private var dark: Bool { scheme == .dark }
 
     var body: some View {
         GeometryReader { box in
+            // Until the first fit lands, draw as it will (so the first frame is already fitted, nothing to measure).
+            let camera = fittedTo == nil ? fit(box.size) ?? self.camera : self.camera
+            let width = HierarchyNode.width(viewport)
             ZStack(alignment: .topLeading) {
                 GoalEdgesCanvas(edges: model.hierarchyEdges(), camera: camera,
                                 completedColor: Color(hex: model.levels.completedColor(dark: dark)))
-                content
+                HierarchyNodes(tree: tree, model: model, revision: model.revision, animated: animated, width: width,
+                               window: GoalsViewport.window(zoom: camera.zoom, offset: camera.offset, size: box.size,
+                                                            within: model.hierarchyExtent(nodeWidth: width)),
+                               open: open, addChild: addChild)
+                    .equatable()
                     .scaleEffect(camera.zoom, anchor: .topLeading)
                     .offset(x: camera.offset.x, y: camera.offset.y)
             }
-            .opacity(interactive && fittedTo == nil ? 0 : 1)
             .frame(width: box.size.width, height: box.size.height, alignment: .topLeading)
             .contentShape(Rectangle())
-            .gesture(interactive ? panZoom($camera, start: $gestureStart) : nil)
-            .onChange(of: drawn) { fit(box.size, bottomSafeArea: box.safeAreaInsets.bottom) }
-            .onChange(of: box.size) { fit(box.size, bottomSafeArea: box.safeAreaInsets.bottom, force: true) }
+            .gesture(interactive ? panZoom($camera, start: $gestureStart, label: "goals.hierarchy") : nil)
+            .onAppear { refit(box.size) }
+            .onChange(of: box.size) { refit(box.size) }
         }
     }
 
-    // MARK: Drawing, in the layout's own coordinates
-
-    private var flowSize: CGSize {
-        let last = tree.nodes.map { Layout.position($0) }
-        return CGSize(width: (last.map(\.x).max() ?? 0) + 400, height: (last.map(\.y).max() ?? 0) + Layout.rowHeight)
+    private func refit(_ size: CGSize) {
+        guard let fitted = fit(size) else { return }
+        camera = fitted
+        fittedTo = size
     }
 
-    private var content: some View {
-        ZStack(alignment: .topLeading) {
-            ForEach(tree.nodes) { node in
-                let at = Layout.position(node)
-                HierarchyNode(node: node, model: model, animated: animated, open: { open(node.id) }, addChild: { addChild(node.id) })
-                    .opacity(model.isFaded(node.id) ? 0.35 : 1)
-                    .background {
-                        GeometryReader { frame in
-                            Color.clear.preference(key: HierarchyNodeFrames.self, value: [node.id: frame.frame(in: .named("flow"))])
-                        }
-                    }
-                    .offset(x: at.x, y: at.y)
-            }
+    /// FlowTree.jsx's fit: `fitViewportToDrawn` with insets `{top: options + 12, right: 16, bottom: 24, left: 16}`.
+    private func fit(_ size: CGSize) -> Camera? {
+        guard size.width > 0, !tree.nodes.isEmpty else { return nil }
+        let bounds = model.hierarchyDrawnBounds(key: "\(HierarchyNode.width(viewport))|\(dynamicTypeSize)") {
+            HierarchyDrawnBounds(nodeWidth: HierarchyNode.width(viewport), mobile: viewport.isMobile, dynamicTypeSize: dynamicTypeSize)
+                .bounds(tree, displays: model.nodeDisplays(), edges: model.hierarchyEdges().bounds)
         }
-        .frame(width: flowSize.width, height: flowSize.height, alignment: .topLeading)
-        .coordinateSpace(.named("flow"))
-        // Every node's frame at once, after layout: one update, not one per node (300 on a large tree).
-        .onPreferenceChange(HierarchyNodeFrames.self) { frames in
-            if frames != drawn { drawn = frames }
-        }
-    }
-
-    // MARK: The view
-
-    /// Fits once per size/node-set, when every current node has been measured.
-    private func fit(_ size: CGSize, bottomSafeArea: CGFloat = 0, force: Bool = false) {
-        let currentIds = Set(tree.nodes.map(\.id))
-        let currentFrames = drawn.filter { currentIds.contains($0.key) }
-        guard size.width > 0, !tree.nodes.isEmpty, currentFrames.count == tree.nodes.count, force || fittedTo != size else { return }
-        let bounds = currentFrames.values.reduce(model.hierarchyEdges().bounds) { $0.union($1) }
-        guard !bounds.isNull else { return }
-        let insets = (top: topInset, right: 16.0, bottom: max(36.0, bottomSafeArea + 16.0), left: 16.0)
+        guard !bounds.isNull, bounds.width > 0, bounds.height > 0 else { return nil }
+        let insets = (top: topInset, right: 16.0, bottom: 24.0, left: 16.0)
         let area = CGSize(width: max(size.width - insets.left - insets.right, 1),
                           height: max(size.height - insets.top - insets.bottom, 1))
         let zoom = min(1, max(0.22, min(area.width / bounds.width, area.height / bounds.height)))
-        camera = Camera(zoom: zoom, offset: CGPoint(
+        return Camera(zoom: zoom, offset: CGPoint(
             x: insets.left + (area.width - bounds.width * zoom) / 2 - bounds.minX * zoom,
             y: insets.top + max(0, (area.height - bounds.height * zoom) / 2) - bounds.minY * zoom))
-        fittedTo = size
+    }
+}
+
+/// The hierarchy's nodes, in the layout's own coordinates. Equal (and so not rebuilt) while the tree's revision,
+/// the icons' animation, the node width and the drawing window stay the same, whatever the camera does.
+private struct HierarchyNodes: View, Equatable {
+    let tree: GoalTree
+    let model: GoalsModel
+    let revision: Int
+    let animated: Bool
+    let width: CGFloat
+    /// The part of the layout to draw; nil draws everything.
+    let window: CGRect?
+    let open: (String) -> Void
+    let addChild: (String) -> Void
+
+    private typealias Layout = GoalTree.HierarchyLayout
+
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.revision == rhs.revision && lhs.animated == rhs.animated && lhs.width == rhs.width && lhs.window == rhs.window
+    }
+
+    var body: some View {
+        let displays = model.nodeDisplays()
+        let extent = model.hierarchyExtent(nodeWidth: width)
+        ZStack(alignment: .topLeading) {
+            ForEach(tree.nodes) { node in
+                let at = Layout.position(node)
+                if window?.intersects(CGRect(x: at.x - Layout.indent, y: at.y, width: width + Layout.indent, height: Layout.rowHeight)) ?? true,
+                   let display = displays[node.id] {
+                    HierarchyNode(node: node, model: model, display: display, animated: animated,
+                                  open: { open(node.id) }, addChild: { addChild(node.id) })
+                        .opacity(model.isFaded(node.id) ? 0.35 : 1)
+                        .offset(x: at.x, y: at.y)
+                }
+            }
+        }
+        .frame(width: extent.width, height: extent.height, alignment: .topLeading)
     }
 }
 
 /// FlowTreeNode.jsx in hierarchy layout at phone width (FlowTree.module.css): the 22 pt level icon, then
-/// the name (two lines at most) over "Age | Due" and "+ Add …", or the completed date.
+/// the name (two lines at most) over "Age | Due" and "+ Add …", or the completed date. The whole node is one
+/// button (its React Flow node), as VoiceOver and the parity recipes find it.
 struct HierarchyNode: View {
     let node: GoalTree.Node
     let model: GoalsModel
+    let display: GoalsModel.NodeDisplay
     var animated = false
     let open: () -> Void
     var addChild: () -> Void = {}
@@ -396,6 +414,21 @@ struct HierarchyNode: View {
     @Environment(\.viewport) private var viewport
 
     private var dark: Bool { scheme == .dark }
+
+    /// .nodeContainerHierarchy: min(72vw, 270px) on phones, min(58vw, 340px) wider.
+    static func width(_ viewport: Viewport) -> CGFloat {
+        viewport.isMobile ? min(viewport.vw(72), 270) : min(viewport.vw(58), 340)
+    }
+
+    // The node's type and spacing, shared with HierarchyDrawnBounds, which measures the text without drawing it.
+    /// .nodeLabelHierarchy: 12px (the ultimate goal 13) on phones, 13 wider, bold, two lines at most.
+    static func nameSize(mobile: Bool, ultimate: Bool) -> Double { mobile ? (ultimate ? 13 : 12) : 13 }
+    static func nameLineSpacing(mobile: Bool) -> Double { mobile ? 2.4 : 2.9 }
+    static let nameLines = 2
+    /// .hierarchyMetaRow: 10px, the age and due date then "+ Add …", a little apart.
+    static var metaSize: Double { 10 }
+    static var metaGap: CGFloat { 5 }
+    static var separatorPadding: CGFloat { 6 }
 
     var body: some View {
         let levels = model.levels
@@ -406,15 +439,16 @@ struct HierarchyNode: View {
         HStack(alignment: .top, spacing: Metric.spacing("sm")) {
             GoalIcon(shape: levels.icon(for: node.goal), color: Color(hex: color), secondaryColor: Color(hex: secondary),
                      isSmart: node.isSmart, size: GoalTree.HierarchyLayout.iconSize, animated: animated, reduced: true)
+                .countedAnimatedIcon(animated && node.isSmart)
                 .shadow(color: node.completed ? Color(hex: color).opacity(0.6) : .clear, radius: 3)
                 .frame(width: 22, height: 22)
                 .overlay(alignment: .leading) { stepNumber }
                 .onActivate(perform: open)
             VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                 Text(node.name)
-                    .font(Metric.font(size: mobile ? (ultimate ? 13 : 12) : 13, weight: .bold))
-                    .lineSpacing(mobile ? 2.4 : 2.9)
-                    .lineLimit(2)
+                    .font(Metric.font(size: Self.nameSize(mobile: mobile, ultimate: ultimate), weight: .bold))
+                    .lineSpacing(Self.nameLineSpacing(mobile: mobile))
+                    .lineLimit(Self.nameLines)
                     .foregroundStyle(node.completed ? AnyShapeStyle(Color(hex: color)) : AnyShapeStyle(Palette.textPrimary))
                     .opacity(node.paused ? 0.6 : 1)
                     .onActivate(perform: open)
@@ -422,29 +456,14 @@ struct HierarchyNode: View {
             }
         }
         .padding(.vertical, Metric.spacing("xs"))
-        // .nodeContainerHierarchy: min(72vw, 270px) on phones, min(58vw, 340px) wider.
-        .frame(width: mobile ? min(viewport.vw(72), 270) : min(viewport.vw(58), 340), alignment: .topLeading)
+        .frame(width: Self.width(viewport), alignment: .topLeading)
         .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(spokenLabel)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(display.spoken)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, open)
         .accessibilityHint(node.paused ? "Paused" : "")
-    }
-
-    private var spokenLabel: String {
-        let m = model.meta(node)
-        var parts = [node.name]
-        if let completed = m.completed {
-            parts.append(completed)
-        } else {
-            if let age = m.age { parts.append(age) }
-            if let due = m.due { parts.append("Due: \(due.label) \(due.description)") }
-            if !node.completed, let child = GoalTree.childTypeName(for: node.type) {
-                parts.append("+ Add \(child)")
-            }
-        }
-        return parts.joined(separator: " ")
     }
 
     @ViewBuilder private var stepNumber: some View {
@@ -463,14 +482,14 @@ struct HierarchyNode: View {
     }
 
     @ViewBuilder private func meta(color: String) -> some View {
-        let meta = model.meta(node)
+        let meta = display
         if let completed = meta.completed {
             Text(completed).font(Metric.font("xs", weight: .bold)).foregroundStyle(Color(hex: color))
         } else {
-            HStack(spacing: 5) {
+            HStack(spacing: Self.metaGap) {
                 HStack(spacing: 0) {
                     if let age = meta.age { Text(age) }
-                    if meta.age != nil, meta.due != nil { Text("|").padding(.horizontal, 6) }
+                    if meta.age != nil, meta.due != nil { Text("|").padding(.horizontal, Self.separatorPadding) }
                     if let due = meta.due {
                         Text("Due: \(due.label)")
                             .fontWeight(.bold).monospacedDigit()
@@ -478,14 +497,14 @@ struct HierarchyNode: View {
                             .accessibilityLabel("Due: \(due.label) \(due.description)")
                     }
                 }
-                if !node.completed, let child = GoalTree.childTypeName(for: node.type) {
+                if let child = meta.addChild {
                     Text("+ Add \(child)")
                         .fontWeight(.bold).underline()
                         .foregroundStyle(ThemeColor("color-mode-sets"))
                         .onActivate(perform: addChild)
                 }
             }
-            .font(Metric.font(size: 10))
+            .font(Metric.font(size: Self.metaSize))
             .foregroundStyle(Palette.textSecondary)
             .lineLimit(1)
         }

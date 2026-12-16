@@ -5,6 +5,8 @@
 #   BROWSER_SERVER_PORT=8014 BROWSER_SERVER_SEED=large python3 scripts/browser_test_server.py   (from client/)
 #
 #   apple/scripts/perf-run.sh [--baseline]      PERF_BASE_URL (default http://127.0.0.1:8014), PERF_DEVICE
+#   PERF_ONLY=testGoalsTreeGesturesOnALargeFractal apple/scripts/perf-run.sh --baseline   (one test)
+#   FRACTAL_EDGE_GLOW=halo apple/scripts/perf-run.sh --baseline   (the goal tree's halo glow instead of the blur)
 set -e
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 BASE="${PERF_BASE_URL:-http://127.0.0.1:8014}"
@@ -28,8 +30,8 @@ rm -f "$LOG"
 cd "$ROOT/apple/App"
 xcodebuild build-for-testing -project FractalGoals.xcodeproj -scheme FractalGoals -configuration Release \
   -destination "id=$UDID" -derivedDataPath "$DERIVED" CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -quiet
-TEST_RUNNER_PARITY_BASE_URL="$BASE" TEST_RUNNER_FRACTAL_PERF_LOG="$LOG" \
+TEST_RUNNER_PARITY_BASE_URL="$BASE" TEST_RUNNER_FRACTAL_PERF_LOG="$LOG" TEST_RUNNER_FRACTAL_EDGE_GLOW="${FRACTAL_EDGE_GLOW:-}" \
   xcodebuild test-without-building -project FractalGoals.xcodeproj -scheme FractalGoals -configuration Release \
-  -destination "id=$UDID" -derivedDataPath "$DERIVED" -only-testing:FractalGoalsUITests/PerformanceTests \
+  -destination "id=$UDID" -derivedDataPath "$DERIVED" -only-testing:"FractalGoalsUITests/PerformanceTests${PERF_ONLY:+/$PERF_ONLY}" \
   CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|Test Case.*(passed|failed)|TEST (SUCCEEDED|FAILED)" || true
 node "$ROOT/apple/scripts/perf-report.mjs" "$LOG" "$@"

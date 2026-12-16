@@ -1,6 +1,9 @@
 import CoreText
 import Foundation
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// The web's design tokens (client/src/design-tokens.css), exported by `npm run export:tokens` into
 /// Tokens.json. The app's colours are the colours the web's contrast gate checks.
@@ -111,6 +114,27 @@ public enum Metric {
     /// title2 22, title 28.
     static func textStyle(_ name: String) -> Font.TextStyle {
         textStyle(size: DesignTokens.shared.fontSize[name] ?? 15)
+    }
+
+    /// The point size `font(size:)` draws at for `dynamicTypeSize`: it scales with the text style it's relative to,
+    /// as iOS scales a custom font. For measuring text without drawing it (the goal tree's fit); 1:1 off iOS.
+    public static func scaledFontSize(_ size: Double, for dynamicTypeSize: DynamicTypeSize) -> Double {
+        #if canImport(UIKit)
+        let style: UIFont.TextStyle = switch textStyle(size: size) {
+        case .caption2: .caption2
+        case .caption: .caption1
+        case .footnote: .footnote
+        case .subheadline: .subheadline
+        case .callout: .callout
+        case .body: .body
+        case .title2: .title2
+        default: .title1
+        }
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
+        return UIFontMetrics(forTextStyle: style).scaledValue(for: size, compatibleWith: traits)
+        #else
+        return size
+        #endif
     }
 
     static func textStyle(size: Double) -> Font.TextStyle {

@@ -11,6 +11,8 @@ final class PerformanceTests: XCTestCase {
     /// The large seed's newest session (one a day for three years).
     static let session = "large-session-1094"
     static let runs = 5
+    /// The large seed's 2,000-goal fractal (scripts/browser_large_seed.py LARGE_TREE_ROOT_ID).
+    static let largeTree = "large-tree-root"
     let app = XCUIApplication()
     let log = ProcessInfo.processInfo.environment["FRACTAL_PERF_LOG"] ?? ""
 
@@ -23,6 +25,9 @@ final class PerformanceTests: XCTestCase {
         app.launchArguments = ["--ui-testing"]
         app.launchEnvironment["FRACTAL_API_URL"] = UITestServer.url
         app.launchEnvironment["FRACTAL_PERF_LOG"] = log
+        if let glow = ProcessInfo.processInfo.environment["FRACTAL_EDGE_GLOW"], !glow.isEmpty {
+            app.launchEnvironment["FRACTAL_EDGE_GLOW"] = glow
+        }
         phase("launch")
         app.launch()
         app.signInIfNeeded(timeout: 600)
@@ -92,6 +97,61 @@ final class PerformanceTests: XCTestCase {
             XCTAssertTrue(wait(for: "create-session", after: before, timeout: 60), "the new session opens")
         }
         phase("done")
+    }
+
+    /// Panning and zooming a 2,000-goal fractal, on its own so the other phases' troubles can't stop it.
+    func testGoalsTreeGesturesOnALargeFractal() throws {
+        try XCTSkipIf(log.isEmpty, "Run through apple/scripts/perf-run.sh, which starts the large seed and reads the timings.")
+        app.launchArguments = ["--ui-testing"]
+        app.launchEnvironment["FRACTAL_API_URL"] = UITestServer.url
+        app.launchEnvironment["FRACTAL_PERF_LOG"] = log
+        if let glow = ProcessInfo.processInfo.environment["FRACTAL_EDGE_GLOW"], !glow.isEmpty {
+            app.launchEnvironment["FRACTAL_EDGE_GLOW"] = glow
+        }
+        app.launch()
+        app.signInIfNeeded(timeout: 600)
+        let shown = count("page")
+        app.openPage("/\(Self.largeTree)/goals", theme: "dark")
+        XCTAssertTrue(wait(for: "page", after: shown, timeout: 600), "the 2,000-goal tree after the first sync")
+        sleep(5)
+        // Dark (the glows on), in each view: the app logs each gesture's frame times (FrameMonitor). The tree is
+        // opened by link three times more, for page:goals-large.
+        phase("goals-gestures")
+        for _ in 0..<3 {
+            let before = count("page")
+            app.openPage("/\(Self.largeTree)/goals", theme: "dark")
+            XCTAssertTrue(wait(for: "page", after: before, timeout: 120), "the 2,000-goal tree shows")
+        }
+        let canvas = app.windows.firstMatch
+        for mode in ["Hierarchy", "Tree"] {
+            chooseView(mode)
+            sleep(2)
+            for _ in 0..<Self.runs {
+                canvas.swipeUp()
+                canvas.swipeDown()
+            }
+            for _ in 0..<Self.runs {
+                canvas.pinch(withScale: 2.5, velocity: 2)
+                canvas.pinch(withScale: 0.4, velocity: -2)
+            }
+        }
+        chooseView("Hierarchy")
+        phase("done")
+    }
+
+    /// The Goals page's view, from its View Settings modal (tapped again if a busy first frame swallowed the tap).
+    private func chooseView(_ mode: String) {
+        let button = app.buttons["View Settings"].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 30), "the Goals page's View Settings button")
+        // A radio (ViewToggleTabs semantics="radio"): any element by its label.
+        let option = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", mode)).firstMatch
+        for _ in 0..<3 where !option.exists {
+            button.tap()
+            _ = option.waitForExistence(timeout: 10)
+        }
+        XCTAssertTrue(option.exists, "View Settings offers \(mode)")
+        option.tap()
+        app.buttons["Close"].firstMatch.tap()
     }
 
     /// A goal in the tree, by its name (the node's label starts with it).

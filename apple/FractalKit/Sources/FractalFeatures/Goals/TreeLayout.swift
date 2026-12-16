@@ -197,22 +197,38 @@ public enum TreeLayout {
                     previous = v
                 }
             }
+            // Both passes walk each layer's chain of blocks depth first, as dagre recurses, but with a stack of their
+            // own: a chain is as long as the widest layer (1,500 leaves and their dummies on a 2,000-goal tree), far
+            // deeper than a thread's stack allows. A block is finished once everything it depends on is.
             var xs: [Int: Double] = [:]
-            func place(_ block: Int) -> Double {
-                if let x = xs[block] { return x }
-                let x = (incoming[block] ?? [:]).reduce(0.0) { result, edge in max(result, place(edge.key) + edge.value) }
-                xs[block] = x
-                return x
+            func place(_ start: Int) {
+                var stack = [(block: start, ready: false)]
+                while let (block, ready) = stack.popLast() {
+                    guard xs[block] == nil else { continue }
+                    let before = incoming[block] ?? [:]
+                    if ready {
+                        xs[block] = before.reduce(0.0) { result, edge in max(result, (xs[edge.key] ?? 0) + edge.value) }
+                    } else {
+                        stack.append((block, true))
+                        for previous in before.keys where xs[previous] == nil { stack.append((previous, false)) }
+                    }
+                }
             }
-            blocks.forEach { _ = place($0) }
+            blocks.forEach(place)
             var settled = Set<Int>()
-            func pull(_ block: Int) {
-                guard settled.insert(block).inserted else { return }
-                let out = blockEdges[block] ?? [:]
-                out.keys.forEach(pull)
-                if !out.isEmpty {
-                    let limit = out.reduce(Double.infinity) { result, edge in min(result, (xs[edge.key] ?? 0) - edge.value) }
-                    xs[block] = max(xs[block] ?? 0, limit)
+            func pull(_ start: Int) {
+                var stack = [(block: start, ready: false)]
+                while let (block, ready) = stack.popLast() {
+                    let out = blockEdges[block] ?? [:]
+                    if ready {
+                        if !out.isEmpty {
+                            let limit = out.reduce(Double.infinity) { result, edge in min(result, (xs[edge.key] ?? 0) - edge.value) }
+                            xs[block] = max(xs[block] ?? 0, limit)
+                        }
+                    } else if settled.insert(block).inserted {
+                        stack.append((block, true))
+                        for next in out.keys { stack.append((next, false)) }
+                    }
                 }
             }
             blocks.forEach(pull)

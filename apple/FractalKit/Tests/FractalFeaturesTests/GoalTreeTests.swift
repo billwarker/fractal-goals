@@ -1,4 +1,5 @@
 import FractalAPI
+import FractalDomain
 import FractalSync
 import Foundation
 import Testing
@@ -164,6 +165,20 @@ struct GoalTreeTests {
         let unfaded = tree.edges(.tree(positions: positions, iconSize: 30), activeLineage: lineage, fadeInactiveBranches: false)
         #expect(unfaded.layers.map(\.look.tier) == [.plain, .completed, .activeBranch])
         #expect(unfaded.layers[0].segments.count == 2)
+    }
+
+    @MainActor @Test func aNodeReadsAsOneButtonWithItsMetaAndAddChild() {
+        let goals = [goal("r", parent: nil, type: "UltimateGoal"), goal("a", parent: "r", type: "ShortTermGoal", deadline: "2030-01-01"),
+                     goal("done", parent: "r", completed: true)]
+        let tree = GoalTree(rootId: "r", goals: goals, levels: GoalLevels(levels: []))
+        let node = tree.nodes.first { $0.id == "a" }!
+        let due = GoalTiming.due(deadline: "2030-01-01", today: "2026-12-16")
+        let display = GoalsModel.display(node, (completed: nil, age: "Age: 3d", due: due))
+        #expect(display.addChild == "Immediate Goal")
+        #expect(display.spoken == "a Age: 3d Due: \(due!.label) \(due!.description) + Add Immediate Goal")
+        let completed = GoalsModel.display(tree.nodes.first { $0.id == "done" }!, (completed: "Completed: Dec 3", age: nil, due: nil))
+        #expect(completed.addChild == nil)
+        #expect(completed.spoken == "done Completed: Dec 3")
     }
 
     @MainActor @Test func anEmptyTreeSaysWhyAsTheWebDoes() {
