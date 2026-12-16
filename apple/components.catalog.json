@@ -76,22 +76,25 @@
     "ActivityCard": {
       "web": "client/src/components/ActivityCard.jsx",
       "layer": "feature",
+      "layerOverride": "feature",
+      "overlay": true,
       "usedBy": 1,
       "imports": [
         "activities/CatalogueUsageMetadata",
-        "atoms/Button",
+        "atoms/AppIcons",
         "atoms/IconButton",
         "atoms/Linkify",
+        "atoms/Tooltip",
         "atoms/TrashIcon"
       ],
-      "webHash": "75096643c008a646",
+      "webHash": "032431f4f3231408",
       "native": null,
       "coveredBy": "pages/ManageActivities",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 13,
-        "uncovered": 2
+        "total": 11,
+        "uncovered": 1
       },
       "enhancements": [],
       "deviations": [],
@@ -440,22 +443,25 @@
     "TemplateCard": {
       "web": "client/src/components/TemplateCard.jsx",
       "layer": "feature",
+      "layerOverride": "feature",
+      "overlay": true,
       "usedBy": 1,
       "imports": [
         "atoms/AppIcons",
-        "atoms/Button",
-        "atoms/DeleteButton",
+        "atoms/IconButton",
         "atoms/Linkify",
+        "atoms/Tooltip",
+        "atoms/TrashIcon",
         "common/SessionTemplateNameBadge"
       ],
-      "webHash": "43ffd47b0b4e0e6a",
+      "webHash": "34999d423ebfabfe",
       "native": null,
       "coveredBy": "pages/CreateSessionTemplate",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 9,
-        "uncovered": 2
+        "total": 11,
+        "uncovered": 1
       },
       "enhancements": [],
       "deviations": [],
@@ -2929,9 +2935,9 @@
     "atoms/AppIcons": {
       "web": "client/src/components/atoms/AppIcons.jsx",
       "layer": "primitive",
-      "usedBy": 32,
+      "usedBy": 34,
       "imports": [],
-      "webHash": "3090c2dedfb523c8",
+      "webHash": "1824bac714438950",
       "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
       "status": "matched",
       "gallery": [
@@ -3013,7 +3019,7 @@
     "atoms/Button": {
       "web": "client/src/components/atoms/Button.jsx",
       "layer": "primitive",
-      "usedBy": 220,
+      "usedBy": 217,
       "imports": [
         "atoms/Spinner"
       ],
@@ -3323,7 +3329,7 @@
     "atoms/DeleteButton": {
       "web": "client/src/components/atoms/DeleteButton.jsx",
       "layer": "primitive",
-      "usedBy": 2,
+      "usedBy": 1,
       "imports": [
         "atoms/Button"
       ],
@@ -3495,7 +3501,7 @@
     "atoms/IconButton": {
       "web": "client/src/components/atoms/IconButton.jsx",
       "layer": "primitive",
-      "usedBy": 22,
+      "usedBy": 23,
       "imports": [],
       "webHash": "91d33d12a275e462",
       "native": "FractalUI/Primitives/FGButton.swift#FGIconButtonStyle",
@@ -4043,7 +4049,7 @@
     "atoms/Tooltip": {
       "web": "client/src/components/atoms/Tooltip.jsx",
       "layer": "primitive",
-      "usedBy": 5,
+      "usedBy": 8,
       "imports": [],
       "webHash": "61076ed9dddbe1db",
       "native": null,
@@ -4060,7 +4066,7 @@
     "atoms/TrashIcon": {
       "web": "client/src/components/atoms/TrashIcon.jsx",
       "layer": "primitive",
-      "usedBy": 7,
+      "usedBy": 8,
       "imports": [],
       "webHash": "bc3189eeb9275826",
       "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
@@ -4216,20 +4222,21 @@
       "usedBy": 1,
       "imports": [
         "activities/CatalogueUsageMetadata",
-        "atoms/Button",
+        "atoms/AppIcons",
         "atoms/IconButton",
+        "atoms/Tooltip",
         "atoms/TrashIcon",
         "circuits/CircuitActivityCard",
         "circuits/CircuitBuilderModal",
         "modals/DeleteConfirmModal"
       ],
-      "webHash": "2667f9caf54b48d0",
+      "webHash": "66c990f2687c8435",
       "native": null,
       "status": "missing",
       "verified": null,
       "stateSummary": {
-        "total": 8,
-        "uncovered": 2
+        "total": 6,
+        "uncovered": 1
       },
       "enhancements": [],
       "deviations": [],
@@ -7203,7 +7210,7 @@
         "contexts/HeaderContext",
         "layout/NavigationSessionAction"
       ],
-      "webHash": "a944275ff0a11a16",
+      "webHash": "9cb9a049f34113bb",
       "native": "FractalUI/Root/AppHeader.swift#AppHeader",
       "status": "partial",
       "recipes": [
@@ -7230,7 +7237,7 @@
       "imports": [
         "common/CompletionCheckBadge"
       ],
-      "webHash": "6aa680ffe588023b",
+      "webHash": "cafd9131ea2f9e00",
       "native": null,
       "coveredBy": "layout/NavigationHeader",
       "status": "partial",
@@ -7428,7 +7435,7 @@
         "atoms/Typography",
         "contexts/AuthContext"
       ],
-      "webHash": "48b0a8777d4d598d",
+      "webHash": "a635d80b15a8b9aa",
       "native": "FractalUI/Root/SignInView.swift#SignInView",
       "status": "missing",
       "recipes": [
@@ -16214,7 +16221,7 @@
         "common/LoadingState",
         "contexts/AuthContext"
       ],
-      "webHash": "176f8161fd59b263",
+      "webHash": "5ef92aaf2134e156",
       "native": null,
       "status": "web-only",
       "reason": "Not part of the signed-in phone app",
@@ -16331,7 +16338,8 @@
       "native": "FractalUI/Activities/TemplatesView.swift#TemplatesView",
       "status": "partial",
       "recipes": [
-        "page.templates"
+        "page.templates",
+        "page.templates-archived"
       ],
       "verified": {
         "webHash": "f48eca2c3ac5b60f",

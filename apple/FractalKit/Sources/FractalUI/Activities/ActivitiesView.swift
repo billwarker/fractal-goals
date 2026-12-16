@@ -252,12 +252,8 @@ struct ActivitiesView: View {
                 Indicator(text: "\(metric["name"]?.string ?? "") (\(metric["unit"]?.string ?? ""))", color: Palette.success, filled: true)
             }
         } actions: {
-            Button("Duplicate") { sheet = .activity(activity, copy: true) }.buttonStyle(GhostButtonStyle())
-            Button { deleting = .activity(activity) } label: {
-                FGIcon(WebIcons.trash, size: ActivitiesWeb.cardTrashIcon)
-            }
-            .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: ActivitiesWeb.cardActionSize))
-            .accessibilityLabel("Delete")
+            CardIconAction(icon: WebIcons.copy, label: "Duplicate") { sheet = .activity(activity, copy: true) }
+            CardIconAction(icon: WebIcons.trash, label: "Delete") { deleting = .activity(activity) }
         }
         // Tapping the card opens it; VoiceOver opens it from its name (the card's own buttons keep theirs).
         .onTapGesture(perform: open)
@@ -286,12 +282,8 @@ struct ActivitiesView: View {
                 Indicator(text: "\(index + 1). \(slot["activity"]?["name"]?.string ?? "Activity")", color: Palette.textSecondary)
             }
         } actions: {
-            Button("Duplicate") { sheet = .circuit(circuit, copy: true) }.buttonStyle(GhostButtonStyle())
-            Button { deleting = .circuit(circuit) } label: {
-                FGIcon(WebIcons.trash, size: ActivitiesWeb.cardTrashIcon)
-            }
-            .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: ActivitiesWeb.cardActionSize))
-            .accessibilityLabel("Delete")
+            CardIconAction(icon: WebIcons.copy, label: "Duplicate") { sheet = .circuit(circuit, copy: true) }
+            CardIconAction(icon: WebIcons.trash, label: "Delete") { deleting = .circuit(circuit) }
         }
         // Tapping the card opens it; VoiceOver opens it from its name (the card's own buttons keep theirs).
         .onTapGesture(perform: open)
@@ -374,6 +366,20 @@ struct CatalogueCard<Indicators: View, Actions: View>: View {
     }
 }
 
+/// A catalogue card's action (Duplicate, Archive, Reactivate, Delete): the web's small subtle IconButton,
+/// named for VoiceOver as the web's aria-label (its hover tooltip has no touch equivalent).
+struct CardIconAction: View {
+    let icon: LineIcon
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) { FGIcon(icon, size: ActivitiesWeb.cardActionIcon) }
+            .buttonStyle(.fgIcon(.subtle, size: .sm))
+            .accessibilityLabel(label)
+    }
+}
+
 /// `.indicator`: a pill naming a mode or metric.
 struct Indicator: View {
     let text: String
@@ -385,17 +391,6 @@ struct Indicator: View {
             .padding(.horizontal, 10).padding(.vertical, Metric.spacing("xs"))
             .background(filled ? Palette.cardAlt : Palette.input, in: Capsule())
             .overlay(Capsule().strokeBorder(Palette.border, lineWidth: 1))
-    }
-}
-
-/// `.ghostAction`: Duplicate under a card.
-struct GhostButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
-            .padding(.horizontal, Metric.spacing("md")).frame(minHeight: ActivitiesWeb.cardActionSize)
-            .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: ActivitiesWeb.hairline))
-            .opacity(configuration.isPressed ? ActivitiesWeb.pressedOpacity : 1)
     }
 }
 
@@ -417,9 +412,7 @@ private enum ActivitiesWeb {
     static let nestedTitleSize: CGFloat = 18 // web: client/src/pages/ManageActivities.module.css .groupTitleNested
     static let groupActionSize: CGFloat = 28 // web: client/src/pages/ManageActivities.module.css .deleteGroupBtn / .moveBtn
     static let groupTrashIcon: CGFloat = 13 // web: client/src/pages/ManageActivities.jsx TrashIcon
-    static let cardActionSize: CGFloat = 36 // web: client/src/components/ActivityCard.module.css .ghostAction / .deleteAction
-    static let cardTrashIcon: CGFloat = 14 // web: client/src/components/ActivityCard.jsx TrashIcon
+    static let cardActionIcon: CGFloat = 15 // web: client/src/components/ActivityCard.jsx CopyIcon / TrashIcon
     static let disabledOpacity: Double = 0.3 // web: client/src/pages/ManageActivities.module.css .moveBtn:disabled
-    static let pressedOpacity: Double = 0.7 // web: client/src/components/ActivityCard.module.css .ghostAction
-    static let hairline: CGFloat = 1 // web: client/src/components/ActivityCard.module.css .ghostAction border
+    static let pressedOpacity: Double = 0.7 // web: client/src/pages/ManageActivities.module.css .editGroupBtn (its press feedback is native, as FGIconButtonStyle's)
 }

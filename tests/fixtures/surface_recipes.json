@@ -1605,6 +1605,26 @@
       ]
     },
     {
+      "id": "page.templates-archived",
+      "component": "pages/CreateSessionTemplate",
+      "open": "manage-session-templates",
+      "steps": [
+        {
+          "tap": {
+            "button": "Archived templates"
+          }
+        },
+        {
+          "checkpoint": "archived",
+          "states": [
+            "TemplateCard#shows:isArchived",
+            "TemplateCard#shows:isArchived (2)"
+          ]
+        }
+      ],
+      "surface": "page"
+    },
+    {
       "id": "settings.general",
       "component": "settings/GeneralSettings",
       "covers": [

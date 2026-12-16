@@ -262,11 +262,11 @@
     "state: settings/StorageConnectionsPanel#shows:status"
   ],
   "stateDebt": {
-    "ActivityCard": 2,
+    "ActivityCard": 1,
     "GoalDetailModal": 1,
     "GoalLevelReviewSettings": 4,
     "Sidebar": 1,
-    "TemplateCard": 2,
+    "TemplateCard": 1,
     "activities/ActivityCatalogueToolbar": 2,
     "activities/ManageActivitiesCreateMenu": 1,
     "activityBuilder/ActivityAssociationsField": 1,
@@ -355,7 +355,7 @@
     "atoms/Typography": 1,
     "circuits/CircuitActivityCard": 1,
     "circuits/CircuitBuilderModal": 2,
-    "circuits/CircuitDefinitionCard": 2,
+    "circuits/CircuitDefinitionCard": 1,
     "circuits/CircuitMemberHeader": 8,
     "circuits/CircuitMemberMetrics": 6,
     "circuits/CircuitRunCard": 20,

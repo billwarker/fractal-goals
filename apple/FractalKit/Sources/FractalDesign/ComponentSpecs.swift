@@ -4766,6 +4766,21 @@ public enum WebIcons {
         LineIcon.Stroke("M12 17h.01"),
     ])
 
+    /// atoms/AppIcons#ArchiveIcon
+    public static let archive = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M4 4h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1Z"),
+        LineIcon.Stroke("M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"),
+        LineIcon.Stroke("M10 12h4"),
+    ])
+
+    /// atoms/AppIcons#ArchiveRestoreIcon
+    public static let archiveRestore = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M4 4h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1Z"),
+        LineIcon.Stroke("M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"),
+        LineIcon.Stroke("M12 16v-5"),
+        LineIcon.Stroke("m9.5 13.5 2.5-2.5 2.5 2.5"),
+    ])
+
     /// atoms/AppIcons#CalendarIcon
     public static let calendar = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
         LineIcon.Stroke("M7 5h10a3 3 0 0 1 3 3v9a3 3 0 0 1 -3 3h-10a3 3 0 0 1 -3 -3v-9a3 3 0 0 1 3 -3Z"),
@@ -4825,6 +4840,12 @@ public enum WebIcons {
     /// atoms/CompletionCheckIcon
     public static let completionCheck = LineIcon(size: 18, strokeWidth: 2.4, round: false, paths: [
         LineIcon.Stroke("M5.5 12.25 10 16.75 18.75 7.25"),
+    ])
+
+    /// atoms/AppIcons#CopyIcon
+    public static let copy = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M11 9h7a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2Z"),
+        LineIcon.Stroke("M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"),
     ])
 
     /// atoms/CreateNoteIcon

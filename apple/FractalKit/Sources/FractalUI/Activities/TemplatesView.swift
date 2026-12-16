@@ -151,10 +151,12 @@ struct TemplatesView: View {
             }
             Rectangle().fill(Palette.border).frame(height: 1)
             HStack(spacing: Metric.spacing("sm")) {
-                Button("Duplicate") { building = Building(template: template, copy: true) }.buttonStyle(GhostButtonStyle())
-                Button(archived ? "Reactivate" : "Archive") { run { try await model.setArchived(template, !archived) } }
-                    .buttonStyle(GhostButtonStyle())
-                Button("Delete") { deleting = template }.buttonStyle(GhostButtonStyle())
+                Spacer(minLength: 0)
+                CardIconAction(icon: WebIcons.copy, label: "Duplicate") { building = Building(template: template, copy: true) }
+                CardIconAction(icon: archived ? WebIcons.archiveRestore : WebIcons.archive, label: archived ? "Reactivate" : "Archive") {
+                    run { try await model.setArchived(template, !archived) }
+                }
+                CardIconAction(icon: WebIcons.trash, label: "Delete") { deleting = template }
             }
         }
         .padding(14)
