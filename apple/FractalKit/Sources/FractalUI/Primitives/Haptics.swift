@@ -8,9 +8,7 @@ import UIKit
 /// Settings → General → Haptic feedback toggle and is a no-op on macOS (`swift test`).
 @MainActor
 public enum Haptics {
-    public static var isEnabled: Bool {
-        UserDefaults.standard.object(forKey: AppModel.hapticsKey) as? Bool ?? true
-    }
+    public static var isEnabled: Bool { AppModel.hapticsPreference }
 
     #if canImport(UIKit)
     private static let soft = UIImpactFeedbackGenerator(style: .soft)

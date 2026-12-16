@@ -15,6 +15,11 @@ const surfaceMocks = vi.hoisted(() => ({
     updateSurface: vi.fn(),
     setDefaultSurface: vi.fn(),
     deleteSurface: vi.fn(),
+    surfaceOptions: [],
+    recordOptions(options) {
+        this.surfaceOptions.push(options);
+        return {};
+    },
 }));
 const localStorageStore = new Map();
 
@@ -113,7 +118,8 @@ vi.mock('../../hooks/useProgramQueries', () => ({
 }));
 
 vi.mock('../../hooks/usePageSurfaceQueries', () => ({
-    usePageSurfaces: () => ({
+    usePageSurfaces: (...args) => ({
+        ...surfaceMocks.recordOptions(args[2]),
         surfaces: [],
         createSurface: surfaceMocks.createSurface,
         updateSurface: surfaceMocks.updateSurface,
@@ -472,6 +478,25 @@ describe('FractalGoals type-to-zoom search', () => {
 
         expect(screen.getByTestId('fractal-view')).toHaveAttribute('data-hide-completed-goals', 'true');
         expect(screen.getByTestId('fractal-view')).toHaveAttribute('data-scope-transition-key', '1');
+    });
+
+    it('keeps saved surface layouts to desktop, even with the flag on', () => {
+        isMobileMock.value = true;
+        surfaceMocks.surfaceOptions.length = 0;
+        renderFractalGoals();
+
+        expect(surfaceMocks.surfaceOptions.length).toBeGreaterThan(0);
+        expect(surfaceMocks.surfaceOptions.every((options) => options?.enabled === false)).toBe(true);
+        fireEvent.click(screen.getByRole('button', { name: 'View Settings' }));
+        expect(screen.queryByRole('button', { name: 'Configure' })).not.toBeInTheDocument();
+    });
+
+    it('offers saved surface layouts on desktop when the flag is on', () => {
+        isMobileMock.value = false;
+        surfaceMocks.surfaceOptions.length = 0;
+        renderFractalGoals();
+
+        expect(surfaceMocks.surfaceOptions.at(-1)?.enabled).toBe(true);
     });
 
     it('defaults to the FlowTree hierarchy layout on mobile and swaps to tree from the View Settings modal', () => {

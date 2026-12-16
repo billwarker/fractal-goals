@@ -158,10 +158,13 @@ public struct GoalTree: Sendable {
             return (at.x - 4, at.y + iconTop + iconSize / 2)
         }
 
+        /// How far left of the handles a `step` edge turns down.
+        public static let stepOffset: Double = 20
+
         /// A React Flow `step` edge between two left handles: out 20 pt, down, then across.
         public static func connector(from parent: Node, to child: Node) -> [(x: Double, y: Double)] {
             let from = handle(parent), to = handle(child)
-            let elbow = min(from.x, to.x) - 20
+            let elbow = min(from.x, to.x) - stepOffset
             return [from, (elbow, from.y), (elbow, to.y), to]
         }
     }
@@ -184,10 +187,13 @@ public struct GoalTree: Sendable {
     }
 
     public func style(_ edge: Edge, activeLineage: Set<String>) -> EdgeStyle {
+        style(edge, activeLineage: activeLineage, parentCompleted: nodes.first { $0.id == edge.parentId }?.completed ?? false)
+    }
+
+    func style(_ edge: Edge, activeLineage: Set<String>, parentCompleted: Bool) -> EdgeStyle {
         guard activeLineage.contains(edge.parentId), activeLineage.contains(edge.childId) else {
             return edge.completed ? .completed : .plain
         }
-        let parentCompleted = nodes.first { $0.id == edge.parentId }?.completed ?? false
         return .active(completedColor: parentCompleted && edge.completed, completedEdge: edge.completed)
     }
 

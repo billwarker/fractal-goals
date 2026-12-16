@@ -25,9 +25,6 @@ public final class GoalsModel {
             rebuild()
         }
     }
-    /// Saved surface layouts for this fractal (`GET /{rootId}/surfaces`).
-    public private(set) var surfaces: [SurfaceLayout] = []
-    public var activeSurfaceId: String?
     /// Goals with recent practice (GET /:rootId/sessions/evidence-goals, as useFlowTreeEvidence): asked
     /// of the server when online, else the last answer this phone kept.
     public private(set) var evidence: Set<String> = []
@@ -49,13 +46,6 @@ public final class GoalsModel {
         public let program: JSONValue
     }
 
-    public struct SurfaceLayout: Identifiable, Equatable, Sendable {
-        public let id: String
-        public let name: String
-        public let isDefault: Bool
-        public let payload: JSONValue
-    }
-
     /// Every goal under the root, as the phone has them (Goal Detail starts from these).
     public private(set) var goals: [JSONValue] = []
     private var programs: [JSONValue] = []
@@ -72,9 +62,6 @@ public final class GoalsModel {
             hideInactiveGoals: UserDefaults.standard.bool(forKey: "goals_hide_inactive:\(rootId)"),
             fadeInactiveBranches: UserDefaults.standard.bool(forKey: "goals_fade_inactive:\(rootId)"))
         scopedProgramId = UserDefaults.standard.string(forKey: "goals_scoped_program:\(rootId)")
-        if let cached = (try? app.account?.mirror.cached("surfaces:\(rootId)")) ?? nil {
-            surfaces = Self.parseSurfaces(cached)
-        }
     }
 
     private func saveSettings() {
@@ -101,8 +88,7 @@ public final class GoalsModel {
         async let goals: Void = observeGoals()
         async let programs: Void = observePrograms()
         async let evidence: Void = loadEvidence()
-        async let surfaces: Void = loadSurfaces()
-        _ = await (goals, programs, evidence, surfaces)
+        _ = await (goals, programs, evidence)
     }
 
     /// The server's window is the fractal's `active_goal_window_days` (7 by default) when none is asked for.
@@ -113,59 +99,6 @@ public final class GoalsModel {
         evidence = Set(ids)
         if let evidenceKey { UserDefaults.standard.set(ids, forKey: evidenceKey) }
         rebuild()
-    }
-
-    public func loadSurfaces() async {
-        guard let account = app.account,
-              let answer = try? await account.api.get("\(rootId)/surfaces", as: JSONValue.self) else { return }
-        try? account.mirror.cache("surfaces:\(rootId)", answer)
-        surfaces = Self.parseSurfaces(answer)
-    }
-
-    public func selectSurface(_ id: String?) {
-        activeSurfaceId = id
-        guard let id, let surface = surfaces.first(where: { $0.id == id }) else { return }
-        let config = surface.payload["config"] ?? surface.payload["layout"] ?? surface.payload
-        if let view = config["view_settings"] ?? config["viewSettings"] {
-            settings = GoalTree.Settings(
-                hideCompletedGoals: view["hideCompletedGoals"]?.bool ?? settings.hideCompletedGoals,
-                hideInactiveGoals: view["hideInactiveGoals"]?.bool ?? settings.hideInactiveGoals,
-                fadeInactiveBranches: view["fadeInactiveBranches"]?.bool ?? settings.fadeInactiveBranches)
-        }
-        if let m = config["goalsViewMode"]?.string ?? config["goals_view_mode"]?.string, let parsed = ViewMode(rawValue: m) {
-            mode = parsed
-        }
-    }
-
-    public func saveSurface(name: String) async throws {
-        let config: JSONValue = [
-            "goalsViewMode": .string(mode.rawValue),
-            "viewSettings": [
-                "hideCompletedGoals": .bool(settings.hideCompletedGoals),
-                "hideInactiveGoals": .bool(settings.hideInactiveGoals),
-                "fadeInactiveBranches": .bool(settings.fadeInactiveBranches),
-            ],
-        ]
-        let created = try await OnlineAction.send(app, "POST", "\(rootId)/surfaces", body: [
-            "name": .string(name.trimmingCharacters(in: .whitespacesAndNewlines)),
-            "config": config,
-        ])
-        await loadSurfaces()
-        if let id = created?["id"]?.string { activeSurfaceId = id }
-    }
-
-    public func deleteSurface(_ id: String) async throws {
-        _ = try await OnlineAction.send(app, "DELETE", "\(rootId)/surfaces/\(id)")
-        if activeSurfaceId == id { activeSurfaceId = nil }
-        await loadSurfaces()
-    }
-
-    private static func parseSurfaces(_ value: JSONValue) -> [SurfaceLayout] {
-        let list = value.array ?? value["surfaces"]?.array ?? []
-        return list.compactMap { item in
-            guard let id = item["id"]?.string, let name = item["name"]?.string else { return nil }
-            return SurfaceLayout(id: id, name: name, isDefault: item["is_default"]?.bool ?? false, payload: item)
-        }
     }
 
     /// The levels and completed colours again (they come with the user and the sync, not with the goals).
@@ -188,6 +121,14 @@ public final class GoalsModel {
     }
 
     private func observePrograms() async {
+        // A saved scope holds the tree back until the programs are read; if they never can be, draw it unscoped
+        // rather than wait forever.
+        defer {
+            if !programsLoaded {
+                programsLoaded = true
+                rebuildSoon()
+            }
+        }
         guard let mirror = app.account?.mirror else { return }
         do {
             for try await entities in mirror.observe("program", rootId: rootId) {
@@ -202,6 +143,7 @@ public final class GoalsModel {
                     let color = program["color"]?.string ?? program["display_color"]?.string ?? "#3a86ff"
                     return ProgramOption(id: id, name: program["name"]?.string ?? "Program", color: color, program: program)
                 }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+                // No programs at all is likely a phone that hasn't synced them yet: keep the saved scope until they come.
                 if !programs.isEmpty, let scopedProgramId, !activePrograms.contains(where: { $0.id == scopedProgramId }) {
                     self.scopedProgramId = nil
                 }
@@ -228,13 +170,39 @@ public final class GoalsModel {
     }
 
     /// The tree layout's positions (dagre's), worked out once per tree and size, not on every redraw.
-    private var treePositionsCache: (dimensions: TreeLayout.Dimensions, positions: [String: CGPoint])?
+    @ObservationIgnored private var treePositionsCache: (dimensions: TreeLayout.Dimensions, positions: [String: CGPoint])?
 
     public func treePositions(_ dimensions: TreeLayout.Dimensions) -> [String: CGPoint] {
         if let cached = treePositionsCache, cached.dimensions == dimensions { return cached.positions }
         let positions = Perf.measure("goals.layout") { tree?.treePositions(dimensions) ?? [:] }
         treePositionsCache = (dimensions, positions)
         return positions
+    }
+
+    private enum EdgesKey: Equatable {
+        case hierarchy
+        case tree(TreeLayout.Dimensions)
+    }
+
+    /// The connectors' layers, worked out once per tree, lineage and setting; a pan or zoom only maps them.
+    @ObservationIgnored private var edgesCache: (key: EdgesKey, edges: GoalEdges)?
+
+    public func hierarchyEdges() -> GoalEdges { edges(.hierarchy) }
+
+    public func treeEdges(_ dimensions: TreeLayout.Dimensions) -> GoalEdges { edges(.tree(dimensions)) }
+
+    private func edges(_ key: EdgesKey) -> GoalEdges {
+        if let cached = edgesCache, cached.key == key { return cached.edges }
+        guard let tree else { return .empty }
+        let geometry: GoalTree.EdgeGeometry = switch key {
+        case .hierarchy: .hierarchy
+        case .tree(let dimensions): .tree(positions: treePositions(dimensions), iconSize: TreeLayout.nodeIconSize)
+        }
+        let edges = Perf.measure("goals.edges") {
+            tree.edges(geometry, activeLineage: activeLineage, fadeInactiveBranches: settings.fadeInactiveBranches)
+        }
+        edgesCache = (key, edges)
+        return edges
     }
 
     /// Reads landing together on opening rebuild once, not once each.
@@ -254,6 +222,7 @@ public final class GoalsModel {
         let timing = Perf.begin("goals.rebuild", "\(goals.count)")
         defer { Perf.end(timing) }
         treePositionsCache = nil
+        edgesCache = nil
         guard !goals.isEmpty else { tree = nil; activeLineage = []; return }
         if scopedProgramId != nil && !programsLoaded { return }
         let full = GoalTree(rootId: rootId, goals: goals, levels: levels, settings: .init())
@@ -261,6 +230,27 @@ public final class GoalsModel {
         let scope = scopedProgram.map { scopedGoalIds(for: $0.program) }
         tree = GoalTree(rootId: rootId, goals: goals, levels: levels, settings: settings,
                         activeLineage: activeLineage, scopedGoalIds: scope)
+    }
+
+    /// FlowTree.jsx's empty states, when the tree draws no goals: the scoped program's, else hiding inactive
+    /// goals'. Anything else leaves the canvas empty, as the web does.
+    public var emptyState: (title: String, description: String)? {
+        guard let tree else { return nil }
+        return Self.emptyState(visibleGoals: tree.nodes.count, scopedProgramName: scopedProgram?.name,
+                               hideInactiveGoals: settings.hideInactiveGoals)
+    }
+
+    static func emptyState(visibleGoals: Int, scopedProgramName: String?,
+                           hideInactiveGoals: Bool) -> (title: String, description: String)? {
+        guard visibleGoals == 0 else { return nil }
+        if let scopedProgramName {
+            return ("No visible goals in \(scopedProgramName)", "Show inactive or completed goals, or associate goals with this program.")
+        }
+        if hideInactiveGoals {
+            return ("No active goals in this view",
+                    "Show inactive goals or add a smaller goal beneath your ultimate goal to keep building the tree.")
+        }
+        return nil
     }
 
     /// True when the node should be dimmed because "Fade inactive branches" is on.

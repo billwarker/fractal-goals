@@ -632,12 +632,6 @@
     border-top: 1px solid var(--color-border);
 }
 
-.flowtree-view-settings-label {
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-secondary);
-}
-
 .flowtree-view-mode-tab-label {
     display: inline-flex;
     align-items: center;
@@ -654,11 +648,6 @@
 
 .flowtree-view-settings-checks {
     gap: var(--spacing-sm);
-}
-
-.flowtree-view-settings-modal-body .flowtree-view-settings-check {
-    font-size: var(--font-size-sm);
-    line-height: 1.4;
 }
 
 .flowtree-view-settings-modal-body .flowtree-options-surface {

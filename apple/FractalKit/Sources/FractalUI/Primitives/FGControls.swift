@@ -71,6 +71,8 @@ struct FGSwitchStyle: ToggleStyle {
 /// The web's Checkbox atom: a box and its label.
 /// @web atoms/Checkbox
 struct FGCheckboxStyle: ToggleStyle {
+    /// The atom's container is a block-level flex row: across its parent, label and all, tappable end to end.
+    var fillsRow = false
     @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
@@ -92,7 +94,7 @@ struct FGCheckboxStyle: ToggleStyle {
                     .frame(width: box.width, height: box.height)
                 configuration.label.specText(label)
             }
-            .frame(minHeight: spec.root.minHeight ?? 0)
+            .frame(maxWidth: fillsRow ? .infinity : nil, minHeight: spec.root.minHeight ?? 0, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(BareButtonStyle())
@@ -108,6 +110,8 @@ extension ToggleStyle where Self == FGSwitchStyle {
 
 extension ToggleStyle where Self == FGCheckboxStyle {
     static var fgCheckbox: FGCheckboxStyle { FGCheckboxStyle() }
+    /// A checkbox that spans its row, as the web's Checkbox does in a column of options.
+    static var fgCheckboxRow: FGCheckboxStyle { FGCheckboxStyle(fillsRow: true) }
 }
 
 /// The web's Input atom: a label above a field, with an error below it.

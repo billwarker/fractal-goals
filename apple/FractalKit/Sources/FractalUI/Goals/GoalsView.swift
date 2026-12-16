@@ -35,8 +35,8 @@ struct GoalsView: View {
             ZStack(alignment: .topLeading) {
                 if let tree = model.tree {
                     Group {
-                        if tree.nodes.isEmpty {
-                            FGEmptyState(title: "No goals visible")
+                        if let empty = model.emptyState {
+                            FGEmptyState(title: empty.title, description: empty.description)
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                         } else {
                             switch model.mode {
@@ -221,22 +221,23 @@ struct GoalsOptionsBar: View {
 
                     VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                         Toggle("Fade inactive branches", isOn: $model.settings.fadeInactiveBranches)
-                            .toggleStyle(.fgCheckbox)
+                            .toggleStyle(.fgCheckboxRow)
                         Toggle("Hide inactive goals", isOn: Binding(
                             get: { model.settings.hideInactiveGoals },
                             set: { next in onScopeChange { model.settings.hideInactiveGoals = next } }
                         ))
-                        .toggleStyle(.fgCheckbox)
+                        .toggleStyle(.fgCheckboxRow)
                         Toggle("Hide completed goals", isOn: Binding(
                             get: { model.settings.hideCompletedGoals },
                             set: { next in onScopeChange { model.settings.hideCompletedGoals = next } }
                         ))
-                        .toggleStyle(.fgCheckbox)
+                        .toggleStyle(.fgCheckboxRow)
                     }
 
                     if !model.activePrograms.isEmpty {
-                        Divider().overlay(Palette.border)
+                        // .flowtree-view-settings-divider: a border, then the section's sm padding above its rows.
                         VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                            Divider().overlay(Palette.border)
                             ForEach(model.activePrograms) { program in
                                 let isScoped = model.scopedProgramId == program.id
                                 Toggle(isOn: Binding(
@@ -247,11 +248,12 @@ struct GoalsOptionsBar: View {
                                         onScopeChange { model.scopedProgramId = target }
                                     }
                                 )) {
+                                    // .flowtree-program-scope-label: the checkbox's own type, bold, in the program's colour.
                                     Text("Scope to \(program.name)")
-                                        .font(Metric.font("sm", weight: .bold))
+                                        .fontWeight(.bold)
                                         .foregroundStyle(Color(hex: program.color))
                                 }
-                                .toggleStyle(.fgCheckbox)
+                                .toggleStyle(.fgCheckboxRow)
                             }
                         }
                     }
@@ -301,7 +303,6 @@ struct HierarchyCanvas: View {
     let open: (String) -> Void
     var addChild: (String) -> Void = { _ in }
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.displayScale) private var displayScale
     @Environment(\.viewport) private var viewport
     @State private var camera = Camera()
     @State private var drawn: [String: CGRect] = [:]
@@ -319,7 +320,8 @@ struct HierarchyCanvas: View {
     var body: some View {
         GeometryReader { box in
             ZStack(alignment: .topLeading) {
-                connectors(in: box.size)
+                GoalEdgesCanvas(edges: model.hierarchyEdges(), camera: camera,
+                                completedColor: Color(hex: model.levels.completedColor(dark: dark)))
                 content
                     .scaleEffect(camera.zoom, anchor: .topLeading)
                     .offset(x: camera.offset.x, y: camera.offset.y)
@@ -362,126 +364,6 @@ struct HierarchyCanvas: View {
         }
     }
 
-    /// Screen-space, pixel-snapped connectors grouped by visual layer so shared trunks never stack
-    /// multiple glows or get overwritten by thinner plain edges, and the Canvas stays viewport-sized.
-    private func connectors(in size: CGSize) -> some View {
-        let byId = Dictionary(uniqueKeysWithValues: tree.nodes.map { ($0.id, $0) })
-        let completed = Color(hex: model.levels.completedColor(dark: dark))
-        let activeLine = ThemeColor("color-active-branch-line").color(dark: dark)
-        let plainLine = ThemeColor("color-connection-line").color(dark: dark)
-        // --flowtree-glow-strength: glows read as light on dark; the light theme draws crisp lines.
-        let glow = dark ? 1.0 : 0.25
-        let scale = max(displayScale, 1)
-        let zoom = camera.zoom
-        let offset = camera.offset
-
-        return Canvas { context, _ in
-            func snap(_ value: CGFloat) -> CGFloat {
-                (value * scale).rounded() / scale
-            }
-            func screen(_ p: (x: Double, y: Double)) -> CGPoint {
-                CGPoint(x: snap(CGFloat(p.x) * zoom + offset.x),
-                        y: snap(CGFloat(p.y) * zoom + offset.y))
-            }
-            func strokeWidth(_ base: Double) -> CGFloat {
-                max(1 / scale, (CGFloat(base) * zoom * scale).rounded() / scale)
-            }
-
-            // Bucket edges into drawing layers (plain -> completed -> active), deduplicating each parent's
-            // shared trunk segment within a layer so vertical trunks are stroked once with uniform width.
-            enum LayerKey: Hashable {
-                case plain(faded: Bool)
-                case completed(faded: Bool)
-                case active(completedColor: Bool, completedEdge: Bool)
-            }
-
-            var grouped: [LayerKey: [GoalTree.Edge]] = [:]
-            for edge in tree.edges {
-                let style = tree.style(edge, activeLineage: model.activeLineage)
-                let key: LayerKey = switch style {
-                case .plain: .plain(faded: model.isFaded(edge.childId))
-                case .completed: .completed(faded: model.isFaded(edge.childId))
-                case .active(let cc, let ce): .active(completedColor: cc, completedEdge: ce)
-                }
-                grouped[key, default: []].append(edge)
-            }
-
-            func buildPath(for edges: [GoalTree.Edge]) -> Path {
-                var byParent: [String: [GoalTree.Node]] = [:]
-                for edge in edges {
-                    guard byId[edge.parentId] != nil, let child = byId[edge.childId] else { continue }
-                    byParent[edge.parentId, default: []].append(child)
-                }
-                var path = Path()
-                for (parentId, children) in byParent {
-                    guard let parent = byId[parentId], !children.isEmpty else { continue }
-                    let from = Layout.handle(parent)
-                    let elbowX = children.map { min(from.x, Layout.handle($0).x) - 20 }.min() ?? (from.x - 20)
-                    let minY = min(from.y, children.map { Layout.handle($0).y }.min() ?? from.y)
-                    let maxY = max(from.y, children.map { Layout.handle($0).y }.max() ?? from.y)
-
-                    let pFrom = screen(from)
-                    let pElbowFrom = screen((elbowX, from.y))
-                    let pTrunkTop = screen((elbowX, minY))
-                    let pTrunkBottom = screen((elbowX, maxY))
-
-                    // Parent stub + single unified vertical trunk
-                    path.move(to: pFrom)
-                    path.addLine(to: pElbowFrom)
-                    path.move(to: pTrunkTop)
-                    path.addLine(to: pTrunkBottom)
-
-                    // Horizontal branch to each child
-                    for child in children {
-                        let to = Layout.handle(child)
-                        path.move(to: screen((elbowX, to.y)))
-                        path.addLine(to: screen(to))
-                    }
-                }
-                return path
-            }
-
-            let order: [LayerKey] = [
-                .plain(faded: true),
-                .plain(faded: false),
-                .completed(faded: true),
-                .completed(faded: false),
-                .active(completedColor: false, completedEdge: false),
-                .active(completedColor: false, completedEdge: true),
-                .active(completedColor: true, completedEdge: false),
-                .active(completedColor: true, completedEdge: true),
-            ]
-
-            for key in order {
-                guard let edges = grouped[key], !edges.isEmpty else { continue }
-                let path = buildPath(for: edges)
-                switch key {
-                case .plain(let faded):
-                    var layer = context
-                    if faded { layer.opacity = 0.3 }
-                    let stroke = StrokeStyle(lineWidth: strokeWidth(GoalTree.EdgeStyle.plain.width), lineCap: .square, lineJoin: .miter)
-                    layer.stroke(path, with: .color(plainLine), style: stroke)
-                case .completed(let faded):
-                    var layer = context
-                    if faded { layer.opacity = 0.3 }
-                    let stroke = StrokeStyle(lineWidth: strokeWidth(GoalTree.EdgeStyle.completed.width), lineCap: .square, lineJoin: .miter)
-                    layer.stroke(path, with: .color(completed), style: stroke)
-                case .active(let completedColor, let completedEdge):
-                    let color = completedColor ? completed : activeLine
-                    let width = GoalTree.EdgeStyle.active(completedColor: completedColor, completedEdge: completedEdge).width
-                    let stroke = StrokeStyle(lineWidth: strokeWidth(width), lineCap: .square, lineJoin: .miter)
-                    var glowing = context
-                    glowing.addFilter(.shadow(color: color.opacity(0.55 * glow), radius: 2 * zoom))
-                    glowing.addFilter(.shadow(color: color.opacity(0.24 * glow), radius: 7 * zoom))
-                    glowing.opacity = 0.88
-                    glowing.stroke(path, with: .color(color), style: stroke)
-                }
-            }
-        }
-        .frame(width: size.width, height: size.height)
-        .allowsHitTesting(false)
-    }
-
     // MARK: The view
 
     /// Fits once per size/node-set, when every current node has been measured.
@@ -489,14 +371,7 @@ struct HierarchyCanvas: View {
         let currentIds = Set(tree.nodes.map(\.id))
         let currentFrames = drawn.filter { currentIds.contains($0.key) }
         guard size.width > 0, !tree.nodes.isEmpty, currentFrames.count == tree.nodes.count, force || fittedTo != size else { return }
-        var bounds = currentFrames.values.reduce(CGRect.null) { $0.union($1) }
-        let byId = Dictionary(uniqueKeysWithValues: tree.nodes.map { ($0.id, $0) })
-        for edge in tree.edges {
-            guard let parent = byId[edge.parentId], let child = byId[edge.childId] else { continue }
-            for point in Layout.connector(from: parent, to: child) {
-                bounds = bounds.union(CGRect(x: point.x - 1, y: point.y - 1, width: 2, height: 2))
-            }
-        }
+        let bounds = currentFrames.values.reduce(model.hierarchyEdges().bounds) { $0.union($1) }
         guard !bounds.isNull else { return }
         let insets = (top: topInset, right: 16.0, bottom: max(36.0, bottomSafeArea + 16.0), left: 16.0)
         let area = CGSize(width: max(size.width - insets.left - insets.right, 1),

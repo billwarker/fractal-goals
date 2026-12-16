@@ -6,6 +6,7 @@ import Input from '../atoms/Input';
 import Modal from '../atoms/Modal';
 import ModalBody from '../atoms/ModalBody';
 import Select from '../atoms/Select';
+import { Text } from '../atoms/Typography';
 import ViewToggleTabs from '../common/ViewToggleTabs';
 
 const MOBILE_VIEW_MODE_OPTIONS = [
@@ -28,6 +29,21 @@ const MOBILE_VIEW_MODE_OPTIONS = [
         ),
     },
 ];
+
+/** The scoped program's name in its own colour, over the goal tree. */
+function ProgramScopeBadge({ program, className = '' }) {
+    if (!program) return null;
+    return (
+        <div
+            className={`flowtree-program-scope-context ${className}`.trim()}
+            style={{ '--flowtree-program-color': program.displayColor }}
+            title={`Goal tree scoped to ${program.name}`}
+            aria-live="polite"
+        >
+            {program.name}
+        </div>
+    );
+}
 
 function MobileHierarchyIcon() {
     return (
@@ -250,10 +266,7 @@ export default function FlowTreeOptionsPane({
                         unstyled
                         type="button"
                         className="flowtree-surface-btn flowtree-surface-btn-primary"
-                        onClick={() => {
-                            if (isMobile) setIsViewSettingsOpen(false);
-                            onToggleConfigureMode();
-                        }}
+                        onClick={onToggleConfigureMode}
                     >
                         Configure
                     </Button>
@@ -322,16 +335,7 @@ export default function FlowTreeOptionsPane({
         return (
             <>
                 <div className="flowtree-options-pane flowtree-options-pane-mobile">
-                    {scopedProgram && (
-                        <div
-                            className="flowtree-program-scope-context flowtree-program-scope-badge"
-                            style={{ '--flowtree-program-color': scopedProgram.displayColor }}
-                            title={`Goal tree scoped to ${scopedProgram.name}`}
-                            aria-live="polite"
-                        >
-                            {scopedProgram.name}
-                        </div>
-                    )}
+                    <ProgramScopeBadge program={scopedProgram} className="flowtree-program-scope-badge" />
                     <Button
                         unstyled
                         type="button"
@@ -351,7 +355,7 @@ export default function FlowTreeOptionsPane({
                 >
                     <ModalBody className="flowtree-view-settings-modal-body" noPadding>
                         <div className="flowtree-view-settings-section">
-                            <div className="flowtree-view-settings-label">View Mode</div>
+                            <Text as="div" size="xs" color="secondary" weight="medium">View Mode</Text>
                             <ViewToggleTabs
                                 items={MOBILE_VIEW_MODE_OPTIONS}
                                 value={goalsViewMode}
@@ -368,11 +372,6 @@ export default function FlowTreeOptionsPane({
                                 {renderProgramChecks('flowtree-view-settings-check')}
                             </div>
                         )}
-                        {onToggleConfigureMode && (
-                            <div className="flowtree-view-settings-section flowtree-view-settings-divider">
-                                {renderSurfaceControls()}
-                            </div>
-                        )}
                     </ModalBody>
                 </Modal>
             </>
@@ -381,16 +380,7 @@ export default function FlowTreeOptionsPane({
 
     return (
         <div className={`flowtree-options-pane ${isMinimized ? 'flowtree-options-pane-minimized' : ''}`}>
-            {scopedProgram && (
-                <div
-                    className="flowtree-program-scope-context"
-                    style={{ '--flowtree-program-color': scopedProgram.displayColor }}
-                    title={`Goal tree scoped to ${scopedProgram.name}`}
-                    aria-live="polite"
-                >
-                    {scopedProgram.name}
-                </div>
-            )}
+            <ProgramScopeBadge program={scopedProgram} />
             <div className="flowtree-options-header">
                 <div className="flowtree-options-title">
                     {currentViewLabel}

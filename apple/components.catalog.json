@@ -4086,7 +4086,7 @@
     "atoms/Typography": {
       "web": "client/src/components/atoms/Typography.jsx",
       "layer": "primitive",
-      "usedBy": 12,
+      "usedBy": 13,
       "imports": [],
       "webHash": "3b3ad105c5e57cf3",
       "native": "FractalUI/Primitives/FGContainers.swift#FGText",
@@ -5786,11 +5786,15 @@
         "atoms/Modal",
         "atoms/ModalBody",
         "atoms/Select",
+        "atoms/Typography",
         "common/ViewToggleTabs"
       ],
-      "webHash": "1531529c19ed4900",
+      "webHash": "33324d48b52ad823",
       "native": "FractalUI/Goals/GoalsView.swift#GoalsOptionsBar",
       "status": "partial",
+      "recipes": [
+        "goals.view-settings"
+      ],
       "verified": {
         "webHash": "d938c1532bce1110",
         "commit": "8c3e4b69ad6d",
@@ -5798,8 +5802,70 @@
         "date": "2026-11-30"
       },
       "stateSummary": {
-        "total": 22,
-        "uncovered": 14
+        "total": 18,
+        "uncovered": 1
+      },
+      "stateDecisions": {
+        "shows:includeMetricsOverlay": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: the phone's View Settings modal leaves out the metrics overlay, which the phone tree doesn't draw."
+        },
+        "shows:!isMinimized": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: the collapsible options pane; phones open the View Settings modal instead."
+        },
+        "shows:isConfigureMode": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:isConfigureMode (2)": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:isConfigureMode (3)": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:isConfigureMode (4)": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:surfacePointerCell": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:isConfigureMode && onSurfaceConfigTargetChange": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:!isConfigureMode": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:surfaces.length > 0": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:!isNamingSurface": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:activeSurfaceId": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:activeSurfaceId (2)": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:isConfigureMode && isNamingSurface": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "message:aria-live=polite (2)": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -16370,7 +16436,7 @@
         "modals/AlertModal",
         "surface/PageSurface"
       ],
-      "webHash": "b382df6f3fce1834",
+      "webHash": "d7b3685c6318639d",
       "native": "FractalUI/Goals/GoalsView.swift#GoalsView",
       "status": "partial",
       "recipes": [

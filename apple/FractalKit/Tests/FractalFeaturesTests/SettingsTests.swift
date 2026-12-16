@@ -1,4 +1,5 @@
 import FractalAPI
+import FractalSync
 import Foundation
 import Testing
 @testable import FractalFeatures
@@ -35,8 +36,17 @@ struct SettingsTests {
             else { UserDefaults.standard.removeObject(forKey: key) }
         }
         UserDefaults.standard.removeObject(forKey: key)
-        #expect(UserDefaults.standard.object(forKey: key) as? Bool ?? true == true)
-        UserDefaults.standard.set(false, forKey: key)
-        #expect(UserDefaults.standard.object(forKey: key) as? Bool ?? true == false)
+        let app = AppModel(configuration: APIConfiguration(baseURL: URL(string: "https://api.test")!, build: 1, deviceName: "iPhone"),
+                           credentials: MemoryCredentialStore(), directory: FileManager.default.temporaryDirectory)
+        let settings = SettingsModel(app: app, rootId: nil)
+        #expect(settings.hapticsEnabled)
+        #expect(AppModel.hapticsPreference)
+
+        settings.hapticsEnabled = false
+        #expect(!app.hapticsEnabled)
+        #expect(!AppModel.hapticsPreference)
+
+        app.hapticsEnabled = true
+        #expect(settings.hapticsEnabled)
     }
 }

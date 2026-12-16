@@ -15,9 +15,7 @@ struct TreeCanvas: View {
     let open: (String) -> Void
     var addChild: (String) -> Void = { _ in }
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.displayScale) private var displayScale
     @Environment(\.viewport) private var viewport
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var camera = HierarchyCanvas.Camera()
     @State private var fittedTo: CGSize?
     @State private var gestureStart: HierarchyCanvas.Camera?
@@ -29,7 +27,9 @@ struct TreeCanvas: View {
         let positions = model.treePositions(dimensions)
         GeometryReader { box in
             ZStack(alignment: .topLeading) {
-                edges(positions, in: box.size)
+                GoalEdgesCanvas(edges: model.treeEdges(dimensions), camera: camera,
+                                completedColor: Color(hex: model.levels.completedColor(dark: dark)),
+                                animatesFlow: interactive)
                 content(positions)
                     .scaleEffect(camera.zoom, anchor: .topLeading)
                     .offset(x: camera.offset.x, y: camera.offset.y)
@@ -61,105 +61,6 @@ struct TreeCanvas: View {
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
-    }
-
-    /// FlowTreeNode draws a 30×30 icon at the node's top-left corner, so edges meet at its centre (+15, +15).
-    private static let iconSize: CGFloat = 30
-
-    private func centre(_ point: CGPoint) -> CGPoint {
-        CGPoint(x: point.x + Self.iconSize / 2, y: point.y + Self.iconSize / 2)
-    }
-
-    /// Screen-space layered edges: viewport-sized Canvas with uniform pixel-snapped stroke widths
-    /// and a single glow pass per active layer.
-    private func edges(_ positions: [String: CGPoint], in size: CGSize) -> some View {
-        let completed = Color(hex: model.levels.completedColor(dark: dark))
-        let activeLine = ThemeColor("color-active-branch-line").color(dark: dark)
-        let plainLine = ThemeColor("color-connection-line").color(dark: dark)
-        let glow = dark ? 1.0 : 0.25
-        let scale = max(displayScale, 1)
-        let zoom = camera.zoom
-        let offset = camera.offset
-        let hasActiveEdges = tree.edges.contains {
-            if case .active = tree.style($0, activeLineage: model.activeLineage) { return true }
-            return false
-        }
-
-        return TimelineView(.animation(paused: reduceMotion || !interactive || !hasActiveEdges)) { timeline in
-            // journeyFlowToRoot: the dash pattern travels 22 pt every 1.25 s, towards the root.
-            let phase = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.25) / 1.25 * 22 * zoom
-            Canvas { context, _ in
-                func screen(_ pt: CGPoint) -> CGPoint {
-                    CGPoint(x: pt.x * zoom + offset.x, y: pt.y * zoom + offset.y)
-                }
-                func strokeWidth(_ base: Double) -> CGFloat {
-                    max(1 / scale, (CGFloat(base) * zoom * scale).rounded() / scale)
-                }
-
-                enum LayerKey: Hashable {
-                    case plain(faded: Bool)
-                    case completed(faded: Bool)
-                    case active(completedColor: Bool, completedEdge: Bool)
-                }
-
-                var paths: [LayerKey: Path] = [:]
-                for edge in tree.edges {
-                    guard let from = positions[edge.parentId], let to = positions[edge.childId] else { continue }
-                    let style = tree.style(edge, activeLineage: model.activeLineage)
-                    let key: LayerKey = switch style {
-                    case .plain: .plain(faded: model.isFaded(edge.childId))
-                    case .completed: .completed(faded: model.isFaded(edge.childId))
-                    case .active(let cc, let ce): .active(completedColor: cc, completedEdge: ce)
-                    }
-                    var path = paths[key] ?? Path()
-                    path.move(to: screen(centre(from)))
-                    path.addLine(to: screen(centre(to)))
-                    paths[key] = path
-                }
-
-                let order: [LayerKey] = [
-                    .plain(faded: true),
-                    .plain(faded: false),
-                    .completed(faded: true),
-                    .completed(faded: false),
-                    .active(completedColor: false, completedEdge: false),
-                    .active(completedColor: false, completedEdge: true),
-                    .active(completedColor: true, completedEdge: false),
-                    .active(completedColor: true, completedEdge: true),
-                ]
-
-                for key in order {
-                    guard let path = paths[key], !path.isEmpty else { continue }
-                    switch key {
-                    case .plain(let faded):
-                        var layer = context
-                        if faded { layer.opacity = 0.3 }
-                        layer.stroke(path, with: .color(plainLine), style: StrokeStyle(lineWidth: strokeWidth(GoalTree.EdgeStyle.plain.width), lineCap: .round))
-                    case .completed(let faded):
-                        var layer = context
-                        if faded { layer.opacity = 0.3 }
-                        layer.stroke(path, with: .color(completed), style: StrokeStyle(lineWidth: strokeWidth(GoalTree.EdgeStyle.completed.width), lineCap: .round))
-                    case .active(let completedColor, let completedEdge):
-                        let color = completedColor ? completed : activeLine
-                        let width = GoalTree.EdgeStyle.active(completedColor: completedColor, completedEdge: completedEdge).width
-                        var glowing = context
-                        glowing.addFilter(.shadow(color: color.opacity(0.55 * glow), radius: 2 * zoom))
-                        glowing.addFilter(.shadow(color: color.opacity(0.24 * glow), radius: 7 * zoom))
-                        glowing.opacity = 0.88
-                        glowing.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: strokeWidth(width), lineCap: .round))
-                        // The active-branch-flow overlay.
-                        var flow = context
-                        flow.addFilter(.shadow(color: color.opacity(0.62 * glow), radius: 3 * zoom))
-                        flow.addFilter(.shadow(color: color.opacity(0.28 * glow), radius: 8 * zoom))
-                        flow.opacity = 0.58
-                        flow.stroke(path, with: .color(color),
-                                    style: StrokeStyle(lineWidth: strokeWidth(2), lineCap: .round, dash: [7 * zoom, 15 * zoom], dashPhase: -phase))
-                    }
-                }
-            }
-        }
-        .frame(width: size.width, height: size.height)
-        .allowsHitTesting(false)
     }
 
     /// getViewportForBounds over getGraphBounds: every node's layout box, centred, padded by 8% on phones.
