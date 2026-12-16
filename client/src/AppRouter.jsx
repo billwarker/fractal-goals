@@ -239,11 +239,6 @@ function App() {
                 )}
 
                 <div className="content-container">
-                    {adminUserId && adminMode && (
-                        <div className={styles.adminModeBanner}>
-                            Admin {adminMode === 'read_only' ? 'read-only' : 'read-write'} access
-                        </div>
-                    )}
                     {updateRequired ? (
                         <Suspense fallback={<RouteFallback />}><UpdateRequiredScreen /></Suspense>
                     ) : !isAuthenticated && !authLoading && !online && !showLandingPage && !showLegalPage ? (
@@ -308,9 +303,21 @@ function App() {
 
                 {!showSelectionPage && !showLandingPage && isAuthenticated && <GettingStartedChecklist />}
 
-                {appEnvironment !== 'production' && (
-                    <div className={`env-indicator ${appEnvironment}`}>
-                        {appEnvironment}
+                {((adminUserId && adminMode) || appEnvironment !== 'production') && (
+                    <div className={styles.cornerIndicators}>
+                        {adminUserId && adminMode && (
+                            <div
+                                className={`${styles.adminModeBadge} ${adminMode === 'read_only' ? styles.adminModeReadOnly : styles.adminModeReadWrite}`}
+                                role="status"
+                            >
+                                Admin {adminMode === 'read_only' ? 'read-only' : 'read-write'} access
+                            </div>
+                        )}
+                        {appEnvironment !== 'production' && (
+                            <div className={`env-indicator ${appEnvironment} ${styles.cornerEnvIndicator}`}>
+                                {appEnvironment}
+                            </div>
+                        )}
                     </div>
                 )}
             </div>

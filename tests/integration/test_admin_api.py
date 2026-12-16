@@ -137,6 +137,45 @@ def test_admin_can_create_and_revoke_invite_key(admin_client):
 
 
 @pytest.mark.integration
+def test_admin_can_create_invite_key_without_email_and_recipient_can_signup(client, admin_client):
+    create_response = admin_client.post(
+        '/api/admin/invite-keys',
+        data=json.dumps({'label': 'Friend open invite', 'email': ''}),
+        content_type='application/json',
+    )
+    assert create_response.status_code == 201
+    created = json.loads(create_response.data)
+    assert created['assigned_email'] is None
+    assert created['label'] == 'Friend open invite'
+    assert created['status'] == 'available'
+
+    default_label_response = admin_client.post(
+        '/api/admin/invite-keys',
+        data=json.dumps({}),
+        content_type='application/json',
+    )
+    assert default_label_response.status_code == 201
+    assert json.loads(default_label_response.data)['label'] == 'Open invite'
+    assert json.loads(default_label_response.data)['assigned_email'] is None
+
+    signup_response = client.post(
+        '/api/auth/signup',
+        data=json.dumps({
+            'username': 'openfriend',
+            'email': 'openfriend@example.com',
+            'password': 'Password123',
+            'invite_key': created['key'],
+            'accepted_terms': True,
+            'terms_version': config.TERMS_VERSION,
+            'privacy_version': config.PRIVACY_VERSION,
+        }),
+        content_type='application/json',
+    )
+    assert signup_response.status_code == 201
+    assert json.loads(signup_response.data)['email'] == 'openfriend@example.com'
+
+
+@pytest.mark.integration
 def test_signup_without_a_waitlist_request_is_attributed_to_the_invite(client, admin_client, db_session):
     invite_response = admin_client.post(
         '/api/admin/invite-keys',

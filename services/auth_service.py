@@ -18,6 +18,7 @@ from services.admin_service import AdminService
 from services.quota_service import DEFAULT_STORAGE_LIMIT_BYTES, QuotaService
 from services.service_types import JsonDict, ServiceResult
 from services.demo_account_service import DEMO_ACCOUNT_ROLE
+from sqlalchemy import func
 from sqlalchemy.exc import SQLAlchemyError
 
 logger = logging.getLogger(__name__)
@@ -98,10 +99,22 @@ class AuthService:
         return device is not None and device.user_id == user_id and device.revoked_at is None
 
     def _find_user_for_login(self, username_or_email: str):
-        return self.db_session.query(User).filter(
-            (User.username == username_or_email) |
-            (User.email == username_or_email)
+        identifier = username_or_email.strip()
+        lowered = identifier.lower()
+        exact = self.db_session.query(User).filter(
+            (User.username == identifier) |
+            (func.lower(User.email) == lowered)
         ).first()
+        if exact:
+            return exact
+        # Fall back to case-insensitive username match (e.g., mobile auto-capitalization at signup).
+        # If multiple legacy accounts differ only by username casing, do not guess between them.
+        ci_matches = self.db_session.query(User).filter(
+            func.lower(User.username) == lowered
+        ).limit(2).all()
+        if len(ci_matches) == 1:
+            return ci_matches[0]
+        return None
 
     @staticmethod
     def _hash_token(raw_token: str) -> str:
@@ -163,8 +176,8 @@ class AuthService:
             return None, "Invite key is assigned to a different email", 400
 
         existing_user = self.db_session.query(User).filter(
-            (User.username == data['username']) |
-            (User.email == email)
+            (func.lower(User.username) == data['username'].lower()) |
+            (func.lower(User.email) == email)
         ).first()
         if existing_user:
             return None, "Username or email already exists", 400

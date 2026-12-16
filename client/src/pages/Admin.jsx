@@ -567,7 +567,12 @@ function Admin() {
         enabled: Boolean(user?.is_admin),
     });
     const createInviteMutation = useMutation({
-        mutationFn: () => adminApi.createInviteKey({ label: inviteLabel, email: inviteEmail }),
+        mutationFn: () => {
+            const payload = {};
+            if (inviteEmail.trim()) payload.email = inviteEmail.trim();
+            if (inviteLabel.trim()) payload.label = inviteLabel.trim();
+            return adminApi.createInviteKey(payload);
+        },
         onSuccess: (res) => {
             setNewKey(res.data.key);
             setInviteLabel('');
@@ -769,7 +774,7 @@ function Admin() {
                 <section className={styles.section}>
                     <div className={styles.inviteCreator}>
                         <Input unstyled
-                            placeholder="Email"
+                            placeholder="Email (optional)"
                             value={inviteEmail}
                             onChange={(event) => setInviteEmail(event.target.value)}
                         />
@@ -780,7 +785,7 @@ function Admin() {
                         />
                         <Button unstyled
                             onClick={() => createInviteMutation.mutate()}
-                            disabled={createInviteMutation.isPending || !inviteEmail.trim()}
+                            disabled={createInviteMutation.isPending}
                         >
                             Generate
                         </Button>

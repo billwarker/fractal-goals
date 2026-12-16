@@ -262,3 +262,33 @@ export function ChevronUpIcon(props) {
         </SvgIcon>
     );
 }
+
+export function CopyIcon(props) {
+    return (
+        <SvgIcon {...props}>
+            <rect x="9" y="9" width="11" height="11" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </SvgIcon>
+    );
+}
+
+export function ArchiveIcon(props) {
+    return (
+        <SvgIcon {...props}>
+            <rect x="3" y="4" width="18" height="4" rx="1" />
+            <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8" />
+            <path d="M10 12h4" />
+        </SvgIcon>
+    );
+}
+
+export function ArchiveRestoreIcon(props) {
+    return (
+        <SvgIcon {...props}>
+            <rect x="3" y="4" width="18" height="4" rx="1" />
+            <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8" />
+            <path d="M12 16v-5" />
+            <path d="m9.5 13.5 2.5-2.5 2.5 2.5" />
+        </SvgIcon>
+    );
+}

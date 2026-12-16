@@ -432,7 +432,7 @@ describe('Admin', () => {
             email: 'newbie@example.com',
         }));
         fireEvent.click(screen.getByText('invite keys'));
-        fireEvent.change(screen.getByPlaceholderText('Email'), { target: { value: 'invitee@example.com' } });
+        fireEvent.change(screen.getByPlaceholderText('Email (optional)'), { target: { value: 'invitee@example.com' } });
         fireEvent.change(screen.getByPlaceholderText('Label'), { target: { value: 'Wave 1' } });
         fireEvent.click(screen.getByText('Generate'));
         await waitFor(() => expect(createInviteKey).toHaveBeenCalledWith({
@@ -440,6 +440,9 @@ describe('Admin', () => {
             label: 'Wave 1',
         }));
         await waitFor(() => expect(screen.getByText('fg_invite_secret')).toBeInTheDocument());
+        fireEvent.change(screen.getByPlaceholderText('Label'), { target: { value: 'Open friend invite' } });
+        fireEvent.click(screen.getByText('Generate'));
+        await waitFor(() => expect(createInviteKey).toHaveBeenLastCalledWith({ label: 'Open friend invite' }));
     });
     it('opens user actions and runs core account actions', async () => {
         renderAdmin();

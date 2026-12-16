@@ -218,6 +218,36 @@ class TestLoginEndpoint:
         data = json.loads(response.data)
         assert 'token' in data
 
+    def test_login_success_case_insensitive_username_and_email(self, client, test_user):
+        """Username and email login should match regardless of capitalization (e.g. mobile autocapitalize)."""
+        for identifier in ('Testuser', 'TESTUSER', 'Test@Example.com'):
+            response = client.post(
+                '/api/auth/login',
+                data=json.dumps({
+                    'username_or_email': identifier,
+                    'password': 'Password123',
+                }),
+                content_type='application/json',
+            )
+            assert response.status_code == 200
+            data = json.loads(response.data)
+            assert data['user']['username'] == 'testuser'
+
+    def test_login_matches_legacy_mixed_case_stored_email(self, client, db_session, test_user):
+        """Accounts whose stored email kept its original casing still log in by email in any case."""
+        test_user.email = 'Test@Example.com'
+        db_session.commit()
+        for identifier in ('test@example.com', 'Test@Example.com'):
+            response = client.post(
+                '/api/auth/login',
+                data=json.dumps({
+                    'username_or_email': identifier,
+                    'password': 'Password123',
+                }),
+                content_type='application/json',
+            )
+            assert response.status_code == 200
+
     def test_login_sets_http_only_cookie(self, client, test_user):
         """Login should set a browser cookie that can authenticate follow-up requests."""
         from config import config

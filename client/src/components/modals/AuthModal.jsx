@@ -190,6 +190,10 @@ function AuthModalInner({ onClose }) {
                                 error={touched.usernameOrEmail && errors.usernameOrEmail}
                                 required
                                 placeholder="Quantum Traveler"
+                                autoCapitalize="none"
+                                autoCorrect="off"
+                                spellCheck={false}
+                                autoComplete="username"
                                 autoFocus
                                 fullWidth
                             />
@@ -206,6 +210,10 @@ function AuthModalInner({ onClose }) {
                                     error={touched.username && errors.username}
                                     required
                                     placeholder="Explorer"
+                                    autoCapitalize="none"
+                                    autoCorrect="off"
+                                    spellCheck={false}
+                                    autoComplete="username"
                                     autoFocus
                                     fullWidth
                                 />
@@ -221,6 +229,10 @@ function AuthModalInner({ onClose }) {
                                     error={touched.email && errors.email}
                                     required
                                     placeholder="void@nebula.io"
+                                    autoCapitalize="none"
+                                    autoCorrect="off"
+                                    spellCheck={false}
+                                    autoComplete="email"
                                     fullWidth
                                 />
                             </div>
@@ -234,6 +246,10 @@ function AuthModalInner({ onClose }) {
                                     error={touched.inviteKey && errors.inviteKey}
                                     required
                                     placeholder="fg_invite_..."
+                                    autoCapitalize="none"
+                                    autoCorrect="off"
+                                    spellCheck={false}
+                                    autoComplete="off"
                                     fullWidth
                                 />
                             </div>
@@ -251,6 +267,7 @@ function AuthModalInner({ onClose }) {
                             error={touched.password && errors.password}
                             required
                             placeholder="••••••••"
+                            autoComplete={isLogin ? 'current-password' : 'new-password'}
                             fullWidth
                         />
                         {!isLogin && (
