@@ -56,13 +56,8 @@ vi.mock('../../components/ErrorBoundary', () => ({
     default: ({ children }) => <>{children}</>,
 }));
 
-vi.mock('../../components/modals/DeleteConfirmModal', () => ({
-    default: () => null,
-}));
-
-vi.mock('../../components/modals/AlertModal', () => ({
-    default: () => null,
-}));
+vi.mock('../../components/modals/DeleteConfirmModal', () => import('../../test/fractalGoals/goalsPageDoubles'));
+vi.mock('../../components/modals/AlertModal', () => import('../../test/fractalGoals/goalsPageDoubles'));
 
 vi.mock('../../components/atoms/Checkbox', () => ({
     default: ({ label, checked, onChange }) => (
@@ -83,39 +78,17 @@ vi.mock('../../contexts/GoalsContext', () => ({
     }),
 }));
 
-vi.mock('../../contexts/DebugContext', () => ({
-    useDebug: () => ({ debugMode: false }),
-}));
-
-vi.mock('../../contexts/AuthContext', () => ({
-    useAuth: () => ({ user: { id: 'user-1', username: 'will' } }),
-}));
-
-vi.mock('../../contexts/GoalLevelsContext', () => ({
-    useGoalLevels: () => ({
-        getGoalColor: () => '#38bdf8',
-        getGoalSecondaryColor: () => '#0f766e',
-        getGoalIcon: () => 'circle',
-    }),
-}));
+vi.mock('../../contexts/DebugContext', () => import('../../test/fractalGoals/goalsPageDoubles'));
+vi.mock('../../contexts/AuthContext', () => import('../../test/fractalGoals/goalsPageDoubles'));
+vi.mock('../../contexts/GoalLevelsContext', () => import('../../test/fractalGoals/goalsPageDoubles'));
 
 vi.mock('../../hooks/useGoalQueries', () => ({
     useFractalTree: () => ({ data: fractalTree, isLoading: false }),
 }));
 
-vi.mock('../../hooks/useActivityQueries', () => ({
-    useActivities: () => ({ activities: [], isLoading: false }),
-    useActivityGroups: () => ({ activityGroups: [], isLoading: false }),
-}));
-
-vi.mock('../../hooks/useSessionQueries', () => ({
-    useFlowTreeEvidence: () => ({ data: { goal_ids: [] }, isLoading: false }),
-    useFlowtreeSessionMetrics: () => ({ data: null }),
-}));
-
-vi.mock('../../hooks/useProgramQueries', () => ({
-    usePrograms: () => ({ programs: [] }),
-}));
+vi.mock('../../hooks/useActivityQueries', () => import('../../test/fractalGoals/goalsPageDoubles'));
+vi.mock('../../hooks/useSessionQueries', () => import('../../test/fractalGoals/goalsPageDoubles'));
+vi.mock('../../hooks/useProgramQueries', () => import('../../test/fractalGoals/goalsPageDoubles'));
 
 vi.mock('../../hooks/usePageSurfaceQueries', () => ({
     usePageSurfaces: (...args) => ({
@@ -128,28 +101,14 @@ vi.mock('../../hooks/usePageSurfaceQueries', () => ({
     }),
 }));
 
-vi.mock('../../hooks/useFeatureFlags', () => ({
-    FEATURE_FLAGS: {
-        goalSurfaceConfiguration: 'goal_surface_configuration',
-        analyticsSqlExplorer: 'analytics_sql_explorer',
-    },
-    useFeatureFlags: () => ({
-        flags: {
-            goal_surface_configuration: true,
-            analytics_sql_explorer: false,
-        },
-    }),
-    isFeatureEnabled: (flags, key) => flags?.[key] === true,
-}));
+vi.mock('../../hooks/useFeatureFlags', () => import('../../test/fractalGoals/goalsPageDoubles'));
 
 vi.mock('../../hooks/useIsMobile', () => ({
     default: () => isMobileMock.value,
     getIsMobileViewport: () => isMobileMock.value,
 }));
 
-vi.mock('../../utils/lazyWithRetry', () => ({
-    lazyWithRetry: () => () => null,
-}));
+vi.mock('../../utils/lazyWithRetry', () => import('../../test/fractalGoals/goalsPageDoubles'));
 
 function renderFractalGoals() {
     return render(
