@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
 import Button from '../atoms/Button';
+import Tooltip from '../atoms/Tooltip';
 import DisclosureButton from '../atoms/DisclosureButton';
 import EditIcon from '../atoms/EditIcon';
 import TrashIcon from '../atoms/TrashIcon';
@@ -41,12 +42,16 @@ function BlockSummary({ card, readOnly, onEditBlock, onDeleteBlock }) {
                         />
                         {readOnly ? null : (
                             <>
-                                <Button unstyled type="button" className={styles.iconButton} onClick={() => onEditBlock(card.block)} aria-label={`Edit ${card.name}`}>
-                                    <EditIcon size={13} />
-                                </Button>
-                                <Button unstyled type="button" className={`${styles.iconButton} ${styles.iconButtonDanger}`} onClick={() => onDeleteBlock(card.block)} aria-label={`Delete ${card.name}`}>
-                                    <TrashIcon size={13} />
-                                </Button>
+                                <Tooltip label="Edit block" portal>
+                                    <Button unstyled type="button" className={styles.iconButton} onClick={() => onEditBlock(card.block)} aria-label={`Edit ${card.name}`}>
+                                        <EditIcon size={13} />
+                                    </Button>
+                                </Tooltip>
+                                <Tooltip label="Delete block" portal>
+                                    <Button unstyled type="button" className={`${styles.iconButton} ${styles.iconButtonDanger}`} onClick={() => onDeleteBlock(card.block)} aria-label={`Delete ${card.name}`}>
+                                        <TrashIcon size={13} />
+                                    </Button>
+                                </Tooltip>
                             </>
                         )}
                     </span>

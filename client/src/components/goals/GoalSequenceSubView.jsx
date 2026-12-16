@@ -7,6 +7,7 @@ import { findGoalNodeById, getGoalNodeChildren, getGoalNodeId, normalizeGoalNode
 import { isSMART } from '../../utils/smartHelpers';
 import Badge from '../atoms/Badge';
 import Button from '../atoms/Button';
+import Tooltip from '../atoms/Tooltip';
 import DeleteButton from '../atoms/DeleteButton';
 import GoalIcon from '../atoms/GoalIcon';
 import LoadingState from '../common/LoadingState';
@@ -186,8 +187,12 @@ export default function GoalSequenceSubView({ rootId, goal, goalId, treeData, on
                         </span>
                         <span className={styles.sequenceStepStatus}>{stepStatus(step, activeId)}</span>
                         <span className={styles.sequenceStepActions}>
-                            <Button unstyled type="button" aria-label={`Move ${step.name} earlier`} disabled={index === 0 || isSaving} onClick={() => move(index, -1)}>↑</Button>
-                            <Button unstyled type="button" aria-label={`Move ${step.name} later`} disabled={index === steps.length - 1 || isSaving} onClick={() => move(index, 1)}>↓</Button>
+                            <Tooltip label="Move step up" portal>
+                                <Button unstyled type="button" aria-label={`Move ${step.name} earlier`} disabled={index === 0 || isSaving} onClick={() => move(index, -1)}>↑</Button>
+                            </Tooltip>
+                            <Tooltip label="Move step down" portal>
+                                <Button unstyled type="button" aria-label={`Move ${step.name} later`} disabled={index === steps.length - 1 || isSaving} onClick={() => move(index, 1)}>↓</Button>
+                            </Tooltip>
                             <Button
                                 unstyled
                                 type="button"

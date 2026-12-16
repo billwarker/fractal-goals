@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 
 import Badge from '../../atoms/Badge';
 import Button from '../../atoms/Button';
+import Tooltip from '../../atoms/Tooltip';
 import CloseIcon from '../../atoms/CloseIcon';
 import SessionTemplateNameBadge from '../../common/SessionTemplateNameBadge';
 import PlanTagEditor from '../../prescriptions/PlanTagEditor';
@@ -269,20 +270,12 @@ export default function SessionPlanCard({
                                 )}
                                 actions={readOnly ? null : (
                                         <>
-                                            <Button
-                                                unstyled
-                                                type="button"
-                                                onClick={() => edit((current) => movePlanItem(current, sectionIndex, itemIndex, -1))}
-                                                disabled={itemIndex === 0}
-                                                aria-label={`Move ${name} up`}
-                                            >↑</Button>
-                                            <Button
-                                                unstyled
-                                                type="button"
-                                                onClick={() => edit((current) => movePlanItem(current, sectionIndex, itemIndex, 1))}
-                                                disabled={itemIndex === section.items.length - 1}
-                                                aria-label={`Move ${name} down`}
-                                            >↓</Button>
+                                            <Tooltip label="Move up" portal>
+                                                <Button unstyled type="button" onClick={() => edit((current) => movePlanItem(current, sectionIndex, itemIndex, -1))} disabled={itemIndex === 0} aria-label={`Move ${name} up`}>↑</Button>
+                                            </Tooltip>
+                                            <Tooltip label="Move down" portal>
+                                                <Button unstyled type="button" onClick={() => edit((current) => movePlanItem(current, sectionIndex, itemIndex, 1))} disabled={itemIndex === section.items.length - 1} aria-label={`Move ${name} down`}>↓</Button>
+                                            </Tooltip>
                                             {definition || circuit ? (
                                                 <PlanTagEditor
                                                     rootId={rootId}

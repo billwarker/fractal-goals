@@ -161,9 +161,13 @@ struct ActivitiesView: View {
                         moveButton("↑", disabled: index == 0) { move(group, up: true) }
                         moveButton("↓", disabled: index == siblings.count - 1) { move(group, up: false) }
                     }
-                    Button("Edit") { sheet = .group(group) }.buttonStyle(GroupButtonStyle())
+                    Button { sheet = .group(group) } label: {
+                        FGIcon(WebIcons.editPencil, size: ActivitiesWeb.groupActionIcon)
+                    }
+                    .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: ActivitiesWeb.groupActionSize))
+                    .accessibilityLabel("Edit \(group["name"]?.string ?? "")")
                     Button { deleting = .group(group) } label: {
-                        FGIcon(WebIcons.trash, size: ActivitiesWeb.groupTrashIcon)
+                        FGIcon(WebIcons.trash, size: ActivitiesWeb.groupActionIcon)
                     }
                     .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: ActivitiesWeb.groupActionSize))
                     .accessibilityLabel("Delete")
@@ -184,13 +188,11 @@ struct ActivitiesView: View {
         .overlay { if level > 0 { RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1) } })
     }
 
+    /// `.groupIconBtn` with an arrow: the group's move buttons, outlined like its Edit and Delete.
     private func moveButton(_ label: String, disabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            FGText(label, size: .sm, tone: .primary)
-                .frame(width: ActivitiesWeb.groupActionSize, height: ActivitiesWeb.groupActionSize)
-        }
-        .buttonStyle(BareButtonStyle()).disabled(disabled).opacity(disabled ? ActivitiesWeb.disabledOpacity : 1)
-        .accessibilityLabel(label == "↑" ? "Move group up" : "Move group down")
+        Button(action: action) { Text(label).font(Metric.font("sm")) }
+            .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: ActivitiesWeb.groupActionSize)).disabled(disabled)
+            .accessibilityLabel(label == "↑" ? "Move group up" : "Move group down")
     }
 
     private func emptyGroup(_ text: String) -> some View {
@@ -394,25 +396,13 @@ struct Indicator: View {
     }
 }
 
-/// `.editGroupBtn`: compact 28pt group header button on mobile.
-struct GroupButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(Metric.font("xs")).foregroundStyle(Palette.textPrimary)
-            .padding(.horizontal, Metric.spacing("sm")).frame(minHeight: ActivitiesWeb.groupActionSize)
-            .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-            .opacity(configuration.isPressed ? ActivitiesWeb.pressedOpacity : 1)
-    }
-}
-
 private enum ActivitiesWeb {
     static let headerGap: CGFloat = 10 // web: client/src/pages/ManageActivities.module.css .inlineBlock2
     static let collapseSize: CGFloat = 24 // web: client/src/pages/ManageActivities.module.css .inlineBlock3
     static let collapseTint: Double = 0.05 // web: client/src/pages/ManageActivities.module.css .inlineBlock3
     static let rootTitleSize: CGFloat = 20 // web: client/src/pages/ManageActivities.module.css .groupTitleRoot
     static let nestedTitleSize: CGFloat = 18 // web: client/src/pages/ManageActivities.module.css .groupTitleNested
-    static let groupActionSize: CGFloat = 28 // web: client/src/pages/ManageActivities.module.css .deleteGroupBtn / .moveBtn
-    static let groupTrashIcon: CGFloat = 13 // web: client/src/pages/ManageActivities.jsx TrashIcon
+    static let groupActionSize: CGFloat = 28 // web: client/src/pages/ManageActivities.module.css .groupIconBtn
+    static let groupActionIcon: CGFloat = 13 // web: client/src/pages/ManageActivities.jsx EditPencilIcon / TrashIcon
     static let cardActionIcon: CGFloat = 15 // web: client/src/components/ActivityCard.jsx CopyIcon / TrashIcon
-    static let disabledOpacity: Double = 0.3 // web: client/src/pages/ManageActivities.module.css .moveBtn:disabled
-    static let pressedOpacity: Double = 0.7 // web: client/src/pages/ManageActivities.module.css .editGroupBtn (its press feedback is native, as FGIconButtonStyle's)
 }

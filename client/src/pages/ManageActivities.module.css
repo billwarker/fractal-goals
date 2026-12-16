@@ -61,8 +61,7 @@
 }
 
 .moveButtons {
-    display: flex;
-    margin-right: var(--spacing-sm);
+    display: contents;
 }
 
 .moveBtn {
@@ -80,27 +79,12 @@
     cursor: default;
 }
 
-.editGroupBtn {
-    padding: 6px var(--spacing-md);
-    background: var(--color-bg-input);
-    border: none;
-    border-radius: var(--border-radius-sm);
-    color: var(--color-text-primary);
-    cursor: pointer;
-    font-size: var(--font-size-xs);
-    transition: background 0.2s;
-}
-
-.editGroupBtn:hover {
-    background: var(--color-bg-input);
-    color: white;
-}
-
-.deleteGroupBtn {
+.groupIconBtn {
     width: 28px;
     height: 28px;
     min-height: 28px;
     color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
 }
 
 .deleteGroupBtn:hover:not(:disabled),
@@ -283,22 +267,12 @@
         gap: var(--spacing-xs);
     }
 
-    .moveButtons {
-        margin-right: 0;
-        gap: var(--spacing-2xs);
-    }
-
     .moveBtn {
         width: 28px;
         height: 28px;
         justify-content: center;
         padding: 0;
         font-size: var(--font-size-sm);
-    }
-
-    .editGroupBtn {
-        height: 28px;
-        padding: 0 var(--spacing-sm);
     }
 
     .grid {

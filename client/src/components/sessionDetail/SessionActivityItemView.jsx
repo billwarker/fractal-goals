@@ -5,6 +5,7 @@ import { formatForInput, localToISO, validateTimerRange } from '../../utils/date
 import { formatAggValue } from '../../utils/progressAggregations';
 import { formatDuration, isMetricValueEmpty } from '../../utils/sessionActivityMetrics';
 import Button from '../atoms/Button';
+import Tooltip from '../atoms/Tooltip';
 import Input from '../atoms/Input';
 import ActivityCompletionButton from '../common/ActivityCompletionButton';
 import MetricCascadeButton from '../common/MetricCascadeButton';
@@ -270,19 +271,20 @@ function SessionActivityItemView({
                                     {(isSelected || (exercise.tags || []).length > 0) && (
                                         <div className={styles.activityHeaderActions}>
                                             {isSelected && onOpenActivityBuilder && activityDefinition?.id && (
-                                                <Button
-                                                    unstyled
-                                                    type="button"
-                                                    className={styles.editDefinitionButton}
-                                                    onClick={(event) => {
-                                                        event.stopPropagation();
-                                                        onOpenActivityBuilder(activityDefinition);
-                                                    }}
-                                                    title="Edit activity definition"
-                                                    aria-label={`Edit ${def.name}`}
-                                                >
-                                                    <EditPencilIcon size={14} />
-                                                </Button>
+                                                <Tooltip label="Edit activity definition" portal>
+                                                    <Button
+                                                        unstyled
+                                                        type="button"
+                                                        className={styles.editDefinitionButton}
+                                                        onClick={(event) => {
+                                                            event.stopPropagation();
+                                                            onOpenActivityBuilder(activityDefinition);
+                                                        }}
+                                                        aria-label={`Edit ${def.name}`}
+                                                    >
+                                                        <EditPencilIcon size={14} />
+                                                    </Button>
+                                                </Tooltip>
                                             )}
                                             {isSelected && hasInstanceOptions && (
                                                 <div className={styles.instanceOptionsWrapper} ref={optionsRef}>

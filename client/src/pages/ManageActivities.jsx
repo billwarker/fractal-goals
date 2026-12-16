@@ -11,9 +11,10 @@ import ManageActivityTagsModal from '../components/modals/ManageActivityTagsModa
 
 import DeleteConfirmModal from '../components/modals/DeleteConfirmModal';
 import GroupBuilderModal from '../components/modals/GroupBuilderModal';
-import { InboxIcon } from '../components/atoms/AppIcons';
+import { EditPencilIcon, InboxIcon } from '../components/atoms/AppIcons';
 import IconButton from '../components/atoms/IconButton';
 import TrashIcon from '../components/atoms/TrashIcon';
+import Tooltip from '../components/atoms/Tooltip';
 import Linkify from '../components/atoms/Linkify';
 import PageHeader from '../components/layout/PageHeader';
 import LoadingState from '../components/common/LoadingState';
@@ -338,44 +339,54 @@ function ManageActivities() {
                         {/* Only show reorder for root groups for now to avoid complexity */}
                         {isRoot && (
                             <div className={styles.moveButtons}>
-                                <Button unstyled
-                                    type="button"
-                                    className={styles.moveBtn}
-                                    onClick={() => handleMoveGroup(group, 'up')}
-                                    disabled={getSiblings(group).findIndex(g => g.id === group.id) === 0}
-                                    title="Move group up"
-                                    aria-label={`Move ${group.name} up`}
-                                >
-                                    ↑
-                                </Button>
-                                <Button unstyled
-                                    type="button"
-                                    className={styles.moveBtn}
-                                    onClick={() => handleMoveGroup(group, 'down')}
-                                    disabled={getSiblings(group).findIndex(g => g.id === group.id) === getSiblings(group).length - 1}
-                                    title="Move group down"
-                                    aria-label={`Move ${group.name} down`}
-                                >
-                                    ↓
-                                </Button>
+                                <Tooltip label="Move group up" portal>
+                                    <IconButton
+                                        variant="subtle"
+                                        size="sm"
+                                        className={styles.groupIconBtn}
+                                        onClick={() => handleMoveGroup(group, 'up')}
+                                        disabled={getSiblings(group).findIndex(g => g.id === group.id) === 0}
+                                        aria-label={`Move ${group.name} up`}
+                                    >
+                                        ↑
+                                    </IconButton>
+                                </Tooltip>
+                                <Tooltip label="Move group down" portal>
+                                    <IconButton
+                                        variant="subtle"
+                                        size="sm"
+                                        className={styles.groupIconBtn}
+                                        onClick={() => handleMoveGroup(group, 'down')}
+                                        disabled={getSiblings(group).findIndex(g => g.id === group.id) === getSiblings(group).length - 1}
+                                        aria-label={`Move ${group.name} down`}
+                                    >
+                                        ↓
+                                    </IconButton>
+                                </Tooltip>
                             </div>
                         )}
-                        <Button unstyled
-                            onClick={() => handleEditGroup(group)}
-                            className={styles.editGroupBtn}
-                        >
-                            Edit
-                        </Button>
-                        <IconButton
-                            variant="subtle"
-                            size="sm"
-                            onClick={() => handleDeleteGroupClick(group)}
-                            className={styles.deleteGroupBtn}
-                            aria-label="Delete"
-                            title="Delete group"
-                        >
-                            <TrashIcon size={13} />
-                        </IconButton>
+                        <Tooltip label="Edit group" portal>
+                            <IconButton
+                                variant="subtle"
+                                size="sm"
+                                onClick={() => handleEditGroup(group)}
+                                className={styles.groupIconBtn}
+                                aria-label={`Edit ${group.name}`}
+                            >
+                                <EditPencilIcon size={13} />
+                            </IconButton>
+                        </Tooltip>
+                        <Tooltip label="Delete group" portal>
+                            <IconButton
+                                variant="subtle"
+                                size="sm"
+                                onClick={() => handleDeleteGroupClick(group)}
+                                className={`${styles.groupIconBtn} ${styles.deleteGroupBtn}`}
+                                aria-label="Delete"
+                            >
+                                <TrashIcon size={13} />
+                            </IconButton>
+                        </Tooltip>
                     </div>
                 </div>
 

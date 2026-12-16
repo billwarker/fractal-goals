@@ -292,3 +292,13 @@ export function ArchiveRestoreIcon(props) {
         </SvgIcon>
     );
 }
+
+export function MergeIcon(props) {
+    return (
+        <SvgIcon {...props}>
+            <path d="M6 3l6 7 6-7" />
+            <path d="M12 10v11" />
+            <path d="m9 18 3 3 3-3" />
+        </SvgIcon>
+    );
+}

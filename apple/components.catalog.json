@@ -2,16 +2,16 @@
   "source": "client/scripts/catalog-components.mjs (planning/iphone-component-parity-system-2026-11-30.md)",
   "summary": {
     "overlay": {
-      "partial": 32,
+      "partial": 34,
       "missing": 16,
-      "web-only": 1,
-      "covered": 9
+      "web-only": 2,
+      "covered": 11
     },
     "feature": {
-      "covered": 179,
+      "covered": 178,
       "missing": 54,
-      "partial": 38,
-      "web-only": 21
+      "partial": 36,
+      "web-only": 20
     },
     "composite": {
       "web-only": 2,
@@ -899,14 +899,16 @@
     },
     "admin/LandingExampleOrderControls": {
       "web": "client/src/components/admin/LandingExampleOrderControls.jsx",
-      "layer": "feature",
+      "layer": "overlay",
+      "overlay": true,
       "usedBy": 1,
       "imports": [
         "atoms/AppIcons",
         "atoms/IconButton",
-        "atoms/RemoveButton"
+        "atoms/RemoveButton",
+        "atoms/Tooltip"
       ],
-      "webHash": "67d33fc8f75f2a65",
+      "webHash": "dd6d3d60885b1ed6",
       "native": null,
       "status": "web-only",
       "reason": "Admin tools stay on the web",
@@ -1890,14 +1892,17 @@
     "analytics/ChartTitleEditor": {
       "web": "client/src/components/analytics/ChartTitleEditor.jsx",
       "layer": "feature",
+      "layerOverride": "feature",
+      "overlay": true,
       "usedBy": 2,
       "imports": [
         "analytics/ChartTitle",
         "atoms/EditIcon",
         "atoms/IconButton",
-        "atoms/Input"
+        "atoms/Input",
+        "atoms/Tooltip"
       ],
-      "webHash": "047ecc781fe24259",
+      "webHash": "8f0a3e94f2279e9e",
       "native": null,
       "coveredBy": "pages/Analytics",
       "status": "partial",
@@ -2935,9 +2940,9 @@
     "atoms/AppIcons": {
       "web": "client/src/components/atoms/AppIcons.jsx",
       "layer": "primitive",
-      "usedBy": 34,
+      "usedBy": 35,
       "imports": [],
-      "webHash": "1824bac714438950",
+      "webHash": "f7f244125bb94d57",
       "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
       "status": "matched",
       "gallery": [
@@ -4052,7 +4057,7 @@
     "atoms/Tooltip": {
       "web": "client/src/components/atoms/Tooltip.jsx",
       "layer": "primitive",
-      "usedBy": 9,
+      "usedBy": 24,
       "imports": [],
       "webHash": "61076ed9dddbe1db",
       "native": null,
@@ -4195,10 +4200,11 @@
         "atoms/ModalFooter",
         "atoms/RemoveButton",
         "atoms/Select",
+        "atoms/Tooltip",
         "circuits/CircuitActivityCard",
         "common/ActivitySelectorPanel"
       ],
-      "webHash": "c484237e4ae2d228",
+      "webHash": "0a7ccd96b5a91351",
       "native": "FractalUI/Activities/ActivitySheets.swift#CircuitBuilderSheet",
       "status": "partial",
       "recipes": [
@@ -4301,6 +4307,7 @@
         "atoms/DropdownMenu",
         "atoms/IconButton",
         "atoms/RemoveButton",
+        "atoms/Tooltip",
         "circuits/CircuitMemberHeader",
         "circuits/CircuitMemberMetrics",
         "circuits/CircuitRunNotes",
@@ -4308,7 +4315,7 @@
         "circuits/CircuitTagControls",
         "sessionDetail/SessionItemCardPrimitives"
       ],
-      "webHash": "eac44ba61a822f2c",
+      "webHash": "983d41ab8a24fef6",
       "native": "FractalUI/SessionDetail/CircuitRunCard.swift#CircuitRunCard",
       "status": "partial",
       "verified": {
@@ -5588,16 +5595,19 @@
     "createSession/QuickSessionSection": {
       "web": "client/src/components/createSession/QuickSessionSection.jsx",
       "layer": "feature",
+      "layerOverride": "feature",
+      "overlay": true,
       "usedBy": 0,
       "imports": [
         "atoms/Button",
         "atoms/CloseIcon",
+        "atoms/Tooltip",
         "createSession/StepHeader",
         "prescriptions/PlanItemPicker",
         "prescriptions/PlanItemRow",
         "prescriptions/PrescriptionEditor"
       ],
-      "webHash": "e07fd667ba8a7e0c",
+      "webHash": "8f1249b565479548",
       "native": null,
       "coveredBy": "pages/CreateSession",
       "status": "partial",
@@ -7060,17 +7070,19 @@
     },
     "goals/GoalSequenceSubView": {
       "web": "client/src/components/goals/GoalSequenceSubView.jsx",
-      "layer": "feature",
+      "layer": "overlay",
+      "overlay": true,
       "usedBy": 1,
       "imports": [
         "atoms/Badge",
         "atoms/Button",
         "atoms/DeleteButton",
         "atoms/GoalIcon",
+        "atoms/Tooltip",
         "common/LoadingState",
         "contexts/GoalLevelsContext"
       ],
-      "webHash": "9fa938bdc8b9e63c",
+      "webHash": "d54a99392bbc762c",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -7946,6 +7958,31 @@
       "deviations": [],
       "webDebt": []
     },
+    "modals/ManageActivityTagsActions": {
+      "web": "client/src/components/modals/ManageActivityTagsActions.jsx",
+      "layer": "feature",
+      "layerOverride": "feature",
+      "overlay": true,
+      "usedBy": 1,
+      "imports": [
+        "atoms/AppIcons",
+        "atoms/IconButton",
+        "atoms/Tooltip",
+        "atoms/TrashIcon"
+      ],
+      "webHash": "e10224102376b358",
+      "native": null,
+      "coveredBy": "modals/ManageActivityTagsModal",
+      "status": "partial",
+      "verified": null,
+      "stateSummary": {
+        "total": 7,
+        "uncovered": 3
+      },
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
     "modals/ManageActivityTagsModal": {
       "web": "client/src/components/modals/ManageActivityTagsModal.jsx",
       "layer": "overlay",
@@ -7954,17 +7991,16 @@
       "imports": [
         "atoms/Badge",
         "atoms/Button",
-        "atoms/IconButton",
         "atoms/Input",
         "atoms/Modal",
         "atoms/ModalBody",
         "atoms/ModalFooter",
         "atoms/Select",
-        "atoms/TrashIcon",
         "common/LoadingState",
-        "common/ViewToggleTabs"
+        "common/ViewToggleTabs",
+        "modals/ManageActivityTagsActions"
       ],
-      "webHash": "42551fb63c0b0520",
+      "webHash": "cc12391181006367",
       "native": "FractalUI/Activities/ActivitySheets.swift#ManageTagsSheet",
       "status": "partial",
       "recipes": [
@@ -7977,8 +8013,8 @@
         "date": "2026-12-01"
       },
       "stateSummary": {
-        "total": 30,
-        "uncovered": 22
+        "total": 28,
+        "uncovered": 21
       },
       "stateDecisions": {
         "css:.tagChip:focus-visible": {
@@ -8002,13 +8038,14 @@
         "atoms/Modal",
         "atoms/ModalBody",
         "atoms/TextArea",
+        "atoms/Tooltip",
         "atoms/TrashIcon",
         "common/LoadingState",
         "common/ViewToggleTabs",
         "modals/DeleteConfirmModal",
         "modals/MetricInputSettingsFields"
       ],
-      "webHash": "6208feebc1fb9c50",
+      "webHash": "9d5e87c131570707",
       "native": "FractalUI/Activities/ActivitySheets.swift#ManageMetricsSheet",
       "status": "partial",
       "recipes": [
@@ -8451,6 +8488,7 @@
         "atoms/ModalFooter",
         "atoms/Select",
         "atoms/TextArea",
+        "atoms/Tooltip",
         "atoms/TrashIcon",
         "circuits/CircuitBuilderModal",
         "common/ActivitySelectorPanel",
@@ -8461,7 +8499,7 @@
         "modals/TemplateItemPlanEditor",
         "prescriptions/PlanTagEditor"
       ],
-      "webHash": "e23f38f8985b691c",
+      "webHash": "55b4de4b94f632cd",
       "native": "FractalUI/Activities/TemplatesView.swift#TemplateBuilderSheet",
       "status": "partial",
       "recipes": [
@@ -9537,13 +9575,14 @@
         "atoms/Button",
         "atoms/DisclosureButton",
         "atoms/EditIcon",
+        "atoms/Tooltip",
         "atoms/TrashIcon",
         "common/LoadingState",
         "modals/DeleteConfirmModal",
         "programs/ProgramStatusBadge",
         "programs/blocks/BlockHeaderStats"
       ],
-      "webHash": "b3880bc2060332cc",
+      "webHash": "b48d75c2ec5367ef",
       "native": "FractalUI/Programs/ProgramsView.swift#ProgramSidebarSheet",
       "status": "partial",
       "recipes": [
@@ -9554,7 +9593,7 @@
         {
           "id": "shows:card.status",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramBlocksPanel.jsx:33",
+          "source": "client/src/components/programs/ProgramBlocksPanel.jsx:34",
           "coveredBy": [
             "programs.sidebar"
           ]
@@ -9562,12 +9601,12 @@
         {
           "id": "shows:readOnly",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramBlocksPanel.jsx:42"
+          "source": "client/src/components/programs/ProgramBlocksPanel.jsx:43"
         },
         {
           "id": "message:role=alert",
           "kind": "message",
-          "source": "client/src/components/programs/ProgramBlocksPanel.jsx:79",
+          "source": "client/src/components/programs/ProgramBlocksPanel.jsx:84",
           "coveredBy": [
             "programs.overview-error"
           ]
@@ -13730,18 +13769,20 @@
     },
     "programs/days/ProgramDaysNavigator": {
       "web": "client/src/components/programs/days/ProgramDaysNavigator.jsx",
-      "layer": "feature",
+      "layer": "overlay",
+      "overlay": true,
       "usedBy": 0,
       "imports": [
         "atoms/Button",
         "atoms/ChevronIcon",
         "atoms/EditIcon",
+        "atoms/Tooltip",
         "common/SessionTemplateNameBadge",
         "programs/ProgramDayStatusCounts",
         "programs/ProgramSvgIcons",
         "programs/blocks/BlockHeaderStats"
       ],
-      "webHash": "a9f200140e8bfea6",
+      "webHash": "6917ca5827018876",
       "native": "FractalUI/Programs/ProgramDaysNavigator.swift#ProgramDaysNavigator",
       "status": "partial",
       "recipes": [
@@ -13757,47 +13798,47 @@
         {
           "id": "shows:figure.detail",
           "kind": "shows",
-          "source": "client/src/components/programs/days/ProgramDaysNavigator.jsx:37"
+          "source": "client/src/components/programs/days/ProgramDaysNavigator.jsx:38"
         },
         {
           "id": "shows:onCompareChange",
           "kind": "shows",
-          "source": "client/src/components/programs/days/ProgramDaysNavigator.jsx:103"
+          "source": "client/src/components/programs/days/ProgramDaysNavigator.jsx:104"
         },
         {
           "id": "shows:onMoveDay && days.length > 1",
           "kind": "shows",
-          "source": "client/src/components/programs/days/ProgramDaysNavigator.jsx:149"
+          "source": "client/src/components/programs/days/ProgramDaysNavigator.jsx:150"
         },
         {
           "id": "shows:onEditDay",
           "kind": "shows",
-          "source": "client/src/components/programs/days/ProgramDaysNavigator.jsx:177"
+          "source": "client/src/components/programs/days/ProgramDaysNavigator.jsx:180"
         },
         {
           "id": "shows:plannable",
           "kind": "shows",
-          "source": "client/src/components/programs/days/ProgramDaysNavigator.jsx:191"
+          "source": "client/src/components/programs/days/ProgramDaysNavigator.jsx:195"
         },
         {
           "id": "class:daySelected when selected",
           "kind": "class",
-          "source": "client/src/components/programs/days/ProgramDaysNavigator.jsx:130"
+          "source": "client/src/components/programs/days/ProgramDaysNavigator.jsx:131"
         },
         {
           "id": "attr:aria-pressed=compare",
           "kind": "attr",
-          "source": "client/src/components/programs/days/ProgramDaysNavigator.jsx:109"
+          "source": "client/src/components/programs/days/ProgramDaysNavigator.jsx:110"
         },
         {
           "id": "attr:aria-current=selected ? 'true' : undefined",
           "kind": "attr",
-          "source": "client/src/components/programs/days/ProgramDaysNavigator.jsx:141"
+          "source": "client/src/components/programs/days/ProgramDaysNavigator.jsx:142"
         },
         {
           "id": "message:aria-live=polite",
           "kind": "message",
-          "source": "client/src/components/programs/days/ProgramDaysNavigator.jsx:102"
+          "source": "client/src/components/programs/days/ProgramDaysNavigator.jsx:103"
         },
         {
           "id": "css:.compareToggle:hover",
@@ -14084,12 +14125,14 @@
     },
     "programs/days/SessionPlanCard": {
       "web": "client/src/components/programs/days/SessionPlanCard.jsx",
-      "layer": "feature",
+      "layer": "overlay",
+      "overlay": true,
       "usedBy": 1,
       "imports": [
         "atoms/Badge",
         "atoms/Button",
         "atoms/CloseIcon",
+        "atoms/Tooltip",
         "common/SessionTemplateNameBadge",
         "prescriptions/CircuitPrescriptionEditor",
         "prescriptions/PlanItemPicker",
@@ -14100,7 +14143,7 @@
         "programs/days/ExecutedPlanSessions",
         "programs/days/PlanCopyControls"
       ],
-      "webHash": "ca29b69971a74695",
+      "webHash": "3f01d0fed3713d9f",
       "native": "FractalUI/Programs/SessionPlanEditor.swift#SessionPlanCard",
       "status": "partial",
       "recipes": [
@@ -14116,107 +14159,107 @@
         {
           "id": "shows:!entry.is_required",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:196"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:197"
         },
         {
           "id": "shows:readOnly",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:210"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:211"
         },
         {
           "id": "shows:entry.template_changed && !readOnly",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:214"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:215"
         },
         {
           "id": "shows:(section.items || []).length === 0",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:231"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:232"
         },
         {
           "id": "shows:item.type === 'circuit'",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:264"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:265"
         },
         {
           "id": "shows:comparedByKey && !compared",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:265"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:266"
         },
         {
           "id": "shows:definition || circuit",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:286"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:279"
         },
         {
           "id": "shows:item.type === 'activity' && !definition",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:394"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:387"
         },
         {
           "id": "shows:!readOnly",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:400"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:393"
         },
         {
           "id": "shows:conflict",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:417"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:410"
         },
         {
           "id": "shows:error",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:423"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:416"
         },
         {
           "id": "shows:!readOnly (2)",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:425"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:418"
         },
         {
           "id": "shows:!entry.is_required (2)",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:427"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:420"
         },
         {
           "id": "shows:isDirty",
           "kind": "shows",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:433"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:426"
         },
         {
           "id": "class:planCardActive when isActive",
           "kind": "class",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:186"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:187"
         },
         {
           "id": "class:circuitMemberSelected when memberSelected",
           "kind": "class",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:380"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:373"
         },
         {
           "id": "attr:data-active=isActive ? 'true' : undefined",
           "kind": "attr",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:187"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:188"
         },
         {
           "id": "attr:aria-pressed=memberSelected",
           "kind": "attr",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:381"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:374"
         },
         {
           "id": "message:role=status",
           "kind": "message",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:215"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:216"
         },
         {
           "id": "message:role=alert",
           "kind": "message",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:418"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:411"
         },
         {
           "id": "message:role=alert (2)",
           "kind": "message",
-          "source": "client/src/components/programs/days/SessionPlanCard.jsx:423"
+          "source": "client/src/components/programs/days/SessionPlanCard.jsx:416"
         },
         {
           "id": "css:.stripDate:focus-visible",
@@ -14775,6 +14818,7 @@
         "atoms/Input",
         "atoms/Linkify",
         "atoms/RemoveButton",
+        "atoms/Tooltip",
         "common/ActivityCompletionButton",
         "common/MetricCascadeButton",
         "sessionDetail/ActivityPlanNote",
@@ -14788,7 +14832,7 @@
         "sessionDetail/useRelativeTimeAdjustment",
         "ui/DeletedEntityFallback"
       ],
-      "webHash": "4e79f294cf7e0a91",
+      "webHash": "7ecc028e4672d53f",
       "native": "FractalUI/SessionDetail/SessionActivityCard.swift#SessionActivityCard",
       "status": "partial",
       "recipes": [
@@ -14956,7 +15000,8 @@
     },
     "sessionDetail/SessionInfoPanel": {
       "web": "client/src/components/sessionDetail/SessionInfoPanel.jsx",
-      "layer": "feature",
+      "layer": "overlay",
+      "overlay": true,
       "usedBy": 1,
       "imports": [
         "atoms/Button",
@@ -14966,13 +15011,14 @@
         "atoms/EditIcon",
         "atoms/Input",
         "atoms/PanningText",
+        "atoms/Tooltip",
         "atoms/Typography",
         "common/SessionTemplateNameBadge",
         "contexts/ActiveSessionContext",
         "contexts/TimezoneContext",
         "sessionDetail/useRelativeTimeAdjustment"
       ],
-      "webHash": "2b64f1d7ff6cdc10",
+      "webHash": "09d89bc4cebaf935",
       "native": "FractalUI/SessionDetail/SessionInfoPanel.swift#SessionInfoPanel",
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
@@ -16560,6 +16606,7 @@
         "atoms/Button",
         "atoms/IconButton",
         "atoms/Linkify",
+        "atoms/Tooltip",
         "atoms/TrashIcon",
         "circuits/CircuitBuilderModal",
         "circuits/CircuitDefinitionCard",
@@ -16574,7 +16621,7 @@
         "modals/ManageActivityTagsModal",
         "modals/ManageMetricsModal"
       ],
-      "webHash": "28c5108f2a6aba60",
+      "webHash": "3dc8ce126ca74d9d",
       "native": "FractalUI/Activities/ActivitiesView.swift#ActivitiesView",
       "status": "partial",
       "recipes": [
@@ -16587,7 +16634,7 @@
         "date": "2026-11-30"
       },
       "stateSummary": {
-        "total": 24,
+        "total": 23,
         "uncovered": 5
       },
       "stateDecisions": {

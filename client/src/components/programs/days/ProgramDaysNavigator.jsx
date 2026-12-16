@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 import Button from '../../atoms/Button';
+import Tooltip from '../../atoms/Tooltip';
 import ChevronIcon from '../../atoms/ChevronIcon';
 import EditIcon from '../../atoms/EditIcon';
 import SessionTemplateNameBadge from '../../common/SessionTemplateNameBadge';
@@ -148,43 +149,46 @@ export default function ProgramDaysNavigator({
                                 </Button>
                                 {onMoveDay && days.length > 1 ? (
                                     <span className={styles.moveButtons}>
-                                        <Button
-                                            unstyled
-                                            type="button"
-                                            className={styles.iconButton}
-                                            data-move={`${day.id}:up`}
-                                            onClick={() => move(day, 'up', index)}
-                                            disabled={index === 0}
-                                            aria-label={`Move ${name} up`}
-                                            title="Move up"
-                                        >
-                                            <ChevronIcon size={14} direction="up" />
-                                        </Button>
-                                        <Button
-                                            unstyled
-                                            type="button"
-                                            className={styles.iconButton}
-                                            data-move={`${day.id}:down`}
-                                            onClick={() => move(day, 'down', index)}
-                                            disabled={index === days.length - 1}
-                                            aria-label={`Move ${name} down`}
-                                            title="Move down"
-                                        >
-                                            <ChevronIcon size={14} direction="down" />
-                                        </Button>
+                                        <Tooltip label="Move up" portal>
+                                            <Button
+                                                unstyled
+                                                type="button"
+                                                className={styles.iconButton}
+                                                data-move={`${day.id}:up`}
+                                                onClick={() => move(day, 'up', index)}
+                                                disabled={index === 0}
+                                                aria-label={`Move ${name} up`}
+                                            >
+                                                <ChevronIcon size={14} direction="up" />
+                                            </Button>
+                                        </Tooltip>
+                                        <Tooltip label="Move down" portal>
+                                            <Button
+                                                unstyled
+                                                type="button"
+                                                className={styles.iconButton}
+                                                data-move={`${day.id}:down`}
+                                                onClick={() => move(day, 'down', index)}
+                                                disabled={index === days.length - 1}
+                                                aria-label={`Move ${name} down`}
+                                            >
+                                                <ChevronIcon size={14} direction="down" />
+                                            </Button>
+                                        </Tooltip>
                                     </span>
                                 ) : null}
                                 {onEditDay ? (
-                                    <Button
-                                        unstyled
-                                        type="button"
-                                        className={styles.iconButton}
-                                        onClick={() => onEditDay(day)}
-                                        aria-label={`Edit ${name}`}
-                                        title="Edit day"
-                                    >
-                                        <EditIcon size={14} />
-                                    </Button>
+                                    <Tooltip label="Edit day" portal>
+                                        <Button
+                                            unstyled
+                                            type="button"
+                                            className={styles.iconButton}
+                                            onClick={() => onEditDay(day)}
+                                            aria-label={`Edit ${name}`}
+                                        >
+                                            <EditIcon size={14} />
+                                        </Button>
+                                    </Tooltip>
                                 ) : null}
                             </div>
                             <DayStats name={name} occurrences={occurrences} />

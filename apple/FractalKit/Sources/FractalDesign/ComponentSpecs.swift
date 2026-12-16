@@ -4931,6 +4931,13 @@ public enum WebIcons {
         LineIcon.Stroke("M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"),
     ])
 
+    /// atoms/AppIcons#MergeIcon
+    public static let merge = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M6 3l6 7 6-7"),
+        LineIcon.Stroke("M12 10v11"),
+        LineIcon.Stroke("m9 18 3 3 3-3"),
+    ])
+
     /// atoms/AppIcons#MusicIcon
     public static let music = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
         LineIcon.Stroke("M9 18V5l12-2v13"),

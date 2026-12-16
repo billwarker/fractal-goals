@@ -8,6 +8,7 @@ import { useLivePausedDuration, useLiveSessionDuration } from '../../hooks/useSe
 import { formatDateInTimezone, formatForInput, localToISO, validateTimerRange } from '../../utils/dateUtils';
 import notify from '../../utils/notify';
 import Button from '../atoms/Button';
+import Tooltip from '../atoms/Tooltip';
 import CheckIcon from '../atoms/CheckIcon';
 import CloseIcon from '../atoms/CloseIcon';
 import DisclosureButton from '../atoms/DisclosureButton';
@@ -219,16 +220,17 @@ function SessionInfoPanel() {
                                     <span>{formatDate(startTime)}</span>
                                     {startTime && relativeTimeAdjustment.renderToggle('start')}
                                     {relativeTimeAdjustment.renderPanel('start', formatForInput(startTime, timezone))}
-                                    <Button
-                                        unstyled
-                                        type="button"
-                                        className={styles.iconButton}
-                                        onClick={() => handleStartEdit('start', startTime)}
-                                        title="Edit start time"
-                                        aria-label="Edit start time"
-                                    >
-                                        <EditIcon size={12} />
-                                    </Button>
+                                    <Tooltip label="Edit start time" portal>
+                                        <Button
+                                            unstyled
+                                            type="button"
+                                            className={styles.iconButton}
+                                            onClick={() => handleStartEdit('start', startTime)}
+                                            aria-label="Edit start time"
+                                        >
+                                            <EditIcon size={12} />
+                                        </Button>
+                                    </Tooltip>
                                 </div>
                             )}
                         </div>
@@ -260,16 +262,17 @@ function SessionInfoPanel() {
                                     <span>{formatDate(endTime)}</span>
                                     {endTime && relativeTimeAdjustment.renderToggle('stop')}
                                     {relativeTimeAdjustment.renderPanel('stop', formatForInput(endTime, timezone))}
-                                    <Button
-                                        unstyled
-                                        type="button"
-                                        className={styles.iconButton}
-                                        onClick={() => handleStartEdit('end', endTime)}
-                                        title="Edit end time"
-                                        aria-label="Edit end time"
-                                    >
-                                        <EditIcon size={12} />
-                                    </Button>
+                                    <Tooltip label="Edit end time" portal>
+                                        <Button
+                                            unstyled
+                                            type="button"
+                                            className={styles.iconButton}
+                                            onClick={() => handleStartEdit('end', endTime)}
+                                            aria-label="Edit end time"
+                                        >
+                                            <EditIcon size={12} />
+                                        </Button>
+                                    </Tooltip>
                                 </div>
                             )}
                         </div>

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 
 import Button from '../atoms/Button';
+import Tooltip from '../atoms/Tooltip';
 import Input from '../atoms/Input';
 import Modal from '../atoms/Modal';
 import ModalBody from '../atoms/ModalBody';
@@ -171,26 +172,30 @@ export default function CircuitBuilderModal({
                                 <li key={slot.id || `${slot.activity_definition_id}-${index}`}>
                                     <CircuitActivityCard name={activity?.name} />
                                     <div className={styles.slotActions}>
-                                        <Button
-                                            type="button"
-                                            size="sm"
-                                            variant="secondary"
-                                            onClick={() => moveSlot(index, -1)}
-                                            disabled={definitionCreated || index === 0}
-                                            aria-label="Move activity up"
-                                        >
-                                            ↑
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            size="sm"
-                                            variant="secondary"
-                                            onClick={() => moveSlot(index, 1)}
-                                            disabled={definitionCreated || index === draft.slots.length - 1}
-                                            aria-label="Move activity down"
-                                        >
-                                            ↓
-                                        </Button>
+                                        <Tooltip label="Move activity up" portal>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="secondary"
+                                                onClick={() => moveSlot(index, -1)}
+                                                disabled={definitionCreated || index === 0}
+                                                aria-label="Move activity up"
+                                            >
+                                                ↑
+                                            </Button>
+                                        </Tooltip>
+                                        <Tooltip label="Move activity down" portal>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="secondary"
+                                                onClick={() => moveSlot(index, 1)}
+                                                disabled={definitionCreated || index === draft.slots.length - 1}
+                                                aria-label="Move activity down"
+                                            >
+                                                ↓
+                                            </Button>
+                                        </Tooltip>
                                         <RemoveButton
                                             onClick={() => setDraft((previous) => ({ ...previous, slots: previous.slots.filter((_, itemIndex) => itemIndex !== index) }))}
                                             aria-label={`Remove ${activity?.name || `activity ${index + 1}`}`}

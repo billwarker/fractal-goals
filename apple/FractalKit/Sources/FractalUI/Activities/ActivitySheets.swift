@@ -1011,10 +1011,17 @@ struct ManageTagsSheet: View {
         static let rowRadius: CGFloat = 8 // web: client/src/components/modals/ManageActivityTagsModal.module.css .list li
         static let rowMinHeight: CGFloat = 58 // web: client/src/components/modals/ManageActivityTagsModal.module.css .list li
         static let actionGap: CGFloat = 6 // web: client/src/components/modals/ManageActivityTagsModal.module.css .actions
+        static let summaryGap: CGFloat = 3 // web: client/src/components/modals/ManageActivityTagsModal.module.css .summary > div:first-child
+        static let summaryMargin: CGFloat = 10 // web: client/src/components/modals/ManageActivityTagsModal.module.css @media (max-width: 640px) .summary
+        static let groupGap: CGFloat = 7 // web: client/src/components/modals/ManageActivityTagsModal.module.css .group
+        static let groupsGap: CGFloat = 16 // web: client/src/components/modals/ManageActivityTagsModal.module.css .groups
+        static let groupsPadBottom: CGFloat = 12 // web: client/src/components/modals/ManageActivityTagsModal.module.css .groups
+        static let groupHeaderMinHeight: CGFloat = 28 // web: client/src/components/modals/ManageActivityTagsModal.module.css .groupHeader
         static let archivedOpacity: Double = 0.65 // web: client/src/components/modals/ManageActivityTagsModal.module.css .list li.archived
         static let selectedFill: Double = 8 // web: client/src/components/modals/ManageActivityTagsModal.module.css .list li.selected (brand 8%)
         static let trashSize: CGFloat = 28 // web: client/src/components/modals/ManageActivityTagsModal.module.css .trashBtn
-        static let trashIcon: CGFloat = 13 // web: client/src/components/modals/ManageActivityTagsModal.jsx TrashIcon
+        static let trashIcon: CGFloat = 13 // web: client/src/components/modals/ManageActivityTagsActions.jsx TrashIcon
+        static let actionIcon: CGFloat = 14 // web: client/src/components/modals/ManageActivityTagsActions.jsx MergeIcon / ArchiveIcon
         static let arrowFont: CGFloat = 13 // web: client/src/components/modals/ManageActivityTagsModal.module.css .iconActionBtn
         static let hairline: CGFloat = 1 // web: client/src/components/modals/ManageActivityTagsModal.module.css .groupCard border
     }
@@ -1230,82 +1237,85 @@ struct ManageTagsSheet: View {
 
     private var catalogSection: some View {
         let activeCount = (model.tags.value?["tags"]?.array ?? []).filter { $0["archived_at"]?.string == nil && $0["is_archived"]?.bool != true }.count
-        return VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-            VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                Text("\(activeCount) tag\(activeCount == 1 ? "" : "s") · \(families.count) tag group\(families.count == 1 ? "" : "s")")
-                    .font(Metric.font("md", weight: .bold)).foregroundStyle(Palette.textPrimary)
-                Text("Any tag can be used on any activity. Tag groups organize tags in pickers.")
-                    .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+        return VStack(alignment: .leading, spacing: Web.summaryMargin) {
+            VStack(alignment: .leading, spacing: Web.summaryGap) {
+                FGText("\(activeCount) tag\(activeCount == 1 ? "" : "s") · \(families.count) tag group\(families.count == 1 ? "" : "s")",
+                       size: .md, weight: .bold)
+                FGText("Any tag can be used on any activity. Tag groups organize tags in pickers.", size: .xs, tone: .muted)
             }
             let grouped = families.map { family in (family as JSONValue?, tags.filter { $0["family_id"]?.string == family["id"]?.string }) }
             let familyIds = Set(families.compactMap { $0["id"]?.string })
             let other = tags.filter { !familyIds.contains($0["family_id"]?.string ?? "") }
-            if tags.isEmpty && families.isEmpty {
-                Text("No tags yet. Create one, or add tags from any activity in a session.")
-                    .font(Metric.font("sm")).foregroundStyle(Palette.textMuted).padding(Metric.spacing("lg"))
-            } else {
-                ForEach(Array((grouped + [(nil, other)]).enumerated()), id: \.offset) { groupIndex, entry in
-                    let (family, rows) = entry
-                    if family != nil || !rows.isEmpty {
-                        let groupSelected = family != nil && mergeSource == nil && draft.isFamily && draft.family?["id"]?.string == family?["id"]?.string
-                        VStack(alignment: .leading, spacing: family != nil ? 0 : Metric.spacing("xs")) {
-                            HStack(alignment: .top, spacing: Web.actionGap) {
-                                if let family {
-                                    let familyName = family["name"]?.string ?? ""
-                                    Button {
-                                        draft = Draft(family: family, isFamily: true, name: familyName,
-                                                      singleSelect: family["single_select"]?.bool ?? false)
-                                        tab = "editor"
-                                    } label: {
-                                        VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                                            Text(familyName.uppercased())
-                                                .font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textSecondary)
-                                                .lineLimit(1)
-                                            if family["single_select"]?.bool == true { FGBadge("Single select", size: .sm) }
+            VStack(alignment: .leading, spacing: Web.groupsGap) {
+                if tags.isEmpty && families.isEmpty {
+                    Text("No tags yet. Create one, or add tags from any activity in a session.")
+                        .font(Metric.font("sm")).foregroundStyle(Palette.textMuted).padding(Metric.spacing("lg"))
+                } else {
+                    ForEach(Array((grouped + [(nil, other)]).enumerated()), id: \.offset) { groupIndex, entry in
+                        let (family, rows) = entry
+                        if family != nil || !rows.isEmpty {
+                            let groupSelected = family != nil && mergeSource == nil && draft.isFamily && draft.family?["id"]?.string == family?["id"]?.string
+                            VStack(alignment: .leading, spacing: family != nil ? 0 : Web.groupGap) {
+                                HStack(alignment: .top, spacing: Web.actionGap) {
+                                    if let family {
+                                        let familyName = family["name"]?.string ?? ""
+                                        Button {
+                                            draft = Draft(family: family, isFamily: true, name: familyName,
+                                                          singleSelect: family["single_select"]?.bool ?? false)
+                                            tab = "editor"
+                                        } label: {
+                                            VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                                                Text(familyName.uppercased())
+                                                    .font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textSecondary)
+                                                    .lineLimit(1)
+                                                if family["single_select"]?.bool == true { FGBadge("Single select", size: .sm) }
+                                            }
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                            .contentShape(Rectangle())
                                         }
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                        .contentShape(Rectangle())
+                                        .buttonStyle(BareButtonStyle())
+                                        .accessibilityLabel("Edit tag group \(familyName)")
+                                        reorderButton("↑", label: "Move \(familyName) earlier", disabled: groupIndex == 0) { reorderFamily(family, by: -1) }
+                                        reorderButton("↓", label: "Move \(familyName) later", disabled: groupIndex >= families.count - 1) { reorderFamily(family, by: 1) }
+                                        Button { deletingFamily = family } label: {
+                                            FGIcon(WebIcons.trash, size: Web.trashIcon)
+                                        }
+                                        .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: Web.trashSize))
+                                        .accessibilityLabel("Delete tag group \(familyName)")
+                                    } else {
+                                        Text((families.isEmpty ? "Tags" : "Other tags").uppercased())
+                                            .font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textSecondary)
+                                        Spacer()
                                     }
-                                    .buttonStyle(BareButtonStyle())
-                                    .accessibilityLabel("Edit tag group \(familyName)")
-                                    reorderButton("↑", label: "Move \(familyName) earlier", disabled: groupIndex == 0) { reorderFamily(family, by: -1) }
-                                    reorderButton("↓", label: "Move \(familyName) later", disabled: groupIndex >= families.count - 1) { reorderFamily(family, by: 1) }
-                                    Button { deletingFamily = family } label: {
-                                        FGIcon(WebIcons.trash, size: Web.trashIcon)
-                                    }
-                                    .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: Web.trashSize))
-                                    .accessibilityLabel("Delete tag group \(familyName)")
+                                }
+                                .frame(minHeight: family == nil ? Web.groupHeaderMinHeight : nil)
+                                .padding(.vertical, family != nil ? Web.rowPadV : 0)
+                                .padding(.horizontal, family != nil ? Web.rowPadH : 0)
+                                if rows.isEmpty {
+                                    FGText("No tags in this tag group yet. Open a tag to move it here.", size: .xs, tone: .muted)
+                                        .padding(.horizontal, Web.rowPadH)
+                                        .padding(.bottom, Web.rowPadV)
                                 } else {
-                                    Text((families.isEmpty ? "Tags" : "Other tags").uppercased())
-                                        .font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textSecondary)
-                                    Spacer()
-                                }
-                            }
-                            .padding(.vertical, family != nil ? Web.rowPadV : 0)
-                            .padding(.horizontal, family != nil ? Web.rowPadH : 0)
-                            if rows.isEmpty {
-                                FGText("No tags in this tag group yet. Open a tag to move it here.", size: .xs, tone: .muted)
-                                    .padding(.horizontal, Web.rowPadH)
-                                    .padding(.bottom, Web.rowPadV)
-                            } else {
-                                ForEach(Array(rows.enumerated()), id: \.offset) { idx, tag in
-                                    if family != nil {
-                                        Rectangle().fill(Palette.border).frame(height: Web.hairline)
+                                    ForEach(Array(rows.enumerated()), id: \.offset) { idx, tag in
+                                        if family != nil {
+                                            Rectangle().fill(Palette.border).frame(height: Web.hairline)
+                                        }
+                                        tagRow(tag, idx: idx, rows: rows, inGroupCard: family != nil)
                                     }
-                                    tagRow(tag, idx: idx, rows: rows, inGroupCard: family != nil)
                                 }
                             }
+                            .background(groupSelected ? AnyShapeStyle(ColorMix("color-brand-primary", Web.selectedFill, "color-bg-card-alt"))
+                                        : family != nil ? AnyShapeStyle(Palette.cardAlt) : AnyShapeStyle(Color.clear),
+                                        in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+                            .clipShape(RoundedRectangle(cornerRadius: family != nil ? Metric.radius("md") : 0))
+                            .overlay(RoundedRectangle(cornerRadius: Metric.radius("md"))
+                                .strokeBorder(groupSelected ? AnyShapeStyle(Palette.brand)
+                                              : family != nil ? AnyShapeStyle(Palette.border) : AnyShapeStyle(Color.clear), lineWidth: Web.hairline))
                         }
-                        .background(groupSelected ? AnyShapeStyle(ColorMix("color-brand-primary", Web.selectedFill, "color-bg-card-alt"))
-                                    : family != nil ? AnyShapeStyle(Palette.cardAlt) : AnyShapeStyle(Color.clear),
-                                    in: RoundedRectangle(cornerRadius: Metric.radius("md")))
-                        .clipShape(RoundedRectangle(cornerRadius: family != nil ? Metric.radius("md") : 0))
-                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md"))
-                            .strokeBorder(groupSelected ? AnyShapeStyle(Palette.brand)
-                                          : family != nil ? AnyShapeStyle(Palette.border) : AnyShapeStyle(Color.clear), lineWidth: Web.hairline))
                     }
                 }
             }
+            .padding(.bottom, Web.groupsPadBottom)
         }
     }
 
@@ -1365,17 +1375,11 @@ struct ManageTagsSheet: View {
             if mergeSource == nil {
                 HStack(spacing: Web.actionGap) {
                     if archived {
-                        Button("Restore") { run { try await model.setArchived(tag: tag, false) } }
-                            .buttonStyle(.fg(.secondary, size: .sm))
-                            .accessibilityLabel("Restore \(name)")
+                        iconAction(WebIcons.archiveRestore, label: "Restore \(name)") { run { try await model.setArchived(tag: tag, false) } }
                     }
-                    Button("Merge…") { startMerge(tag) }
-                        .buttonStyle(.fg(.secondary, size: .sm))
-                        .accessibilityLabel("Merge \(name) into another tag")
+                    iconAction(WebIcons.merge, label: "Merge \(name) into another tag") { startMerge(tag) }
                     if !archived {
-                        Button("Archive") { archivingTag = tag }
-                            .buttonStyle(.fg(.secondary, size: .sm))
-                            .accessibilityLabel("Archive \(name)")
+                        iconAction(WebIcons.archive, label: "Archive \(name)") { archivingTag = tag }
                     }
                 }
                 .padding(.leading, Web.swatchSize + Web.rowGap)
@@ -1391,6 +1395,13 @@ struct ManageTagsSheet: View {
             }
         }
         .opacity(archived ? Web.archivedOpacity : 1)
+    }
+
+    /// ManageActivityTagsActions' Restore, Merge and Archive: icon buttons the size of the row's others.
+    private func iconAction(_ icon: LineIcon, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) { FGIcon(icon, size: Web.actionIcon) }
+            .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: Web.trashSize))
+            .accessibilityLabel(label)
     }
 
     private func reorderButton(_ symbol: String, label: String, disabled: Bool, action: @escaping () -> Void) -> some View {

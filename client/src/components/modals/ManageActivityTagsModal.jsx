@@ -7,15 +7,14 @@ import { canonicalTagName, findTagByName } from '../../utils/tagNames';
 import { groupTagsForPicker, OTHER_TAGS_KEY } from '../../utils/tagPickerOptions';
 import Badge from '../atoms/Badge';
 import Button from '../atoms/Button';
-import IconButton from '../atoms/IconButton';
 import Modal from '../atoms/Modal';
 import ModalBody from '../atoms/ModalBody';
 import ModalFooter from '../atoms/ModalFooter';
-import TrashIcon from '../atoms/TrashIcon';
 import LoadingState from '../common/LoadingState';
 import ViewToggleTabs from '../common/ViewToggleTabs';
 import Input from '../atoms/Input';
 import Select from '../atoms/Select';
+import { TagGroupActions, TagRowActions } from './ManageActivityTagsActions';
 import styles from './ManageActivityTagsModal.module.css';
 
 const DEFAULT_COLOR = '#64748B';
@@ -263,13 +262,13 @@ export default function ManageActivityTagsModal({ isOpen, onClose, rootId }) {
                                                 {group.singleSelect ? <Badge size="sm">Single select</Badge> : null}
                                             </Button>
                                             {group.family ? (
-                                                <div className={styles.actions}>
-                                                    <IconButton variant="subtle" size="sm" aria-label={`Move ${group.label} earlier`} className={styles.iconActionBtn} disabled={orderedFamilies[0]?.id === group.family.id} onClick={() => reorderFamily(group.family, -1)}>↑</IconButton>
-                                                    <IconButton variant="subtle" size="sm" aria-label={`Move ${group.label} later`} className={styles.iconActionBtn} disabled={orderedFamilies.at(-1)?.id === group.family.id} onClick={() => reorderFamily(group.family, 1)}>↓</IconButton>
-                                                    <IconButton variant="subtle" size="sm" aria-label={`Delete tag group ${group.label}`} className={styles.trashBtn} onClick={() => setFamilyDelete(group.family)}>
-                                                        <TrashIcon size={13} />
-                                                    </IconButton>
-                                                </div>
+                                                <TagGroupActions
+                                                    label={group.label}
+                                                    isFirst={orderedFamilies[0]?.id === group.family.id}
+                                                    isLast={orderedFamilies.at(-1)?.id === group.family.id}
+                                                    onMove={(delta) => reorderFamily(group.family, delta)}
+                                                    onDelete={() => setFamilyDelete(group.family)}
+                                                />
                                             ) : null}
                                         </header>
                                         <ul className={styles.list}>
@@ -301,20 +300,16 @@ export default function ManageActivityTagsModal({ isOpen, onClose, rootId }) {
                                                         {mergeState ? (
                                                             <span className={styles.mergeRole}>{isSource ? 'Merging' : isTarget ? 'Merge into' : canTarget ? 'Choose' : ''}</span>
                                                         ) : (
-                                                            <>
-                                                                <div className={styles.rowSecondaryActions}>
-                                                                    {tag.archived ? <Button type="button" variant="secondary" size="sm" className={styles.rowActionBtn} aria-label={`Restore ${tag.name}`} onClick={() => restore(tag)}>Restore</Button> : null}
-                                                                    <Button type="button" variant="secondary" size="sm" className={styles.rowActionBtn} aria-label={`Merge ${tag.name} into another tag`} onClick={() => openMerge(tag)}>Merge…</Button>
-                                                                    {!tag.archived ? <Button type="button" variant="secondary" size="sm" className={styles.rowActionBtn} aria-label={`Archive ${tag.name}`} onClick={() => setArchiveTarget(tag)}>Archive</Button> : null}
-                                                                </div>
-                                                                <div className={styles.rowOrderActions}>
-                                                                    <IconButton variant="subtle" size="sm" aria-label={`Move ${tag.name} earlier`} className={styles.iconActionBtn} disabled={index === 0} onClick={() => reorderTag(group, tag, -1)}>↑</IconButton>
-                                                                    <IconButton variant="subtle" size="sm" aria-label={`Move ${tag.name} later`} className={styles.iconActionBtn} disabled={index === group.tags.length - 1} onClick={() => reorderTag(group, tag, 1)}>↓</IconButton>
-                                                                    <IconButton variant="subtle" size="sm" aria-label={`Delete ${tag.name}`} className={styles.trashBtn} onClick={() => prepareDelete(tag)}>
-                                                                        <TrashIcon size={13} />
-                                                                    </IconButton>
-                                                                </div>
-                                                            </>
+                                                            <TagRowActions
+                                                                tag={tag}
+                                                                isFirst={index === 0}
+                                                                isLast={index === group.tags.length - 1}
+                                                                onRestore={() => restore(tag)}
+                                                                onMerge={() => openMerge(tag)}
+                                                                onArchive={() => setArchiveTarget(tag)}
+                                                                onMove={(delta) => reorderTag(group, tag, delta)}
+                                                                onDelete={() => prepareDelete(tag)}
+                                                            />
                                                         )}
                                                     </li>
                                                 );

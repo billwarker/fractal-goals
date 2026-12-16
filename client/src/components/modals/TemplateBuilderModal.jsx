@@ -11,6 +11,7 @@ import IconButton from '../atoms/IconButton';
 import { EditPencilIcon } from '../atoms/AppIcons';
 import CloseIcon from '../atoms/CloseIcon';
 import TrashIcon from '../atoms/TrashIcon';
+import Tooltip from '../atoms/Tooltip';
 import Input from '../atoms/Input';
 import Select from '../atoms/Select';
 import TextArea from '../atoms/TextArea';
@@ -385,45 +386,52 @@ function TemplateBuilderModalContent({
                                                         )}
                                                         actions={(
                                                             <div className={styles.sectionControls}>
-                                                                <IconButton
-                                                                    size="sm"
-                                                                    variant="subtle"
-                                                                    className={styles.sectionActionButton}
-                                                                    onClick={() => handleEditSection(sectionIndex)}
-                                                                    title="Edit section"
-                                                                    aria-label={`Edit section ${section.name}`}
-                                                                >
-                                                                    <EditPencilIcon size={13} />
-                                                                </IconButton>
-                                                                <IconButton
-                                                                    size="sm"
-                                                                    variant="subtle"
-                                                                    className={styles.sectionActionButton}
-                                                                    onClick={() => handleMoveSection(sectionIndex, 'up')}
-                                                                    disabled={sectionIndex === 0}
-                                                                    aria-label={`Move section ${section.name} up`}
-                                                                >
-                                                                    ↑
-                                                                </IconButton>
-                                                                <IconButton
-                                                                    size="sm"
-                                                                    variant="subtle"
-                                                                    className={styles.sectionActionButton}
-                                                                    onClick={() => handleMoveSection(sectionIndex, 'down')}
-                                                                    disabled={sectionIndex === currentTemplate.sections.length - 1}
-                                                                    aria-label={`Move section ${section.name} down`}
-                                                                >
-                                                                    ↓
-                                                                </IconButton>
-                                                                <IconButton
-                                                                    size="sm"
-                                                                    variant="subtle"
-                                                                    className={`${styles.sectionActionButton} ${styles.sectionActionDanger}`}
-                                                                    onClick={() => handleRemoveSection(sectionIndex)}
-                                                                    aria-label="Remove section"
-                                                                >
-                                                                    <TrashIcon size={13} />
-                                                                </IconButton>
+                                                                <Tooltip label="Edit section" portal>
+                                                                    <IconButton
+                                                                        size="sm"
+                                                                        variant="subtle"
+                                                                        className={styles.sectionActionButton}
+                                                                        onClick={() => handleEditSection(sectionIndex)}
+                                                                        aria-label={`Edit section ${section.name}`}
+                                                                    >
+                                                                        <EditPencilIcon size={13} />
+                                                                    </IconButton>
+                                                                </Tooltip>
+                                                                <Tooltip label="Move section up" portal>
+                                                                    <IconButton
+                                                                        size="sm"
+                                                                        variant="subtle"
+                                                                        className={styles.sectionActionButton}
+                                                                        onClick={() => handleMoveSection(sectionIndex, 'up')}
+                                                                        disabled={sectionIndex === 0}
+                                                                        aria-label={`Move section ${section.name} up`}
+                                                                    >
+                                                                        ↑
+                                                                    </IconButton>
+                                                                </Tooltip>
+                                                                <Tooltip label="Move section down" portal>
+                                                                    <IconButton
+                                                                        size="sm"
+                                                                        variant="subtle"
+                                                                        className={styles.sectionActionButton}
+                                                                        onClick={() => handleMoveSection(sectionIndex, 'down')}
+                                                                        disabled={sectionIndex === currentTemplate.sections.length - 1}
+                                                                        aria-label={`Move section ${section.name} down`}
+                                                                    >
+                                                                        ↓
+                                                                    </IconButton>
+                                                                </Tooltip>
+                                                                <Tooltip label="Delete section" portal>
+                                                                    <IconButton
+                                                                        size="sm"
+                                                                        variant="subtle"
+                                                                        className={`${styles.sectionActionButton} ${styles.sectionActionDanger}`}
+                                                                        onClick={() => handleRemoveSection(sectionIndex)}
+                                                                        aria-label="Remove section"
+                                                                    >
+                                                                        <TrashIcon size={13} />
+                                                                    </IconButton>
+                                                                </Tooltip>
                                                             </div>
                                                         )}
                                                     />
@@ -494,32 +502,34 @@ function TemplateBuilderModalContent({
                                                                         </Button>
                                                                     )}
                                                                     <div className={styles.miniMoveGroup}>
-                                                                        <Button unstyled
-                                                                            type="button"
-                                                                            className={styles.miniMoveBtn}
-                                                                            onClick={(event) => {
-                                                                                event.stopPropagation();
-                                                                                handleMoveActivity(sectionIndex, activityIndex, 'up');
-                                                                            }}
-                                                                            disabled={activityIndex === 0}
-                                                                            title="Move Up"
-                                                                            aria-label={`Move ${activity.name} up`}
-                                                                        >
-                                                                            ↑
-                                                                        </Button>
-                                                                        <Button unstyled
-                                                                            type="button"
-                                                                            className={styles.miniMoveBtn}
-                                                                            onClick={(event) => {
-                                                                                event.stopPropagation();
-                                                                                handleMoveActivity(sectionIndex, activityIndex, 'down');
-                                                                            }}
-                                                                            disabled={activityIndex === (section.activities || []).length - 1}
-                                                                            title="Move Down"
-                                                                            aria-label={`Move ${activity.name} down`}
-                                                                        >
-                                                                            ↓
-                                                                        </Button>
+                                                                        <Tooltip label="Move activity up" portal>
+                                                                            <Button unstyled
+                                                                                type="button"
+                                                                                className={styles.miniMoveBtn}
+                                                                                onClick={(event) => {
+                                                                                    event.stopPropagation();
+                                                                                    handleMoveActivity(sectionIndex, activityIndex, 'up');
+                                                                                }}
+                                                                                disabled={activityIndex === 0}
+                                                                                aria-label={`Move ${activity.name} up`}
+                                                                            >
+                                                                                ↑
+                                                                            </Button>
+                                                                        </Tooltip>
+                                                                        <Tooltip label="Move activity down" portal>
+                                                                            <Button unstyled
+                                                                                type="button"
+                                                                                className={styles.miniMoveBtn}
+                                                                                onClick={(event) => {
+                                                                                    event.stopPropagation();
+                                                                                    handleMoveActivity(sectionIndex, activityIndex, 'down');
+                                                                                }}
+                                                                                disabled={activityIndex === (section.activities || []).length - 1}
+                                                                                aria-label={`Move ${activity.name} down`}
+                                                                            >
+                                                                                ↓
+                                                                            </Button>
+                                                                        </Tooltip>
                                                                     </div>
                                                                     <Button unstyled
                                                                         type="button"
