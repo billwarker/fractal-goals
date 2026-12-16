@@ -3915,9 +3915,12 @@
     "atoms/SmartBadge": {
       "web": "client/src/components/atoms/SmartBadge.jsx",
       "layer": "primitive",
+      "overlay": true,
       "usedBy": 2,
-      "imports": [],
-      "webHash": "5fee36fe7191cea4",
+      "imports": [
+        "atoms/Tooltip"
+      ],
+      "webHash": "6ea90df485027310",
       "native": "FractalUI/Primitives/FGChrome.swift#FGSmartBadge",
       "status": "matched",
       "gallery": [
@@ -4049,7 +4052,7 @@
     "atoms/Tooltip": {
       "web": "client/src/components/atoms/Tooltip.jsx",
       "layer": "primitive",
-      "usedBy": 8,
+      "usedBy": 9,
       "imports": [],
       "webHash": "61076ed9dddbe1db",
       "native": null,
