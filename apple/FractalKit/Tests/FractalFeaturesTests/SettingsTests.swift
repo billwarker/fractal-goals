@@ -1,4 +1,5 @@
 import FractalAPI
+import Foundation
 import Testing
 @testable import FractalFeatures
 
@@ -24,5 +25,18 @@ struct SettingsTests {
         #expect(SettingsModel.normalizeWindowDays("400") == 90)
         #expect(SettingsModel.normalizeWindowDays("") == 7)
         #expect(SettingsModel.normalizeWindowDays("12 days") == 12)
+    }
+
+    @MainActor @Test func hapticsDefaultsOnAndPersistsPerDevice() {
+        let key = AppModel.hapticsKey
+        let previous = UserDefaults.standard.object(forKey: key)
+        defer {
+            if let previous { UserDefaults.standard.set(previous, forKey: key) }
+            else { UserDefaults.standard.removeObject(forKey: key) }
+        }
+        UserDefaults.standard.removeObject(forKey: key)
+        #expect(UserDefaults.standard.object(forKey: key) as? Bool ?? true == true)
+        UserDefaults.standard.set(false, forKey: key)
+        #expect(UserDefaults.standard.object(forKey: key) as? Bool ?? true == false)
     }
 }

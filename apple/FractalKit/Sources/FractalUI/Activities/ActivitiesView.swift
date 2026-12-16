@@ -269,9 +269,9 @@ struct ActivitiesView: View {
         let current = activity["group_id"]?.string
         let id = activity["id"]?.string ?? ""
         Section("Move to group") {
-            if current != nil { Button("Ungrouped") { run { try await model.move(activity: id, toGroup: nil) } } }
+            if current != nil { Button("Ungrouped") { run { try await model.move(activity: id, toGroup: nil); Haptics.tick() } } }
             ForEach(model.groupChoices.filter { $0.id != current }, id: \.id) { choice in
-                Button(choice.label) { run { try await model.move(activity: id, toGroup: choice.id) } }
+                Button(choice.label) { run { try await model.move(activity: id, toGroup: choice.id); Haptics.tick() } }
             }
         }
     }
@@ -300,7 +300,7 @@ struct ActivitiesView: View {
     // MARK: Writes
 
     private func move(_ group: JSONValue, up: Bool) {
-        run { try await model.move(group: group["id"]?.string ?? "", up: up) }
+        run { try await model.move(group: group["id"]?.string ?? "", up: up); Haptics.tick() }
     }
 
     private func delete(_ target: Deleting) {

@@ -152,13 +152,13 @@ struct GoalOptionsScreen: View {
         let siblings = model.sequenceCandidates.count - 1
         VStack(spacing: Metric.spacing("md")) {
             option("Copy Goal", "Duplicate the current goal and open the copy in edit mode.", tint: .hex(color)) {
-                run { if let id = try await model.copy() { openCopy(id) } }
+                run { if let id = try await model.copy() { Haptics.add(); openCopy(id) } }
             }
             option(model.paused ? "Resume Goal" : "Pause Goal",
                    model.paused ? "Resume progress and re-enable completion controls."
                        : "Pause progress tracking and block completion until resumed.",
                    tint: .hex(model.paused ? "#16a34a" : "#2563eb")) {
-                run { try await model.setPaused(!model.paused); go(.goal) }
+                run { try await model.setPaused(!model.paused); Haptics.action(); go(.goal) }
             }
             option("Move Goal", "Choose any eligible parent from the hierarchy.") { go(.move) }
             option("Sequence", position != nil ? "Step \(Int(position!)) of a sequence. Reorder it or change its steps."
@@ -379,7 +379,7 @@ struct GoalDeleteScreen: View {
                 }
             }
             OptionCard(title: "Delete Goal", tint: "color-brand-danger") {
-                run { try await model.delete(beginNext: nextStep == nil ? nil : beginNext); closePanel() }
+                run { try await model.delete(beginNext: nextStep == nil ? nil : beginNext); Haptics.destructive(); closePanel() }
             }
             .disabled(children > 0 && typed != "delete")
             .opacity(children > 0 && typed != "delete" ? 0.55 : 1)
@@ -447,7 +447,7 @@ struct GoalSequenceScreen: View {
             }
             if let track {
                 OptionCard(title: "Break entire sequence", tint: "color-brand-danger") {
-                    run { try await model.breakSequence(track: track); back() }
+                    run { try await model.breakSequence(track: track); Haptics.destructive(); back() }
                 }
             }
         }
@@ -493,16 +493,18 @@ struct GoalSequenceScreen: View {
             var next = steps
             next.move(fromOffsets: IndexSet(integer: from), toOffset: from < index ? index + 1 : index)
             draft = next
+            Haptics.tick()
             return true
         }
     }
 
     private func stepActions(index: Int, id: String, name: String, steps: [String], track: String?) -> some View {
         HStack(spacing: Metric.spacing("2xs")) {
-            stepButton("↑", label: "Move \(name) earlier", disabled: index == 0) { move(index, -1, steps) }
-            stepButton("↓", label: "Move \(name) later", disabled: index == steps.count - 1) { move(index, 1, steps) }
+            stepButton("↑", label: "Move \(name) earlier", disabled: index == 0) { move(index, -1, steps); Haptics.tick() }
+            stepButton("↓", label: "Move \(name) later", disabled: index == steps.count - 1) { move(index, 1, steps); Haptics.tick() }
             stepButton("×", label: "Remove \(name) from the sequence", disabled: track == nil && id == model.goalId) {
                 draft = steps.filter { $0 != id }
+                Haptics.remove()
             }
         }
     }
@@ -518,6 +520,7 @@ struct GoalSequenceScreen: View {
             var next = steps
             if let firstOpen { next.insert(id, at: firstOpen) } else { next.append(id) }
             draft = next
+            Haptics.add()
         } label: {
             HStack(spacing: SequenceWeb.gap) {
                 icon(goal)
@@ -574,11 +577,11 @@ struct GoalSequenceScreen: View {
         let changed = draft != nil && draft != saved
         if let track {
             primary = (steps.count < 2 ? "Save (ends the sequence)" : "Save sequence", changed && loaded, {
-                run { try await model.setSequence(track: track, steps); back() }
+                run { try await model.setSequence(track: track, steps); Haptics.add(); back() }
             })
         } else {
             primary = ("Create sequence", steps.count >= 2 && loaded, {
-                run { try await model.createSequence(steps); back() }
+                run { try await model.createSequence(steps); Haptics.add(); back() }
             })
         }
     }

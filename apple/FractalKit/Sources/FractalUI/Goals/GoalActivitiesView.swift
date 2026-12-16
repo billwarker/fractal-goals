@@ -116,7 +116,10 @@ struct GoalActivitiesView: View {
     }
 
     private func remove(_ activity: JSONValue, groups: [JSONValue]) {
-        run { show(try await model.remove(activity, groups: groups)) }
+        run {
+            show(try await model.remove(activity, groups: groups))
+            Haptics.remove()
+        }
     }
 
     /// ActivityGroupContainer: "−"/"+", the name and count, the link switch, then subgroups and activities.
@@ -146,9 +149,11 @@ struct GoalActivitiesView: View {
                             run {
                                 if linked {
                                     try await model.unlinkGroup(id, groups: groups)
+                                    Haptics.remove()
                                     show("Unlinked activity group \"\(name)\"")
                                 } else {
                                     try await model.linkGroup(id)
+                                    Haptics.add()
                                     show("Linked activity group \"\(name)\"")
                                 }
                             }
@@ -290,6 +295,7 @@ struct GoalActivitiesPicker: View {
                             let created = try await OnlineAction.send(app, "POST", "\(goalModel.rootId)/activity-groups",
                                                                       body: ["name": .string(trimmed)])
                             if let id = created?["id"]?.string { try await model.linkGroup(id) }
+                            Haptics.add()
                             newGroupName = ""; creatingGroup = false
                             await app.syncNow()
                         }

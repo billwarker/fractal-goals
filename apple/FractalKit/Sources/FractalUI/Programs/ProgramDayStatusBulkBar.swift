@@ -18,13 +18,13 @@ struct ProgramDayStatusBulkBar: View {
             FGText("\(count) selected\(scheduled.count != count ? " · \(scheduled.count) scheduled" : "")", size: .sm, weight: .bold)
             HStack(spacing: ProgramsWeb.toolbarGap) {
                 bulkButton("Complete", .complete, enabled: !scheduled.isEmpty && !future) {
-                    run { try await model.applyToSelection("complete") }
+                    run { try await model.applyToSelection("complete"); Haptics.add() }
                 }
                 bulkButton("Rest", .rest, enabled: !scheduled.isEmpty) {
-                    run { try await model.applyToSelection("rest") }
+                    run { try await model.applyToSelection("rest"); Haptics.action() }
                 }
                 bulkButton("Automatic", .scheduled, enabled: !scheduled.isEmpty) {
-                    run { try await model.applyToSelection("automatic") }
+                    run { try await model.applyToSelection("automatic"); Haptics.tick() }
                 }
                 bulkButton("Cancel", nil, enabled: true) { model.selecting = false }
             }

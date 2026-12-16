@@ -26,7 +26,12 @@ struct QuickSessionWorkspace: View {
                 }
                 // Only a quick session left unfinished needs completing.
                 if !model.completed {
-                    Button { run { try await model.setCompleted(true) } } label: {
+                    Button {
+                        run {
+                            try await model.setCompleted(true)
+                            Haptics.add()
+                        }
+                    } label: {
                         Text("✓ Complete").font(Metric.font("md", weight: .medium)).foregroundStyle(.white)
                             .frame(maxWidth: .infinity, minHeight: 40)
                             .background(Palette.success, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))

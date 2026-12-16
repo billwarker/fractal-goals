@@ -23,7 +23,7 @@ struct ProgramDayScheduleActions: View {
                     Button {
                         let target = moveTo
                         moving = nil
-                        run { try await model.move(programId: programId, dayId: dayId, from: date, to: target); await reload() }
+                        run { try await model.move(programId: programId, dayId: dayId, from: date, to: target); Haptics.add(); await reload() }
                     } label: {
                         FGText("Move", size: .xs, weight: .semibold)
                             .foregroundStyle(.white)
@@ -55,7 +55,7 @@ struct ProgramDayScheduleActions: View {
                 HStack(spacing: Metric.spacing("sm")) {
                     Button {
                         confirmingRemove = nil
-                        run { try await model.unschedule(programId: programId, dayId: dayId, on: date); await reload() }
+                        run { try await model.unschedule(programId: programId, dayId: dayId, on: date); Haptics.destructive(); await reload() }
                     } label: {
                         FGText("Remove day", size: .xs, weight: .semibold)
                             .foregroundStyle(.white)

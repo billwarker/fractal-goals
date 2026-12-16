@@ -168,6 +168,7 @@ struct NotesFilterPane: View {
                             Task {
                                 do {
                                     try await model.deleteFilter(filter)
+                                    Haptics.destructive()
                                     confirmDelete = nil
                                 } catch { self.error = (error as? APIError)?.message ?? "Something went wrong. Try again." }
                             }
@@ -484,6 +485,7 @@ struct SavedFilterDialog: View {
         Task {
             do {
                 try await submit(name.trimmingCharacters(in: .whitespaces), spec)
+                Haptics.add()
                 close()
             } catch {
                 self.error = (error as? APIError)?.message ?? "The filter could not be saved. Try again."

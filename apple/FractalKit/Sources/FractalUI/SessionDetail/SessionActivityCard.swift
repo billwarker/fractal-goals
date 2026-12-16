@@ -127,7 +127,7 @@ struct SessionActivityCard: View {
         .overlay(alignment: .topTrailing) {
             if !model.isQuick {
                 Button {
-                    if model.notes(for: id).isEmpty { run { try await model.removeActivity(id) } } else { confirmingDelete = true }
+                    if model.notes(for: id).isEmpty { run { try await model.removeActivity(id); Haptics.remove() } } else { confirmingDelete = true }
                 } label: {
                     CloseGlyph().stroke(Palette.textSecondary, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                         .frame(width: SessionCardWeb.closeGlyphSize, height: SessionCardWeb.closeGlyphSize)
@@ -140,13 +140,13 @@ struct SessionActivityCard: View {
         }
         .paritySurface(selected ? "card" : nil)
         .confirmationDialog("Delete this activity and its notes?", isPresented: $confirmingDelete, titleVisibility: .visible) {
-            Button("Delete", role: .destructive) { run { try await model.removeActivity(id) } }
+            Button("Delete", role: .destructive) { run { try await model.removeActivity(id); Haptics.destructive() } }
         }
         .onChange(of: running ? model.seconds(instance, at: .now) >= (instance["target_duration_seconds"]?.number ?? .infinity) : false) { _, reached in
             // A countdown completes itself when it reaches its target.
             guard reached, !autoCompleted else { return }
             autoCompleted = true
-            run { try await model.complete(id) }
+            run { try await model.complete(id); Haptics.add() }
         }
         .task(id: "\(id):\(hasMetrics)") {
             guard hasMetrics, comparison == nil else { return }
@@ -212,7 +212,7 @@ struct SessionActivityCard: View {
 
     private func railButton(up: Bool, enabled: Bool) -> some View {
         Button {
-            run { try await model.reorder(section: sectionIndex, item: itemIndex, up: up) }
+            run { try await model.reorder(section: sectionIndex, item: itemIndex, up: up); Haptics.tick() }
         } label: {
             Image(systemName: up ? "chevron.up" : "chevron.down").font(.system(size: SessionCardWeb.railChevronSize, weight: .semibold))
                 .foregroundStyle(enabled ? AnyShapeStyle(Palette.success) : AnyShapeStyle(ThemeColor("color-border-hover")))
@@ -294,14 +294,14 @@ struct SessionActivityCard: View {
         .task(id: definitionId) { await model.loadPrevious(for: definitionId) }
         .fgDropdown(isPresented: $showingOptions, width: SessionCardWeb.optionsMenuWidth, align: .right, margin: SessionCardWeb.optionsMenuMargin) {
             FGDropdownMenu {
-                FGDropdownMenuItem("Duplicate instance", first: true) { choose { try await model.duplicate(instance, section: sectionIndex) } }
+                FGDropdownMenuItem("Duplicate instance", first: true) { choose { try await model.duplicate(instance, section: sectionIndex); Haptics.add() } }
                 FGDropdownMenuItem(loadingPrevious ? "Loading previous values…" : "Copy values from previous instance") {
-                    choose { try await model.copyPreviousValues(into: instance) }
+                    choose { try await model.copyPreviousValues(into: instance); Haptics.add() }
                 }
                 .disabled(previous == nil)
-                FGDropdownMenuItem("Clear logged values") { choose { try await model.clearValues(instance) } }
+                FGDropdownMenuItem("Clear logged values") { choose { try await model.clearValues(instance); Haptics.remove() } }
                 if !model.isQuick {
-                    FGDropdownMenuItem("Delete from session", danger: true) { choose { try await model.removeActivity(id) } }
+                    FGDropdownMenuItem("Delete from session", danger: true) { choose { try await model.removeActivity(id); Haptics.remove() } }
                 }
             }
         }
@@ -316,7 +316,7 @@ struct SessionActivityCard: View {
         let linked = (instance["associated_goal_ids"]?.array ?? []).contains { $0.string == goalId }
         let dark = scheme == .dark
         return Button {
-            run { try await model.setGoalLink(instance, goalId: goalId, linked: !linked) }
+            run { try await model.setGoalLink(instance, goalId: goalId, linked: !linked); Haptics.tick() }
         } label: {
             GoalIcon(shape: model.levels.icon(for: goal), color: Color(hex: model.levels.color(for: goal, dark: dark)),
                      secondaryColor: Color(hex: model.levels.secondaryColor(for: goal, dark: dark)), isSmart: false,
@@ -414,7 +414,7 @@ struct SessionActivityCard: View {
             Button {
                 autoCompleted = false
                 target = ""
-                run { try await model.resetTimer(id) }
+                run { try await model.resetTimer(id); Haptics.action() }
             } label: {
                 FGText("↺ Reset", size: .sm, tone: .muted)
                     .frame(maxWidth: .infinity, minHeight: SessionCardWeb.fieldHeight)
@@ -427,7 +427,7 @@ struct SessionActivityCard: View {
     }
 
     private var completeButton: some View {
-        Button { run { try await model.complete(id) } } label: {
+        Button { run { try await model.complete(id); Haptics.add() } } label: {
             Text("✓ Complete").font(Metric.font("sm", weight: .medium)).foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: SessionCardWeb.fieldHeight)
                 .background(Palette.success, in: RoundedRectangle(cornerRadius: SessionCardWeb.tightRadius))
@@ -468,7 +468,7 @@ struct SessionActivityCard: View {
                 VStack(spacing: Metric.spacing("sm")) {
                     ForEach(Array(model.sets(instance).enumerated()), id: \.offset) { index, set in setRow(set, index: index) }
                 }
-                Button { run { try await model.addSet(instance) } } label: {
+                Button { run { try await model.addSet(instance); Haptics.add() } } label: {
                     FGText("+ Add Set", size: .xs, tone: .secondary, weight: .medium)
                         .padding(.horizontal, SessionCardWeb.addSetPadH).frame(minHeight: SessionCardWeb.touchTarget)
                         .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
@@ -580,7 +580,7 @@ struct SessionActivityCard: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Button { run { try await model.removeSet(instance, at: index) } } label: {
+            Button { run { try await model.removeSet(instance, at: index); Haptics.remove() } } label: {
                 CloseGlyph().stroke(Palette.textMuted, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                     .frame(width: SessionCardWeb.closeGlyphSize, height: SessionCardWeb.closeGlyphSize)
                     .frame(width: SessionCardWeb.removeSetTarget, height: SessionCardWeb.removeSetTarget).contentShape(Rectangle())
@@ -616,7 +616,7 @@ struct SessionActivityCard: View {
                     // following empty sets.
                     let unit = row.metric["unit"]?.string.flatMap { $0.isEmpty ? nil : $0 }
                     Button {
-                        run { try await model.cascade(instance, from: index, metricId: row.metric["id"]?.string ?? "", split: row.split, value: row.value) }
+                        run { try await model.cascade(instance, from: index, metricId: row.metric["id"]?.string ?? "", split: row.split, value: row.value); Haptics.add() }
                     } label: {
                         FGText("Cascade \(unit ?? "Value")", size: .xxs, tone: .secondary)
                             .lineLimit(1).fixedSize()
@@ -624,7 +624,7 @@ struct SessionActivityCard: View {
                             .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: SessionCardWeb.hairline))
                     }
                     .buttonStyle(.plain)
-                    .touchArea(8) { run { try await model.cascade(instance, from: index, metricId: row.metric["id"]?.string ?? "", split: row.split, value: row.value) } }
+                    .touchArea(8) { run { try await model.cascade(instance, from: index, metricId: row.metric["id"]?.string ?? "", split: row.split, value: row.value); Haptics.add() } }
                     .accessibilityHint("Copy \(MetricValues.inputText(row.metric, row.value))\(unit.map { " " + $0 } ?? "") to subsequent empty sets")
                 }
             }
@@ -871,7 +871,10 @@ private struct MathKeys: View {
                 .accessibilityLabel(key.label)
         }
         Button(result.map { "= \(MetricValues.formatResult($0))" } ?? "=") {
-            if let result { EditingField.replace(with: MetricValues.formatResult(result)) }
+            if let result {
+                EditingField.replace(with: MetricValues.formatResult(result))
+                Haptics.tick()
+            }
         }
         // One width whatever the result reads, cut short with "…" as the web's is, so typing never resizes the
         // keyboard's bar.

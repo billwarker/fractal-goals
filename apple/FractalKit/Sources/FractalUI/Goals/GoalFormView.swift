@@ -317,6 +317,7 @@ struct CompletionConditionEditor: View {
             if let next = metrics.first(where: { !used.contains($0["id"]?.string ?? "") }) {
                 Button("+ Add a metric rule") {
                     draft.rules.wrappedValue.append(.init(metricId: next["id"]?.string ?? "", op: GoalCondition.inferOperator(next), value: ""))
+                    Haptics.add()
                 }
                 .font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.brand)
             }
@@ -348,7 +349,7 @@ struct CompletionConditionEditor: View {
             TextField("", text: binding.value).inputFont(14).numberKeyboard().inputBox(height: 36).frame(maxWidth: 90)
             if !unit.isEmpty { Text(unit).font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
             if canRemove {
-                Button { draft.wrappedValue.rules.remove(at: index) } label: { Text("×").font(Metric.font("xl")).foregroundStyle(Palette.textMuted) }
+                Button { draft.wrappedValue.rules.remove(at: index); Haptics.remove() } label: { Text("×").font(Metric.font("xl")).foregroundStyle(Palette.textMuted) }
                     .buttonStyle(.plain).accessibilityLabel("Remove rule \(index + 1)")
             }
         }

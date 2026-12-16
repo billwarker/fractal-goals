@@ -65,6 +65,9 @@ struct BottomSheet<Content: View>: View {
             .ignoresSafeArea(edges: .bottom)
         }
         .animation(.spring(duration: 0.28), value: isPresented)
+        .onChange(of: isPresented) { was, now in
+            if !was && now { Haptics.softOpen() }
+        }
     }
 
     private func close() {
@@ -300,7 +303,7 @@ struct CalendarHeatmapView: View {
     @ViewBuilder private func cellView(_ cell: Cell) -> some View {
         if cell.inRange {
             let isSelected = selected == cell.date
-            Button { preview = cell.date; select(cell.date) } label: {
+            Button { Haptics.tick(); preview = cell.date; select(cell.date) } label: {
                 RoundedRectangle(cornerRadius: 2).fill(fill(level(cell.date)))
                     .frame(width: size, height: size)
                     .overlay {

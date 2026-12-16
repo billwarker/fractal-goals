@@ -184,6 +184,7 @@ struct GoalDetailView: View {
                         try await model.updateReview(noteId: editId, status: status, answers: answers)
                     } else {
                         try await model.writeReview(status: status, answers: answers)
+                        Haptics.add()
                     }
                     editingReviewNoteId = nil
                     screen = .goal
@@ -235,6 +236,7 @@ struct GoalDetailView: View {
                 if screen == .create, let type = creatingType {
                     run {
                         let id = try await model.createChild(type: type, values: values)
+                        Haptics.add()
                         screen = .goal
                         if !id.isEmpty { openGoal(id) }
                     }
@@ -502,6 +504,7 @@ struct GoalDetailView: View {
     private var composer: some View {
         GoalNoteComposer(app: app, rootId: model.rootId) { content, attachments in
             try await model.notes.addGoalNote(content, attachments: attachments)
+            Haptics.add()
         }
         .padding(Metric.spacing("lg"))
         .background(ThemeColor("color-bg-sidebar"))
@@ -532,6 +535,7 @@ struct GoalDetailView: View {
                             guard !ids.isEmpty else { return }
                             run {
                                 try await activities.associate(ids)
+                                Haptics.add()
                                 activities.show("Added \(ids.count) item\(ids.count == 1 ? "" : "s")")
                                 pickingActivityIds = []
                                 picking = false
@@ -615,8 +619,13 @@ struct GoalDetailView: View {
                 let completing = screen == .complete
                 let choice = sequenceStep == nil ? nil : sequenceChoice
                 run {
-                    if completing { try await model.complete(note: completionNote, beginNext: choice) }
-                    else { try await model.uncomplete(pauseNext: choice) }
+                    if completing {
+                        try await model.complete(note: completionNote, beginNext: choice)
+                        Haptics.add()
+                    } else {
+                        try await model.uncomplete(pauseNext: choice)
+                        Haptics.action()
+                    }
                     screen = .goal
                 }
             }
