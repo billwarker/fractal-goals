@@ -95,22 +95,24 @@ function SessionSidePane({
                             <div className={styles.divider}></div>
 
                             <div className={styles.detailsPanelToggle} aria-label="Details view">
-                                <button
+                                <Button
+                                    unstyled
                                     type="button"
                                     className={`${styles.detailsPanelButton} ${detailsPanel === 'hierarchy' ? styles.detailsPanelButtonActive : ''}`}
                                     onClick={() => setDetailsPanel('hierarchy')}
                                     aria-pressed={detailsPanel === 'hierarchy'}
                                 >
                                     Goal Hierarchy
-                                </button>
-                                <button
+                                </Button>
+                                <Button
+                                    unstyled
                                     type="button"
                                     className={`${styles.detailsPanelButton} ${detailsPanel === 'notes' ? styles.detailsPanelButtonActive : ''}`}
                                     onClick={() => setDetailsPanel('notes')}
                                     aria-pressed={detailsPanel === 'notes'}
                                 >
                                     Session Notes
-                                </button>
+                                </Button>
                             </div>
                         </div>
 

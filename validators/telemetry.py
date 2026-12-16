@@ -3,7 +3,7 @@
 These bound sizes only; services/tracking_plan.json owns which events and properties
 are kept, and the services drop anything it doesn't list.
 """
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -25,6 +25,8 @@ class TelemetryContextSchema(BaseModel):
 
     visit_id: Optional[str] = Field(None, pattern=r'^[0-9a-f-]{36}$')
     app_version: Optional[str] = Field(None, max_length=40, pattern=r'^[A-Za-z0-9_.:+-]+$')
+    platform: Optional[Literal['web', 'macos', 'ios']] = None
+    viewport: Optional[Literal['phone', 'tablet', 'desktop']] = None
 
 
 class TelemetryEventsSchema(BaseModel):

@@ -51,7 +51,7 @@ test('a saved view shows on a goal beside its threshold chart, expands inline, a
     await page.getByRole('button', { name: 'Add to goal…' }).click();
     const picker = page.getByRole('dialog', { name: new RegExp(viewName) });
     await picker.getByLabel(`Select ${goalName}`).click();
-    await picker.getByRole('button', { name: 'Save' }).click();
+    await picker.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(picker).toHaveCount(0);
     const viewGoals = await (await page.request.get(`/api/roots/${root}/dashboards/${viewId}/goals`, { headers })).json();
     expect(viewGoals.goals.map((goal) => goal.goal_name)).toEqual([goalName]);
@@ -62,10 +62,10 @@ test('a saved view shows on a goal beside its threshold chart, expands inline, a
     if (suffix === 'mobile') await page.getByRole('button', { name: 'Tree', exact: true }).click();
     const charts = page.getByRole('region', { name: 'Analytics' });
     await openGoalFromTree(page, goalName, charts);
-    await expect(charts.getByText('1 of 2', { exact: true })).toBeVisible();
+    await expect(charts.getByRole('img', { name: 'Chart 1 of 2' })).toBeVisible();
     await expect(charts.getByText(viewName, { exact: true })).toBeVisible();
     await charts.getByRole('button', { name: 'Next chart' }).click();
-    await expect(charts.getByText('2 of 2', { exact: true })).toBeVisible();
+    await expect(charts.getByRole('img', { name: 'Chart 2 of 2' })).toBeVisible();
     await expect(charts.getByTitle(/^Progress toward Heatmap Guitar/)).toBeVisible();
     // Nothing in the goal's active period yet, matching its 0 / 20 progress.
     await expect(charts.getByText('No contributing sessions yet.')).toBeVisible();
@@ -94,15 +94,27 @@ test('a saved view shows on a goal beside its threshold chart, expands inline, a
     await expect(page.locator('.flowtree-options-pane')).toHaveCount(0);
     await expect(expanded.getByRole('button', { name: /Add chart/ })).toHaveCount(0);
     await expect(expanded.getByRole('tab')).toHaveCount(0);
-    const offsets = await expanded.evaluate((element) => {
-        const container = element.closest('.content-container');
-        const grid = container.getBoundingClientRect();
-        const box = element.getBoundingClientRect();
-        const size = parseFloat(getComputedStyle(container).backgroundSize) || 20;
-        return { x: (box.left - grid.left) % size, y: (box.top - grid.top) % size, size, background: getComputedStyle(element).backgroundColor };
-    });
-    for (const offset of [offsets.x, offsets.y]) expect(Math.min(offset, offsets.size - offset)).toBeLessThan(1.5);
-    expect(offsets.background).toBe('rgba(0, 0, 0, 0)');
+    if (suffix === 'mobile') {
+        // A phone covers the whole screen with the chart (turned to landscape) on its own page grid.
+        const paint = await expanded.evaluate((element) => {
+            const style = getComputedStyle(element);
+            return { position: style.position, color: style.backgroundColor, grid: style.backgroundImage };
+        });
+        expect(paint.position).toBe('fixed');
+        expect(paint.color).not.toBe('rgba(0, 0, 0, 0)');
+        expect(paint.grid).toContain('linear-gradient');
+    } else {
+        // On a wider screen it sits in the page, transparent over the page's grid and on its lines.
+        const offsets = await expanded.evaluate((element) => {
+            const container = element.closest('.content-container');
+            const grid = container.getBoundingClientRect();
+            const box = element.getBoundingClientRect();
+            const size = parseFloat(getComputedStyle(container).backgroundSize) || 20;
+            return { x: (box.left - grid.left) % size, y: (box.top - grid.top) % size, size, background: getComputedStyle(element).backgroundColor };
+        });
+        for (const offset of [offsets.x, offsets.y]) expect(Math.min(offset, offsets.size - offset)).toBeLessThan(1.5);
+        expect(offsets.background).toBe('rgba(0, 0, 0, 0)');
+    }
 
     if (suffix === 'mobile') {
         await expect(page.getByRole('dialog', { name: goalName })).toHaveCount(0);

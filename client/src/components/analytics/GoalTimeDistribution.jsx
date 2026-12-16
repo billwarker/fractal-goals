@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Bar } from 'react-chartjs-2';
-
 import { formatBucketLabel, formatBucketRange, formatDuration } from '../../utils/chartFormat';
 import { bucketStarts } from '../../utils/chartGrain';
 import EmptyState from '../common/EmptyState';
+import Button from '../atoms/Button';
 import { applyChartDensity, DISABLED_CHART_ANIMATION, useChartDensity, useChartThemeDefaults } from './ChartJSWrapper';
 import { useAlignedBuckets } from './alignedAxes/AlignedAxesContext';
 import { useReportShownGrain } from './ChartStates';
@@ -144,13 +144,13 @@ function GoalTimeDistribution({ timeRollup, chartRef, onFocusGoal = null, reques
 
     const crumbs = breadcrumb.length ? (
         <nav className={styles.breadcrumb} aria-label="Goal drill-down">
-            <button type="button" onClick={() => onFocusGoal?.(null)}>All goals</button>
+            <Button unstyled type="button" onClick={() => onFocusGoal?.(null)}>All goals</Button>
             {breadcrumb.map((crumb, index) => (
                 <React.Fragment key={crumb.id}>
                     <span aria-hidden="true">›</span>
                     {index === breadcrumb.length - 1
                         ? <span aria-current="page">{crumb.name}</span>
-                        : <button type="button" onClick={() => onFocusGoal?.(crumb.id)}>{crumb.name}</button>}
+                        : <Button unstyled type="button" onClick={() => onFocusGoal?.(crumb.id)}>{crumb.name}</Button>}
                 </React.Fragment>
             ))}
         </nav>

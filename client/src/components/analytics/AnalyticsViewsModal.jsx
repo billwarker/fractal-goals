@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-
 import Button from '../atoms/Button';
 import Modal from '../atoms/Modal';
 import ModalBody from '../atoms/ModalBody';
 import DeleteConfirmModal from '../modals/DeleteConfirmModal';
 import { useAnalyticsViews } from '../../hooks/useDashboardQueries';
 import useIsMobile from '../../hooks/useIsMobile';
+import Input from '../atoms/Input';
 import { ChartIcon, VisualizationIcon } from './AnalyticsIcons';
 import SavedAnalyticsPreview from './SavedAnalyticsPreview';
 import { getVisualization, VISUALIZATION_CATEGORIES } from './visualizations/registry';
@@ -114,7 +114,7 @@ function AnalyticsViewsModal({ views = [], selectedViewId = '', onSelectView, on
                             </div>
 
                             <div className={styles.filters}>
-                                <input
+                                <Input unstyled
                                     type="search"
                                     aria-label="Search saved analytics"
                                     placeholder="Search names, charts or goals"
@@ -124,7 +124,7 @@ function AnalyticsViewsModal({ views = [], selectedViewId = '', onSelectView, on
                                 />
                                 <div className={styles.segments} role="group" aria-label="Show">
                                     {FILTERS.map((filter) => (
-                                        <button
+                                        <Button unstyled
                                             key={filter.id}
                                             type="button"
                                             className={filterId === filter.id ? styles.segmentActive : ''}
@@ -132,7 +132,7 @@ function AnalyticsViewsModal({ views = [], selectedViewId = '', onSelectView, on
                                             onClick={() => setFilterId(filter.id)}
                                         >
                                             {filter.label}
-                                        </button>
+                                        </Button>
                                     ))}
                                 </div>
                             </div>
@@ -143,7 +143,7 @@ function AnalyticsViewsModal({ views = [], selectedViewId = '', onSelectView, on
                                         const isPreview = preview?.id === item.id;
                                         return (
                                             <li key={item.id} className={`${styles.row} ${isPreview ? styles.selected : ''}`}>
-                                                <button
+                                                <Button unstyled
                                                     type="button"
                                                     className={styles.rowSelect}
                                                     aria-current={selectedViewId === item.id ? 'true' : undefined}
@@ -168,7 +168,7 @@ function AnalyticsViewsModal({ views = [], selectedViewId = '', onSelectView, on
                                                         <span>{usageLabel(item)}</span>
                                                     </span>
                                                     {item.pinned ? <span className={styles.pinned} aria-label="Pinned">★</span> : null}
-                                                </button>
+                                                </Button>
                                                 <Button size="sm" variant="secondary" className={styles.rowOpen} aria-label={`Open ${item.name}`} onClick={() => open(item)}>
                                                     Open
                                                 </Button>

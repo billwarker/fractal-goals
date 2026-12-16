@@ -4,7 +4,7 @@
     justify-content: center;
     height: 100%;
     color: var(--color-text-muted);
-    font-size: 14px;
+    font-size: var(--font-size-md);
 }
 
 .unavailableContainer {
@@ -13,7 +13,7 @@
     align-items: center;
     justify-content: center;
     height: 100%;
-    gap: 16px;
+    gap: var(--spacing-lg);
     color: var(--color-text-muted);
     text-align: center;
     padding: 20px;
@@ -24,20 +24,20 @@
 }
 
 .unavailableTitle {
-    font-size: 16px;
+    font-size: var(--font-size-lg);
     font-weight: 500;
     color: var(--color-text-secondary);
 }
 
 .unavailableDescription {
-    font-size: 14px;
+    font-size: var(--font-size-md);
     max-width: 400px;
 }
 
 .unavailableSuggestion {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     color: var(--color-brand-primary);
-    margin-top: 8px;
+    margin-top: var(--spacing-sm);
 }
 
 .noDataContainer {
@@ -51,12 +51,12 @@
 
 .noDataText {
     color: var(--color-text-muted);
-    font-size: 14px;
+    font-size: var(--font-size-md);
 }
 
 .selectorsWrapper {
     display: flex;
-    gap: 16px;
+    gap: var(--spacing-lg);
     align-items: center;
     flex-wrap: wrap;
     justify-content: center;
@@ -64,22 +64,22 @@
 
 .selectorGroup {
     display: flex;
-    gap: 8px;
+    gap: var(--spacing-sm);
     align-items: center;
 }
 
 .selectorLabel {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
 }
 
 .metricSelect {
-    padding: 6px 12px;
+    padding: 6px var(--spacing-md);
     background: var(--color-bg-input);
     border: 1px solid var(--color-border);
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
     color: var(--color-text-primary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     cursor: pointer;
 }
 
@@ -88,12 +88,12 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--spacing-md);
 }
 
 .headerSelectors {
     display: flex;
-    gap: 16px;
+    gap: var(--spacing-lg);
     align-items: center;
     padding: 0 20px;
     flex-wrap: wrap;

@@ -542,7 +542,7 @@ def pause_goal_endpoint(current_user, root_id: str, goal_id: str, validated_data
             root_id,
             goal_id,
             current_user.id,
-            validated_data['paused'],
+            validated_data.get('paused', True),
         )
         if error:
             return jsonify({"error": error}), status

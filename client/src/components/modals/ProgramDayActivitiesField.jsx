@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 
 import { useActivityTagCatalog } from '../../hooks/useActivityTagCatalog';
 import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 import { ActivityPickerModal } from '../activityPicker';
 import ActivityTagBadges from '../common/ActivityTagBadges';
 import { ConditionTagFilter } from '../goalDetail/ConditionEditorFields';
@@ -57,7 +58,8 @@ export default function ProgramDayActivitiesField({ rootId, activities, activity
                                         </Button>
                                     ) : null}
                                     <label className={styles.requiredCheckboxLabel}>
-                                        <input
+                                        <Input
+                                            unstyled
                                             type="checkbox"
                                             checked={condition.isRequired}
                                             onChange={() => update(condition.key, { isRequired: !condition.isRequired })}

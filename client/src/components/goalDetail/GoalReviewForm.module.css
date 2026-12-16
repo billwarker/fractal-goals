@@ -6,7 +6,7 @@
 .context {
     display: grid;
     gap: 6px;
-    padding: 12px;
+    padding: var(--spacing-md);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md, 8px);
     background: var(--color-bg-card-alt);
@@ -15,14 +15,14 @@
 .context h3 {
     margin: 0;
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 700;
 }
 
 .description,
 .muted {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     line-height: 1.45;
     white-space: pre-wrap;
 }
@@ -33,17 +33,17 @@
 .facts {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 14px;
+    gap: var(--spacing-xs) 14px;
     margin: 0;
     padding: 0;
     list-style: none;
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
 }
 
 .lastReview summary {
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     cursor: pointer;
 }
@@ -65,7 +65,7 @@
     padding: 0;
     margin-bottom: 6px;
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 600;
 }
 
@@ -77,13 +77,13 @@
 
 .statusOptions button {
     min-height: 32px;
-    padding: 4px 12px;
+    padding: var(--spacing-xs) var(--spacing-md);
     border: 1px solid var(--color-border);
     border-radius: 999px;
     background: var(--color-bg-input);
     color: var(--color-text-primary);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     cursor: pointer;
 }
 
@@ -107,13 +107,13 @@
     box-sizing: border-box;
     width: 100%;
     min-height: 64px;
-    padding: 8px 10px;
+    padding: var(--spacing-sm) 10px;
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     background: var(--color-bg-input);
     color: var(--color-text-primary);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     line-height: 1.45;
     resize: vertical;
 }
@@ -126,12 +126,12 @@
 .error {
     margin: 0;
     color: var(--color-brand-danger);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
 }
 
 .actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }

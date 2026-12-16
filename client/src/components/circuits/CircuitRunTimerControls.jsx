@@ -6,6 +6,7 @@ import { formatForInput, validateTimerRange } from '../../utils/dateUtils';
 import { formatClockDuration, liveCircuitSeconds } from '../../utils/sessionTime';
 import { PlayIcon } from '../atoms/AppIcons';
 import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 import CompletionButton from '../common/CompletionButton';
 import {
     SessionItemTimerActions,
@@ -60,7 +61,8 @@ export default function CircuitRunTimerControls({
                         {isSelected && !actionsDisabled && !run.is_paused && !run.total_paused_seconds && run.time_start
                             && relativeTimeAdjustment.renderToggle('start')}
                     </div>
-                    <input
+                    <Input
+                        unstyled
                         id={`circuit-${run.id}-start`}
                         type="text"
                         className={activityStyles.timerInput}
@@ -78,7 +80,8 @@ export default function CircuitRunTimerControls({
                         {isSelected && !actionsDisabled && !run.is_paused && !run.total_paused_seconds && run.time_stop
                             && relativeTimeAdjustment.renderToggle('stop')}
                     </div>
-                    <input
+                    <Input
+                        unstyled
                         id={`circuit-${run.id}-stop`}
                         type="text"
                         className={`${activityStyles.timerInput} ${!run.time_start ? activityStyles.timerInputDisabled : ''}`}
@@ -93,7 +96,8 @@ export default function CircuitRunTimerControls({
                 <div className={activityStyles.timerFieldContainer}>
                     <label className={activityStyles.timerLabel}>Duration</label>
                     {!run.time_start ? (
-                        <input
+                        <Input
+                            unstyled
                             type="text"
                             className={activityStyles.timerInput}
                             aria-label="Circuit duration"

@@ -4,11 +4,11 @@
 .sectionsGrid {
     display: flex;
     align-items: stretch;
-    gap: 12px;
-    margin-bottom: 12px;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    padding-bottom: 4px;
+    padding-bottom: var(--spacing-xs);
 }
 
 /*
@@ -23,7 +23,7 @@
     --stack-gap: 8px;
     flex: var(--stack-count, 1) 0 0;
     background: var(--color-bg-card-alt);
-    padding: 12px;
+    padding: var(--spacing-md);
     border-radius: 6px;
     border: 1px solid var(--color-border);
     display: flex;
@@ -39,16 +39,16 @@
 
 .sectionHeader {
     font-weight: 600;
-    font-size: 14px;
-    margin-bottom: 4px;
-    padding-bottom: 8px;
+    font-size: var(--font-size-md);
+    margin-bottom: var(--spacing-xs);
+    padding-bottom: var(--spacing-sm);
     border-bottom: 1px solid var(--color-border);
 }
 
 .sectionDuration {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
-    margin-bottom: 12px;
+    margin-bottom: var(--spacing-md);
 }
 
 .activitiesList {
@@ -63,7 +63,7 @@
     flex: 1 1 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .itemStack > * {

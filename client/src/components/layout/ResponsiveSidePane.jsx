@@ -31,7 +31,7 @@ export default function ResponsiveSidePane({
                 onClose={onClose}
                 aria-hidden="true"
             />
-            <div className={`${panelClassName} ${styles.sheet} mobile-sheet-enter`}>
+            <div className={`${panelClassName} ${styles.sheet} mobile-sheet-enter`} data-parity-surface="sheet">
                 <SheetHandle onDismiss={onClose} />
                 {children}
             </div>

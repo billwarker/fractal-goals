@@ -1,0 +1,435 @@
+.selector {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 18px; /* one-off: picker section rhythm */
+}
+
+.searchRow {
+    display: flex;
+}
+
+.searchInput {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px; /* one-off: matches Modal input padding */
+    border: 1px solid var(--color-border);
+    border-radius: 6px; /* one-off: search field radius */
+    background: var(--color-bg-input, var(--color-bg-card));
+    color: var(--color-text-primary);
+    font-size: var(--font-size-base);
+}
+
+.searchInput:focus {
+    outline: 2px solid var(--color-focus-ring, rgba(80, 145, 245, 0.35));
+    border-color: var(--color-brand-primary);
+}
+
+.optionsRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-xs) 20px; /* one-off: option toggle column gap */
+}
+
+.hideCompletedControl,
+.filterControl {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+}
+
+.hideCompletedControl input,
+.filterControl input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.hideCompletedControl > span:first-of-type,
+.filterControl > span:first-of-type {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
+    background: var(--color-bg-card);
+    color: white;
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.hideCompletedControl:hover > span:first-of-type,
+.filterControl:hover > span:first-of-type {
+    border-color: var(--color-brand-primary);
+    background: var(--color-bg-card-alt);
+}
+
+.hideCompletedControl input:checked + span,
+.filterControl input:checked + span {
+    border-color: var(--color-brand-primary);
+    background: var(--color-brand-primary);
+}
+
+.hideCompletedControl input:focus-visible + span,
+.filterControl input:focus-visible + span {
+    outline: 2px solid var(--color-focus-ring, rgba(80, 145, 245, 0.35));
+    outline-offset: 2px;
+}
+
+.hideCompletedControl:has(input:disabled) {
+    cursor: default;
+}
+
+.hideCompletedControl:has(input:disabled) > span:first-of-type {
+    opacity: 0.72;
+}
+
+.treeFrame {
+    max-height: min(58vh, 620px);
+    overflow: auto;
+    padding: var(--spacing-sm) var(--spacing-xs) var(--spacing-sm) 156px; /* one-off: left gutter for 3 row controls */
+}
+
+.singleSelect .treeFrame {
+    padding-left: 74px; /* one-off: left gutter for single select */
+}
+
+.noAncestorControls .treeFrame {
+    padding-left: 124px; /* one-off: left gutter for 2 row controls */
+}
+
+.controlRow {
+    display: grid;
+    grid-template-columns: 22px 22px 22px;
+    align-items: center;
+    justify-content: end;
+    gap: var(--spacing-sm);
+    width: 94px;
+    transform: translateX(calc(-100% - 12px));
+}
+
+.noAncestorControls .controlRow {
+    grid-template-columns: 22px 22px;
+    width: 65px;
+}
+
+.compactLayout {
+    --compact-control-width: 78px;
+    height: 100%;
+    min-height: 0;
+    gap: 10px; /* one-off: compact inline panel gap */
+}
+
+.compactLayout.noAncestorControls {
+    --compact-control-width: 50px;
+}
+
+.compactLayout.singleSelect {
+    --compact-control-width: 24px;
+}
+
+.compactLayout .optionsRow {
+    position: absolute;
+    top: 58px;
+    right: 4px;
+    left: 4px;
+    z-index: 5;
+    justify-content: space-between;
+    margin-top: 0;
+}
+
+.compactLayout .hideCompletedControl,
+.compactLayout .filterControl {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+}
+
+.compactLayout .treeFrame {
+    max-height: none;
+    flex: 1;
+    min-height: 0;
+    padding: var(--spacing-sm) var(--spacing-xs) var(--spacing-sm) calc(var(--compact-control-width) + 18px);
+}
+
+.compactLayout .controlRow {
+    gap: 6px; /* one-off: compact control gutter */
+    width: var(--compact-control-width);
+    transform: translateX(calc(-100% - 8px));
+}
+
+.singleSelect .controlRow {
+    display: flex;
+    width: 24px;
+}
+
+.controlLabel {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-base);
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.lockedGoalLegend {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-xs);
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.lockedGoalLegend > span:first-child {
+    color: var(--color-brand-primary);
+    font-size: var(--font-size-md);
+    font-weight: 800;
+}
+
+.lockedGoalMarker {
+    flex: 0 0 auto;
+    color: var(--color-brand-primary);
+    font-size: var(--font-size-base);
+    font-weight: 800;
+    line-height: 1;
+}
+
+.controlLabel input,
+.arrowControlLabel input {
+    position: absolute;
+    inset: 0;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    cursor: pointer;
+    opacity: 0;
+}
+
+.controlLabel span,
+.arrowControlLabel span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
+    background: var(--color-bg-card);
+}
+
+.controlLabel:hover span,
+.arrowControlLabel:hover span {
+    border-color: var(--color-brand-primary);
+    color: var(--color-brand-primary);
+    background: var(--color-bg-card-alt);
+}
+
+.controlLabel input:checked + span,
+.arrowControlLabel input:checked + span {
+    border-color: var(--color-brand-primary);
+    background: var(--color-brand-primary);
+    color: white;
+}
+
+.controlLabel input:focus-visible + span,
+.arrowControlLabel input:focus-visible + span {
+    outline: 2px solid var(--color-focus-ring, rgba(80, 145, 245, 0.35));
+    outline-offset: 2px;
+}
+
+.arrowControlLabel {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.arrowControlLabel input:disabled {
+    cursor: default;
+}
+
+.arrowControlDisabled {
+    cursor: default;
+}
+
+.arrowControlDisabled span,
+.arrowControlDisabled:hover span {
+    color: var(--color-text-muted);
+    border-color: var(--color-border);
+    background: var(--color-bg-card-alt);
+    opacity: 0.38;
+}
+
+/* Modal chrome */
+.secondaryButton,
+.primaryButton {
+    min-height: 40px;
+    padding: 0 18px; /* one-off: modal footer button padding */
+    border-radius: 6px; /* one-off: modal footer button radius */
+    font-size: var(--font-size-md);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.secondaryButton {
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-card);
+    color: var(--color-text-primary);
+}
+
+.secondaryButton:hover {
+    background: var(--color-bg-card-alt);
+}
+
+.primaryButton {
+    border: 1px solid var(--color-brand-primary);
+    background: var(--color-brand-primary);
+    color: white;
+}
+
+.primaryButton:hover {
+    filter: brightness(0.96);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.error {
+    margin-top: var(--spacing-md);
+    color: var(--color-brand-danger, #ff6b6b);
+    font-size: var(--font-size-sm);
+}
+
+.footerHint {
+    margin-right: auto;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+@media (max-width: 768px) {
+    .treeFrame {
+        padding-left: 140px; /* one-off: mobile left gutter */
+    }
+
+    .singleSelect .treeFrame {
+        padding-left: 64px; /* one-off: mobile single gutter */
+    }
+
+    .noAncestorControls .treeFrame {
+        padding-left: 110px; /* one-off: mobile 2-control gutter */
+    }
+
+    .controlRow {
+        gap: 6px; /* one-off: mobile control gap */
+        width: 88px;
+    }
+
+    .noAncestorControls .controlRow {
+        width: 60px;
+    }
+
+    .selector:not(.compactLayout) {
+        flex: 1 1 auto;
+        min-height: 0;
+        gap: var(--spacing-md);
+    }
+
+    .selector:not(.compactLayout) .hideCompletedControl,
+    .selector:not(.compactLayout) .filterControl {
+        min-height: 36px;
+    }
+
+    .selector:not(.compactLayout) .treeFrame {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none;
+        padding: var(--spacing-xs) 0 var(--spacing-xs) 96px; /* one-off: mobile phone gutter */
+    }
+
+    .selector:not(.compactLayout).singleSelect .treeFrame {
+        padding-left: 40px; /* one-off: mobile phone single gutter */
+    }
+
+    .selector:not(.compactLayout).noAncestorControls .treeFrame {
+        padding-left: 66px; /* one-off: mobile phone 2-control gutter */
+    }
+
+    .selector:not(.compactLayout) .controlRow {
+        grid-template-columns: repeat(3, 26px);
+        gap: var(--spacing-xs);
+        width: 86px;
+        transform: translateX(calc(-100% - 10px));
+    }
+
+    .selector:not(.compactLayout).noAncestorControls .controlRow {
+        grid-template-columns: repeat(2, 26px);
+        width: 56px;
+    }
+
+    .selector:not(.compactLayout).singleSelect .controlRow {
+        width: 26px;
+    }
+
+    .selector:not(.compactLayout) .controlLabel,
+    .selector:not(.compactLayout) .controlLabel input,
+    .selector:not(.compactLayout) .controlLabel span,
+    .selector:not(.compactLayout) .arrowControlLabel,
+    .selector:not(.compactLayout) .arrowControlLabel input,
+    .selector:not(.compactLayout) .arrowControlLabel span {
+        width: 26px;
+        height: 26px;
+    }
+
+    .body {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        padding: 0;
+    }
+
+    .footer {
+        gap: var(--spacing-sm);
+        padding: var(--spacing-md);
+        flex-wrap: wrap;
+    }
+
+    .footerHint {
+        width: 100%;
+        margin-right: 0;
+    }
+
+    .footer > .secondaryButton,
+    .footer > .primaryButton {
+        flex: 1 1 0;
+        min-height: 44px;
+        padding: 0 var(--spacing-md);
+    }
+
+    .footer > .primaryButton {
+        flex-grow: 1.4;
+    }
+}

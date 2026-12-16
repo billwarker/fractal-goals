@@ -17,6 +17,7 @@ export default function TemplateItemPlanEditor({ item, definition, circuit, acti
                 rootId={rootId}
                 circuit={circuit}
                 activityById={activityById}
+                showCircuitTags={false}
                 value={item.prescription || null}
                 idPrefix={idPrefix}
                 onChange={onChange}
@@ -28,6 +29,7 @@ export default function TemplateItemPlanEditor({ item, definition, circuit, acti
             rootId={rootId}
             definition={definition}
             itemName={item.name || definition?.name}
+            showItemTags={false}
             value={item.prescription || null}
             idPrefix={idPrefix}
             onChange={onChange}

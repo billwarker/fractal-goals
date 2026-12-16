@@ -1,7 +1,7 @@
 .editor {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--spacing-sm);
     min-width: 0;
 }
 
@@ -10,7 +10,7 @@
     /* Set label, one column per metric, the set's tags, then its remove button. */
     grid-template-columns: 32px repeat(var(--plan-columns, 1), minmax(72px, 1fr)) auto 28px;
     column-gap: 6px;
-    row-gap: 4px;
+    row-gap: var(--spacing-xs);
     min-width: 0;
     overflow-x: auto;
 }
@@ -23,10 +23,10 @@
     display: grid;
     grid-template-columns: subgrid;
     align-items: center;
-    row-gap: 4px;
-    padding: 3px 4px;
+    row-gap: var(--spacing-xs);
+    padding: var(--spacing-2xs) var(--spacing-xs);
     border: 1px solid transparent;
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
 }
 
 .setRow {
@@ -79,9 +79,9 @@
 }
 
 .setToggle {
-    padding: 2px 0;
+    padding: var(--spacing-2xs) 0;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     color: var(--color-text-secondary);
     font-variant-numeric: tabular-nums;
@@ -94,20 +94,20 @@
 .setToggle:focus-visible {
     outline: 2px solid var(--color-focus-ring);
     outline-offset: 1px;
-    border-radius: 3px;
+    border-radius: var(--border-radius-sm);
 }
 
 .itemMeta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 8px;
+    gap: var(--spacing-xs) var(--spacing-sm);
     min-width: 0;
 }
 
 .plannedNote {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-style: italic;
     color: var(--color-text-muted);
     white-space: pre-wrap;
@@ -118,15 +118,15 @@
 .composer {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: var(--spacing-2xs);
 }
 
 .composerInput {
     width: 100%;
     min-height: 30px;
-    padding: 6px 8px;
+    padding: 6px var(--spacing-sm);
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-xs) !important;
     color: var(--color-text-primary);
     background: var(--color-bg-input);
     border: 1px solid var(--color-border-input);
@@ -144,14 +144,14 @@
 }
 
 .setLabel {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     color: var(--color-text-secondary);
     font-variant-numeric: tabular-nums;
 }
 
 .columnLabel {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
     white-space: nowrap;
     overflow: hidden;
@@ -161,20 +161,20 @@
 .valueCell {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--spacing-xs);
     min-width: 0;
 }
 
 .valueInput {
     width: 100%;
     min-width: 0;
-    padding: 5px 6px;
-    font-size: 13px;
+    padding: var(--spacing-xs) 6px;
+    font-size: var(--font-size-sm);
     font-variant-numeric: tabular-nums;
     color: var(--color-text-primary);
     background: var(--color-bg-input);
     border: 1px solid var(--color-border-input);
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
 }
 
 .valueInput[readonly] {
@@ -200,7 +200,7 @@
 }
 
 .valueUnit {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
 }
 
@@ -213,14 +213,14 @@
 .flatRow {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 /* A flat value's name sits beside its input, on one line. */
 .flatField {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     min-width: 96px;
     flex: 1 1 96px;
 }
@@ -239,7 +239,7 @@
     container: circuit-rounds / inline-size;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 /* Circuit rounds lay out on one grid: activity name, then field columns, each a metric
@@ -252,7 +252,7 @@
     /* The trailing flexible track lets headers, dividers, and notes span the whole round. */
     grid-template-columns: minmax(96px, 28%) repeat(var(--field-columns), fit-content(140px) max-content) minmax(0, 1fr);
     gap: 6px 10px;
-    padding: 8px 10px 10px;
+    padding: var(--spacing-sm) 10px 10px;
     background: var(--color-bg-surface);
     border: 1px solid var(--color-border);
     border-radius: 6px;
@@ -267,7 +267,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .roundStatic,
@@ -282,7 +282,7 @@
 }
 
 .roundTitle {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     color: var(--color-text-secondary);
 }
@@ -298,7 +298,7 @@
 
 .roundSlotName {
     grid-column: 1;
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 500;
     color: var(--color-text-primary);
     overflow-wrap: anywhere;
@@ -316,7 +316,7 @@
     position: absolute;
     inset: -1px -5px -5px;
     border: 1px solid var(--color-brand-success);
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
     pointer-events: none;
 }
 
@@ -334,7 +334,7 @@
 .roundSlotToggle:focus-visible {
     outline: 2px solid var(--color-focus-ring);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
 }
 
 /* Round tags sit between the round's title and its remove button. */
@@ -355,7 +355,7 @@
     display: grid;
     grid-template-columns: subgrid;
     align-items: center;
-    row-gap: 8px;
+    row-gap: var(--spacing-sm);
     min-width: 0;
 }
 
@@ -370,14 +370,14 @@
 
 .roundSlotLabel {
     min-width: 0;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
     overflow-wrap: anywhere;
 }
 
 /* Breathing room before the next field's label. */
 .roundSlotField .valueCell {
-    padding-right: 8px;
+    padding-right: var(--spacing-sm);
 }
 
 @container circuit-rounds (min-width: 640px) {
@@ -394,4 +394,141 @@
 
 .roundSlotField .valueInput {
     width: 64px;
+}
+
+.mobileMetricLabel {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .setTable {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xs);
+        overflow-x: visible;
+    }
+
+    .setTable .headerRow {
+        display: none;
+    }
+
+    /* Keep sets flat (no nested card border when unselected) and pull the selection border
+       out by 4px so set labels and the remove × align flush with the activity row above. */
+    .setTable .setBlock {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--spacing-xs);
+        margin-inline: calc(-1 * var(--spacing-xs));
+        padding: var(--spacing-xs);
+        border-color: transparent;
+    }
+
+    .setTable .setBlockSelected,
+    .setTable .setBlockSelected:hover {
+        border-color: var(--color-brand-success);
+    }
+
+    .setTable .setRow {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--spacing-xs) var(--spacing-sm);
+    }
+
+    .setTable .setToggle {
+        grid-column: 1;
+        grid-row: 1;
+        min-width: 22px;
+    }
+
+    .setTable .setRow > button:last-child,
+    .setTable .setRow > .rowActionSpacer {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+        width: 28px;
+        height: 28px;
+        min-width: 28px;
+        min-height: 28px;
+    }
+
+    /* Single-metric sets stay on one compact row like iOS: `S1  Hold Time [ — ] Seconds  ×`. */
+    .setTable .setRow:not(:has(.valueCell ~ .valueCell)) {
+        row-gap: 0;
+    }
+
+    .setTable .setRow:not(:has(.valueCell ~ .valueCell)) .valueCell {
+        grid-column: 2;
+        grid-row: 1;
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xs);
+    }
+
+    .setTable .setRow:not(:has(.valueCell ~ .valueCell)) .mobileMetricLabel {
+        display: inline;
+        flex: 0 0 auto;
+        font-size: var(--font-size-xs);
+        color: var(--color-text-secondary);
+        white-space: nowrap;
+    }
+
+    .setTable .setRow:not(:has(.valueCell ~ .valueCell)) .setExtras {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-content: flex-start;
+    }
+
+    .setTable .setRow:not(:has(.valueCell ~ .valueCell)) .setExtras > * {
+        margin-top: var(--spacing-xs);
+    }
+
+    /* Multi-metric sets stack each metric on its own row with tags in the top header row. */
+    .setTable .setRow:has(.valueCell ~ .valueCell) .setExtras {
+        grid-column: 2;
+        grid-row: 1;
+        justify-content: flex-end;
+    }
+
+    .setTable .setRow:has(.valueCell ~ .valueCell) .valueCell {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+    }
+
+    .setTable .setRow:has(.valueCell ~ .valueCell) .mobileMetricLabel {
+        display: block;
+        flex: 0 0 auto;
+        min-width: 84px;
+        max-width: 42%;
+        font-size: var(--font-size-xs);
+        color: var(--color-text-secondary);
+        overflow-wrap: anywhere;
+    }
+
+    .setTable .valueInput {
+        flex: 0 1 72px;
+        min-width: 56px;
+        max-width: 96px;
+    }
+
+    .setTable .setRow:has(.valueCell ~ .valueCell) .valueInput {
+        flex: 1 1 64px;
+        max-width: none;
+    }
+
+    .setTable .setNote {
+        grid-column: 1 / -1;
+    }
+
+    .flatRow {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .flatField {
+        flex: 0 0 auto;
+    }
 }

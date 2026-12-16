@@ -57,8 +57,8 @@ def set_goal_associations_batch(current_user, root_id, goal_id, validated_data):
             root_id,
             goal_id,
             current_user.id,
-            validated_data["activity_ids"],
-            validated_data["group_ids"],
+            validated_data.get("activity_ids", []),
+            validated_data.get("group_ids", []),
         )
         if error:
             return jsonify(error_body(error)), status

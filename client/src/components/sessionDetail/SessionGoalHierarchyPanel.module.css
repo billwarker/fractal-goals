@@ -5,33 +5,33 @@
     flex-direction: column;
     overflow-y: auto;
     padding: var(--spacing-lg, 16px);
-    font-size: 14px;
+    font-size: var(--font-size-md);
 }
 
 .contextSection {
-    margin-bottom: 24px;
+    margin-bottom: var(--spacing-xl);
 }
 
 .contextLabel {
     text-transform: uppercase;
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: 600;
-    color: var(--text-tertiary);
+    color: var(--color-text-tertiary);
     letter-spacing: 0.5px;
-    margin-bottom: 8px;
-    padding-left: 2px;
+    margin-bottom: var(--spacing-sm);
+    padding-left: var(--spacing-2xs);
 }
 
 .headerContainer {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin-bottom: 8px;
+    margin-bottom: var(--spacing-sm);
 }
 
 .editLink {
-    font-size: 11px;
-    color: var(--text-tertiary);
+    font-size: var(--font-size-2xs);
+    color: var(--color-text-tertiary);
     cursor: pointer;
     text-transform: lowercase;
     transition: color 0.2s;
@@ -42,7 +42,7 @@
 }
 
 .editLink:hover {
-    color: var(--text-primary);
+    color: var(--color-text-primary);
 }
 
 .hierarchyChain {
@@ -53,7 +53,7 @@
 .hierarchyNode {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
+    gap: var(--spacing-md);
     padding: 6px 0;
     position: relative;
     min-height: 28px;
@@ -68,20 +68,20 @@
     flex: 1;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     min-height: 16px;
-    margin-top: 1px;
+    margin-top: var(--spacing-2xs);
     /* Vertical adjustment for baseline match */
 }
 
 .hierarchyNodeName {
-    color: var(--text-primary);
+    color: var(--color-text-primary);
     font-weight: 500;
     cursor: pointer;
 }
 
 .hierarchyNodeLinked {
-    color: var(--text-primary);
+    color: var(--color-text-primary);
     font-weight: 500;
 }
 
@@ -89,15 +89,15 @@
 .activityGoalsList {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .activityGoalRow {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 8px;
-    background: var(--bg-secondary);
+    gap: var(--spacing-sm);
+    padding: 6px var(--spacing-sm);
+    background: var(--color-bg-secondary);
     border-radius: 6px;
 }
 
@@ -108,10 +108,10 @@
 }
 
 .activityGoalType {
-    font-size: 10px;
-    color: var(--text-tertiary);
+    font-size: var(--font-size-2xs);
+    color: var(--color-text-tertiary);
     line-height: 1;
-    margin-bottom: 2px;
+    margin-bottom: var(--spacing-2xs);
 }
 
 .activityGoalName {
@@ -126,14 +126,14 @@
 /* Footer Tally */
 .footer {
     margin-top: auto;
-    padding-top: 12px;
-    border-top: 1px solid var(--border-color);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--color-border);
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    font-size: 12px;
-    color: var(--text-tertiary);
+    gap: var(--spacing-md);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-tertiary);
 }
 
 .tallyItem {
@@ -149,38 +149,38 @@
 .creationRow {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--spacing-xs);
     padding: 6px 0;
-    margin-top: 4px;
-    background: var(--bg-secondary);
-    border-radius: 4px;
-    padding: 8px;
-    margin-right: 8px;
+    margin-top: var(--spacing-xs);
+    background: var(--color-bg-secondary);
+    border-radius: var(--border-radius-sm);
+    padding: var(--spacing-sm);
+    margin-right: var(--spacing-sm);
 }
 
 .creationLabel {
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     text-transform: uppercase;
-    color: var(--text-tertiary);
+    color: var(--color-text-tertiary);
     font-weight: 600;
     letter-spacing: 0.3px;
-    margin-bottom: 2px;
+    margin-bottom: var(--spacing-2xs);
 }
 
 .creationInput {
     flex: 1;
-    background: var(--bg-primary);
-    border: 1px solid var(--primary-color);
-    border-radius: 4px;
-    padding: 4px 8px;
-    font-size: 13px;
-    color: var(--text-primary);
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-brand-primary);
+    border-radius: var(--border-radius-sm);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
     outline: none;
 }
 
 .creationActions {
     display: flex;
-    gap: 4px;
+    gap: var(--spacing-xs);
 }
 
 .confirmBtn,
@@ -188,8 +188,8 @@
     background: transparent;
     border: none;
     cursor: pointer;
-    padding: 4px;
-    border-radius: 4px;
+    padding: var(--spacing-xs);
+    border-radius: var(--border-radius-sm);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -201,5 +201,5 @@
 }
 
 .cancelBtn {
-    color: var(--text-tertiary);
+    color: var(--color-text-tertiary);
 }

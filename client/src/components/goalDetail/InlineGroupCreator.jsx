@@ -1,7 +1,10 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 
+import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 import ModalBackdrop from '../atoms/ModalBackdrop';
+import Select from '../atoms/Select';
 import styles from './ActivityAssociator.module.css';
 
 const InlineGroupCreator = ({
@@ -20,11 +23,13 @@ const InlineGroupCreator = ({
             <div className={styles.groupCreatorModalContent} onClick={(event) => event.stopPropagation()}>
                 <h5 className={styles.groupCreatorTitle}>New Activity Group</h5>
                 <div className={styles.groupCreatorFields}>
-                    <input
+                    <Input
+                        unstyled
                         type="text"
                         value={newGroupName}
                         onChange={(event) => onGroupNameChange(event.target.value)}
                         placeholder="Group name..."
+                        aria-label="Group name"
                         className={styles.groupCreatorInput}
                         autoFocus
                         onKeyDown={(event) => {
@@ -32,9 +37,11 @@ const InlineGroupCreator = ({
                             if (event.key === 'Escape') onCancel();
                         }}
                     />
-                    <select
+                    <Select
+                        unstyled
                         value={newGroupParentId}
                         onChange={(event) => onParentChange(event.target.value)}
+                        aria-label="Parent group"
                         className={styles.groupCreatorSelect}
                     >
                         <option value="">(Root level)</option>
@@ -43,19 +50,20 @@ const InlineGroupCreator = ({
                                 {groupBreadcrumb(group.id)}
                             </option>
                         ))}
-                    </select>
+                    </Select>
                 </div>
                 <div className={styles.groupCreatorActions}>
-                    <button
+                    <Button
+                        unstyled
                         onClick={onCreate}
                         disabled={isCreatingGroup || !newGroupName.trim()}
                         className={styles.groupCreatorSaveBtn}
                     >
                         {isCreatingGroup ? 'Creating...' : 'Create Group'}
-                    </button>
-                    <button onClick={onCancel} className={styles.groupCreatorCancelBtn}>
+                    </Button>
+                    <Button unstyled onClick={onCancel} className={styles.groupCreatorCancelBtn}>
                         Cancel
-                    </button>
+                    </Button>
                 </div>
             </div>
         </ModalBackdrop>

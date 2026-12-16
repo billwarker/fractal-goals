@@ -8,6 +8,7 @@ import {
     WEEKDAY_NAMES,
 } from '../../utils/programViewModel';
 import styles from './ProgramDayModal.module.css';
+import Button from '../atoms/Button';
 import Input from '../atoms/Input';
 import Tooltip from '../atoms/Tooltip';
 
@@ -21,12 +22,13 @@ function DateChips({ dates, onRemove, label }) {
                 return (
                     <li key={value} className={styles.dateChip}>
                         <span>{text}</span>
-                        <button
+                        <Button
+                            unstyled
                             type="button"
                             className={styles.dateChipRemove}
                             onClick={() => onRemove(value)}
                             aria-label={`Remove ${text}`}
-                        >&times;</button>
+                        >&times;</Button>
                     </li>
                 );
             })}
@@ -68,14 +70,15 @@ export default function ProgramDayScheduleField({
                     [SCHEDULE_MODES.weekly, 'Weekly'],
                     [SCHEDULE_MODES.dates, 'Specific dates'],
                 ].map(([value, text]) => (
-                    <button
+                    <Button
+                        unstyled
                         key={value}
                         type="button"
                         role="radio"
                         aria-checked={mode === value}
                         className={`${styles.segment} ${mode === value ? styles.segmentSelected : ''}`}
                         onClick={() => onModeChange(value)}
-                    >{text}</button>
+                    >{text}</Button>
                 ))}
                 </div>
               </div>
@@ -96,14 +99,15 @@ export default function ProgramDayScheduleField({
                             const taken = Boolean(owner) && !selected;
                             return (
                                 <Tooltip key={name} portal label={owner ? `Taken by ${owner}` : null}>
-                                  <button
+                                  <Button
+                                    unstyled
                                     type="button"
                                     aria-pressed={selected}
                                     aria-label={owner ? `${name}, taken by ${owner}` : name}
                                     aria-disabled={taken}
                                     onClick={() => { if (!taken) onToggleWeekday(name); }}
                                     className={`${styles.dayBtn} ${selected ? styles.dayBtnSelected : ''} ${owner ? styles.dayBtnTaken : ''}`}
-                                  >{name.slice(0, 3)}</button>
+                                  >{name.slice(0, 3)}</Button>
                                 </Tooltip>
                             );
                         })}
@@ -128,7 +132,8 @@ export default function ProgramDayScheduleField({
                     ) : null}
                     <div className={styles.addDateRow}>
                         <label htmlFor={dateInputId} className={styles.visuallyHidden}>Date to add</label>
-                        <input
+                        <Input
+                            unstyled
                             id={dateInputId}
                             type="date"
                             className={styles.dateInput}
@@ -142,12 +147,13 @@ export default function ProgramDayScheduleField({
                                 addDraftDate();
                             }}
                         />
-                        <button
+                        <Button
+                            unstyled
                             type="button"
                             className={styles.addDateBtn}
                             disabled={!inRange}
                             onClick={addDraftDate}
-                        >Add date</button>
+                        >Add date</Button>
                     </div>
                     <div className={styles.hint} aria-live="polite">
                         {draftOwner

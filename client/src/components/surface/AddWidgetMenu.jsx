@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-
+import Button from '../atoms/Button';
 import { listWidgetDefinitions } from './widgetRegistry';
 
 /**
@@ -43,7 +43,7 @@ export default function AddWidgetMenu({ position, onSelect, onClose, onPreviewCh
         >
             <div className="surface-add-widget-menu-title">Add widget</div>
             {listWidgetDefinitions().map((def) => (
-                <button
+                <Button unstyled
                     key={def.type}
                     type="button"
                     role="menuitem"
@@ -56,7 +56,7 @@ export default function AddWidgetMenu({ position, onSelect, onClose, onPreviewCh
                 >
                     <span className="surface-add-widget-menu-item-name">{def.name}</span>
                     <span className="surface-add-widget-menu-item-desc">{def.description}</span>
-                </button>
+                </Button>
             ))}
         </div>
     );

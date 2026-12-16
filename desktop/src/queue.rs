@@ -6,6 +6,8 @@ use std::io::{self, ErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
+use crate::held::Held;
+
 use tauri::State;
 
 pub struct Queue {
@@ -29,7 +31,7 @@ impl Queue {
     }
 
     pub fn all(&self, user_id: &str) -> io::Result<Vec<String>> {
-        let _held = self.lock.lock().unwrap();
+        let _held = self.lock.held();
         let entries = match fs::read_dir(self.account(user_id)) {
             Err(error) if error.kind() == ErrorKind::NotFound => return Ok(Vec::new()),
             entries => entries?,
@@ -51,7 +53,7 @@ impl Queue {
     }
 
     pub fn put(&self, user_id: &str, op_id: &str, value: &str) -> io::Result<()> {
-        let _held = self.lock.lock().unwrap();
+        let _held = self.lock.held();
         let account = self.account(user_id);
         if !account.exists() {
             fs::create_dir_all(&account)?;
@@ -68,7 +70,7 @@ impl Queue {
     }
 
     pub fn delete(&self, user_id: &str, op_id: &str) -> io::Result<()> {
-        let _held = self.lock.lock().unwrap();
+        let _held = self.lock.held();
         match fs::remove_file(self.file(user_id, op_id)) {
             Err(error) if error.kind() == ErrorKind::NotFound => Ok(()),
             Err(error) => Err(error),
@@ -77,7 +79,7 @@ impl Queue {
     }
 
     pub fn clear(&self, user_id: &str) -> io::Result<()> {
-        let _held = self.lock.lock().unwrap();
+        let _held = self.lock.held();
         match fs::remove_dir_all(self.account(user_id)) {
             Err(error) if error.kind() == ErrorKind::NotFound => Ok(()),
             result => result,

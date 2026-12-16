@@ -1,8 +1,9 @@
 import React from 'react';
-
 import { REVIEW_CADENCE_UNITS } from '../utils/goalReview';
 import Switch from './atoms/Switch';
 import { SettingsRow, rowDescriptionId } from './settings/SettingsSection';
+import Input from './atoms/Input';
+import Select from './atoms/Select';
 import controls from './settings/SettingsControls.module.css';
 import styles from './GoalCharacteristicsSettings.module.css';
 
@@ -36,7 +37,7 @@ export default function GoalLevelReviewSettings({ current, onChange, idPrefix })
                 controlId={`${idPrefix}-review-every`}
             >
                 <span className={styles.amount}>
-                    <input
+                    <Input unstyled
                         id={`${idPrefix}-review-every`}
                         aria-describedby={rowDescriptionId(`${idPrefix}-review-every`)}
                         type="number"
@@ -51,7 +52,7 @@ export default function GoalLevelReviewSettings({ current, onChange, idPrefix })
                         )}
                         className={`${controls.input} ${controls.number}`}
                     />
-                    <select
+                    <Select unstyled
                         disabled={!usesReviews || current.review_cadence_value == null}
                         aria-label="Review interval unit"
                         value={current.review_cadence_unit ?? 'months'}
@@ -59,7 +60,7 @@ export default function GoalLevelReviewSettings({ current, onChange, idPrefix })
                         className={`${controls.select} ${styles.unit}`}
                     >
                         {REVIEW_CADENCE_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}
-                    </select>
+                    </Select>
                 </span>
             </SettingsRow>
         </>

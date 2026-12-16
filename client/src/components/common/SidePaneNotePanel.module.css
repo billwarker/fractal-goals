@@ -20,7 +20,7 @@
 }
 
 .timelineLabel {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 700;
     color: var(--color-text-primary);
     text-transform: none;
@@ -28,15 +28,15 @@
 }
 
 .empty {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     font-style: italic;
     text-align: center;
-    padding: 8px 0;
+    padding: var(--spacing-sm) 0;
 }
 
 .status {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
 }
 
@@ -53,14 +53,14 @@
 
 .composerForm {
     background: var(--color-bg-secondary);
-    border-radius: 8px;
-    padding: 12px;
+    border-radius: var(--border-radius-md);
+    padding: var(--spacing-md);
     border: 1px solid var(--color-border);
 }
 
 .inputRow {
     display: flex;
-    gap: 8px;
+    gap: var(--spacing-sm);
     align-items: flex-end;
 }
 
@@ -70,9 +70,9 @@
     background: var(--color-bg-input);
     border: 1px solid var(--color-border-hover);
     border-radius: 6px;
-    padding: 10px 12px;
+    padding: 10px var(--spacing-md);
     color: var(--color-text-primary);
-    font-size: 14px;
+    font-size: var(--font-size-md);
     resize: none;
     line-height: 1.4;
     min-height: 38px;
@@ -102,7 +102,7 @@
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
-    font-size: 16px;
+    font-size: var(--font-size-lg);
     transition: background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
 }
 
@@ -124,8 +124,8 @@
 }
 
 .hint {
-    margin-top: 8px;
-    font-size: 11px;
+    margin-top: var(--spacing-sm);
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
     font-style: italic;
 }

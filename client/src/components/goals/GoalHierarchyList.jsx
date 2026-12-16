@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useId, useMemo, useRef } from 'react';
 import { getTypeDisplayName, getValidChildTypes } from '../../utils/goalHelpers';
 import { orderSequencedSiblings } from '../../utils/goalSequenceOrder';
 import { formatLiteralDate } from '../../utils/dateUtils';
+import Button from '../atoms/Button';
 import GoalIcon from '../atoms/GoalIcon';
 import GoalHierarchyIconAction from './GoalHierarchyIconAction';
 import useGoalHierarchyConnectors from './useGoalHierarchyConnectors';
@@ -335,13 +336,25 @@ function GoalHierarchyList({
                                 {node.sequence_position}
                             </span>
                         ) : null}
-                        <span
-                            className={`${styles.sessionNodeName} ${node.isLinked ? styles.sessionNodeNameActive : ''} ${!isSelectable ? styles.sessionNodeNameDisabled : ''} ${node.paused ? styles.sessionNodeNamePaused : ''}`}
-                            style={getGoalNameStyle ? getGoalNameStyle(originalNode) : undefined}
-                            onClick={() => handleGoalClick(node)}
-                        >
-                            {node.name}
-                        </span>
+                        {variant === 'session' && onGoalClick && isSelectable ? (
+                            <Button
+                                unstyled
+                                type="button"
+                                className={`${styles.sessionNodeName} ${node.isLinked ? styles.sessionNodeNameActive : ''} ${node.paused ? styles.sessionNodeNamePaused : ''}`}
+                                style={getGoalNameStyle ? getGoalNameStyle(originalNode) : undefined}
+                                onClick={() => handleGoalClick(node)}
+                            >
+                                {node.name}
+                            </Button>
+                        ) : (
+                            <span
+                                className={`${styles.sessionNodeName} ${node.isLinked ? styles.sessionNodeNameActive : ''} ${!isSelectable ? styles.sessionNodeNameDisabled : ''} ${node.paused ? styles.sessionNodeNamePaused : ''}`}
+                                style={getGoalNameStyle ? getGoalNameStyle(originalNode) : undefined}
+                                onClick={() => handleGoalClick(node)}
+                            >
+                                {node.name}
+                            </span>
+                        )}
                         {node.paused ? <span className={styles.assistive}>{pausedLabel(node)}</span> : null}
                         {metaLabel && (
                             typeof metaLabel === 'string' ? (
@@ -351,7 +364,8 @@ function GoalHierarchyList({
                             ) : metaLabel
                         )}
                         {showAddChild && (
-                            <button
+                            <Button
+                                unstyled
                                 type="button"
                                 className={styles.addSubGoalBtn}
                                 onClick={(event) => {
@@ -362,7 +376,7 @@ function GoalHierarchyList({
                                 aria-label={`Add a child goal under ${node.name}`}
                             >
                                 +
-                            </button>
+                            </Button>
                         )}
                     </div>
                     {getGoalRightSlot ? (

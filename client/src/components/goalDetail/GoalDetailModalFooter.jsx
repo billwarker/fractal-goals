@@ -1,3 +1,5 @@
+import { useSoftKeyboardVisible } from '../../hooks/useKeyboardAssist';
+import Button from '../atoms/Button';
 import SidePaneNotePanel from '../common/SidePaneNotePanel';
 import styles from '../GoalDetailModal.module.css';
 
@@ -50,6 +52,22 @@ function GoalDetailModalFooter({
     displayGoalSecondaryColor,
     completedTextColor,
 }) {
+    // While the on-screen keyboard is up, the footer steps aside for the field being typed in (as on the
+    // iPhone); the note composer is that field, so it stays.
+    const keyboardVisible = useSoftKeyboardVisible();
+    if (keyboardVisible && !showGoalNoteComposer) return null;
+    const footerShellStyle = showCompletionConfirmFooter
+        ? {
+            '--completion-accent': completionConfirmAccentColor,
+            '--completion-text': 'var(--color-text-primary)',
+            '--completion-primary-text': completionConfirmTextColor,
+        }
+        : {
+            '--completion-accent': displayGoalColor,
+            '--completion-text': 'var(--color-text-primary)',
+            '--completion-primary-text': displayTextColor,
+        };
+
     return showGoalNoteComposer ? (
         <SidePaneNotePanel
             composerOnly
@@ -59,190 +77,150 @@ function GoalDetailModalFooter({
             className={styles.modalFooterComposer}
         />
     ) : (showCreateFooter || showEditFooter) ? (
-        <div className={styles.completionFooter}>
+        <div className={styles.completionFooter} style={footerShellStyle}>
             <FooterActions>
-                <button
+                <Button
+                    unstyled
                     type="button"
                     onClick={handleCancel}
                     className={styles.completionFooterButton}
-                    style={{
-                        '--completion-accent': displayGoalColor,
-                        '--completion-text': 'var(--color-text-primary)',
-                    }}
                 >
                     Cancel
-                </button>
-                <button
+                </Button>
+                <Button
+                    unstyled
                     type="button"
                     onClick={handleSave}
                     className={`${styles.completionFooterButton} ${styles.editFooterSaveButton}`}
-                    style={{
-                        '--completion-accent': displayGoalColor,
-                        '--completion-text': displayTextColor,
-                    }}
                 >
                     {showCreateFooter ? 'Create' : 'Save'}
-                </button>
+                </Button>
             </FooterActions>
         </div>
     ) : showCompletionConfirmFooter ? (
-        <div className={styles.completionFooter}>
+        <div className={styles.completionFooter} style={footerShellStyle}>
             <FooterActions>
-                <button
+                <Button
+                    unstyled
                     type="button"
                     onClick={onCancelCompletionConfirm}
                     className={styles.completionFooterButton}
-                    style={{
-                        '--completion-accent': completionConfirmAccentColor,
-                        '--completion-text': 'var(--color-text-primary)',
-                    }}
                 >
                     Cancel
-                </button>
-                <button
+                </Button>
+                <Button
+                    unstyled
                     type="button"
                     disabled={!isUncompletionConfirm && Boolean(confirmCompletionBlocked)}
                     title={!isUncompletionConfirm && confirmCompletionBlocked ? confirmCompletionBlocked : undefined}
                     onClick={isUncompletionConfirm ? onConfirmUncompletion : onConfirmCompletion}
                     className={`${styles.completionFooterButton} ${styles.editFooterSaveButton}`}
-                    style={{
-                        '--completion-accent': completionConfirmAccentColor,
-                        '--completion-text': completionConfirmTextColor,
-                    }}
                 >
                     {isUncompletionConfirm ? 'Mark Incomplete' : 'Complete Goal'}
-                </button>
+                </Button>
             </FooterActions>
         </div>
     ) : showActivitiesFooter ? (
-        <div className={styles.completionFooter}>
+        <div className={styles.completionFooter} style={footerShellStyle}>
             {isAssociationFlowActive && activityPickerFooterActions ? (
                 <FooterActions>
-                    <button
+                    <Button
+                        unstyled
                         type="button"
                         onClick={activityPickerFooterActions.onCancel}
                         className={styles.completionFooterButton}
-                        style={{
-                            '--completion-accent': displayGoalColor,
-                            '--completion-text': 'var(--color-text-primary)',
-                        }}
                     >
                         {activityPickerFooterActions.cancelLabel}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                        unstyled
                         type="button"
                         onClick={activityPickerFooterActions.onClear}
                         className={styles.completionFooterButton}
                         disabled={!activityPickerFooterActions.canClear}
-                        style={{
-                            '--completion-accent': displayGoalColor,
-                            '--completion-text': 'var(--color-text-primary)',
-                        }}
                     >
                         {activityPickerFooterActions.clearLabel}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                        unstyled
                         type="button"
                         onClick={activityPickerFooterActions.onConfirm}
                         className={`${styles.completionFooterButton} ${styles.activitiesFooterConfirmButton}`}
                         disabled={!activityPickerFooterActions.canConfirm}
-                        style={{
-                            '--completion-accent': displayGoalColor,
-                            '--completion-text': activityPickerFooterActions.canConfirm
-                                ? displayTextColor
-                                : 'var(--color-text-secondary)',
-                        }}
                     >
                         {activityPickerFooterActions.confirmLabel}
-                    </button>
+                    </Button>
                 </FooterActions>
             ) : (
                 <FooterActions>
-                    <button
+                    <Button
+                        unstyled
                         type="button"
                         onClick={isAssociationFlowActive ? handleCancelActivitiesFlow : activitiesAssociateAction}
                         className={styles.completionFooterButton}
-                        style={{
-                            '--completion-accent': displayGoalColor,
-                            '--completion-text': 'var(--color-text-primary)',
-                        }}
                     >
                         {isAssociationFlowActive ? 'Cancel' : '+ Associate Activities'}
-                    </button>
+                    </Button>
                 </FooterActions>
             )}
         </div>
     ) : showOptionsFooter ? (
-        <div className={styles.completionFooter}>
+        <div className={styles.completionFooter} style={footerShellStyle}>
             <FooterActions>
-                <button
+                <Button
+                    unstyled
                     type="button"
                     onClick={onCancelOptions}
                     className={styles.completionFooterButton}
-                    style={{
-                        '--completion-accent': displayGoalColor,
-                        '--completion-text': 'var(--color-text-primary)',
-                    }}
                 >
                     Cancel
-                </button>
+                </Button>
                 {optionsFooterAction ? (
-                    <button
+                    <Button
+                        unstyled
                         type="button"
                         onClick={optionsFooterAction.onClick}
                         disabled={optionsFooterAction.disabled}
                         title={optionsFooterAction.title}
                         className={`${styles.completionFooterButton} ${styles.activitiesFooterConfirmButton}`}
-                        style={{
-                            '--completion-accent': displayGoalColor,
-                            '--completion-text': optionsFooterAction.disabled ? 'var(--color-text-secondary)' : displayTextColor,
-                        }}
                     >
                         {optionsFooterAction.label}
-                    </button>
+                    </Button>
                 ) : null}
             </FooterActions>
         </div>
     ) : showDetailFooter ? (
-        <div className={styles.completionFooter}>
+        <div className={styles.completionFooter} style={footerShellStyle}>
             <FooterActions role="group" aria-label="Goal actions">
-                <button
+                <Button
+                    unstyled
                     type="button"
                     onClick={handleEditDetails}
                     className={styles.completionFooterButton}
-                    style={{
-                        '--completion-accent': displayGoalColor,
-                        '--completion-text': 'var(--color-text-primary)',
-                    }}
                 >
                     Edit
-                </button>
-                <button
+                </Button>
+                <Button
+                    unstyled
                     type="button"
                     onClick={() => handleGoalViewNavigation('goal-options')}
                     className={styles.completionFooterButton}
-                    style={{
-                        '--completion-accent': displayGoalColor,
-                        '--completion-text': 'var(--color-text-primary)',
-                    }}
                 >
                     Options
-                </button>
+                </Button>
                 {canAddChildGoal && (
-                    <button
+                    <Button
+                        unstyled
                         type="button"
                         onClick={handleAddChildGoal}
                         className={styles.completionFooterButton}
-                        style={{
-                            '--completion-accent': displayGoalColor,
-                            '--completion-text': 'var(--color-text-primary)',
-                        }}
                     >
                         + Add Child Goal
-                    </button>
+                    </Button>
                 )}
                 {onToggleCompletion && (
-                    <button
+                    <Button
+                        unstyled
                         type="button"
                         onClick={handleCompletionFooterClick}
                         disabled={!completionFooterState.canToggleCompletion}
@@ -254,7 +232,7 @@ function GoalDetailModalFooter({
                         }}
                     >
                         {completionFooterState.label}
-                    </button>
+                    </Button>
                 )}
             </FooterActions>
         </div>

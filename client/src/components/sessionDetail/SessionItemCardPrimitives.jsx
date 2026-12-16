@@ -1,12 +1,15 @@
 import React from 'react';
 
 import { ChevronDownIcon, ChevronUpIcon } from '../atoms/AppIcons';
+import Button from '../atoms/Button';
 import styles from './SessionActivityItem.module.css';
 
 
 export function SessionItemCard({ as: Component = 'div', className = '', isSelected = false, isDragging = false, ...props }) {
     return React.createElement(Component, {
         className: `${styles.activityCard} ${isSelected ? styles.activityCardSelected : ''} ${isDragging ? styles.activityCardDragging : ''} ${className}`,
+        // The chosen card, for the surface recipes (tests/fixtures/surface_recipes.json).
+        ...(isSelected ? { 'data-parity-surface': 'card' } : {}),
         ...props,
     });
 }
@@ -36,7 +39,8 @@ export function SessionItemOrderRail({
         <div className={styles.reorderButtons}>
             {showReorderButtons && (
                 <>
-                    <button
+                    <Button
+                        unstyled
                         type="button"
                         onClick={() => onReorder?.('up')}
                         disabled={!canMoveUp}
@@ -45,8 +49,9 @@ export function SessionItemOrderRail({
                         aria-label="Move up"
                     >
                         <ChevronUpIcon size={14} />
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                        unstyled
                         type="button"
                         onClick={() => onReorder?.('down')}
                         disabled={!canMoveDown}
@@ -55,7 +60,7 @@ export function SessionItemOrderRail({
                         aria-label="Move down"
                     >
                         <ChevronDownIcon size={14} />
-                    </button>
+                    </Button>
                 </>
             )}
             {sessionIndex != null && (

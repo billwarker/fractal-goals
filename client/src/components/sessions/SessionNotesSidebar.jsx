@@ -11,8 +11,10 @@
 import React, { useMemo } from 'react';
 import { formatDateInTimezone } from '../../utils/dateUtils';
 import { useTimezone } from '../../contexts/TimezoneContext';
+import Button from '../atoms/Button';
 import MarkdownNoteContent from '../notes/MarkdownNoteContent';
 import './SessionNotesSidebar.css';
+import styles from './SessionNotesSidebar.module.css';
 
 function SessionNotesSidebar({
     selectedNoteId,
@@ -96,14 +98,15 @@ function SessionNotesSidebar({
                     </div>
                 </div>
                 {onToggleCollapse && (
-                    <button
+                    <Button
+                        unstyled
                         type="button"
                         className="sidebar-collapse-button"
                         onClick={onToggleCollapse}
                         aria-label="Collapse notes panel"
                     >
                         {isMobile ? 'Hide' : 'Collapse'}
-                    </button>
+                    </Button>
                 )}
             </div>
 
@@ -121,26 +124,22 @@ function SessionNotesSidebar({
                             return (
                                 <div
                                     key={note.id}
-                                    className={`note-item ${isSelected ? 'selected' : ''}`}
+                                    className={`${`note-item ${isSelected ? 'selected' : ''}`} ${styles.inlineBlock1}`}
                                     onClick={(e) => handleNoteClick(e, note)}
-                                    style={{
-                                        cursor: 'pointer',
-                                        transition: 'all 0.2s',
-                                        padding: '16px' // Explicit padding adjustment
-                                    }}
+                                   
                                 >
                                     {context.type === 'activity' ? (
                                         <>
-                                            <div style={{ marginBottom: '4px' }}>
-                                                <span className={`note-context ${context.className}`} style={{ display: 'inline-block' }}>
+                                            <div className={styles.inlineBlock2}>
+                                                <span className={`${`note-context ${context.className}`} ${styles.inlineBlock3}`}>
                                                     {context.activityName}
                                                 </span>
                                             </div>
-                                            <div className="note-timestamp" style={{ display: 'flex', alignItems: 'center' }}>
+                                            <div className={`note-timestamp ${styles.inlineBlock4}`}>
                                                 {context.setIndex !== null && context.setIndex !== undefined && (
                                                     <>
-                                                        <span className="note-item-set-badge" style={{ fontSize: '10px' }}>Set {context.setIndex + 1}</span>
-                                                        <span style={{ margin: '0 6px', color: '#666' }}>-</span>
+                                                        <span className={`note-item-set-badge ${styles.inlineBlock5}`}>Set {context.setIndex + 1}</span>
+                                                        <span className={styles.inlineBlock6}>-</span>
                                                     </>
                                                 )}
                                                 {formatNoteTime(note.created_at)}

@@ -8,6 +8,7 @@
 import React, { useState } from 'react';
 import { NoteTimeline, NoteComposer } from '../notes';
 import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 import { useGoalNotes } from '../../hooks/useGoalNotes';
 import LoadingState from '../common/LoadingState';
 import styles from './GoalNotesView.module.css';
@@ -56,7 +57,8 @@ function GoalNotesView({ rootId, goalId, hideComposer = false, readOnlyNotes = n
             <div className={styles.optionsRow}>
                 <div className={styles.filters} aria-label="Note filters">
                     <label className={`${styles.checkboxLabel} ${includeGoalNotes ? styles.checkboxLabelActive : ''}`}>
-                        <input
+                        <Input
+                            unstyled
                             type="checkbox"
                             checked={includeGoalNotes}
                             onChange={(e) => setIncludeGoalNotes(e.target.checked)}
@@ -65,7 +67,8 @@ function GoalNotesView({ rootId, goalId, hideComposer = false, readOnlyNotes = n
                         Goal Notes
                     </label>
                     <label className={`${styles.checkboxLabel} ${includeActivityInstanceNotes ? styles.checkboxLabelActive : ''}`}>
-                        <input
+                        <Input
+                            unstyled
                             type="checkbox"
                             checked={includeActivityInstanceNotes}
                             onChange={(e) => setIncludeActivityInstanceNotes(e.target.checked)}
@@ -74,7 +77,8 @@ function GoalNotesView({ rootId, goalId, hideComposer = false, readOnlyNotes = n
                         Activity Instance Notes
                     </label>
                     <label className={`${styles.checkboxLabel} ${includeDescendants ? styles.checkboxLabelActive : ''}`}>
-                        <input
+                        <Input
+                            unstyled
                             type="checkbox"
                             checked={includeDescendants}
                             onChange={(e) => setIncludeDescendants(e.target.checked)}

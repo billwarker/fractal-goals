@@ -15,6 +15,7 @@ import { copyPlanSections, formatCopyDate, planCopyEligibility } from '../../../
 import { planSectionActivityIds } from '../../../utils/planGoalsView';
 import { withCircuitTags, withPrescriptionTags } from '../../../utils/prescriptionModel';
 import { planAlignmentKeys } from '../../../utils/programDaysView';
+import { formatError } from '../../../utils/mutationNotify';
 import {
     addPlanItem,
     describePlanSource,
@@ -30,10 +31,6 @@ import PlanSection from '../../prescriptions/PlanSection';
 import { PlanCopyButton } from './PlanCopyControls';
 import ExecutedPlanSessions from './ExecutedPlanSessions';
 import styles from './ProgramDaysView.module.css';
-
-function errorMessage(error) {
-    return error?.response?.data?.error || error?.message || 'Something went wrong.';
-}
 
 const NO_SCOPE = { itemKey: null, rowIndex: null, slotId: null };
 
@@ -142,7 +139,7 @@ export default function SessionPlanCard({
             setConflict(true);
             return;
         }
-        setError(errorMessage(mutationError));
+        setError(formatError(mutationError, 'Something went wrong.'));
     };
 
     const copyFromComparison = () => {
@@ -183,6 +180,7 @@ export default function SessionPlanCard({
     return (
         <article
             id={elementId}
+            data-parity-region="programs-plan-card"
             data-align-key={alignKeys.card}
             tabIndex={-1}
             className={`${styles.planCard} ${isActive ? styles.planCardActive : ''}`.trim()}
@@ -271,18 +269,20 @@ export default function SessionPlanCard({
                                 )}
                                 actions={readOnly ? null : (
                                         <>
-                                            <button
+                                            <Button
+                                                unstyled
                                                 type="button"
                                                 onClick={() => edit((current) => movePlanItem(current, sectionIndex, itemIndex, -1))}
                                                 disabled={itemIndex === 0}
                                                 aria-label={`Move ${name} up`}
-                                            >↑</button>
-                                            <button
+                                            >↑</Button>
+                                            <Button
+                                                unstyled
                                                 type="button"
                                                 onClick={() => edit((current) => movePlanItem(current, sectionIndex, itemIndex, 1))}
                                                 disabled={itemIndex === section.items.length - 1}
                                                 aria-label={`Move ${name} down`}
-                                            >↓</button>
+                                            >↓</Button>
                                             {definition || circuit ? (
                                                 <PlanTagEditor
                                                     rootId={rootId}
@@ -302,7 +302,8 @@ export default function SessionPlanCard({
                                                     ))}
                                                 />
                                             ) : null}
-                                            <button
+                                            <Button
+                                                unstyled
                                                 type="button"
                                                 onClick={(event) => {
                                                     event.stopPropagation();
@@ -310,7 +311,7 @@ export default function SessionPlanCard({
                                                     edit((current) => removePlanItem(current, sectionIndex, itemIndex));
                                                 }}
                                                 aria-label={`Remove ${name} from this plan`}
-                                            ><CloseIcon size={12} /></button>
+                                            ><CloseIcon size={12} /></Button>
                                         </>
                                 )}
                             >

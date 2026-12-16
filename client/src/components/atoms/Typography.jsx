@@ -29,9 +29,10 @@ export const Text = ({
     ...props
 }) => {
     const Tag = as;
+    const sizeClass = size === '2xs' ? styles.twoXs : styles[size];
     return (
         <Tag
-            className={`${styles.text} ${styles[size]} ${styles[color]} ${styles[weight]} ${className}`}
+            className={`${styles.text} ${sizeClass} ${styles[color]} ${styles[weight]} ${className}`}
             {...props}
         >
             {children}

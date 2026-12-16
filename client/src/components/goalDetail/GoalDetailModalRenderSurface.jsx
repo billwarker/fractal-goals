@@ -9,6 +9,7 @@ import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { useAttachmentDraft } from '../../hooks/useAttachmentDraft';
 import { useSequenceCompletionChoice } from '../../hooks/useGoalSequenceQueries';
 import notify from '../../utils/notify';
+import Button from '../atoms/Button';
 import CloseButton from '../atoms/CloseButton';
 import GoalIcon from '../atoms/GoalIcon';
 import ModalBackdrop from '../atoms/ModalBackdrop';
@@ -255,7 +256,8 @@ function GoalDetailModalRenderSurface({
                     const secondaryColor = getGoalSecondaryColor(type);
                     const icon = getGoalIcon(type);
                     return (
-                        <button
+                        <Button
+                            unstyled
                             key={type}
                             className={styles.levelPickerOption}
                             style={{ '--level-picker-accent': color }}
@@ -269,17 +271,18 @@ function GoalDetailModalRenderSurface({
                                 className={styles.levelPickerIcon}
                             />
                             {getTypeDisplayName(type)}
-                        </button>
+                        </Button>
                     );
                 })}
             </div>
             {onGoalSelect && parentGoal && (
-                <button
+                <Button
+                    unstyled
                     onClick={() => onGoalSelect(parentGoal)}
                     className={styles.levelPickerBack}
                 >
                     ← Back
-                </button>
+                </Button>
             )}
         </div>
     );
@@ -330,12 +333,12 @@ function GoalDetailModalRenderSurface({
                     /* ============ VIEW MODE ============ */
                     <>
                     {promptCompletionNote && goalId ? (
-                        <Suspense fallback={null}>
+                        <Suspense fallback={<div aria-busy="true" />}>
                             <GoalCompletionNotePrompt rootId={rootId} goalId={goalId} onWrite={() => setViewState('completion-note')} />
                         </Suspense>
                     ) : null}
                     {!readOnly && mode !== 'create' && goalId && levelConfig?.uses_reviews ? (
-                        <Suspense fallback={null}>
+                        <Suspense fallback={<div aria-busy="true" />}>
                             <GoalReviewPrompt rootId={rootId} goal={goal} goalId={goalId} onReview={() => openReview(null)} />
                         </Suspense>
                     ) : null}
@@ -414,7 +417,7 @@ function GoalDetailModalRenderSurface({
         );
     } else if (viewState === 'activity-associator') {
         content = (
-            <Suspense fallback={null}>
+            <Suspense fallback={<div aria-busy="true" />}>
                 <ActivityAssociator
                     associatedActivities={associatedActivities}
                     setAssociatedActivities={setAssociatedActivities}
@@ -455,7 +458,7 @@ function GoalDetailModalRenderSurface({
         );
     } else if (viewState === 'goal-activities' && readOnly) {
         content = (
-            <Suspense fallback={null}>
+            <Suspense fallback={<div aria-busy="true" />}>
                 <ActivityAssociator
                     associatedActivities={readOnlyAssociatedActivities || []}
                     setAssociatedActivities={() => {}}
@@ -479,7 +482,7 @@ function GoalDetailModalRenderSurface({
         );
     } else if (viewState === 'goal-activities') {
         content = (
-            <Suspense fallback={null}>
+            <Suspense fallback={<div aria-busy="true" />}>
                 <ActivityAssociator
                     associatedActivities={associatedActivities}
                     setAssociatedActivities={setAssociatedActivities}
@@ -515,7 +518,7 @@ function GoalDetailModalRenderSurface({
         );
     } else if (viewState === 'goal-options') {
         content = (
-            <Suspense fallback={null}>
+            <Suspense fallback={<div aria-busy="true" />}>
                 <GoalOptionsView
                     goal={goal}
                     goalId={goalId}
@@ -538,7 +541,7 @@ function GoalDetailModalRenderSurface({
         );
     } else if (viewState === 'goal-notes') {
         content = (
-            <Suspense fallback={null}>
+            <Suspense fallback={<div aria-busy="true" />}>
                 <GoalNotesView
                     rootId={rootId}
                     goalId={goalId}
@@ -550,7 +553,7 @@ function GoalDetailModalRenderSurface({
         );
     } else if (viewState === 'goal-review') {
         content = (
-            <Suspense fallback={null}>
+            <Suspense fallback={<div aria-busy="true" />}>
                 <GoalReviewComposer
                     key={reviewNote?.id || 'new'}
                     rootId={rootId}
@@ -564,7 +567,7 @@ function GoalDetailModalRenderSurface({
         );
     } else if (viewState === 'completion-note') {
         content = (
-            <Suspense fallback={null}>
+            <Suspense fallback={<div aria-busy="true" />}>
                 <GoalCompletionNoteComposer
                     rootId={rootId}
                     goalId={goalId}
@@ -721,7 +724,7 @@ function GoalDetailModalRenderSurface({
     );
 
     const activityBuilderModal = isActivityBuilderOpen ? (
-        <Suspense fallback={null}>
+        <Suspense fallback={<div aria-busy="true" />}>
             <InlineActivityBuilder
                 rootId={rootId}
                 goalId={goalId}
@@ -771,6 +774,7 @@ function GoalDetailModalRenderSurface({
             <div
                 role="dialog"
                 aria-modal="true"
+                data-parity-surface="modal"
                 aria-label={mode === 'create' ? 'New goal' : (goal?.attributes?.name || goal?.name || name || 'Goal details')}
                 onClick={(e) => e.stopPropagation()}
                 className={`${styles.modalContent} ${pickingLevel ? styles.levelPickerContent : ''} ${readOnly ? styles.readOnlySurface : ''}`}

@@ -258,8 +258,10 @@ def test_the_retention_job_can_keep_storage_connections_alive():
 def test_the_mac_app_may_call_the_api():
     _, _, steps = _cloudbuild_steps()
     origins = _deploy_flag(steps["Deploy Backend"]["args"], "--set-env-vars")["CORS_ORIGINS"].split(";")
-    # The Mac app serves its pages from this origin (desktop/tauri.conf.json).
+    # The Mac app serves its pages from this origin (desktop/tauri.conf.json), and the iPhone app the
+    # screens it hasn't made native from this one (apple/FractalKit/Sources/FractalUI/Web).
     assert "tauri://localhost" in origins
+    assert "app://localhost" in origins
     assert "https://my.fractalgoals.com" in origins
 
 

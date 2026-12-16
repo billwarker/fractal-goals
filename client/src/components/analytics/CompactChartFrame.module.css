@@ -13,10 +13,10 @@
 }
 
 .caption {
-    margin: 4px 0 0;
+    margin: var(--spacing-xs) 0 0;
     overflow: hidden;
     color: var(--color-text-muted);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     text-overflow: ellipsis;
     white-space: nowrap;
 }

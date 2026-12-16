@@ -1,16 +1,16 @@
 .chooser {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    margin-top: 12px;
-    padding: 12px;
+    gap: var(--spacing-xs);
+    margin-top: var(--spacing-md);
+    padding: var(--spacing-md);
     background: var(--color-bg-card);
     border: 1px solid var(--color-border-card);
-    border-radius: 8px;
+    border-radius: var(--border-radius-md);
 }
 
 .label {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -33,7 +33,7 @@
 }
 
 .hint {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
 }
 

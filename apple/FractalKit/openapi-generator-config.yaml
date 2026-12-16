@@ -1,0 +1,18 @@
+# Types only: requests go through FractalSync's client, as the web's outbox replays them.
+# Add a path here when a screen starts reading or writing it.
+generate: [types]
+accessModifier: public
+namingStrategy: idiomatic
+filter:
+  paths:
+    - /api/auth/token
+    - /api/auth/token/refresh
+    - /api/auth/token/revoke
+    - /api/auth/me
+    - /api/auth/devices
+    - /api/sync/snapshot
+    - /api/sync/changes
+    - /api/sync/cursor
+    - /api/sync/conflicts
+    - /api/fractals
+    - /api/goal-levels

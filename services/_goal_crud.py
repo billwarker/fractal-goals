@@ -240,13 +240,16 @@ class _GoalCrudMixin:
         parent_goal = None
         if parent_id:
             # Locked: its row version moves below, so a second device's create waits instead of failing.
+            # FOR NO KEY UPDATE (key_share): creates still queue on the parent, but the KEY SHARE locks that
+            # rows referencing it take (the new goal, its event log, its sync change) don't wait on this lock,
+            # which with FOR UPDATE let two creates deadlock on the same parent.
             parent_goal = self.db_session.query(Goal).options(
                 selectinload(Goal.level)
             ).filter_by(
                 id=parent_id,
                 root_id=root_id,
                 deleted_at=None,
-            ).with_for_update(of=Goal).populate_existing().first()
+            ).with_for_update(of=Goal, key_share=True).populate_existing().first()
             if not parent_goal:
                 return None, "Parent goal not found in this fractal.", 400
             parent_capacity_error = self._validate_parent_capacity(

@@ -117,6 +117,10 @@ export default function ActivitySelectorPanel({
     allowCopy = false,
     allowGroupSelection = false,
     closeOnSelect = false,
+    selectionMode = 'single',
+    showFooter = false,
+    confirmLabel = 'Apply',
+    variant = 'panel',
     initialBrowseGroupId = null,
     groupSelectionLabel = 'Use Group',
     groupSelectedLabel = 'Selected',
@@ -126,7 +130,11 @@ export default function ActivitySelectorPanel({
     activityGoalScope = null,
 }) {
     const [selectorView, setSelectorView] = useState('activities');
+    const [pickedActivityIds, setPickedActivityIds] = useState([]);
+    const [pickedCircuitIds, setPickedCircuitIds] = useState([]);
     const selectingCircuits = showTypeToggle && selectorView === 'circuits';
+    const isMultiple = selectionMode === 'multiple';
+    const useDeferredConfirm = showFooter || isMultiple;
     const circuitOptions = useMemo(() => (circuits || []).map((circuit) => ({
         ...circuit,
         selection_kind: 'circuit',
@@ -159,9 +167,15 @@ export default function ActivitySelectorPanel({
             itemLabelPlural={itemLabelPlural}
             ungroupedLabel={selectingCircuits ? 'Ungrouped Activity Circuits' : 'Ungrouped'}
             emptyState={getGoalScopeEmptyState(activityGoalScope, itemLabelPlural)}
-            selectionMode="single"
+            selectionMode={selectionMode}
+            selectedActivityIds={useDeferredConfirm ? (selectingCircuits ? pickedCircuitIds : pickedActivityIds) : undefined}
+            extraSelectedCount={useDeferredConfirm ? (selectingCircuits ? pickedActivityIds.length : pickedCircuitIds.length) : 0}
+            onClearExtra={useDeferredConfirm ? () => {
+                setPickedActivityIds([]);
+                setPickedCircuitIds([]);
+            } : undefined}
             allowActivitySelection
-            allowGroupSelection={!selectingCircuits && allowGroupSelection}
+            allowGroupSelection={!selectingCircuits && (isMultiple || Boolean(onSelectGroup)) && allowGroupSelection}
             allowCreateActivity={canCreateCurrentType}
             allowCopyActivity={canCopyCurrentType}
             createActionLabel={selectingCircuits
@@ -173,12 +187,13 @@ export default function ActivitySelectorPanel({
             copyModeDescription={selectingCircuits
                 ? 'select an existing activity circuit to duplicate into a new one.'
                 : 'select an existing activity definition to duplicate into a new one.'}
-            closeOnSelect={closeOnSelect}
+            closeOnSelect={useDeferredConfirm ? false : closeOnSelect}
             initialBrowseGroupId={selectingCircuits ? null : initialBrowseGroupId}
             groupSelectionLabel={groupSelectionLabel}
             groupSelectedLabel={groupSelectedLabel}
-            showFooter={false}
-            variant="panel"
+            confirmLabel={confirmLabel}
+            showFooter={showFooter}
+            variant={variant}
             flatActivityList={Boolean(scopedGoal)}
             onClose={onClose}
             onCancel={onClose}
@@ -202,7 +217,30 @@ export default function ActivitySelectorPanel({
             renderActivityDetails={selectingCircuits
                 ? (circuit) => <CircuitActivityList circuit={circuit} />
                 : renderInstanceLinkDetails}
-            onChange={({ activities: selectedActivities, groups: selectedGroups }) => {
+            onConfirm={useDeferredConfirm ? ({ activityIds }) => {
+                const finalActivityIds = selectingCircuits ? pickedActivityIds : activityIds;
+                const finalCircuitIds = selectingCircuits ? activityIds : pickedCircuitIds;
+                const activityById = new Map((activities || []).map((item) => [item.id, item]));
+                const circuitById = new Map((circuits || []).map((item) => [item.id, item]));
+                finalActivityIds.forEach((id) => {
+                    const item = activityById.get(id);
+                    if (item) onSelectActivity?.(item);
+                });
+                finalCircuitIds.forEach((id) => {
+                    const item = circuitById.get(id);
+                    if (item) onSelectCircuit?.(item);
+                });
+                onClose?.();
+            } : undefined}
+            onChange={useDeferredConfirm ? ({ activityIds }) => {
+                if (selectingCircuits) {
+                    setPickedCircuitIds(activityIds);
+                    if (!isMultiple && activityIds.length > 0) setPickedActivityIds([]);
+                } else {
+                    setPickedActivityIds(activityIds);
+                    if (!isMultiple && activityIds.length > 0) setPickedCircuitIds([]);
+                }
+            } : ({ activities: selectedActivities, groups: selectedGroups }) => {
                 const group = selectedGroups[0];
                 if (!selectingCircuits && group && onSelectGroup) {
                     onSelectGroup(group);

@@ -1,0 +1,5 @@
+.inlineBlock1 {
+    color: var(--color-text-secondary);
+    line-height: 1.5;
+    font-size: 15px; /* one-off: migrated inline style */
+}

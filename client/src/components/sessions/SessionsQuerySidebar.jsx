@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from 'react';
+import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 import SidePaneHeader from '../common/SidePaneHeader';
 import SidePaneHeaderButton from '../common/SidePaneHeaderButton';
 import FilterPickerField from '../common/FilterPickerField';
@@ -88,7 +90,8 @@ function SessionsQuerySidebar({
                     <div className="sessions-query-sidebar-section-header">
                         <h4>Session Heatmap</h4>
                         <label className="sessions-query-checkbox-row sessions-query-checkbox-row-compact">
-                            <input
+                            <Input
+                                unstyled
                                 type="checkbox"
                                 checked={filters.heatmapMode === 'duration'}
                                 onChange={(event) => onUpdateFilters?.({
@@ -101,9 +104,9 @@ function SessionsQuerySidebar({
                     {filters.day && (
                         <div className="sessions-query-selected-day">
                             <span>Showing {formatLiteralDate(filters.day)}</span>
-                            <button type="button" onClick={() => onUpdateFilters?.({ day: null })}>
+                            <Button unstyled type="button" onClick={() => onUpdateFilters?.({ day: null })}>
                                 Show all days
-                            </button>
+                            </Button>
                         </div>
                     )}
                     <SessionCalendarHeatmap
@@ -120,14 +123,15 @@ function SessionsQuerySidebar({
                     </div>
                     <div className="sessions-query-chip-group">
                         {RANGE_PRESET_OPTIONS.map((option) => (
-                            <button
+                            <Button
+                                unstyled
                                 key={option.value}
                                 type="button"
                                 className={`sessions-query-chip ${filters.rangePreset === option.value ? 'active' : ''}`}
                                 onClick={() => onUpdateFilters?.({ rangePreset: option.value })}
                             >
                                 {option.label}
-                            </button>
+                            </Button>
                         ))}
                     </div>
 
@@ -135,7 +139,8 @@ function SessionsQuerySidebar({
                         <div className="sessions-query-date-grid">
                             <label className="sessions-query-field">
                                 <span>Start</span>
-                                <input
+                                <Input
+                                    unstyled
                                     type="date"
                                     value={filters.rangeStart}
                                     onChange={(event) => onUpdateFilters?.({ rangeStart: event.target.value })}
@@ -143,7 +148,8 @@ function SessionsQuerySidebar({
                             </label>
                             <label className="sessions-query-field">
                                 <span>End</span>
-                                <input
+                                <Input
+                                    unstyled
                                     type="date"
                                     value={filters.rangeEnd}
                                     onChange={(event) => onUpdateFilters?.({ rangeEnd: event.target.value })}
@@ -158,7 +164,8 @@ function SessionsQuerySidebar({
                         <h4>Session Duration</h4>
                     </div>
                     <div className="sessions-query-duration-row">
-                        <button
+                        <Button
+                            unstyled
                             type="button"
                             className="sessions-query-duration-operator"
                             onClick={() => onUpdateFilters?.({
@@ -170,10 +177,11 @@ function SessionsQuerySidebar({
                             <span className="sessions-query-duration-operator-label">
                                 {filters.durationOperator === 'gt' ? 'Greater' : 'Less'}
                             </span>
-                        </button>
+                        </Button>
                         <span className="sessions-query-duration-text">than</span>
                         <label className="sessions-query-duration-field">
-                            <input
+                            <Input
+                                unstyled
                                 type="number"
                                 min="0"
                                 step="1"
@@ -183,14 +191,15 @@ function SessionsQuerySidebar({
                             />
                             <span className="sessions-query-duration-unit">minutes</span>
                         </label>
-                        <button
+                        <Button
+                            unstyled
                             type="button"
                             className="sessions-query-clear-inline"
                             onClick={() => onUpdateFilters?.({ durationMinutes: '' })}
                             disabled={!filters.durationMinutes}
                         >
                             Clear
-                        </button>
+                        </Button>
                     </div>
                 </section>
 
@@ -199,7 +208,8 @@ function SessionsQuerySidebar({
                         <h4>Sort</h4>
                     </div>
                     <div className="sessions-query-sort-row">
-                        <button
+                        <Button
+                            unstyled
                             type="button"
                             className="sessions-query-sort-toggle"
                             onClick={() => onUpdateFilters?.({
@@ -209,9 +219,10 @@ function SessionsQuerySidebar({
                             title="Toggle sort field"
                         >
                             {filters.sortBy === 'session_start' ? 'Session Date' : 'Last Modified'}
-                        </button>
+                        </Button>
                         <span className="sessions-query-sort-text">by</span>
-                        <button
+                        <Button
+                            unstyled
                             type="button"
                             className="sessions-query-sort-toggle"
                             onClick={() => onUpdateFilters?.({
@@ -221,7 +232,7 @@ function SessionsQuerySidebar({
                             title="Toggle sort order"
                         >
                             {filters.sortOrder === 'desc' ? 'Newest First' : 'Oldest First'}
-                        </button>
+                        </Button>
                     </div>
                 </section>
 

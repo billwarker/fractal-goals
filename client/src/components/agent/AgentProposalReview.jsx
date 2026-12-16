@@ -1,4 +1,5 @@
 import React from 'react';
+import Button from '../atoms/Button';
 import { formatPreviewValue, getErrorMessage } from './agentChatFormatting';
 import styles from './AgentChatPopover.module.css';
 
@@ -56,8 +57,8 @@ function AgentProposalReview({ proposal, isPending, onDecision, error }) {
                 ))}
                 {proposal.status === 'awaiting_approval' && (
                     <div className={styles.reviewActions}>
-                        <button type="button" disabled={isPending} onClick={() => onDecision('reject')}>Reject</button>
-                        <button type="button" disabled={isPending} onClick={() => onDecision('approve')}>Approve and run</button>
+                        <Button unstyled type="button" disabled={isPending} onClick={() => onDecision('reject')}>Reject</Button>
+                        <Button unstyled type="button" disabled={isPending} onClick={() => onDecision('approve')}>Approve and run</Button>
                     </div>
                 )}
             </article>

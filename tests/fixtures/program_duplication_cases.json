@@ -1,0 +1,162 @@
+{
+  "source": {
+    "start_date": "2026-03-02",
+    "blocks": [
+      {
+        "name": "Base",
+        "start_date": "2026-03-02",
+        "end_date": "2026-03-29T00:00:00Z",
+        "color": "#22c55e",
+        "track_weeks": 1,
+        "week_start_day": 0
+      },
+      {
+        "name": "Peak",
+        "start_date": "2026-03-30",
+        "end_date": null,
+        "color": null
+      }
+    ],
+    "days": [
+      {
+        "name": "Heavy",
+        "day_of_week": [
+          1,
+          4
+        ],
+        "repeat_every_weeks": 2,
+        "scheduled_dates": [
+          "2026-03-10"
+        ],
+        "excluded_dates": [
+          "2026-03-12",
+          null
+        ],
+        "templates": [
+          {
+            "id": "t1",
+            "is_required": false
+          },
+          {
+            "id": "t2",
+            "order": 5
+          },
+          {
+            "name": "no id"
+          }
+        ],
+        "activity_conditions": [
+          {
+            "activity_definition_id": "a1",
+            "tag_ids": [
+              "x"
+            ]
+          },
+          {
+            "activity_definition_id": "a2",
+            "activity_deleted": true
+          }
+        ],
+        "completion_min_templates": 9,
+        "goal_ids": [
+          "g1",
+          "g9"
+        ]
+      },
+      {
+        "name": "Rest",
+        "completion_min_templates": 0
+      }
+    ]
+  },
+  "start_date": "2026-04-06",
+  "program_goal_ids": [
+    "g1"
+  ],
+  "requests": [
+    {
+      "path": "root-1/programs/new-1/blocks",
+      "body": {
+        "name": "Base",
+        "start_date": "2026-04-06",
+        "end_date": "2026-05-03",
+        "color": "#22c55e",
+        "track_weeks": true,
+        "week_start_day": 0
+      }
+    },
+    {
+      "path": "root-1/programs/new-1/blocks",
+      "body": {
+        "name": "Peak",
+        "start_date": "2026-05-04",
+        "end_date": null,
+        "color": null,
+        "track_weeks": false,
+        "week_start_day": null
+      }
+    },
+    {
+      "path": "root-1/programs/new-1/days",
+      "body": {
+        "name": "Heavy",
+        "day_of_week": [
+          1,
+          4
+        ],
+        "repeat_every_weeks": 2,
+        "scheduled_dates": [
+          "2026-04-14"
+        ],
+        "excluded_dates": [
+          "2026-04-16"
+        ],
+        "template_ids": [
+          "t1",
+          "t2"
+        ],
+        "template_configs": [
+          {
+            "template_id": "t1",
+            "is_required": false,
+            "order": 0
+          },
+          {
+            "template_id": "t2",
+            "is_required": true,
+            "order": 5
+          }
+        ],
+        "activity_conditions": [
+          {
+            "activity_definition_id": "a1",
+            "is_required": true,
+            "tag_ids": [
+              "x"
+            ],
+            "tag_match": "contains"
+          }
+        ],
+        "completion_min_templates": 3,
+        "goal_ids": [
+          "g1"
+        ]
+      }
+    },
+    {
+      "path": "root-1/programs/new-1/days",
+      "body": {
+        "name": "Rest",
+        "day_of_week": [],
+        "repeat_every_weeks": 1,
+        "scheduled_dates": [],
+        "excluded_dates": [],
+        "template_ids": [],
+        "template_configs": [],
+        "activity_conditions": [],
+        "completion_min_templates": null,
+        "goal_ids": []
+      }
+    }
+  ]
+}

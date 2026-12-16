@@ -1,5 +1,5 @@
 import React from 'react';
-
+import Button from '../atoms/Button';
 import { FILTER_LABELS } from './visualizations/capabilities';
 import styles from './AnalyticsFilterTray.module.css';
 
@@ -12,7 +12,7 @@ export default function AnalyticsFilterTray({ optionalFilters, isVisible, active
                 const set = active.includes(id);
                 return (
                     <li key={id}>
-                        <button
+                        <Button unstyled
                             type="button"
                             className={`sessions-query-chip ${isVisible(id) ? 'active' : ''}`}
                             aria-pressed={isVisible(id)}
@@ -21,7 +21,7 @@ export default function AnalyticsFilterTray({ optionalFilters, isVisible, active
                             onClick={() => onToggle(id)}
                         >
                             {FILTER_LABELS[id]}
-                        </button>
+                        </Button>
                     </li>
                 );
             })}

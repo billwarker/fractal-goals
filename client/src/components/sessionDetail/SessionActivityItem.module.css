@@ -5,7 +5,7 @@
     background: var(--color-bg-card-alt);
     border: 1px solid var(--color-border);
     border-radius: 6px;
-    padding: 16px;
+    padding: var(--spacing-lg);
     cursor: default;
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
     position: relative;
@@ -26,13 +26,13 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 16px;
+    gap: var(--spacing-lg);
     padding-right: 36px;
 }
 
 .activityHeaderLeft {
     display: flex;
-    gap: 12px;
+    gap: var(--spacing-md);
     align-items: center;
     flex: 1 1 auto;
     min-width: 0;
@@ -41,17 +41,17 @@
 .reorderButtons {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--spacing-2xs);
 }
 
 .reorderButton {
     background: var(--color-bg-input);
     border: 1px solid var(--color-border);
-    border-radius: 3px;
+    border-radius: var(--border-radius-sm);
     color: var(--color-brand-success);
     cursor: pointer;
-    font-size: 12px;
-    padding: 2px 6px;
+    font-size: var(--font-size-xs);
+    padding: var(--spacing-2xs) 6px;
     line-height: 1;
     width: 24px;
     height: 18px;
@@ -68,19 +68,19 @@
 
 .activitySessionIndex {
     color: var(--color-text-muted);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: 700;
     line-height: 1;
     text-align: center;
-    padding-top: 4px;
+    padding-top: var(--spacing-xs);
     min-width: 24px;
 }
 
 .dragHandle {
     cursor: grab;
-    padding: 4px 8px;
+    padding: var(--spacing-xs) var(--spacing-sm);
     color: var(--color-text-muted);
-    font-size: 14px;
+    font-size: var(--font-size-md);
     display: flex;
     align-items: center;
 }
@@ -98,7 +98,7 @@
 
 .activityName {
     font-weight: bold;
-    font-size: 16px;
+    font-size: var(--font-size-lg);
     color: var(--color-brand-success);
     overflow-wrap: break-word;
     word-break: normal;
@@ -110,7 +110,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 8px;
+    gap: var(--spacing-xs) var(--spacing-sm);
     min-width: 0;
 }
 
@@ -132,7 +132,7 @@
 }
 
 .activityLabel {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
     font-weight: normal;
 }
@@ -141,9 +141,9 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
-    margin-top: 2px;
+    margin-top: var(--spacing-2xs);
     flex-wrap: wrap;
 }
 
@@ -161,7 +161,7 @@
 }
 
 .activityDescription {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
     min-width: 0;
     max-width: 100%;
@@ -184,7 +184,7 @@
 .activityHeaderRight {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
+    gap: var(--spacing-sm);
     flex: 0 0 auto;
     min-width: max-content;
 }
@@ -196,10 +196,10 @@
     appearance: none;
     background: var(--color-bg-input);
     border: 1px solid var(--color-border);
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
     color: var(--color-text-muted);
     cursor: pointer;
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     line-height: 1;
     height: 28px;
     width: 28px;
@@ -230,7 +230,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 8px;
+    gap: var(--spacing-sm);
     min-width: 0;
 }
 
@@ -246,7 +246,7 @@
 .timerMetaColumn {
     display: flex;
     flex-direction: row;
-    gap: 8px;
+    gap: var(--spacing-sm);
     min-width: 0;
     align-items: flex-end;
     flex-wrap: nowrap;
@@ -272,7 +272,7 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 8px;
+    gap: var(--spacing-sm);
     width: 100%;
     min-width: 0;
 }
@@ -284,7 +284,7 @@
 .timerFieldContainer {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--spacing-2xs);
     min-width: 0;
     position: relative;
 }
@@ -316,12 +316,12 @@
     height: 14px;
     padding: 0;
     border: 1px solid var(--color-border);
-    border-radius: 3px;
+    border-radius: var(--border-radius-sm);
     background: var(--color-bg-secondary);
     color: var(--color-text-muted);
     cursor: pointer;
     font-family: var(--font-family-mono);
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     line-height: 1;
 }
 
@@ -334,12 +334,12 @@
 }
 
 .timerInput {
-    padding: 4px 6px;
+    padding: var(--spacing-xs) 6px;
     background: var(--color-bg-input);
     border: 1px solid var(--color-border);
-    border-radius: 3px;
+    border-radius: var(--border-radius-sm);
     color: var(--color-text-primary);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     width: 138px;
     font-family: var(--font-family-mono);
     min-width: 0;
@@ -351,9 +351,9 @@
     top: calc(100% + 5px);
     left: 0;
     width: 176px;
-    padding: 6px 6px 7px;
+    padding: 6px 6px var(--spacing-sm);
     border: 1px solid var(--color-border);
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
     background: var(--color-bg-secondary);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
 }
@@ -361,6 +361,11 @@
 .timeAdjustmentPanelEnd {
     left: auto;
     right: 0;
+}
+
+.timeAdjustmentPanelPortal {
+    z-index: var(--z-modal-top, 6000);
+    right: auto;
 }
 
 .timeAdjustmentControls {
@@ -372,26 +377,26 @@
 .timeAdjustmentInput {
     min-width: 0;
     flex: 1 1 auto;
-    padding: 4px 6px;
+    padding: var(--spacing-xs) 6px;
     border: 1px solid var(--color-border);
-    border-radius: 3px;
+    border-radius: var(--border-radius-sm);
     background: var(--color-bg-input);
     color: var(--color-text-primary);
     font-family: var(--font-family-mono);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
 }
 
 .timeAdjustmentApplyButton {
     appearance: none;
     flex: 0 0 auto;
-    padding: 4px 7px;
+    padding: var(--spacing-xs) var(--spacing-sm);
     border: 1px solid var(--color-border);
-    border-radius: 3px;
+    border-radius: var(--border-radius-sm);
     background: var(--color-bg-input);
     color: var(--color-text-secondary);
     cursor: pointer;
     font: inherit;
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
 }
 
 .timeAdjustmentApplyButton:hover,
@@ -402,8 +407,8 @@
 }
 
 .timeAdjustmentValidation {
-    margin-top: 5px;
-    padding-left: 2px;
+    margin-top: var(--spacing-xs);
+    padding-left: var(--spacing-2xs);
     color: color-mix(in srgb, var(--color-brand-danger) 78%, var(--color-text-secondary));
     font-family: var(--font-family-mono);
     font-size: 9px;
@@ -417,7 +422,7 @@
 
 .timerValidationError {
     color: var(--color-brand-danger);
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     line-height: 1.2;
     max-width: 138px;
 }
@@ -432,13 +437,13 @@
     gap: 10px;
     width: max-content;
     max-width: min(440px, calc(100vw - 48px));
-    padding: 6px 8px;
+    padding: 6px var(--spacing-sm);
     border: 1px solid color-mix(in srgb, var(--color-brand-danger) 55%, var(--color-border));
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
     background: var(--color-bg-card-alt);
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
     color: var(--color-brand-danger);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     line-height: 1.5;
     opacity: 1;
     transform: translateY(0);
@@ -493,7 +498,7 @@
     margin: -2px -3px -2px 0;
     padding: 0;
     border: 0;
-    border-radius: 3px;
+    border-radius: var(--border-radius-sm);
     background: transparent;
     color: var(--color-text-muted);
     cursor: pointer;
@@ -514,9 +519,9 @@
     position: absolute;
     top: 100%;
     left: 0;
-    margin-top: 8px;
+    margin-top: var(--spacing-sm);
     color: var(--color-text-muted);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-style: italic;
     font-weight: normal;
     line-height: 1.2;
@@ -530,11 +535,11 @@
 }
 
 .durationDisplay {
-    padding: 4px 6px;
+    padding: var(--spacing-xs) 6px;
     background: var(--color-bg-input);
     border: 1px solid var(--color-border);
-    border-radius: 3px;
-    font-size: 11px;
+    border-radius: var(--border-radius-sm);
+    font-size: var(--font-size-2xs);
     font-weight: var(--font-weight-normal);
     font-family: var(--font-family-mono);
     font-variant-numeric: tabular-nums;
@@ -557,14 +562,14 @@
 .startButton {
     background: var(--color-brand-primary);
     border: none;
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
     color: white;
     cursor: pointer;
-    font-size: 14px;
+    font-size: var(--font-size-md);
     padding: 6px 10px;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--spacing-xs);
     margin-top: 0;
     justify-content: center;
     width: auto;
@@ -573,14 +578,14 @@
 .stopButton {
     background: var(--color-brand-danger);
     border: none;
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
     color: white;
     cursor: pointer;
-    font-size: 14px;
+    font-size: var(--font-size-md);
     padding: 6px 10px;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--spacing-xs);
     margin-top: 14px;
 }
 
@@ -594,27 +599,27 @@
     /* Button's .sm raises min-height to 44px on coarse pointers; the desktop
        timer row is fixed at 26px and the mobile block below restores tap size. */
     min-height: 26px;
-    padding: 0 8px;
-    border-radius: 3px;
-    font-size: 11px;
-    gap: 4px;
+    padding: 0 var(--spacing-sm);
+    border-radius: var(--border-radius-sm);
+    font-size: var(--font-size-2xs);
+    gap: var(--spacing-xs);
 }
 
 /* Tighten the icon slot Button renders around the check badge. */
 .timerCompletionButton > span:first-child {
-    margin-right: 4px;
+    margin-right: var(--spacing-xs);
 }
 
 .completedBadge {
     background: color-mix(in srgb, var(--color-brand-success) 10%, transparent);
     color: var(--color-brand-success);
     border: 1px solid var(--color-brand-success);
-    border-radius: 4px;
-    font-size: 12px;
+    border-radius: var(--border-radius-sm);
+    font-size: var(--font-size-xs);
     padding: 6px 10px;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--spacing-xs);
     margin-top: 0;
     font-weight: bold;
     cursor: default;
@@ -625,14 +630,14 @@
 .resetButton {
     background: transparent;
     border: 1px solid var(--color-text-muted);
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
     color: var(--color-text-muted);
     cursor: pointer;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     padding: 6px 10px;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--spacing-xs);
     margin-top: 0;
     justify-content: center;
     width: auto;
@@ -645,9 +650,9 @@
 .completedBadge {
     width: 100%;
     height: 26px;
-    padding: 0 8px;
-    border-radius: 3px;
-    font-size: 11px;
+    padding: 0 var(--spacing-sm);
+    border-radius: var(--border-radius-sm);
+    font-size: var(--font-size-2xs);
 }
 
 .deleteButton {
@@ -658,21 +663,21 @@
 }
 
 .contentArea {
-    margin-top: 15px;
+    margin-top: var(--spacing-lg);
     padding-left: 36px;
 }
 
 .progressExcluded {
-    margin: 3px 0 0;
+    margin: var(--spacing-2xs) 0 0;
     color: var(--color-text-muted);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-style: italic;
 }
 
 .setsContainer {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .setRow {
@@ -680,8 +685,8 @@
     gap: 10px;
     align-items: center;
     background: var(--color-bg-input);
-    padding: 8px;
-    border-radius: 4px;
+    padding: var(--spacing-sm);
+    border-radius: var(--border-radius-sm);
     border: 1px solid transparent;
     cursor: pointer;
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
@@ -723,7 +728,7 @@
 }
 
 .setYield {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 600;
     color: var(--color-text-secondary);
     white-space: nowrap;
@@ -736,22 +741,22 @@
 .setNumber {
     width: 30px;
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: bold;
 }
 
 .splitContainer {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 4px 8px;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-xs) var(--spacing-sm);
     background: var(--color-bg-input);
-    border-radius: 3px;
+    border-radius: var(--border-radius-sm);
     border: 1px solid var(--color-border);
 }
 
 .splitLabel {
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-secondary);
     font-weight: bold;
     min-width: 50px;
@@ -760,7 +765,7 @@
 .metricInputContainer {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--spacing-md);
     flex-wrap: nowrap;
     min-width: 0;
     max-width: 100%;
@@ -769,7 +774,7 @@
 .metricValueControl {
     display: inline-flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--spacing-xs);
     min-width: 0;
 }
 
@@ -778,25 +783,25 @@
 }
 
 .metricLabel {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
     white-space: nowrap;
 }
 
 .metricLabelLarge {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
     white-space: normal;
 }
 
 .metricInput {
     width: 60px;
-    padding: 4px;
+    padding: var(--spacing-xs);
     background: var(--color-bg-input);
     border: 1px solid var(--color-border);
     color: var(--color-text-primary);
-    border-radius: 4px;
-    font-size: 13px;
+    border-radius: var(--border-radius-sm);
+    font-size: var(--font-size-sm);
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
     max-width: 100%;
 }
@@ -809,25 +814,25 @@
 
 .metricInputSmall {
     width: 50px;
-    padding: 3px;
-    font-size: 11px;
+    padding: var(--spacing-2xs);
+    font-size: var(--font-size-2xs);
 }
 
 .metricInputLarge {
     width: 80px;
     padding: 6px;
-    font-size: 15px;
+    font-size: var(--font-size-base);
 }
 
 .metricInputXLarge {
     width: 100px;
-    padding: 8px;
-    font-size: 18px;
+    padding: var(--spacing-sm);
+    font-size: var(--font-size-xl);
     font-weight: bold;
 }
 
 .metricUnit {
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
 }
 
@@ -849,7 +854,7 @@
 
 
 .metricUnitLarge {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     white-space: nowrap;
     overflow-wrap: anywhere;
@@ -857,13 +862,13 @@
 }
 
 .metricInlineProgress {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: 600;
     white-space: nowrap;
 }
 
 .metricMetaLarge .metricInlineProgress {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     line-height: 1;
 }
 
@@ -880,13 +885,13 @@
 }
 
 .metricInlinePrevious {
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-secondary);
     white-space: nowrap;
 }
 
 .metricMetaLarge .metricInlinePrevious {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     line-height: 1;
 }
 
@@ -906,10 +911,10 @@
     background: var(--color-bg-input);
     border: 1px dashed var(--color-border);
     color: var(--color-text-secondary);
-    padding: 6px 12px;
-    border-radius: 4px;
+    padding: 6px var(--spacing-md);
+    border-radius: var(--border-radius-sm);
     cursor: pointer;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
 }
 
 .singleMetricsContainer {
@@ -922,18 +927,18 @@
 .singleMetricsContainerColumn {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--spacing-lg);
 }
 
 .singleMetricGroup {
     background: var(--color-bg-input);
-    padding: 12px;
+    padding: var(--spacing-md);
     border-radius: 6px;
     border: 1px solid var(--color-border);
 }
 
 .singleMetricGroupTitle {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     font-weight: bold;
     margin-bottom: 10px;
@@ -949,12 +954,12 @@
 
 .noMetricsMessage {
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-style: italic;
 }
 
 .notesSection {
-    margin-top: 15px;
+    margin-top: var(--spacing-lg);
 }
 
 .notesTimelineContainer {
@@ -964,9 +969,9 @@
 .cascadeButtonsContainer {
     display: flex;
     flex: 0 0 auto;
-    gap: 8px;
+    gap: var(--spacing-sm);
     align-items: center;
-    padding-left: 12px;
+    padding-left: var(--spacing-md);
     border-left: 1px solid var(--color-border);
 }
 
@@ -1005,7 +1010,7 @@
     .timerMetaColumn {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        gap: 8px;
+        gap: var(--spacing-sm);
         align-items: stretch;
         width: 100%;
     }
@@ -1021,7 +1026,7 @@
     .timerActionColumn {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
-        gap: 8px;
+        gap: var(--spacing-sm);
         align-items: stretch;
         width: 100%;
     }
@@ -1043,7 +1048,7 @@
         min-height: 36px;
         width: 100%;
         flex-basis: auto;
-        font-size: 13px;
+        font-size: var(--font-size-sm);
     }
 
     /* The grid above owns sizing here; drop the fixed desktop slot. */
@@ -1056,8 +1061,8 @@
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto;
         align-items: start;
-        column-gap: 8px;
-        row-gap: 8px;
+        column-gap: var(--spacing-sm);
+        row-gap: var(--spacing-sm);
     }
 
     .setNumber {
@@ -1071,7 +1076,7 @@
         grid-row: 1;
         flex-direction: column;
         align-items: stretch;
-        gap: 12px;
+        gap: var(--spacing-md);
     }
 
     .setTrailingControls {
@@ -1079,7 +1084,7 @@
         grid-row: 2;
         align-items: center;
         justify-content: flex-end;
-        gap: 8px;
+        gap: var(--spacing-sm);
         margin-left: 0;
     }
 
@@ -1102,7 +1107,7 @@
         display: grid;
         grid-template-columns: minmax(72px, max-content) minmax(0, 1fr) auto;
         width: 100%;
-        column-gap: 12px;
+        column-gap: var(--spacing-md);
         row-gap: 6px;
         align-items: center;
     }
@@ -1116,6 +1121,7 @@
     }
 
     .metricInput {
+        box-sizing: border-box;
         width: 100%;
         min-width: 0;
         max-width: none;
@@ -1151,7 +1157,7 @@
         width: 100%;
         flex-direction: column;
         align-items: stretch;
-        gap: 8px;
+        gap: var(--spacing-sm);
     }
 
     .splitLabel {
@@ -1169,11 +1175,11 @@
 
     .contentArea {
         padding-left: 0;
-        margin-top: 12px;
+        margin-top: var(--spacing-md);
     }
 
     .singleMetricsContainer {
-        gap: 12px;
+        gap: var(--spacing-md);
     }
 
     .singleMetricGroup {
@@ -1184,7 +1190,7 @@
 
 @media (max-width: 768px) {
     .activityCard {
-        padding: 12px;
+        padding: var(--spacing-md);
     }
 }
 
@@ -1198,7 +1204,7 @@
 .progressSummary {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: var(--spacing-2xs);
     min-width: 0;
 }
 
@@ -1214,15 +1220,15 @@
 
 /* Planned values (prescriptions) are reference-only guidance beside progress. */
 .plannedValue {
-    margin-left: 4px;
-    font-size: 11px;
+    margin-left: var(--spacing-xs);
+    font-size: var(--font-size-2xs);
     color: var(--color-text-secondary);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
 
 .metricMetaLarge .plannedValue {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     line-height: 1;
 }
 
@@ -1239,7 +1245,7 @@
 
 .planNote {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-style: italic;
     color: var(--color-text-secondary);
 }
@@ -1267,7 +1273,7 @@
 @media (max-width: 768px) {
     :global([data-session-detail-content]) .activityCard {
         min-width: 0;
-        padding: 12px 0;
+        padding: var(--spacing-md) 0;
         border-width: 1px 0;
         border-radius: 0;
         box-shadow: none;
@@ -1292,7 +1298,7 @@
     }
 
     :global([data-session-detail-content]) .activityHeader {
-        padding-inline: 8px;
+        padding-inline: var(--spacing-sm);
         min-width: 0;
     }
 
@@ -1307,7 +1313,7 @@
     :global([data-session-detail-content]) .timerMetaColumn {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(64px, 0.6fr);
         align-items: start;
-        gap: 8px;
+        gap: var(--spacing-sm);
     }
 
     :global([data-session-detail-content]) .timerFieldContainer > .timerLabel {
@@ -1333,14 +1339,15 @@
 
     :global([data-session-detail-content]) .setRow {
         position: relative;
-        padding: 8px;
+        padding: var(--spacing-sm);
         border-width: 1px 0;
         border-radius: 0;
         min-width: 0;
     }
 
+    /* One width for "#1" and "#10", so each set's fields start in the same place. */
     :global([data-session-detail-content]) .setNumber {
-        width: auto;
+        width: 1.75rem;
         min-width: 0;
     }
 
@@ -1353,17 +1360,17 @@
     }
 
     :global([data-session-detail-content]) .singleMetricGroup {
-        padding-inline: 8px;
+        padding-inline: var(--spacing-sm);
     }
 
     :global([data-session-detail-content]) .singleMetricsContainer {
-        padding-inline: 8px;
+        padding-inline: var(--spacing-sm);
         flex-direction: column;
         align-items: stretch;
     }
 
     :global([data-session-detail-content]) .contentArea > .planNote {
-        padding-inline: 8px;
+        padding-inline: var(--spacing-sm);
         min-width: 0;
     }
 
@@ -1384,7 +1391,7 @@
     :global([data-session-detail-content]) .metricInputContainer {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(96px, 1fr);
-        gap: 6px 8px;
+        gap: 6px var(--spacing-sm);
         width: 100%;
         min-width: 0;
     }
@@ -1404,9 +1411,10 @@
         min-width: 0;
     }
 
+    /* Shrinks with its column (with the +− keys beside it), so the unit beside it is never covered. */
     :global([data-session-detail-content]) .metricInput {
         width: 100%;
-        min-width: 96px;
+        min-width: 0;
         max-width: 100%;
     }
 
@@ -1419,7 +1427,7 @@
         grid-row: 2;
         min-width: 0;
         max-width: 100%;
-        gap: 4px 8px;
+        gap: var(--spacing-xs) var(--spacing-sm);
     }
 
     :global([data-session-detail-content]) .metricMeta > span,
@@ -1435,8 +1443,9 @@
 /* Three mobile columns keep units beside their field; comparison hints own
    the supporting row below. Desktop retains its existing metadata grouping. */
 @media (max-width: 768px) {
+    /* A fixed unit column (not max-content) keeps every row's and set's values in line. */
     :global([data-session-detail-content]) .metricInputContainer {
-        grid-template-columns: minmax(0, 1fr) minmax(96px, 1.2fr) minmax(0, 0.65fr);
+        grid-template-columns: minmax(0, 1fr) minmax(88px, 1.2fr) 3rem;
         align-items: center;
     }
 
@@ -1461,7 +1470,7 @@
         grid-column: 1 / -1;
         grid-row: 2;
         flex-wrap: wrap;
-        gap: 4px 8px;
+        gap: var(--spacing-xs) var(--spacing-sm);
         min-width: 0;
     }
 

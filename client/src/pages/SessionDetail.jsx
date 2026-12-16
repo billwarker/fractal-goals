@@ -11,6 +11,7 @@ import styles from './SessionDetail.module.css';
 import '../App.css';
 import StatusState from '../components/common/StatusState';
 import useIsMobile from '../hooks/useIsMobile';
+import { useSoftKeyboardVisible } from '../hooks/useKeyboardAssist';
 import { useSessionDetailController } from '../hooks/useSessionDetailController';
 import { isQuickSession } from '../utils/sessionRuntime';
 import useExpandedProgressChart, { ProgressChartExpansionContext } from '../components/sessionDetail/useExpandedProgressChart';
@@ -43,6 +44,7 @@ function SessionDetailContent() {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const isMobile = useIsMobile();
+    const keyboardVisible = useSoftKeyboardVisible();
     const onboarding = useOptionalOnboarding();
     const appliedActivityTargetRef = useRef(null);
     const {
@@ -337,7 +339,8 @@ function SessionDetailContent() {
 
             {saveStatusIndicator}
 
-            {isMobile && (
+            {/* The dock steps aside while the keyboard is up. */}
+            {isMobile && !keyboardVisible && (
                 <SessionDetailMobileDock
                     sidePaneMode={sidePaneMode}
                     onModeSelect={(modeOption) => {

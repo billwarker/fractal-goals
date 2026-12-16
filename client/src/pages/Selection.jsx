@@ -20,6 +20,7 @@ import useIsMobile from '../hooks/useIsMobile';
 import { formatError } from '../utils/mutationNotify';
 import notify from '../utils/notify';
 import { useGuardedLogout } from '../offline/OutboxContext';
+import Button from '../components/atoms/Button';
 
 /**
  * Selection Page - Fractal Goal Selection
@@ -236,12 +237,12 @@ function Selection({ onOpenSettings = null }) {
     return (
         <div className={`${styles.container} page-reveal`}>
             {isAuthenticated && user?.is_admin && (
-                <button
+                <Button unstyled
                     onClick={() => navigate('/admin')}
                     className={styles.adminTopButton}
                 >
                     ADMIN
-                </button>
+                </Button>
             )}
 
             {/* Top Center Display */}
@@ -279,13 +280,13 @@ function Selection({ onOpenSettings = null }) {
                         </div>
                         <div className={styles.profileActions}>
                             {onOpenSettings && (
-                                <button type="button" onClick={onOpenSettings} className={styles.profileButton}>
+                                <Button unstyled type="button" onClick={onOpenSettings} className={styles.profileButton}>
                                     SETTINGS
-                                </button>
+                                </Button>
                             )}
-                            <button type="button" onClick={logout} className={styles.profileButton}>
+                            <Button unstyled type="button" onClick={logout} className={styles.profileButton}>
                                 LOGOUT
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 )}
@@ -316,13 +317,13 @@ function Selection({ onOpenSettings = null }) {
                                     {/* The title is the card's one button; its hit area stretches over the card,
                                         so the delete button can sit on top without nesting controls. */}
                                     <h3 className={styles.cardTitle}>
-                                        <button
+                                        <Button unstyled
                                             type="button"
                                             className={styles.cardOpen}
                                             onClick={() => handleSelectRoot(fractal.id)}
                                         >
                                             {fractal.name}
-                                        </button>
+                                        </Button>
                                     </h3>
                                     {/* The icon below carries the level's colour; the label stays in text ink. */}
                                     <div className={styles.cardType}>
@@ -341,14 +342,14 @@ function Selection({ onOpenSettings = null }) {
                                 <div className={styles.cardFooter}>
                                     <div>Created: {formatDate(fractal.created_at)}</div>
                                 </div>
-                                <button
+                                <Button unstyled
                                     className={styles.deleteBtn}
                                     onClick={(e) => handleDeleteClick(e, fractal)}
                                     title="Delete Fractal"
                                     aria-label="Delete fractal"
                                 >
                                     <CloseIcon size={14} />
-                                </button>
+                                </Button>
                             </div>
                         );
                     })()

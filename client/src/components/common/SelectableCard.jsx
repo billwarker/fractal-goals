@@ -1,5 +1,5 @@
 import React from 'react';
-
+import Button from '../atoms/Button';
 import styles from './SelectableCard.module.css';
 
 function SelectableCard({
@@ -10,7 +10,7 @@ function SelectableCard({
     centered = false,
 }) {
     return (
-        <button
+        <Button unstyled
             type="button"
             onClick={onClick}
             className={[
@@ -21,7 +21,7 @@ function SelectableCard({
             ].filter(Boolean).join(' ')}
         >
             {children}
-        </button>
+        </Button>
     );
 }
 

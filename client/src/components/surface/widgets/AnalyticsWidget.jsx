@@ -12,6 +12,7 @@ import useGoalAnalyticsRead from '../../analytics/useGoalAnalyticsRead';
 import AnalyticsEvidenceNotice from '../../analytics/AnalyticsEvidenceNotice';
 import SavedViewChart from '../../analytics/SavedViewChart';
 import useContainerDensity from '../../analytics/useContainerDensity';
+import Select from '../../atoms/Select';
 
 const EMPTY = [];
 
@@ -51,7 +52,7 @@ export function AnalyticsWidgetHeaderControls({ state, onStateChange, sharedData
         <label className="surface-analytics-header-picker" data-no-panel-drag="true">
             <span>Saved view</span>
             <span className="surface-analytics-header-select-wrap">
-                <select
+                <Select unstyled
                     className="surface-analytics-header-select select-custom-arrow"
                     aria-label="Saved analytics view"
                     value={savedViewId}
@@ -66,7 +67,7 @@ export function AnalyticsWidgetHeaderControls({ state, onStateChange, sharedData
                     {(analyticsViewItems || []).map((view) => (
                         <option key={view.id} value={view.id}>{view.name}</option>
                     ))}
-                </select>
+                </Select>
             </span>
         </label>
     );

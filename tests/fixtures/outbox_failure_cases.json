@@ -1,0 +1,23 @@
+{
+  "description": "How a queued change's failed send is handled, shared by client/src/offline/outboxTransport.js and apple/FractalKit/Sources/FractalSync. `response` null is no answer at all (no signal, a timeout). `verdict`: retry later, pause until signed in again, or reject for review. `op_specific`: the failure is about this change, so other sessions' changes may go ahead of it. `counts`: it counts toward giving up.",
+  "cases": [
+    {"name": "no answer", "response": null, "verdict": "retry", "op_specific": false, "counts": false},
+    {"name": "signed out", "response": {"status": 401, "method": "put", "url": "/r/goals/g"}, "verdict": "auth", "op_specific": false, "counts": false},
+    {"name": "app too old", "response": {"status": 426, "code": "client_update_required", "method": "put", "url": "/r/goals/g"}, "verdict": "auth", "op_specific": false, "counts": false},
+    {"name": "another session in progress", "response": {"status": 409, "code": "active_session_exists", "method": "post", "url": "/r/sessions"}, "verdict": "retry", "op_specific": true, "counts": false},
+    {"name": "the same code elsewhere is a rejection", "response": {"status": 409, "code": "active_session_exists", "method": "put", "url": "/r/sessions/s"}, "verdict": "reject", "op_specific": false, "counts": false},
+    {"name": "retry still being applied", "response": {"status": 409, "code": "idempotency_in_flight", "method": "put", "url": "/r/goals/g"}, "verdict": "retry", "op_specific": true, "counts": false},
+    {"name": "timed out at the proxy", "response": {"status": 504, "method": "put", "url": "/r/goals/g"}, "verdict": "retry", "op_specific": false, "counts": false},
+    {"name": "rate limited", "response": {"status": 429, "method": "put", "url": "/r/goals/g"}, "verdict": "retry", "op_specific": false, "counts": false},
+    {"name": "request timeout", "response": {"status": 408, "method": "put", "url": "/r/goals/g"}, "verdict": "retry", "op_specific": false, "counts": false},
+    {"name": "bad gateway", "response": {"status": 502, "method": "put", "url": "/r/goals/g"}, "verdict": "retry", "op_specific": false, "counts": false},
+    {"name": "unavailable", "response": {"status": 503, "method": "put", "url": "/r/goals/g"}, "verdict": "retry", "op_specific": false, "counts": false},
+    {"name": "server error caused by the change", "response": {"status": 500, "method": "put", "url": "/r/goals/g"}, "verdict": "retry", "op_specific": true, "counts": true},
+    {"name": "refused as invalid", "response": {"status": 400, "method": "put", "url": "/r/goals/g"}, "verdict": "reject", "op_specific": false, "counts": false},
+    {"name": "gone", "response": {"status": 404, "method": "put", "url": "/r/goals/g"}, "verdict": "reject", "op_specific": false, "counts": false},
+    {"name": "conflict", "response": {"status": 409, "code": "tag_name_taken", "method": "post", "url": "/r/activity-tags"}, "verdict": "reject", "op_specific": false, "counts": false},
+    {"name": "a failed sign-in renewal", "response": {"status": 400, "method": "post", "url": "/auth/token/refresh"}, "verdict": "auth", "op_specific": false, "counts": false},
+    {"name": "a failed CSRF check", "response": {"status": 403, "error": "CSRF token missing", "method": "put", "url": "/r/goals/g"}, "verdict": "auth", "op_specific": false, "counts": false},
+    {"name": "forbidden", "response": {"status": 403, "error": "Not allowed", "method": "put", "url": "/r/goals/g"}, "verdict": "reject", "op_specific": false, "counts": false}
+  ]
+}

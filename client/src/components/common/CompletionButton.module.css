@@ -16,7 +16,7 @@
 }
 
 .status {
-    gap: 8px;
+    gap: var(--spacing-sm);
     cursor: default;
 }
 

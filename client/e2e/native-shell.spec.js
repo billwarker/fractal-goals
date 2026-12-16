@@ -22,6 +22,7 @@ async function openShell(page, baseURL, deviceName = 'Other Mac') {
     await page.addInitScript(([apiUrl, name]) => {
         globalThis.__FRACTAL_SHELL__ = {
             platform: 'macos', build: 1, apiUrl, appUrl: 'https://my.fractalgoals.com', deviceName: name,
+            capabilities: ['menus', 'menuBarTimer', 'reminders'],
             invoke: (command, args) => globalThis.__shellInvoke(command, args),
             onMenu: (choose) => {
                 globalThis.__chooseFromMenu = choose;

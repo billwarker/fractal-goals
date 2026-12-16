@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 import ActivityPickerHeader from './ActivityPickerHeader';
 import { ActivityPickerActivityRow, ActivityPickerGroupCard } from './ActivityPickerRows';
 import {
@@ -10,6 +12,7 @@ import {
     isActivityPickerEmpty,
     resolveActivityPickerBrowseState,
     toSelectionSet,
+    toggleActivitySelection,
     toggleGroupSelection,
 } from './activityPickerUtils';
 import styles from './ActivityPicker.module.css';
@@ -50,6 +53,8 @@ function ActivityPicker({
     groupSelectionLabel = 'Link Group',
     groupSelectedLabel = 'Linked',
     counts = {},
+    extraSelectedCount = 0,
+    onClearExtra,
     onChange,
     onConfirm,
     onCancel,
@@ -107,20 +112,7 @@ function ActivityPicker({
             return;
         }
 
-        let nextActivityIds;
-        if (isSingleSelect) {
-            nextActivityIds = pendingActivityIds.has(activity.id) && pendingActivityIds.size === 1
-                ? new Set()
-                : new Set([activity.id]);
-        } else {
-            nextActivityIds = new Set(pendingActivityIds);
-            if (nextActivityIds.has(activity.id)) {
-                nextActivityIds.delete(activity.id);
-            } else {
-                nextActivityIds.add(activity.id);
-            }
-        }
-
+        const nextActivityIds = toggleActivitySelection(pendingActivityIds, activity.id, isSingleSelect);
         setPendingActivityIds(nextActivityIds);
         publishChange(nextActivityIds, pendingGroupIds);
 
@@ -154,8 +146,9 @@ function ActivityPicker({
         const nextGroupIds = new Set();
         setPendingActivityIds(nextActivityIds);
         setPendingGroupIds(nextGroupIds);
+        onClearExtra?.();
         publishChange(nextActivityIds, nextGroupIds);
-    }, [publishChange]);
+    }, [onClearExtra, publishChange]);
 
     const handleConfirm = useCallback(() => {
         onConfirm?.({
@@ -214,10 +207,12 @@ function ActivityPicker({
         }
     };
 
-    const totalSelected = pendingActivityIds.size + pendingGroupIds.size;
-    const selectedSummary = formatActivityPickerSelectionSummary(
-        pendingActivityIds.size, pendingGroupIds.size, itemLabelSingular, itemLabelPlural
-    );
+    const totalSelected = pendingActivityIds.size + pendingGroupIds.size + extraSelectedCount;
+    const selectedSummary = extraSelectedCount > 0
+        ? (totalSelected === 0 ? 'None selected' : `${totalSelected} selected`)
+        : formatActivityPickerSelectionSummary(
+            pendingActivityIds.size, pendingGroupIds.size, itemLabelSingular, itemLabelPlural
+        );
 
     useEffect(() => {
         if (!registerFooterActions) {
@@ -307,8 +302,8 @@ function ActivityPicker({
     });
 
     return (
-        <div className={`${styles.picker} ${variant === 'panel' ? styles.panel : ''}`}>
-            <div className={styles.body}>
+        <div className={`${styles.picker} ${variant === 'panel' ? styles.panel : ''}`} data-parity-region="activity-picker">
+            <div className={styles.stickyHeader}>
                 {showHeader && (
                     <ActivityPickerHeader
                         headerLeading={headerLeading}
@@ -324,14 +319,19 @@ function ActivityPicker({
                 )}
 
                 {showSearch && (
-                    <input
+                    <Input
+                        unstyled
                         className={styles.searchInput}
                         value={searchText}
                         onChange={(event) => setSearchText(event.target.value)}
                         onKeyDown={handleSearchKeyDown}
                         placeholder={searchPlaceholder}
+                        aria-label={searchPlaceholder}
                     />
                 )}
+            </div>
+
+            <div className={styles.body}>
 
                 {isSearching ? (
                     <div className={styles.activityList}>
@@ -378,25 +378,26 @@ function ActivityPicker({
                         <div className={styles.divider} />
                         <div className={styles.primaryActions}>
                             {allowCreateActivity && (
-                                <button type="button" className={styles.secondaryAction} onClick={handleCreateActivityClick}>
+                                <Button unstyled type="button" className={styles.secondaryAction} onClick={handleCreateActivityClick}>
                                     {createFromSearch.mode === 'none'
                                         ? createActionLabel
                                         : `${createActionLabel} "${createFromSearch.seedName}"`}
-                                </button>
+                                </Button>
                             )}
                             {allowCopyActivity && (
-                                <button
+                                <Button
+                                    unstyled
                                     type="button"
                                     className={`${styles.secondaryAction} ${isCopyMode ? styles.secondaryActionActive : ''}`}
                                     onClick={handleToggleCopyMode}
                                 >
                                     {isCopyMode ? cancelCopyActionLabel : copyActionLabel}
-                                </button>
+                                </Button>
                             )}
                             {allowCreateGroup && (
-                                <button type="button" className={styles.secondaryAction} onClick={onCreateGroup}>
+                                <Button unstyled type="button" className={styles.secondaryAction} onClick={onCreateGroup}>
                                     + Create New Group
-                                </button>
+                                </Button>
                             )}
                             {extraActions}
                         </div>
@@ -408,27 +409,29 @@ function ActivityPicker({
                 <div className={styles.footer}>
                     <div className={styles.footerSummary}>{selectedSummary}</div>
                     <div className={styles.footerActions}>
-                        <button
+                        <Button
+                            unstyled
                             type="button"
                             className={styles.clearButton}
                             onClick={handleClear}
                             disabled={totalSelected === 0}
                         >
                             {clearLabel}
-                        </button>
+                        </Button>
                         {onCancel && (
-                            <button type="button" className={styles.cancelButton} onClick={onCancel}>
+                            <Button unstyled type="button" className={styles.cancelButton} onClick={onCancel}>
                                 {cancelLabel}
-                            </button>
+                            </Button>
                         )}
-                        <button
+                        <Button
+                            unstyled
                             type="button"
                             className={styles.confirmButton}
                             onClick={handleConfirm}
                             disabled={totalSelected === 0}
                         >
-                            {confirmLabel} {selectionMode === 'multiple' ? `(${totalSelected})` : ''}
-                        </button>
+                            {selectionMode === 'multiple' ? `${confirmLabel} (${totalSelected})` : confirmLabel}
+                        </Button>
                     </div>
                 </div>
             )}

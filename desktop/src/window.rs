@@ -42,6 +42,7 @@ fn device_name() -> String {
 fn shell_script() -> String {
     let shell = json!({
         "platform": "macos",
+        "capabilities": ["menus", "menuBarTimer", "reminders"],
         "build": BUILD.parse::<u32>().unwrap_or(1),
         "apiUrl": format!("{APP_URL}/api"),
         "appUrl": APP_URL,

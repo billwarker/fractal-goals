@@ -1,6 +1,8 @@
 //! The running session, in the menu bar.
 
 use std::sync::Mutex;
+
+use crate::held::Held;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde::Deserialize;
@@ -73,7 +75,7 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
         .menu(&menu)
         .on_menu_event(|app, event| match event.id().as_ref() {
             "open-session" => {
-                let path = app.state::<Timer>().shown.lock().unwrap().as_ref().map(|shown| shown.session.path.clone());
+                let path = app.state::<Timer>().shown.held().as_ref().map(|shown| shown.session.path.clone());
                 match path {
                     Some(path) => links::open_path(app, &path),
                     None => window::show(app),
@@ -84,15 +86,14 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
             _ => {}
         })
         .build(app)?;
-    *app.state::<Timer>().tray.lock().unwrap() = Some((tray, session));
+    *app.state::<Timer>().tray.held() = Some((tray, session));
 
     let app = app.clone();
     std::thread::spawn(move || loop {
         std::thread::sleep(Duration::from_secs(1));
         let timer = app.state::<Timer>();
-        let title =
-            timer.shown.lock().unwrap().as_ref().filter(|shown| shown.session.running).map(|shown| shown.title(now()));
-        let tray = timer.tray.lock().unwrap().clone();
+        let title = timer.shown.held().as_ref().filter(|shown| shown.session.running).map(|shown| shown.title(now()));
+        let tray = timer.tray.held().clone();
         if let (Some(title), Some((tray, _))) = (title, tray) {
             let _ = tray.set_title(Some(title));
         }
@@ -108,8 +109,8 @@ pub fn set_timer(timer: State<Timer>, session: Option<Session>) -> Result<(), St
     let label =
         shown.as_ref().map_or("No session in progress".into(), |shown| format!("Open “{}”", shown.session.title));
     let enabled = shown.is_some();
-    *timer.shown.lock().unwrap() = shown;
-    let Some((tray, item)) = timer.tray.lock().unwrap().clone() else { return Ok(()) };
+    *timer.shown.held() = shown;
+    let Some((tray, item)) = timer.tray.held().clone() else { return Ok(()) };
     let told = |error: tauri::Error| error.to_string();
     tray.set_title(title).map_err(told)?;
     item.set_text(label).map_err(told)?;
@@ -119,7 +120,7 @@ pub fn set_timer(timer: State<Timer>, session: Option<Session>) -> Result<(), St
 #[cfg(feature = "smoke")]
 impl Timer {
     pub fn title_now(&self) -> Option<String> {
-        self.shown.lock().unwrap().as_ref().map(|shown| shown.title(now()))
+        self.shown.held().as_ref().map(|shown| shown.title(now()))
     }
 }
 

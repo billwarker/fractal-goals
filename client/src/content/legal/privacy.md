@@ -119,8 +119,10 @@ gone wrong (counts, waiting times, and error codes; never the change itself):
 `offline_submit_failed` · `offline_lock_reclaimed` · `offline_queue_stalled` ·
 `offline_auth_paused`
 
-Each signed-in event also records the version of the app and a random visit number that
-groups the events of one visit; it is held only in the open page, never stored on your device.
+Each signed-in event also records the version of the app, whether it came from the website, the Mac
+app or the iPhone app, the size of screen it was used on (phone, tablet or desktop), and a random visit
+number that groups the events of one visit; the visit number is held only in the open page, never
+stored on your device.
 
 **When you visit our public website, the live demo, or the waitlist form**, anonymous visit
 events:

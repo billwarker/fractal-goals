@@ -1,5 +1,6 @@
 import React from 'react';
-
+import Button from '../../../atoms/Button';
+import Select from '../../../atoms/Select';
 import { activityYieldIds, YIELD_METRIC_ID } from './yieldMetric';
 import { MetricChipsField, MetricSelectField, SetsHandlingField } from './ActivityMetricFields';
 
@@ -34,14 +35,14 @@ export default function ActivityMetricControls({ context }) {
 
     return (
         <>
-            <button
+            <Button unstyled
                 type="button"
                 className="sessions-query-picker-button"
                 onClick={onOpenActivityModal}
                 disabled={context.profileActivities.length === 0}
             >
                 {selectedActivityDef ? selectedActivityDef.name : 'Choose Activity'}
-            </button>
+            </Button>
             <div className="sessions-query-selection-preview">
                 {selectedActivityDef ? selectedActivityDef.name : 'No activity selected'}
             </div>
@@ -58,7 +59,7 @@ export default function ActivityMetricControls({ context }) {
             {selectedActivityDef?.has_splits && selectedActivityDef?.split_definitions?.length > 0 && (
                 <label className="sessions-query-field sessions-query-field-spaced">
                     <span>Split</span>
-                    <select
+                    <Select unstyled
                         value={visualizationState.selectedSplit || 'all'}
                         onChange={(event) => updateVisualizationState({ selectedSplit: event.target.value })}
                     >
@@ -66,7 +67,7 @@ export default function ActivityMetricControls({ context }) {
                         {selectedActivityDef.split_definitions.map((split) => (
                             <option key={split.id} value={split.id}>{split.name}</option>
                         ))}
-                    </select>
+                    </Select>
                 </label>
             )}
 

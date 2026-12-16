@@ -1,0 +1,2595 @@
+{
+  "about": "How to open each interaction-revealed surface on mobile web and in the iPhone app, on the showcase account (planning/iphone-component-parity-system-2026-11-30.md §4b). Steps name elements by role and accessible name, which both platforms must share: client/scripts/surface-recipes.mjs runs them on the web, apple/App/UITests/SurfaceRecipeTests.swift in the app, and client/scripts/surface-diff.mjs compares the surfaces they open.",
+  "vocabulary": {
+    "open": "A page: goals, programs, sessions, analytics, notes, manage-activities, manage-session-templates (under the showcase fractal), or a path from the root (`/` is the fractal list).",
+    "tap.button": "The button whose accessible name starts with this text (on the web, a <details>' summary containing it too).",
+    "tap.text": "The element whose label or text starts with this text.",
+    "tap.day": "today: today's cell in the program calendar.",
+    "surface": "What opens: modal (a Modal's panel), dropdown (an anchored menu), sheet (a bottom sheet), card (the chosen activity card, in place on the page), region (a marked part of the page: see `region`), page (the whole screen: the web's viewport, the app's safe area; its parts are what's on screen).",
+    "press": "A long press on what `tap` would reach (button, text or day). In the app's own runner, the element's menu action; RECIPES_RUNNER=xcuitest holds a finger down.",
+    "type": "{field, text}: the field whose accessible name or placeholder starts with `field` (any case), focused, then `text` typed key by key.",
+    "clear": "{field}: that field emptied.",
+    "focus": "{field}: that field focused, the keyboard up.",
+    "blur": "true: editing ended (the keyboard's Done on the iPhone).",
+    "toggle": "{name}: the switch, checkbox or radio whose accessible name starts with `name`, tapped.",
+    "select": "{picker, option}: the select or menu button named `picker` opened, and its option starting with `option` chosen.",
+    "scroll": "{to}: the element whose text starts with `to`, scrolled into view.",
+    "checkpoint": "A name: what is open now is recorded as `<id>#<name>` (frame, parts, screenshots), then the steps go on. Takes the recipe's surface, or its own `surface` and `region`. States in the catalogue are covered by `<id>#<name>`. Its `states` lists the catalogue states it shows, as `<component>#<state id>` (`*` matches any text; parity-states.mjs prints the ids).",
+    "region": "With `surface: \"region\"`: the part of the page marked `data-parity-region=\"<name>\"` on the web and `.parityRegion(\"<name>\")` in the app, measured as an overlay is.",
+    "clock": "\"theme\": the web runs the recipe at an hour that keeps the run's theme (noon light, 23:00 dark), for steps that change the theme by the time of day, as the app's test appearance holds it.",
+    "network": "{hold, fail}: lists of API path fragments, set before the page opens. A request whose path contains a held fragment waits until released; one containing a failed fragment answers 500 (`{\"error\": \"Test failure\"}`). For loading and error states. The web routes it; the app's UI-test transport does (apple/App/Sources/UITestNetwork.swift; the app's own runner only).",
+    "running": "\"none\": no session left running while the recipe runs (parity-extras.mjs's \"Circuit practice\" is closed, then reopened), since Create Session opens a running session instead. The web runner does this; the app's driver opens the page directly, so it doesn't redirect.",
+    "hold": "An API path fragment: requests to it wait from now until `release`.",
+    "fail": "An API path fragment: requests to it answer 500 from now until `release`.",
+    "release": "true: held requests go on, and no request is held or failed any more."
+  },
+  "recipes": [
+    {
+      "id": "header.fractal-switcher",
+      "component": "layout/NavigationHeader",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "button": "Switch fractal"
+          }
+        }
+      ],
+      "surface": "dropdown"
+    },
+    {
+      "id": "programs.day-status",
+      "component": "programs/ProgramDayStatusMenu",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "day": "today"
+          }
+        },
+        {
+          "tap": {
+            "button": "Change status"
+          }
+        }
+      ],
+      "surface": "dropdown",
+      "states": [
+        "programs/ProgramDayStatusMenu#attr:aria-expanded=open",
+        "programs/ProgramDayStatusMenu#attr:aria-pressed=manualStatus === 'complete'",
+        "programs/ProgramDayStatusMenu#attr:aria-pressed=manualStatus === 'rest'",
+        "programs/ProgramDayStatusMenu#css:.dayStatusDropdown button*",
+        "programs/ProgramDayPane#css:.dayStatusDropdown button*",
+        "programs/ProgramDaySessionRow#css:.dayStatusDropdown button*",
+        "programs/ProgramDayPeriodBanner#css:.dayStatusDropdown button*",
+        "programs/ProgramSidePane#css:.dayStatusDropdown button*",
+        "programs/ProgramMobileSidePane#css:.dayStatusDropdown button*",
+        "programs/ProgramDateNotes#css:.dayStatusDropdown button*"
+      ]
+    },
+    {
+      "id": "programs.sidebar",
+      "component": "layout/ResponsiveSidePane",
+      "covers": [
+        "programs/ProgramBlocksPanel"
+      ],
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Sidebar"
+          }
+        }
+      ],
+      "surface": "sheet",
+      "states": [
+        "programs/ProgramSidePane#shows:program && scope !== 'day' && activeView === 'details'*",
+        "programs/ProgramSidePane#shows:onCreateBlock",
+        "programs/ProgramSidePane#shows:onCreateEvent",
+        "programs/ProgramSidePane#shows:(!contextDate || contextDate >= today)",
+        "programs/ProgramSidebar#shows:!hideMetrics",
+        "programs/ProgramSidebar#shows:programMetrics",
+        "programs/ProgramSidebar#shows:hideMetricsHeader",
+        "programs/ProgramSidebar#shows:isAuthoritativeMetrics",
+        "programs/ProgramSidebar#shows:activeBlock && blockMetrics",
+        "programs/ProgramSidebar#class:compactSidebar when compact",
+        "programs/ProgramSidebar#class:flushMetricsPadding when flushMetricsPadding",
+        "programs/ProgramSidebar#class:embedded when embedded",
+        "programs/ProgramSidebar#class:compactTopSection when compact",
+        "programs/ProgramSidebar#class:compactMetricsBlock when compact*",
+        "programs/ProgramOverview#shows:metrics.consistency.period_rest_days",
+        "programs/ProgramOverview#shows:blocks",
+        "programs/ProgramBlocksPanel#shows:card.status",
+        "programs/blocks/BlockHeaderStats#shows:detail"
+      ]
+    },
+    {
+      "id": "sessions.filters",
+      "component": "layout/ResponsiveSidePane",
+      "open": "sessions",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Filters"
+          }
+        }
+      ],
+      "surface": "sheet",
+      "states": [
+        "common/CalendarHeatmap#shows:*",
+        "common/CalendarHeatmap#class:*",
+        "common/CalendarHeatmap#attr:*"
+      ]
+    },
+    {
+      "id": "activities.edit",
+      "component": "activityBuilder/ActivityBuilderForm",
+      "open": "manage-activities",
+      "steps": [
+        {
+          "tap": {
+            "text": "Scale practice"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "activityBuilder/ActivityBuilderForm#shows:hasMetrics*",
+        "activityBuilder/ActivityBuilderForm#shows:hasMetrics && trackProgress",
+        "activityBuilder/ActivityBuilderForm#shows:hasSplits",
+        "activityBuilder/ActivityMetricsSection#shows:hasSets",
+        "activityBuilder/ActivityMetricsSection#shows:!metricTracksProgress",
+        "activityBuilder/ActivityMetricsSection#shows:metrics.length < 3",
+        "activityBuilder/ActivityMetricsSection#shows:linked.*",
+        "activityBuilder/ActivityMetricsSection#shows:metric.*"
+      ]
+    },
+    {
+      "id": "templates.edit",
+      "component": "modals/TemplateBuilderModal",
+      "covers": [
+        "modals/TemplateItemPlanEditor"
+      ],
+      "open": "manage-session-templates",
+      "steps": [
+        {
+          "tap": {
+            "text": "Daily practice"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "modals/TemplateBuilderModal#shows:section.default_activity_group_id",
+        "modals/TemplateBuilderModal#shows:activity.type",
+        "modals/TemplateBuilderModal#shows:canPlan",
+        "modals/TemplateBuilderModal#shows:!(showActivityModal && selectedSectionIndex === sectionIndex)",
+        "modals/TemplateBuilderModal#attr:aria-expanded=isPlanOpen",
+        "modals/TemplateBuilderModal#css:.controlButton:disabled",
+        "modals/TemplateBuilderModal#css:.miniMoveBtn:disabled",
+        "common/ActivitySummaryRail#shows:*",
+        "prescriptions/PrescriptionEditor#shows:*",
+        "prescriptions/CircuitPrescriptionEditor#shows:*"
+      ]
+    },
+    {
+      "id": "templates.add-activity",
+      "component": "common/ActivitySelectorPanel",
+      "covers": [
+        "common/MobileSelectorSheet"
+      ],
+      "open": "manage-session-templates",
+      "steps": [
+        {
+          "tap": {
+            "text": "Daily practice"
+          }
+        },
+        {
+          "tap": {
+            "button": "+ Add Activity"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "modals/TemplateBuilderModal#shows:showActivityModal && selectedSectionIndex === sectionIndex"
+      ]
+    },
+    {
+      "id": "templates.add-circuit",
+      "component": "activityPicker/ActivityPicker",
+      "covers": [
+        "common/ActivitySelectorPanel"
+      ],
+      "open": "manage-session-templates",
+      "steps": [
+        {
+          "tap": {
+            "text": "Daily practice"
+          }
+        },
+        {
+          "tap": {
+            "button": "+ Add Activity"
+          }
+        },
+        {
+          "tap": {
+            "text": "Activity Circuits"
+          }
+        }
+      ],
+      "surface": "region",
+      "region": "activity-picker",
+      "states": [
+        "common/ActivitySelectorPanel#shows:showTypeToggle",
+        "activityPicker/ActivityPicker#shows:showPrimaryActions && (allowCreateActivity || allowCopyActivity || allo*",
+        "activityPicker/ActivityPicker#shows:allowCreateActivity"
+      ]
+    },
+    {
+      "id": "templates.create",
+      "component": "modals/TemplateBuilderModal",
+      "open": "manage-session-templates",
+      "steps": [
+        {
+          "tap": {
+            "button": "+ Create Template"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "modals/TemplateBuilderModal#shows:!(showActivityModal && selectedSectionIndex === sectionIndex)",
+        "modals/TemplateBuilderModal#css:.controlButton:disabled"
+      ]
+    },
+    {
+      "id": "analytics.saved",
+      "component": "analytics/AnalyticsViewsModal",
+      "covers": [
+        "analytics/AnalyticsTopBar"
+      ],
+      "open": "analytics",
+      "steps": [
+        {
+          "tap": {
+            "button": "Saved Analytics"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "analytics/AnalyticsTopBar#shows:isSavedItemOpen"
+      ]
+    },
+    {
+      "id": "programs.options",
+      "component": "programs/ProgramOptionsModal",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Program Options"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "programs/ProgramOptionsModal#class:optionButtonDanger when danger",
+        "programs/ProgramOptionsModal#css:.optionButton:disabled"
+      ]
+    },
+    {
+      "id": "notes.filters",
+      "component": "layout/ResponsiveSidePane",
+      "open": "notes",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Filters"
+          }
+        }
+      ],
+      "surface": "sheet",
+      "states": [
+        "notes/page/NotesFilterControls#shows:*",
+        "notes/page/NotesFilterControls#css:.toggle[aria-pressed='true']",
+        "notes/page/NotesFilterControls#css:.toggle[aria-checked='true']",
+        "notes/page/CategoryPicker#attr:aria-pressed=selected",
+        "notes/page/CategoryPicker#css:.categoryOption[aria-pressed='true']*",
+        "notes/page/NotesHeatmap#shows:data.total > 0",
+        "common/CalendarHeatmap#shows:*",
+        "common/CalendarHeatmap#class:*",
+        "common/CalendarHeatmap#attr:*",
+        "notes/page/*#css:.toggle[aria-pressed='true']",
+        "notes/page/*#css:.toggle[aria-checked='true']",
+        "notes/page/*#css:.categoryOption[aria-pressed='true']*"
+      ]
+    },
+    {
+      "id": "analytics.sidebar",
+      "component": "layout/ResponsiveSidePane",
+      "covers": [
+        "analytics/AnalyticsScopeFilters"
+      ],
+      "open": "analytics",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Sidebar"
+          }
+        }
+      ],
+      "surface": "sheet"
+    },
+    {
+      "id": "activities.create-menu",
+      "component": "activities/ManageActivitiesCreateMenu",
+      "open": "manage-activities",
+      "steps": [
+        {
+          "tap": {
+            "button": "Create"
+          }
+        }
+      ],
+      "surface": "dropdown",
+      "states": [
+        "pages/ManageActivities#shows:showUngroupedHeading"
+      ]
+    },
+    {
+      "id": "activities.delete",
+      "component": "modals/DeleteConfirmModal",
+      "open": "manage-activities",
+      "steps": [
+        {
+          "tap": {
+            "button": "Delete"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "templates.delete",
+      "component": "modals/DeleteConfirmModal",
+      "open": "manage-session-templates",
+      "steps": [
+        {
+          "tap": {
+            "button": "Delete"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "activities.manage-metrics",
+      "component": "modals/ManageMetricsModal",
+      "covers": [
+        "modals/MetricInputSettingsFields"
+      ],
+      "open": "manage-activities",
+      "steps": [
+        {
+          "tap": {
+            "button": "Manage Metrics"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "modals/ManageMetricsModal#shows:*",
+        "modals/ManageMetricsModal#class:*"
+      ]
+    },
+    {
+      "id": "activities.manage-tags",
+      "component": "modals/ManageActivityTagsModal",
+      "open": "manage-activities",
+      "steps": [
+        {
+          "tap": {
+            "button": "Manage Tags"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "pages/ManageActivities#shows:showTagsModal",
+        "modals/ManageActivityTagsModal#shows:group.singleSelect",
+        "modals/ManageActivityTagsModal#shows:group.family",
+        "modals/ManageActivityTagsModal#shows:!tag.archived",
+        "modals/ManageActivityTagsModal#attr:*"
+      ]
+    },
+    {
+      "id": "activities.create-activity",
+      "component": "ActivityBuilder",
+      "open": "manage-activities",
+      "steps": [
+        {
+          "tap": {
+            "button": "Create"
+          }
+        },
+        {
+          "tap": {
+            "text": "Create a reusable activity definition."
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "activityBuilder/ActivityBuilderForm#shows:hasMetrics*",
+        "activityBuilder/ActivityMetricsSection#shows:metrics.length < 3"
+      ]
+    },
+    {
+      "id": "activities.create-group",
+      "component": "modals/GroupBuilderModal",
+      "open": "manage-activities",
+      "steps": [
+        {
+          "tap": {
+            "button": "Create"
+          }
+        },
+        {
+          "tap": {
+            "text": "Organize activities and circuits."
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "modals/GroupBuilderModal#shows:*"
+      ]
+    },
+    {
+      "id": "activities.create-circuit",
+      "component": "circuits/CircuitBuilderModal",
+      "open": "manage-activities",
+      "steps": [
+        {
+          "tap": {
+            "button": "Create"
+          }
+        },
+        {
+          "tap": {
+            "text": "Repeat an ordered sequence of activities."
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "pages/ManageActivities#shows:showCircuitBuilder",
+        "circuits/CircuitBuilderModal#shows:*"
+      ]
+    },
+    {
+      "id": "programs.edit-program",
+      "component": "modals/ProgramBuilder",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Program Options"
+          }
+        },
+        {
+          "tap": {
+            "text": "Edit Program"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "modals/ProgramBuilder#shows:selectedGoalNames.length > 0",
+        "modals/ProgramBuilder#shows:programData.startDate && programData.endDate && calculateWeeks() > 0"
+      ]
+    },
+    {
+      "id": "programs.delete-program",
+      "component": "modals/DeleteProgramModal",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Program Options"
+          }
+        },
+        {
+          "tap": {
+            "text": "Delete Program"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "modals/DeleteProgramModal#shows:noteCount > 0",
+        "modals/DeleteProgramModal#shows:sessionCount > 0",
+        "modals/DeleteProgramModal#shows:requireMatchingText"
+      ]
+    },
+    {
+      "id": "programs.create-program",
+      "component": "modals/ProgramBuilder",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Program Options"
+          }
+        },
+        {
+          "tap": {
+            "text": "Create a New Program"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "modals/ProgramBuilder#shows:programData.startDate && programData.endDate && calculateWeeks() > 0"
+      ]
+    },
+    {
+      "id": "programs.add-block",
+      "component": "modals/ProgramBlockModal",
+      "covers": [
+        "modals/BlockLengthField",
+        "modals/BlockWeekTrackingField"
+      ],
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Sidebar"
+          }
+        },
+        {
+          "tap": {
+            "button": "New block"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "pages/ProgramCalendarPage#shows:showBlockModal && displayProgram",
+        "modals/ProgramBlockModal#shows:programStart && programEnd"
+      ]
+    },
+    {
+      "id": "settings.modal",
+      "component": "modals/SettingsModal",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "modals/SettingsModal#shows:isMobile"
+      ]
+    },
+    {
+      "id": "notes.filter-activity",
+      "component": "common/OptionSelectionModal",
+      "open": "notes",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Filters"
+          }
+        },
+        {
+          "tap": {
+            "button": "Choose Activities"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "notes.filter-goal",
+      "component": "goals/GoalPicker",
+      "open": "notes",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Filters"
+          }
+        },
+        {
+          "tap": {
+            "button": "Choose Goals"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "goals/GoalPicker#shows:!isSingleSelect",
+        "goals/GoalPicker#shows:resolvedShowAncestorControls",
+        "goals/GoalPicker#shows:searchable",
+        "goals/GoalPicker#shows:showHideCompletedControl",
+        "goals/GoalPicker#shows:resolvedShowClear",
+        "goals/GoalPicker#class:arrowControlDisabled when !hasAncestors",
+        "goals/GoalPicker#class:arrowControlDisabled when !hasDescendants",
+        "goals/GoalPicker#css:.arrowControlLabel input:disabled",
+        "goals/GoalHierarchyList#shows:getGoalLeftSlot",
+        "goals/GoalHierarchyList#class:sessionListComfortable when density === 'comfortable'",
+        "goals/GoalHierarchyList#shows:isCompleted"
+      ]
+    },
+    {
+      "id": "notes.create-filter",
+      "component": "notes/page/FilterModal",
+      "open": "notes",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Filters"
+          }
+        },
+        {
+          "tap": {
+            "button": "Create filter"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "notes/page/FilterModal#shows:rows.length > 1",
+        "notes/page/FilterModal#shows:conditions.length > 1",
+        "notes/page/FilterModal#shows:!hasCondition",
+        "notes/page/FilterModal#attr:aria-checked=match === value",
+        "notes/page/FilterConditions#shows:*",
+        "notes/page/FilterConditions#attr:*"
+      ]
+    },
+    {
+      "id": "sessions.filter-activity",
+      "component": "sessions/SessionFilterSelectionModal",
+      "open": "sessions",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Filters"
+          }
+        },
+        {
+          "tap": {
+            "button": "Choose Activities"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "common/ActivitySelectorPanel#shows:*"
+      ]
+    },
+    {
+      "id": "sessions.filter-goal",
+      "component": "sessions/SessionFilterSelectionModal",
+      "open": "sessions",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Filters"
+          }
+        },
+        {
+          "tap": {
+            "button": "Choose Goals"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "goals/GoalPicker#shows:!isSingleSelect",
+        "goals/GoalPicker#shows:resolvedShowAncestorControls",
+        "goals/GoalPicker#shows:searchable",
+        "goals/GoalPicker#shows:(showHideCompletedControl || scopeLabel)",
+        "goals/GoalPicker#shows:showHideCompletedControl",
+        "goals/GoalPicker#shows:resolvedShowClear",
+        "goals/GoalPicker#class:arrowControlDisabled when !hasAncestors",
+        "goals/GoalPicker#class:arrowControlDisabled when !hasDescendants",
+        "goals/GoalPicker#css:.arrowControlLabel input:disabled",
+        "goals/GoalHierarchyList#shows:getGoalLeftSlot",
+        "goals/GoalHierarchyList#shows:state === 'completed'",
+        "goals/GoalHierarchyList#class:sessionListComfortable when density === 'comfortable'",
+        "goals/GoalHierarchyList#shows:isCompleted",
+        "goals/GoalHierarchyList#class:programCardCompleted when isCompleted",
+        "goals/GoalHierarchyList#class:programGoalNameCompleted when isCompleted"
+      ]
+    },
+    {
+      "id": "sessions.delete",
+      "component": "sessions/DeleteSessionModal",
+      "open": "sessions",
+      "steps": [
+        {
+          "tap": {
+            "button": "Delete"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "goals.detail",
+      "component": "modals/GoalModal",
+      "covers": [
+        "goalDetail/ChildGoalIconRow"
+      ],
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "pages/FractalGoals#shows:shouldShowMobileGoalModal",
+        "surface/PageSurface#shows:showDetailRegion"
+      ]
+    },
+    {
+      "id": "goals.detail.options",
+      "component": "modals/GoalModal",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "Options"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "goals.detail.edit",
+      "component": "modals/GoalModal",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "Edit"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "session.side-pane",
+      "component": "layout/ResponsiveSidePane",
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "button": "Details"
+          }
+        }
+      ],
+      "surface": "sheet",
+      "states": [
+        "goals/GoalHierarchyList#shows:variant === 'session' && onGoalClick && isSelectable",
+        "goals/GoalHierarchyList#shows:state === 'completed'",
+        "goals/GoalHierarchyIconAction#attr:aria-pressed=selected"
+      ]
+    },
+    {
+      "id": "session.options",
+      "component": "sessionDetail/SessionOptionsModal",
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "button": "Details"
+          }
+        },
+        {
+          "tap": {
+            "button": "Options"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "session.activity-menu",
+      "component": "sessionDetail/SessionActivityItemView",
+      "covers": [
+        "sessionDetail/SessionActivityItem",
+        "sessionDetail/InstanceGoalIcons"
+      ],
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "text": "Scale practice"
+          }
+        },
+        {
+          "tap": {
+            "button": "Scale practice options"
+          }
+        }
+      ],
+      "surface": "dropdown"
+    },
+    {
+      "id": "session.time-adjust",
+      "component": "sessionDetail/SessionInfoPanel",
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "button": "Details"
+          }
+        },
+        {
+          "tap": {
+            "button": "Show session details"
+          }
+        },
+        {
+          "tap": {
+            "button": "Adjust start time"
+          }
+        }
+      ],
+      "surface": "dropdown",
+      "states": [
+        "sessionDetail/*#css:.timeAdjustmentToggle[aria-expanded=\"true\"]",
+        "circuits/*#css:.timeAdjustmentToggle[aria-expanded=\"true\"]",
+        "sessionDetail/useRelativeTimeAdjustment#shows:*"
+      ]
+    },
+    {
+      "id": "goals.detail.move",
+      "component": "goals/GoalOptionsView",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "Options"
+          }
+        },
+        {
+          "tap": {
+            "button": "Move Goal"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "goals.detail.delete",
+      "component": "goals/GoalDeleteConfirmSubView",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "Options"
+          }
+        },
+        {
+          "tap": {
+            "button": "Delete Goal"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "goals.detail.complete",
+      "component": "goals/GoalCompletionModal",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Solo one chorus over Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "Mark Complete"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "goals.detail.add-child",
+      "component": "modals/GoalModal",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "+ Add Child Goal"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "goals.detail.activities",
+      "component": "goalDetail/ActivityAssociator",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "text": "Activities"
+          }
+        },
+        {
+          "tap": {
+            "button": "+ Associate Activities"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "goals.detail.add-chart",
+      "component": "goalCharts/AddGoalChartMenu",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "+ Add chart"
+          }
+        }
+      ],
+      "surface": "dropdown"
+    },
+    {
+      "id": "goals.detail.charts",
+      "component": "goalCharts/GoalChartsCarousel",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Improvise over ii–V–I"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "goalCharts/GoalChartControls#*"
+      ]
+    },
+    {
+      "id": "goals.detail.timeline",
+      "component": "goalDetail/GoalActivityHeatmap",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "text": "Timeline"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "goals.detail.sequence",
+      "component": "goals/GoalSequenceSubView",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "Options"
+          }
+        },
+        {
+          "tap": {
+            "text": "Sequence"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "programs.day-edit",
+      "component": "modals/ProgramDayModal",
+      "covers": [
+        "modals/ProgramDayActivitiesField",
+        "modals/ProgramDayCompletionRule",
+        "modals/ProgramDayEditorFooter",
+        "modals/ProgramDayScheduleField"
+      ],
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "text": "Days"
+          }
+        },
+        {
+          "tap": {
+            "button": "Show Sidebar"
+          }
+        },
+        {
+          "tap": {
+            "button": "New program day"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "pages/ProgramCalendarPage#shows:showDayModal",
+        "modals/ProgramDayModal#css:.dayBtnTaken[aria-disabled=\"true\"]"
+      ]
+    },
+    {
+      "id": "programs.period-create",
+      "component": "programs/CalendarPeriodModal",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Sidebar"
+          }
+        },
+        {
+          "tap": {
+            "button": "New event"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "programs/CalendarPeriodModal#message:role=status"
+      ]
+    },
+    {
+      "id": "programs.goals",
+      "component": "programs/ProgramOptionsModal",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Program Options"
+          }
+        },
+        {
+          "tap": {
+            "button": "Program Goals"
+          }
+        }
+      ],
+      "surface": "sheet",
+      "states": [
+        "programs/ProgramSidePane#shows:program && activeView === 'goals'",
+        "programs/ProgramSidebar#shows:!hideGoals",
+        "goals/GoalDueText#css:.due[data-due-tone='normal']"
+      ]
+    },
+    {
+      "id": "programs.other-programs",
+      "component": "programs/ProgramOptionsModal",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Program Options"
+          }
+        },
+        {
+          "tap": {
+            "button": "View Other Programs"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "programs/ProgramOptionsModal#shows:view === 'programs'",
+        "programs/ProgramOptionsModal#class:programPickerFilterButtonActive when filter === value",
+        "programs/ProgramOptionsModal#class:programPickerRowSelected when program.id === selectedProgramId"
+      ]
+    },
+    {
+      "id": "activities.associate-goals",
+      "component": "sessionDetail/ActivityAssociationModal",
+      "open": "manage-activities",
+      "steps": [
+        {
+          "tap": {
+            "text": "Scale practice"
+          }
+        },
+        {
+          "tap": {
+            "button": "Select Goals"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "activityBuilder/ActivityBuilderForm#shows:showAssociationModal",
+        "goals/GoalPicker#class:noAncestorControls when !resolvedShowAncestorControls",
+        "goals/GoalPicker#css:.controlLabel input:checked + span",
+        "goals/GoalPicker#css:.primaryButton:disabled",
+        "goals/GoalHierarchyList#class:sessionListComfortable when density === 'comfortable'",
+        "goals/GoalHierarchyList#class:sessionNodeActive when node.isLinked",
+        "goals/GoalHierarchyList#class:sessionNodeNameActive when node.isLinked*"
+      ]
+    },
+    {
+      "id": "analytics.add-to-goals",
+      "component": "analytics/AddViewToGoalsModal",
+      "open": "analytics",
+      "steps": [
+        {
+          "tap": {
+            "button": "Saved Analytics"
+          }
+        },
+        {
+          "tap": {
+            "text": "Scales: tempo against reps"
+          }
+        },
+        {
+          "tap": {
+            "button": "Edit goal associations"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "analytics/AnalyticsTopBar#shows:isAddToGoalOpen && savedView"
+      ]
+    },
+    {
+      "id": "session.adjust-scope",
+      "component": "goals/GoalPicker",
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "button": "Details"
+          }
+        },
+        {
+          "tap": {
+            "button": "Adjust scope"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "sessionDetail/TimerConflictAction#shows:*",
+        "sessionDetail/*#css:.timerConflictAction:disabled"
+      ]
+    },
+    {
+      "id": "session.card",
+      "component": "sessionDetail/SessionActivityItemView",
+      "covers": [
+        "sessionDetail/SessionItemCardPrimitives",
+        "sessionDetail/NoteQuickAdd",
+        "sessionDetail/ActivityTagEditor"
+      ],
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "text": "Scale practice"
+          }
+        }
+      ],
+      "surface": "card",
+      "states": [
+        "sessionDetail/*#css::global([data-session-detail-content])*",
+        "circuits/*#css::global([data-session-detail-content])*",
+        "sessionDetail/SessionActivityItemView#shows:*",
+        "sessionDetail/SessionActivityItemView#class:*",
+        "sessionDetail/SessionItemCardPrimitives#shows:*",
+        "sessionDetail/MetricValueEditor#shows:*",
+        "sessionDetail/InstanceGoalLinkControl#shows:*",
+        "sessionDetail/PlannedValueChip#shows:*",
+        "sessionDetail/SessionActivityItem#class:metricInlineProgress*"
+      ]
+    },
+    {
+      "id": "session.tag-picker",
+      "component": "sessionDetail/ActivityTagEditor",
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "text": "Scale practice"
+          }
+        },
+        {
+          "tap": {
+            "button": "Add tag"
+          }
+        }
+      ],
+      "surface": "dropdown",
+      "states": [
+        "sessionDetail/ActivityTagEditor#shows:*",
+        "sessionDetail/ActivityTagEditor#class:*",
+        "sessionDetail/ActivityTagEditor#attr:*"
+      ]
+    },
+    {
+      "id": "session.notes",
+      "component": "sessionDetail/SessionNotesPanel",
+      "covers": [
+        "sessionDetail/NoteTimeline",
+        "sessionDetail/NoteQuickAdd"
+      ],
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "button": "Details"
+          }
+        },
+        {
+          "tap": {
+            "button": "Session Notes"
+          }
+        }
+      ],
+      "surface": "sheet",
+      "states": [
+        "common/SidePaneNotePanel#shows:*",
+        "notes/NoteCard#shows:*",
+        "notes/NoteTimeline#shows:*",
+        "notes/NoteContextLine#shows:*",
+        "notes/NoteCardHeadings#shows:*",
+        "notes/MarkdownNoteContent#class:compactMedia when compactMedia"
+      ]
+    },
+    {
+      "id": "session.progress",
+      "component": "sessionDetail/ProgressPanel",
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "text": "Scale practice"
+          }
+        },
+        {
+          "tap": {
+            "button": "Progress"
+          }
+        }
+      ],
+      "surface": "sheet"
+    },
+    {
+      "id": "session.progress-expanded",
+      "component": "analytics/ExpandedChartFrame",
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "text": "Scale practice"
+          }
+        },
+        {
+          "tap": {
+            "button": "Progress"
+          }
+        },
+        {
+          "tap": {
+            "button": "Reps vs Tempo. Expand chart"
+          }
+        }
+      ],
+      "surface": "page"
+    },
+    {
+      "id": "session.add-activity",
+      "component": "activityPicker/ActivitySelectorModal",
+      "open": "sessions",
+      "steps": [
+        {
+          "tap": {
+            "text": "Circuit practice"
+          }
+        },
+        {
+          "tap": {
+            "button": "+ Add Activity"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "common/ActivitySelectorPanel#shows:*",
+        "common/ActivitySelectorPanel#class:*"
+      ]
+    },
+    {
+      "id": "session.note-menu",
+      "component": "notes/NoteOptionsMenu",
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "button": "Details"
+          }
+        },
+        {
+          "tap": {
+            "button": "Session Notes"
+          }
+        },
+        {
+          "tap": {
+            "button": "Note options"
+          }
+        }
+      ],
+      "surface": "dropdown",
+      "states": [
+        "notes/NoteOptionsMenu#attr:aria-expanded=open",
+        "notes/NoteOptionsMenu#class:optionsMenuItemDanger when item.danger"
+      ]
+    },
+    {
+      "id": "settings.theme",
+      "component": "settings/AppearanceSettings",
+      "covers": [
+        "settings/GeneralSettings"
+      ],
+      "open": "goals",
+      "clock": "theme",
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "General"
+          }
+        },
+        {
+          "toggle": {
+            "name": "Scheduled"
+          }
+        },
+        {
+          "checkpoint": "scheduled",
+          "states": [
+            "settings/AppearanceSettings#shows:preference.mode === 'schedule'"
+          ]
+        },
+        {
+          "toggle": {
+            "name": "System"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "page.selection",
+      "component": "pages/Selection",
+      "open": "/",
+      "steps": [],
+      "surface": "page",
+      "states": [
+        "pages/Selection#shows:isAuthenticated",
+        "pages/Selection#shows:isAuthenticated (2)",
+        "pages/Selection#shows:onOpenSettings"
+      ]
+    },
+    {
+      "id": "page.goals",
+      "component": "pages/FractalGoals",
+      "open": "goals",
+      "steps": [],
+      "surface": "page",
+      "states": [
+        "pages/FractalGoals#shows:shouldShowMobileGoalModal",
+        "pages/FractalGoals#shows:showGoalModal*",
+        "pages/FractalGoals#message:role=status",
+        "pages/FractalGoals#message:aria-live=polite",
+        "flowTree/FlowTreeOptionsPane#shows:!isMinimized",
+        "flowTree/FlowTreeOptionsPane#shows:!isConfigureMode",
+        "flowTree/FlowTreeOptionsPane#shows:surfaces.length > 0",
+        "flowTree/FlowTreeOptionsPane#shows:activeSurfaceId*",
+        "flowTree/FlowTreeOptionsPane#message:aria-live=polite*"
+      ]
+    },
+    {
+      "id": "page.sessions",
+      "component": "pages/Sessions",
+      "open": "sessions",
+      "steps": [],
+      "surface": "page",
+      "states": [
+        "pages/Sessions#shows:*",
+        "pages/Sessions#class:*"
+      ]
+    },
+    {
+      "id": "page.notes",
+      "component": "pages/Notes",
+      "open": "notes",
+      "steps": [],
+      "surface": "page",
+      "states": [
+        "pages/Notes#shows:*",
+        "pages/Notes#class:*",
+        "notes/NoteCard#shows:*",
+        "notes/NoteTimeline#shows:*",
+        "notes/NoteContextLine#shows:*",
+        "notes/NoteCardHeadings#shows:*",
+        "notes/page/SavedFilters#shows:savedFilters.length > 0",
+        "notes/page/SavedFilters#attr:data-active=active",
+        "notes/page/SavedFilters#attr:aria-pressed=active",
+        "notes/page/*#css:.saved[data-active='true']*"
+      ]
+    },
+    {
+      "id": "page.programs",
+      "component": "pages/ProgramCalendarPage",
+      "open": "programs",
+      "steps": [],
+      "surface": "page",
+      "states": [
+        "pages/ProgramCalendarPage#shows:displayProgramStatus",
+        "pages/ProgramCalendarPage#shows:selectedTimeframeLabel",
+        "pages/ProgramCalendarPage#shows:isMobile",
+        "pages/ProgramCalendarPage#class:containerWithMobileDock when isMobile",
+        "programs/ProgramCalendarToolbar#shows:selectedRangeLabel",
+        "programs/ProgramCalendarToolbar#shows:showAddBlockButton",
+        "programs/ProgramCalendarToolbar#shows:onContinuousToggle",
+        "programs/ProgramCalendarToolbar#attr:aria-pressed=blockCreationMode",
+        "programs/ProgramCalendarToolbar#message:aria-live=polite",
+        "programs/ProgramCalendarToolbar#css:.calendarContainer [data-calendar-background]*",
+        "programs/ProgramCalendarToolbar#css:.eventGoalPrefix[data-due-tone=*",
+        "programs/ProgramCalendarToolbar#css:.calendarContainer :global(.fc-daygrid-day[data-streak-link*",
+        "programs/ProgramCalendarToolbar#css:.calendarContainerCompact :global(.fc-daygrid-day[data-streak-link*",
+        "programs/ProgramCalendarView#shows:usePageToolbar",
+        "programs/ProgramCalendarView#shows:statusActions",
+        "programs/ProgramCalendarView#class:calendarContainerCompact when compact",
+        "programs/ProgramCalendarView#css:.calendarContainer [data-calendar-background]*",
+        "programs/ProgramCalendarView#css:.eventGoalPrefix[data-due-tone=*",
+        "programs/ProgramCalendarView#css:.calendarContainer :global(.fc-daygrid-day[data-streak-link*",
+        "programs/ProgramCalendarView#css:.calendarContainerCompact :global(.fc-daygrid-day[data-streak-link*",
+        "programs/ProgramCalendarEventContent#shows:templateName",
+        "programs/ProgramCalendarEventContent#shows:title &&*",
+        "programs/ProgramCalendarEventContent#shows:goalIcon",
+        "programs/ProgramCalendarEventContent#shows:markOnly",
+        "programs/ProgramCalendarEventContent#shows:statusLabel",
+        "programs/ProgramCalendarEventContent#shows:!statusLabel && markOnly",
+        "programs/ProgramCalendarEventContent#class:eventPillProgramDayMarkOnly when markOnly",
+        "programs/ProgramCalendarEventContent#css:.calendarContainer [data-calendar-background]*",
+        "programs/ProgramCalendarEventContent#css:.eventGoalPrefix[data-due-tone=*",
+        "programs/ProgramCalendarEventContent#css:.calendarContainer :global(.fc-daygrid-day[data-streak-link*",
+        "programs/ProgramCalendarEventContent#css:.calendarContainerCompact :global(.fc-daygrid-day[data-streak-link*",
+        "programs/ProgramStatusBadge#attr:data-status=variant",
+        "programs/ProgramPageTitle#shows:index > 0",
+        "programs/ProgramSvgIcons#shows:title"
+      ]
+    },
+    {
+      "id": "analytics.minimized",
+      "component": "analytics/ProfileWindow",
+      "open": "analytics",
+      "steps": [
+        {
+          "tap": {
+            "button": "Minimize analytics panel header"
+          }
+        }
+      ],
+      "surface": "page",
+      "states": [
+        "analytics/ProfileWindow#css:.minimizedHeaderButton:disabled"
+      ]
+    },
+    {
+      "id": "page.analytics",
+      "component": "pages/Analytics",
+      "open": "analytics",
+      "steps": [],
+      "surface": "page",
+      "states": [
+        "pages/Analytics#shows:isMobile && activeMode === 'dashboard'",
+        "pages/Analytics#class:leftPanelWithMobileFooter when activeMode === 'dashboard'",
+        "analytics/AnalyticsTopBar#shows:activeMode === 'dashboard' && (savedView*",
+        "analytics/AnalyticsTopBar#shows:savedView",
+        "analytics/AnalyticsTopBar#shows:activeMode === 'dashboard'",
+        "analytics/AnalyticsTopBar#shows:activeMode === 'dashboard' && showFiltersToggle",
+        "analytics/AnalyticsTopBar#class:modeButtonActive when activeMode === 'dashboard'",
+        "analytics/AnalyticsTopBar#attr:aria-selected=activeMode === 'dashboard'"
+      ]
+    },
+    {
+      "id": "page.activities",
+      "component": "pages/ManageActivities",
+      "open": "manage-activities",
+      "steps": [],
+      "surface": "page",
+      "states": [
+        "pages/ManageActivities#shows:group.description",
+        "pages/ManageActivities#shows:isRoot",
+        "pages/ManageActivities#shows:!isCollapsed",
+        "pages/ManageActivities#shows:childrenGroups.length > 0",
+        "pages/ManageActivities#shows:showUngroupedHeading",
+        "pages/ManageActivities#class:groupContainerRoot when isRoot",
+        "pages/ManageActivities#class:dropZone when catalogueView === 'activities'",
+        "pages/ManageActivities#class:groupTitleRoot when isRoot",
+        "pages/ManageActivities#class:ungroupedDropZone when catalogueView === 'activities'",
+        "pages/ManageActivities#css:.moveBtn:disabled",
+        "ActivityCard#shows:*",
+        "ActivityCard#class:*",
+        "circuits/CircuitDefinitionCard#shows:*"
+      ]
+    },
+    {
+      "id": "page.templates",
+      "component": "pages/CreateSessionTemplate",
+      "open": "manage-session-templates",
+      "steps": [],
+      "surface": "page",
+      "states": [
+        "pages/CreateSessionTemplate#shows:templates.length > 0",
+        "TemplateCard#shows:isUsedInActiveProgram",
+        "TemplateCard#shows:template.description",
+        "TemplateCard#shows:averageDuration",
+        "TemplateCard#shows:template.template_data?.sections?.length > 0",
+        "TemplateCard#shows:onDuplicate",
+        "TemplateCard#shows:onArchiveToggle"
+      ]
+    },
+    {
+      "id": "settings.general",
+      "component": "settings/GeneralSettings",
+      "covers": [
+        "settings/SettingsSection"
+      ],
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "General"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "settings/GeneralSettings#shows:activeRootId",
+        "settings/SettingsSection#shows:description*",
+        "settings/SettingsSection#shows:controlId",
+        "settings/SettingsSection#class:stacked when stacked"
+      ]
+    },
+    {
+      "id": "settings.goal-characteristics",
+      "component": "GoalCharacteristicsSettings",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "Goal Characteristics"
+          }
+        },
+        {
+          "checkpoint": "levels"
+        },
+        {
+          "tap": {
+            "button": "Ultimate Goal"
+          }
+        },
+        {
+          "checkpoint": "level-open",
+          "states": [
+            "GoalCharacteristicsSettings#attr:aria-checked=selected"
+          ]
+        },
+        {
+          "toggle": {
+            "name": "Square"
+          }
+        },
+        {
+          "checkpoint": "shape-chosen",
+          "states": [
+            "GoalCharacteristicsSettings#shows:dirty",
+            "GoalCharacteristicsSettings#css:.shape[aria-checked='true']",
+            "GoalCharacteristicsSettings#shows:customized*",
+            "GoalLevelReviewSettings#css:.shape[aria-checked='true']"
+          ]
+        },
+        {
+          "tap": {
+            "button": "Ultimate Goal"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "settings.account",
+      "component": "settings/AccountSettings",
+      "covers": [
+        "settings/DeviceList"
+      ],
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "Account"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "settings/AccountSettings#shows:accountUsage",
+        "settings/AccountSettings#shows:fractal.id === activeRootId",
+        "settings/SettingsSection#class:danger when tone === 'danger'"
+      ]
+    },
+    {
+      "id": "settings.account-loading",
+      "component": "settings/AccountSettings",
+      "open": "goals",
+      "network": {
+        "hold": [
+          "account/usage"
+        ]
+      },
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "Account"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "settings/AccountSettings#shows:!accountUsage"
+      ]
+    },
+    {
+      "id": "settings.ai",
+      "component": "agent/AgentConnectionsPanel",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "AI Connections"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "agent/AgentConnectionsPanel#shows:!embeddedProvidersQuery.isLoading && !embeddedProvidersQuery.isError",
+        "agent/AgentConnectionsPanel#shows:enabled",
+        "agent/AgentConnectionsPanel#shows:enabled (2)",
+        "agent/AgentConnectionsPanel#shows:!connectionsQuery.isLoading*"
+      ]
+    },
+    {
+      "id": "settings.ai-loading",
+      "component": "agent/AgentConnectionsPanel",
+      "open": "goals",
+      "network": {
+        "hold": [
+          "agent/"
+        ]
+      },
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "AI Connections"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "agent/AgentConnectionsPanel#shows:embeddedProvidersQuery.isLoading",
+        "agent/AgentConnectionsPanel#shows:connectionsQuery.isLoading"
+      ]
+    },
+    {
+      "id": "settings.ai-error",
+      "component": "agent/AgentConnectionsPanel",
+      "open": "goals",
+      "network": {
+        "fail": [
+          "agent/"
+        ]
+      },
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "AI Connections"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "agent/AgentConnectionsPanel#shows:embeddedProvidersQuery.isError",
+        "agent/AgentConnectionsPanel#shows:connectionsQuery.isError",
+        "agent/AgentConnectionsPanel#message:role=alert",
+        "agent/AgentConnectionsPanel#message:role=alert (2)"
+      ]
+    },
+    {
+      "id": "settings.storage",
+      "component": "settings/StorageConnectionsPanel",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "Cloud Storage"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "settings/StorageConnectionsPanel#shows:!isLoading && !isError",
+        "settings/StorageConnectionsPanel#shows:['not_connected'*",
+        "settings/StorageConnectionsPanel#shows:limits?.max_file_bytes",
+        "settings/StorageConnectionsPanel#shows:limits?.max_attachments",
+        "settings/StorageConnectionsPanel#attr:data-status=item.status"
+      ]
+    },
+    {
+      "id": "settings.storage-loading",
+      "component": "settings/StorageConnectionsPanel",
+      "open": "goals",
+      "network": {
+        "hold": [
+          "storage/connections"
+        ]
+      },
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "Cloud Storage"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "settings/StorageConnectionsPanel#shows:isLoading"
+      ]
+    },
+    {
+      "id": "settings.storage-error",
+      "component": "settings/StorageConnectionsPanel",
+      "open": "goals",
+      "network": {
+        "fail": [
+          "storage/connections"
+        ]
+      },
+      "steps": [
+        {
+          "tap": {
+            "button": "SETTINGS"
+          }
+        },
+        {
+          "tap": {
+            "button": "Cloud Storage"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "settings/StorageConnectionsPanel#shows:isError",
+        "settings/StorageConnectionsPanel#message:role=alert (2)",
+        "settings/StorageConnectionsPanel#shows:error",
+        "settings/StorageConnectionsPanel#message:role=alert"
+      ]
+    },
+    {
+      "id": "programs.calendar-toolbar",
+      "component": "programs/ProgramCalendarToolbar",
+      "open": "programs",
+      "steps": [
+        {
+          "toggle": {
+            "name": "Continuous"
+          }
+        },
+        {
+          "checkpoint": "continuous",
+          "states": [
+            "programs/ProgramCalendarToolbar#css:.continuousToggle:has(input:checked)",
+            "programs/ProgramCalendarView#class:calendarContainerContinuous when continuous",
+            "programs/ProgramCalendarView#css:.continuousToggle:has(input:checked)",
+            "programs/ProgramCalendarEventContent#css:.continuousToggle:has(input:checked)"
+          ]
+        },
+        {
+          "tap": {
+            "button": "Today"
+          }
+        },
+        {
+          "toggle": {
+            "name": "Continuous"
+          }
+        }
+      ],
+      "surface": "region",
+      "region": "programs-calendar-toolbar"
+    },
+    {
+      "id": "programs.calendar-select",
+      "component": "programs/ProgramDayStatusBulkBar",
+      "covers": [
+        "programs/ProgramCalendarToolbar"
+      ],
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Select Days"
+          }
+        },
+        {
+          "tap": {
+            "day": "today"
+          }
+        },
+        {
+          "checkpoint": "selecting",
+          "states": [
+            "pages/ProgramCalendarPage#css:.dayStatusBulkBar button:disabled",
+            "programs/ProgramCalendarToolbar#class:createModeBtnActive when blockCreationMode",
+            "programs/ProgramCalendarToolbar#css:.calendarContainerSelecting*",
+            "programs/ProgramCalendarView#class:calendarContainerSelecting when blockCreationMode",
+            "programs/ProgramCalendarView#css:.calendarContainerSelecting*",
+            "programs/ProgramCalendarEventContent#css:.calendarContainerSelecting*",
+            "programs/ProgramDayStatusBulkBar#shows:onPlanTimeOff",
+            "programs/ProgramDayStatusBulkBar#shows:hasFutureDate",
+            "programs/ProgramDayStatusBulkBar#message:aria-live=polite",
+            "programs/ProgramDayStatusBulkBar#css:.dayStatusBulkBar button:disabled"
+          ]
+        }
+      ],
+      "surface": "region",
+      "region": "programs-bulk-bar"
+    },
+    {
+      "id": "programs.sidebar-goals",
+      "component": "programs/ProgramSidebar",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Program Options"
+          }
+        },
+        {
+          "tap": {
+            "text": "Program Goals"
+          }
+        }
+      ],
+      "surface": "sheet",
+      "states": [
+        "programs/ProgramSidePane#shows:program && activeView === 'goals'",
+        "programs/ProgramSidebar#shows:!hideGoals",
+        "programs/ProgramSidebar#shows:hideGoalsHeader",
+        "programs/ProgramSidebar#shows:(hasCompleted || showCompleted || canCreate)*",
+        "programs/ProgramSidebar#shows:canCreate",
+        "programs/ProgramSidebar#shows:hasCompleted || showCompleted",
+        "goals/GoalDueText#css:.due[data-due-tone='normal']",
+        "goals/GoalHierarchyList#shows:getGoalRightSlot",
+        "goals/GoalHierarchyList#shows:(node.deadline || (isCompleted && node.completed_at))",
+        "goals/GoalHierarchyList#shows:isCompleted",
+        "goals/GoalHierarchyList#shows:showAddChild"
+      ]
+    },
+    {
+      "id": "programs.day-pane",
+      "component": "programs/ProgramDayPane",
+      "covers": [
+        "programs/ProgramDaySessionRow",
+        "programs/ProgramDayScheduleActions"
+      ],
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "day": "today"
+          }
+        },
+        {
+          "checkpoint": "pane",
+          "states": [
+            "programs/ProgramSidePane#shows:scope === 'day'",
+            "programs/ProgramSidePane#shows:dayBlockLabel",
+            "programs/ProgramSidePane#shows:program && scope === 'day'*",
+            "programs/ProgramDayPane#shows:occurrenceGoals.length",
+            "programs/ProgramDayPane#shows:date >= today && !detail.occurrences.length",
+            "programs/ProgramDayPane#class:activityDone when done",
+            "programs/ProgramDaySessionRow#shows:session.template",
+            "programs/ProgramDaySessionRow#shows:actions.length",
+            "programs/ProgramDaySessionRow#attr:aria-expanded=open",
+            "programs/ProgramDayScheduleActions#shows:!mode",
+            "programs/ProgramDayScheduleActions#shows:onMoveDay",
+            "programs/ProgramDayScheduleActions#shows:onUnscheduleDay",
+            "programs/ProgramDayScheduleActions#attr:aria-busy=pending",
+            "programs/ProgramDayPeriodBanner#shows:onEdit",
+            "programs/ProgramDayStatusMenu#shows:manualStatus",
+            "programs/ProgramDayStatusMenu#attr:aria-expanded=open",
+            "programs/ProgramDayStatusMenu#message:role=status"
+          ]
+        },
+        {
+          "tap": {
+            "button": "Move day"
+          }
+        },
+        {
+          "checkpoint": "move",
+          "states": [
+            "programs/ProgramDayScheduleActions#shows:mode === 'move'",
+            "programs/ProgramDayScheduleActions#shows:onMoveDraftChange",
+            "programs/ProgramCalendarToolbar#css:.calendarContainer[data-selection-mode=\"move\"]*",
+            "programs/ProgramCalendarView#css:.calendarContainer[data-selection-mode=\"move\"]*",
+            "programs/ProgramCalendarEventContent#css:.calendarContainer[data-selection-mode=\"move\"]*"
+          ]
+        },
+        {
+          "tap": {
+            "button": "Cancel"
+          }
+        },
+        {
+          "tap": {
+            "button": "Remove from this date"
+          }
+        },
+        {
+          "checkpoint": "remove",
+          "states": [
+            "programs/ProgramDayScheduleActions#attr:aria-busy=pending"
+          ]
+        },
+        {
+          "tap": {
+            "button": "Cancel"
+          }
+        }
+      ],
+      "surface": "sheet"
+    },
+    {
+      "id": "programs.days-view",
+      "component": "programs/days/ProgramDaysView",
+      "covers": [
+        "programs/days/PlanBucketRows",
+        "programs/days/PlanOccurrenceStrip",
+        "programs/days/PlanDateColumn",
+        "programs/days/SessionPlanCard",
+        "programs/days/ProgramDaysNavigator"
+      ],
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "text": "Days"
+          }
+        },
+        {
+          "checkpoint": "default",
+          "states": [
+            "pages/ProgramCalendarPage#class:mainColumnBlocksMode when viewMode !== 'calendar'",
+            "pages/ProgramCalendarPage#class:blocksModePanel when viewMode !== 'calendar'",
+            "pages/ProgramCalendarPage#class:daysModePanel when viewMode === 'days'",
+            "programs/days/ProgramDaysView#shows:columnDates.length",
+            "programs/days/ProgramDaysView#class:mainHeader when showDayHeading",
+            "programs/days/ProgramDaysView#message:aria-live=polite*",
+            "programs/days/ProgramDaysView#css:.stripArrow:disabled",
+            "programs/days/ProgramDaysView#css:.stripDate[aria-pressed='true']"
+          ]
+        },
+        {
+          "tap": {
+            "button": "Show Sidebar"
+          }
+        },
+        {
+          "checkpoint": "navigator",
+          "surface": "sheet",
+          "states": [
+            "programs/ProgramSidePane#shows:showDaysGoals",
+            "programs/days/ProgramDaysView#css:.bucket[aria-pressed='true']",
+            "programs/days/ProgramDaysView#css:.bucketColored[aria-pressed='true']"
+          ]
+        },
+        {
+          "tap": {
+            "button": "Compare two days"
+          }
+        },
+        {
+          "checkpoint": "compare-on",
+          "surface": "sheet",
+          "states": [
+            "programs/days/ProgramDaysView#shows:columnDates.length",
+            "programs/days/ProgramDaysView#css:.bucket[aria-pressed='true']"
+          ]
+        },
+        {
+          "tap": {
+            "button": "Collapse"
+          }
+        }
+      ],
+      "surface": "region",
+      "region": "programs-days-main"
+    },
+    {
+      "id": "programs.create-program-validation",
+      "component": "modals/ProgramBuilder",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Program Options"
+          }
+        },
+        {
+          "tap": {
+            "text": "Create a New Program"
+          }
+        },
+        {
+          "tap": {
+            "button": "Create Program"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "modals/ProgramBuilder#shows:errors.goals",
+        "modals/ProgramBuilder#shows:errors.dateRange",
+        "modals/ProgramBuilder#shows:errors.form"
+      ]
+    },
+    {
+      "id": "programs.add-block-validation",
+      "component": "modals/ProgramBlockModal",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Sidebar"
+          }
+        },
+        {
+          "tap": {
+            "button": "New block"
+          }
+        },
+        {
+          "type": {
+            "field": "Block Name",
+            "text": "Phase 2"
+          }
+        },
+        {
+          "toggle": {
+            "name": "Track weeks"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "modals/ProgramBlockModal#css:.weekStartOption:has(input:checked)*"
+      ]
+    },
+    {
+      "id": "programs.day-edit-validation",
+      "component": "modals/ProgramDayModal",
+      "covers": [
+        "programs/FocusGoalsField"
+      ],
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "text": "Days"
+          }
+        },
+        {
+          "tap": {
+            "button": "Show Sidebar"
+          }
+        },
+        {
+          "tap": {
+            "button": "New program day"
+          }
+        },
+        {
+          "type": {
+            "field": "Day Name",
+            "text": "Upper Body"
+          }
+        },
+        {
+          "tap": {
+            "text": "Specific dates"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "modals/ProgramDayModal#css:.addDateBtn:disabled"
+      ]
+    },
+    {
+      "id": "programs.period-validation",
+      "component": "programs/CalendarPeriodModal",
+      "open": "programs",
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Sidebar"
+          }
+        },
+        {
+          "tap": {
+            "button": "New event"
+          }
+        },
+        {
+          "tap": {
+            "button": "Add event"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "programs/CalendarPeriodModal#message:role=alert"
+      ]
+    },
+    {
+      "id": "programs.overview-loading",
+      "component": "programs/ProgramOverview",
+      "open": "programs",
+      "network": {
+        "hold": [
+          "/metrics"
+        ]
+      },
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Sidebar"
+          }
+        }
+      ],
+      "surface": "sheet",
+      "states": [
+        "pages/ProgramCalendarPage#shows:loading || (viewMode !== 'calendar' && detailLoading)"
+      ]
+    },
+    {
+      "id": "programs.overview-error",
+      "component": "programs/ProgramOverview",
+      "open": "programs",
+      "network": {
+        "fail": [
+          "/metrics"
+        ]
+      },
+      "steps": [
+        {
+          "tap": {
+            "button": "Show Sidebar"
+          }
+        }
+      ],
+      "surface": "sheet",
+      "states": [
+        "programs/ProgramOverview#message:role=alert",
+        "programs/ProgramBlocksPanel#message:role=alert"
+      ]
+    },
+    {
+      "id": "programs.days-loading",
+      "component": "programs/days/ProgramDaysView",
+      "open": "programs",
+      "network": {
+        "hold": [
+          "/plans"
+        ]
+      },
+      "steps": [
+        {
+          "tap": {
+            "text": "Days"
+          }
+        }
+      ],
+      "surface": "region",
+      "region": "programs-days-main",
+      "states": [
+        "programs/days/ProgramDaysView#shows:occurrencesQuery.isLoading"
+      ]
+    },
+    {
+      "id": "programs.days-error",
+      "component": "programs/days/ProgramDaysView",
+      "open": "programs",
+      "network": {
+        "fail": [
+          "/plans"
+        ]
+      },
+      "steps": [
+        {
+          "tap": {
+            "text": "Days"
+          }
+        }
+      ],
+      "surface": "region",
+      "region": "programs-days-main",
+      "states": [
+        "programs/days/ProgramDaysView#shows:occurrencesQuery.error",
+        "programs/days/ProgramDaysView#message:role=alert"
+      ]
+    },
+    {
+      "id": "selection.new-fractal",
+      "component": "modals/GoalModal",
+      "covers": [
+        "pages/Selection"
+      ],
+      "open": "/",
+      "steps": [
+        {
+          "tap": {
+            "text": "New Fractal"
+          }
+        },
+        {
+          "checkpoint": "empty",
+          "states": [
+            "modals/GoalModal#shows:!parent",
+            "modals/GoalModal#shows:!parent (2)",
+            "modals/GoalModal#message:aria-live=polite",
+            "modals/GoalModal#class:goalTypeOptionSelected when selected"
+          ]
+        },
+        {
+          "type": {
+            "field": "Name (Required)",
+            "text": "Learn the cello"
+          }
+        },
+        {
+          "checkpoint": "named"
+        },
+        {
+          "toggle": {
+            "name": "Long Term Goal"
+          }
+        },
+        {
+          "checkpoint": "long-term",
+          "states": [
+            "modals/GoalModal#class:goalTypeOptionAboveRoot when aboveRoot"
+          ]
+        },
+        {
+          "tap": {
+            "button": "Choose Long Term icon"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "modals/GoalModal#shows:openIconPickerType === option.type",
+        "modals/GoalModal#attr:aria-expanded*",
+        "modals/GoalModal#class:goalTypeOptionTrayOpen*",
+        "modals/GoalModal#class:shapeTrayOptionSelected*",
+        "modals/GoalModal#attr:aria-selected*",
+        "modals/GoalModal#motion:@keyframes shapeTrayIn"
+      ]
+    },
+    {
+      "id": "auth.login",
+      "component": "modals/AuthModal",
+      "open": "/",
+      "session": "signed-out",
+      "steps": [
+        {
+          "checkpoint": "empty",
+          "states": [
+            "modals/AuthModal#shows:isLogin",
+            "modals/AuthModal#shows:isLogin (2)"
+          ]
+        },
+        {
+          "type": {
+            "field": "Username or Email",
+            "text": "nobody@example.com"
+          }
+        },
+        {
+          "type": {
+            "field": "Password",
+            "text": "wrongpass"
+          }
+        },
+        {
+          "tap": {
+            "button": "LOG IN"
+          }
+        },
+        {
+          "checkpoint": "error"
+        },
+        {
+          "clear": {
+            "field": "Username or Email"
+          }
+        },
+        {
+          "tap": {
+            "button": "Forgot password?"
+          }
+        }
+      ],
+      "surface": "modal"
+    },
+    {
+      "id": "auth.signup",
+      "component": "modals/AuthModal",
+      "open": "/",
+      "session": "signed-out",
+      "steps": [
+        {
+          "tap": {
+            "button": "SIGN UP"
+          }
+        },
+        {
+          "checkpoint": "empty",
+          "states": [
+            "modals/AuthModal#shows:!isLogin",
+            "modals/AuthModal#shows:!isLogin (2)"
+          ]
+        },
+        {
+          "type": {
+            "field": "Password",
+            "text": "short"
+          }
+        },
+        {
+          "blur": true
+        },
+        {
+          "toggle": {
+            "name": "I am 16 or older"
+          }
+        },
+        {
+          "toggle": {
+            "name": "I am 16 or older"
+          }
+        },
+        {
+          "blur": true
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "modals/AuthModal#shows:touched.acceptedTerms && errors.acceptedTerms"
+      ]
+    },
+    {
+      "id": "create-session",
+      "running": "none",
+      "component": "pages/CreateSession",
+      "open": "create-session",
+      "steps": [
+        {
+          "checkpoint": "start",
+          "surface": "page",
+          "states": [
+            "pages/CreateSession#shows:showSourceChoice",
+            "pages/CreateSession#shows:isMobile",
+            "pages/CreateSession#shows:isMobile && !quickSelected"
+          ]
+        },
+        {
+          "tap": {
+            "text": "From Template"
+          }
+        },
+        {
+          "checkpoint": "template-source",
+          "surface": "page",
+          "states": [
+            "pages/CreateSession#shows:(effectiveSessionSource === 'template' || (!effectiveSessionSource && !…"
+          ]
+        },
+        {
+          "tap": {
+            "text": "Daily practice"
+          }
+        }
+      ],
+      "surface": "page",
+      "states": [
+        "pages/CreateSession#shows:selectedTemplate"
+      ]
+    },
+    {
+      "id": "create-session.quick",
+      "running": "none",
+      "component": "pages/CreateSession",
+      "open": "create-session",
+      "steps": [
+        {
+          "tap": {
+            "text": "Quick Session"
+          }
+        },
+        {
+          "checkpoint": "empty",
+          "states": [
+            "pages/CreateSession#shows:quickSelected"
+          ]
+        },
+        {
+          "tap": {
+            "button": "+ Add activity"
+          }
+        },
+        {
+          "type": {
+            "field": "Search activities...",
+            "text": "Scale"
+          }
+        },
+        {
+          "tap": {
+            "text": "Scale practice"
+          }
+        }
+      ],
+      "surface": "page"
+    },
+    {
+      "id": "create-session.program-day",
+      "running": "none",
+      "component": "pages/CreateSession",
+      "open": "create-session",
+      "steps": [
+        {
+          "tap": {
+            "text": "From Winter woodshed"
+          }
+        }
+      ],
+      "surface": "page",
+      "states": [
+        "pages/CreateSession#shows:!quickSelected && (effectiveSessionSource === 'program' || (hasProgramD…"
+      ]
+    }
+  ]
+}

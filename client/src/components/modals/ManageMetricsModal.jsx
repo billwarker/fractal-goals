@@ -10,13 +10,17 @@ import {
 import { formatError } from '../../utils/mutationNotify';
 import notify from '../../utils/notify';
 import Button from '../atoms/Button';
+import IconButton from '../atoms/IconButton';
 import Input from '../atoms/Input';
 import Modal from '../atoms/Modal';
 import ModalBody from '../atoms/ModalBody';
 import TextArea from '../atoms/TextArea';
+import TrashIcon from '../atoms/TrashIcon';
 import LoadingState from '../common/LoadingState';
+import ViewToggleTabs from '../common/ViewToggleTabs';
 import DeleteConfirmModal from './DeleteConfirmModal';
 import MetricInputSettingsFields, { defaultPrecisionForType } from './MetricInputSettingsFields';
+import { parsePredefinedValues, validateMetricSettings } from './metricSettingsValidation';
 import styles from './ManageMetricsModal.module.css';
 
 const EMPTY_FORM = {
@@ -34,80 +38,13 @@ const EMPTY_FORM = {
     description: '',
 };
 
-function parsePredefinedValues(str) {
-    if (!str || !str.trim()) return null;
-    const parts = str.split(',').map((s) => s.trim()).filter(Boolean);
-    const nums = parts.map(Number);
-    if (nums.some(isNaN)) return null;
-    return nums;
-}
-
-function numbersEqual(left, right) {
-    return Math.abs(Number(left) - Number(right)) < 0.000001;
-}
-
-function isIntegerMetricValue(inputType, value) {
-    return inputType !== 'integer' || Number.isInteger(Number(value));
-}
-
-function validateMetricSettings({ inputType, defaultValue, predefinedValues, minValue, maxValue }) {
-    if (minValue != null && maxValue != null && minValue > maxValue) {
-        return 'Min value cannot be greater than max value.';
-    }
-
-    const valuesToCheck = [
-        ['Default value', defaultValue],
-        ['Min value', minValue],
-        ['Max value', maxValue],
-        ...(predefinedValues || []).map((value, index) => [`Predefined value ${index + 1}`, value]),
-    ];
-
-    for (const [label, value] of valuesToCheck) {
-        if (value == null) continue;
-        if (!isIntegerMetricValue(inputType, value)) {
-            return `${label} must be a whole number for integer metrics.`;
-        }
-        if (inputType === 'duration' && Number(value) < 0) {
-            return `${label} cannot be negative for duration metrics.`;
-        }
-    }
-
-    if (defaultValue != null) {
-        if (minValue != null && defaultValue < minValue) {
-            return 'Default value cannot be less than min value.';
-        }
-        if (maxValue != null && defaultValue > maxValue) {
-            return 'Default value cannot be greater than max value.';
-        }
-    }
-
-    if (predefinedValues?.length) {
-        const uniqueValues = new Set(predefinedValues.map((value) => Number(value).toFixed(6)));
-        if (uniqueValues.size !== predefinedValues.length) {
-            return 'Predefined values cannot contain duplicates.';
-        }
-
-        for (const value of predefinedValues) {
-            if (minValue != null && value < minValue) {
-                return 'Predefined values cannot be less than min value.';
-            }
-            if (maxValue != null && value > maxValue) {
-                return 'Predefined values cannot be greater than max value.';
-            }
-        }
-
-        if (defaultValue != null && !predefinedValues.some((value) => numbersEqual(value, defaultValue))) {
-            return 'Default value must be one of the predefined values.';
-        }
-        if (minValue != null && !predefinedValues.some((value) => numbersEqual(value, minValue))) {
-            return 'Min value must be included in the predefined values.';
-        }
-        if (maxValue != null && !predefinedValues.some((value) => numbersEqual(value, maxValue))) {
-            return 'Max value must be included in the predefined values.';
-        }
-    }
-
-    return null;
+function CopyIcon({ size = 13 }) {
+    return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
+    );
 }
 
 function MetricBadge({ label }) {
@@ -122,6 +59,7 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
 
     const [editingId, setEditingId] = useState(null);
     const [copyingFrom, setCopyingFrom] = useState(null); // name of metric being copied
+    const [mobileTab, setMobileTab] = useState('list');
     const [form, setForm] = useState(EMPTY_FORM);
     const [metricToDelete, setMetricToDelete] = useState(null);
     const [validationMessage, setValidationMessage] = useState('');
@@ -129,6 +67,7 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
     const handleClose = () => {
         setEditingId(null);
         setCopyingFrom(null);
+        setMobileTab('list');
         setMetricToDelete(null);
         setForm(EMPTY_FORM);
         setValidationMessage('');
@@ -138,6 +77,7 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
     const handleSelectMetric = (metric) => {
         setEditingId(metric.id);
         setCopyingFrom(null);
+        setMobileTab('editor');
         setValidationMessage('');
         setForm({
             name: metric.name || '',
@@ -160,6 +100,7 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
     const handleCopy = (metric) => {
         setEditingId(null);
         setCopyingFrom(metric.name);
+        setMobileTab('editor');
         setValidationMessage('');
         setForm({
             name: metric.name || '',
@@ -182,6 +123,7 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
     const handleCancelEdit = () => {
         setEditingId(null);
         setCopyingFrom(null);
+        setMobileTab('list');
         setForm(EMPTY_FORM);
         setValidationMessage('');
     };
@@ -281,10 +223,21 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
 
     return (
         <>
-            <Modal isOpen={isOpen} onClose={handleClose} title="Manage Metrics" size="xl">
-                <ModalBody noPadding>
+            <Modal isOpen={isOpen} onClose={handleClose} title="Manage Metrics" size="xl" bodyClassName={styles.modalBody}>
+                <ModalBody noPadding className={styles.modalBodyInner}>
+                    <div className={styles.mobileTabs}>
+                        <ViewToggleTabs
+                            size="fill"
+                            value={mobileTab}
+                            onChange={setMobileTab}
+                            items={[
+                                { value: 'list', label: 'Metrics' },
+                                { value: 'editor', label: 'Metric Builder' },
+                            ]}
+                        />
+                    </div>
                     <div className={styles.content}>
-                        <div className={styles.listSection}>
+                        <div className={`${styles.listSection} ${mobileTab === 'list' ? '' : styles.mobileHidden}`}>
                             <div className={styles.listSectionInner}>
                                 <div className={styles.sectionHeading}>Metrics</div>
                                 {isLoading ? (
@@ -305,20 +258,30 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
                                                         <div className={styles.badges}>
                                                             {m.is_multiplicative && <MetricBadge label="×" />}
                                                             {m.is_additive && <MetricBadge label="+" />}
-                                                            {m.input_type !== 'number' && <MetricBadge label={m.input_type} />}
+                                                            {m.input_type && m.input_type !== 'number' && m.input_type !== 'integer' && <MetricBadge label={m.input_type} />}
                                                         </div>
                                                     </div>
                                                     <div className={styles.metricActions}>
-                                                        <button type="button" className={styles.linkButton} onClick={(e) => { e.stopPropagation(); handleCopy(m); }}>
-                                                            Copy
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            className={`${styles.linkButton} ${styles.deleteButton}`}
+                                                        <IconButton
+                                                            variant="subtle"
+                                                            size="sm"
+                                                            className={styles.rowActionButton}
+                                                            aria-label="Copy"
+                                                            title="Copy metric"
+                                                            onClick={(e) => { e.stopPropagation(); handleCopy(m); }}
+                                                        >
+                                                            <CopyIcon size={13} />
+                                                        </IconButton>
+                                                        <IconButton
+                                                            variant="subtle"
+                                                            size="sm"
+                                                            className={`${styles.rowActionButton} ${styles.deleteActionButton}`}
+                                                            aria-label="Delete"
+                                                            title="Delete metric"
                                                             onClick={(e) => { e.stopPropagation(); setMetricToDelete(m); }}
                                                         >
-                                                            Delete
-                                                        </button>
+                                                            <TrashIcon size={13} />
+                                                        </IconButton>
                                                     </div>
                                                 </div>
                                                 <div className={styles.metricBottom}>
@@ -336,7 +299,7 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
                             </div>
                         </div>
 
-                        <div className={styles.formSection}>
+                        <div className={`${styles.formSection} ${mobileTab === 'editor' ? '' : styles.mobileHidden}`}>
                             <div className={styles.formScrollable}>
                                 <div className={styles.sectionHeading}>
                                     {editingId ? 'Edit Metric' : copyingFrom ? <>Create Metric <span className={styles.copySource}>(Copy of {copyingFrom})</span></> : 'Create Metric'}
@@ -367,7 +330,7 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
 
                                 <div className={styles.toggleRow}>
                                     <label className={styles.toggleLabel}>
-                                        <input
+                                        <Input unstyled
                                             type="checkbox"
                                             checked={form.is_multiplicative}
                                             onChange={(e) => setField('is_multiplicative', e.target.checked)}
@@ -376,7 +339,7 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
                                         <span className={styles.hint}>Can be multiplied with other multiplicative metrics (e.g. Reps × Weight = Volume)</span>
                                     </label>
                                     <label className={styles.toggleLabel}>
-                                        <input
+                                        <Input unstyled
                                             type="checkbox"
                                             checked={form.is_additive}
                                             onChange={(e) => setField('is_additive', e.target.checked)}
@@ -395,7 +358,7 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
                                             { value: false, label: 'Lower is better' },
                                         ].map((opt) => (
                                             <label key={String(opt.value)} className={styles.radioLabel}>
-                                                <input
+                                                <Input unstyled
                                                     type="radio"
                                                     name="higher_is_better"
                                                     checked={form.higher_is_better === opt.value}

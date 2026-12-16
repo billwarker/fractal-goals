@@ -125,7 +125,7 @@ function LegalAcceptanceModal() {
                                 const isRead = readIds.has(document.id);
                                 const isActive = document.id === activeId;
                                 return (
-                                    <button
+                                    <Button unstyled
                                         key={document.id}
                                         id={tabId(document.id)}
                                         type="button"
@@ -140,7 +140,7 @@ function LegalAcceptanceModal() {
                                         <span className={`${styles.documentStatus} ${isRead ? styles.read : ''}`}>
                                             {isRead ? '✓ Read' : 'Not read yet'}
                                         </span>
-                                    </button>
+                                    </Button>
                                 );
                             })}
                         </div>

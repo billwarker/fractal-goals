@@ -1,6 +1,6 @@
 import React from 'react';
-
 import { familiesWithMembers, groupTagsForPicker, toggleTagSelection } from '../../utils/tagPickerOptions';
+import Button from '../atoms/Button';
 import styles from './TagChipPicker.module.css';
 
 /**
@@ -30,7 +30,7 @@ export default function TagChipPicker({
                     {group.tags.map((tag) => {
                         const selected = selectedIds.includes(tag.id);
                         return (
-                            <button
+                            <Button unstyled
                                 key={tag.id}
                                 type="button"
                                 className={`${styles.chip} ${selected ? styles.chipSelected : ''}`}
@@ -40,7 +40,7 @@ export default function TagChipPicker({
                                 onClick={() => onChange(toggleTagSelection(selectedIds, tag, families))}
                             >
                                 {tag.name}
-                            </button>
+                            </Button>
                         );
                     })}
                 </div>

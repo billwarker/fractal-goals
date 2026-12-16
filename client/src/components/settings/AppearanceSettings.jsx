@@ -1,8 +1,8 @@
 import React from 'react';
-
 import { useTheme } from '../../contexts/ThemeContext';
 import Switch from '../atoms/Switch';
 import ViewToggleTabs from '../common/ViewToggleTabs';
+import Input from '../atoms/Input';
 import SettingsSection, { SettingsRow, rowDescriptionId } from './SettingsSection';
 import controls from './SettingsControls.module.css';
 import styles from './AppearanceSettings.module.css';
@@ -48,7 +48,7 @@ function AppearanceSettings() {
                         <div className={styles.schedule}>
                             <label className={styles.time}>
                                 <span>Dark from</span>
-                                <input
+                                <Input unstyled
                                     type="time"
                                     className={controls.input}
                                     value={preference.darkFrom}
@@ -58,7 +58,7 @@ function AppearanceSettings() {
                             </label>
                             <label className={styles.time}>
                                 <span>Light from</span>
-                                <input
+                                <Input unstyled
                                     type="time"
                                     className={controls.input}
                                     value={preference.lightFrom}

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import Button from '../atoms/Button';
-import GoalHierarchySelectionModal from '../goals/GoalHierarchySelectionModal';
-import { normalizeGoal } from '../goals/goalHierarchySelectorUtils';
+import GoalPickerModal from '../goals/GoalPicker';
+import { normalizeGoal } from '../goals/goalPickerUtils';
 import styles from './FocusGoalsField.module.css';
 
 /**
@@ -49,17 +49,15 @@ function FocusGoalsField({
             </div>
             {hint && <div className={styles.hint}>{hint}</div>}
             {error && <div className={styles.error} role="alert">{error}</div>}
-            <GoalHierarchySelectionModal
+            <GoalPickerModal
+                variant="associate"
                 isOpen={isPickerOpen}
                 onClose={() => setIsPickerOpen(false)}
                 title={pickerTitle}
                 goals={goals}
                 selectedGoalIds={selectedGoalIds}
-                selectionMode="multiple"
                 searchPlaceholder="Search goals..."
                 emptyState={emptyMessage}
-                highlightSelectionAncestors
-                connectorHighlightMode="lineage"
                 showGoalHighlightHalo
                 onConfirm={(goalIds) => {
                     onChange(goalIds);

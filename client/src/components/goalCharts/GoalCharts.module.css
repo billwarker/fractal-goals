@@ -6,14 +6,16 @@
 }
 
 .header {
+    /* One line, as on the iPhone: the heading, then the pager and Add chart at the end. */
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 4px 12px;
+    gap: var(--spacing-sm);
     min-width: 0;
 }
 
 .heading {
+    flex: 1 1 auto;
     font-size: var(--font-size-xs);
     font-weight: bold;
     color: var(--color-text-primary);
@@ -23,7 +25,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--spacing-sm);
     min-width: 0;
 }
 
@@ -57,22 +59,31 @@
     display: inline-flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: 2px;
+    gap: var(--spacing-2xs);
 }
 
-.count {
-    min-width: 3.5em;
-    text-align: center;
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-    font-variant-numeric: tabular-nums;
+.dots {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+.dot {
+    width: 6px; /* one-off: the pager dot, as the iPhone draws it */
+    height: 6px; /* one-off: the pager dot, as the iPhone draws it */
+    border-radius: 50%;
+    background: var(--color-border);
+}
+
+.dotCurrent {
+    background: var(--color-brand-primary);
 }
 
 .actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
+    gap: var(--spacing-xs);
 }
 
 .compactFrame {
@@ -80,7 +91,7 @@
     min-width: 0;
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
-    padding: 4px;
+    padding: var(--spacing-xs);
 }
 
 .compactFrame > * {
@@ -119,7 +130,7 @@
 
 .menuNote {
     margin: 0;
-    padding: 8px 10px;
+    padding: var(--spacing-sm) 10px;
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
 }
@@ -127,19 +138,19 @@
 .menuItemCopy {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--spacing-2xs);
     text-align: left;
 }
 
 .menuItemCopy strong {
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
 }
 
 .menuItemCopy > span {
     color: var(--color-text-muted);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
 }
 
 .srOnly {

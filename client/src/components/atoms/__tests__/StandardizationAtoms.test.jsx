@@ -2,12 +2,15 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 
 import Badge from '../Badge';
+import Button from '../Button';
 import CloseButton from '../CloseButton';
 import DisclosureButton from '../DisclosureButton';
 import DropdownMenu, { DropdownMenuItem } from '../DropdownMenu';
 import IconButton from '../IconButton';
+import Input from '../Input';
 import Radio from '../Radio';
 import RemoveButton from '../RemoveButton';
+import Select from '../Select';
 import Spinner from '../Spinner';
 import Tooltip from '../Tooltip';
 import LoadingState from '../../common/LoadingState';
@@ -86,5 +89,43 @@ describe('standardization atoms', () => {
         expect(screen.getByRole('menu', { name: 'Activity options' })).toBeInTheDocument();
         expect(screen.getByRole('menuitem', { name: 'Duplicate instance' })).toBeInTheDocument();
         expect(screen.getByRole('menuitem', { name: 'Delete from session' }).className).toContain('danger');
+    });
+
+    it('renders Button xs, link, dangerOutline, and chip variants', () => {
+        render(
+            <>
+                <Button variant="secondary" size="xs">Compact</Button>
+                <Button variant="link" size="sm">View plan</Button>
+                <Button variant="dangerOutline" size="sm">Remove</Button>
+                <Button variant="chip" size="sm" active>Active filter</Button>
+                <Button variant="chip" size="sm">Idle filter</Button>
+            </>
+        );
+
+        expect(screen.getByRole('button', { name: 'Compact' }).className).toContain('xs');
+        expect(screen.getByRole('button', { name: 'View plan' }).className).toContain('link');
+        expect(screen.getByRole('button', { name: 'Remove' }).className).toContain('dangerOutline');
+        const activeChip = screen.getByRole('button', { name: 'Active filter' });
+        expect(activeChip.className).toContain('chip');
+        expect(activeChip.className).toContain('active');
+        expect(activeChip).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByRole('button', { name: 'Idle filter' })).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('renders compact and bare Input and Select controls', () => {
+        const { container } = render(
+            <>
+                <Input aria-label="Metric value" size="sm" bare defaultValue="120" />
+                <Select aria-label="Sort order" size="sm" bare defaultValue="newest">
+                    <option value="newest">Newest</option>
+                </Select>
+            </>
+        );
+
+        const input = screen.getByRole('textbox', { name: 'Metric value' });
+        const select = screen.getByRole('combobox', { name: 'Sort order' });
+        expect(input.className).toContain('inputSm');
+        expect(select.className).toContain('inputSm');
+        expect(container.querySelectorAll('[class*="bare"]')).toHaveLength(2);
     });
 });

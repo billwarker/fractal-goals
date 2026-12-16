@@ -3,7 +3,7 @@
 
 import { isNative } from '../platform';
 import notify from '../utils/notify';
-import { API_BASE, axios, getAuthGeneration } from '../utils/api/core';
+import { API_BASE, axios, getAuthGeneration, getSignedInUserId } from '../utils/api/core';
 import { trackEvent } from '../utils/telemetry';
 import { getClockOffsetMs, getOfflineReason, isOnline, subscribeConnectivity } from './connectivity';
 import { createIndexedDbStore } from './indexedDbStore';
@@ -80,6 +80,22 @@ export function requestPersistentStorage(storage = typeof navigator === 'undefin
         .catch(() => {});
 }
 
+/**
+ * A refusal to send one account's queued change while another account is signed in: read as a
+ * sign-in problem, so the outbox pauses and keeps it for when its owner is back, rather than the
+ * other account's token getting it rejected.
+ */
+export function accountChangedError() {
+    return Object.assign(new Error('Signed in as another account'), {
+        response: { status: 401, data: { code: 'account_changed' } },
+    });
+}
+
+/** Sends `userId`'s queued changes only while `userId` is the account signed in. */
+export function sendForUser(userId) {
+    return (op) => (getSignedInUserId() === userId ? sendOutboxOp(op) : Promise.reject(accountChangedError()));
+}
+
 export function createUserOutbox(userId) {
     const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(`fractal-outbox:${userId}`);
     const track = (type, props) => {
@@ -87,7 +103,7 @@ export function createUserOutbox(userId) {
     };
     const outbox = createOutbox({
         store: isNative ? createShellStore(userId) : createIndexedDbStore(userId, { onEvent: track }),
-        send: sendOutboxOp,
+        send: sendForUser(userId),
         // Once per op: the server compares a retry's body with the first attempt's.
         prepareBody: (body) => correctActionTime(body),
         isOnline,

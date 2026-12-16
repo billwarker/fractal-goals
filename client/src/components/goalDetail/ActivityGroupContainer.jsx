@@ -1,5 +1,6 @@
 import React from 'react';
 
+import Button from '../atoms/Button';
 import Switch from '../atoms/Switch';
 import styles from './ActivityAssociator.module.css';
 
@@ -25,9 +26,9 @@ const ActivityGroupContainer = ({
         <div className={`${styles.groupContainer} ${isNested ? styles.groupContainerNested : ''}`}>
             <div className={styles.groupHeader} onClick={() => onToggleCollapse(group.id)}>
                 <div className={styles.groupHeaderLeft}>
-                    <button className={styles.collapseBtn} tabIndex={-1}>
+                    <Button unstyled className={styles.collapseBtn} tabIndex={-1}>
                         {isCollapsed ? '+' : '−'}
-                    </button>
+                    </Button>
                     <h4 className={styles.groupName}>{group.name}</h4>
                     <span className={styles.groupCount}>
                         ({activityCount})

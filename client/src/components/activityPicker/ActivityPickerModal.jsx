@@ -31,7 +31,7 @@ function ActivityPickerModal({
 
     const modalContent = (
         <ModalBackdrop className={styles.overlay} onClose={onClose}>
-            <div className={styles.sheet} onClick={(event) => event.stopPropagation()}>
+            <div className={styles.sheet} data-parity-surface="modal" onClick={(event) => event.stopPropagation()}>
                 <ActivityPicker
                     {...pickerProps}
                     title={title}

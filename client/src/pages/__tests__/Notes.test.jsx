@@ -58,10 +58,6 @@ vi.mock('../../contexts/GoalLevelsContext', () => ({
     }),
 }));
 
-vi.mock('../../components/common/GoalTreePicker', () => ({
-    default: () => null,
-}));
-
 vi.mock('../../hooks/useIsMobile', () => ({
     default: () => false,
     getIsMobileViewport: () => false,

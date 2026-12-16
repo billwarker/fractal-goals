@@ -17,9 +17,9 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: 4px;
+    margin-top: var(--spacing-xs);
     color: var(--color-text-muted);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
 }
 
 .metadataSeparator {
@@ -31,11 +31,11 @@
     flex-direction: column;
     gap: 6px;
     margin: 0;
-    padding-left: 24px;
+    padding-left: var(--spacing-xl);
     color: var(--color-text-muted);
     font-size: var(--font-size-xs);
 }
 
 .slotList li {
-    padding-left: 2px;
+    padding-left: var(--spacing-2xs);
 }

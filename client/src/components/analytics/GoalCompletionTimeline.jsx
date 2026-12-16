@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Line } from 'react-chartjs-2';
 import { useGoalLevels } from '../../contexts/GoalLevelsContext';
 import { applyChartDensity, DISABLED_CHART_ANIMATION, useChartDensity, useChartThemeDefaults } from './ChartJSWrapper';
+import styles from './GoalCompletionTimeline.module.css';
 
 const GOAL_TYPES_HIERARCHY = [
     'UltimateGoal',
@@ -260,20 +261,12 @@ function GoalCompletionTimeline({ goals, chartRef }) {
     // Empty state
     if (!chartData.datasets.length) {
         return (
-            <div style={{
-                height: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexDirection: 'column',
-                color: 'var(--color-text-muted)',
-                padding: '40px'
-            }}>
-                <div style={{ fontSize: '13px', marginBottom: '12px', opacity: 0.7 }}>No completions</div>
-                <h3 style={{ fontSize: '16px', fontWeight: 500, color: 'var(--color-text-secondary)', margin: 0 }}>
+            <div className={styles.inlineBlock5}>
+                <div className={styles.inlineBlock1}>No completions</div>
+                <h3 className={styles.inlineBlock2}>
                     No Completed Goals Yet
                 </h3>
-                <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginTop: '8px', textAlign: 'center', maxWidth: '300px' }}>
+                <p className={styles.inlineBlock3}>
                     Complete goals to see your cumulative progress visualized over time
                 </p>
             </div>
@@ -281,7 +274,7 @@ function GoalCompletionTimeline({ goals, chartRef }) {
     }
 
     return (
-        <div style={{ width: '100%', height: '100%', position: 'relative' }}>
+        <div className={styles.inlineBlock4}>
             <Line ref={chartRef} data={chartData} options={applyChartDensity(chartOptions, density)} />
         </div>
     );

@@ -20,7 +20,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: var(--spacing-lg);
     width: 100%;
     max-width: 1200px;
     min-height: 60px;
@@ -45,14 +45,14 @@
 .headerTools {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--spacing-md);
 }
 
 .login {
     display: inline-flex;
     align-items: center;
     min-height: 40px;
-    padding: 8px 6px;
+    padding: var(--spacing-sm) 6px;
     color: var(--color-text-secondary);
     font-size: var(--font-size-sm);
     font-weight: 700;
@@ -216,7 +216,7 @@
 .example {
     display: grid;
     justify-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     padding: 10px 14px;
     border: 1px solid transparent;
     border-radius: var(--border-radius-lg);
@@ -261,8 +261,8 @@
 
 .waitlistLink {
     min-height: 40px;
-    margin-top: 2px;
-    padding: 8px 12px;
+    margin-top: var(--spacing-2xs);
+    padding: var(--spacing-sm) var(--spacing-md);
     border: 0;
     background: none;
     color: var(--color-text-secondary);
@@ -302,14 +302,14 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 24px;
+    gap: var(--spacing-sm) var(--spacing-xl);
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
     padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid var(--color-border);
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 }
 
 .footer p {
@@ -348,7 +348,7 @@
     }
 
     .examples {
-        gap: 8px;
+        gap: var(--spacing-sm);
     }
 }
 

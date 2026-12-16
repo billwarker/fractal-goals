@@ -2,7 +2,7 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    margin-bottom: 12px;
+    margin-bottom: var(--spacing-md);
 }
 
 .quota p {
@@ -14,7 +14,7 @@
     height: 10px;
     appearance: none;
     border: none;
-    border-radius: 5px;
+    border-radius: var(--border-radius-sm);
     background: var(--color-bg-input);
     overflow: hidden;
 }
@@ -32,8 +32,8 @@
 }
 
 .warning {
-    margin: 0 0 12px;
-    padding: 10px 12px;
+    margin: 0 0 var(--spacing-md);
+    padding: 10px var(--spacing-md);
     border: 1px solid color-mix(in srgb, var(--color-brand-warning) 45%, var(--color-border));
     border-radius: var(--border-radius-md);
     background: color-mix(in srgb, var(--color-brand-warning) 8%, var(--color-bg-card));

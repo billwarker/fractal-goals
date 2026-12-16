@@ -12,6 +12,8 @@ import ManageActivityTagsModal from '../components/modals/ManageActivityTagsModa
 import DeleteConfirmModal from '../components/modals/DeleteConfirmModal';
 import GroupBuilderModal from '../components/modals/GroupBuilderModal';
 import { InboxIcon } from '../components/atoms/AppIcons';
+import IconButton from '../components/atoms/IconButton';
+import TrashIcon from '../components/atoms/TrashIcon';
 import Linkify from '../components/atoms/Linkify';
 import PageHeader from '../components/layout/PageHeader';
 import LoadingState from '../components/common/LoadingState';
@@ -29,6 +31,7 @@ import CircuitBuilderModal from '../components/circuits/CircuitBuilderModal';
 import CircuitDefinitionCard from '../components/circuits/CircuitDefinitionCard';
 import { useCircuits, useCircuitDefinitionMutations } from '../hooks/useCircuitQueries';
 import useManageActivitiesCatalogue from '../hooks/useManageActivitiesCatalogue';
+import Button from '../components/atoms/Button';
 
 
 const CATALOGUE_VIEWS = [
@@ -305,30 +308,22 @@ function ManageActivities() {
         return (
             <div
                 key={group.id}
-                className={`${styles.groupContainer} ${catalogueView === 'activities' ? styles.dropZone : ''} ${isDragOver ? styles.dropZoneActive : ''}`}
-                style={{
-                    marginBottom: '24px',
-                    marginLeft: 0,
-                    border: isRoot ? 'none' : '1px solid var(--color-border)',
-                    backgroundColor: 'var(--color-bg-card-alt)',
-                    padding: '20px 24px',
-                    borderRadius: isRoot ? '0' : '8px'
-                }}
+                className={`${styles.groupContainer} ${styles.groupContainerCard} ${isRoot ? styles.groupContainerRoot : ''} ${catalogueView === 'activities' ? styles.dropZone : ''} ${isDragOver ? styles.dropZoneActive : ''}`}
                 onDragOver={catalogueView === 'activities' ? (e) => handleDragOver(e, group.id) : undefined}
                 onDragLeave={catalogueView === 'activities' ? handleDragLeave : undefined}
                 onDrop={catalogueView === 'activities' ? (e) => handleDrop(e, group.id) : undefined}
             >
                 <div className={styles.groupHeader}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <button
+                    <div className={styles.inlineBlock2}>
+                        <Button unstyled
                             onClick={() => toggleGroupCollapse(group.id)}
-                            className={styles.moveBtn}
-                            style={{ fontSize: '14px', width: '24px', height: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.05)', borderRadius: '4px' }}
+                            className={`${styles.moveBtn} ${styles.inlineBlock3}`}
+                           
                         >
                             {isCollapsed ? '+' : '-'}
-                        </button>
+                        </Button>
                         <div>
-                            <h2 className={styles.groupTitle} style={{ fontSize: isRoot ? '20px' : '18px' }}>
+                            <h2 className={`${styles.groupTitle} ${isRoot ? styles.groupTitleRoot : styles.groupTitleNested}`}>
                                 {group.name}
                             </h2>
                             {group.description && (
@@ -343,38 +338,44 @@ function ManageActivities() {
                         {/* Only show reorder for root groups for now to avoid complexity */}
                         {isRoot && (
                             <div className={styles.moveButtons}>
-                                <button
+                                <Button unstyled
                                     type="button"
                                     className={styles.moveBtn}
                                     onClick={() => handleMoveGroup(group, 'up')}
                                     disabled={getSiblings(group).findIndex(g => g.id === group.id) === 0}
                                     title="Move group up"
+                                    aria-label={`Move ${group.name} up`}
                                 >
                                     ↑
-                                </button>
-                                <button
+                                </Button>
+                                <Button unstyled
                                     type="button"
                                     className={styles.moveBtn}
                                     onClick={() => handleMoveGroup(group, 'down')}
                                     disabled={getSiblings(group).findIndex(g => g.id === group.id) === getSiblings(group).length - 1}
                                     title="Move group down"
+                                    aria-label={`Move ${group.name} down`}
                                 >
                                     ↓
-                                </button>
+                                </Button>
                             </div>
                         )}
-                        <button
+                        <Button unstyled
                             onClick={() => handleEditGroup(group)}
                             className={styles.editGroupBtn}
                         >
                             Edit
-                        </button>
-                        <button
+                        </Button>
+                        <IconButton
+                            variant="subtle"
+                            size="sm"
                             onClick={() => handleDeleteGroupClick(group)}
                             className={styles.deleteGroupBtn}
+                            aria-label="Delete"
+                            title="Delete group"
                         >
-                            Delete
-                        </button>
+                            <TrashIcon size={13} />
+                        </IconButton>
                     </div>
                 </div>
 
@@ -382,7 +383,7 @@ function ManageActivities() {
                     <>
                         {/* Render Subgroups */}
                         {childrenGroups.length > 0 && (
-                            <div style={{ marginBottom: '20px' }}>
+                            <div className={styles.inlineBlock1}>
                                 {childrenGroups.map(child => renderGroup(child, level + 1))}
                             </div>
                         )}
@@ -414,7 +415,7 @@ function ManageActivities() {
                             </div>
                         ) : (
                             childrenGroups.length === 0 && (
-                                <div className={`${styles.emptyGroupState} ${styles.emptyGroupDropTarget}`} style={{ padding: '15px' }}>
+                                <div className={`${`${styles.emptyGroupState} ${styles.emptyGroupDropTarget}`} ${styles.inlineBlock4}`}>
                                     {isDragOver
                                         ? 'Drop activity here'
                                         : `No ${catalogueView === 'activities' ? 'activities' : 'activity circuits'} in this group`}
@@ -527,7 +528,7 @@ function ManageActivities() {
                         ))}
                     </div>
                     {ungroupedItems.length === 0 && rootGroups.length > 0 && !filteredCatalogue.hasSearch && catalogueView === 'activities' && (
-                        <div className={styles.emptyGroupState} style={{ padding: '15px', marginTop: '10px' }}>
+                        <div className={`${styles.emptyGroupState} ${styles.inlineBlock5}`}>
                             {dragOverGroupId === 'ungrouped' ? 'Drop activity here to ungroup' : 'Drag activities here to ungroup'}
                         </div>
                     )}

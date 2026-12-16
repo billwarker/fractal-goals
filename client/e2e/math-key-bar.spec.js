@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { apiToken, openOrigin } from './support/session.js';
 
-test('a phone number field takes arithmetic through the +− keys beside it', async ({ page }, testInfo) => {
+test('a phone number field takes arithmetic through the keys that come up beneath it', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile', 'The key bar is for touch screens.');
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
@@ -23,12 +23,11 @@ test('a phone number field takes arithmetic through the +− keys beside it', as
     await page.getByRole('button', { name: /Math Key Practice/ }).first().click();
 
     const weight = section.getByRole('textbox', { name: 'logged Weight' });
-    await weight.click();
-    await page.keyboard.type('2.5');
     const keys = page.getByRole('toolbar', { name: 'Math keys' });
     await expect(keys).toHaveCount(0);
-    await section.getByRole('button', { name: 'Show math keys' }).click();
+    await weight.click();
     await expect(keys).toBeVisible();
+    await page.keyboard.type('2.5');
     await keys.getByRole('button', { name: 'Times' }).click();
     // The key bar never takes focus: typing carries on in the field.
     await expect(weight).toBeFocused();

@@ -1,5 +1,5 @@
 import React from 'react';
-
+import Button from '../atoms/Button';
 import FilterSelectionTooltip from './FilterSelectionTooltip';
 import styles from './FilterPickerField.module.css';
 
@@ -23,9 +23,9 @@ export default function FilterPickerField({
                 </div>
                 <span>{selectedCount} selected</span>
             </div>
-            <button type="button" className={styles.chooseButton} onClick={onChoose} disabled={disabled}>
+            <Button unstyled type="button" className={styles.chooseButton} onClick={onChoose} disabled={disabled}>
                 {selectedCount > 0 ? `${chooseLabel} (${selectedCount})` : chooseLabel}
-            </button>
+            </Button>
         </div>
     );
 }

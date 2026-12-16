@@ -8,7 +8,8 @@ const SECRET_KEY = 'refresh-token';
 let renewing = null;
 
 export function createNativeSession({ post, apiBase }) {
-    const { invoke, platform, deviceName } = getShell();
+    const { invoke, platform, deviceName, ownsSession } = getShell();
+    if (ownsSession) return createAppSession(invoke);
 
     const keep = async ({ access_token: token, refresh_token: refreshToken, user }) => {
         // Saved before the new token is used: until then the server still takes the old one.
@@ -50,5 +51,32 @@ export function createNativeSession({ post, apiBase }) {
             if (refreshToken) await post(`${apiBase}/auth/token/revoke`, { refresh_token: refreshToken }).catch(() => {});
         },
         forget: () => invoke('secret_delete', { key: SECRET_KEY }),
+    };
+}
+
+/**
+ * The iPhone app signs in natively and keeps its one token chain; the page asks it for access tokens.
+ * Two renewers on one chain would look like a stolen token and sign the phone out.
+ */
+function createAppSession(invoke) {
+    let lastToken = null;
+    const take = async () => {
+        const session = await invoke('session_token', { after: lastToken });
+        if (!session?.access_token) {
+            throw Object.assign(new Error('Not signed in'), { response: { status: 401, data: {} } });
+        }
+        lastToken = session.access_token;
+        return { data: { token: session.access_token, user: session.user } };
+    };
+    return {
+        signIn: () => Promise.reject(new Error('The app signs in')),
+        refresh() {
+            renewing ??= take().finally(() => {
+                renewing = null;
+            });
+            return renewing;
+        },
+        signOut: () => invoke('sign_out'),
+        forget: () => invoke('session_end'),
     };
 }

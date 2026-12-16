@@ -21,6 +21,7 @@ export function gridShift(position, cell) {
 
 // Snapping every point or tick may cost at most this share of the space; past it the chart fills.
 const MAX_SNAP_LOSS = 0.1;
+const COMPACT_SNAP_LOSS = 0.25;
 
 /**
  * The length the plot takes within `available`: the longest whose `segments` steps are each a whole
@@ -32,7 +33,8 @@ export function snappedLength(available, cell, segments = 0, unit = cell) {
     if (segments > 0) {
         const block = unit * segments;
         const snapped = Math.floor(available / block) * block;
-        if (snapped > 0 && filled - snapped <= available * MAX_SNAP_LOSS) return snapped;
+        const maxLoss = available <= cell * 18 ? COMPACT_SNAP_LOSS : MAX_SNAP_LOSS;
+        if (snapped > 0 && filled - snapped <= available * maxLoss) return snapped;
     }
     return filled;
 }
@@ -87,13 +89,39 @@ function sideInsets(chart, area, padding) {
     }));
 }
 
+function offsetInContainer(element, container) {
+    let x = 0;
+    let y = 0;
+    let node = element;
+    while (node && node !== container) {
+        x += node.offsetLeft || 0;
+        y += node.offsetTop || 0;
+        node = node.offsetParent;
+    }
+    return node === container ? { x, y } : null;
+}
+
 function gridFor(canvas) {
     // A page that draws its own grid (Analytics' workspace) marks it with data-page-grid.
     const container = canvas?.closest?.('[data-page-grid], .content-container');
     if (!container) return null;
-    const cell = parseFloat(getComputedStyle(container).backgroundSize) || 20;
+    const style = getComputedStyle(container);
+    const cell = parseFloat(style.backgroundSize) || 20;
     const origin = container.getBoundingClientRect();
     const box = canvas.getBoundingClientRect();
+    if (style.transform && style.transform !== 'none') {
+        // When rotated 90° clockwise (matrix(0, 1, -1, 0, ...)), local X runs down viewport Y
+        // and local Y runs right-to-left along viewport X.
+        const match = style.transform.match(/^matrix\(([^)]+)\)$/);
+        if (match) {
+            const [a, b] = match[1].split(',').map(Number);
+            if (Math.abs(a) < 0.01 && b > 0.99) {
+                return { cell, x: box.top - origin.top, y: origin.right - box.right };
+            }
+        }
+        const local = offsetInContainer(canvas, container);
+        if (local) return { cell, x: local.x, y: local.y };
+    }
     return { cell, x: box.left - origin.left, y: box.top - origin.top };
 }
 

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Input from '../../../atoms/Input';
 
 /**
  * A chart control's number. The field can be emptied and retyped: the chart takes each whole number
@@ -29,7 +30,7 @@ export default function ChartNumberField({ label, value, defaultValue, min, max,
     return (
         <label className="sessions-query-field" style={style}>
             <span>{label}</span>
-            <input
+            <Input unstyled
                 type="number"
                 inputMode="numeric"
                 min={min}

@@ -160,7 +160,7 @@ function ActivityMetricsSection({
 
     return (
         <div>
-            <label className={styles.label} style={{ color: 'var(--color-text-secondary)', fontWeight: 600 }}>
+            <label className={`${styles.label} ${metricStyles.inlineBlock1}`}>
                 Metrics (Max 3)
             </label>
             <div className={styles.metricsList}>
@@ -170,7 +170,7 @@ function ActivityMetricsSection({
                     return (
                         <div key={idx} className={styles.metricCard}>
                             <div className={styles.metricRow}>
-                                <select
+                                <Select unstyled
                                     className={metricStyles.metricSelect}
                                     aria-label={`Metric ${idx + 1}`}
                                     value={metric.fractal_metric_id || ''}
@@ -183,13 +183,13 @@ function ActivityMetricsSection({
                                         </option>
                                     ))}
                                     <option value="__create__">+ Create new metric…</option>
-                                </select>
+                                </Select>
                                 {metrics.length > 1 && (
                                     <Button
                                         type="button"
                                         onClick={() => onRemoveMetric(idx)}
                                         variant="ghost"
-                                        style={{ color: 'var(--color-brand-danger)', padding: '8px' }}
+                                        className={metricStyles.inlineBlock2}
                                         aria-label="Remove metric"
                                     >
                                         <CloseIcon size={14} />
@@ -256,7 +256,7 @@ function ActivityMetricsSection({
                         onClick={onAddMetric}
                         variant="secondary"
                         size="sm"
-                        style={{ alignSelf: 'flex-start' }}
+                        className={metricStyles.inlineBlock3}
                     >
                         + Add Metric
                     </Button>

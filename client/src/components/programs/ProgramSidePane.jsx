@@ -184,16 +184,16 @@ export default function ProgramSidePane({
             {program && scope !== 'day' && activeView === 'details' && (onCreateBlock || onCreateEvent) ? (
                 <footer className={styles.detailsFooter}>
                     {onCreateBlock ? (
-                        <button type="button" className={styles.createButton} onClick={onCreateBlock}>
+                        <Button unstyled type="button" className={styles.createButton} onClick={onCreateBlock}>
                             <ProgramPlusIcon size={14} />
                             New block
-                        </button>
+                        </Button>
                     ) : null}
                     {onCreateEvent ? (
-                        <button type="button" className={styles.createButton} onClick={onCreateEvent}>
+                        <Button unstyled type="button" className={styles.createButton} onClick={onCreateEvent}>
                             <ProgramPlusIcon size={14} />
                             New event
-                        </button>
+                        </Button>
                     ) : null}
                 </footer>
             ) : null}

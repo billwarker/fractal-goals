@@ -7,8 +7,10 @@ import GlobalErrorBoundary from './components/GlobalErrorBoundary';
 import AppToaster from './components/common/AppToaster';
 import { DebugProvider, useDebug } from './contexts/DebugContext';
 import { installConnectivity } from './offline/connectivity';
+import { installKeyboardAssist } from './hooks/useKeyboardAssist';
 
 installConnectivity();
+installKeyboardAssist();
 
 const ReactQueryDevtools = lazy(() => import('@tanstack/react-query-devtools').then((module) => ({
     default: module.ReactQueryDevtools,

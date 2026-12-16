@@ -17,7 +17,7 @@ import { fractalApi } from '../../utils/api';
 import { queryKeys } from '../../hooks/queryKeys';
 import { flattenGoals } from '../../utils/goalHelpers';
 import { buildProgramRenderScopeGoalIds, getProgramMetricScopeGoalIds } from '../../utils/programScope';
-import GoalHierarchySelectionModal from '../goals/GoalHierarchySelectionModal';
+import GoalPickerModal from '../goals/GoalPicker';
 
 const GoalDetailModal = lazyWithRetry(() => import('../ConnectedGoalDetailModal'), 'components/ConnectedGoalDetailModal');
 
@@ -61,7 +61,7 @@ function SessionGoalHierarchyPanel({
     const { data: selectableGoalTree = null } = useQuery({
         queryKey: queryKeys.goalsTree(rootId),
         queryFn: async () => (await fractalApi.getGoals(rootId)).data || null,
-        enabled: Boolean(rootId && scopeModalOpen && !readOnly),
+        enabled: Boolean(rootId && !readOnly),
     });
     const { data: program = null } = useQuery({
         queryKey: queryKeys.program(rootId, programId),
@@ -231,7 +231,8 @@ function SessionGoalHierarchyPanel({
                 </React.Suspense>,
                 document.body
             )}
-            <GoalHierarchySelectionModal
+            <GoalPickerModal
+                variant="associate"
                 isOpen={scopeModalOpen}
                 title="Adjust Session Goal Scope"
                 goals={selectableGoals}
@@ -243,8 +244,6 @@ function SessionGoalHierarchyPanel({
                 scopeGoalIds={programScopeGoalIds}
                 scopeLabel={programId ? (programInfo?.program_name || program?.name || 'program') : ''}
                 initialScopeEnabled={Boolean(programId)}
-                highlightSelectionAncestors
-                connectorHighlightMode="lineage"
                 onClose={() => setScopeModalOpen(false)}
                 onConfirm={handleApplyScope}
             />

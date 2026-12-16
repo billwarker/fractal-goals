@@ -4,6 +4,7 @@ import {
     CalendarIcon,
     FolderIcon,
 } from '../atoms/AppIcons';
+import Input from '../atoms/Input';
 import { getProgramColor } from '../../utils/programViewModel';
 import NoteCard from '../notes/NoteCard';
 import { getGoalCompletionCondition, getGoalCondition } from '../../utils/goalConditions';
@@ -78,7 +79,8 @@ function GoalUncompletionModal({
 
             {sequenceResumedStep ? (
                 <label className={styles.sequenceChoice}>
-                    <input
+                    <Input
+                        unstyled
                         type="checkbox"
                         checked={pauseNext}
                         onChange={(event) => onPauseNextChange?.(event.target.checked)}

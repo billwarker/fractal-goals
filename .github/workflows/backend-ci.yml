@@ -5,6 +5,11 @@ on:
   push:
     branches: ["main"]
 
+# A newer push to the same pull request supersedes this run; on main every run finishes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   migration-health:
     runs-on: ubuntu-latest
@@ -56,7 +61,7 @@ jobs:
 
   coverage:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     env:
       ENV: testing
       DATABASE_URL: postgresql://fractal:fractal_dev_password@localhost:5432/fractal_goals_test

@@ -3,7 +3,7 @@
  * day's goals come from the program's goals and their descendants. The server is
  * authoritative; this lets editors offer only valid goals.
  */
-import { buildChildIdsByParent, collectDescendantIds, normalizeGoal } from '../components/goals/goalHierarchySelectorUtils';
+import { buildChildIdsByParent, collectDescendantIds, normalizeGoal } from '../components/goals/goalPickerUtils';
 
 export const DAY_GOAL_OUT_OF_SCOPE = 'program_day_goal_out_of_scope';
 

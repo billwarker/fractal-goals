@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-
 import EditIcon from '../atoms/EditIcon';
 import IconButton from '../atoms/IconButton';
+import Input from '../atoms/Input';
 import ChartTitle from './ChartTitle';
 import { getChartTitle } from './chartTitles';
 import { getVisualization } from './visualizations/registry';
@@ -25,7 +25,7 @@ export default function ChartTitleEditor({ number, windowState, onRename }) {
 
     if (draft !== null) {
         return (
-            <input
+            <Input unstyled
                 className={styles.input}
                 value={draft}
                 placeholder={defaultName}

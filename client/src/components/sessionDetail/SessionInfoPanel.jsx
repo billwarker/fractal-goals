@@ -199,6 +199,7 @@ function SessionInfoPanel() {
                                 <div className={styles.editTimeContainer}>
                                     <Input
                                         type="datetime-local"
+                                        aria-label="Session start time"
                                         value={editValue}
                                         onChange={(e) => setEditValue(e.target.value)}
                                         className={styles.dateTimeInput}
@@ -218,14 +219,16 @@ function SessionInfoPanel() {
                                     <span>{formatDate(startTime)}</span>
                                     {startTime && relativeTimeAdjustment.renderToggle('start')}
                                     {relativeTimeAdjustment.renderPanel('start', formatForInput(startTime, timezone))}
-                                    <button
+                                    <Button
+                                        unstyled
                                         type="button"
                                         className={styles.iconButton}
                                         onClick={() => handleStartEdit('start', startTime)}
                                         title="Edit start time"
+                                        aria-label="Edit start time"
                                     >
                                         <EditIcon size={12} />
-                                    </button>
+                                    </Button>
                                 </div>
                             )}
                         </div>
@@ -237,6 +240,7 @@ function SessionInfoPanel() {
                                 <div className={styles.editTimeContainer}>
                                     <Input
                                         type="datetime-local"
+                                        aria-label="Session end time"
                                         value={editValue}
                                         onChange={(e) => setEditValue(e.target.value)}
                                         className={styles.dateTimeInput}
@@ -256,14 +260,16 @@ function SessionInfoPanel() {
                                     <span>{formatDate(endTime)}</span>
                                     {endTime && relativeTimeAdjustment.renderToggle('stop')}
                                     {relativeTimeAdjustment.renderPanel('stop', formatForInput(endTime, timezone))}
-                                    <button
+                                    <Button
+                                        unstyled
                                         type="button"
                                         className={styles.iconButton}
                                         onClick={() => handleStartEdit('end', endTime)}
                                         title="Edit end time"
+                                        aria-label="Edit end time"
                                     >
                                         <EditIcon size={12} />
-                                    </button>
+                                    </Button>
                                 </div>
                             )}
                         </div>

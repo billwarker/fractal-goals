@@ -1,5 +1,4 @@
 import React from 'react';
-
 import lazyChart from '../../lazyChart';
 import StreakTimeline from '../../StreakTimeline';
 import { Heading } from '../../../atoms/Typography';
@@ -7,6 +6,7 @@ import EmptyControls from '../shared/EmptyControls';
 import useGroupLookups from '../shared/useGroupLookups';
 import StatCard from '../shared/StatCard';
 import ChartNumberField from '../shared/ChartNumberField';
+import Button from '../../../atoms/Button';
 import { SESSION_TREND_GROUPS, SessionTrendsChart, SessionTrendsControls, sessionTrendMeasure } from './SessionTrends';
 import styles from '../../ProfileWindow.module.css';
 
@@ -99,14 +99,14 @@ export function SessionTimeDistributionControls({ context }) {
                 { value: 'start', label: 'Session Start' },
                 { value: 'end', label: 'Session End' },
             ].map((option) => (
-                <button
+                <Button unstyled
                     key={option.value}
                     type="button"
                     className={`sessions-query-chip ${selectedMarkers.includes(option.value) ? 'active' : ''}`}
                     onClick={() => toggleMarker(option.value)}
                 >
                     {option.label}
-                </button>
+                </Button>
             ))}
         </div>
     );

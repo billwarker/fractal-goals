@@ -20,6 +20,7 @@ import {
     sanitizeSurfaceConfig,
 } from './surfaceState';
 import { DEFAULT_DETAIL_PCT, clampDetailCells, detailCellsFromHint } from './surfaceDetailCells';
+import styles from './PageSurface.module.css';
 
 const SurfaceWidget = lazyWithRetry(() => import('./SurfaceWidget'), 'components/surface/SurfaceWidget');
 const PANEL_CLICK_BLOCKER_SELECTOR = [
@@ -500,11 +501,11 @@ export default function PageSurface({
         if (isTree) {
             return (
                 <div
-                    className={`surface-panel surface-panel-tree ${configureMode ? 'surface-window-outline surface-panel-configurable' : ''} ${isSelected ? 'surface-window-selected' : ''}`}
-                    style={{ width: '100%', height: '100%', position: 'relative' }}
+                    className={`${`surface-panel surface-panel-tree ${configureMode ? 'surface-window-outline surface-panel-configurable' : ''} ${isSelected ? 'surface-window-selected' : ''}`} ${styles.inlineBlock1}`}
+                   
                 >
                     {configureMode && (
-                        <div className="surface-window-chrome surface-window-chrome-tree" onMouseDown={onDragStart} style={{ cursor: 'grab' }}>
+                        <div className={`surface-window-chrome surface-window-chrome-tree ${styles.inlineBlock2}`} onMouseDown={onDragStart}>
                             <span className="surface-window-title">Goal Hierarchy</span>
                         </div>
                     )}
@@ -515,8 +516,8 @@ export default function PageSurface({
 
         return (
             <div
-                className={`surface-panel surface-panel-widget ${configureMode ? 'surface-window-outline' : ''} ${isSelected ? 'surface-window-selected' : ''}`}
-                style={{ width: '100%', height: '100%' }}
+                className={`${`surface-panel surface-panel-widget ${configureMode ? 'surface-window-outline' : ''} ${isSelected ? 'surface-window-selected' : ''}`} ${styles.inlineBlock3}`}
+               
                 onMouseDown={onSelect}
             >
                 <Suspense fallback={<LoadingState label="Loading widget…" />}>
@@ -540,13 +541,13 @@ export default function PageSurface({
     return (
         <div
             ref={containerRef}
-            className={`page-surface ${configureMode ? 'page-surface-configuring' : ''}`}
-            style={{ width: '100%', height: '100%', position: 'relative', display: 'flex', flexDirection: 'row' }}
+            className={`${`page-surface ${configureMode ? 'page-surface-configuring' : ''}`} ${styles.inlineBlock4}`}
+           
         >
             <div
                 ref={gridRegionRef}
-                className="page-surface-grid-region"
-                style={{ flex: 1, minWidth: 0, height: '100%', position: 'relative' }}
+                className={`page-surface-grid-region ${styles.inlineBlock5}`}
+               
                 onMouseDownCapture={handleGridRegionMouseDownCapture}
                 onMouseMove={handleGridRegionMouseMove}
                 onMouseLeave={handleGridRegionMouseLeave}

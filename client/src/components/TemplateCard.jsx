@@ -1,10 +1,10 @@
 import React from 'react';
-
 import { getAverageDurationStat } from '../utils/durationStats';
 import Linkify from './atoms/Linkify';
 import { ClockIcon } from './atoms/AppIcons';
 import DeleteButton from './atoms/DeleteButton';
 import SessionTemplateNameBadge from './common/SessionTemplateNameBadge';
+import Button from './atoms/Button';
 import styles from './TemplateCard.module.css';
 
 function getActivityCount(template) {
@@ -96,7 +96,7 @@ function TemplateCard({ template, onEdit, onDelete, onDuplicate, onArchiveToggle
 
             <div className={styles.actions}>
                 {onDuplicate && (
-                    <button
+                    <Button unstyled
                         type="button"
                         onClick={(event) => {
                             event.stopPropagation();
@@ -105,10 +105,10 @@ function TemplateCard({ template, onEdit, onDelete, onDuplicate, onArchiveToggle
                         className={styles.ghostAction}
                     >
                         Duplicate
-                    </button>
+                    </Button>
                 )}
                 {onArchiveToggle && (
-                    <button
+                    <Button unstyled
                         type="button"
                         onClick={(event) => {
                             event.stopPropagation();
@@ -117,7 +117,7 @@ function TemplateCard({ template, onEdit, onDelete, onDuplicate, onArchiveToggle
                         className={styles.ghostAction}
                     >
                         {isArchived ? 'Reactivate' : 'Archive'}
-                    </button>
+                    </Button>
                 )}
                 <DeleteButton
                     onClick={(event) => {

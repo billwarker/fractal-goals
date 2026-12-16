@@ -127,6 +127,7 @@ const Modal = ({
             <div
                 ref={dialogRef}
                 tabIndex={-1}
+                data-parity-surface="modal"
                 className={`${styles.container} ${styles[size]} ${presentationClass} ${className}`}
                 onClick={e => e.stopPropagation()}
             >

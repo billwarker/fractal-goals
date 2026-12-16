@@ -1,4 +1,6 @@
 import React from 'react';
+import Button from './atoms/Button';
+import styles from './ErrorBoundary.module.css';
 
 /**
  * Error Boundary Component
@@ -25,46 +27,25 @@ class ErrorBoundary extends React.Component {
     render() {
         if (this.state.hasError) {
             return (
-                <div style={{
-                    padding: '20px',
-                    background: 'var(--color-brand-danger-soft)',
-                    border: '1px solid #f44336',
-                    borderRadius: '8px',
-                    margin: '20px',
-                    color: 'white'
-                }}>
-                    <h2 style={{ color: 'var(--color-brand-danger)', marginBottom: '12px' }}>Something went wrong</h2>
-                    <details style={{ whiteSpace: 'pre-wrap', fontSize: '12px', color: 'var(--color-text-secondary)' }}>
-                        <summary style={{ cursor: 'pointer', marginBottom: '8px' }}>Error Details</summary>
-                        <div style={{
-                            background: 'var(--color-bg-card-alt)',
-                            padding: '12px',
-                            borderRadius: '4px',
-                            overflow: 'auto',
-                            maxHeight: '300px'
-                        }}>
-                            <div style={{ color: 'var(--color-brand-danger)', marginBottom: '8px' }}>
+                <div className={styles.inlineBlock6}>
+                    <h2 className={styles.inlineBlock1}>Something went wrong</h2>
+                    <details className={styles.details}>
+                        <summary className={styles.summary}>Error Details</summary>
+                        <div className={styles.inlineBlock2}>
+                            <div className={styles.inlineBlock3}>
                                 {this.state.error && this.state.error.toString()}
                             </div>
-                            <div style={{ color: 'var(--color-text-muted)' }}>
+                            <div className={styles.inlineBlock4}>
                                 {this.state.errorInfo && this.state.errorInfo.componentStack}
                             </div>
                         </div>
                     </details>
-                    <button
+                    <Button unstyled
                         onClick={() => window.location.reload()}
-                        style={{
-                            marginTop: '12px',
-                            padding: '8px 16px',
-                            background: 'var(--color-bg-card-hover)',
-                            border: 'none',
-                            borderRadius: '4px',
-                            color: 'white',
-                            cursor: 'pointer'
-                        }}
+                        className={styles.inlineBlock5}
                     >
                         Reload Page
-                    </button>
+                    </Button>
                 </div>
             );
         }

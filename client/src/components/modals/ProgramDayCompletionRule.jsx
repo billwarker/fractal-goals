@@ -1,5 +1,6 @@
 import React from 'react';
 
+import Input from '../atoms/Input';
 import styles from './ProgramDayModal.module.css';
 
 /**
@@ -13,7 +14,8 @@ export default function ProgramDayCompletionRule({ minimum, onMinimumChange, ite
             <span className={styles.label}>Completion</span>
             <div className={styles.completionRuleRow}>
                 <label className={styles.checkboxLabel}>
-                    <input
+                    <Input
+                        unstyled
                         type="checkbox"
                         checked={minimum !== ''}
                         onChange={(event) => onMinimumChange(event.target.checked ? '1' : '')}
@@ -21,7 +23,8 @@ export default function ProgramDayCompletionRule({ minimum, onMinimumChange, ite
                     />
                     <span>At least</span>
                 </label>
-                <input
+                <Input
+                    unstyled
                     type="number"
                     min="1"
                     max={itemCount}

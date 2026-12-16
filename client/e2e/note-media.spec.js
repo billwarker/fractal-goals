@@ -146,7 +146,11 @@ test('activity and session notes attach pictures from the same paperclip menu', 
     await expect(bar.getByRole('button', { name: 'Add note', exact: true })).toBeEnabled();
     await page.screenshot({ path: testInfo.outputPath('activity-quick-note.png') });
 
-    if (suffix === 'mobile') await page.getByRole('button', { name: 'Details', exact: true }).click();
+    if (suffix === 'mobile') {
+        // The dock steps aside while the keyboard is up; leaving the field brings it back.
+        await textbox.blur();
+        await page.getByRole('button', { name: 'Details', exact: true }).click();
+    }
     await page.getByRole('button', { name: 'Session Notes', exact: true }).click();
     const sessionBar = page.locator('form').filter({ has: page.getByPlaceholder('Add a session note...') });
     await expect(sessionBar.getByRole('button', { name: 'Attach pictures, video or audio', exact: true })).toBeVisible();
@@ -166,9 +170,15 @@ test('a note’s options menu closes on an outside click without crashing the pa
     const text = page.getByText(`menu regression ${suffix}`).first();
     await expect(text).toBeVisible();
     const card = page.locator('[class*="noteCard_"]').filter({ has: text });
-    await card.getByRole('button', { name: 'Note options' }).click();
-    await expect(page.getByRole('menu', { name: 'Note options' }).getByRole('menuitem'))
-        .toContainText(['Edit', 'Attach pictures, video or audio', 'Delete']);
+    // Other specs post notes to this goal in parallel; one arriving shifts the list, and the menu closes on
+    // scroll as designed, so reopen it until it holds.
+    await expect(async () => {
+        if (await page.getByRole('menu', { name: 'Note options' }).count() === 0) {
+            await card.getByRole('button', { name: 'Note options' }).click();
+        }
+        await expect(page.getByRole('menu', { name: 'Note options' }).getByRole('menuitem'))
+            .toContainText(['Edit', 'Attach pictures, video or audio', 'Delete'], { timeout: 2000 });
+    }).toPass({ timeout: 15000 });
     // A real press on the note text used to crash Chrome's renderer while the menu was open.
     // Press its left edge: on narrow screens the right-aligned menu covers the middle.
     await text.click({ position: { x: 4, y: 4 } });

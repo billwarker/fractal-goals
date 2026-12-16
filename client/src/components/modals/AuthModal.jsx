@@ -254,7 +254,7 @@ function AuthModalInner({ onClose }) {
                             fullWidth
                         />
                         {!isLogin && (
-                            <Text size="xs" color="muted" style={{ marginTop: '4px', opacity: 0.8 }}>
+                            <Text size="xs" color="muted" className={styles.inlineBlock2}>
                                 Password must be at least 8 characters long, contain an uppercase letter, and a number.
                             </Text>
                         )}
@@ -269,14 +269,14 @@ function AuthModalInner({ onClose }) {
                                 onChange={handleChange}
                                 className={styles.rememberMe}
                             />
-                            <button
+                            <Button unstyled
                                 type="button"
                                 className={styles.toggleButton}
                                 onClick={handleForgotPassword}
                                 disabled={isForgotSubmitting}
                             >
                                 {isForgotSubmitting ? 'Sending reset link...' : 'Forgot password?'}
-                            </button>
+                            </Button>
                         </>
                     )}
 
@@ -328,14 +328,14 @@ function AuthModalInner({ onClose }) {
                 </ModalBody>
 
                 <ModalFooter>
-                    <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                    <div className={styles.inlineBlock1}>
                         <div className={styles.actions}>
                             <Button
                                 type="submit"
                                 disabled={!online || isSubmitting || (!isLogin && !values.acceptedTerms)}
                                 fullWidth
                                 variant="primary"
-                                style={{ fontWeight: 'bold' }}
+                                className={styles.inlineBlock3}
                             >
                                 {isSubmitting ? 'PROCESSING...' : (isLogin ? 'LOG IN' : 'CREATE')}
                             </Button>
@@ -351,17 +351,17 @@ function AuthModalInner({ onClose }) {
                         </div>
 
                         <div className={styles.toggleContainer}>
-                            <Text size="sm" as="span" style={{ marginRight: '8px' }}>
+                            <Text size="sm" as="span" className={styles.inlineBlock4}>
                                 {isLogin ? "DON'T HAVE AN ACCOUNT?" : "ALREADY HAVE AN ACCOUNT?"}
                             </Text>
-                            <button
+                            <Button unstyled
                                 type="button"
                                 onClick={handleToggleMode}
                                 className={styles.toggleButton}
                                 style={{ color: themeColor }}
                             >
                                 {isLogin ? 'SIGN UP' : 'LOGIN'}
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </ModalFooter>

@@ -11,6 +11,8 @@ import { familiesWithMembers, groupTagsForPicker, toggleTagSelection } from '../
 import Badge from '../atoms/Badge';
 import Button from '../atoms/Button';
 import CloseButton from '../atoms/CloseButton';
+import Input from '../atoms/Input';
+import TagCreator from './TagCreator';
 import useTagCountOverflow from './useTagCountOverflow';
 import styles from './ActivityTagEditor.module.css';
 
@@ -298,7 +300,8 @@ function ActivityTagEditor({
 
     const tagChoice = (tag) => (
         <label key={tag.id} className={`${styles.choice} ${selectedIds.includes(tag.id) ? styles.selected : ''}`} title={tag.name} style={tag.color ? { '--tag-color': tag.color } : undefined}>
-            <input
+            <Input
+                unstyled
                 type="checkbox"
                 checked={selectedIds.includes(tag.id)}
                 disabled={isPending || !editable}
@@ -345,13 +348,14 @@ function ActivityTagEditor({
             </div>
             )}
             {editable && isPickerOpen && createPortal(
-                <div ref={pickerRef} className={styles.picker} role="dialog" aria-modal="true" aria-label={`Choose ${groupLabel.toLocaleLowerCase()}`}>
+                <div ref={pickerRef} className={styles.picker} data-parity-surface="dropdown" role="dialog" aria-modal="true" aria-label={`Choose ${groupLabel.toLocaleLowerCase()}`}>
                     <div className={styles.pickerHeader}>
                         <span>Choose tags</span>
                         <CloseButton size={14} buttonSize="sm" className={styles.pickerClose} aria-label="Close tag picker" onClick={() => closePicker()} />
                     </div>
                     {assignableCount > 5 ? (
-                        <input
+                        <Input
+                            unstyled
                             ref={searchRef}
                             className={styles.pickerSearch}
                             type="search"
@@ -371,7 +375,8 @@ function ActivityTagEditor({
                                 {group.tags.map((tag) => (
                                     <div key={`picker-${tag.id}`} className={styles.pickerOptionRow} style={tag.color ? { '--tag-color': tag.color } : undefined}>
                                         <label className={styles.pickerOption}>
-                                            <input
+                                            <Input
+                                                unstyled
                                                 checked={selectedIds.includes(tag.id)}
                                                 disabled={isPending}
                                                 type={group.singleSelect ? 'radio' : 'checkbox'}
@@ -384,9 +389,9 @@ function ActivityTagEditor({
                                             <span>{tag.name}{tag.archived ? ' (archived)' : ''}</span>
                                         </label>
                                         <div className={styles.optionActions}>
-                                            <button type="button" aria-label={`Edit ${tag.name}`} onClick={() => beginEdit(tag)}>Edit</button>
-                                            <button type="button" aria-label={`Archive ${tag.name}`} onClick={() => setArchiveTarget(tag)}>Archive</button>
-                                            <button type="button" aria-label={`Delete ${tag.name}`} onClick={() => prepareDelete(tag)}>Delete</button>
+                                            <Button unstyled type="button" aria-label={`Edit ${tag.name}`} onClick={() => beginEdit(tag)}>Edit</Button>
+                                            <Button unstyled type="button" aria-label={`Archive ${tag.name}`} onClick={() => setArchiveTarget(tag)}>Archive</Button>
+                                            <Button unstyled type="button" aria-label={`Delete ${tag.name}`} onClick={() => prepareDelete(tag)}>Delete</Button>
                                         </div>
                                     </div>
                                 ))}
@@ -395,31 +400,18 @@ function ActivityTagEditor({
                             <span className={styles.pickerEmpty}>{search ? 'No matching tags' : 'No existing tags'}</span>
                         )}
                     </div>
-                    <div className={styles.creator}>
-                        <input
-                            aria-label="New tag name"
-                            placeholder="Create a tag"
-                            value={name}
-                            onChange={(event) => setName(event.target.value)}
-                            onKeyDown={(event) => {
-                                if (event.key === 'Enter') handleCreate();
-                            }}
-                        />
-                        <Button size="sm" onClick={handleCreate} disabled={!canonicalTagName(name) || isPending}>
-                            {!nameMatch ? 'Create' : nameMatch.archived ? 'Restore' : selectedIds.includes(nameMatch.id) ? 'Added' : 'Add'}
-                        </Button>
-                    </div>
-                    {nameMatch ? (
-                        <p className={styles.creatorHint} role="status">
-                            {nameMatch.archived
-                                ? `“${nameMatch.name}” is archived. Restore it to use it again.`
-                                : `“${nameMatch.name}” already exists${selectedIds.includes(nameMatch.id) ? ' and is assigned.' : '. Add it instead of creating a copy.'}`}
-                        </p>
-                    ) : null}
+                    <TagCreator
+                        name={name}
+                        onNameChange={setName}
+                        onCreate={handleCreate}
+                        nameMatch={nameMatch}
+                        isAssigned={Boolean(nameMatch) && selectedIds.includes(nameMatch.id)}
+                        disabled={isPending}
+                    />
                     {editingDefinition ? (
                         <div className={styles.inlineManager}>
                             <strong>Edit tag</strong>
-                            <input aria-label="Edit tag name" value={editName} onChange={(event) => setEditName(event.target.value)} />
+                            <Input unstyled aria-label="Edit tag name" value={editName} onChange={(event) => setEditName(event.target.value)} />
                             <input aria-label="Edit tag color" type="color" value={editColor} onChange={(event) => setEditColor(event.target.value.toUpperCase())} />
                             <div><Button size="sm" onClick={saveEdit} disabled={!canonicalTagName(editName) || isPending}>Save</Button><Button size="sm" variant="secondary" onClick={() => setEditingDefinition(null)}>Cancel</Button></div>
                         </div>
@@ -435,7 +427,7 @@ function ActivityTagEditor({
                         <div className={styles.inlineManager}>
                             <strong>Delete “{deleteState.definition.name}” permanently?</strong>
                             <span>{deleteState.impact.usage.total} linked item{deleteState.impact.usage.total === 1 ? '' : 's'} will lose this tag.</span>
-                            {deleteState.impact.usage.total ? <input aria-label={`Type ${deleteState.definition.name} to confirm`} placeholder={`Type ${deleteState.definition.name}`} value={deleteConfirmation} onChange={(event) => setDeleteConfirmation(event.target.value)} /> : null}
+                            {deleteState.impact.usage.total ? <Input unstyled aria-label={`Type ${deleteState.definition.name} to confirm`} placeholder={`Type ${deleteState.definition.name}`} value={deleteConfirmation} onChange={(event) => setDeleteConfirmation(event.target.value)} /> : null}
                             <div><Button size="sm" variant="danger" onClick={performDelete} disabled={isPending || (Boolean(deleteState.impact.usage.total) && deleteConfirmation.trim().toLocaleLowerCase() !== deleteState.definition.name.trim().toLocaleLowerCase())}>Delete</Button><Button size="sm" variant="secondary" onClick={() => setDeleteState(null)}>Cancel</Button></div>
                         </div>
                     ) : null}

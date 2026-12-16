@@ -99,7 +99,10 @@ for (const surface of SURFACES) {
             await surface.open(target);
             await settle(target);
         }
-        if (surface.ready) await surface.ready(target);
+        if (surface.ready) {
+            await surface.ready(target);
+            await settle(target);
+        }
 
         const directory = path.join(RESULTS_DIR, surface.id);
         await fs.mkdir(directory, { recursive: true });

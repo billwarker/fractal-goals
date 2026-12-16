@@ -1,15 +1,15 @@
 .list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--spacing-md);
 }
 
 .card {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    padding: 16px 20px;
+    gap: var(--spacing-lg);
+    padding: var(--spacing-lg) 20px;
 }
 
 .icon {
@@ -26,27 +26,27 @@
 }
 
 .meta {
-    margin-top: 4px;
+    margin-top: var(--spacing-xs);
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 }
 
 .selectedState {
     /* Green pulled toward the ink so it reads on the selected card tint. */
     color: color-mix(in srgb, var(--color-brand-success) 70%, var(--color-text-primary));
-    font-size: 14px;
+    font-size: var(--font-size-md);
     font-weight: 700;
     flex: 0 0 auto;
 }
 
 .footer {
-    margin-top: 16px;
+    margin-top: var(--spacing-lg);
     display: grid;
     justify-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .orText {
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 }

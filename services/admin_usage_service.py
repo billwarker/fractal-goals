@@ -111,6 +111,7 @@ class AdminUsageService:
             "events_breakdown": self._events_breakdown(window_start, window_end),
             "top_events": self._top_events(window_start, window_end),
             "top_pages": self._top_pages(window_start, window_end),
+            "platforms": self._platforms(window_start, window_end),
             "growth": GrowthMetricsService(self.db_session).summary(
                 window_start, window_end, start_date, end_date, now,
             ),
@@ -357,10 +358,12 @@ class AdminUsageService:
         ]
 
     def _top_pages(self, window_start, window_end):
+        """Most viewed pages; ``phone`` counts views on phone-sized screens, which rank the native screens."""
         rows = self.db_session.query(
             ProductEvent.path,
             func.count(ProductEvent.id).label("count"),
             func.count(func.distinct(ProductEvent.user_id)).label("users"),
+            func.count(ProductEvent.id).filter(ProductEvent.viewport == "phone").label("phone"),
         ).filter(
             ProductEvent.created_at >= window_start,
             ProductEvent.created_at < window_end,
@@ -370,7 +373,24 @@ class AdminUsageService:
             func.count(ProductEvent.id).desc(),
         ).limit(TOP_LIMIT).all()
         return [
-            {"path": row.path, "count": int(row.count), "users": int(row.users)}
+            {"path": row.path, "count": int(row.count), "users": int(row.users), "phone": int(row.phone)}
+            for row in rows
+        ]
+
+    def _platforms(self, window_start, window_end):
+        """Page views and people per app; events from before apps were recorded count as the web."""
+        platform = func.coalesce(ProductEvent.platform, "web")
+        rows = self.db_session.query(
+            platform.label("platform"),
+            func.count(ProductEvent.id).label("count"),
+            func.count(func.distinct(ProductEvent.user_id)).label("users"),
+        ).filter(
+            ProductEvent.created_at >= window_start,
+            ProductEvent.created_at < window_end,
+            ProductEvent.event_name == "page_view",
+        ).group_by(platform).order_by(func.count(ProductEvent.id).desc()).all()
+        return [
+            {"platform": row.platform, "count": int(row.count), "users": int(row.users)}
             for row in rows
         ]
 

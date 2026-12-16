@@ -11,6 +11,7 @@ import {
     describeCondition,
     describeProgress,
 } from '../../utils/goalConditionText';
+import Button from '../atoms/Button';
 import ChildGoalIconRow from './ChildGoalIconRow';
 import ConditionProgressBar from './ConditionProgressBar';
 import useReadableColor from '../../hooks/useReadableColor';
@@ -57,7 +58,7 @@ function CompletionConditionSummary({
     const metPrompt = metButIncomplete ? (
         <div className={styles.metPrompt} role="status">
             <span>Your logged activity already meets this.</span>
-            <button type="button" className={styles.metButton} onClick={onCompleteNow}>Mark complete</button>
+            <Button unstyled type="button" className={styles.metButton} onClick={onCompleteNow}>Mark complete</Button>
         </div>
     ) : null;
     if (chartShowsProgress && completionCondition === 'activity_threshold') return metPrompt;

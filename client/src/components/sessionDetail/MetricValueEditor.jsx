@@ -1,6 +1,8 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 
-import MathKeyBar, { hasCoarsePointer, MathKeysToggle } from '../common/MathKeyBar';
+import Input from '../atoms/Input';
+import Select from '../atoms/Select';
+import MathKeyBar, { hasCoarsePointer } from '../common/MathKeyBar';
 import mathStyles from '../common/MathKeyBar.module.css';
 import {
     formatAllowedMetricValueLabel,
@@ -37,10 +39,10 @@ export default function MetricValueEditor({
         ? normalizeMetricValueForStorage(metricDef, value)
         : null;
     // Number fields take arithmetic ("2.5*4"). Touch keypads have no operators, so on touch screens
-    // a +− button beside the field opens them beneath it.
+    // the operator keys come up beneath the field with its keypad, as the iPhone app's keypad bar does.
     const [coarsePointer] = useState(hasCoarsePointer);
+    const [isFocused, setIsFocused] = useState(false);
     const offersMathKeys = coarsePointer && metricDef?.input_type !== 'duration' && !disabled && !readOnly;
-    const [showMathKeys, setShowMathKeys] = useState(false);
 
     useEffect(() => {
         const input = inputRef.current;
@@ -49,7 +51,8 @@ export default function MetricValueEditor({
     }, [formattedValue]);
 
     const valueInput = (
-        <input
+        <Input
+            unstyled
             {...getMetricInputProps(metricDef)}
             {...(placeholder != null ? { placeholder } : {})}
             ref={inputRef}
@@ -60,13 +63,16 @@ export default function MetricValueEditor({
             defaultValue={formattedValue}
             disabled={disabled}
             readOnly={readOnly}
-            onFocus={onFocus}
+            onFocus={(event) => {
+                if (offersMathKeys) setIsFocused(true);
+                onFocus?.(event);
+            }}
             onChange={(event) => {
                 const nextValue = event.target.value;
                 onDraftChange(nextValue);
             }}
             onBlur={(event) => {
-                setShowMathKeys(false);
+                if (offersMathKeys) setIsFocused(false);
                 const didCommit = onCommit(event.target.value);
                 if (didCommit !== false) {
                     const normalizedValue = normalizeMetricValueForStorage(metricDef, event.target.value);
@@ -85,7 +91,8 @@ export default function MetricValueEditor({
         <>
             <div className={styles.metricValueControl}>
                 {allowedValues.length > 0 ? (
-                    <select
+                    <Select
+                        unstyled
                         id={inputId}
                         aria-label={ariaLabel || metricDef.name}
                         aria-describedby={unitId}
@@ -105,18 +112,11 @@ export default function MetricValueEditor({
                                 {formatAllowedMetricValueLabel(metricDef, allowedValue)}
                             </option>
                         ))}
-                    </select>
+                    </Select>
                 ) : offersMathKeys ? (
                     <div className={mathStyles.field}>
                         {valueInput}
-                        <MathKeysToggle
-                            open={showMathKeys}
-                            onToggle={() => {
-                                setShowMathKeys((open) => !open);
-                                inputRef.current?.focus();
-                            }}
-                        />
-                        {showMathKeys ? <MathKeyBar inputRef={inputRef} /> : null}
+                        {isFocused ? <MathKeyBar inputRef={inputRef} /> : null}
                     </div>
                 ) : valueInput}
             </div>

@@ -1,6 +1,6 @@
 import React from 'react';
 import ActivityFilterModal from '../common/ActivityFilterModal';
-import GoalHierarchySelectionModal from '../goals/GoalHierarchySelectionModal';
+import GoalPickerModal from '../goals/GoalPicker';
 import { getVisualizationStateUpdate } from './visualizations/state';
 
 export default function AnalyticsChartSelectionModals({ activityOpen, goalOpen, onCloseActivity, onCloseGoal, activityGroups, context }) {
@@ -37,16 +37,14 @@ export default function AnalyticsChartSelectionModals({ activityOpen, goalOpen, 
                 />
             )}
 
-            <GoalHierarchySelectionModal
+            <GoalPickerModal
+                variant="single"
                 isOpen={goalOpen}
                 title="Filter by Goal"
                 goals={profileGoals}
                 selectedGoalIds={selectedGoalDef?.id ? [selectedGoalDef.id] : []}
-                selectionMode="single"
                 searchPlaceholder="Search goals"
                 emptyState="No goals available."
-                connectorHighlightMode="bulk"
-                showGoalHighlightHalo
                 confirmLabel="Select goal"
                 onClose={() => onCloseGoal()}
                 onConfirm={(goalIds) => {

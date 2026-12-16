@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
-
 import Button from '../atoms/Button';
 import ActivityFilterModal from '../common/ActivityFilterModal';
-import GoalHierarchySelectionModal from '../goals/GoalHierarchySelectionModal';
+import GoalPickerModal from '../goals/GoalPicker';
+import Input from '../atoms/Input';
 import { normalizeGlobalFilters } from './analyticsGlobalFilters';
 import styles from './AnalyticsGlobalFilterControl.module.css';
 
@@ -49,7 +49,7 @@ function AnalyticsGlobalFilterControl({
                     </Button>
                     {isMenuOpen && (
                         <div className={styles.addMenu}>
-                            <button
+                            <Button unstyled
                                 type="button"
                                 onClick={() => {
                                     setIsMenuOpen(false);
@@ -58,8 +58,8 @@ function AnalyticsGlobalFilterControl({
                             >
                                 <strong>By Goals</strong>
                                 <span>Limit all panels to selected goals.</span>
-                            </button>
-                            <button
+                            </Button>
+                            <Button unstyled
                                 type="button"
                                 onClick={() => {
                                     setIsMenuOpen(false);
@@ -68,7 +68,7 @@ function AnalyticsGlobalFilterControl({
                             >
                                 <strong>By Activities</strong>
                                 <span>Limit all panels by activities or groups.</span>
-                            </button>
+                            </Button>
                         </div>
                     )}
                 </div>
@@ -76,7 +76,7 @@ function AnalyticsGlobalFilterControl({
                 {hasGoalFilter && (
                     <span className={styles.filterChip}>
                         Goal lineage: {goalNames.length ? goalNames.join(', ') : `${normalized.goals.goalIds.length} selected`}
-                        <button
+                        <Button unstyled
                             type="button"
                             onClick={() => updateFilters((current) => ({
                                 ...current,
@@ -85,14 +85,14 @@ function AnalyticsGlobalFilterControl({
                             aria-label="Remove goal lineage filter"
                         >
                             x
-                        </button>
+                        </Button>
                     </span>
                 )}
 
                 {hasActivityFilter && (
                     <span className={styles.filterChip}>
                         Activities: {[...activityNames, ...groupNames.map((name) => `${name} group`)].join(', ') || 'Selected'}
-                        <button
+                        <Button unstyled
                             type="button"
                             onClick={() => updateFilters((current) => ({
                                 ...current,
@@ -101,7 +101,7 @@ function AnalyticsGlobalFilterControl({
                             aria-label="Remove activity filter"
                         >
                             x
-                        </button>
+                        </Button>
                     </span>
                 )}
             </div>
@@ -109,7 +109,7 @@ function AnalyticsGlobalFilterControl({
             {hasGoalFilter && (
                 <div className={styles.optionRow}>
                     <label>
-                        <input
+                        <Input unstyled
                             type="checkbox"
                             checked={normalized.goals.includeDescendants}
                             onChange={(event) => updateFilters((current) => ({
@@ -120,7 +120,7 @@ function AnalyticsGlobalFilterControl({
                         Descendants
                     </label>
                     <label>
-                        <input
+                        <Input unstyled
                             type="checkbox"
                             checked={normalized.goals.includeInheritedActivities}
                             onChange={(event) => updateFilters((current) => ({
@@ -133,7 +133,8 @@ function AnalyticsGlobalFilterControl({
                 </div>
             )}
 
-            <GoalHierarchySelectionModal
+            <GoalPickerModal
+                variant="filter"
                 isOpen={activeModal === 'goals'}
                 title="Filter by Goal"
                 goals={goals}

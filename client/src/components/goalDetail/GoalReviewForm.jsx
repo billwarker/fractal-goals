@@ -106,7 +106,8 @@ export default function GoalReviewForm({
                 <legend>How is this goal going?</legend>
                 <div className={styles.statusOptions}>
                     {REVIEW_STATUSES.map((option) => (
-                        <button
+                        <Button
+                            unstyled
                             key={option.value}
                             type="button"
                             data-status={option.value}
@@ -116,7 +117,7 @@ export default function GoalReviewForm({
                             }))}
                         >
                             {option.label}
-                        </button>
+                        </Button>
                     ))}
                 </div>
             </fieldset>

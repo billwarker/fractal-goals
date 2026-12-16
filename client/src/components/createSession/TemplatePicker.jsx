@@ -16,6 +16,7 @@ import { formatError } from '../../utils/mutationNotify';
 import notify from '../../utils/notify';
 import { partitionTemplatesByProgram } from '../../utils/createSessionProgramDay';
 import Badge from '../atoms/Badge';
+import Button from '../atoms/Button';
 
 const STARTER_TEMPLATE = {
     name: 'Simple Empty Template',
@@ -150,14 +151,15 @@ function TemplatePicker({
 
                     {archivedTemplates.length > 0 && (
                         <div className={styles.archivedSection}>
-                            <button
+                            <Button
+                                unstyled
                                 type="button"
                                 className={styles.archivedToggle}
                                 onClick={() => setShowArchived((value) => !value)}
                                 aria-expanded={showArchived}
                             >
                                 {showArchived ? 'Hide' : 'Show'} Archived ({archivedTemplates.length})
-                            </button>
+                            </Button>
                             {showArchived && (
                                 <div className={styles.grid}>
                                     {renderTemplateCards(archivedTemplates)}

@@ -1,7 +1,7 @@
 .label {
     display: block;
     margin-bottom: 6px;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
 }
 
@@ -9,10 +9,10 @@
     width: 100%;
     min-height: 104px;
     resize: vertical;
-    padding: 12px;
+    padding: var(--spacing-md);
     background: var(--color-bg-surface);
     border: 1px solid color-mix(in srgb, var(--completion-confirm-accent, var(--color-brand-primary)) 62%, var(--color-border));
-    border-radius: 4px;
+    border-radius: var(--border-radius-sm);
     color: var(--color-text-primary);
     font: inherit;
     line-height: 1.5;
@@ -30,6 +30,6 @@
 
 .hint {
     margin-top: 6px;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
 }

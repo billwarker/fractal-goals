@@ -3,17 +3,17 @@
     min-height: 100vh;
     min-height: 100dvh;
     place-items: center;
-    padding: 24px 16px;
+    padding: var(--spacing-xl) var(--spacing-lg);
     background: var(--color-bg-app);
 }
 
 .card {
     display: grid;
-    gap: 12px;
+    gap: var(--spacing-md);
     width: min(100%, 440px);
-    padding: 24px;
+    padding: var(--spacing-xl);
     border: 1px solid var(--color-border-card);
-    border-radius: 12px;
+    border-radius: var(--border-radius-lg);
     background: var(--color-bg-card);
 }
 

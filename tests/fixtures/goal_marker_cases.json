@@ -1,0 +1,340 @@
+{
+  "about": "Goals marked on analytics charts (client/src/utils/goalConditionLines.js), checked by the web and the iPhone app alike.",
+  "cases": [
+    {
+      "name": "a per-session rule sits on its metric axis",
+      "goals": [
+        {
+          "goal_id": "reps",
+          "goal_name": "Goal reps",
+          "completed": false,
+          "condition": {
+            "kind": "per_session",
+            "rules": [
+              {
+                "metric_definition_id": "m-reps",
+                "operator": ">=",
+                "value": 5
+              }
+            ]
+          }
+        }
+      ],
+      "scales": {
+        "m-reps": "y"
+      },
+      "setsHandling": "top",
+      "expected": [
+        {
+          "key": "reps",
+          "rules": [
+            {
+              "scaleID": "y",
+              "value": 5,
+              "symbol": "≥",
+              "metricId": "m-reps"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a scatter goal with one rule on each axis is one point",
+      "goals": [
+        {
+          "goal_id": "both",
+          "goal_name": "Goal both",
+          "completed": false,
+          "condition": {
+            "kind": "per_session",
+            "rules": [
+              {
+                "metric_definition_id": "m-dist",
+                "operator": ">=",
+                "value": "24"
+              },
+              {
+                "metric_definition_id": "m-reps",
+                "operator": ">=",
+                "value": 5
+              }
+            ]
+          }
+        }
+      ],
+      "scales": {
+        "m-dist": "x",
+        "m-reps": "y"
+      },
+      "setsHandling": "top",
+      "expected": [
+        {
+          "key": "both",
+          "rules": [
+            {
+              "scaleID": "x",
+              "value": 24,
+              "symbol": "≥",
+              "metricId": "m-dist"
+            },
+            {
+              "scaleID": "y",
+              "value": 5,
+              "symbol": "≥",
+              "metricId": "m-reps"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a cumulative goal is never marked",
+      "goals": [
+        {
+          "goal_id": "total",
+          "goal_name": "Goal total",
+          "completed": false,
+          "condition": {
+            "kind": "cumulative",
+            "rules": [
+              {
+                "metric_definition_id": "m-reps",
+                "operator": ">=",
+                "value": 100
+              }
+            ]
+          }
+        }
+      ],
+      "scales": {
+        "m-reps": "y"
+      },
+      "setsHandling": "top",
+      "expected": []
+    },
+    {
+      "name": "a rule off the chart leaves the goal unmarked",
+      "goals": [
+        {
+          "goal_id": "off",
+          "goal_name": "Goal off",
+          "completed": false,
+          "condition": {
+            "kind": "per_session",
+            "rules": [
+              {
+                "metric_definition_id": "m-reps",
+                "operator": ">=",
+                "value": 5
+              },
+              {
+                "metric_definition_id": "m-weight",
+                "operator": ">=",
+                "value": 50
+              }
+            ]
+          }
+        }
+      ],
+      "scales": {
+        "m-reps": "y"
+      },
+      "setsHandling": "top",
+      "expected": []
+    },
+    {
+      "name": "two rules on separate value axes are not one point",
+      "goals": [
+        {
+          "goal_id": "split",
+          "goal_name": "Goal split",
+          "completed": false,
+          "condition": {
+            "kind": "per_session",
+            "rules": [
+              {
+                "metric_definition_id": "m-reps",
+                "operator": ">=",
+                "value": 5
+              },
+              {
+                "metric_definition_id": "m-weight",
+                "operator": "<",
+                "value": 50
+              }
+            ]
+          }
+        }
+      ],
+      "scales": {
+        "m-reps": "y0",
+        "m-weight": "y1"
+      },
+      "setsHandling": "top",
+      "expected": []
+    },
+    {
+      "name": "a set yield goal sits on the yield line when it plots top sets",
+      "goals": [
+        {
+          "goal_id": "yield",
+          "goal_name": "Goal yield",
+          "completed": false,
+          "condition": {
+            "kind": "per_session",
+            "measure": "set_yield",
+            "operator": ">",
+            "target_value": 400
+          }
+        }
+      ],
+      "scales": {
+        "yield": "y"
+      },
+      "setsHandling": "top",
+      "expected": [
+        {
+          "key": "yield",
+          "rules": [
+            {
+              "scaleID": "y",
+              "value": 400,
+              "symbol": ">",
+              "metricId": "yield"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a session yield goal is off a top-set yield line",
+      "goals": [
+        {
+          "goal_id": "session-yield",
+          "goal_name": "Goal session-yield",
+          "completed": false,
+          "condition": {
+            "kind": "per_session",
+            "measure": "yield",
+            "operator": ">",
+            "target_value": 900
+          }
+        }
+      ],
+      "scales": {
+        "yield": "y"
+      },
+      "setsHandling": "top",
+      "expected": []
+    },
+    {
+      "name": "the chart's own goal comes first",
+      "goals": [
+        {
+          "goal_id": "other",
+          "goal_name": "Goal other",
+          "completed": false,
+          "condition": {
+            "kind": "per_session",
+            "rules": [
+              {
+                "metric_definition_id": "m-reps",
+                "operator": ">=",
+                "value": 3
+              }
+            ]
+          }
+        },
+        {
+          "goal_id": "own",
+          "goal_name": "Goal own",
+          "completed": false,
+          "condition": {
+            "kind": "per_session",
+            "rules": [
+              {
+                "metric_definition_id": "m-reps",
+                "operator": ">=",
+                "value": 5
+              }
+            ]
+          }
+        }
+      ],
+      "scales": {
+        "m-reps": "y0"
+      },
+      "goalId": "own",
+      "setsHandling": "top",
+      "expected": [
+        {
+          "key": "own",
+          "rules": [
+            {
+              "scaleID": "y0",
+              "value": 5,
+              "symbol": "≥",
+              "metricId": "m-reps"
+            }
+          ]
+        },
+        {
+          "key": "other",
+          "rules": [
+            {
+              "scaleID": "y0",
+              "value": 3,
+              "symbol": "≥",
+              "metricId": "m-reps"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the chart's own goal is marked at its series threshold even when cumulative",
+      "goals": [
+        {
+          "goal_id": "own",
+          "goal_name": "Goal own",
+          "completed": false,
+          "condition": {
+            "kind": "cumulative",
+            "rules": [
+              {
+                "metric_definition_id": "m-reps",
+                "operator": ">=",
+                "value": 100
+              }
+            ]
+          }
+        }
+      ],
+      "scales": {
+        "m-reps": "y0"
+      },
+      "goalId": "own",
+      "series": [
+        {
+          "id": "m-reps",
+          "threshold": 100,
+          "operator": ">="
+        }
+      ],
+      "setsHandling": "top",
+      "expected": [
+        {
+          "key": "own",
+          "rules": [
+            {
+              "scaleID": "y0",
+              "value": 100,
+              "symbol": "≥",
+              "metricId": "m-reps"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

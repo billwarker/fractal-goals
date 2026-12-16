@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-
 import { useGoalLevels } from '../../contexts/GoalLevelsContext';
 import GoalIcon from '../atoms/GoalIcon';
+import Button from '../atoms/Button';
 import { onGridLayoutSettled } from './pageGridSnap';
 import styles from './GoalMarkerLayer.module.css';
 
@@ -144,7 +144,7 @@ export default function GoalMarkerLayer({ chartRef, markers, onOpenGoal = null }
                             </>
                         ) : null}
                         {onOpenGoal ? (
-                            <button
+                            <Button unstyled
                                 type="button"
                                 className={className}
                                 style={{ left, top }}
@@ -159,7 +159,7 @@ export default function GoalMarkerLayer({ chartRef, markers, onOpenGoal = null }
                                 {...handlers}
                             >
                                 {content}
-                            </button>
+                            </Button>
                         ) : (
                             <span className={className} style={{ left, top }} title={label} {...handlers}>{content}</span>
                         )}

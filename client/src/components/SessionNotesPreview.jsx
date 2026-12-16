@@ -13,6 +13,7 @@ import { useTimezone } from '../contexts/TimezoneContext';
 import MarkdownNoteContent from './notes/MarkdownNoteContent';
 import './SessionNotesPreview.css';
 import LoadingState from './common/LoadingState';
+import styles from './SessionNotesPreview.module.css';
 
 function SessionNotesPreview({ rootId, sessionId }) {
     const { notes: rawNotes, isLoading: isNotesLoading, error: notesError } = useSessionNotes(rootId, sessionId);
@@ -98,14 +99,9 @@ function SessionNotesPreview({ rootId, sessionId }) {
                     return (
                         <div
                             key={note.id}
-                            className={`note-item ${isSelected ? 'selected' : ''}`}
+                            className={`${`note-item ${isSelected ? 'selected' : ''}`} ${styles.inlineBlock1}`}
                             onClick={() => setSelectedNoteId(note.id)}
-                            style={{
-                                cursor: 'pointer',
-                                transition: 'all 0.2s',
-                                borderRadius: '6px',
-                                padding: '16px'
-                            }}
+                           
                         >
                             <div className="note-header">
                                 <span className={`note-context-badge ${context.className}`}>

@@ -5,9 +5,9 @@
 // Add a surface whenever a page, modal or sheet is added. `npm run sweep -- --grep <id>`
 // re-captures one surface.
 
-import { DEMO_SHOWCASE, demoId } from '../demoIds';
+import { DEMO_SHOWCASE, SHOWCASE_ROOT_ID, demoId } from '../demoIds.js';
 
-export const ROOT = 'sweep-showcase-root';
+export const ROOT = SHOWCASE_ROOT_ID;
 const r = (path) => `/${ROOT}${path}`;
 
 const clickText = (text) => async (page) => {

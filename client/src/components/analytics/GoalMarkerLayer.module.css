@@ -44,13 +44,13 @@ button.marker { cursor: pointer; }
     top: 50%;
     left: calc(100% + 8px);
     max-width: 220px;
-    padding: 4px 8px;
+    padding: var(--spacing-xs) var(--spacing-sm);
     overflow: hidden;
     border: 1px solid var(--color-brand-primary);
     border-radius: 999px;
     background: var(--color-bg-card);
     color: var(--color-text-primary);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: 600;
     line-height: 1.2;
     text-overflow: ellipsis;
@@ -75,11 +75,11 @@ button.marker { cursor: pointer; }
 
 .axisValue {
     position: absolute;
-    padding: 2px 6px;
-    border-radius: 4px;
+    padding: var(--spacing-2xs) 6px;
+    border-radius: var(--border-radius-sm);
     background: var(--color-text-primary);
     color: var(--color-bg-surface);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }

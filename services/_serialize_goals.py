@@ -125,6 +125,8 @@ def serialize_goal(goal, include_children=True):
             "owner_id": getattr(goal, 'owner_id', None),
             "created_at": format_utc(goal.created_at),
             "updated_at": format_utc(goal.updated_at),
+            # Siblings' order among themselves, for clients that build the tree from flat goals (the iPhone app).
+            "sort_order": goal.sort_order or 0,
             "inherit_parent_activities": goal.inherit_parent_activities,
             "track_activities": goal.track_activities,
             "associated_activity_ids": [a.id for a in goal.associated_activities] if goal.associated_activities else [],

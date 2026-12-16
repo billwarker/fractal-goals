@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 
 import Button from '../../atoms/Button';
+import Input from '../../atoms/Input';
 import Modal from '../../atoms/Modal';
 import ModalBody from '../../atoms/ModalBody';
 import ModalFooter from '../../atoms/ModalFooter';
+import Select from '../../atoms/Select';
 import CategoryPicker from './CategoryPicker';
 import styles from './NotesFilters.module.css';
 
@@ -87,39 +89,39 @@ export default function FilterModal({ filter = null, searchText = '', current, o
                 <ModalBody className={styles.modalForm}>
                     <label className={styles.field}>
                         <span>Name</span>
-                        <input value={name} maxLength={60} autoFocus required placeholder="e.g. Form cues" onChange={(event) => setName(event.target.value)} />
+                        <Input unstyled value={name} maxLength={60} autoFocus required placeholder="e.g. Form cues" onChange={(event) => setName(event.target.value)} />
                     </label>
                     <fieldset className={styles.field}>
                         <legend>Note text</legend>
                         <ul className={styles.conditions}>
                             {rows.map((item, index) => (
                                 <li key={item.key} className={styles.condition}>
-                                    <select aria-label={`Condition ${index + 1} match`} value={item.op}
+                                    <Select unstyled aria-label={`Condition ${index + 1} match`} value={item.op}
                                         onChange={(event) => updateRow(item.key, { op: event.target.value })}>
                                         <option value="contains">contains</option>
                                         <option value="equals">equals</option>
-                                    </select>
-                                    <input aria-label={`Condition ${index + 1} text`} value={item.value} maxLength={200}
+                                    </Select>
+                                    <Input unstyled aria-label={`Condition ${index + 1} text`} value={item.value} maxLength={200}
                                         placeholder={item.op === 'equals' ? 'a whole word or phrase' : 'any text'}
                                         onChange={(event) => updateRow(item.key, { value: event.target.value })} />
                                     {rows.length > 1 && (
-                                        <button type="button" className={styles.removeCondition} aria-label={`Remove condition ${index + 1}`}
-                                            onClick={() => setRows((items) => items.filter((other) => other.key !== item.key))}>×</button>
+                                        <Button unstyled type="button" className={styles.removeCondition} aria-label={`Remove condition ${index + 1}`}
+                                            onClick={() => setRows((items) => items.filter((other) => other.key !== item.key))}>×</Button>
                                     )}
                                 </li>
                             ))}
                         </ul>
                         <div className={styles.sectionHeader}>
                             {rows.length < MAX_CONDITIONS && (
-                                <button type="button" className={styles.linkButton} onClick={() => setRows((items) => [...items, row('contains', '')])}>
+                                <Button unstyled type="button" className={styles.linkButton} onClick={() => setRows((items) => [...items, row('contains', '')])}>
                                     + Add condition
-                                </button>
+                                </Button>
                             )}
                             {conditions.length > 1 && (
                                 <div className={styles.segments} role="radiogroup" aria-label="Match">
                                     {[['all', 'Match all (AND)'], ['any', 'Match any (OR)']].map(([value, label]) => (
-                                        <button key={value} type="button" role="radio" className={styles.toggle}
-                                            aria-checked={match === value} onClick={() => setMatch(value)}>{label}</button>
+                                        <Button unstyled key={value} type="button" role="radio" className={styles.toggle}
+                                            aria-checked={match === value} onClick={() => setMatch(value)}>{label}</Button>
                                     ))}
                                 </div>
                             )}
@@ -132,7 +134,7 @@ export default function FilterModal({ filter = null, searchText = '', current, o
                     </div>
                     {hasLinks && (
                         <label className={styles.check}>
-                            <input type="checkbox" checked={includeLinks} onChange={(event) => setIncludeLinks(event.target.checked)} />
+                            <Input unstyled type="checkbox" checked={includeLinks} onChange={(event) => setIncludeLinks(event.target.checked)} />
                             {filter ? `Keep its ${linkLabel} filter` : `Also match the current ${linkLabel}`}
                         </label>
                     )}

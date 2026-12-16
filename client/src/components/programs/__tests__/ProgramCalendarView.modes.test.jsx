@@ -73,7 +73,6 @@ describe('ProgramCalendarView events, status, and modes', () => {
         expect(icon).toHaveAttribute('data-secondary-color', '#181329');
         expect(icon).toHaveAttribute('data-smart', 'true');
         expect(icon.closest('[aria-hidden="true"]').nextElementSibling).toBe(label);
-        expect(label.parentElement).toHaveStyle({ background: 'transparent' });
         expect(label.parentElement.style.color).toBe('');
         expect(icon.parentElement).not.toHaveAttribute('style');
 

@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { queryKeys } from '../../hooks/queryKeys';
 import { getTypeDisplayName } from '../../utils/goalHelpers';
 import { subscribeGoalChanges } from '../../utils/goalChanges';
+import Button from '../atoms/Button';
 import NoteGoalModal from '../goalDetail/NoteGoalModal';
 import styles from './GoalChangeAnnouncer.module.css';
 
@@ -27,7 +28,8 @@ export default function GoalChangeAnnouncer() {
         completed.forEach((goal) => toast.success((current) => (
             <span className={styles.message}>
                 <span>Completed — {label(goal)}</span>
-                <button
+                <Button
+                    unstyled
                     type="button"
                     className={styles.action}
                     onClick={() => {
@@ -36,7 +38,7 @@ export default function GoalChangeAnnouncer() {
                     }}
                 >
                     Write note
-                </button>
+                </Button>
             </span>
         ), { id: `goal-completed-${goal.id}`, duration: TOAST_MS }));
         uncompleted.forEach((goal) => toast.success(`No longer complete — ${label(goal)}`, {

@@ -2,6 +2,7 @@ import React, { useId, useMemo } from 'react';
 
 import { useActivityTagCatalog } from '../../hooks/useActivityTagCatalog';
 import { useGoalConditionPreview } from '../../hooks/useGoalConditionQueries';
+import Button from '../atoms/Button';
 import Input from '../atoms/Input';
 import Select from '../atoms/Select';
 import ViewToggleTabs from '../common/ViewToggleTabs';
@@ -187,7 +188,8 @@ function ThresholdEditor({
                                 <div className={styles.measureRow} role="radiogroup" aria-label="Measure">
                                     {measures.map((measure) => (
                                         <label key={measure} className={styles.measureOption}>
-                                            <input
+                                            <Input
+                                                unstyled
                                                 type="radio"
                                                 name={measureName}
                                                 value={measure}
@@ -275,7 +277,8 @@ function ThresholdEditor({
                                     ) : null}
                                     {draft.kind === 'consistency' ? (
                                         <label className={styles.checkRow}>
-                                            <input
+                                            <Input
+                                                unstyled
                                                 type="checkbox"
                                                 checked={Boolean(draft.consecutive)}
                                                 disabled={Number(draft.required_count) === 1 && !draft.consecutive}
@@ -311,7 +314,8 @@ function ThresholdEditor({
                                     ))}
                                     {errors.rules ? <span className={styles.error} role="alert">{errors.rules}</span> : null}
                                     {nextMetric ? (
-                                        <button
+                                        <Button
+                                            unstyled
                                             type="button"
                                             className={styles.addRule}
                                             onClick={() => updateDraft({
@@ -323,7 +327,7 @@ function ThresholdEditor({
                                             })}
                                         >
                                             + Add a metric rule
-                                        </button>
+                                        </Button>
                                     ) : null}
                                     {metrics.length === 0 && draft.kind !== 'consistency' ? (
                                         <p className={styles.subtle}>{activity.name} tracks no metrics; use Consistency to count sessions.</p>

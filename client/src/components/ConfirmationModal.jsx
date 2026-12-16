@@ -4,6 +4,7 @@ import ModalBody from './atoms/ModalBody';
 import ModalFooter from './atoms/ModalFooter';
 import Button from './atoms/Button';
 import { Text } from './atoms/Typography';
+import styles from './ConfirmationModal.module.css';
 
 /**
  * ConfirmationModal Component
@@ -24,7 +25,7 @@ function ConfirmationModal({ isOpen, onClose, onConfirm, title, message, confirm
             showCloseButton={false}
         >
             <ModalBody>
-                <Text style={{ color: 'var(--color-text-secondary)' }}>
+                <Text className={styles.inlineBlock1}>
                     {message}
                 </Text>
             </ModalBody>

@@ -33,7 +33,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
+    margin-bottom: var(--spacing-sm);
 }
 
 .session-card-date {
@@ -62,8 +62,8 @@
 .session-card-notes-count {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    font-size: 11px;
+    gap: var(--spacing-xs);
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
 }
 
@@ -75,7 +75,7 @@
     font-size: var(--font-size-base);
     font-weight: 600;
     color: var(--color-text-primary);
-    margin-bottom: 8px;
+    margin-bottom: var(--spacing-sm);
 }
 
 .session-card-goals {
@@ -86,8 +86,8 @@
 }
 
 .session-card-goal-tag {
-    font-size: 10px;
-    padding: 3px 8px;
+    font-size: var(--font-size-2xs);
+    padding: var(--spacing-2xs) var(--spacing-sm);
     border-radius: 10px;
     font-weight: 500;
     max-width: 150px;
@@ -97,14 +97,14 @@
 }
 
 .session-card-goals-more {
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
     color: var(--color-text-muted);
-    padding: 3px 6px;
+    padding: var(--spacing-2xs) 6px;
 }
 
 .session-card-open-btn {
     display: none;
-    padding: 6px 12px;
+    padding: 6px var(--spacing-md);
     background: transparent;
     border: 1px solid var(--color-border-hover);
     border-radius: var(--border-radius-sm);

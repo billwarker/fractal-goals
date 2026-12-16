@@ -1,0 +1,53 @@
+{
+  "about": "Declared differences between what an overlay holds on the web and in the app (client/scripts/surface-diff.mjs), so they don't count as gaps. Each names the recipes it covers (regular expressions on the recipe id), the parts it accounts for (regular expressions on 'kind:name' as the diff prints them: missing, extra, moved along by an affordance, or painted at random), its kind (an iPhone affordance, or an approved deviation) and why. Plan: planning/iphone-parity-phase-2-2026-11-30.md W3.3 and step G.",
+  "parts": [
+    {
+      "recipes": ["^selection\\.new-fractal"],
+      "moved": ["^button:create this fractal goal$"],
+      "kind": "deviation",
+      "approved": "2026-12-08",
+      "reason": "More room above and below the pinned Create button than the web's sticky one has, asked for on the phone."
+    },
+    {
+      "recipes": ["^selection\\.new-fractal"],
+      "painted": ["^(toggle|button):(ultimate|long term|medium term) goal$", "^button:choose (ultimate|long term|medium term) icon$", "^button:(circle|square|triangle|star|hexagon|diamond|twelve point star|impossible ring|cube star|penrose tribar|impossible cube)$", "^button:create this fractal goal$", "^button:preview smart goal styling$"],
+      "kind": "random",
+      "reason": "A new fractal's level colours and icons are chosen at random each time the form opens, on the web and in the app (goalLevelRandomization.js), so their paint can't be compared."
+    },
+    {
+      "recipes": ["^programs\\.", "^templates\\.", "^activities\\.", "^settings\\.goal-characteristics", "^selection\\.new-fractal"],
+      "missing": ["^picker:(program|template|block|group|tag) color$", "^picker:(colours|ring)$", "^picker:(ultimate|long term|medium term)( secondary)? color$"],
+      "extra": ["^button:color$"],
+      "kind": "affordance",
+      "reason": "The system's native ColorPicker button in place of the web's HTML color input."
+    },
+    {
+      "recipes": ["^settings\\.modal$"],
+      "extra": ["^button:sync pending and refused changes on this device$"],
+      "moved": ["^button:(privacy policy|terms of service)$"],
+      "kind": "affordance",
+      "reason": "Sync settings exist only on devices that keep data offline (the iPhone app); the web has no queue to show. The legal links under the list sit one row lower for it."
+    },
+    {
+      "recipes": ["^auth\\."],
+      "missing": ["^button:close$", "^button:cancel$", "^toggle:remember me on this device$"],
+      "kind": "deviation",
+      "approved": "2026-12-09",
+      "reason": "Sign in is the app's own first screen, not a dialog over a page: there's nothing to close or cancel back to, and the app always keeps you signed in on this device (the Keychain), so the web's Close, Cancel and \"Remember me\" have no job here. The card is shorter by those rows, so its frame differs too."
+    },
+    {
+      "recipes": ["^auth\\."],
+      "missing": ["^message:required$"],
+      "kind": "deviation",
+      "approved": "2026-12-09",
+      "reason": "The web form autofocuses its first field; desktop Chrome (the runner) honours that, so moving on marks the empty field touched and \"Required\" shows. Mobile Safari doesn't focus a field without a tap, and neither does the app, which shows \"Required\" when you leave an empty field, as the web does."
+    },
+    {
+      "recipes": ["."],
+      "missing": ["^button:(show|hide) math keys$"],
+      "kind": "deviation",
+      "approved": "2026-12-09",
+      "reason": "The web's math keys open from a toggle beside a number field (MathKeyBar), since a phone browser's number pad has none. In the app the same + − × ÷ ( ) and = result keys are always in the bar over the number pad while a number field is being edited, so there's no toggle."
+    }
+  ]
+}

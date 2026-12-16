@@ -2,7 +2,7 @@
     display: grid;
     min-height: calc(100dvh - var(--app-nav-height, 0px));
     place-items: center;
-    padding: 24px 16px;
+    padding: var(--spacing-xl) var(--spacing-lg);
     box-sizing: border-box;
 }
 

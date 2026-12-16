@@ -3,6 +3,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 import { useGoalLevels } from '../../contexts/GoalLevelsContext';
+import Button from '../atoms/Button';
 import GoalIcon from '../atoms/GoalIcon';
 import { formatLiteralDate } from '../../utils/dateUtils';
 import { NOTE_KIND_LABELS } from '../../utils/noteTypes';
@@ -51,13 +52,14 @@ export function GoalNoteHeading({ note, label, kind, showIcon, onOpenGoal }) {
         />
     ) : null;
     const name = onOpenGoal ? (
-        <button
+        <Button
+            unstyled
             type="button"
             className={`${styles.contextPrimary} ${styles.goalLink}`}
             onClick={(event) => { event.stopPropagation(); onOpenGoal(note); }}
         >
             {label}
-        </button>
+        </Button>
     ) : <span className={styles.contextPrimary}>{label}</span>;
     if (kind === 'goal') return <span className={styles.goalContext}>{name}{icon}</span>;
     const prefix = NOTE_KIND_LABELS[kind === 'review' ? 'goal_review' : 'goal_completion'];

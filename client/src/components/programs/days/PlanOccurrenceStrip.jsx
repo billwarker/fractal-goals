@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
+import Button from '../../atoms/Button';
 import { formatLiteralDate } from '../../../utils/dateUtils';
 import { occurrenceStatus } from '../../../utils/programDaysView';
 import ProgramDayStatusMark from '../ProgramDayStatusMark';
@@ -40,13 +41,14 @@ export default function PlanOccurrenceStrip({
 
     return (
         <div className={styles.strip}>
-            <button
+            <Button
+                unstyled
                 type="button"
                 className={styles.stripArrow}
                 onClick={() => onSelect(selectable[selectedIndex - 1].date)}
                 disabled={selectedIndex <= 0}
                 aria-label={`${label}: previous date`}
-            >‹</button>
+            >‹</Button>
             <ol className={styles.stripDates} aria-label={label}>
                 {occurrences.map((occurrence) => {
                     const status = occurrenceStatus(occurrence);
@@ -56,7 +58,8 @@ export default function PlanOccurrenceStrip({
                     const isToday = occurrence.date === today;
                     return (
                         <li key={occurrence.date}>
-                            <button
+                            <Button
+                                unstyled
                                 ref={selected ? selectedRef : null}
                                 type="button"
                                 className={[
@@ -80,18 +83,19 @@ export default function PlanOccurrenceStrip({
                                     <ProgramDayStatusMark status={status} size="sm" decorative />
                                     {planned ? <span className={styles.stripPlanned} title="Planned" aria-hidden="true" /> : null}
                                 </span>
-                            </button>
+                            </Button>
                         </li>
                     );
                 })}
             </ol>
-            <button
+            <Button
+                unstyled
                 type="button"
                 className={styles.stripArrow}
                 onClick={() => onSelect(selectable[selectedIndex + 1].date)}
                 disabled={selectedIndex < 0 || selectedIndex >= selectable.length - 1}
                 aria-label={`${label}: next date`}
-            >›</button>
+            >›</Button>
         </div>
     );
 }

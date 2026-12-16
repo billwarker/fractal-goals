@@ -36,44 +36,40 @@ describe('MathKeyBar', () => {
         window.matchMedia = originalMatchMedia;
     });
 
-    it('opens operator keys under a number field from the +− button beside it on a touch screen', () => {
+    it('opens operator keys under a number field while it is focused on a touch screen', () => {
         mockPointer(true);
         const { input } = renderEditor();
-        // Focusing alone opens nothing: the keys come when asked for.
+        // Unfocused metric fields stay clean.
+        expect(screen.queryByRole('toolbar', { name: 'Math keys' })).not.toBeInTheDocument();
+        // The keys come up with the keypad, as the iPhone app's keypad bar does; there's no toggle.
         fireEvent.focus(input);
-        expect(screen.queryByRole('toolbar', { name: 'Math keys' })).not.toBeInTheDocument();
-        const toggle = screen.getByRole('button', { name: 'Show math keys' });
-        expect(fireEvent.pointerDown(toggle)).toBe(false);
-        fireEvent.click(toggle);
         expect(screen.getByRole('toolbar', { name: 'Math keys' })).toBeInTheDocument();
-        expect(input).toHaveFocus();
-        expect(screen.getByRole('button', { name: 'Hide math keys' })).toHaveAttribute('aria-expanded', 'true');
-        fireEvent.click(screen.getByRole('button', { name: 'Hide math keys' }));
-        expect(screen.queryByRole('toolbar', { name: 'Math keys' })).not.toBeInTheDocument();
-        fireEvent.click(screen.getByRole('button', { name: 'Show math keys' }));
+        expect(screen.queryByRole('button', { name: /math keys/i })).not.toBeInTheDocument();
         fireEvent.blur(input);
         expect(screen.queryByRole('toolbar', { name: 'Math keys' })).not.toBeInTheDocument();
     });
 
     it('stays away on a mouse and keyboard', () => {
         mockPointer(false);
-        renderEditor();
-        expect(screen.queryByRole('button', { name: 'Show math keys' })).not.toBeInTheDocument();
+        const { input } = renderEditor();
+        fireEvent.focus(input);
+        expect(screen.queryByRole('toolbar', { name: 'Math keys' })).not.toBeInTheDocument();
     });
 
     it('stays away for duration and read-only fields on a touch screen', () => {
         mockPointer(true);
         render(<MetricValueEditor metricDef={{ id: 'd', name: 'Time', input_type: 'duration' }} value="" onDraftChange={vi.fn()} onCommit={vi.fn()} />);
-        expect(screen.queryByRole('button', { name: 'Show math keys' })).not.toBeInTheDocument();
+        fireEvent.focus(screen.getByLabelText('Time'));
+        expect(screen.queryByRole('toolbar', { name: 'Math keys' })).not.toBeInTheDocument();
         render(<MetricValueEditor metricDef={{ ...weight, id: 'r', name: 'Reps' }} value="" readOnly onDraftChange={vi.fn()} onCommit={vi.fn()} />);
-        expect(screen.queryByRole('button', { name: 'Show math keys' })).not.toBeInTheDocument();
+        fireEvent.focus(screen.getByLabelText('Reps'));
+        expect(screen.queryByRole('toolbar', { name: 'Math keys' })).not.toBeInTheDocument();
     });
 
     it('types an operator at the caret as the field’s own input, then "=" puts in the result', () => {
         mockPointer(true);
         const { input, onDraftChange } = renderEditor();
         fireEvent.focus(input);
-        fireEvent.click(screen.getByRole('button', { name: 'Show math keys' }));
         fireEvent.change(input, { target: { value: '2.54' } });
         input.setSelectionRange(3, 3);
         // Keys never take focus from the field.

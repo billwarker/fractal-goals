@@ -3,7 +3,7 @@
     display: grid;
     gap: 10px;
     width: 100%;
-    margin: 0 0 4px;
+    margin: 0 0 var(--spacing-xs);
     padding: 0;
     border: 0;
     text-align: left;
@@ -12,5 +12,5 @@
 .fields {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 10px;
+    gap: var(--spacing-sm) 10px;
 }

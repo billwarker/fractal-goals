@@ -100,6 +100,8 @@ test('a quick session that meets a threshold says so, and the goal asks for its 
     const note = page.getByRole('textbox', { name: 'Goal Completion Note' });
     await expect(note).toBeVisible();
     await note.fill('Six seconds, clean.');
+    // The goal modal's footer steps aside while a field has the keyboard; leave the field first.
+    await page.evaluate(() => document.activeElement?.blur());
     await page.getByRole('button', { name: 'Save note' }).click();
     await expect(page.getByText('Six seconds, clean.')).toBeVisible();
     // With its note written, the goal no longer asks for one.

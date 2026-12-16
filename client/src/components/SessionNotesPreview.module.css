@@ -1,0 +1,6 @@
+.inlineBlock1 {
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: var(--border-radius-md);
+    padding: var(--spacing-lg);
+}

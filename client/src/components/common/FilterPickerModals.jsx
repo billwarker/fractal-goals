@@ -2,7 +2,7 @@ import React from 'react';
 
 import { flattenGoals } from '../../utils/goalHelpers';
 import { buildActivityPickerModel } from '../activityPicker';
-import GoalHierarchySelectionModal from '../goals/GoalHierarchySelectionModal';
+import GoalPickerModal from '../goals/GoalPicker';
 import ActivityFilterModal from './ActivityFilterModal';
 
 /** Goal and activity filter pickers shared by the Sessions and Notes pages. */
@@ -12,16 +12,14 @@ export const goalFilterOptions = (tree) => flattenGoals(tree ? [tree] : []);
 
 export function GoalFilterModal({ isOpen, goals, selectedGoalIds, onConfirm, onClose }) {
     return (
-        <GoalHierarchySelectionModal
+        <GoalPickerModal
+            variant="filter"
             isOpen={isOpen}
             title="Filter By Goal"
             goals={goals}
             selectedGoalIds={selectedGoalIds}
-            selectionMode="multiple"
             searchPlaceholder="Search goals"
             emptyState="No goals available."
-            connectorHighlightMode="bulk"
-            showGoalHighlightHalo
             onClose={onClose}
             onConfirm={onConfirm}
         />

@@ -1,13 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useParams } from 'react-router-dom';
 
 import styles from './TemplateBuilderModal.module.css';
 import Modal from '../atoms/Modal';
 import ModalBody from '../atoms/ModalBody';
 import ModalFooter from '../atoms/ModalFooter';
 import Button from '../atoms/Button';
+import IconButton from '../atoms/IconButton';
 import { EditPencilIcon } from '../atoms/AppIcons';
 import CloseIcon from '../atoms/CloseIcon';
+import TrashIcon from '../atoms/TrashIcon';
 import Input from '../atoms/Input';
 import Select from '../atoms/Select';
 import TextArea from '../atoms/TextArea';
@@ -17,12 +20,15 @@ import CircuitBuilderModal from '../circuits/CircuitBuilderModal';
 import EmptyState from '../common/EmptyState';
 import SectionHeader from '../common/SectionHeader';
 import SessionTemplateNameBadge from '../common/SessionTemplateNameBadge';
+import PlanTagEditor from '../prescriptions/PlanTagEditor';
 import TemplateItemPlanEditor from './TemplateItemPlanEditor';
 import useTemplateItemPlans from './useTemplateItemPlans';
 
-import { summarizePrescription } from '../../utils/prescriptionModel';
+import { summarizePrescription, withCircuitTags, withPrescriptionTags } from '../../utils/prescriptionModel';
 import { prepareCircuitDefinitionCopy, prepareCircuitDefinitionDraft } from '../../utils/circuitDefinition';
 import ModalBackdrop from '../atoms/ModalBackdrop';
+import MobileSelectorSheet from '../common/MobileSelectorSheet';
+import useIsMobile from '../../hooks/useIsMobile';
 import {
     buildActivityGroupOptions,
     buildActivityPreview,
@@ -34,6 +40,7 @@ import {
 } from './templateBuilderItems';
 import {
     buildTemplateData,
+    totalTemplateMinutes,
     moveSection,
     moveSectionItem,
     removeSection,
@@ -41,6 +48,12 @@ import {
     validateSectionDraft,
     validateTemplate,
 } from './templateBuilderState';
+
+/** The section's activity picker: in place on a wide screen, a sheet over the builder on a phone. */
+function ActivitySelectorPlacement({ isMobile, onClose, children }) {
+    if (isMobile) return <MobileSelectorSheet onClose={onClose}>{children}</MobileSelectorSheet>;
+    return <div className={styles.inlineActivitySelector}>{children}</div>;
+}
 
 function TemplateBuilderModalContent({
     onClose,
@@ -92,7 +105,7 @@ function TemplateBuilderModalContent({
         () => new Map(sectionActivityDefinitions.map((definition) => [definition.id, definition])),
         [sectionActivityDefinitions],
     );
-    const totalDuration = currentTemplate.sections.reduce((sum, section) => sum + section.duration_minutes, 0);
+    const totalDuration = totalTemplateMinutes(currentTemplate.sections);
     const activityGroupOptions = useMemo(
         () => buildActivityGroupOptions(activityGroups),
         [activityGroups]
@@ -108,6 +121,8 @@ function TemplateBuilderModalContent({
         setShowSectionModal(false);
     };
 
+    const isMobile = useIsMobile();
+    const { rootId } = useParams();
     const resetActivityPicker = () => {
         setShowActivityModal(false);
         setSelectedSectionIndex(null);
@@ -243,28 +258,6 @@ function TemplateBuilderModalContent({
         }
     };
 
-    const handleSelectSectionDefaultGroup = (sectionIndex, group) => {
-        if (!group?.id) return;
-        setCurrentTemplate((previous) => {
-            const updatedSections = [...previous.sections];
-            const targetSection = updatedSections[sectionIndex];
-            if (!targetSection) {
-                return previous;
-            }
-
-            updatedSections[sectionIndex] = {
-                ...targetSection,
-                default_activity_group_id: group.id,
-            };
-
-            return {
-                ...previous,
-                sections: updatedSections,
-            };
-        });
-        resetActivityPicker();
-    };
-
     const handleRemoveSection = (index) => setCurrentTemplate((previous) => removeSection(previous, index));
     const handleRemoveActivity = (sectionIndex, activityIndex) => setCurrentTemplate(
         (previous) => removeSectionItem(previous, sectionIndex, activityIndex),
@@ -303,9 +296,10 @@ function TemplateBuilderModalContent({
                 title={isExistingTemplate ? 'Edit Template' : 'Create Template'}
                 size="xl"
                 className={styles.builderModal}
+                bodyClassName={styles.builderBody}
                 stackLevel={stackLevel}
             >
-                <ModalBody>
+                <ModalBody className={styles.builderScrollBody}>
                     <div className={styles.contentArea}>
                         <div className={styles.formGroup}>
                             <Input
@@ -330,9 +324,10 @@ function TemplateBuilderModalContent({
                         <div className={styles.sessionMetaGrid}>
 
                             <div className={styles.formGroup}>
-                                <label className={styles.label}>Template Color</label>
+                                <label htmlFor="template-builder-color" className={styles.label}>Template Color</label>
                                 <div className={styles.colorRow}>
                                     <input
+                                        id="template-builder-color"
                                         type="color"
                                         value={currentTemplate.templateColor}
                                         onChange={(event) => setCurrentTemplate((previous) => ({
@@ -386,62 +381,68 @@ function TemplateBuilderModalContent({
                                                         className={styles.sectionHeader}
                                                         contentClassName={styles.sectionInfo}
                                                         title={(
-                                                            <div className={styles.sectionTitleRow}>
-                                                                <strong className={styles.sectionName}>{section.name}</strong>
-                                                                <span className={styles.sectionDurationLabel}>
-                                                                    {section.duration_minutes} min
-                                                                </span>
-                                                            </div>
-                                                        )}
-                                                        meta={(
-                                                            <div className={styles.sectionMetaStack}>
-                                                                <p className={styles.sectionMeta}>
-                                                                    {section.activities?.length || 0} item{(section.activities?.length || 0) !== 1 ? 's' : ''}
-                                                                </p>
-                                                                {section.default_activity_group_id && (
-                                                                    <p className={styles.sectionMeta}>
-                                                                        Opens in {activityGroupLabelById.get(section.default_activity_group_id) || 'selected group'}
-                                                                    </p>
-                                                                )}
-                                                            </div>
+                                                            <strong className={styles.sectionName}>{section.name}</strong>
                                                         )}
                                                         actions={(
                                                             <div className={styles.sectionControls}>
-                                                                <Button
+                                                                <IconButton
                                                                     size="sm"
-                                                                    variant="secondary"
+                                                                    variant="subtle"
+                                                                    className={styles.sectionActionButton}
                                                                     onClick={() => handleEditSection(sectionIndex)}
                                                                     title="Edit section"
+                                                                    aria-label={`Edit section ${section.name}`}
                                                                 >
-                                                                    <EditPencilIcon size={14} />
-                                                                </Button>
-                                                                <Button
+                                                                    <EditPencilIcon size={13} />
+                                                                </IconButton>
+                                                                <IconButton
                                                                     size="sm"
-                                                                    variant="secondary"
+                                                                    variant="subtle"
+                                                                    className={styles.sectionActionButton}
                                                                     onClick={() => handleMoveSection(sectionIndex, 'up')}
                                                                     disabled={sectionIndex === 0}
+                                                                    aria-label={`Move section ${section.name} up`}
                                                                 >
                                                                     ↑
-                                                                </Button>
-                                                                <Button
+                                                                </IconButton>
+                                                                <IconButton
                                                                     size="sm"
-                                                                    variant="secondary"
+                                                                    variant="subtle"
+                                                                    className={styles.sectionActionButton}
                                                                     onClick={() => handleMoveSection(sectionIndex, 'down')}
                                                                     disabled={sectionIndex === currentTemplate.sections.length - 1}
+                                                                    aria-label={`Move section ${section.name} down`}
                                                                 >
                                                                     ↓
-                                                                </Button>
-                                                                <Button
+                                                                </IconButton>
+                                                                <IconButton
                                                                     size="sm"
-                                                                    variant="danger"
+                                                                    variant="subtle"
+                                                                    className={`${styles.sectionActionButton} ${styles.sectionActionDanger}`}
                                                                     onClick={() => handleRemoveSection(sectionIndex)}
                                                                     aria-label="Remove section"
                                                                 >
-                                                                    <CloseIcon size={14} />
-                                                                </Button>
+                                                                    <TrashIcon size={13} />
+                                                                </IconButton>
                                                             </div>
                                                         )}
                                                     />
+
+                                                    <div className={styles.sectionMetaStack}>
+                                                        <div className={styles.sectionSubheadingRow}>
+                                                            <span className={styles.sectionDurationLabel}>
+                                                                {section.duration_minutes} min
+                                                            </span>
+                                                            <p className={styles.sectionMeta}>
+                                                                {section.activities?.length || 0} item{(section.activities?.length || 0) !== 1 ? 's' : ''}
+                                                            </p>
+                                                        </div>
+                                                        {section.default_activity_group_id && (
+                                                            <p className={styles.sectionMeta}>
+                                                                Opens in {activityGroupLabelById.get(section.default_activity_group_id) || 'selected group'}
+                                                            </p>
+                                                        )}
+                                                    </div>
 
                                                     <div className={styles.activitiesList}>
                                                         {(section.activities || []).map((activity, activityIndex) => {
@@ -457,39 +458,29 @@ function TemplateBuilderModalContent({
                                                             <div className={styles.activityItem}>
                                                                 <div className={styles.activityInfo}>
                                                                     <div className={styles.activityName}>{activity.name}</div>
-                                                                    {activity.type && (
-                                                                        <div className={styles.activityType}>
-                                                                            {activity.type}
-                                                                        </div>
-                                                                    )}
+                                                                    <div className={styles.activityType}>
+                                                                        {isTemplateCircuitItem(activity) ? 'Circuit' : 'Activity'}
+                                                                    </div>
                                                                 </div>
                                                                 <div className={styles.activityActions}>
-                                                                    <div className={styles.miniMoveGroup}>
-                                                                        <button
-                                                                            type="button"
-                                                                            className={styles.miniMoveBtn}
-                                                                            onClick={(event) => {
-                                                                                event.stopPropagation();
-                                                                                handleMoveActivity(sectionIndex, activityIndex, 'up');
-                                                                            }}
-                                                                            disabled={activityIndex === 0}
-                                                                            title="Move Up"
-                                                                        >
-                                                                            ↑
-                                                                        </button>
-                                                                        <button
-                                                                            type="button"
-                                                                            className={styles.miniMoveBtn}
-                                                                            onClick={(event) => {
-                                                                                event.stopPropagation();
-                                                                                handleMoveActivity(sectionIndex, activityIndex, 'down');
-                                                                            }}
-                                                                            disabled={activityIndex === (section.activities || []).length - 1}
-                                                                            title="Move Down"
-                                                                        >
-                                                                            ↓
-                                                                        </button>
-                                                                    </div>
+                                                                    <PlanTagEditor
+                                                                        rootId={canPlan ? rootId : null}
+                                                                        definition={planDefinition}
+                                                                        scopeId={planCircuit?.id}
+                                                                        tagIds={activity.prescription?.tags || []}
+                                                                        editable={isPlanOpen}
+                                                                        scopeLabel={planCircuit ? 'Circuit tags' : null}
+                                                                        onChangeTags={(tagIds) => updatePrescription(
+                                                                            sectionIndex,
+                                                                            activityIndex,
+                                                                            (planCircuit ? withCircuitTags : withPrescriptionTags)(
+                                                                                activity.prescription,
+                                                                                tagIds,
+                                                                            ),
+                                                                        )}
+                                                                    />
+                                                                </div>
+                                                                <div className={styles.activityTrailingControls}>
                                                                     {canPlan && (
                                                                         <Button
                                                                             size="sm"
@@ -502,14 +493,42 @@ function TemplateBuilderModalContent({
                                                                             {summarizePrescription(activity.prescription) || 'Plan'}
                                                                         </Button>
                                                                     )}
-                                                                    <button
+                                                                    <div className={styles.miniMoveGroup}>
+                                                                        <Button unstyled
+                                                                            type="button"
+                                                                            className={styles.miniMoveBtn}
+                                                                            onClick={(event) => {
+                                                                                event.stopPropagation();
+                                                                                handleMoveActivity(sectionIndex, activityIndex, 'up');
+                                                                            }}
+                                                                            disabled={activityIndex === 0}
+                                                                            title="Move Up"
+                                                                            aria-label={`Move ${activity.name} up`}
+                                                                        >
+                                                                            ↑
+                                                                        </Button>
+                                                                        <Button unstyled
+                                                                            type="button"
+                                                                            className={styles.miniMoveBtn}
+                                                                            onClick={(event) => {
+                                                                                event.stopPropagation();
+                                                                                handleMoveActivity(sectionIndex, activityIndex, 'down');
+                                                                            }}
+                                                                            disabled={activityIndex === (section.activities || []).length - 1}
+                                                                            title="Move Down"
+                                                                            aria-label={`Move ${activity.name} down`}
+                                                                        >
+                                                                            ↓
+                                                                        </Button>
+                                                                    </div>
+                                                                    <Button unstyled
                                                                         type="button"
                                                                         onClick={() => handleRemoveActivity(sectionIndex, activityIndex)}
                                                                         className={styles.removeActivityButton}
                                                                         aria-label="Remove activity"
                                                                     >
-                                                                        <CloseIcon size={14} />
-                                                                    </button>
+                                                                        <CloseIcon size={12} />
+                                                                    </Button>
                                                                 </div>
                                                             </div>
                                                             {canPlan && isPlanOpen && (
@@ -528,7 +547,7 @@ function TemplateBuilderModalContent({
                                                             );
                                                         })}
                                                         {!(showActivityModal && selectedSectionIndex === sectionIndex) && (
-                                                            <button
+                                                            <Button unstyled
                                                                 type="button"
                                                                 onClick={() => {
                                                                     setSelectedSectionIndex(sectionIndex);
@@ -537,11 +556,11 @@ function TemplateBuilderModalContent({
                                                                 className={styles.addActivityPrompt}
                                                             >
                                                                 + Add Activity
-                                                            </button>
+                                                            </Button>
                                                         )}
 
                                                         {showActivityModal && selectedSectionIndex === sectionIndex && (
-                                                            <div className={styles.inlineActivitySelector}>
+                                                            <ActivitySelectorPlacement isMobile={isMobile} onClose={resetActivityPicker}>
                                                                 <ActivitySelectorPanel
                                                                     activities={sectionActivityDefinitions}
                                                                     circuits={sectionCircuits}
@@ -561,14 +580,16 @@ function TemplateBuilderModalContent({
                                                                             prepareCircuitDefinitionCopy(circuit),
                                                                         )
                                                                         : undefined}
-                                                                    onSelectGroup={(group) => handleSelectSectionDefaultGroup(sectionIndex, group)}
+                                                                    selectionMode="multiple"
+                                                                    showFooter={true}
+                                                                    variant={isMobile ? 'modal' : 'panel'}
                                                                     allowGroupSelection={true}
-                                                                    groupSelectionLabel="Set as Default"
-                                                                    groupSelectedLabel="Default Group"
+                                                                    groupSelectionLabel="Select all"
+                                                                    groupSelectedLabel="All selected"
                                                                     closeOnSelect={true}
                                                                     initialBrowseGroupId={section.default_activity_group_id || null}
                                                                 />
-                                                            </div>
+                                                            </ActivitySelectorPlacement>
                                                         )}
                                                     </div>
                                                 </div>
@@ -676,13 +697,12 @@ function TemplateBuilderModalContent({
 
             {alertModal.show && createPortal(
                 <ModalBackdrop
-                    className={styles.secondaryModalOverlay}
-                    style={{ zIndex: 3400 }}
+                    className={`${styles.secondaryModalOverlay} ${styles.alertBackdrop}`}
                     onClose={closeAlertModal}
                 >
                     <div
-                        className={styles.secondaryModalContent}
-                        style={{ width: 'min(400px, 90vw)' }}
+                        className={`${styles.secondaryModalContent} ${styles.inlineBlock1}`}
+                       
                         onClick={(event) => event.stopPropagation()}
                     >
                         <h2 className={`${styles.alertTitle} ${alertModal.title === 'Error' ? styles.alertError : ''}`}>
@@ -691,13 +711,13 @@ function TemplateBuilderModalContent({
                         <p className={styles.alertMessage}>
                             {alertModal.message}
                         </p>
-                        <button
+                        <Button unstyled
                             type="button"
                             onClick={() => setAlertModal((previous) => ({ ...previous, show: false }))}
                             className={styles.alertButton}
                         >
                             OK
-                        </button>
+                        </Button>
                     </div>
                 </ModalBackdrop>,
                 document.body,

@@ -74,6 +74,7 @@ function ProgramMobileSidePane({ children, onClose }) {
             <div
                 ref={dialogRef}
                 className={`${styles.mobileSidePaneSheet} mobile-sheet-enter`}
+                data-parity-surface="sheet"
                 role="dialog"
                 aria-modal="true"
                 aria-label="Program sidebar"

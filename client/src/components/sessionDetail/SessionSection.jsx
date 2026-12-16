@@ -8,7 +8,7 @@ import SectionHeader from '../common/SectionHeader';
 import { useActiveSessionActions, useActiveSessionData, useActiveSessionUi } from '../../contexts/ActiveSessionContext';
 import useIsMobile from '../../hooks/useIsMobile';
 import { useAddActivityFromPicker } from '../../hooks/useActivityInstanceGoalAssociation';
-import ModalBackdrop from '../atoms/ModalBackdrop';
+import MobileSelectorSheet from '../common/MobileSelectorSheet';
 import CircuitRunCard from '../circuits/CircuitRunCard';
 import InstanceGoalLinkControl from './InstanceGoalLinkControl';
 import SessionActivityDragCard from './SessionActivityDragCard';
@@ -407,15 +407,7 @@ const SessionSection = ({
                 {!isCompleted && (
                     isSelectorOpen ? (
                         isMobile ? (
-                            <ModalBackdrop
-                                className={styles.mobileSelectorOverlay}
-                                onClose={closeSelector}
-                                role="presentation"
-                            >
-                                <div className={styles.mobileSelectorSheet} onClick={(event) => event.stopPropagation()}>
-                                    {selectorContent}
-                                </div>
-                            </ModalBackdrop>
+                            <MobileSelectorSheet onClose={closeSelector}>{selectorContent}</MobileSelectorSheet>
                         ) : (
                             selectorContent
                         )

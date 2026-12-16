@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 
+import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 import Modal from '../atoms/Modal';
 import EmptyState from '../common/EmptyState';
 import { formatLiteralDate } from '../../utils/dateUtils';
@@ -12,10 +14,10 @@ const PROGRAM_GROUPS = [['active', 'Active Program'], ['upcoming', 'Upcoming'], 
 
 function OptionButton({ title, description, danger = false, ...props }) {
     return (
-        <button type="button" className={`${styles.optionButton} ${danger ? styles.optionButtonDanger : ''}`} {...props}>
+        <Button unstyled type="button" className={`${styles.optionButton} ${danger ? styles.optionButtonDanger : ''}`} {...props}>
             <span className={styles.optionTitle}>{title}</span>
             <span className={styles.optionDescription}>{description}</span>
-        </button>
+        </Button>
     );
 }
 
@@ -30,13 +32,14 @@ function ProgramPicker({ programs, selectedProgramId, today, onBack, onCreate, o
 
     return (
         <div className={styles.programPicker}>
-            <button type="button" className={styles.backButton} onClick={onBack}>Back to Options</button>
+            <Button unstyled type="button" className={styles.backButton} onClick={onBack}>Back to Options</Button>
             {programs.length === 0 ? (
                 <EmptyState title="Turn intent into a schedule" description="Programs connect goals, templates, and dates into a practice rhythm you can follow." actionLabel="Create a new program" onAction={onCreate} />
             ) : (
                 <>
                     <div className={styles.programPickerControls}>
-                        <input
+                        <Input
+                            unstyled
                             className={styles.programPickerSearch}
                             type="search"
                             value={query}
@@ -46,14 +49,15 @@ function ProgramPicker({ programs, selectedProgramId, today, onBack, onCreate, o
                         />
                         <div className={styles.programPickerFilters} aria-label="Filter programs">
                             {PROGRAM_PICKER_FILTERS.map(([value, label]) => (
-                                <button
+                                <Button
+                                    unstyled
                                     type="button"
                                     key={value}
                                     className={`${styles.programPickerFilterButton} ${filter === value ? styles.programPickerFilterButtonActive : ''}`}
                                     onClick={() => setFilter(value)}
                                 >
                                     {label}
-                                </button>
+                                </Button>
                             ))}
                         </div>
                     </div>
@@ -65,7 +69,8 @@ function ProgramPicker({ programs, selectedProgramId, today, onBack, onCreate, o
                             <h3 className={styles.programPickerGroupTitle}>{label}</h3>
                             <div className={styles.programPickerList}>
                                 {groups[key].map((program) => (
-                                    <button
+                                    <Button
+                                        unstyled
                                         type="button"
                                         key={program.id}
                                         className={`${styles.programPickerRow} ${program.id === selectedProgramId ? styles.programPickerRowSelected : ''}`}
@@ -78,7 +83,7 @@ function ProgramPicker({ programs, selectedProgramId, today, onBack, onCreate, o
                                             </span>
                                         </span>
                                         <ProgramStatusBadge status={getProgramStatus(program, today)} />
-                                    </button>
+                                    </Button>
                                 ))}
                             </div>
                         </section>

@@ -9,6 +9,7 @@ import { groupTagsForPicker } from '../../utils/tagPickerOptions';
 import Badge from '../atoms/Badge';
 import Button from '../atoms/Button';
 import CloseButton from '../atoms/CloseButton';
+import Input from '../atoms/Input';
 import useTagCountOverflow from '../sessionDetail/useTagCountOverflow';
 import styles from '../sessionDetail/ActivityTagEditor.module.css';
 
@@ -168,7 +169,8 @@ function CircuitScopeTagEditor({
                         title={tag.name}
                         style={tag.color ? { '--tag-color': tag.color } : undefined}
                     >
-                        <input
+                        <Input
+                            unstyled
                             type="checkbox"
                             checked
                             disabled={disabled || isSaving || !editable}
@@ -198,7 +200,8 @@ function CircuitScopeTagEditor({
                         />
                     </div>
                     {assignableCount > 5 && (
-                        <input
+                        <Input
+                            unstyled
                             className={styles.pickerSearch}
                             type="search"
                             aria-label={`Search ${scopeLabel.toLocaleLowerCase()}`}
@@ -222,7 +225,8 @@ function CircuitScopeTagEditor({
                                             className={styles.pickerOption}
                                             style={tag.color ? { '--tag-color': tag.color } : undefined}
                                         >
-                                            <input
+                                            <Input
+                                                unstyled
                                                 type="checkbox"
                                                 checked={selected}
                                                 disabled={disabled || isSaving}
@@ -237,7 +241,8 @@ function CircuitScopeTagEditor({
                         )) : <span className={styles.pickerEmpty}>{search ? 'No matching tags' : 'No existing tags'}</span>}
                     </div>
                     <div className={styles.creator}>
-                        <input
+                        <Input
+                            unstyled
                             aria-label={`New ${scopeLabel.toLocaleLowerCase()} name`}
                             placeholder="Create a tag"
                             value={name}

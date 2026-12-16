@@ -1,0 +1,14 @@
+.inlineBlock1 {
+    display: inline-flex;
+    align-items: center;
+    min-height: 22px;
+    padding: 0 var(--spacing-sm);
+    border: 1px solid color-mix(in srgb, var(--color-brand-success) 62%, var(--color-border));
+    border-radius: 999px; /* one-off: migrated inline style */
+    background: color-mix(in srgb, var(--color-brand-success) 16%, transparent);
+    color: var(--color-brand-success);
+    font-size: 11px; /* one-off: migrated inline style */
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}

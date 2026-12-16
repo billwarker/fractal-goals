@@ -5,15 +5,17 @@ import { describe, expect, it, vi } from 'vitest';
 import { ActivityFilterPicker, GoalFilterModal, fullySelectedGroupIds, goalFilterOptions } from '../FilterPickerModals';
 
 const seen = vi.hoisted(() => ({ goal: null, activity: null }));
-vi.mock('../../goals/GoalHierarchySelectionModal', () => ({ default: (props) => { seen.goal = props; return null; } }));
+vi.mock('../../goals/GoalPicker', () => ({ default: (props) => { seen.goal = props; return null; } }));
 vi.mock('../ActivityFilterModal', () => ({ default: (props) => { seen.activity = props; return null; } }));
 
 describe('FilterPickerModals', () => {
     it('configures the goal picker the same way for every page', () => {
         render(<GoalFilterModal isOpen goals={[]} selectedGoalIds={['g1']} onConfirm={vi.fn()} onClose={vi.fn()} />);
         expect(seen.goal).toMatchObject({
-            title: 'Filter By Goal', selectionMode: 'multiple', searchPlaceholder: 'Search goals',
-            connectorHighlightMode: 'bulk', showGoalHighlightHalo: true, selectedGoalIds: ['g1'],
+            variant: 'filter',
+            title: 'Filter By Goal',
+            searchPlaceholder: 'Search goals',
+            selectedGoalIds: ['g1'],
         });
     });
 

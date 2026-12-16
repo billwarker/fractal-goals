@@ -5,6 +5,7 @@ import { formatForInput, localToISO, validateTimerRange } from '../../utils/date
 import { formatAggValue } from '../../utils/progressAggregations';
 import { formatDuration, isMetricValueEmpty } from '../../utils/sessionActivityMetrics';
 import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 import ActivityCompletionButton from '../common/ActivityCompletionButton';
 import MetricCascadeButton from '../common/MetricCascadeButton';
 import { EditPencilIcon, PlayIcon } from '../atoms/AppIcons';
@@ -251,14 +252,26 @@ function SessionActivityItemView({
                      data-tag-width-boundary>
                             <div className={styles.activityIdentityText}>
                                 <div className={`${styles.activityName} ${styles.activityNameFlex}`}>
-                                    <span className={styles.activityNameFlex}>
+                                    {/* Chooses the activity (the container's click), from the keyboard and assistive technology too. */}
+                                    <span
+                                        className={styles.activityNameFlex}
+                                        role="button"
+                                        tabIndex={0}
+                                        aria-pressed={isSelected}
+                                        onKeyDown={(event) => {
+                                            if (event.key !== 'Enter' && event.key !== ' ') return;
+                                            event.preventDefault();
+                                            event.currentTarget.click();
+                                        }}
+                                    >
                                         {def.name}
                                         {!activityDefinition && <DeletedBadge />}
                                     </span>
                                     {(isSelected || (exercise.tags || []).length > 0) && (
                                         <div className={styles.activityHeaderActions}>
                                             {isSelected && onOpenActivityBuilder && activityDefinition?.id && (
-                                                <button
+                                                <Button
+                                                    unstyled
                                                     type="button"
                                                     className={styles.editDefinitionButton}
                                                     onClick={(event) => {
@@ -269,11 +282,12 @@ function SessionActivityItemView({
                                                     aria-label={`Edit ${def.name}`}
                                                 >
                                                     <EditPencilIcon size={14} />
-                                                </button>
+                                                </Button>
                                             )}
                                             {isSelected && hasInstanceOptions && (
                                                 <div className={styles.instanceOptionsWrapper} ref={optionsRef}>
-                                                    <button
+                                                    <Button
+                                                        unstyled
                                                         type="button"
                                                         className={styles.editDefinitionButton}
                                                         onClick={(event) => {
@@ -286,7 +300,7 @@ function SessionActivityItemView({
                                                         aria-haspopup="menu"
                                                     >
                                                         ···
-                                                    </button>
+                                                    </Button>
                                                     {isOptionsOpen && createPortal(
                                                         <DropdownMenu
                                                             ref={optionsMenuRef}
@@ -394,7 +408,8 @@ function SessionActivityItemView({
                                                 relativeTimeAdjustment.renderToggle('start')
                                             )}
                                         </div>
-                                        <input
+                                        <Input
+                                            unstyled
                                             type="text"
                                             placeholder="YYYY-MM-DD HH:MM:SS"
                                             value={localStartTime}
@@ -421,7 +436,8 @@ function SessionActivityItemView({
                                                 relativeTimeAdjustment.renderToggle('stop')
                                             )}
                                         </div>
-                                        <input
+                                        <Input
+                                            unstyled
                                             type="text"
                                             placeholder="YYYY-MM-DD HH:MM:SS"
                                             value={localStopTime}
@@ -446,9 +462,11 @@ function SessionActivityItemView({
                                         {!exercise.time_start ? (
                                             <>
                                                 <label className={styles.timerLabel}>Duration</label>
-                                                <input
+                                                <Input
+                                                    unstyled
                                                     type="text"
                                                     placeholder="30m"
+                                                    aria-label="Target duration"
                                                     value={targetDurationInput}
                                                     onChange={(e) => {
                                                         setTargetDurationInput(e.target.value);
@@ -601,7 +619,21 @@ function SessionActivityItemView({
                                     }}
                                     className={`${styles.setRow} ${selectedSetIndex === setIdx ? styles.setRowSelected : ''} ${bestSetIndex === setIdx ? styles.setRowBestSet : ''}`}
                                 >
-                                    <div className={styles.setNumber}>#{setIdx + 1}</div>
+                                    {/* Chooses the set (the row's click), from the keyboard and assistive technology too. */}
+                                    <div
+                                        className={styles.setNumber}
+                                        role="button"
+                                        tabIndex={0}
+                                        aria-label={`Set ${setIdx + 1}`}
+                                        aria-pressed={selectedSetIndex === setIdx}
+                                        onKeyDown={(event) => {
+                                            if (event.key !== 'Enter' && event.key !== ' ') return;
+                                            event.preventDefault();
+                                            event.currentTarget.click();
+                                        }}
+                                    >
+                                        #{setIdx + 1}
+                                    </div>
 
                                     <div className={styles.setMetricsContent}>
                                         {hasMetrics && (
@@ -691,9 +723,9 @@ function SessionActivityItemView({
                                         </div>
                                     )}
 
-                                    <button onClick={() => handleRemoveSet(setIdx)} className={styles.removeSetButton} aria-label="Remove set">
+                                    <Button unstyled onClick={() => handleRemoveSet(setIdx)} className={styles.removeSetButton} aria-label="Remove set">
                                         <CloseIcon size={14} />
-                                    </button>
+                                    </Button>
                                 </div>
                             ))}
                         </div>

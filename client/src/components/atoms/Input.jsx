@@ -8,7 +8,11 @@ const Input = forwardRef(({
     label,
     error,
     fullWidth = false,
+    size = 'md',
+    bare = false,
+    unstyled = false,
     className = '',
+    inputClassName = '',
     id,
     type = 'text',
     ...props
@@ -17,8 +21,21 @@ const Input = forwardRef(({
     const inputId = id || props.name || generatedId;
     const errorId = error ? `${inputId}-error` : undefined;
 
+    if (unstyled && !label && !error) {
+        return (
+            <input
+                ref={ref}
+                id={inputId}
+                type={type}
+                className={className || inputClassName}
+                aria-invalid={false}
+                {...props}
+            />
+        );
+    }
+
     return (
-        <div className={`${styles.container} ${fullWidth ? styles.fullWidth : ''} ${className}`}>
+        <div className={`${styles.container} ${fullWidth ? styles.fullWidth : ''} ${bare ? styles.bare : ''} ${className}`.trim()}>
             {label && (
                 <label htmlFor={inputId} className={styles.label}>
                     {label}
@@ -28,7 +45,7 @@ const Input = forwardRef(({
                 ref={ref}
                 id={inputId}
                 type={type}
-                className={`${styles.input} ${error ? styles.hasError : ''}`}
+                className={`${styles.input} ${size === 'sm' ? styles.inputSm : ''} ${error ? styles.hasError : ''} ${inputClassName}`.trim()}
                 aria-invalid={!!error}
                 aria-describedby={errorId}
                 {...props}

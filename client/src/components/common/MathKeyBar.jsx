@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-
 import { evaluateArithmeticExpression } from '../../utils/sessionActivityMetrics';
+import Button from '../atoms/Button';
 import styles from './MathKeyBar.module.css';
 
 const KEYS = [
@@ -15,7 +15,7 @@ const KEYS = [
 // A result as the field would take it: no float noise ("0.30000000000000004"), no trailing zeros.
 const formatResult = (value) => String(Number(value.toFixed(6)));
 
-// Keys and the toggle never take focus, so the field keeps its keyboard and commits as usual on blur.
+// Keys never take focus, so the field keeps its keyboard and commits as usual on blur.
 const keepFocus = (event) => event.preventDefault();
 
 /** Whether the device's main pointer is a finger: its number keypads have no operator keys. */
@@ -37,25 +37,9 @@ function insertAtCaret(input, text) {
     typeInto(input, `${input.value.slice(0, start)}${text}${input.value.slice(end)}`, start + text.length);
 }
 
-/** The small button beside a number field that opens its operator keys. */
-export function MathKeysToggle({ open, onToggle }) {
-    return (
-        <button
-            type="button"
-            className={styles.toggle}
-            aria-label={open ? 'Hide math keys' : 'Show math keys'}
-            aria-expanded={open}
-            onPointerDown={keepFocus}
-            onMouseDown={keepFocus}
-            onClick={onToggle}
-        >
-            +−
-        </button>
-    );
-}
-
 /**
- * Operator keys for a number field, in a row just under it: phone number pads have no + − × ÷.
+ * Operator keys for a number field, in a row just under it while it's focused: phone number pads
+ * have no + − × ÷.
  * Shows what the field works out to, and "=" puts that in the field.
  */
 export default function MathKeyBar({ inputRef }) {
@@ -86,7 +70,7 @@ export default function MathKeyBar({ inputRef }) {
             onMouseDown={keepFocus}
         >
             {KEYS.map((key) => (
-                <button
+                <Button unstyled
                     key={key.text}
                     type="button"
                     tabIndex={-1}
@@ -95,9 +79,9 @@ export default function MathKeyBar({ inputRef }) {
                     onClick={press((input) => insertAtCaret(input, key.text))}
                 >
                     {key.text}
-                </button>
+                </Button>
             ))}
-            <button
+            <Button unstyled
                 type="button"
                 tabIndex={-1}
                 className={`${styles.key} ${styles.equals}`}
@@ -109,7 +93,7 @@ export default function MathKeyBar({ inputRef }) {
                 })}
             >
                 {result == null ? '=' : `= ${formatResult(result)}`}
-            </button>
+            </Button>
         </div>
     );
 }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
+import Button from '../atoms/Button';
 import DisclosureButton from '../atoms/DisclosureButton';
 import EditIcon from '../atoms/EditIcon';
 import TrashIcon from '../atoms/TrashIcon';
@@ -40,12 +41,12 @@ function BlockSummary({ card, readOnly, onEditBlock, onDeleteBlock }) {
                         />
                         {readOnly ? null : (
                             <>
-                                <button type="button" className={styles.iconButton} onClick={() => onEditBlock(card.block)} aria-label={`Edit ${card.name}`}>
+                                <Button unstyled type="button" className={styles.iconButton} onClick={() => onEditBlock(card.block)} aria-label={`Edit ${card.name}`}>
                                     <EditIcon size={13} />
-                                </button>
-                                <button type="button" className={`${styles.iconButton} ${styles.iconButtonDanger}`} onClick={() => onDeleteBlock(card.block)} aria-label={`Delete ${card.name}`}>
+                                </Button>
+                                <Button unstyled type="button" className={`${styles.iconButton} ${styles.iconButtonDanger}`} onClick={() => onDeleteBlock(card.block)} aria-label={`Delete ${card.name}`}>
                                     <TrashIcon size={13} />
-                                </button>
+                                </Button>
                             </>
                         )}
                     </span>

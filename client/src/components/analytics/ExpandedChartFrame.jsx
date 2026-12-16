@@ -10,6 +10,9 @@ import styles from './ExpandedChartFrame.module.css';
 // Expanded charts snap to the page grid (see applyChartDensity's 'expanded').
 ChartJS.register(pageGridSnap, axisExtension);
 
+// A phone, upright or sideways: the frame then covers the screen on its own grid (ExpandedChartFrame.module.css).
+export const PHONE_QUERY = '(max-width: 768px), (max-height: 500px) and (pointer: coarse)';
+
 /**
  * One chart at full detail, in place of a page's main content and drawn on its background grid:
  * Session Detail's Progress chart and a goal's attached charts. Fades in after mounting and out
@@ -22,9 +25,21 @@ export default function ExpandedChartFrame({
 }) {
     const rootRef = useRef(null);
     const [isShown, setIsShown] = useState(false);
+    const [isMobileViewport, setIsMobileViewport] = useState(
+        () => typeof window !== 'undefined' && Boolean(window.matchMedia?.(PHONE_QUERY).matches),
+    );
     useEffect(() => {
         const frame = requestAnimationFrame(() => setIsShown(true));
         return () => cancelAnimationFrame(frame);
+    }, []);
+
+    useEffect(() => {
+        if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+        const mq = window.matchMedia(PHONE_QUERY);
+        const sync = () => setIsMobileViewport(mq.matches);
+        sync();
+        mq.addEventListener?.('change', sync);
+        return () => mq.removeEventListener?.('change', sync);
     }, []);
 
     const isAnnotating = Boolean(setGoal?.annotating);
@@ -53,6 +68,7 @@ export default function ExpandedChartFrame({
             onKeyDown={onKeyDown}
             data-testid={testId}
             data-visible={isShown && !isLeaving}
+            data-page-grid={isMobileViewport ? '' : undefined}
         >
             <div className={styles.header}>
                 <div className={styles.titles}>

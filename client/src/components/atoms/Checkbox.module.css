@@ -81,7 +81,7 @@
 }
 
 .label {
-    margin-left: 4px;
+    margin-left: var(--spacing-xs);
     /* Space between checkmark and text */
 }
 

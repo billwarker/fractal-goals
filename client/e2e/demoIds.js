@@ -19,5 +19,7 @@ function uuid5(namespace, name) {
 export const demoRootId = (sourceRootId) => uuid5(DEMO_SNAPSHOT_NAMESPACE, `root:${sourceRootId}`);
 export const demoId = (sourceRootId, sourceId) => uuid5(DEMO_SNAPSHOT_NAMESPACE, `${demoRootId(sourceRootId)}:${sourceId}`);
 
-export const DEMO_SHOWCASE = demoRootId('sweep-showcase-root');
+export const SHOWCASE_ROOT_ID = '00000000-0000-4000-8000-000000000001';
+
+export const DEMO_SHOWCASE = demoRootId(SHOWCASE_ROOT_ID);
 export const DEMO_SPANISH = demoRootId('demo-spanish-root');

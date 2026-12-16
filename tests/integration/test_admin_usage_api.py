@@ -145,6 +145,7 @@ class TestAdminUsageEndpoint:
         top_pages = {entry['path']: entry for entry in payload['top_pages']}
         assert top_pages['/:rootId/goals']['count'] == 1
         assert top_pages['/:rootId/analytics']['count'] == 1
+        assert {entry['platform']: entry['count'] for entry in payload['platforms']} == {'web': 2}
 
         top_events = {entry['event_name']: entry for entry in payload['top_events']}
         assert top_events['page_view']['count'] == 2

@@ -7,7 +7,7 @@
 
 .text {
     color: var(--color-text-primary);
-    font-size: 15px;
+    font-size: var(--font-size-base);
     line-height: 1.6;
     margin: 0;
 }
@@ -29,13 +29,13 @@
 .warningTitle {
     color: var(--color-brand-danger);
     font-weight: 600;
-    font-size: 14px;
+    font-size: var(--font-size-md);
     margin-bottom: var(--spacing-xs);
 }
 
 .warningText {
     color: var(--color-text-secondary);
-    font-size: 14px;
+    font-size: var(--font-size-md);
     line-height: 1.5;
 }
 
@@ -44,7 +44,7 @@
 }
 
 .confirmationPrompt {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     margin-bottom: var(--spacing-sm);
 }

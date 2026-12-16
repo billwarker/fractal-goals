@@ -32,6 +32,7 @@ import { useProgramPlanOccurrences } from '../hooks/useProgramSessionPlans';
 import CreateSessionSubtitle from '../components/createSession/CreateSessionSubtitle';
 import PageHeader from '../components/layout/PageHeader';
 import HeaderButton from '../components/layout/HeaderButton';
+import Button from '../components/atoms/Button';
 import Modal from '../components/atoms/Modal';
 import ModalBody from '../components/atoms/ModalBody';
 import headerStyles from '../components/layout/PageHeader.module.css';
@@ -468,7 +469,7 @@ function CreateSession() {
                 {deepLinkNotice ? (
                     <div className={styles.notice} role="status">
                         <span>{deepLinkNotice}</span>
-                        <button type="button" onClick={() => setDeepLinkNotice(null)}>Dismiss</button>
+                        <Button unstyled type="button" onClick={() => setDeepLinkNotice(null)}>Dismiss</Button>
                     </div>
                 ) : null}
                 <div className={styles.sessionWorkspaceLayout}>

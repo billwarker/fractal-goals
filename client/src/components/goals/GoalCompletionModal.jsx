@@ -3,6 +3,7 @@ import {
     CalendarIcon,
     FolderIcon,
 } from '../atoms/AppIcons';
+import Input from '../atoms/Input';
 import { getProgramColor } from '../../utils/programViewModel';
 import CompletionNoteFields from './CompletionNoteFields';
 import { getGoalCompletionCondition, getGoalCondition } from '../../utils/goalConditions';
@@ -79,7 +80,8 @@ function GoalCompletionModal({
 
             {sequenceNextStep ? (
                 <label className={styles.sequenceChoice}>
-                    <input
+                    <Input
+                        unstyled
                         type="checkbox"
                         checked={beginNext}
                         onChange={(event) => onBeginNextChange?.(event.target.checked)}

@@ -13,6 +13,7 @@ import { useTimezone } from '../../contexts/TimezoneContext';
 import { getTemplateColor } from '../../utils/sessionRuntime';
 import { formatClockDuration } from '../../utils/sessionTime';
 import { NoteIcon } from '../atoms/AppIcons';
+import Button from '../atoms/Button';
 import CompletionCheckBadge from '../common/CompletionCheckBadge';
 import SessionTemplateNameBadge from '../common/SessionTemplateNameBadge';
 import './SessionCard.css';
@@ -144,13 +145,14 @@ function SessionCard({
             )}
 
             {/* Actions */}
-            <button
+            <Button
+                unstyled
                 type="button"
                 className="session-card-open-btn"
                 onClick={handleNavigate}
             >
                 Open →
-            </button>
+            </Button>
         </div>
     );
 }

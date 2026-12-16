@@ -6,7 +6,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px;
+    padding: var(--spacing-xl);
 }
 
 .sheet {
@@ -25,7 +25,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--spacing-md);
     padding: 22px 28px;
     border-bottom: 1px solid var(--color-border);
 }
@@ -57,7 +57,7 @@
 
 .body {
     overflow: auto;
-    padding: 24px 28px;
+    padding: var(--spacing-xl) 28px;
     min-height: 220px;
 }
 
@@ -70,7 +70,7 @@
     background: var(--color-bg-input);
     color: var(--color-text-primary);
     font: inherit;
-    font-size: 15px;
+    font-size: var(--font-size-base);
     outline: none;
     transition: border-color 0.15s;
 }
@@ -85,7 +85,7 @@
 
 .searchGroupLabel {
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 }
 
 .groupGrid {
@@ -129,14 +129,14 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--spacing-md);
     border: none;
     background: transparent;
     color: var(--color-text-primary);
     cursor: pointer;
     padding: 18px 22px;
     font: inherit;
-    font-size: 16px;
+    font-size: var(--font-size-lg);
     text-align: left;
 }
 
@@ -156,7 +156,7 @@
     border-radius: 999px;
     background: color-mix(in srgb, var(--color-brand-primary) 20%, transparent);
     color: var(--color-text-primary);
-    font-size: 15px;
+    font-size: var(--font-size-base);
     font-weight: 600;
     padding: 0 10px;
 }
@@ -169,13 +169,13 @@
 .activityList {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .sectionHeading {
-    margin: 14px 0 8px;
+    margin: 14px 0 var(--spacing-sm);
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -186,9 +186,9 @@
     grid-template-columns: 34px 1fr auto;
     align-items: center;
     gap: 14px;
-    padding: 8px 0;
+    padding: var(--spacing-sm) 0;
     color: var(--color-text-primary);
-    font-size: 16px;
+    font-size: var(--font-size-lg);
 }
 
 .activityName {
@@ -196,35 +196,35 @@
 }
 
 .emptyState {
-    padding: 8px 0;
+    padding: var(--spacing-sm) 0;
     color: var(--color-text-muted);
-    font-size: 15px;
+    font-size: var(--font-size-base);
 }
 
 .footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--spacing-md);
     padding: 20px 28px;
     border-top: 1px solid var(--color-border);
 }
 
 .footerCount {
     color: var(--color-text-secondary);
-    font-size: 15px;
+    font-size: var(--font-size-base);
 }
 
 .footerActions {
     display: flex;
-    gap: 12px;
+    gap: var(--spacing-md);
 }
 
 .clearButton,
 .applyButton {
-    border-radius: 12px;
+    border-radius: var(--border-radius-lg);
     border: 1px solid var(--color-border);
-    padding: 12px 18px;
+    padding: var(--spacing-md) 18px;
     font: inherit;
     cursor: pointer;
 }
@@ -248,7 +248,7 @@
 
 @media (max-width: 720px) {
     .overlay {
-        padding: 12px;
+        padding: var(--spacing-md);
         align-items: flex-end;
     }
 

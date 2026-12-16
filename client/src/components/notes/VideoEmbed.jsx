@@ -13,6 +13,7 @@
 
 import React, { useState } from 'react';
 import { PlayIcon, AlertTriangleIcon } from '../atoms/AppIcons';
+import Button from '../atoms/Button';
 import { useInstagramOembed } from '../../hooks/useInstagramOembed';
 import styles from './VideoEmbed.module.css';
 
@@ -93,7 +94,8 @@ function IframeEmbed({ descriptor, caption, ratioClass, title, posterUrl: poster
         const label = caption || `Play ${PROVIDER_LABEL[provider] || 'video'}`;
         return (
             <div className={[styles.embed, ratioClass].join(' ')}>
-                <button
+                <Button
+                    unstyled
                     type="button"
                     className={styles.poster}
                     onClick={() => setIsPlaying(true)}
@@ -104,7 +106,7 @@ function IframeEmbed({ descriptor, caption, ratioClass, title, posterUrl: poster
                         <PlayIcon size={26} />
                     </span>
                     {!posterUrl && <span className={styles.posterLabel}>{label}</span>}
-                </button>
+                </Button>
                 <EmbedFooter provider={provider} sourceUrl={sourceUrl} caption={caption} />
             </div>
         );

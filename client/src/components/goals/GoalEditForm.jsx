@@ -1,4 +1,5 @@
 import React from 'react';
+import Button from '../atoms/Button';
 import Input from '../atoms/Input';
 import CompletionConditionEditor from '../goalDetail/CompletionConditionEditor';
 import GoalReviewCadence from '../goalDetail/GoalReviewCadence';
@@ -61,7 +62,7 @@ function GoalEditForm({
             style={{ '--goal-edit-accent': goalColor }}
         >
             <div className={styles.fieldGroup}>
-                <label className={styles.label} style={{ color: 'var(--color-text-primary)' }} htmlFor="goal-name">
+                <label className={`${styles.label} ${styles.labelPrimary}`} htmlFor="goal-name">
                     Name
                 </label>
                 <Input
@@ -74,7 +75,7 @@ function GoalEditForm({
             </div>
 
             <div className={styles.fieldGroup}>
-                <label className={styles.label} style={{ color: 'var(--color-text-primary)' }} htmlFor="goal-description">
+                <label className={`${styles.label} ${styles.labelPrimary}`} htmlFor="goal-description">
                     Description
                 </label>
                 {descriptionAttachments ? (
@@ -107,7 +108,7 @@ function GoalEditForm({
             {/* Review - SMART "R" (Reviewed), on levels that review goals */}
             {usesReviews && mode !== 'create' && setReviewCadence && (
                 <div className={styles.fieldGroup}>
-                    <label className={styles.label} style={{ color: 'var(--color-text-primary)' }}>
+                    <label className={`${styles.label} ${styles.labelPrimary}`}>
                         Review (SMART)
                     </label>
                     <GoalReviewCadence
@@ -127,7 +128,7 @@ function GoalEditForm({
 
             <div className={styles.dateRow}>
                 <div className={styles.fieldGroup}>
-                    <label className={styles.label} style={{ color: 'var(--color-text-primary)' }} htmlFor="goal-started-at">
+                    <label className={`${styles.label} ${styles.labelPrimary}`} htmlFor="goal-started-at">
                         Start date
                     </label>
                     <Input
@@ -140,7 +141,7 @@ function GoalEditForm({
                 </div>
                 {!isExecutionGoalType(goalType) && (
                     <div className={styles.fieldGroup}>
-                        <label className={styles.label} style={{ color: 'var(--color-text-primary)' }} htmlFor="goal-deadline">
+                        <label className={`${styles.label} ${styles.labelPrimary}`} htmlFor="goal-deadline">
                             Deadline
                         </label>
                         <Input
@@ -164,7 +165,7 @@ function GoalEditForm({
             ) : null}
 
             <div className={styles.fieldGroup}>
-                <label className={styles.label} style={{ color: 'var(--color-text-primary)' }}>
+                <label className={`${styles.label} ${styles.labelPrimary}`}>
                     How does this goal complete?
                 </label>
                 <CompletionConditionEditor
@@ -184,13 +185,15 @@ function GoalEditForm({
 
             {showActions && (
                 <div className={styles.editActions}>
-                    <button
+                    <Button
+                        unstyled
                         onClick={handleCancel}
                         className={styles.btnCancel}
                     >
                         Cancel
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                        unstyled
                         onClick={handleSave}
                         className={styles.btnSave}
                         style={{
@@ -199,7 +202,7 @@ function GoalEditForm({
                         }}
                     >
                         {mode === 'create' ? 'Create' : 'Save'}
-                    </button>
+                    </Button>
                 </div>
             )}
         </div>

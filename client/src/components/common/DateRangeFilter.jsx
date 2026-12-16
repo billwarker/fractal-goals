@@ -6,6 +6,8 @@ import {
     presetToRange,
 } from '../../utils/dateRange';
 import styles from './DateRangeFilter.module.css';
+import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 
 /**
  * Preset-chip + custom-range date filter shared by the analytics filters
@@ -57,14 +59,14 @@ function DateRangeFilter({
         <>
             <div className={cx.chipGroup}>
                 {options.map((option) => (
-                    <button
+                    <Button unstyled
                         key={option.value}
                         type="button"
                         className={`${cx.chip} ${selectedPreset === option.value ? cx.chipActive : ''}`}
                         onClick={() => handlePresetClick(option)}
                     >
                         {option.label}
-                    </button>
+                    </Button>
                 ))}
             </div>
 
@@ -72,7 +74,7 @@ function DateRangeFilter({
                 <div className={cx.dateGrid}>
                     <label className={cx.field}>
                         <span>Start</span>
-                        <input
+                        <Input unstyled
                             type="date"
                             value={value?.start || ''}
                             onChange={(event) => onChange?.({
@@ -83,7 +85,7 @@ function DateRangeFilter({
                     </label>
                     <label className={cx.field}>
                         <span>End</span>
-                        <input
+                        <Input unstyled
                             type="date"
                             value={value?.end || ''}
                             onChange={(event) => onChange?.({

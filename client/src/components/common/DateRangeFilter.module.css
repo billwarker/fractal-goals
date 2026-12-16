@@ -2,11 +2,11 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-bottom: 8px;
+    margin-bottom: var(--spacing-sm);
 }
 
 .chip {
-    padding: 4px 10px;
+    padding: var(--spacing-xs) 10px;
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md, 6px);
     background: var(--color-bg-card);
@@ -23,14 +23,14 @@
 
 .dateGrid {
     display: flex;
-    gap: 12px;
-    margin-bottom: 8px;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-sm);
 }
 
 .field {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--spacing-xs);
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
 }
@@ -40,5 +40,5 @@
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md, 6px);
     color: var(--color-text-primary);
-    padding: 4px 8px;
+    padding: var(--spacing-xs) var(--spacing-sm);
 }

@@ -1,5 +1,6 @@
 import React from 'react';
 
+import useIsMobile from '../../hooks/useIsMobile';
 import useScopedSessionActivityOptions from '../../hooks/useScopedSessionActivityOptions';
 import ActivitySelectorPanel from '../common/ActivitySelectorPanel';
 
@@ -17,6 +18,7 @@ export default function SessionSectionActivitySelector({
     onCopyCircuitDefinition,
     initialBrowseGroupId,
 }) {
+    const isMobile = useIsMobile();
     const { scopedActivities, scopedCircuitDefinitions } = useScopedSessionActivityOptions(
         activities, circuitDefinitions, activityGoalScope
     );
@@ -37,6 +39,10 @@ export default function SessionSectionActivitySelector({
             allowCreate
             allowCopy
             showTypeToggle
+            selectionMode="single"
+            closeOnSelect
+            variant={isMobile ? 'modal' : 'panel'}
+            allowGroupSelection={false}
             initialBrowseGroupId={initialBrowseGroupId}
         />
     );

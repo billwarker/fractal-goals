@@ -3,6 +3,7 @@ import React from 'react';
 import { useProgressChartMutation } from '../../hooks/useActivityTags';
 import { formatError } from '../../utils/mutationNotify';
 import notify from '../../utils/notify';
+import Select from '../atoms/Select';
 import { MetricChipsField, MetricSelectField, SetsHandlingField } from '../analytics/visualizations/activities/ActivityMetricFields';
 import { YIELD_METRIC_ID } from '../analytics/visualizations/activities/yieldMetric';
 import { CHART_KINDS, chartMetrics, settingsForKind } from './progressChartSettings';
@@ -45,13 +46,14 @@ export default function ProgressChartControls({ rootId, activityId, instance, se
             <div className={styles.fields}>
                 <label className="sessions-query-field">
                     <span>Chart</span>
-                    <select
+                    <Select
+                        unstyled
                         value={settings.kind}
                         disabled={kinds.length < 2}
                         onChange={(event) => void save(settingsForKind(event.target.value, settings, available, metrics))}
                     >
                         {kinds.map(([kind, label]) => <option key={kind} value={kind}>{label}</option>)}
-                    </select>
+                    </Select>
                 </label>
                 {settings.kind === 'scatter' ? setsField : null}
                 {settings.kind === 'activity_trend' ? (

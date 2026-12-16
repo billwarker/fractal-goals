@@ -17,6 +17,8 @@ import controls from './settings/SettingsControls.module.css';
 import styles from './GoalCharacteristicsSettings.module.css';
 import { logError } from '../utils/logger';
 import LoadingState from './common/LoadingState';
+import Input from './atoms/Input';
+import Select from './atoms/Select';
 
 const parseCount = (value) => (value ? parseInt(value, 10) : null);
 
@@ -77,7 +79,7 @@ function ColorPair({ idPrefix, primary, secondary, onPrimary, onSecondary }) {
 function AmountWithUnit({ id, describedBy, value, unit, placeholder, onValue, onUnit, unitLabel }) {
     return (
         <span className={styles.amount}>
-            <input
+            <Input unstyled
                 id={id}
                 aria-describedby={describedBy}
                 type="number"
@@ -88,14 +90,14 @@ function AmountWithUnit({ id, describedBy, value, unit, placeholder, onValue, on
                 onChange={(event) => onValue(parseCount(event.target.value))}
                 className={`${controls.input} ${controls.number}`}
             />
-            <select
+            <Select unstyled
                 aria-label={unitLabel}
                 value={unit ?? 'days'}
                 onChange={(event) => onUnit(event.target.value)}
                 className={`${controls.select} ${styles.unit}`}
             >
                 {DEADLINE_UNITS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-            </select>
+            </Select>
         </span>
     );
 }
@@ -121,7 +123,7 @@ function LevelSettings({ level, edits, onChange, onSave, onReset }) {
                         {ICON_SHAPES.map((shape) => {
                             const selected = current.icon === shape.value;
                             return (
-                                <button
+                                <Button unstyled
                                     key={shape.value}
                                     type="button"
                                     role="radio"
@@ -133,7 +135,7 @@ function LevelSettings({ level, edits, onChange, onSave, onReset }) {
                                     onClick={() => set('icon')(shape.value)}
                                 >
                                     <GoalIcon shape={shape.value} color={selected ? color : 'var(--color-text-muted)'} size={18} />
-                                </button>
+                                </Button>
                             );
                         })}
                     </div>
@@ -202,7 +204,7 @@ function LevelSettings({ level, edits, onChange, onSave, onReset }) {
 
             <Group title="Children">
                 <SettingsRow label="Most children" description="Leave blank for no limit." controlId={`${id}-max-children`}>
-                    <input
+                    <Input unstyled
                         id={`${id}-max-children`}
                         aria-describedby={rowDescriptionId(`${id}-max-children`)}
                         type="number"
@@ -215,7 +217,7 @@ function LevelSettings({ level, edits, onChange, onSave, onReset }) {
                     />
                 </SettingsRow>
                 <SettingsRow label="Sort children by" controlId={`${id}-sort`}>
-                    <select
+                    <Select unstyled
                         id={`${id}-sort`}
                         value={current.sort_children_by ?? ''}
                         onChange={(event) => set('sort_children_by')(event.target.value || null)}
@@ -225,7 +227,7 @@ function LevelSettings({ level, edits, onChange, onSave, onReset }) {
                         <option value="deadline">Deadline</option>
                         <option value="created_at">Date created</option>
                         <option value="completion_rate">Completion rate</option>
-                    </select>
+                    </Select>
                 </SettingsRow>
             </Group>
 

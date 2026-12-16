@@ -1,0 +1,1215 @@
+{
+  "about": "Surface pixel scores and paint differences against the web, by device (client/scripts/surface-diff.mjs). A ratchet: scores only rise, paint differences only fall.",
+  "devices": {
+    "iPhone 17 Pro": {
+      "activities.associate-goals": {
+        "light": {
+          "score": 0.956,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.966,
+          "painted": 0
+        }
+      },
+      "activities.create-activity": {
+        "light": {
+          "score": 0.958,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.972,
+          "painted": 1
+        }
+      },
+      "activities.create-circuit": {
+        "light": {
+          "score": 0.955,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.984,
+          "painted": 0
+        }
+      },
+      "activities.create-group": {
+        "light": {
+          "score": 0.971,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.989,
+          "painted": 0
+        }
+      },
+      "activities.create-menu": {
+        "light": {
+          "score": 0.945,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.954,
+          "painted": 0
+        }
+      },
+      "activities.delete": {
+        "light": {
+          "score": 0.969,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.985,
+          "painted": 1
+        }
+      },
+      "activities.edit": {
+        "light": {
+          "score": 0.957,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.97,
+          "painted": 1
+        }
+      },
+      "activities.manage-metrics": {
+        "light": {
+          "score": 0.852,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.877,
+          "painted": 0
+        }
+      },
+      "activities.manage-tags": {
+        "light": {
+          "score": 0.885,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.917,
+          "painted": 0
+        }
+      },
+      "analytics.add-to-goals": {
+        "light": {
+          "score": 0.924,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.942,
+          "painted": 0
+        }
+      },
+      "analytics.minimized": {
+        "light": {
+          "score": 0.961,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.966,
+          "painted": 0
+        }
+      },
+      "analytics.saved": {
+        "light": {
+          "score": 0.908,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.937,
+          "painted": 1
+        }
+      },
+      "analytics.sidebar": {
+        "light": {
+          "score": 0.927,
+          "painted": 6
+        },
+        "dark": {
+          "score": 0.941,
+          "painted": 6
+        }
+      },
+      "auth.login": {
+        "light": {
+          "score": 0.834,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.851,
+          "painted": 1
+        }
+      },
+      "auth.login#empty": {
+        "light": {
+          "score": 0.725,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.745,
+          "painted": 1
+        }
+      },
+      "auth.login#error": {
+        "light": {
+          "score": 0.833,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.851,
+          "painted": 1
+        }
+      },
+      "auth.signup": {
+        "light": {
+          "score": 0.833,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.851,
+          "painted": 1
+        }
+      },
+      "auth.signup#empty": {
+        "light": {
+          "score": 0.85,
+          "painted": 5
+        },
+        "dark": {
+          "score": 0.873,
+          "painted": 2
+        }
+      },
+      "create-session": {
+        "light": {
+          "score": 0.934,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.953,
+          "painted": 0
+        }
+      },
+      "create-session#start": {
+        "light": {
+          "score": 0.825,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.861,
+          "painted": 0
+        }
+      },
+      "create-session#template-source": {
+        "light": {
+          "score": 0.935,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.956,
+          "painted": 1
+        }
+      },
+      "create-session.program-day": {
+        "light": {
+          "score": 0.9,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.918,
+          "painted": 0
+        }
+      },
+      "create-session.quick": {
+        "light": {
+          "score": 0.925,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.95,
+          "painted": 0
+        }
+      },
+      "create-session.quick#empty": {
+        "light": {
+          "score": 0.937,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.952,
+          "painted": 0
+        }
+      },
+      "goals.detail": {
+        "light": {
+          "score": 0.929,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.931,
+          "painted": 0
+        }
+      },
+      "goals.detail.activities": {
+        "light": {
+          "score": 0.889,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.906,
+          "painted": 0
+        }
+      },
+      "goals.detail.add-chart": {
+        "light": {
+          "score": 0.932,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.948,
+          "painted": 0
+        }
+      },
+      "goals.detail.add-child": {
+        "light": {
+          "score": 0.899,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.894,
+          "painted": 0
+        }
+      },
+      "goals.detail.charts": {
+        "light": {
+          "score": 0.912,
+          "painted": 0
+        }
+      },
+      "goals.detail.complete": {
+        "light": {
+          "score": 0.897,
+          "painted": 2
+        },
+        "dark": {
+          "score": 0.906,
+          "painted": 2
+        }
+      },
+      "goals.detail.delete": {
+        "light": {
+          "score": 0.921,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.926,
+          "painted": 1
+        }
+      },
+      "goals.detail.edit": {
+        "light": {
+          "score": 0.895,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.905,
+          "painted": 3
+        }
+      },
+      "goals.detail.move": {
+        "light": {
+          "score": 0.912,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.916,
+          "painted": 0
+        }
+      },
+      "goals.detail.options": {
+        "light": {
+          "score": 0.89,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.901,
+          "painted": 1
+        }
+      },
+      "goals.detail.sequence": {
+        "light": {
+          "score": 0.92,
+          "painted": 1
+        }
+      },
+      "goals.detail.timeline": {
+        "light": {
+          "score": 0.909,
+          "painted": 0
+        }
+      },
+      "header.fractal-switcher": {
+        "light": {
+          "score": 0.9,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.908,
+          "painted": 0
+        }
+      },
+      "notes.create-filter": {
+        "light": {
+          "score": 0.927,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.961,
+          "painted": 0
+        }
+      },
+      "notes.filter-activity": {
+        "light": {
+          "score": 0.936,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.976,
+          "painted": 0
+        }
+      },
+      "notes.filter-goal": {
+        "light": {
+          "score": 0.944,
+          "painted": 3
+        },
+        "dark": {
+          "score": 0.977,
+          "painted": 2
+        }
+      },
+      "notes.filters": {
+        "light": {
+          "score": 0.924,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.941,
+          "painted": 0
+        }
+      },
+      "page.activities": {
+        "light": {
+          "score": 0.923,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.961,
+          "painted": 0
+        }
+      },
+      "page.analytics": {
+        "light": {
+          "score": 0.956,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.961,
+          "painted": 0
+        }
+      },
+      "page.goals": {
+        "light": {
+          "score": 0.97,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.973,
+          "painted": 0
+        }
+      },
+      "page.notes": {
+        "light": {
+          "score": 0.968,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.969,
+          "painted": 0
+        }
+      },
+      "page.programs": {
+        "light": {
+          "score": 0.942,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.945,
+          "painted": 0
+        }
+      },
+      "page.selection": {
+        "light": {
+          "score": 0.976,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.98,
+          "painted": 0
+        }
+      },
+      "page.sessions": {
+        "light": {
+          "score": 0.955,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.977,
+          "painted": 0
+        }
+      },
+      "page.templates": {
+        "light": {
+          "score": 0.968,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.978,
+          "painted": 0
+        }
+      },
+      "programs.add-block": {
+        "light": {
+          "score": 0.972,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.982,
+          "painted": 2
+        }
+      },
+      "programs.add-block-validation": {
+        "light": {
+          "score": 0.946,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.963,
+          "painted": 1
+        }
+      },
+      "programs.calendar-select": {
+        "light": {
+          "score": 0.724,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.755,
+          "painted": 0
+        }
+      },
+      "programs.calendar-select#selecting": {
+        "light": {
+          "score": 0.724,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.755,
+          "painted": 0
+        }
+      },
+      "programs.calendar-toolbar": {
+        "light": {
+          "score": 0.945,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.954,
+          "painted": 0
+        }
+      },
+      "programs.calendar-toolbar#continuous": {
+        "light": {
+          "score": 0.942,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.949,
+          "painted": 0
+        }
+      },
+      "programs.create-program": {
+        "light": {
+          "score": 0.952,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.972,
+          "painted": 2
+        }
+      },
+      "programs.create-program-validation": {
+        "light": {
+          "score": 0.909,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.927,
+          "painted": 0
+        }
+      },
+      "programs.day-edit": {
+        "light": {
+          "score": 0.938,
+          "painted": 2
+        },
+        "dark": {
+          "score": 0.962,
+          "painted": 3
+        }
+      },
+      "programs.day-edit-validation": {
+        "light": {
+          "score": 0.937,
+          "painted": 2
+        },
+        "dark": {
+          "score": 0.961,
+          "painted": 2
+        }
+      },
+      "programs.day-pane": {
+        "light": {
+          "score": 0.887,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.922,
+          "painted": 0
+        }
+      },
+      "programs.day-pane#move": {
+        "light": {
+          "score": 0.86,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.892,
+          "painted": 0
+        }
+      },
+      "programs.day-pane#pane": {
+        "light": {
+          "score": 0.886,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.92,
+          "painted": 0
+        }
+      },
+      "programs.day-pane#remove": {
+        "light": {
+          "score": 0.871,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.903,
+          "painted": 0
+        }
+      },
+      "programs.day-status": {
+        "light": {
+          "score": 0.975,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.989,
+          "painted": 0
+        }
+      },
+      "programs.days-error": {
+        "light": {
+          "score": 0.75,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.818,
+          "painted": 0
+        }
+      },
+      "programs.days-loading": {
+        "light": {
+          "score": 0.782,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.818,
+          "painted": 0
+        }
+      },
+      "programs.days-view": {
+        "light": {
+          "score": 0.782,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.818,
+          "painted": 0
+        }
+      },
+      "programs.days-view#compare-on": {
+        "light": {
+          "score": 0.901,
+          "painted": 2
+        },
+        "dark": {
+          "score": 0.916,
+          "painted": 2
+        }
+      },
+      "programs.days-view#default": {
+        "light": {
+          "score": 0.782,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.818,
+          "painted": 0
+        }
+      },
+      "programs.days-view#navigator": {
+        "light": {
+          "score": 0.902,
+          "painted": 2
+        },
+        "dark": {
+          "score": 0.923,
+          "painted": 2
+        }
+      },
+      "programs.delete-program": {
+        "light": {
+          "score": 0.952,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.975,
+          "painted": 1
+        }
+      },
+      "programs.edit-program": {
+        "light": {
+          "score": 0.953,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.971,
+          "painted": 1
+        }
+      },
+      "programs.goals": {
+        "light": {
+          "score": 0.935,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.947,
+          "painted": 0
+        }
+      },
+      "programs.options": {
+        "light": {
+          "score": 0.931,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.966,
+          "painted": 0
+        }
+      },
+      "programs.other-programs": {
+        "light": {
+          "score": 0.938,
+          "painted": 5
+        },
+        "dark": {
+          "score": 0.964,
+          "painted": 5
+        }
+      },
+      "programs.overview-error": {
+        "light": {
+          "score": 0.899,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.93,
+          "painted": 0
+        }
+      },
+      "programs.overview-loading": {
+        "light": {
+          "score": 0.882,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.924,
+          "painted": 1
+        }
+      },
+      "programs.period-create": {
+        "light": {
+          "score": 0.971,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.989,
+          "painted": 1
+        }
+      },
+      "programs.period-validation": {
+        "light": {
+          "score": 0.948,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.967,
+          "painted": 0
+        }
+      },
+      "programs.sidebar": {
+        "light": {
+          "score": 0.882,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.924,
+          "painted": 1
+        }
+      },
+      "programs.sidebar-goals": {
+        "light": {
+          "score": 0.935,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.947,
+          "painted": 0
+        }
+      },
+      "selection.new-fractal": {
+        "light": {
+          "score": 0.822,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.862,
+          "painted": 0
+        }
+      },
+      "selection.new-fractal#empty": {
+        "light": {
+          "score": 0.885,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.9,
+          "painted": 1
+        }
+      },
+      "selection.new-fractal#long-term": {
+        "light": {
+          "score": 0.842,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.873,
+          "painted": 0
+        }
+      },
+      "selection.new-fractal#named": {
+        "light": {
+          "score": 0.533,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.541,
+          "painted": 2
+        }
+      },
+      "session.activity-menu": {
+        "light": {
+          "score": 0.953,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.965,
+          "painted": 0
+        }
+      },
+      "session.add-activity": {
+        "light": {
+          "score": 0.922,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.957,
+          "painted": 0
+        }
+      },
+      "session.adjust-scope": {
+        "light": {
+          "score": 0.93,
+          "painted": 5
+        },
+        "dark": {
+          "score": 0.939,
+          "painted": 4
+        }
+      },
+      "session.card": {
+        "light": {
+          "score": 0.641,
+          "painted": 15
+        },
+        "dark": {
+          "score": 0.651,
+          "painted": 15
+        }
+      },
+      "session.note-menu": {
+        "light": {
+          "score": 0.929,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.948,
+          "painted": 0
+        }
+      },
+      "session.notes": {
+        "light": {
+          "score": 0.947,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.976,
+          "painted": 1
+        }
+      },
+      "session.options": {
+        "light": {
+          "score": 0.956,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.97,
+          "painted": 0
+        }
+      },
+      "session.progress": {
+        "light": {
+          "score": 0.935,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.979,
+          "painted": 0
+        }
+      },
+      "session.progress-expanded": {
+        "light": {
+          "score": 0.512,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.51,
+          "painted": 1
+        }
+      },
+      "session.side-pane": {
+        "light": {
+          "score": 0.966,
+          "painted": 4
+        },
+        "dark": {
+          "score": 0.982,
+          "painted": 1
+        }
+      },
+      "session.tag-picker": {
+        "light": {
+          "score": 0.895,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.962,
+          "painted": 1
+        }
+      },
+      "session.time-adjust": {
+        "light": {
+          "score": 0.801,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.951,
+          "painted": 0
+        }
+      },
+      "sessions.delete": {
+        "light": {
+          "score": 0.95,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.974,
+          "painted": 0
+        }
+      },
+      "sessions.filter-activity": {
+        "light": {
+          "score": 0.936,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.976,
+          "painted": 0
+        }
+      },
+      "sessions.filter-goal": {
+        "light": {
+          "score": 0.944,
+          "painted": 3
+        },
+        "dark": {
+          "score": 0.977,
+          "painted": 2
+        }
+      },
+      "sessions.filters": {
+        "light": {
+          "score": 0.908,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.927,
+          "painted": 0
+        }
+      },
+      "settings.account": {
+        "light": {
+          "score": 0.973,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.982,
+          "painted": 0
+        }
+      },
+      "settings.account-loading": {
+        "light": {
+          "score": 0.982,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.992,
+          "painted": 1
+        }
+      },
+      "settings.ai": {
+        "light": {
+          "score": 0.967,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.97,
+          "painted": 0
+        }
+      },
+      "settings.ai-error": {
+        "light": {
+          "score": 0.962,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.965,
+          "painted": 0
+        }
+      },
+      "settings.ai-loading": {
+        "light": {
+          "score": 0.961,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.964,
+          "painted": 0
+        }
+      },
+      "settings.general": {
+        "light": {
+          "score": 0.977,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.985,
+          "painted": 0
+        }
+      },
+      "settings.goal-characteristics": {
+        "light": {
+          "score": 0.956,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.977,
+          "painted": 0
+        }
+      },
+      "settings.goal-characteristics#level-open": {
+        "light": {
+          "score": 0.962,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.98,
+          "painted": 0
+        }
+      },
+      "settings.goal-characteristics#levels": {
+        "light": {
+          "score": 0.957,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.978,
+          "painted": 0
+        }
+      },
+      "settings.goal-characteristics#shape-chosen": {
+        "light": {
+          "score": 0.962,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.979,
+          "painted": 0
+        }
+      },
+      "settings.modal": {
+        "light": {
+          "score": 0.98,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.983,
+          "painted": 0
+        }
+      },
+      "settings.storage": {
+        "light": {
+          "score": 0.959,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.97,
+          "painted": 0
+        }
+      },
+      "settings.storage-error": {
+        "light": {
+          "score": 0.973,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.975,
+          "painted": 0
+        }
+      },
+      "settings.storage-loading": {
+        "light": {
+          "score": 0.976,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.98,
+          "painted": 0
+        }
+      },
+      "settings.theme": {
+        "light": {
+          "score": 0.977,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.985,
+          "painted": 0
+        }
+      },
+      "settings.theme#scheduled": {
+        "light": {
+          "score": 0.976,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.985,
+          "painted": 0
+        }
+      },
+      "templates.add-activity": {
+        "light": {
+          "score": 0.937,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.975,
+          "painted": 0
+        }
+      },
+      "templates.add-circuit": {
+        "light": {
+          "score": 0.643,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.686,
+          "painted": 0
+        }
+      },
+      "templates.create": {
+        "light": {
+          "score": 0.848,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.863,
+          "painted": 0
+        }
+      },
+      "templates.delete": {
+        "light": {
+          "score": 0.97,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.986,
+          "painted": 0
+        }
+      },
+      "templates.edit": {
+        "light": {
+          "score": 0.844,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.865,
+          "painted": 1
+        }
+      }
+    }
+  }
+}

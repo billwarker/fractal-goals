@@ -1,0 +1,7 @@
+.inlineBlock1 {
+    margin-top: var(--spacing-md);
+}
+
+.inlineBlock2 {
+    margin-top: var(--spacing-sm);
+}

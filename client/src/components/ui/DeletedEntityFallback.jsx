@@ -1,4 +1,5 @@
 import React from 'react';
+import Button from '../atoms/Button';
 
 const badgeStyle = {
     fontSize: '11px',
@@ -56,7 +57,7 @@ export function DeletedEntityCard({ entityName = 'Item', onDelete }) {
                 {entityName} not found (may have been deleted)
             </span>
             {onDelete && (
-                <button
+                <Button unstyled
                     onClick={(e) => { e.stopPropagation(); onDelete(); }}
                     style={buttonStyle}
                     title={`Remove missing ${entityName.toLowerCase()}`}
@@ -64,7 +65,7 @@ export function DeletedEntityCard({ entityName = 'Item', onDelete }) {
                     onMouseOut={(e) => e.target.style.background = 'none'}
                 >
                     Remove
-                </button>
+                </Button>
             )}
         </div>
     );

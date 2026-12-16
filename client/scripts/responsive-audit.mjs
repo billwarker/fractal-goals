@@ -124,7 +124,7 @@ const checks = [
   {
     file: 'src/components/goals/GoalHeader.module.css',
     patterns: [
-      /@media\s*\(max-width:\s*768px\)[\s\S]*?\.header\s*\{[^}]*margin:\s*-18px -16px 0;[^}]*padding:\s*16px 16px 10px;/,
+      /@media\s*\(max-width:\s*768px\)[\s\S]*?\.header\s*\{[^}]*margin:\s*-18px -16px 0;[^}]*padding:\s*(?:16px|var\(--spacing-lg\)) (?:16px|var\(--spacing-lg\)) 10px;/,
       /@media\s*\(max-width:\s*768px\)[\s\S]*?\.metadataRail\s*\{[^}]*flex-wrap:\s*nowrap;[^}]*justify-content:\s*safe center;[^}]*overflow-x:\s*auto;[^}]*overscroll-behavior-x:\s*contain;[^}]*touch-action:\s*pan-x pan-y;[^}]*-webkit-overflow-scrolling:\s*touch;/,
     ],
   },

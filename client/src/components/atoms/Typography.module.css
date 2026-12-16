@@ -54,6 +54,10 @@
 }
 
 /* Sizes */
+.twoXs {
+    font-size: var(--font-size-2xs);
+}
+
 .sm {
     font-size: var(--font-size-xs);
 }
@@ -63,6 +67,10 @@
 }
 
 /* Base size */
+.base {
+    font-size: var(--font-size-base);
+}
+
 .lg {
     font-size: var(--font-size-lg);
 }
@@ -113,6 +121,10 @@
     font-weight: var(--font-weight-medium);
 }
 
-.bold {
+.semibold {
     font-weight: var(--font-weight-semibold);
+}
+
+.bold {
+    font-weight: var(--font-weight-bold);
 }

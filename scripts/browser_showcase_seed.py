@@ -7,7 +7,7 @@ the same seed stay comparable between runs.
 
 SWEEP_USERNAME = "sweep_admin"
 SWEEP_PASSWORD = "SweepAdmin123!"
-SHOWCASE_ROOT_ID = "sweep-showcase-root"
+SHOWCASE_ROOT_ID = "00000000-0000-4000-8000-000000000001"
 
 # Mirrors the client's default level palette (contexts/GoalLevelsContext.jsx).
 _LEVELS = (
@@ -187,7 +187,9 @@ def seed_showcase(db, now, config):
     db.add(MetricValue(activity_instance_id="sweep-quick-transcribe",
                        metric_definition_id=metric_ids[("transcribe", 0)], value=6))
 
-    today = now.date()
+    # The browsers and the simulator that read this run on this machine and count days in its time zone, so
+    # the program's "today" is this machine's date, not UTC's (they differ from 7pm in New York).
+    today = now.astimezone().date()
     db.add(Program(id="sweep-program", root_id=root, name="Winter woodshed",
                    start_date=datetime.combine(today - timedelta(days=14), datetime.min.time()),
                    end_date=datetime.combine(today + timedelta(days=42), datetime.max.time()), weekly_schedule={}))

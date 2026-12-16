@@ -4,6 +4,7 @@ import { useGoalLevels } from '../../../contexts/GoalLevelsContext';
 import { NOTE_CATEGORIES } from '../../../utils/noteTypes';
 import { TimerIcon } from '../../analytics/AnalyticsIcons';
 import { CalendarIcon } from '../../atoms/AppIcons';
+import Button from '../../atoms/Button';
 import GoalIcon from '../../atoms/GoalIcon';
 import styles from './NotesFilters.module.css';
 
@@ -38,12 +39,12 @@ export default function CategoryPicker({ value, onChange, labelledBy }) {
             {NOTE_CATEGORIES.map((category) => {
                 const selected = value.includes(category.value);
                 return (
-                    <button key={category.value} type="button" className={styles.categoryOption}
+                    <Button unstyled key={category.value} type="button" className={styles.categoryOption}
                         aria-pressed={selected} onClick={() => toggle(category.value)}>
                         <span className={styles.categoryCheck} aria-hidden="true">{selected ? '✓' : ''}</span>
                         <span className={styles.categoryIcon} aria-hidden="true"><CategoryIcon category={category.value} /></span>
                         {category.label}
-                    </button>
+                    </Button>
                 );
             })}
         </div>

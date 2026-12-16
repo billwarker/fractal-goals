@@ -50,7 +50,7 @@
     font-size: 24px;
     cursor: pointer;
     line-height: 1;
-    padding: 4px;
+    padding: var(--spacing-xs);
     border-radius: var(--border-radius-sm);
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
@@ -61,7 +61,7 @@
 }
 
 .form {
-    padding: 24px 20px;
+    padding: var(--spacing-xl) 20px;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
@@ -76,7 +76,7 @@
 .label {
     display: block;
     margin-bottom: var(--spacing-xs);
-    font-size: 11px;
+    font-size: var(--font-size-2xs);
     font-weight: bold;
     text-transform: uppercase;
     /* Color handled inline */
@@ -84,13 +84,13 @@
 
 .errorMessage {
     color: var(--color-error);
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     text-align: center;
     background: rgba(239, 68, 68, 0.1);
     /* Red with opacity */
     padding: 10px;
     border-radius: var(--border-radius-sm);
-    margin-top: 5px;
+    margin-top: var(--spacing-xs);
 }
 
 .rememberMe {
@@ -110,7 +110,7 @@
 .toggleContainer {
     text-align: center;
     margin-top: 10px;
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
 }
 
@@ -118,17 +118,17 @@
     background: none;
     border: none;
     cursor: pointer;
-    padding: 0 5px;
+    padding: 0 var(--spacing-xs);
     font-weight: bold;
 }
 
 /* Signup consent row. The links sit inside the checkbox <label>, so they
    stop propagation to avoid toggling consent when opening a document. */
 .consent {
-    margin-top: 4px;
+    margin-top: var(--spacing-xs);
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--spacing-xs);
 }
 
 .consent a {
@@ -140,7 +140,36 @@
 /* Touch screens: a taller tap area for the inline text buttons without moving their text. */
 @media (pointer: coarse) {
     .toggleButton {
-        padding-block: 8px;
+        padding-block: var(--spacing-sm);
         margin-block: -8px;
     }
+}
+
+.inlineBlock1 {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+.inlineBlock2 {
+    margin-top: var(--spacing-xs);
+    opacity: 0.8;
+}
+
+.inlineBlock3 {
+    font-weight: bold;
+}
+
+.inlineBlock4 {
+    margin-right: var(--spacing-sm);
+}
+
+.inlineBlock5 {
+    margin-bottom: var(--spacing-md);
+}
+
+.inlineBlock6 {
+    margin-top: var(--spacing-xs);
+    opacity: 0.8;
 }

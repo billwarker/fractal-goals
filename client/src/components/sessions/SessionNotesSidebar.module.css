@@ -1,0 +1,27 @@
+.inlineBlock1 {
+    cursor: pointer;
+    transition: all 0.2s;
+    padding: var(--spacing-lg);
+}
+
+.inlineBlock2 {
+    margin-bottom: var(--spacing-xs);
+}
+
+.inlineBlock3 {
+    display: inline-block;
+}
+
+.inlineBlock4 {
+    display: flex;
+    align-items: center;
+}
+
+.inlineBlock5 {
+    font-size: var(--font-size-2xs);
+}
+
+.inlineBlock6 {
+    margin: 0 6px; /* one-off: migrated inline style */
+    color: #666; /* one-off: migrated inline style */
+}

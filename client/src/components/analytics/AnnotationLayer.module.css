@@ -1,0 +1,30 @@
+.inlineBlock1 {
+    position: absolute;
+    top: 8px;
+    right: 100px;
+    display: flex;
+    gap: var(--spacing-xs);
+    z-index: 50;
+}
+
+.inlineBlock2 {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--color-brand-secondary);
+    border: 2px solid #f57c00; /* one-off: migrated inline style */
+    color: white;
+    font-size: var(--font-size-2xs);
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.inlineBlock3 {
+    font-size: 11px; /* one-off: migrated inline style */
+    color: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+}

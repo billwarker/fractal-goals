@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Draggable } from '@fullcalendar/interaction';
 import { useGoalLevels } from '../../contexts/GoalLevelsContext';
 import { formatDurationSeconds } from '../../utils/formatters';
+import Input from '../atoms/Input';
 import GoalDueText from '../goals/GoalDueText';
 import GoalHierarchyList from '../goals/GoalHierarchyList';
 import { useProgramGoalsHierarchyViewModel } from '../../hooks/useProgramGoalsHierarchyViewModel';
@@ -126,7 +127,8 @@ function ProgramSidebar({
                             ) : <span />}
                             {hasCompleted || showCompleted ? (
                                 <label className={styles.showCompleted}>
-                                    <input
+                                    <Input
+                                        unstyled
                                         type="checkbox"
                                         checked={showCompleted}
                                         onChange={(event) => setShowCompleted(event.target.checked)}

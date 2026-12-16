@@ -4,6 +4,8 @@ import ModalBody from '../atoms/ModalBody';
 import ModalFooter from '../atoms/ModalFooter';
 import Button from '../atoms/Button';
 import { AlertTriangleIcon } from '../atoms/AppIcons';
+import Input from '../atoms/Input';
+import styles from './SessionModal.module.css';
 
 const SessionModal = ({ isOpen, onClose, onSubmit, shortTermGoals = [] }) => {
     const [selectedShortTermGoals, setSelectedShortTermGoals] = useState([]);
@@ -56,23 +58,13 @@ const SessionModal = ({ isOpen, onClose, onSubmit, shortTermGoals = [] }) => {
                     <div className="session-name-preview">
                         <strong>Session Name:</strong>
                         <p>Session # - {new Date().toLocaleDateString()}</p>
-                        <p style={{ fontSize: '0.8em', color: '#888', fontStyle: 'italic', marginTop: '5px' }}>
+                        <p className={styles.inlineBlock1}>
                             (Name will be automatically generated with the next database index)
                         </p>
                     </div>
 
                     {error && (
-                        <div style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '6px',
-                            background: 'rgba(211, 47, 47, 0.1)',
-                            border: '1px solid #d32f2f',
-                            color: '#ff5252',
-                            padding: '10px',
-                            borderRadius: '4px',
-                            marginBottom: '20px'
-                        }}>
+                        <div className={styles.inlineBlock2}>
                             <AlertTriangleIcon size={14} />
                             <span>{error}</span>
                         </div>
@@ -87,7 +79,7 @@ const SessionModal = ({ isOpen, onClose, onSubmit, shortTermGoals = [] }) => {
                             ) : (
                                 shortTermGoals.map(goal => (
                                     <label key={goal.id} className="checkbox-label">
-                                        <input
+                                        <Input unstyled
                                             type="checkbox"
                                             checked={selectedShortTermGoals.includes(goal.id)}
                                             onChange={(e) => {
@@ -111,9 +103,10 @@ const SessionModal = ({ isOpen, onClose, onSubmit, shortTermGoals = [] }) => {
                         <label><strong>Immediate Goals for this Session:</strong></label>
                         {immediateGoals.map((goal, index) => (
                             <div key={index} className="immediate-goal-item">
-                                <input
+                                <Input unstyled
                                     type="text"
                                     placeholder="Goal name"
+                                    aria-label={`Immediate goal ${index + 1} name`}
                                     value={goal.name}
                                     onChange={(e) => {
                                         setError(null);
@@ -125,6 +118,7 @@ const SessionModal = ({ isOpen, onClose, onSubmit, shortTermGoals = [] }) => {
                                 />
                                 <textarea
                                     placeholder="Description (optional)"
+                                    aria-label={`Immediate goal ${index + 1} description`}
                                     value={goal.description}
                                     onChange={(e) => {
                                         const updated = [...immediateGoals];
@@ -135,7 +129,7 @@ const SessionModal = ({ isOpen, onClose, onSubmit, shortTermGoals = [] }) => {
                                     rows="2"
                                 />
                                 {immediateGoals.length > 1 && (
-                                    <button
+                                    <Button unstyled
                                         type="button"
                                         onClick={() => {
                                             setImmediateGoals(immediateGoals.filter((_, i) => i !== index));
@@ -143,11 +137,11 @@ const SessionModal = ({ isOpen, onClose, onSubmit, shortTermGoals = [] }) => {
                                         className="remove-goal-btn"
                                     >
                                         Remove
-                                    </button>
+                                    </Button>
                                 )}
                             </div>
                         ))}
-                        <button
+                        <Button unstyled
                             type="button"
                             onClick={() => {
                                 setImmediateGoals([...immediateGoals, { name: '', description: '' }]);
@@ -155,13 +149,13 @@ const SessionModal = ({ isOpen, onClose, onSubmit, shortTermGoals = [] }) => {
                             className="add-goal-btn"
                         >
                             + Add Another Immediate Goal
-                        </button>
+                        </Button>
                     </div>
                 </div>
             </ModalBody>
 
             <ModalFooter>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', width: '100%' }}>
+                <div className={styles.inlineBlock3}>
                     <Button variant="secondary" onClick={handleClose}>
                         Cancel
                     </Button>

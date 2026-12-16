@@ -1,9 +1,9 @@
 .searchLabel {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
 }
 
 .searchText {
@@ -13,7 +13,7 @@
 .searchInput {
     width: min(260px, 32vw);
     min-width: 180px;
-    padding: 8px 10px;
+    padding: var(--spacing-sm) 10px;
     border: 1px solid var(--color-border);
     border-radius: 6px;
     background: var(--color-bg-input);

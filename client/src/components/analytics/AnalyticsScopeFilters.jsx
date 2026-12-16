@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
-
 import { useActivityTagCatalog } from '../../hooks/useActivityTagCatalog';
 import OptionSelectionModal from '../common/OptionSelectionModal';
 import SessionTemplateNameBadge from '../common/SessionTemplateNameBadge';
 import TagChipPicker from '../common/TagChipPicker';
+import Button from '../atoms/Button';
+import Input from '../atoms/Input';
 import AnalyticsFilterHeader from './AnalyticsFilterHeader';
 import { selectionSummary, tagSelectionSummary } from './analyticsFilterSummaries';
 
@@ -86,7 +87,7 @@ export default function AnalyticsScopeFilters({
                         ariaLabel="Tags to filter by"
                     />
                     <label className="sessions-query-checkbox-row sessions-query-checkbox-row-compact sessions-query-field-spaced">
-                        <input
+                        <Input unstyled
                             type="checkbox"
                             checked={filters.tags?.match === 'exact'}
                             onChange={(event) => setTags({ tagIds, match: event.target.checked ? 'exact' : 'all' })}
@@ -102,14 +103,14 @@ export default function AnalyticsScopeFilters({
                         <AnalyticsFilterHeader title={label}
                             summary={selectionSummary(selected, optionsByKey[key].map((option) => ({ ...option, name: optionTitle(option) })), any, `Unavailable ${label.toLowerCase()}`)}
                             active={selected.length > 0} onClear={() => onClearFilter(filterId)} ignoredBy={notAppliedTo(filterId)} />
-                        <button
+                        <Button unstyled
                             type="button"
                             className="sessions-query-picker-button"
                             onClick={() => setPickingKey(key)}
                             disabled={optionsByKey[key].length === 0}
                         >
                             {selected.length ? `Choose ${plural} (${selected.length})` : `Choose ${plural}`}
-                        </button>
+                        </Button>
                     </section>
                 );
             })}

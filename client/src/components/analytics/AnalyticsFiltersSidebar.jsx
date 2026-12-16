@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react';
-
 import SidePaneHeader from '../common/SidePaneHeader';
 import SidePaneHeaderButton from '../common/SidePaneHeaderButton';
+import Button from '../atoms/Button';
 import { hasActiveGlobalFilters } from './analyticsGlobalFilters';
 import AnalyticsScopePane from './AnalyticsScopePane';
 import ChartTitle from './ChartTitle';
@@ -46,12 +46,12 @@ export default function AnalyticsFiltersSidebar(props) {
             <div className={styles.tabs} role="tablist" aria-label="Chart filters">
                 {panels.map(([id, state], index) => {
                     const name = getChartTitle(state);
-                    return <button key={id} type="button" role="tab" id={`${tabId}-${id}`}
+                    return <Button unstyled key={id} type="button" role="tab" id={`${tabId}-${id}`}
                         className={styles.tab} aria-label={`${name}, chart ${chartNumbers[id]}`}
                         aria-selected={id === activeId} aria-controls={`${tabId}-panel`} tabIndex={id === activeId ? 0 : -1}
                         onClick={() => select(id)} onKeyDown={(event) => navigateTabs(event, index)}>
                         <ChartTitle number={chartNumbers[id]} name={name} active={id === activeId} />
-                    </button>;
+                    </Button>;
                 })}
             </div>
             <div className={styles.chartPane} role="tabpanel" id={`${tabId}-panel`} aria-labelledby={`${tabId}-${activeId}`} tabIndex={0}>

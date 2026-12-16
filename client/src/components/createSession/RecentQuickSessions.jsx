@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 
 import { formatDateInTimezone } from '../../utils/dateUtils';
 import { instanceActivityName, orderedSessionInstances } from '../../utils/quickSessionSummary';
+import Button from '../atoms/Button';
 import LoadingState from '../common/LoadingState';
 import StepContainer from '../common/StepContainer';
 import StepHeader from './StepHeader';
@@ -46,7 +47,8 @@ function RecentQuickSessions({
                     const date = formatDateInTimezone(session.session_start || session.created_at, timezone, DATE_FORMAT);
                     return (
                         <li key={session.id} className={styles.item}>
-                            <button
+                            <Button
+                                unstyled
                                 type="button"
                                 className={styles.card}
                                 aria-label={`Log ${names.join(', ')} again (last ${date})`}
@@ -61,7 +63,7 @@ function RecentQuickSessions({
                                         <span key={`${name}-${index}`} className={styles.activity}>{name}</span>
                                     ))}
                                 </span>
-                            </button>
+                            </Button>
                         </li>
                     );
                 })}
