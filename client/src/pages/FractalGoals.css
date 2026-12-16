@@ -536,11 +536,6 @@
         font-size: var(--font-size-2xs);
     }
 
-    .flowtree-options-pane-mobile {
-        transform: scale(0.94);
-        transform-origin: top left;
-    }
-
     .flowtree-program-scope-context {
         position: static;
         order: 1;
@@ -561,4 +556,112 @@
         font-size: var(--font-size-lg);
     }
 
+}
+
+/* Mobile FlowTree top-right view box & View Settings modal */
+.flowtree-options-pane-mobile {
+    top: 20px;
+    left: 20px;
+    right: 20px;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing-sm);
+    pointer-events: none;
+    transform: none;
+    text-shadow: none;
+}
+
+.flowtree-options-pane-mobile .flowtree-program-scope-badge {
+    position: static;
+    order: 0;
+    margin-top: 0;
+    margin-right: auto;
+    max-width: 55%;
+    font-size: var(--font-size-xs);
+    line-height: 20px;
+    pointer-events: auto;
+}
+.flowtree-mobile-view-btn {
+    pointer-events: auto;
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 0 var(--spacing-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--color-bg-card) 92%, transparent);
+    color: var(--color-text-primary);
+    font-family: var(--font-family);
+    font-size: var(--font-size-2xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 120ms ease-in-out, background-color 120ms ease-in-out;
+}
+
+.flowtree-mobile-view-btn:hover,
+.flowtree-mobile-view-btn:focus-visible {
+    border-color: var(--color-brand-primary, var(--color-primary));
+    outline: none;
+}
+
+.flowtree-view-settings-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    font-size: var(--font-size-sm);
+}
+
+.flowtree-view-settings-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.flowtree-view-settings-divider {
+    padding-top: var(--spacing-sm);
+    border-top: 1px solid var(--color-border);
+}
+
+.flowtree-view-settings-label {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+}
+
+.flowtree-view-mode-tab-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-xs);
+}
+
+.flowtree-view-mode-tab-label .mobile-goals-view-icon {
+    width: 15px;
+    height: 15px;
+    stroke-width: 1.8;
+    flex-shrink: 0;
+}
+
+.flowtree-view-settings-checks {
+    gap: var(--spacing-sm);
+}
+
+.flowtree-view-settings-modal-body .flowtree-view-settings-check {
+    font-size: var(--font-size-sm);
+    line-height: 1.4;
+}
+
+.flowtree-view-settings-modal-body .flowtree-options-surface {
+    padding-top: 0;
+    font-size: var(--font-size-xs);
 }

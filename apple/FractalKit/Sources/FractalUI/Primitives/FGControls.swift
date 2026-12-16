@@ -359,6 +359,8 @@ struct FGToggleTabs<Value: Hashable>: View {
     var minTabHeight: CGFloat? = nil
     /// ViewToggleTabs `semantics="radio"`: a choice of value, not tabs; each tab reads as a toggle.
     var radio = false
+    /// Optional leading icon rendered beside each tab's label.
+    var icon: ((Value) -> AnyView)? = nil
 
     var body: some View {
         let spec = ComponentSpecs.named("toggleTabs.\(size.rawValue)")
@@ -370,15 +372,21 @@ struct FGToggleTabs<Value: Hashable>: View {
             ForEach(items, id: \.value) { item in
                 let box = item.value == selection ? selected : tab
                 Button { selection = item.value } label: {
-                    Text(item.label)
-                        .specLabel(box)
-                        .lineLimit(size == .header ? 1 : nil)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: size != .header)
-                        .frame(maxWidth: .infinity)
-                        .specFrame(box, .control)
-                        .frame(minHeight: minTabHeight)
-                        .contentShape(Rectangle())
+                    HStack(spacing: Metric.spacing("xs")) {
+                        if let icon {
+                            icon(item.value)
+                                .foregroundStyle(box.foreground)
+                        }
+                        Text(item.label)
+                            .specLabel(box)
+                            .lineLimit(size == .header ? 1 : nil)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: size != .header)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .specFrame(box, .control)
+                    .frame(minHeight: minTabHeight)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(BareButtonStyle())
                 .accessibilityAddTraits(item.value == selection ? .isSelected : [])

@@ -20,7 +20,10 @@ public final class GoalsModel {
     /// Active programs the tree can scope to (FlowTreeOptionsPane).
     public private(set) var activePrograms: [ProgramOption] = []
     public var scopedProgramId: String? {
-        didSet { rebuild() }
+        didSet {
+            saveScopedProgram()
+            rebuild()
+        }
     }
     /// Saved surface layouts for this fractal (`GET /{rootId}/surfaces`).
     public private(set) var surfaces: [SurfaceLayout] = []
@@ -56,6 +59,7 @@ public final class GoalsModel {
     /// Every goal under the root, as the phone has them (Goal Detail starts from these).
     public private(set) var goals: [JSONValue] = []
     private var programs: [JSONValue] = []
+    private var programsLoaded = false
 
     public init(app: AppModel, rootId: String) {
         self.app = app
@@ -67,6 +71,7 @@ public final class GoalsModel {
             hideCompletedGoals: UserDefaults.standard.bool(forKey: "goals_hide_completed:\(rootId)"),
             hideInactiveGoals: UserDefaults.standard.bool(forKey: "goals_hide_inactive:\(rootId)"),
             fadeInactiveBranches: UserDefaults.standard.bool(forKey: "goals_fade_inactive:\(rootId)"))
+        scopedProgramId = UserDefaults.standard.string(forKey: "goals_scoped_program:\(rootId)")
         if let cached = (try? app.account?.mirror.cached("surfaces:\(rootId)")) ?? nil {
             surfaces = Self.parseSurfaces(cached)
         }
@@ -76,6 +81,14 @@ public final class GoalsModel {
         UserDefaults.standard.set(settings.hideCompletedGoals, forKey: "goals_hide_completed:\(rootId)")
         UserDefaults.standard.set(settings.hideInactiveGoals, forKey: "goals_hide_inactive:\(rootId)")
         UserDefaults.standard.set(settings.fadeInactiveBranches, forKey: "goals_fade_inactive:\(rootId)")
+    }
+
+    private func saveScopedProgram() {
+        if let scopedProgramId {
+            UserDefaults.standard.set(scopedProgramId, forKey: "goals_scoped_program:\(rootId)")
+        } else {
+            UserDefaults.standard.removeObject(forKey: "goals_scoped_program:\(rootId)")
+        }
     }
 
     private var evidenceKey: String? { app.account.map { "goal_evidence:\($0.userId):\(rootId)" } }
@@ -179,6 +192,7 @@ public final class GoalsModel {
         do {
             for try await entities in mirror.observe("program", rootId: rootId) {
                 programs = entities.map(\.data)
+                programsLoaded = true
                 let now = Date()
                 activePrograms = programs.compactMap { program in
                     guard let id = program["id"]?.string,
@@ -188,7 +202,7 @@ public final class GoalsModel {
                     let color = program["color"]?.string ?? program["display_color"]?.string ?? "#3a86ff"
                     return ProgramOption(id: id, name: program["name"]?.string ?? "Program", color: color, program: program)
                 }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-                if let scopedProgramId, !activePrograms.contains(where: { $0.id == scopedProgramId }) {
+                if !programs.isEmpty, let scopedProgramId, !activePrograms.contains(where: { $0.id == scopedProgramId }) {
                     self.scopedProgramId = nil
                 }
                 rebuildSoon()
@@ -241,6 +255,7 @@ public final class GoalsModel {
         defer { Perf.end(timing) }
         treePositionsCache = nil
         guard !goals.isEmpty else { tree = nil; activeLineage = []; return }
+        if scopedProgramId != nil && !programsLoaded { return }
         let full = GoalTree(rootId: rootId, goals: goals, levels: levels, settings: .init())
         activeLineage = full.activeLineage(evidence: evidence)
         let scope = scopedProgram.map { scopedGoalIds(for: $0.program) }

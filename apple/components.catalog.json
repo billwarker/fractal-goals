@@ -2,7 +2,7 @@
   "source": "client/scripts/catalog-components.mjs (planning/iphone-component-parity-system-2026-11-30.md)",
   "summary": {
     "overlay": {
-      "partial": 31,
+      "partial": 32,
       "missing": 16,
       "web-only": 1,
       "covered": 9
@@ -10,7 +10,7 @@
     "feature": {
       "covered": 179,
       "missing": 54,
-      "partial": 39,
+      "partial": 38,
       "web-only": 21
     },
     "composite": {
@@ -3635,7 +3635,7 @@
     "atoms/Modal": {
       "web": "client/src/components/atoms/Modal.jsx",
       "layer": "primitive",
-      "usedBy": 32,
+      "usedBy": 33,
       "imports": [
         "atoms/Card",
         "atoms/CloseButton",
@@ -3695,7 +3695,7 @@
     "atoms/ModalBody": {
       "web": "client/src/components/atoms/ModalBody.jsx",
       "layer": "primitive",
-      "usedBy": 26,
+      "usedBy": 27,
       "imports": [],
       "webHash": "c6434aec1e3edc4b",
       "native": "FractalUI/Primitives/FGLayout.swift#FGModalBody",
@@ -4026,11 +4026,11 @@
         "textArea.default"
       ],
       "verified": {
-        "webHash": "a71475578f94961b",
-        "commit": "68039c64",
+        "webHash": "1ee96b5352a70412",
+        "commit": "887ae469",
         "method": "diff",
-        "date": "2026-11-30",
-        "score": 0.987
+        "date": "2026-12-15",
+        "score": 0.98
       },
       "stateSummary": {
         "total": 9,
@@ -4537,11 +4537,11 @@
         "activityTagBadges"
       ],
       "verified": {
-        "webHash": "f45356e0270f5a46",
-        "commit": "68039c64",
+        "webHash": "e3db50f0f05cf77f",
+        "commit": "887ae469",
         "method": "diff",
-        "date": "2026-11-30",
-        "score": 0.987
+        "date": "2026-12-15",
+        "score": 0.937
       },
       "stateSummary": {
         "total": 1,
@@ -5414,7 +5414,7 @@
     "common/ViewToggleTabs": {
       "web": "client/src/components/common/ViewToggleTabs.jsx",
       "layer": "primitive",
-      "usedBy": 13,
+      "usedBy": 14,
       "imports": [
         "atoms/Button"
       ],
@@ -5776,15 +5776,19 @@
     },
     "flowTree/FlowTreeOptionsPane": {
       "web": "client/src/components/flowTree/FlowTreeOptionsPane.jsx",
-      "layer": "feature",
+      "layer": "overlay",
+      "overlay": true,
       "usedBy": 1,
       "imports": [
         "atoms/Button",
         "atoms/Checkbox",
         "atoms/Input",
-        "atoms/Select"
+        "atoms/Modal",
+        "atoms/ModalBody",
+        "atoms/Select",
+        "common/ViewToggleTabs"
       ],
-      "webHash": "6e4a4df8e5f62b15",
+      "webHash": "1531529c19ed4900",
       "native": "FractalUI/Goals/GoalsView.swift#GoalsOptionsBar",
       "status": "partial",
       "verified": {
@@ -5794,8 +5798,8 @@
         "date": "2026-11-30"
       },
       "stateSummary": {
-        "total": 17,
-        "uncovered": 10
+        "total": 22,
+        "uncovered": 14
       },
       "enhancements": [],
       "deviations": [],
@@ -15754,10 +15758,10 @@
         "settingsSection"
       ],
       "verified": {
-        "webHash": "7ca26604bc7e4008",
-        "commit": "68039c64",
+        "webHash": "198f3d58748f8dc7",
+        "commit": "887ae469",
         "method": "diff",
-        "date": "2026-11-30",
+        "date": "2026-12-15",
         "score": 0.973
       },
       "states": [

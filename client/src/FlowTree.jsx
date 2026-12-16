@@ -122,7 +122,7 @@ const FlowTree = React.forwardRef(({
         && Boolean(viewSettings?.hideInactiveGoals)
         && nodes.length === 0;
     const emptyState = showEmptyScopedProgramMessage
-        ? { title: `No visible goals in ${scopedProgramName}`, description: 'Show inactive or completed goals, or associate goals with this program.' }
+        ? { title: 'No goals visible' }
         : (showNoActiveGoalsMessage
             ? { title: 'No active goals in this view', description: 'Show inactive goals or add a smaller goal beneath your ultimate goal to keep building the tree.' }
             : null);

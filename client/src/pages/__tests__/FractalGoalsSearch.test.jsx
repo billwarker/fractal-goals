@@ -474,18 +474,24 @@ describe('FractalGoals type-to-zoom search', () => {
         expect(screen.getByTestId('fractal-view')).toHaveAttribute('data-scope-transition-key', '1');
     });
 
-    it('defaults to the FlowTree hierarchy layout on mobile and swaps to tree when toggled', () => {
+    it('defaults to the FlowTree hierarchy layout on mobile and swaps to tree from the View Settings modal', () => {
         isMobileMock.value = true;
         renderFractalGoals();
 
-        expect(screen.getByRole('button', { name: 'Hierarchy' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Tree' })).toBeInTheDocument();
-        expect(screen.getByText('Hierarchy View')).toBeInTheDocument();
+        expect(screen.queryByRole('radio', { name: 'Hierarchy' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('radio', { name: 'Tree' })).not.toBeInTheDocument();
+        const viewButton = screen.getByRole('button', { name: 'View Settings' });
+        expect(viewButton).toBeInTheDocument();
         expect(screen.getByTestId('fractal-view')).toHaveAttribute('data-layout-mode', 'hierarchy');
 
-        fireEvent.click(screen.getByRole('button', { name: 'Tree' }));
+        fireEvent.click(viewButton);
+
+        expect(screen.getByRole('dialog', { name: 'View Settings' })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: 'Hierarchy' })).toHaveAttribute('aria-checked', 'true');
+        fireEvent.click(screen.getByRole('radio', { name: 'Tree' }));
 
         expect(screen.getByTestId('fractal-view')).toHaveAttribute('data-layout-mode', 'tree');
+        expect(screen.getByRole('radio', { name: 'Tree' })).toHaveAttribute('aria-checked', 'true');
     });
 
     it('allows desktop users to switch from tree to hierarchy view', () => {

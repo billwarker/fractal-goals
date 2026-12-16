@@ -1,4 +1,6 @@
 import FractalAPI
+import FractalSync
+import Foundation
 import Testing
 @testable import FractalFeatures
 
@@ -106,6 +108,39 @@ struct GoalTreeTests {
         #expect(GoalTree.childTypeName(for: "UltimateGoal") == "Child Goal")
         #expect(GoalTree.childTypeName(for: "ShortTermGoal") == "Immediate Goal")
         #expect(GoalTree.childTypeName(for: "ImmediateGoal") == nil)
+    }
+
+    @MainActor
+    @Test func viewSettingsPersistAcrossAppRestarts() {
+        let rootId = "test-persist-\(UUID().uuidString)"
+        let keys = [
+            "goals_view_mode:\(rootId)",
+            "goals_hide_completed:\(rootId)",
+            "goals_hide_inactive:\(rootId)",
+            "goals_fade_inactive:\(rootId)",
+            "goals_scoped_program:\(rootId)",
+        ]
+        defer { for key in keys { UserDefaults.standard.removeObject(forKey: key) } }
+
+        let app = AppModel(configuration: APIConfiguration(baseURL: URL(string: "https://api.test")!, build: 1, deviceName: "iPhone"),
+                           credentials: MemoryCredentialStore(), directory: FileManager.default.temporaryDirectory)
+        let first = GoalsModel(app: app, rootId: rootId)
+        first.mode = .tree
+        first.settings.hideCompletedGoals = true
+        first.settings.hideInactiveGoals = true
+        first.settings.fadeInactiveBranches = true
+        first.scopedProgramId = "program-42"
+
+        let restored = GoalsModel(app: app, rootId: rootId)
+        #expect(restored.mode == .tree)
+        #expect(restored.settings.hideCompletedGoals == true)
+        #expect(restored.settings.hideInactiveGoals == true)
+        #expect(restored.settings.fadeInactiveBranches == true)
+        #expect(restored.scopedProgramId == "program-42")
+
+        restored.scopedProgramId = nil
+        let cleared = GoalsModel(app: app, rootId: rootId)
+        #expect(cleared.scopedProgramId == nil)
     }
 }
 

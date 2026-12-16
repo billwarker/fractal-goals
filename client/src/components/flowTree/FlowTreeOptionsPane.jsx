@@ -3,7 +3,31 @@ import { useState } from 'react';
 import Button from '../atoms/Button';
 import Checkbox from '../atoms/Checkbox';
 import Input from '../atoms/Input';
+import Modal from '../atoms/Modal';
+import ModalBody from '../atoms/ModalBody';
 import Select from '../atoms/Select';
+import ViewToggleTabs from '../common/ViewToggleTabs';
+
+const MOBILE_VIEW_MODE_OPTIONS = [
+    {
+        value: 'hierarchy',
+        label: (
+            <span className="flowtree-view-mode-tab-label">
+                <MobileHierarchyIcon />
+                <span>Hierarchy</span>
+            </span>
+        ),
+    },
+    {
+        value: 'tree',
+        label: (
+            <span className="flowtree-view-mode-tab-label">
+                <MobileTreeIcon />
+                <span>Tree</span>
+            </span>
+        ),
+    },
+];
 
 function MobileHierarchyIcon() {
     return (
@@ -88,6 +112,7 @@ export default function FlowTreeOptionsPane({
 }) {
     const [isNamingSurface, setIsNamingSurface] = useState(false);
     const [surfaceNameDraft, setSurfaceNameDraft] = useState('');
+    const [isViewSettingsOpen, setIsViewSettingsOpen] = useState(false);
 
     const handleSaveAsSubmit = (event) => {
         event.preventDefault();
@@ -103,8 +128,259 @@ export default function FlowTreeOptionsPane({
         setIsNamingSurface(false);
     };
     const scopedProgram = activePrograms.find((program) => String(program.id) === String(scopedProgramId)) || null;
+    const currentViewLabel = goalsViewMode === 'hierarchy' ? 'Hierarchy View' : 'Tree View';
+
+    const renderFilterChecks = (checkClassName = 'flowtree-options-check', { includeMetricsOverlay = true } = {}) => (
+        <>
+            <Checkbox
+                className={checkClassName}
+                label={<span title={inactiveBranchTooltip}>Fade inactive branches</span>}
+                checked={viewSettings.fadeInactiveBranches}
+                onChange={onToggleViewSetting('fadeInactiveBranches')}
+            />
+            <Checkbox
+                className={checkClassName}
+                label={<span title={hideInactiveTooltip}>Hide inactive goals</span>}
+                checked={viewSettings.hideInactiveGoals}
+                onChange={onToggleViewSetting('hideInactiveGoals')}
+            />
+            <Checkbox
+                className={checkClassName}
+                label={<span title={hideCompletedTooltip}>Hide completed goals</span>}
+                checked={viewSettings.hideCompletedGoals}
+                onChange={onToggleViewSetting('hideCompletedGoals')}
+            />
+            {includeMetricsOverlay && (
+                <Checkbox
+                    className={checkClassName}
+                    label="Show metrics overlay"
+                    checked={viewSettings.showMetricsOverlay}
+                    onChange={onToggleViewSetting('showMetricsOverlay')}
+                />
+            )}
+        </>
+    );
+
+    const renderProgramChecks = (checkClassName = 'flowtree-options-check') => activePrograms.map((program) => {
+        const isScoped = String(scopedProgramId) === String(program.id);
+        return (
+            <Checkbox
+                key={program.id}
+                className={`${checkClassName} flowtree-program-scope-check`}
+                containerStyle={{ '--flowtree-program-color': program.displayColor }}
+                label={(
+                    <span
+                        className="flowtree-program-scope-label"
+                        style={{ '--flowtree-program-color': program.displayColor }}
+                        title={`Only show goals in ${program.name}, including their ancestors and descendants.`}
+                    >
+                        Scope to {program.name}
+                    </span>
+                )}
+                checked={isScoped}
+                onChange={() => onProgramScopeChange?.(isScoped ? null : program.id)}
+            />
+        );
+    });
+
+    const renderSurfaceControls = () => onToggleConfigureMode && (
+        <div className="flowtree-options-surface">
+            {isConfigureMode && (
+                <div className={`flowtree-surface-mode flowtree-surface-mode-${surfaceViewMode}`}>
+                    <span>Editing</span>
+                    <strong>{surfaceViewMode === 'scoped' ? 'Scoped' : 'Overview'}</strong>
+                    <em>{isSurfaceDirty ? 'Unsaved' : 'Saved'}</em>
+                </div>
+            )}
+            {isConfigureMode && (
+                <div className="flowtree-cell-tracker" aria-live="polite">
+                    {surfacePointerCell ? (
+                        <>
+                            <span>Cell {surfacePointerCell.x},{surfacePointerCell.y}</span>
+                            <span>{surfacePointerCell.columns}x{surfacePointerCell.rows}</span>
+                            <span>
+                                {Math.round(surfacePointerCell.relativeX * 100)}%,{Math.round(surfacePointerCell.relativeY * 100)}%
+                            </span>
+                            <span>R{surfacePointerCell.fromRight} B{surfacePointerCell.fromBottom}</span>
+                        </>
+                    ) : (
+                        <span>Hover grid cells</span>
+                    )}
+                </div>
+            )}
+            {isConfigureMode && onSurfaceConfigTargetChange && (
+                <div className="flowtree-surface-target" aria-label="Surface layout target">
+                    <Button
+                        unstyled
+                        type="button"
+                        className={`flowtree-surface-target-btn ${surfaceConfigTarget === 'desktop' ? 'flowtree-surface-target-btn-active' : ''}`}
+                        onClick={() => onSurfaceConfigTargetChange('desktop')}
+                    >
+                        Desktop
+                    </Button>
+                    <Button
+                        unstyled
+                        type="button"
+                        className={`flowtree-surface-target-btn ${surfaceConfigTarget === 'mobile' ? 'flowtree-surface-target-btn-active' : ''}`}
+                        onClick={() => onSurfaceConfigTargetChange('mobile')}
+                    >
+                        Mobile
+                    </Button>
+                </div>
+            )}
+            {!isConfigureMode && (
+                <div className="flowtree-options-surface-row">
+                    {surfaces.length > 0 && (
+                        <Select
+                            unstyled
+                            className="flowtree-surface-select"
+                            value={activeSurfaceId || ''}
+                            onChange={(e) => onSelectSurface?.(e.target.value || null)}
+                            aria-label="Surface layout"
+                        >
+                            <option value="">Default</option>
+                            {surfaces.map((s) => (
+                                <option key={s.id} value={s.id}>
+                                    {s.name}{s.is_default ? ' (default)' : ''}
+                                </option>
+                            ))}
+                        </Select>
+                    )}
+                    <Button
+                        unstyled
+                        type="button"
+                        className="flowtree-surface-btn flowtree-surface-btn-primary"
+                        onClick={() => {
+                            if (isMobile) setIsViewSettingsOpen(false);
+                            onToggleConfigureMode();
+                        }}
+                    >
+                        Configure
+                    </Button>
+                </div>
+            )}
+            {isConfigureMode && (
+                <div className="flowtree-options-surface-actions flowtree-options-surface-actions-primary">
+                    <Button unstyled type="button" className="flowtree-surface-btn flowtree-surface-btn-primary" onClick={onSaveSurface}>
+                        Save
+                    </Button>
+                    <Button unstyled type="button" className="flowtree-surface-btn" onClick={onCancelConfigureMode}>
+                        Cancel
+                    </Button>
+                </div>
+            )}
+            {isConfigureMode && (
+                <div className="flowtree-options-surface-actions">
+                    {!isNamingSurface && (
+                        <Button unstyled type="button" className="flowtree-surface-btn" onClick={() => setIsNamingSurface(true)}>
+                            Save as...
+                        </Button>
+                    )}
+                    {activeSurfaceId && (
+                        <Button unstyled type="button" className="flowtree-surface-btn" onClick={onSetDefaultSurface}>
+                            Set default
+                        </Button>
+                    )}
+                    {activeSurfaceId && (
+                        <Button unstyled type="button" className="flowtree-surface-btn flowtree-surface-btn-danger" onClick={onDeleteSurface}>
+                            Delete
+                        </Button>
+                    )}
+                </div>
+            )}
+            {isConfigureMode && isNamingSurface && (
+                <form className="flowtree-surface-save-as" onSubmit={handleSaveAsSubmit}>
+                    <Input
+                        unstyled
+                        className="flowtree-surface-name-input"
+                        type="text"
+                        value={surfaceNameDraft}
+                        onChange={(event) => setSurfaceNameDraft(event.target.value)}
+                        placeholder="Surface name"
+                        aria-label="Surface name"
+                        autoFocus
+                    />
+                    <div className="flowtree-options-surface-actions flowtree-options-surface-actions-primary">
+                        <Button
+                            unstyled
+                            type="submit"
+                            className="flowtree-surface-btn flowtree-surface-btn-primary"
+                            disabled={!surfaceNameDraft.trim()}
+                        >
+                            Save copy
+                        </Button>
+                        <Button unstyled type="button" className="flowtree-surface-btn" onClick={handleCancelSaveAs}>
+                            Cancel
+                        </Button>
+                    </div>
+                </form>
+            )}
+        </div>
+    );
+
+    if (isMobile) {
+        return (
+            <>
+                <div className="flowtree-options-pane flowtree-options-pane-mobile">
+                    {scopedProgram && (
+                        <div
+                            className="flowtree-program-scope-context flowtree-program-scope-badge"
+                            style={{ '--flowtree-program-color': scopedProgram.displayColor }}
+                            title={`Goal tree scoped to ${scopedProgram.name}`}
+                            aria-live="polite"
+                        >
+                            {scopedProgram.name}
+                        </div>
+                    )}
+                    <Button
+                        unstyled
+                        type="button"
+                        className="flowtree-mobile-view-btn"
+                        onClick={() => setIsViewSettingsOpen(true)}
+                        aria-haspopup="dialog"
+                        aria-expanded={isViewSettingsOpen}
+                    >
+                        View Settings
+                    </Button>
+                </div>
+                <Modal
+                    isOpen={isViewSettingsOpen}
+                    onClose={() => setIsViewSettingsOpen(false)}
+                    title="View Settings"
+                    size="sm"
+                >
+                    <ModalBody className="flowtree-view-settings-modal-body" noPadding>
+                        <div className="flowtree-view-settings-section">
+                            <div className="flowtree-view-settings-label">View Mode</div>
+                            <ViewToggleTabs
+                                items={MOBILE_VIEW_MODE_OPTIONS}
+                                value={goalsViewMode}
+                                onChange={onGoalsViewModeChange}
+                                ariaLabel="View mode"
+                                semantics="radio"
+                            />
+                        </div>
+                        <div className="flowtree-view-settings-section flowtree-view-settings-checks">
+                            {renderFilterChecks('flowtree-view-settings-check', { includeMetricsOverlay: false })}
+                        </div>
+                        {activePrograms.length > 0 && (
+                            <div className="flowtree-view-settings-section flowtree-view-settings-checks flowtree-view-settings-divider">
+                                {renderProgramChecks('flowtree-view-settings-check')}
+                            </div>
+                        )}
+                        {onToggleConfigureMode && (
+                            <div className="flowtree-view-settings-section flowtree-view-settings-divider">
+                                {renderSurfaceControls()}
+                            </div>
+                        )}
+                    </ModalBody>
+                </Modal>
+            </>
+        );
+    }
+
     return (
-        <div className={`flowtree-options-pane ${isMobile ? 'flowtree-options-pane-mobile' : ''} ${isMinimized ? 'flowtree-options-pane-minimized' : ''}`}>
+        <div className={`flowtree-options-pane ${isMinimized ? 'flowtree-options-pane-minimized' : ''}`}>
             {scopedProgram && (
                 <div
                     className="flowtree-program-scope-context"
@@ -117,7 +393,7 @@ export default function FlowTreeOptionsPane({
             )}
             <div className="flowtree-options-header">
                 <div className="flowtree-options-title">
-                    {goalsViewMode === 'hierarchy' ? 'Hierarchy View' : 'Tree View'}
+                    {currentViewLabel}
                 </div>
                 <div className="flowtree-options-header-actions">
                     <GoalsViewToggle
@@ -139,182 +415,9 @@ export default function FlowTreeOptionsPane({
             </div>
             {!isMinimized && (
                 <>
-                    <Checkbox
-                        className="flowtree-options-check"
-                        label={<span title={inactiveBranchTooltip}>Fade inactive branches</span>}
-                        checked={viewSettings.fadeInactiveBranches}
-                        onChange={onToggleViewSetting('fadeInactiveBranches')}
-                    />
-                    <Checkbox
-                        className="flowtree-options-check"
-                        label={<span title={hideInactiveTooltip}>Hide inactive goals</span>}
-                        checked={viewSettings.hideInactiveGoals}
-                        onChange={onToggleViewSetting('hideInactiveGoals')}
-                    />
-                    <Checkbox
-                        className="flowtree-options-check"
-                        label={<span title={hideCompletedTooltip}>Hide completed goals</span>}
-                        checked={viewSettings.hideCompletedGoals}
-                        onChange={onToggleViewSetting('hideCompletedGoals')}
-                    />
-                    <Checkbox
-                        className="flowtree-options-check"
-                        label="Show metrics overlay"
-                        checked={viewSettings.showMetricsOverlay}
-                        onChange={onToggleViewSetting('showMetricsOverlay')}
-                    />
-                    {activePrograms.map((program) => {
-                        const isScoped = String(scopedProgramId) === String(program.id);
-                        return (
-                            <Checkbox
-                                key={program.id}
-                                className="flowtree-options-check flowtree-program-scope-check"
-                                containerStyle={{ '--flowtree-program-color': program.displayColor }}
-                                label={(
-                                    <span
-                                        className="flowtree-program-scope-label"
-                                        style={{ '--flowtree-program-color': program.displayColor }}
-                                        title={`Only show goals in ${program.name}, including their ancestors and descendants.`}
-                                    >
-                                        Scope to {program.name}
-                                    </span>
-                                )}
-                                checked={isScoped}
-                                onChange={() => onProgramScopeChange?.(isScoped ? null : program.id)}
-                            />
-                        );
-                    })}
-                    {onToggleConfigureMode && (
-                        <div className="flowtree-options-surface">
-                            {isConfigureMode && (
-                                <div className={`flowtree-surface-mode flowtree-surface-mode-${surfaceViewMode}`}>
-                                    <span>Editing</span>
-                                    <strong>{surfaceViewMode === 'scoped' ? 'Scoped' : 'Overview'}</strong>
-                                    <em>{isSurfaceDirty ? 'Unsaved' : 'Saved'}</em>
-                                </div>
-                            )}
-                            {isConfigureMode && (
-                                <div className="flowtree-cell-tracker" aria-live="polite">
-                                    {surfacePointerCell ? (
-                                        <>
-                                            <span>Cell {surfacePointerCell.x},{surfacePointerCell.y}</span>
-                                            <span>{surfacePointerCell.columns}x{surfacePointerCell.rows}</span>
-                                            <span>
-                                                {Math.round(surfacePointerCell.relativeX * 100)}%,{Math.round(surfacePointerCell.relativeY * 100)}%
-                                            </span>
-                                            <span>R{surfacePointerCell.fromRight} B{surfacePointerCell.fromBottom}</span>
-                                        </>
-                                    ) : (
-                                        <span>Hover grid cells</span>
-                                    )}
-                                </div>
-                            )}
-                            {isConfigureMode && onSurfaceConfigTargetChange && (
-                                <div className="flowtree-surface-target" aria-label="Surface layout target">
-                                    <Button
-                                        unstyled
-                                        type="button"
-                                        className={`flowtree-surface-target-btn ${surfaceConfigTarget === 'desktop' ? 'flowtree-surface-target-btn-active' : ''}`}
-                                        onClick={() => onSurfaceConfigTargetChange('desktop')}
-                                    >
-                                        Desktop
-                                    </Button>
-                                    <Button
-                                        unstyled
-                                        type="button"
-                                        className={`flowtree-surface-target-btn ${surfaceConfigTarget === 'mobile' ? 'flowtree-surface-target-btn-active' : ''}`}
-                                        onClick={() => onSurfaceConfigTargetChange('mobile')}
-                                    >
-                                        Mobile
-                                    </Button>
-                                </div>
-                            )}
-                            {!isConfigureMode && (
-                                <div className="flowtree-options-surface-row">
-                                    {surfaces.length > 0 && (
-                                        <Select
-                                            unstyled
-                                            className="flowtree-surface-select"
-                                            value={activeSurfaceId || ''}
-                                            onChange={(e) => onSelectSurface?.(e.target.value || null)}
-                                            aria-label="Surface layout"
-                                        >
-                                            <option value="">Default</option>
-                                            {surfaces.map((s) => (
-                                                <option key={s.id} value={s.id}>
-                                                    {s.name}{s.is_default ? ' (default)' : ''}
-                                                </option>
-                                            ))}
-                                        </Select>
-                                    )}
-                                    <Button
-                                        unstyled
-                                        type="button"
-                                        className="flowtree-surface-btn flowtree-surface-btn-primary"
-                                        onClick={onToggleConfigureMode}
-                                    >
-                                        Configure
-                                    </Button>
-                                </div>
-                            )}
-                            {isConfigureMode && (
-                                <div className="flowtree-options-surface-actions flowtree-options-surface-actions-primary">
-                                    <Button unstyled type="button" className="flowtree-surface-btn flowtree-surface-btn-primary" onClick={onSaveSurface}>
-                                        Save
-                                    </Button>
-                                    <Button unstyled type="button" className="flowtree-surface-btn" onClick={onCancelConfigureMode}>
-                                        Cancel
-                                    </Button>
-                                </div>
-                            )}
-                            {isConfigureMode && (
-                                <div className="flowtree-options-surface-actions">
-                                    {!isNamingSurface && (
-                                        <Button unstyled type="button" className="flowtree-surface-btn" onClick={() => setIsNamingSurface(true)}>
-                                            Save as...
-                                        </Button>
-                                    )}
-                                    {activeSurfaceId && (
-                                        <Button unstyled type="button" className="flowtree-surface-btn" onClick={onSetDefaultSurface}>
-                                            Set default
-                                        </Button>
-                                    )}
-                                    {activeSurfaceId && (
-                                        <Button unstyled type="button" className="flowtree-surface-btn flowtree-surface-btn-danger" onClick={onDeleteSurface}>
-                                            Delete
-                                        </Button>
-                                    )}
-                                </div>
-                            )}
-                            {isConfigureMode && isNamingSurface && (
-                                <form className="flowtree-surface-save-as" onSubmit={handleSaveAsSubmit}>
-                                    <Input
-                                        unstyled
-                                        className="flowtree-surface-name-input"
-                                        type="text"
-                                        value={surfaceNameDraft}
-                                        onChange={(event) => setSurfaceNameDraft(event.target.value)}
-                                        placeholder="Surface name"
-                                        aria-label="Surface name"
-                                        autoFocus
-                                    />
-                                    <div className="flowtree-options-surface-actions flowtree-options-surface-actions-primary">
-                                        <Button
-                                            unstyled
-                                            type="submit"
-                                            className="flowtree-surface-btn flowtree-surface-btn-primary"
-                                            disabled={!surfaceNameDraft.trim()}
-                                        >
-                                            Save copy
-                                        </Button>
-                                        <Button unstyled type="button" className="flowtree-surface-btn" onClick={handleCancelSaveAs}>
-                                            Cancel
-                                        </Button>
-                                    </div>
-                                </form>
-                            )}
-                        </div>
-                    )}
+                    {renderFilterChecks()}
+                    {renderProgramChecks()}
+                    {renderSurfaceControls()}
                 </>
             )}
         </div>
