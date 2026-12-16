@@ -584,7 +584,7 @@ struct PlanValueField: View {
                 .inputFont(13)
                 .focused($focused)
                 .disabled(readOnly)
-                .metricKeyboard(duration: false, text: draft)
+                .metricKeyboard(duration: false, text: draft, focused: focused)
                 .padding(.horizontal, 6).frame(width: 68, height: 32)
                 .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                 .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))

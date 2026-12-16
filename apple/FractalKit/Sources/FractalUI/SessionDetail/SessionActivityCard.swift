@@ -811,7 +811,7 @@ struct MetricField: View {
                 TextField("", text: $draft)
                     .inputFont(13)
                     .focused($focused)
-                    .metricKeyboard(duration: definition["input_type"]?.string == "duration", text: draft)
+                    .metricKeyboard(duration: definition["input_type"]?.string == "duration", text: draft, focused: focused)
                         // .metricInput at phone width: the value column's width; the success colour while focused.
                     .padding(.horizontal, SessionCardWeb.inputPadH).frame(maxWidth: .infinity).frame(height: SessionCardWeb.metricFieldHeight)
                     .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
@@ -835,11 +835,13 @@ struct MetricField: View {
 extension View {
     /// A number field's keyboard: the number pad, and (given the field's text) MathKeyBar's + − × ÷ ( ) and
     /// "= result" in the bar over it, beside Done (keyboardDoneBar). A number pad has no operator keys.
-    @ViewBuilder func metricKeyboard(duration: Bool, text: String? = nil) -> some View {
+    /// The keys join the bar only while this field is focused: a keyboard toolbar serves every field in the page,
+    /// and keys that change as another field is typed in resize the bar mid-animation, which hung SwiftUI.
+    @ViewBuilder func metricKeyboard(duration: Bool, text: String? = nil, focused: Bool = false) -> some View {
         #if os(iOS)
         if let text, !duration {
             keyboardType(.decimalPad)
-                .toolbar { ToolbarItemGroup(placement: .keyboard) { MathKeys(text: text) } }
+                .toolbar { if focused { ToolbarItemGroup(placement: .keyboard) { MathKeys(text: text) } } }
         } else {
             keyboardType(duration ? .numbersAndPunctuation : .decimalPad)
         }
@@ -852,6 +854,10 @@ extension View {
 #if os(iOS)
 /// MathKeyBar: the operator keys, typed at the caret of the field being edited, and "= result", which replaces
 /// the field's text with what it works out to.
+private enum MathKeyBar {
+    static let resultWidth: CGFloat = 75 // web: client/src/components/common/MathKeyBar.module.css .equals (2 of 8 shares of 300px)
+}
+
 private struct MathKeys: View {
     let text: String
     private static let keys: [(text: String, label: String)] = [
@@ -867,6 +873,10 @@ private struct MathKeys: View {
         Button(result.map { "= \(MetricValues.formatResult($0))" } ?? "=") {
             if let result { EditingField.replace(with: MetricValues.formatResult(result)) }
         }
+        // One width whatever the result reads, cut short with "…" as the web's is, so typing never resizes the
+        // keyboard's bar.
+        .lineLimit(1).truncationMode(.tail)
+        .frame(width: MathKeyBar.resultWidth)
         .disabled(result == nil)
         .accessibilityLabel(result.map { "Equals \(MetricValues.formatResult($0))" } ?? "Equals")
     }
