@@ -194,4 +194,47 @@ describe('FlowTreeOptionsPane surface controls', () => {
 
         promptSpy.mockRestore();
     });
+
+    it('renders a top-right view button on mobile that opens the View Settings modal', () => {
+        const onGoalsViewModeChange = vi.fn();
+        const onProgramScopeChange = vi.fn();
+        const onToggleFade = vi.fn();
+        render(<FlowTreeOptionsPane
+            isMobile
+            isMinimized
+            onToggleMinimized={vi.fn()}
+            goalsViewMode="hierarchy"
+            onGoalsViewModeChange={onGoalsViewModeChange}
+            viewSettings={{
+                fadeInactiveBranches: false,
+                hideInactiveGoals: false,
+                hideCompletedGoals: false,
+                showMetricsOverlay: false,
+            }}
+            onToggleViewSetting={(key) => (key === 'fadeInactiveBranches' ? onToggleFade : vi.fn())}
+            activePrograms={[{ id: 'program-1', name: 'Strength', displayColor: '#ef476f' }]}
+            scopedProgramId="program-1"
+            onProgramScopeChange={onProgramScopeChange}
+        />);
+
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Expand tree view options' })).not.toBeInTheDocument();
+        expect(screen.getByTitle('Goal tree scoped to Strength')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'View Settings' }));
+
+        expect(screen.getByRole('dialog', { name: 'View Settings' })).toBeInTheDocument();
+        expect(screen.queryByLabelText('Show metrics overlay')).not.toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: 'Hierarchy' })).toHaveAttribute('aria-checked', 'true');
+        expect(screen.getByRole('radio', { name: 'Tree' })).toHaveAttribute('aria-checked', 'false');
+
+        fireEvent.click(screen.getByRole('radio', { name: 'Tree' }));
+        expect(onGoalsViewModeChange).toHaveBeenCalledWith('tree');
+
+        fireEvent.click(screen.getByLabelText('Fade inactive branches'));
+        expect(onToggleFade).toHaveBeenCalledTimes(1);
+
+        fireEvent.click(screen.getByLabelText('Scope to Strength'));
+        expect(onProgramScopeChange).toHaveBeenCalledWith(null);
+    });
 });

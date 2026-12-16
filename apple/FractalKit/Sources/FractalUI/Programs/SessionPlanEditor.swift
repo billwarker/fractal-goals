@@ -40,7 +40,7 @@ struct ProgramDayPlans: View {
             }
             if !unloadedOptional.isEmpty {
                 OptionalTemplateSelector(entries: unloadedOptional) { templateId in
-                    run { try await model.loadPlan(programId: programId, dayId: dayId, templateId: templateId, date: date) }
+                    run { try await model.loadPlan(programId: programId, dayId: dayId, templateId: templateId, date: date); Haptics.add() }
                 }
             }
         }
@@ -103,7 +103,7 @@ struct SessionPlanCard: View {
                 Text("Past program day · this plan can’t be changed.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             } else if !loaded {
                 Button {
-                    run { try await model.loadPlan(programId: programId, dayId: dayId, templateId: templateId, date: date) }
+                    run { try await model.loadPlan(programId: programId, dayId: dayId, templateId: templateId, date: date); Haptics.add() }
                 } label: { pill("Add to this day") }
                     .buttonStyle(.plain)
             }
@@ -137,6 +137,7 @@ struct SessionPlanCard: View {
                             defer { saving = false }
                             try await model.savePlan(programId: programId, dayId: dayId, templateId: templateId, date: date,
                                                      sections: snapshot, rowVersion: entry["row_version"])
+                            Haptics.add()
                         }
                     } label: { pill(saving ? "Saving…" : entry["plan_id"]?.string != nil ? "Save" : "Save plan", filled: true) }
                         // SessionPlanCard: "Save plan" until it's stored, then "Save", disabled while nothing changed.
@@ -146,7 +147,7 @@ struct SessionPlanCard: View {
                     }
                     if entry["source"]?.string == "plan" {
                         Button {
-                            run { try await model.resetPlan(programId: programId, dayId: dayId, templateId: templateId, date: date) }
+                            run { try await model.resetPlan(programId: programId, dayId: dayId, templateId: templateId, date: date); Haptics.destructive() }
                         } label: { pill("Reset to template") }.buttonStyle(.plain)
                     }
                 }
@@ -397,6 +398,7 @@ struct PrescriptionInlineEditor: View {
                     if !readOnly {
                         Button("+ Add set") {
                             onChange(Prescription.withAddedSet(prescription))
+                            Haptics.add()
                         }
                         .buttonStyle(.fg(.secondary, size: .sm))
                         .padding(.horizontal, Metric.spacing("xs"))
@@ -458,6 +460,7 @@ struct PrescriptionInlineEditor: View {
                         if !readOnly {
                             Button {
                                 onChange(Prescription.withRemovedRound(prescription, at: rIdx))
+                                Haptics.remove()
                             } label: {
                                 Image(systemName: "xmark").font(.system(size: 11)).foregroundStyle(Palette.textMuted).frame(width: 24, height: 24)
                             }
@@ -493,6 +496,7 @@ struct PrescriptionInlineEditor: View {
             if !readOnly {
                 Button {
                     onChange(Prescription.withAddedRound(prescription))
+                    Haptics.add()
                 } label: {
                     Text("+ Add round")
                         .font(Metric.font("xs", weight: .medium))
@@ -510,6 +514,7 @@ struct PrescriptionInlineEditor: View {
         Button {
             selectedSetIndex = nil
             onChange(Prescription.withRemovedSet(prescription, at: setIndex))
+            Haptics.remove()
         } label: {
             FGIcon(WebIcons.close, size: PlanEditorWeb.removeIconSize)
         }

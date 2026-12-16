@@ -266,6 +266,7 @@ struct ProgramDaysNavigator: View {
                 app, "PUT", "\(model.rootId)/programs/\(programId)/days/reorder",
                 body: ["day_ids": .array(ids.map(JSONValue.string))]
             )
+            Haptics.tick()
             await app.syncNow()
         }
     }

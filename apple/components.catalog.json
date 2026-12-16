@@ -2,7 +2,7 @@
   "source": "client/scripts/catalog-components.mjs (planning/iphone-component-parity-system-2026-11-30.md)",
   "summary": {
     "overlay": {
-      "partial": 31,
+      "partial": 32,
       "missing": 16,
       "web-only": 1,
       "covered": 9
@@ -10,7 +10,7 @@
     "feature": {
       "covered": 179,
       "missing": 54,
-      "partial": 39,
+      "partial": 38,
       "web-only": 21
     },
     "composite": {
@@ -3641,7 +3641,7 @@
     "atoms/Modal": {
       "web": "client/src/components/atoms/Modal.jsx",
       "layer": "primitive",
-      "usedBy": 32,
+      "usedBy": 33,
       "imports": [
         "atoms/Card",
         "atoms/CloseButton",
@@ -3701,7 +3701,7 @@
     "atoms/ModalBody": {
       "web": "client/src/components/atoms/ModalBody.jsx",
       "layer": "primitive",
-      "usedBy": 26,
+      "usedBy": 27,
       "imports": [],
       "webHash": "c6434aec1e3edc4b",
       "native": "FractalUI/Primitives/FGLayout.swift#FGModalBody",
@@ -4032,11 +4032,11 @@
         "textArea.default"
       ],
       "verified": {
-        "webHash": "a71475578f94961b",
-        "commit": "68039c64",
+        "webHash": "1ee96b5352a70412",
+        "commit": "887ae469",
         "method": "diff",
-        "date": "2026-11-30",
-        "score": 0.987
+        "date": "2026-12-15",
+        "score": 0.98
       },
       "stateSummary": {
         "total": 9,
@@ -4092,7 +4092,7 @@
     "atoms/Typography": {
       "web": "client/src/components/atoms/Typography.jsx",
       "layer": "primitive",
-      "usedBy": 12,
+      "usedBy": 13,
       "imports": [],
       "webHash": "3b3ad105c5e57cf3",
       "native": "FractalUI/Primitives/FGContainers.swift#FGText",
@@ -4544,11 +4544,11 @@
         "activityTagBadges"
       ],
       "verified": {
-        "webHash": "f45356e0270f5a46",
-        "commit": "68039c64",
+        "webHash": "e3db50f0f05cf77f",
+        "commit": "887ae469",
         "method": "diff",
-        "date": "2026-11-30",
-        "score": 0.987
+        "date": "2026-12-15",
+        "score": 0.937
       },
       "stateSummary": {
         "total": 1,
@@ -5421,7 +5421,7 @@
     "common/ViewToggleTabs": {
       "web": "client/src/components/common/ViewToggleTabs.jsx",
       "layer": "primitive",
-      "usedBy": 13,
+      "usedBy": 14,
       "imports": [
         "atoms/Button"
       ],
@@ -5783,17 +5783,25 @@
     },
     "flowTree/FlowTreeOptionsPane": {
       "web": "client/src/components/flowTree/FlowTreeOptionsPane.jsx",
-      "layer": "feature",
+      "layer": "overlay",
+      "overlay": true,
       "usedBy": 1,
       "imports": [
         "atoms/Button",
         "atoms/Checkbox",
         "atoms/Input",
-        "atoms/Select"
+        "atoms/Modal",
+        "atoms/ModalBody",
+        "atoms/Select",
+        "atoms/Typography",
+        "common/ViewToggleTabs"
       ],
-      "webHash": "6e4a4df8e5f62b15",
+      "webHash": "33324d48b52ad823",
       "native": "FractalUI/Goals/GoalsView.swift#GoalsOptionsBar",
       "status": "partial",
+      "recipes": [
+        "goals.view-settings"
+      ],
       "verified": {
         "webHash": "d938c1532bce1110",
         "commit": "8c3e4b69ad6d",
@@ -5801,8 +5809,70 @@
         "date": "2026-11-30"
       },
       "stateSummary": {
-        "total": 17,
-        "uncovered": 10
+        "total": 18,
+        "uncovered": 1
+      },
+      "stateDecisions": {
+        "shows:includeMetricsOverlay": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: the phone's View Settings modal leaves out the metrics overlay, which the phone tree doesn't draw."
+        },
+        "shows:!isMinimized": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: the collapsible options pane; phones open the View Settings modal instead."
+        },
+        "shows:isConfigureMode": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:isConfigureMode (2)": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:isConfigureMode (3)": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:isConfigureMode (4)": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:surfacePointerCell": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:isConfigureMode && onSurfaceConfigTargetChange": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:!isConfigureMode": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:surfaces.length > 0": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:!isNamingSurface": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:activeSurfaceId": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:activeSurfaceId (2)": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "shows:isConfigureMode && isNamingSurface": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        },
+        "message:aria-live=polite (2)": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -15761,10 +15831,10 @@
         "settingsSection"
       ],
       "verified": {
-        "webHash": "7ca26604bc7e4008",
-        "commit": "68039c64",
+        "webHash": "198f3d58748f8dc7",
+        "commit": "887ae469",
         "method": "diff",
-        "date": "2026-11-30",
+        "date": "2026-12-15",
         "score": 0.973
       },
       "states": [
@@ -16374,7 +16444,7 @@
         "modals/AlertModal",
         "surface/PageSurface"
       ],
-      "webHash": "b382df6f3fce1834",
+      "webHash": "d7b3685c6318639d",
       "native": "FractalUI/Goals/GoalsView.swift#GoalsView",
       "status": "partial",
       "recipes": [

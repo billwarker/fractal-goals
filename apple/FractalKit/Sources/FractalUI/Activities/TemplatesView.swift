@@ -154,7 +154,7 @@ struct TemplatesView: View {
                 Spacer(minLength: 0)
                 CardIconAction(icon: WebIcons.copy, label: "Duplicate") { building = Building(template: template, copy: true) }
                 CardIconAction(icon: archived ? WebIcons.archiveRestore : WebIcons.archive, label: archived ? "Reactivate" : "Archive") {
-                    run { try await model.setArchived(template, !archived) }
+                    run { try await model.setArchived(template, !archived); Haptics.action() }
                 }
                 CardIconAction(icon: WebIcons.trash, label: "Delete") { deleting = template }
             }
@@ -256,6 +256,7 @@ struct TemplateBuilderSheet: View {
             CircuitBuilderSheet(model: actModel, circuit: circuitCopySource, copy: circuitCopySource != nil, onCreated: { created in
                 if let created, created["id"]?.string != nil, let index = creatingCircuitForSection {
                     draft.add(Self.circuitEntry(created), toSection: index)
+                    Haptics.add()
                 }
                 creatingCircuitForSection = nil
                 circuitCopySource = nil
@@ -278,6 +279,7 @@ struct TemplateBuilderSheet: View {
                         for id in ids {
                             if let activity = byId[id] { draft.add(activity, toSection: index) }
                         }
+                        if !ids.isEmpty { Haptics.add() }
                     },
                     close: { addingTo = nil },
                     title: "Add Activity",
@@ -287,6 +289,7 @@ struct TemplateBuilderSheet: View {
                     showTypeToggle: true,
                     onSelectCircuit: { circuit in
                         draft.add(Self.circuitEntry(circuit), toSection: index)
+                        Haptics.add()
                     },
                     onCreateCircuit: {
                         addingTo = nil
@@ -329,11 +332,11 @@ struct TemplateBuilderSheet: View {
                         }
                         .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: TemplateWeb.sectionActionSize)).accessibilityLabel("Edit section \(section.name)")
                         // The web's ↑ and ↓: DM Sans has no arrows, so the browser draws them in the system font.
-                        Button { draft.moveSection(index, up: true) } label: { Text("↑").font(.system(size: TemplateWeb.sectionActionArrow, weight: .medium)) }
+                        Button { draft.moveSection(index, up: true); Haptics.tick() } label: { Text("↑").font(.system(size: TemplateWeb.sectionActionArrow, weight: .medium)) }
                             .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: TemplateWeb.sectionActionSize)).disabled(index == 0).accessibilityLabel("Move section \(section.name) up")
-                        Button { draft.moveSection(index, up: false) } label: { Text("↓").font(.system(size: TemplateWeb.sectionActionArrow, weight: .medium)) }
+                        Button { draft.moveSection(index, up: false); Haptics.tick() } label: { Text("↓").font(.system(size: TemplateWeb.sectionActionArrow, weight: .medium)) }
                             .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: TemplateWeb.sectionActionSize)).disabled(index == draft.sections.count - 1).accessibilityLabel("Move section \(section.name) down")
-                        Button { draft.sections.remove(at: index) } label: { FGIcon(WebIcons.trash, size: TemplateWeb.sectionActionIcon) }
+                        Button { draft.sections.remove(at: index); Haptics.remove() } label: { FGIcon(WebIcons.trash, size: TemplateWeb.sectionActionIcon) }
                             .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: TemplateWeb.sectionActionSize)).accessibilityLabel("Remove section")
                     }
                 }
@@ -422,7 +425,7 @@ struct TemplateBuilderSheet: View {
                             .buttonStyle(BareButtonStyle())
                             .fixedSize(horizontal: true, vertical: false)
                         }
-                        Button { draft.moveItem(section: index, item: itemIndex, up: true) } label: {
+                        Button { draft.moveItem(section: index, item: itemIndex, up: true); Haptics.tick() } label: {
                             FGText("↑", size: .xs, tone: .secondary)
                                 .frame(width: TemplateWeb.sectionActionSize, height: TemplateWeb.sectionActionSize)
                                 .background(upDisabled ? AnyShapeStyle(Color.clear) : AnyShapeStyle(ThemeColor("color-bg-surface")),
@@ -432,7 +435,7 @@ struct TemplateBuilderSheet: View {
                                 .opacity(upDisabled ? TemplateWeb.miniMoveDisabledOpacity : 1)
                         }
                         .buttonStyle(BareButtonStyle()).disabled(upDisabled).accessibilityLabel("Move \(name) up")
-                        Button { draft.moveItem(section: index, item: itemIndex, up: false) } label: {
+                        Button { draft.moveItem(section: index, item: itemIndex, up: false); Haptics.tick() } label: {
                             FGText("↓", size: .xs, tone: .secondary)
                                 .frame(width: TemplateWeb.sectionActionSize, height: TemplateWeb.sectionActionSize)
                                 .background(downDisabled ? AnyShapeStyle(Color.clear) : AnyShapeStyle(ThemeColor("color-bg-surface")),
@@ -442,7 +445,7 @@ struct TemplateBuilderSheet: View {
                                 .opacity(downDisabled ? TemplateWeb.miniMoveDisabledOpacity : 1)
                         }
                         .buttonStyle(BareButtonStyle()).disabled(downDisabled).accessibilityLabel("Move \(name) down")
-                        Button { draft.sections[index].items.remove(at: itemIndex) } label: {
+                        Button { draft.sections[index].items.remove(at: itemIndex); Haptics.remove() } label: {
                             FGIcon(WebIcons.close, size: TemplateWeb.itemRemoveIcon)
                         }
                         .buttonStyle(.fgIcon(.ghost, size: .sm, dimension: TemplateWeb.sectionActionSize))
@@ -498,6 +501,7 @@ struct TemplateBuilderSheet: View {
                 draft.sections.append(.init(fields: ["name": .string(result.name), "duration_minutes": .number(Double(result.minutes)),
                                                      "default_activity_group_id": result.groupId.isEmpty ? .null : .string(result.groupId)],
                                             items: []))
+                Haptics.add()
             }
         }
         .presentationDetents([.medium])
@@ -510,6 +514,7 @@ struct TemplateBuilderSheet: View {
             do {
                 try await model.save(template: template, name: draft.name.trimmingCharacters(in: .whitespaces), description: draft.description,
                                      data: draft.data)
+                Haptics.add()
                 dismiss()
             } catch {
                 self.error = OnlineAction.message(error)

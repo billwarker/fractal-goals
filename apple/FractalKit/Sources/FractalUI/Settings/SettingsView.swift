@@ -373,6 +373,14 @@ struct GeneralSettingsPage: View {
                 SettingsRow(label: "Animated goal icons", description: "Static icons are used when this is off.") {
                     SettingsSwitch(isOn: $model.animatedIcons, label: "Animated goal icons")
                 }
+                SettingsRow(label: "Haptic feedback", description: "Subtle tactile feedback for adding items, completions, timers, and sidebars.") {
+                    SettingsSwitch(isOn: Binding(get: { model.hapticsEnabled },
+                                                 set: { on in
+                                                     model.hapticsEnabled = on
+                                                     if on { Haptics.add() }
+                                                 }),
+                                   label: "Haptic feedback")
+                }
             }
             if model.rootId != nil {
                 SettingsSection(title: "This fractal") {

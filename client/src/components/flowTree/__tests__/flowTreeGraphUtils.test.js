@@ -185,6 +185,32 @@ describe('buildGraphPresentation', () => {
         expect(graph.edges.find((edge) => edge.target === 'inactive-goal')).toBeUndefined();
     });
 
+    it('meets the 30px tree icons at their centres on phones too', () => {
+        const graph = buildGraphPresentation({
+            treeData: {
+                id: 'root-1',
+                name: 'Root Goal',
+                type: 'UltimateGoal',
+                children: [{ id: 'goal-1', name: 'Active Goal', type: 'LongTermGoal', children: [] }],
+            },
+            onNodeClick: () => {},
+            onAddChild: () => {},
+            selectedNodeId: null,
+            completedGoalColor: '#FFD700',
+            viewSettings: {},
+            sessions: [],
+            evidenceGoalIds: new Set(['goal-1']),
+            activities: [],
+            activityGroups: [],
+            programs: [],
+            isMobile: true,
+        });
+
+        const root = graph.nodes.find((node) => node.id === 'root-1');
+        const edge = graph.edges.find((candidate) => candidate.id === 'root-1-goal-1');
+        expect(edge?.data?.sourceCenter).toEqual({ x: root.position.x + 15, y: root.position.y + 15 });
+    });
+
     it('highlights active lineage edges and adds a visible journey-to-root overlay', () => {
         const treeData = {
             id: 'root-1',

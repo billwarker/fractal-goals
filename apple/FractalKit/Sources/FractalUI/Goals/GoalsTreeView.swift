@@ -11,11 +11,11 @@ struct TreeCanvas: View {
     let tree: GoalTree
     let model: GoalsModel
     let interactive: Bool
+    var animated = false
     let open: (String) -> Void
     var addChild: (String) -> Void = { _ in }
     @Environment(\.colorScheme) private var scheme
     @Environment(\.viewport) private var viewport
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var camera = HierarchyCanvas.Camera()
     @State private var fittedTo: CGSize?
     @State private var gestureStart: HierarchyCanvas.Camera?
@@ -26,15 +26,21 @@ struct TreeCanvas: View {
     var body: some View {
         let positions = model.treePositions(dimensions)
         GeometryReader { box in
-            content(positions)
-                .scaleEffect(camera.zoom, anchor: .topLeading)
-                .offset(x: camera.offset.x, y: camera.offset.y)
-                .frame(width: box.size.width, height: box.size.height, alignment: .topLeading)
-                .contentShape(Rectangle())
-                .gesture(interactive ? panZoom($camera, start: $gestureStart) : nil)
-                .onAppear { fit(box.size, positions) }
-                .onChange(of: box.size) { fit(box.size, positions, force: true) }
-                .onChange(of: tree.nodes.map(\.id)) { fit(box.size, positions, force: true) }
+            ZStack(alignment: .topLeading) {
+                GoalEdgesCanvas(edges: model.treeEdges(dimensions), camera: camera,
+                                completedColor: Color(hex: model.levels.completedColor(dark: dark)),
+                                animatesFlow: interactive)
+                content(positions)
+                    .scaleEffect(camera.zoom, anchor: .topLeading)
+                    .offset(x: camera.offset.x, y: camera.offset.y)
+            }
+            .opacity(interactive && fittedTo == nil ? 0 : 1)
+            .frame(width: box.size.width, height: box.size.height, alignment: .topLeading)
+            .contentShape(Rectangle())
+            .gesture(interactive ? panZoom($camera, start: $gestureStart) : nil)
+            .onAppear { fit(box.size, positions) }
+            .onChange(of: box.size) { fit(box.size, positions, force: true) }
+            .onChange(of: tree.nodes.map(\.id)) { fit(box.size, positions, force: true) }
         }
     }
 
@@ -46,68 +52,15 @@ struct TreeCanvas: View {
     private func content(_ positions: [String: CGPoint]) -> some View {
         let size = flowSize(positions)
         return ZStack(alignment: .topLeading) {
-            edges(positions, size: size)
             ForEach(tree.nodes) { node in
                 if let at = positions[node.id] {
-                    FlowTreeNode(node: node, model: model, open: { open(node.id) }, addChild: { addChild(node.id) })
+                    FlowTreeNode(node: node, model: model, animated: animated, open: { open(node.id) }, addChild: { addChild(node.id) })
                         .opacity(model.isFaded(node.id) ? 0.35 : 1)
                         .offset(x: at.x, y: at.y)
                 }
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
-    }
-
-    /// getTreeIconCenter: the layout's icon size from the corner (22 on phones), as the web measures it.
-    private func centre(_ point: CGPoint) -> CGPoint {
-        CGPoint(x: point.x + dimensions.icon / 2, y: point.y + dimensions.icon / 2)
-    }
-
-    private func edges(_ positions: [String: CGPoint], size: CGSize) -> some View {
-        let completed = Color(hex: model.levels.completedColor(dark: dark))
-        let activeLine = ThemeColor("color-active-branch-line").color(dark: dark)
-        let plainLine = ThemeColor("color-connection-line").color(dark: dark)
-        let glow = dark ? 1.0 : 0.25
-        return TimelineView(.animation(paused: reduceMotion || !interactive)) { timeline in
-            // journeyFlowToRoot: the dash pattern travels 22 pt every 1.25 s, towards the root.
-            let phase = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.25) / 1.25 * 22
-            Canvas { context, _ in
-                for edge in tree.edges {
-                    guard let from = positions[edge.parentId], let to = positions[edge.childId] else { continue }
-                    var line = Path()
-                    line.move(to: centre(from))
-                    line.addLine(to: centre(to))
-                    let style = tree.style(edge, activeLineage: model.activeLineage)
-                    let stroke = StrokeStyle(lineWidth: style.width, lineCap: .round)
-                    switch style {
-                    case .plain:
-                        var faded = context
-                        if model.isFaded(edge.childId) { faded.opacity = 0.3 }
-                        faded.stroke(line, with: .color(plainLine), style: stroke)
-                    case .completed:
-                        var faded = context
-                        if model.isFaded(edge.childId) { faded.opacity = 0.3 }
-                        faded.stroke(line, with: .color(completed), style: stroke)
-                    case .active(let completedColor, _):
-                        let color = completedColor ? completed : activeLine
-                        var glowing = context
-                        glowing.addFilter(.shadow(color: color.opacity(0.55 * glow), radius: 2))
-                        glowing.addFilter(.shadow(color: color.opacity(0.24 * glow), radius: 7))
-                        glowing.opacity = 0.88
-                        glowing.stroke(line, with: .color(color), style: stroke)
-                        // The active-branch-flow overlay.
-                        var flow = context
-                        flow.addFilter(.shadow(color: color.opacity(0.62 * glow), radius: 3))
-                        flow.addFilter(.shadow(color: color.opacity(0.28 * glow), radius: 8))
-                        flow.opacity = 0.58
-                        flow.stroke(line, with: .color(color),
-                                    style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [7, 15], dashPhase: -phase))
-                    }
-                }
-            }
-        }
-        .frame(width: size.width, height: size.height)
-        .allowsHitTesting(false)
     }
 
     /// getViewportForBounds over getGraphBounds: every node's layout box, centred, padded by 8% on phones.
@@ -132,6 +85,7 @@ struct TreeCanvas: View {
 struct FlowTreeNode: View {
     let node: GoalTree.Node
     let model: GoalsModel
+    var animated = false
     let open: () -> Void
     var addChild: () -> Void = {}
     @Environment(\.colorScheme) private var scheme
@@ -147,7 +101,7 @@ struct FlowTreeNode: View {
         let size: CGFloat = mobile ? (ultimate ? 13 : 12) : (ultimate ? 16 : 14)
         HStack(alignment: .top, spacing: mobile ? 8 : 12) {
             GoalIcon(shape: levels.icon(for: node.goal), color: Color(hex: color), secondaryColor: Color(hex: secondary),
-                     isSmart: node.isSmart, size: 30)
+                     isSmart: node.isSmart, size: 30, animated: animated, reduced: true)
                 .shadow(color: node.completed ? Color(hex: color).opacity(0.6) : .clear, radius: 3)
                 .frame(width: 30, height: 30)
                 .overlay(alignment: .leading) { stepNumber }

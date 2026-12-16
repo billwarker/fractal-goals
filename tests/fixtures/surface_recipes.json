@@ -580,6 +580,22 @@
       ]
     },
     {
+      "id": "goals.view-settings",
+      "component": "flowTree/FlowTreeOptionsPane",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "button": "View Settings"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "flowTree/FlowTreeOptionsPane#attr:aria-expanded=isViewSettingsOpen"
+      ]
+    },
+    {
       "id": "notes.filter-activity",
       "component": "common/OptionSelectionModal",
       "open": "notes",

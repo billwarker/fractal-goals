@@ -1,4 +1,6 @@
 import FractalAPI
+import FractalSync
+import Foundation
 import Testing
 @testable import FractalFeatures
 
@@ -24,5 +26,27 @@ struct SettingsTests {
         #expect(SettingsModel.normalizeWindowDays("400") == 90)
         #expect(SettingsModel.normalizeWindowDays("") == 7)
         #expect(SettingsModel.normalizeWindowDays("12 days") == 12)
+    }
+
+    @MainActor @Test func hapticsDefaultsOnAndPersistsPerDevice() {
+        let key = AppModel.hapticsKey
+        let previous = UserDefaults.standard.object(forKey: key)
+        defer {
+            if let previous { UserDefaults.standard.set(previous, forKey: key) }
+            else { UserDefaults.standard.removeObject(forKey: key) }
+        }
+        UserDefaults.standard.removeObject(forKey: key)
+        let app = AppModel(configuration: APIConfiguration(baseURL: URL(string: "https://api.test")!, build: 1, deviceName: "iPhone"),
+                           credentials: MemoryCredentialStore(), directory: FileManager.default.temporaryDirectory)
+        let settings = SettingsModel(app: app, rootId: nil)
+        #expect(settings.hapticsEnabled)
+        #expect(AppModel.hapticsPreference)
+
+        settings.hapticsEnabled = false
+        #expect(!app.hapticsEnabled)
+        #expect(!AppModel.hapticsPreference)
+
+        app.hapticsEnabled = true
+        #expect(settings.hapticsEnabled)
     }
 }

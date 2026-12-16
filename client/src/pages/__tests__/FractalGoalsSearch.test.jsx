@@ -15,6 +15,11 @@ const surfaceMocks = vi.hoisted(() => ({
     updateSurface: vi.fn(),
     setDefaultSurface: vi.fn(),
     deleteSurface: vi.fn(),
+    surfaceOptions: [],
+    recordOptions(options) {
+        this.surfaceOptions.push(options);
+        return {};
+    },
 }));
 const localStorageStore = new Map();
 
@@ -113,7 +118,8 @@ vi.mock('../../hooks/useProgramQueries', () => ({
 }));
 
 vi.mock('../../hooks/usePageSurfaceQueries', () => ({
-    usePageSurfaces: () => ({
+    usePageSurfaces: (...args) => ({
+        ...surfaceMocks.recordOptions(args[2]),
         surfaces: [],
         createSurface: surfaceMocks.createSurface,
         updateSurface: surfaceMocks.updateSurface,
@@ -474,18 +480,43 @@ describe('FractalGoals type-to-zoom search', () => {
         expect(screen.getByTestId('fractal-view')).toHaveAttribute('data-scope-transition-key', '1');
     });
 
-    it('defaults to the FlowTree hierarchy layout on mobile and swaps to tree when toggled', () => {
+    it('keeps saved surface layouts to desktop, even with the flag on', () => {
+        isMobileMock.value = true;
+        surfaceMocks.surfaceOptions.length = 0;
+        renderFractalGoals();
+
+        expect(surfaceMocks.surfaceOptions.length).toBeGreaterThan(0);
+        expect(surfaceMocks.surfaceOptions.every((options) => options?.enabled === false)).toBe(true);
+        fireEvent.click(screen.getByRole('button', { name: 'View Settings' }));
+        expect(screen.queryByRole('button', { name: 'Configure' })).not.toBeInTheDocument();
+    });
+
+    it('offers saved surface layouts on desktop when the flag is on', () => {
+        isMobileMock.value = false;
+        surfaceMocks.surfaceOptions.length = 0;
+        renderFractalGoals();
+
+        expect(surfaceMocks.surfaceOptions.at(-1)?.enabled).toBe(true);
+    });
+
+    it('defaults to the FlowTree hierarchy layout on mobile and swaps to tree from the View Settings modal', () => {
         isMobileMock.value = true;
         renderFractalGoals();
 
-        expect(screen.getByRole('button', { name: 'Hierarchy' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Tree' })).toBeInTheDocument();
-        expect(screen.getByText('Hierarchy View')).toBeInTheDocument();
+        expect(screen.queryByRole('radio', { name: 'Hierarchy' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('radio', { name: 'Tree' })).not.toBeInTheDocument();
+        const viewButton = screen.getByRole('button', { name: 'View Settings' });
+        expect(viewButton).toBeInTheDocument();
         expect(screen.getByTestId('fractal-view')).toHaveAttribute('data-layout-mode', 'hierarchy');
 
-        fireEvent.click(screen.getByRole('button', { name: 'Tree' }));
+        fireEvent.click(viewButton);
+
+        expect(screen.getByRole('dialog', { name: 'View Settings' })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: 'Hierarchy' })).toHaveAttribute('aria-checked', 'true');
+        fireEvent.click(screen.getByRole('radio', { name: 'Tree' }));
 
         expect(screen.getByTestId('fractal-view')).toHaveAttribute('data-layout-mode', 'tree');
+        expect(screen.getByRole('radio', { name: 'Tree' })).toHaveAttribute('aria-checked', 'true');
     });
 
     it('allows desktop users to switch from tree to hierarchy view', () => {

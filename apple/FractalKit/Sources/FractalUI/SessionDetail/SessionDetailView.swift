@@ -148,7 +148,10 @@ struct SessionDetailView: View {
                             titleVisibility: .visible) {
             if let conflict {
                 Button("Complete it and start this one") {
-                    run { try await model.start(conflict.instanceId, target: conflict.target, switching: true) }
+                    run {
+                        try await model.start(conflict.instanceId, target: conflict.target, switching: true)
+                        Haptics.action()
+                    }
                 }
             }
             Button("Cancel", role: .cancel) {}
@@ -175,6 +178,7 @@ struct SessionDetailView: View {
         Task {
             do {
                 try await model.start(instanceId, target: target)
+                Haptics.action()
             } catch let error as SessionDetailModel.Failure {
                 if let running = error.running { conflict = (instanceId, running, target) } else { failure = error.message }
             } catch {
@@ -260,7 +264,10 @@ struct SessionSectionView: View {
                         guard let draggedId = dropped.first,
                               let fromIndex = section.items.firstIndex(where: { $0.id == draggedId }),
                               fromIndex != index else { return false }
-                        run { try await model.moveItem(section: section.index, from: fromIndex, to: index) }
+                        run {
+                            try await model.moveItem(section: section.index, from: fromIndex, to: index)
+                            Haptics.tick()
+                        }
                         return true
                     }
                 }
@@ -335,6 +342,7 @@ struct SessionActivityPickerSheet: View {
                             try await model.setGoalLink(instance, goalId: goalId, linked: true)
                         }
                     }
+                    if !ids.isEmpty { Haptics.add() }
                 }
             },
             close: close,
@@ -343,7 +351,10 @@ struct SessionActivityPickerSheet: View {
             allowGroupSelection: false,
             showTypeToggle: true,
             onSelectCircuit: { definition in
-                run { try await model.addCircuit(section: sectionIndex, definition: definition) }
+                run {
+                    try await model.addCircuit(section: sectionIndex, definition: definition)
+                    Haptics.add()
+                }
             },
             onCreateActivity: { creatingActivity = true },
             onCopyActivity: { copyingActivity = $0 },

@@ -236,6 +236,7 @@ struct ActivityBuilderSheet: View {
                             Button {
                                 if creatorMetricIndex == index { creatorMetricIndex = nil }
                                 draft.metrics.remove(at: index)
+                                Haptics.remove()
                             } label: {
                                 FGIcon(WebIcons.close, size: Web.removeIconSize)
                                     .foregroundStyle(Palette.danger)
@@ -284,7 +285,7 @@ struct ActivityBuilderSheet: View {
                 .overlay(RoundedRectangle(cornerRadius: WebCSS.ActivityBuilder.metricCard.borderRadius).strokeBorder(Palette.border, lineWidth: Web.hairline))
             }
             if draft.metrics.count < ActivityDraft.maxMetrics {
-                Button("+ Add Metric") { draft.metrics.append(.init()) }
+                Button("+ Add Metric") { draft.metrics.append(.init()); Haptics.add() }
                     .buttonStyle(.fg(.secondary, size: .sm))
             }
         }
@@ -387,6 +388,7 @@ struct ActivityBuilderSheet: View {
         Task {
             do {
                 if let created = try await model.save(metric: nil, body), draft.metrics.indices.contains(index) {
+                    Haptics.add()
                     draft.metrics[index].fractalMetricId = created["id"]?.string
                     draft.metrics[index].name = created["name"]?.string ?? name
                     draft.metrics[index].unit = created["unit"]?.string ?? unit
@@ -406,7 +408,7 @@ struct ActivityBuilderSheet: View {
                 Text("Splits").font(Metric.font("md", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                 Spacer()
                 if draft.splits.count < ActivityDraft.maxSplits {
-                    Button("+ Add Split") { draft.splits.append(.init(name: "Split #\(draft.splits.count + 1)")) }
+                    Button("+ Add Split") { draft.splits.append(.init(name: "Split #\(draft.splits.count + 1)")); Haptics.add() }
                         .font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.brand)
                 }
             }
@@ -414,7 +416,7 @@ struct ActivityBuilderSheet: View {
                 HStack(spacing: Metric.spacing("sm")) {
                     FGTextField(text: $draft.splits[index].name, placeholder: "Split name")
                     if draft.splits.count > 2 {
-                        Button { draft.splits.remove(at: index) } label: {
+                        Button { draft.splits.remove(at: index); Haptics.remove() } label: {
                             FGIcon(WebIcons.close, size: 14).foregroundStyle(Palette.textSecondary)
                                 .frame(width: Web.removeButtonWidth, height: Web.removeButtonHeight)
                         }
@@ -438,6 +440,7 @@ struct ActivityBuilderSheet: View {
         Task {
             do {
                 try await model.save(activity: editing?["id"]?.string, draft)
+                Haptics.add()
                 dismiss()
             } catch {
                 self.error = OnlineAction.message(error)
@@ -553,6 +556,7 @@ struct GroupBuilderSheet: View {
             do {
                 try await model.save(group: editing?["id"]?.string, name: name.trimmingCharacters(in: .whitespaces), description: description,
                                      parentId: parentId.isEmpty ? nil : parentId, goalIds: goalsChanged || editing == nil ? goalIds : nil)
+                Haptics.add()
                 dismiss()
             } catch {
                 self.error = OnlineAction.message(error)
@@ -626,11 +630,11 @@ struct CircuitBuilderSheet: View {
                         Text("\(index + 1).").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
                         Text(activity?["name"]?.string ?? "Activity").font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                         Spacer()
-                        Button("↑") { slots.swapAt(index, index - 1) }.buttonStyle(.fg(.secondary, size: .sm)).disabled(index == 0)
+                        Button("↑") { slots.swapAt(index, index - 1); Haptics.tick() }.buttonStyle(.fg(.secondary, size: .sm)).disabled(index == 0)
                             .accessibilityLabel("Move activity up")
-                        Button("↓") { slots.swapAt(index, index + 1) }.buttonStyle(.fg(.secondary, size: .sm)).disabled(index == slots.count - 1)
+                        Button("↓") { slots.swapAt(index, index + 1); Haptics.tick() }.buttonStyle(.fg(.secondary, size: .sm)).disabled(index == slots.count - 1)
                             .accessibilityLabel("Move activity down")
-                        Button { slots.remove(at: index) } label: {
+                        Button { slots.remove(at: index); Haptics.remove() } label: {
                             FGIcon(WebIcons.close, size: 12).foregroundStyle(Palette.textSecondary)
                                 .frame(width: Web.removeWidth, height: Web.removeHeight)
                         }
@@ -658,6 +662,7 @@ struct CircuitBuilderSheet: View {
         .fgModal(isPresented: $picking, presentation: .card, maxHeightShare: FGActivityPickerModal.maxHeightShare) {
             FGActivityPickerModal(activities: model.activities, groups: model.groups, initial: [], apply: { ids in
                 for id in ids where slots.count < Self.maxSlots { slots.append(["activity_definition_id": .string(id)]) }
+                if !ids.isEmpty { Haptics.add() }
             }, close: { picking = false }, title: "Select an activity", allowGroupSelection: false)
         }
     }
@@ -672,6 +677,7 @@ struct CircuitBuilderSheet: View {
                 let created = try await model.save(circuit: editing ? circuit : nil, name: trimmed,
                                                    description: description.trimmingCharacters(in: .whitespaces),
                                                    groupId: groupId.isEmpty ? nil : groupId, slots: slots)
+                Haptics.add()
                 if !editing { onCreated(created) }
                 dismiss()
             } catch {
@@ -951,6 +957,7 @@ struct ManageMetricsSheet: View {
         Task {
             do {
                 try await model.save(metric: editing?["id"]?.string, form.payload(editing))
+                Haptics.add()
                 resetForm()
             } catch {
                 self.error = OnlineAction.message(error)
@@ -1399,14 +1406,14 @@ struct ManageTagsSheet: View {
         var ids = families.compactMap { $0["id"]?.string }
         guard let from = ids.firstIndex(of: family["id"]?.string ?? ""), ids.indices.contains(from + offset) else { return }
         ids.swapAt(from, from + offset)
-        run { try await model.reorderFamilies(ids: ids) }
+        run { try await model.reorderFamilies(ids: ids); Haptics.tick() }
     }
 
     private func reorder(_ tag: JSONValue, in family: [JSONValue], by offset: Int) {
         var ids = family.compactMap { $0["id"]?.string }
         guard let from = ids.firstIndex(of: tag["id"]?.string ?? ""), ids.indices.contains(from + offset) else { return }
         ids.swapAt(from, from + offset)
-        run { try await model.reorderTags(familyId: tag["family_id"]?.string, ids: ids) }
+        run { try await model.reorderTags(familyId: tag["family_id"]?.string, ids: ids); Haptics.tick() }
     }
 
     private func prepareDelete(_ tag: JSONValue) {
@@ -1491,6 +1498,7 @@ struct ManageTagsSheet: View {
                 } else {
                     try await model.save(tag: draft.tag, name: draft.name, color: draft.color, familyId: draft.familyId.isEmpty ? nil : draft.familyId)
                 }
+                Haptics.add()
                 self.draft = Draft()
                 tab = "list"
                 error = nil

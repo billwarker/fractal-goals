@@ -53,11 +53,11 @@ struct SessionNoteRow: View {
             let pinned = note["carry_forward"]?.string == "pending"
             let target = note["context_type"]?.string == "session" ? "session" : note["activity_definition_name"]?.string ?? "activity"
             list.append((pinned ? "Unpin from next \(target)" : "Pin to next \(target)", false, {
-                run { try await model.setCarryForward(id, on: !pinned) }
+                run { try await model.setCarryForward(id, on: !pinned); Haptics.tick() }
             }))
         }
         if !carried {
-            list.append(("Delete", true, { run { try await model.deleteNote(id) } }))
+            list.append(("Delete", true, { run { try await model.deleteNote(id); Haptics.destructive() } }))
         }
         return list
     }
@@ -408,6 +408,7 @@ struct SessionNoteComposer: View {
         let content = text, attachments = ready
         text = ""
         uploads = []
+        Haptics.add()
         send(content, attachments)
     }
 

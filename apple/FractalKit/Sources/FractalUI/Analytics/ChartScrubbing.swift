@@ -68,7 +68,9 @@ private struct ChartScrubbing: ViewModifier {
                             })
                     }
                 }
-                .sensoryFeedback(.selection, trigger: selection)
+                .onChange(of: selection) { _, new in
+                    if new != nil { Haptics.tick() }
+                }
         } else {
             content
         }

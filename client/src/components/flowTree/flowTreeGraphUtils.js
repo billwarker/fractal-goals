@@ -18,13 +18,13 @@ export { orderSequencedSiblings };
 
 const toId = (value) => (value == null ? null : String(value));
 
-const getTreeIconCenter = (node, compact = false) => {
-    const iconSize = compact ? 22 : 30;
-    return {
-        x: node.position.x + (iconSize / 2),
-        y: node.position.y + (iconSize / 2),
-    };
-};
+// FlowTreeNode draws tree-layout icons at 30px on every viewport, so edges meet at the corner plus 15.
+const TREE_ICON_SIZE = 30;
+
+const getTreeIconCenter = (node) => ({
+    x: node.position.x + (TREE_ICON_SIZE / 2),
+    y: node.position.y + (TREE_ICON_SIZE / 2),
+});
 
 // Mirrors .sequenceStepNumber in FlowTree.module.css: 16px tall, at least 16px wide, 6px left of the icon.
 const SEQUENCE_BADGE_GAP = 6;
@@ -336,10 +336,10 @@ export const buildGraphPresentation = ({
                 ? {
                     ...(edge.data || {}),
                     sourceCenter: layoutedNodeById.has(sourceId)
-                        ? getTreeIconCenter(layoutedNodeById.get(sourceId), isMobile)
+                        ? getTreeIconCenter(layoutedNodeById.get(sourceId))
                         : null,
                     targetCenter: layoutedNodeById.has(targetId)
-                        ? getTreeIconCenter(layoutedNodeById.get(targetId), isMobile)
+                        ? getTreeIconCenter(layoutedNodeById.get(targetId))
                         : null,
                 }
                 : edge.data,
@@ -368,10 +368,10 @@ export const buildGraphPresentation = ({
                     ...(edge.data || {}),
                     overlay: true,
                     sourceCenter: layoutedNodeById.has(sourceId)
-                        ? getTreeIconCenter(layoutedNodeById.get(sourceId), isMobile)
+                        ? getTreeIconCenter(layoutedNodeById.get(sourceId))
                         : null,
                     targetCenter: layoutedNodeById.has(targetId)
-                        ? getTreeIconCenter(layoutedNodeById.get(targetId), isMobile)
+                        ? getTreeIconCenter(layoutedNodeById.get(targetId))
                         : null,
                 },
             },

@@ -88,8 +88,9 @@ function FractalGoals() {
     const { activityGroups = EMPTY_ARRAY, isLoading: activityGroupsLoading } = useActivityGroups(rootId);
     const { debugMode } = useDebug();
     const { flags } = useFeatureFlags();
-    const showSurfaceConfiguration = isFeatureEnabled(flags, FEATURE_FLAGS.goalSurfaceConfiguration);
     const isMobile = useIsMobile();
+    // Saved surface layouts are a desktop feature, off until the flag turns them on; phones always draw the default.
+    const showSurfaceConfiguration = !isMobile && isFeatureEnabled(flags, FEATURE_FLAGS.goalSurfaceConfiguration);
     const {
         goalsViewMode,
         scopedProgramId,
