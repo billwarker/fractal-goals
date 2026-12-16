@@ -122,7 +122,18 @@ enum RecipeDriver {
         try await until(seconds: 30, "the app to start") { model.phase != .starting }
         // Synced once, so a session the server no longer knows shows now, not halfway through the recipes.
         if model.phase == .ready { await model.syncNow() }
-        if model.phase == .signedOut { try await model.signIn(identifier: "sweep_admin", password: "SweepAdmin123!") }
+        if model.phase == .signedOut {
+            // A loaded CI runner can answer the first sign-in slower than a request's timeout: ask again on a
+            // timeout rather than lose the whole run.
+            for attempt in 1...3 {
+                do {
+                    try await model.signIn(identifier: "sweep_admin", password: "SweepAdmin123!")
+                    break
+                } catch let error as APIError where error.timedOut && attempt < 3 {
+                    continue
+                }
+            }
+        }
         try await until(seconds: 120, "the first download") { model.phase == .ready }
     }
 
