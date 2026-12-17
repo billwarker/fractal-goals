@@ -4,7 +4,7 @@ The request boundary is blueprints/support_access.py. This service owns the
 session lifecycle and its audit rows: one when a session starts, one when it
 ends, and one per write made in it (written by the boundary).
 """
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from models import AdminAuditEvent, AdminSupportSession, User, utc_now, validate_root_goal
 from models.user import SUPPORT_SESSION_MODES
@@ -17,13 +17,14 @@ SUPPORT_SESSION_LIFETIME = timedelta(hours=8)
 SUPPORT_DISPLAY_PREFERENCES = ('flowtree_views', 'completed_primary_color', 'completed_secondary_color')
 
 
-def _naive_utc(value):
-    return value.replace(tzinfo=None) if value is not None and value.tzinfo else value
+def _naive_utc(value: datetime) -> datetime:
+    # Columns are naive UTC; utc_now() is aware.
+    return value.replace(tzinfo=None) if value.tzinfo else value
 
 
-def is_support_session_open(support_session, now=None) -> bool:
-    now = _naive_utc(now or utc_now())
-    return support_session.ended_at is None and _naive_utc(support_session.expires_at) > now
+def is_support_session_open(support_session, now: datetime | None = None) -> bool:
+    expires_at: datetime = support_session.expires_at
+    return support_session.ended_at is None and _naive_utc(expires_at) > _naive_utc(now or utc_now())
 
 
 def record_support_audit(db_session, support_session, action, **metadata) -> None:
