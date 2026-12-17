@@ -208,6 +208,8 @@ function normalizeTimelineEntry(item, goalLevelHelpers, currentGoal = null) {
             name: payload.goal_name || 'Goal',
         } : null,
         timestamp: item.timestamp,
+        // Made by an administrator in a support session (never who).
+        changedBySupport: Boolean(item.changed_by_support),
         contextText: formatContextText(item),
         duration,
         metrics: visibleMetrics,

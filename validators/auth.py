@@ -209,6 +209,14 @@ class AdminUserRoleUpdateSchema(BaseModel):
     role: str = Field(..., pattern=r'^(user|admin)$')
 
 
+class AdminSupportSessionCreateSchema(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    user_id: str = Field(..., min_length=1, max_length=64)
+    mode: str = Field(..., pattern=r'^(read_only|read_write)$')
+    root_id: str | None = Field(default=None, max_length=64)
+
+
 class AdminUserStatusUpdateSchema(BaseModel):
     is_active: bool
 

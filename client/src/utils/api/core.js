@@ -5,6 +5,15 @@ import { isPublicLandingLocation } from '../marketingHost';
 import { isNetworkError } from '../networkErrors';
 import { publishGoalChangesFromResponse } from '../goalChanges';
 import { DemoReadOnlyError, isDemoMode, reportBlockedDemoWrite, shouldBlockDemoRequest } from '../../demo/demoMode';
+import {
+    SUPPORT_SESSION_HEADER,
+    SupportReadOnlyError,
+    getSupportSession,
+    reportBlockedSupportWrite,
+    reportSupportSessionEnded,
+    shouldBlockSupportRequest,
+    supportSessionApplies,
+} from '../../support/supportSession';
 
 export const API_BASE = apiBase;
 
@@ -165,6 +174,10 @@ axios.interceptors.request.use(async (config) => {
         reportBlockedDemoWrite(config);
         throw new DemoReadOnlyError();
     }
+    if (shouldBlockSupportRequest(config)) {
+        reportBlockedSupportWrite(config);
+        throw new SupportReadOnlyError();
+    }
     const isPublicRequest = String(config.url || '').includes('/public/');
     if (accessToken && !isPublicRequest && !config._skipAuth && !getHeader(config.headers, 'Authorization')) {
         setHeader(config, 'Authorization', `Bearer ${accessToken}`);
@@ -184,24 +197,9 @@ axios.interceptors.request.use(async (config) => {
             setHeader(config, CSRF_HEADER_NAME, decodeURIComponent(csrfToken));
         }
     }
-    if (typeof window !== 'undefined') {
-        const pageParams = new URLSearchParams(window.location.search || '');
-        const adminUserId = pageParams.get('admin_user_id');
-        const adminMode = pageParams.get('admin_mode');
-        const url = String(config.url || '');
-        if (
-            adminUserId
-            && adminMode
-            && url.includes('/api/')
-            && !url.includes('/api/admin/')
-            && !url.includes('/api/auth/')
-        ) {
-            config.params = {
-                ...(config.params || {}),
-                admin_user_id: adminUserId,
-                admin_mode: adminMode,
-            };
-        }
+    const supportSession = getSupportSession();
+    if (supportSession && supportSessionApplies(config.url, config)) {
+        setHeader(config, SUPPORT_SESSION_HEADER, supportSession.id);
     }
     return config;
 });
@@ -230,6 +228,7 @@ axios.interceptors.response.use(
         }
 
         if (error.response?.data?.code === 'client_update_required') reportUpdateRequired();
+        if (error.response?.data?.code === 'support_session_ended') reportSupportSessionEnded();
 
         if (isDemoMode()) {
             if (error.response?.status === 401 && originalRequest && !originalRequest._retry && demoReauthenticate) {

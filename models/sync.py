@@ -151,6 +151,7 @@ SYNC_EXCLUDED = {
     'sync_changes': 'the change log itself',
     'event_logs': 'operational history, read through the Logs API',
     'product_events': 'telemetry about the owner',
+    'admin_support_sessions': 'admin access to the account, never on its devices',
     'session_template_stats': 'derived; recomputed by the server',
     'template_section_stats': 'derived; recomputed by the server',
     'activity_duration_stats': 'derived; recomputed by the server',

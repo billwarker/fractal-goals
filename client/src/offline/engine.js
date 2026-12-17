@@ -41,6 +41,8 @@ export function sendOutboxOp(op) {
         data: op.body ?? undefined,
         headers: { 'Idempotency-Key': op.idempotencyKey },
         timeout: OUTBOX_REQUEST_TIMEOUT_MS,
+        // The outbox only runs for the signed-in account, never a support session it may overlap.
+        _ownAccount: true,
     });
     return sent.catch((error) => {
         if (isAlreadyCreated(error)) return { data: null };

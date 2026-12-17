@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { globalApi } from '../utils/api';
 import { queryKeys } from '../hooks/queryKeys';
 import { adaptColorForTheme } from '../utils/themeColors';
+import { useSupportSession } from '../support/supportSession';
 import { useAuth } from './AuthContext';
 import { useOptionalTheme } from './ThemeContext';
 
@@ -121,8 +122,10 @@ export function adjustBrightness(hex, percent) {
 
 export function GoalLevelsProvider({ children, seedLevels = null, seedAppearance = null }) {
     const { isAuthenticated, user } = useAuth();
-    // Completed-goal colours: a seeded fractal (the landing preview) carries its owner's.
-    const preferences = seedAppearance || user?.preferences;
+    const supportSession = useSupportSession();
+    // Completed-goal colours: a seeded fractal (the landing preview) carries its owner's,
+    // and a support session the viewed account's.
+    const preferences = seedAppearance || (supportSession ? supportSession.target?.preferences : user?.preferences);
     const queryClient = useQueryClient();
     const userId = user?.id || null;
     // When seeded (e.g. the public landing page), use the provided levels directly

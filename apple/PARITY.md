@@ -128,6 +128,7 @@ Before building or changing an iPhone screen or overlay:
 | `/:rootId/analytics` | in progress | Analytics |
 | `/:rootId/notes` | native | Notes |
 | `/:rootId/logs` | web only | Logs (admin) |
+| `/admin` (support sessions) | web only | Admin: viewing another account (`client/src/support/`) |
 | `/:rootId/session/:sessionId` | native | Session Detail |
 | `/:rootId/create-session` | in progress | Create Session |
 | `/:rootId/manage-session-templates` | in progress | Templates |

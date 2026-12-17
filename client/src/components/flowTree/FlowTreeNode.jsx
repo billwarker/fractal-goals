@@ -9,6 +9,7 @@ import { useTimezone } from '../../contexts/TimezoneContext';
 import { getISOYMDInTimezone } from '../../utils/dateUtils';
 import { describeGoalDue } from '../../utils/goalDueFormat';
 import { getAgeLabel } from '../../utils/goalTiming';
+import { useCanEdit } from '../../support/supportSession';
 import styles from '../../FlowTree.module.css';
 
 const hiddenHandleStyle = {
@@ -65,7 +66,8 @@ function GoalTiming({ timingLabel, deadline, today, isHierarchyLayout }) {
 }
 
 function AddChildButton({ data, as = 'div' }) {
-    if (!data.onAddChild || !data.childTypeName) return null;
+    const canEdit = useCanEdit();
+    if (!canEdit || !data.onAddChild || !data.childTypeName) return null;
     const Component = as;
 
     const button = (

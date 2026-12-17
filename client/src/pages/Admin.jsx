@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { ACCOUNT_TIERS, DEFAULT_ACCOUNT_TIER } from '../constants/accountTiers';
 import BetaSignupsPanel from '../components/admin/BetaSignupsPanel';
 import LiveDemoPanel from '../components/admin/LiveDemoPanel';
@@ -18,6 +18,7 @@ import { copyText } from '../platform';
 import Button from '../components/atoms/Button';
 import Input from '../components/atoms/Input';
 import Select from '../components/atoms/Select';
+import { useSupportSessionControls } from '../support/SupportBanner';
 import styles from './Admin.module.css';
 
 const ADMIN_USERS_KEY = ['admin', 'users'];
@@ -437,14 +438,16 @@ function UserActionsModal({ user, isOpen, onClose, onAction, isPending, generate
 }
 function UserRow({ user, onActions }) {
     const [expanded, setExpanded] = useState(false);
-    const navigate = useNavigate();
     const resources = user.resources || Object.keys(user.usage || {});
     const labels = user.labels || {};
     const storage = user.storage || {};
     const storageLimit = storage.limit_bytes ?? user.storage_limit_bytes;
     const storagePercent = storageLimit ? Math.min(100, Math.round((storage.used_bytes / storageLimit) * 100)) : 100;
+    const { enter: enterSupportSession } = useSupportSessionControls();
     const openFractal = (rootId, mode) => {
-        navigate(`/${rootId}/goals?admin_user_id=${user.id}&admin_mode=${mode}`);
+        enterSupportSession({ userId: user.id, rootId, mode }).catch((error) => {
+            notify.error(`Could not open the account: ${formatError(error)}`);
+        });
     };
     return (
         <>

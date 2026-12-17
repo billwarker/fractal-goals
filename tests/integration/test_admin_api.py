@@ -1091,44 +1091,6 @@ def test_non_admin_cannot_call_admin_user_actions(authed_client, test_user):
 
 
 @pytest.mark.integration
-def test_admin_read_only_and_read_write_fractal_access(client, db_session, admin_user, test_user, sample_ultimate_goal):
-    headers = auth_headers_for(admin_user)
-    root_id = sample_ultimate_goal.id
-
-    get_response = client.get(
-        f'/api/{root_id}/goals?admin_user_id={test_user.id}&admin_mode=read_only',
-        headers=headers,
-    )
-    assert get_response.status_code == 200
-
-    write_response = client.post(
-        f'/api/{root_id}/goals?admin_user_id={test_user.id}&admin_mode=read_only',
-        headers=headers,
-        data=json.dumps({'name': 'Blocked', 'type': 'LongTermGoal'}),
-        content_type='application/json',
-    )
-    assert write_response.status_code == 403
-
-    write_ok_response = client.post(
-        f'/api/{root_id}/goals?admin_user_id={test_user.id}&admin_mode=read_write',
-        headers=headers,
-        data=json.dumps({'name': 'Allowed', 'type': 'LongTermGoal'}),
-        content_type='application/json',
-    )
-    assert write_ok_response.status_code == 201
-
-    rows = db_session.query(AdminAuditEvent).filter_by(
-        actor_user_id=admin_user.id,
-        target_user_id=test_user.id,
-        action='support_access',
-    ).all()
-    assert [(row.event_metadata['method'], row.event_metadata['mode']) for row in rows] == [
-        ('GET', 'read_only'),
-        ('POST', 'read_write'),
-    ]
-
-
-@pytest.mark.integration
 def test_storage_limit_blocks_large_note(authed_client, db_session, test_user, sample_ultimate_goal):
     test_user.storage_limit_bytes = 1
     db_session.commit()

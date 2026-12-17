@@ -10,6 +10,7 @@
  * property the server keeps; utils/__tests__/trackingPlan.test.js checks call sites.
  */
 import { telemetryApi } from './api';
+import { getSupportSession } from '../support/supportSession';
 import { logDebug } from './logger';
 import { browserPrivacySignal, telemetryDebugEnabled } from './privacySignals';
 import { isOnline } from '../offline/connectivity';
@@ -131,7 +132,8 @@ export function setTelemetryEnabled(nextEnabled) {
 }
 
 export function trackEvent(name, { path = null, rootId = null, props = null } = {}) {
-    if (!enabled) return;
+    // An admin viewing another account isn't that account's usage, nor the admin's own.
+    if (!enabled || getSupportSession()) return;
     if (queue.length >= MAX_QUEUE_LENGTH) {
         queue.shift();
     }

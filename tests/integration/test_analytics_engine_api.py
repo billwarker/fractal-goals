@@ -6,6 +6,7 @@ from config import config
 from models import Session, User
 from services.feature_flag_service import FeatureFlagService
 from tests.conftest import session_headers_for
+from tests.integration.test_support_access import support_headers
 
 
 def _auth_headers_for(user):
@@ -120,9 +121,8 @@ def test_admin_read_only_support_can_run_user_wide_analytics_but_not_write_profi
     ))
     db_session.commit()
 
-    headers = _auth_headers_for(admin)
-    query_string = f'admin_user_id={test_user.id}&admin_mode=read_only'
-    run_response = client.post(f'/api/analytics/query/run?{query_string}', json={
+    headers = support_headers(client, admin, test_user)
+    run_response = client.post('/api/analytics/query/run', json={
         "query_spec": {
             "version": 1,
             "dataset": "sessions",
@@ -133,7 +133,7 @@ def test_admin_read_only_support_can_run_user_wide_analytics_but_not_write_profi
     assert run_response.status_code == 200
     assert run_response.get_json()["rows"] == [{"name": "Support Visible Session"}]
 
-    create_response = client.post(f'/api/analytics/query-profiles?{query_string}', json={
+    create_response = client.post('/api/analytics/query-profiles', json={
         "name": "Should Not Save",
         "query_spec": {"version": 1, "dataset": "sessions", "fields": ["name"]},
     }, headers=headers)

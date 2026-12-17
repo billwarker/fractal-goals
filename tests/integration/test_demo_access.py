@@ -176,10 +176,10 @@ class TestDemoAccess:
             response = client.get(f'/api/{demo_root.id}/goals', headers={'Authorization': f'Bearer {token}'})
             assert response.status_code == 401
 
-    def test_cannot_borrow_admin_support_mode(self, client, demo_headers, demo_root, admin_owner):
+    def test_cannot_borrow_admin_support_mode(self, client, demo_headers, demo_root):
         response = client.get(
-            f'/api/{demo_root.id}/goals?admin_user_id={admin_owner.id}&admin_mode=read_write',
-            headers=demo_headers,
+            f'/api/{demo_root.id}/goals',
+            headers={**demo_headers, 'X-Support-Session': str(uuid.uuid4())},
         )
         assert response.status_code == 403
 

@@ -358,3 +358,8 @@
         padding: 10px 0;
     }
 }
+
+.supportBadge {
+    margin-left: var(--spacing-xs);
+    vertical-align: middle;
+}

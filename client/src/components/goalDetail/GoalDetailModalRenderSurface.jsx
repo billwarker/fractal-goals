@@ -20,6 +20,7 @@ import GoalHeader from '../goals/GoalHeader';
 import GoalUncompletionModal from '../goals/GoalUncompletionModal';
 import GoalViewMode from '../goals/GoalViewMode';
 import LoadingState from '../common/LoadingState';
+import { useCanEdit } from '../../support/supportSession';
 import GoalDetailModalFooter from './GoalDetailModalFooter';
 import GoalDetailModalPortal from './GoalDetailModalPortal';
 import styles from '../GoalDetailModal.module.css';
@@ -224,7 +225,10 @@ function GoalDetailModalRenderSurface({
     // Pictures, video and audio for the completion note, saved to the user's cloud storage.
     const completionAttachments = useAttachmentDraft(rootId);
     const resetCompletionAttachments = completionAttachments.reset;
+    const canEdit = useCanEdit();
     const sequenceChoice = useSequenceCompletionChoice({ rootId, goalId, goal, viewState, readOnly });
+    // A snapshot (readOnly) or a read-only viewer (the demo, admin read-only support) shows no edit actions.
+    const editLocked = readOnly || !canEdit;
     useEffect(() => {
         if (viewState !== 'complete-confirm') {
             setCompletionNoteDraft('');
@@ -337,7 +341,7 @@ function GoalDetailModalRenderSurface({
                             <GoalCompletionNotePrompt rootId={rootId} goalId={goalId} onWrite={() => setViewState('completion-note')} />
                         </Suspense>
                     ) : null}
-                    {!readOnly && mode !== 'create' && goalId && levelConfig?.uses_reviews ? (
+                    {!editLocked && mode !== 'create' && goalId && levelConfig?.uses_reviews ? (
                         <Suspense fallback={<div aria-busy="true" />}>
                             <GoalReviewPrompt rootId={rootId} goal={goal} goalId={goalId} onReview={() => openReview(null)} />
                         </Suspense>
@@ -361,7 +365,7 @@ function GoalDetailModalRenderSurface({
                         activityDefinitions={readOnly ? (readOnlyAssociatedActivities || []) : activityDefinitions}
                         conditionSnapshot={conditionSnapshot}
                         portalTarget={portalTarget}
-                        onCompleteNow={readOnly || isPaused || !onToggleCompletion ? undefined : () => setViewState('complete-confirm')}
+                        onCompleteNow={editLocked || isPaused || !onToggleCompletion ? undefined : () => setViewState('complete-confirm')}
                         chartExpansion={chartExpansion}
                         treeData={treeData}
                         description={description}
@@ -547,7 +551,7 @@ function GoalDetailModalRenderSurface({
                     goalId={goalId}
                     hideComposer
                     readOnlyNotes={readOnlyNotes}
-                    onEditReview={readOnly ? undefined : openReview}
+                    onEditReview={editLocked ? undefined : openReview}
                 />
             </Suspense>
         );
@@ -561,7 +565,7 @@ function GoalDetailModalRenderSurface({
                     goalId={goalId}
                     editingNote={reviewNote}
                     onDone={finishReview}
-                    registerFooterAction={readOnly ? undefined : setSubViewFooterAction}
+                    registerFooterAction={editLocked ? undefined : setSubViewFooterAction}
                 />
             </Suspense>
         );
@@ -647,7 +651,7 @@ function GoalDetailModalRenderSurface({
         );
     }
 
-    const showGoalNoteComposer = !readOnly
+    const showGoalNoteComposer = !editLocked
         && viewState === 'goal-notes'
         && mode !== 'create'
         && Boolean(rootId && goalId)
@@ -658,22 +662,22 @@ function GoalDetailModalRenderSurface({
         && !(needsLevelPicker && selectedChildType === null);
     const showEditFooter = viewState === 'goal'
         && mode !== 'create'
-        && !readOnly
+        && !editLocked
         && isEditing;
     const showDetailFooter = viewState === 'goal'
         && mode !== 'create'
-        && !readOnly
+        && !editLocked
         && !isEditing;
     const showActivitiesFooter = viewState === 'goal-activities'
         && mode !== 'create'
-        && !readOnly
+        && !editLocked
         && Boolean(activitiesAssociateAction);
     const showCompletionConfirmFooter = (viewState === 'complete-confirm' || viewState === 'uncomplete-confirm')
         && mode !== 'create'
-        && !readOnly;
+        && !editLocked;
     const showOptionsFooter = (viewState === 'goal-options' || viewState === 'goal-review' || viewState === 'completion-note')
         && mode !== 'create'
-        && !readOnly;
+        && !editLocked;
     const completionConfirmAccentColor = viewState === 'uncomplete-confirm' ? completedColor : goalColor;
     const completionConfirmTextColor = viewState === 'uncomplete-confirm' ? completedTextColor : textColor;
     const isAssociationFlowActive = isActivitiesAssociationMode;

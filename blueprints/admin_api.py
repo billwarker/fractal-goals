@@ -5,6 +5,7 @@ import io
 import logging
 
 from blueprints.api_utils import get_db_session, internal_error, parse_optional_pagination
+from blueprints.admin_support_api import register_support_session_routes
 from blueprints.auth_api import token_required
 from blueprints.idempotency import purge_expired_idempotency_records
 from services.admin_service import AdminService
@@ -63,14 +64,14 @@ def get_admin_summary(current_user):
         db_session.close()
 
 
-def _usage_read(current_user, read, failure_message):
-    """Admin-only usage reads share one database boundary."""
+def _usage_read(current_user, read, failure_message, service_class=AdminUsageService):
+    """Admin-only usage reads and support sessions share one database boundary."""
     db_session = get_db_session()
     try:
         _, response = _admin_service_or_response(current_user, db_session)
         if response:
             return response
-        payload, error, status = read(AdminUsageService(db_session))
+        payload, error, status = read(service_class(db_session))
         if error:
             return jsonify({"error": error}), status
         return jsonify(payload), status
@@ -778,3 +779,6 @@ def revoke_invite_key(current_user, invite_id):
         return internal_error(logger, "Error revoking invite key")
     finally:
         db_session.close()
+
+
+register_support_session_routes(admin_bp, _usage_read)

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../contexts/AuthContext';
+import { useSupportSession } from '../support/supportSession';
 import { calculatePausedSeconds } from '../hooks/useSessionDuration';
 import { useActiveSession } from '../hooks/useSessionQueries';
 import { queryKeys } from '../hooks/queryKeys';
@@ -59,16 +60,18 @@ export default function NativeShellBridge({ onOpenSettings }) {
     });
     useEffect(() => onAppMenu((id) => choose(id)), []);
 
+    // A support session's sessions and reminders are the viewed account's, not this device owner's.
+    const supportSession = useSupportSession();
     useEffect(() => {
-        void showSessionTimer(timerSession(activeSession, rootId));
-    }, [activeSession, rootId]);
+        void showSessionTimer(supportSession ? null : timerSession(activeSession, rootId));
+    }, [activeSession, rootId, supportSession]);
     useEffect(() => () => void showSessionTimer(null), []);
 
     const wanted = useSyncExternalStore(subscribeReminders, remindersOn);
     const upcoming = useQuery({
         queryKey: queryKeys.upcomingReminders(user?.id),
         queryFn: async () => (await syncApi.getUpcomingReminders(Intl.DateTimeFormat().resolvedOptions().timeZone)).data,
-        enabled: Boolean(wanted && user?.id),
+        enabled: Boolean(wanted && user?.id && !supportSession),
         refetchInterval: HOUR,
         staleTime: HOUR / 4,
     });

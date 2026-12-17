@@ -454,14 +454,14 @@
         "atoms/TrashIcon",
         "common/SessionTemplateNameBadge"
       ],
-      "webHash": "34999d423ebfabfe",
+      "webHash": "c47b61a861205cd6",
       "native": null,
       "coveredBy": "pages/CreateSessionTemplate",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 11,
-        "uncovered": 1
+        "total": 12,
+        "uncovered": 2
       },
       "enhancements": [],
       "deviations": [],
@@ -1162,7 +1162,7 @@
       "layer": "feature",
       "usedBy": 0,
       "imports": [],
-      "webHash": "81f211f2e71a39e0",
+      "webHash": "8122067f19af02f1",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -2966,7 +2966,7 @@
     "atoms/Badge": {
       "web": "client/src/components/atoms/Badge.jsx",
       "layer": "primitive",
-      "usedBy": 13,
+      "usedBy": 14,
       "imports": [],
       "webHash": "c43014dc596ec4db",
       "native": "FractalUI/Primitives/FGControls.swift#FGBadge",
@@ -5777,7 +5777,7 @@
         "contexts/TimezoneContext",
         "goals/GoalDueText"
       ],
-      "webHash": "6a8b3b2877303f00",
+      "webHash": "63c5b38f86ab0f4e",
       "native": "FractalUI/Goals/GoalsTreeView.swift#FlowTreeNode",
       "status": "partial",
       "verified": {
@@ -6401,7 +6401,7 @@
         "goals/GoalUncompletionModal",
         "goals/GoalViewMode"
       ],
-      "webHash": "823fdfe9c6b7e871",
+      "webHash": "7004ee58d1e2eafa",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -6558,14 +6558,14 @@
         "common/ActivityTimeline",
         "contexts/GoalLevelsContext"
       ],
-      "webHash": "298df4a32da33dd7",
+      "webHash": "3abb26d0a9724f4f",
       "native": null,
       "coveredBy": "goalDetail/GoalActivityHeatmap",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 14,
-        "uncovered": 8
+        "total": 15,
+        "uncovered": 9
       },
       "enhancements": [],
       "deviations": [],
@@ -7295,7 +7295,7 @@
         "contexts/HeaderContext",
         "layout/NavigationSessionAction"
       ],
-      "webHash": "9cb9a049f34113bb",
+      "webHash": "960c2d3d3528cc31",
       "native": "FractalUI/Root/AppHeader.swift#AppHeader",
       "status": "partial",
       "recipes": [
@@ -7322,7 +7322,7 @@
       "imports": [
         "common/CompletionCheckBadge"
       ],
-      "webHash": "cafd9131ea2f9e00",
+      "webHash": "335a18f5cf14c531",
       "native": null,
       "coveredBy": "layout/NavigationHeader",
       "status": "partial",
@@ -7449,7 +7449,7 @@
       "imports": [
         "analytics/ChartJSWrapper"
       ],
-      "webHash": "f885a37933e8f240",
+      "webHash": "a8480d4f6e9abb4f",
       "native": null,
       "status": "web-only",
       "reason": "Admin logs stay on the web",
@@ -7467,16 +7467,17 @@
       "layer": "feature",
       "usedBy": 1,
       "imports": [
+        "atoms/Badge",
         "atoms/Linkify"
       ],
-      "webHash": "87aac47ec35ebe3f",
+      "webHash": "3c4d7eb84c55f13e",
       "native": null,
       "status": "web-only",
       "reason": "Admin logs stay on the web",
       "verified": null,
       "stateSummary": {
-        "total": 7,
-        "uncovered": 6
+        "total": 8,
+        "uncovered": 7
       },
       "enhancements": [],
       "deviations": [],
@@ -12352,7 +12353,7 @@
         "programs/ProgramSidebar",
         "programs/ProgramSvgIcons"
       ],
-      "webHash": "aa841c9779e5474b",
+      "webHash": "402e0e329c92cd91",
       "native": null,
       "coveredBy": "pages/ProgramCalendarPage",
       "status": "partial",
@@ -12361,7 +12362,7 @@
         {
           "id": "shows:showDaysGoals",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:104",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:111",
           "coveredBy": [
             "programs.days-view#navigator"
           ]
@@ -12369,7 +12370,7 @@
         {
           "id": "shows:scope === 'day'",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:112",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:119",
           "coveredBy": [
             "programs.day-pane#pane"
           ]
@@ -12377,7 +12378,7 @@
         {
           "id": "shows:dayBlockLabel",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:117",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:124",
           "coveredBy": [
             "programs.day-pane#pane"
           ]
@@ -12385,7 +12386,7 @@
         {
           "id": "shows:program && scope === 'day'",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:139",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:146",
           "coveredBy": [
             "programs.day-pane#pane"
           ]
@@ -12393,7 +12394,7 @@
         {
           "id": "shows:program && scope === 'day' (2)",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:167",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:174",
           "coveredBy": [
             "programs.day-pane#pane"
           ]
@@ -12401,7 +12402,7 @@
         {
           "id": "shows:program && scope !== 'day' && activeView === 'details'",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:171",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:178",
           "coveredBy": [
             "programs.sidebar"
           ]
@@ -12409,7 +12410,7 @@
         {
           "id": "shows:program && scope !== 'day' && activeView === 'details' && (onCreateBloc…",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:184",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:191",
           "coveredBy": [
             "programs.sidebar"
           ]
@@ -12417,7 +12418,7 @@
         {
           "id": "shows:onCreateBlock",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:186",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:193",
           "coveredBy": [
             "programs.sidebar"
           ]
@@ -12425,7 +12426,7 @@
         {
           "id": "shows:onCreateEvent",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:192",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:199",
           "coveredBy": [
             "programs.sidebar"
           ]
@@ -12433,7 +12434,7 @@
         {
           "id": "shows:program && activeView === 'goals'",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:201",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:208",
           "coveredBy": [
             "programs.goals",
             "programs.sidebar-goals"
@@ -12442,12 +12443,12 @@
         {
           "id": "shows:!program",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:220"
+          "source": "client/src/components/programs/ProgramSidePane.jsx:227"
         },
         {
           "id": "shows:(!contextDate || contextDate >= today)",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:224",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:231",
           "coveredBy": [
             "programs.sidebar"
           ]
@@ -16338,9 +16339,10 @@
         "atoms/ModalBackdrop",
         "atoms/Select",
         "common/LoadingState",
-        "contexts/AuthContext"
+        "contexts/AuthContext",
+        "support/SupportBanner"
       ],
-      "webHash": "5ef92aaf2134e156",
+      "webHash": "c569aa72e27e5532",
       "native": null,
       "status": "web-only",
       "reason": "Not part of the signed-in phone app",
@@ -16453,7 +16455,7 @@
         "modals/TemplateBuilderModal",
         "offline/OutboxContext"
       ],
-      "webHash": "0032a59b78b31843",
+      "webHash": "4e0131c8117d8ba2",
       "native": "FractalUI/Activities/TemplatesView.swift#TemplatesView",
       "status": "partial",
       "recipes": [
@@ -16467,8 +16469,8 @@
         "date": "2026-11-30"
       },
       "stateSummary": {
-        "total": 3,
-        "uncovered": 2
+        "total": 5,
+        "uncovered": 4
       },
       "enhancements": [],
       "deviations": [],
@@ -16578,7 +16580,7 @@
         "logs/LogsList",
         "modals/DeleteConfirmModal"
       ],
-      "webHash": "777f5504ff3486ab",
+      "webHash": "475983a2665ae3ab",
       "native": null,
       "status": "web-only",
       "reason": "Not part of the signed-in phone app",

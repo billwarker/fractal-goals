@@ -5,7 +5,7 @@ from services.goal_activity_heatmap import (
     aggregate_goal_days, local_day_bounds, parse_heatmap_options, utc_datetime,
 )
 
-from models import Goal, GoalLevel, validate_root_goal
+from models import EventLog, Goal, GoalLevel, validate_root_goal
 from services.goal_loading import load_fractal_goals_for_serialization
 from services.goal_type_utils import get_canonical_goal_type
 from services.serializers import (
@@ -18,6 +18,10 @@ from services.serializers import (
 )
 from services.session_runtime import get_session_template_color, get_session_template_name
 from services.service_types import JsonDict, ServiceResult
+
+# Timeline entries come from the entities themselves; these are the event-log
+# names that record who made them, where the two differ.
+SUPPORT_LOGGED_EVENT_TYPES = {'activity.completed': 'activity_instance.completed'}
 
 
 GOAL_TIMELINE_TYPES = {
@@ -82,6 +86,25 @@ class GoalTimelineService:
             root_id, goal_id, current_user_id,
             limit=max(1, min(int(limit or 50), 200)), **kwargs,
         )
+
+    def _mark_support_changes(self, root_id, entries):
+        """Flag entries an admin support session made; owners learn only that it was support."""
+        entity_ids = {entry['entity_id'] for entry in entries if entry.get('entity_id')}
+        if not entity_ids:
+            return
+        rows = self.db_session.query(EventLog.id, EventLog.entity_id, EventLog.event_type).filter(
+            EventLog.root_id == root_id,
+            EventLog.support_session_id.isnot(None),
+            EventLog.entity_id.in_(entity_ids),
+        ).all()
+        if not rows:
+            return
+        logged = {(row.entity_id, row.event_type) for row in rows}
+        log_ids = {row.id for row in rows}
+        for entry in entries:
+            logged_type = SUPPORT_LOGGED_EVENT_TYPES.get(entry['event_type'], entry['event_type'])
+            if (entry.get('entity_id'), logged_type) in logged or entry['id'].split(':', 1)[-1] in log_ids:
+                entry['changed_by_support'] = True
 
     def get_goal_activity_heatmap(
         self, root_id, goal_id, current_user_id, *,
@@ -505,6 +528,8 @@ class GoalTimelineService:
         if not summary_only:
             entries.sort(key=lambda item: item['timestamp'] or '', reverse=True)
         sliced = entries[:limit] if limit is not None else entries
+        if not summary_only:
+            self._mark_support_changes(root_id, sliced)
         return {
             'entries': sliced,
             'available_types': sorted(GOAL_TIMELINE_TYPES),

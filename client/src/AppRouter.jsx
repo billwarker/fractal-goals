@@ -31,6 +31,8 @@ const LegalAcceptanceModal = lazyWithRetry(() => import('./components/modals/Leg
 import ComponentErrorBoundary from './components/ui/ComponentErrorBoundary';
 import RouteFallback from './components/common/RouteFallback';
 import FractalRoutes from './FractalRoutes';
+import SupportBanner from './support/SupportBanner';
+import { useSupportSession } from './support/supportSession';
 
 import { usePageTitle } from './hooks/usePageTitle';
 import { usePageViewTelemetry } from './hooks/usePageViewTelemetry';
@@ -66,10 +68,9 @@ function App() {
     const [isAgentChatOpen, setIsAgentChatOpen] = useState(false);
     const [hasOpenedAgentChat, setHasOpenedAgentChat] = useState(false);
     const isMobile = useIsMobile();
+    // Onboarding is the signed-in account's; a support session shows another account's fractals.
+    const supportSession = useSupportSession();
     const [navHeight, setNavHeight] = useState(() => (location.pathname === '/' ? 0 : (isMobile ? 56 : 60)));
-    const adminParams = new URLSearchParams(location.search);
-    const adminMode = adminParams.get('admin_mode');
-    const adminUserId = adminParams.get('admin_user_id');
     const redirectDeprecatedLandingRoute = location.pathname === '/landing' || (
         location.pathname === LANDING_PREVIEW_PATH && !isLandingPreviewPath(location.pathname)
     );
@@ -301,18 +302,11 @@ function App() {
                     )}
                 </Suspense>
 
-                {!showSelectionPage && !showLandingPage && isAuthenticated && <GettingStartedChecklist />}
+                {!showSelectionPage && !showLandingPage && isAuthenticated && !supportSession && <GettingStartedChecklist />}
 
-                {((adminUserId && adminMode) || appEnvironment !== 'production') && (
+                {(supportSession || appEnvironment !== 'production') && (
                     <div className={styles.cornerIndicators}>
-                        {adminUserId && adminMode && (
-                            <div
-                                className={`${styles.adminModeBadge} ${adminMode === 'read_only' ? styles.adminModeReadOnly : styles.adminModeReadWrite}`}
-                                role="status"
-                            >
-                                Admin {adminMode === 'read_only' ? 'read-only' : 'read-write'} access
-                            </div>
-                        )}
+                        <SupportBanner />
                         {appEnvironment !== 'production' && (
                             <div className={`env-indicator ${appEnvironment} ${styles.cornerEnvIndicator}`}>
                                 {appEnvironment}

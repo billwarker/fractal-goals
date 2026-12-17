@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { agentApi } from '../../utils/api';
+import { useSupportSession } from '../../support/supportSession';
 import { queryKeys } from '../../hooks/queryKeys';
 import { FEATURE_FLAGS, isFeatureEnabled, useFeatureFlags } from '../../hooks/useFeatureFlags';
 
@@ -25,9 +26,12 @@ const changedRootQueryKeys = (rootId) => [
 export function AgentChangeSubscription({ rootId, authenticated }) {
     const queryClient = useQueryClient();
     const { flags } = useFeatureFlags({ enabled: authenticated });
+    // Agents act as the signed-in account; a support session's fractal isn't theirs.
+    const supportSession = useSupportSession();
     const enabled = Boolean(
         authenticated
         && rootId
+        && !supportSession
         && (
             isFeatureEnabled(flags, FEATURE_FLAGS.aiAgentConnectors)
             || isFeatureEnabled(flags, FEATURE_FLAGS.aiAgentEmbedded)

@@ -46,6 +46,7 @@ def setup_event_logging():
                         payload=evt.data,
                         source=evt.source or 'system',
                         event_id=evt.id,
+                        support_session_id=evt.support_session_id,
                         timestamp=evt.timestamp
                     )
                     db_session.add(log_entry)

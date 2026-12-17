@@ -126,20 +126,22 @@ function TemplateCard({ template, onEdit, onDelete, onDuplicate, onArchiveToggle
                         </IconButton>
                     </Tooltip>
                 )}
-                <Tooltip label="Delete template" portal>
-                    <IconButton
-                        size="sm"
-                        variant="subtle"
-                        aria-label="Delete"
-                        className={styles.deleteAction}
-                        onClick={(event) => {
-                            event.stopPropagation();
-                            onDelete(template);
-                        }}
-                    >
-                        <TrashIcon size={15} />
-                    </IconButton>
-                </Tooltip>
+                {onDelete && (
+                    <Tooltip label="Delete template" portal>
+                        <IconButton
+                            size="sm"
+                            variant="subtle"
+                            aria-label="Delete"
+                            className={styles.deleteAction}
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                onDelete(template);
+                            }}
+                        >
+                            <TrashIcon size={15} />
+                        </IconButton>
+                    </Tooltip>
+                )}
             </div>
         </div>
     );

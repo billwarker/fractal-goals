@@ -96,6 +96,7 @@ function TimelineItem({ item, rootId, timezone, currentGoal = null }) {
                             {card.levelBadge.label}
                         </span>
                     )}
+                    {card.changedBySupport && <Badge size="sm" variant="info">Changed by support</Badge>}
                 </div>
                 {(card.contextText || card.duration) && (
                     <div className={styles.subtitle}>
