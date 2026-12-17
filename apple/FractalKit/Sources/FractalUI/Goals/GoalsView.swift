@@ -3,16 +3,22 @@ import FractalDesign
 import FractalDomain
 import FractalFeatures
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
+#endif
 
 /// The Goals page in hierarchy mode, phones' default (pages/FractalGoals.jsx): the options bar over the
 /// goal tree, which is drawn as FlowTree.jsx draws it, fitted to the screen and then pinched and panned.
 struct GoalsView: View {
     /// The bottom safe-area inset: the geometry's, or the window's where a parent ignores the safe area.
     static func bottomInset(_ box: GeometryProxy) -> CGFloat {
+        #if canImport(UIKit)
         let window = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows).first(where: \.isKeyWindow)?.safeAreaInsets.bottom ?? 0
         return max(box.safeAreaInsets.bottom, window)
+        #else
+        return box.safeAreaInsets.bottom
+        #endif
     }
 
     static let openRise: CGFloat = 4 // web: client/src/components/atoms/Modal.module.css scaleIn
