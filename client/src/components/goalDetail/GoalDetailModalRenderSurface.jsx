@@ -227,7 +227,7 @@ function GoalDetailModalRenderSurface({
     const resetCompletionAttachments = completionAttachments.reset;
     const canEdit = useCanEdit();
     const sequenceChoice = useSequenceCompletionChoice({ rootId, goalId, goal, viewState, readOnly });
-    // A snapshot (readOnly) or a read-only viewer (the demo, admin read-only support) shows no edit actions.
+    // A snapshot (readOnly) or an admin's read-only support session shows no edit actions.
     const editLocked = readOnly || !canEdit;
     useEffect(() => {
         if (viewState !== 'complete-confirm') {

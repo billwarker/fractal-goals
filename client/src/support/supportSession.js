@@ -4,7 +4,6 @@
 // account, and a read-only session refuses writes before they leave the browser.
 // It lives in this tab's sessionStorage, never the URL, so navigation can't drop it.
 import { useSyncExternalStore } from 'react';
-import { isDemoMode } from '../demo/demoMode';
 
 export const SUPPORT_SESSION_HEADER = 'X-Support-Session';
 export const SUPPORT_WRITE_BLOCKED_EVENT = 'support:write_blocked';
@@ -72,10 +71,12 @@ export function useSupportSession() {
     return useSyncExternalStore(subscribeSupportSession, getSupportSession, () => null);
 }
 
-/** False wherever writes are refused: the live demo, or a read-only support session. */
+/**
+ * False in a read-only support session, which hides create and edit controls. The live
+ * demo keeps them: trying one there is how a visitor meets its sign-up prompt.
+ */
 export function useCanEdit() {
-    const current = useSupportSession();
-    return !isDemoMode() && current?.mode !== 'read_only';
+    return useSupportSession()?.mode !== 'read_only';
 }
 
 // Routes that are always the admin's own: their account, admin tools, and telemetry

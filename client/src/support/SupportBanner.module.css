@@ -3,13 +3,13 @@
     display: flex;
     align-items: center;
     gap: var(--spacing-sm);
-    padding: 6px 6px 6px 12px;
+    padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs) var(--spacing-md);
     border-radius: var(--border-radius-sm);
     font-size: var(--font-size-2xs);
     font-weight: 600;
     font-family: var(--font-family-mono);
     letter-spacing: 0.5px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-md);
     color: var(--color-text-inverse);
     pointer-events: auto;
 }
@@ -33,7 +33,7 @@
 }
 
 .exit {
-    padding: 2px 8px;
+    padding: var(--spacing-2xs) var(--spacing-sm);
     border: 1px solid currentColor;
     border-radius: var(--border-radius-sm);
     color: inherit;

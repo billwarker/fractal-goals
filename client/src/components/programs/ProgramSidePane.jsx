@@ -17,7 +17,7 @@ import ProgramOverview from './ProgramOverview';
 import { ProgramPlusIcon } from './ProgramSvgIcons';
 import styles from './ProgramSidePane.module.css';
 
-/** Hidden from read-only viewers (the demo, an admin's read-only support session). */
+/** Hidden in an admin's read-only support session. */
 function CreateProgramButton({ className, onClick }) {
     const canEdit = useCanEdit();
     return canEdit ? <Button unstyled className={className} onClick={onClick}>New Program</Button> : null;
