@@ -309,6 +309,27 @@ describe('FlowTree', () => {
         }));
     });
 
+    it('names the scoped program when its scope leaves no goals visible', () => {
+        render(
+            <FlowTree
+                treeData={{
+                    id: 'root-1',
+                    name: 'Root Goal',
+                    type: 'UltimateGoal',
+                    children: [],
+                }}
+                evidenceGoalIds={new Set()}
+                viewSettings={{ hideInactiveGoals: true }}
+                scopedProgramName="Winter woodshed"
+                onNodeClick={vi.fn()}
+                onAddChild={vi.fn()}
+            />
+        );
+
+        expect(screen.getByRole('status')).toHaveTextContent('No visible goals in Winter woodshed');
+        expect(screen.getByRole('status')).toHaveTextContent('Show inactive or completed goals, or associate goals with this program.');
+    });
+
     it('shows an empty state when hiding inactive goals removes every goal', () => {
         render(
             <FlowTree

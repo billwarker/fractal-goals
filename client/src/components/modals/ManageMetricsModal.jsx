@@ -11,6 +11,7 @@ import { formatError } from '../../utils/mutationNotify';
 import notify from '../../utils/notify';
 import Button from '../atoms/Button';
 import IconButton from '../atoms/IconButton';
+import Tooltip from '../atoms/Tooltip';
 import Input from '../atoms/Input';
 import Modal from '../atoms/Modal';
 import ModalBody from '../atoms/ModalBody';
@@ -262,26 +263,28 @@ function ManageMetricsModal({ isOpen, onClose, rootId }) {
                                                         </div>
                                                     </div>
                                                     <div className={styles.metricActions}>
-                                                        <IconButton
-                                                            variant="subtle"
-                                                            size="sm"
-                                                            className={styles.rowActionButton}
-                                                            aria-label="Copy"
-                                                            title="Copy metric"
-                                                            onClick={(e) => { e.stopPropagation(); handleCopy(m); }}
-                                                        >
-                                                            <CopyIcon size={13} />
-                                                        </IconButton>
-                                                        <IconButton
-                                                            variant="subtle"
-                                                            size="sm"
-                                                            className={`${styles.rowActionButton} ${styles.deleteActionButton}`}
-                                                            aria-label="Delete"
-                                                            title="Delete metric"
-                                                            onClick={(e) => { e.stopPropagation(); setMetricToDelete(m); }}
-                                                        >
-                                                            <TrashIcon size={13} />
-                                                        </IconButton>
+                                                        <Tooltip label="Copy metric" portal>
+                                                            <IconButton
+                                                                variant="subtle"
+                                                                size="sm"
+                                                                className={styles.rowActionButton}
+                                                                aria-label="Copy"
+                                                                onClick={(e) => { e.stopPropagation(); handleCopy(m); }}
+                                                            >
+                                                                <CopyIcon size={13} />
+                                                            </IconButton>
+                                                        </Tooltip>
+                                                        <Tooltip label="Delete metric" portal>
+                                                            <IconButton
+                                                                variant="subtle"
+                                                                size="sm"
+                                                                className={`${styles.rowActionButton} ${styles.deleteActionButton}`}
+                                                                aria-label="Delete"
+                                                                onClick={(e) => { e.stopPropagation(); setMetricToDelete(m); }}
+                                                            >
+                                                                <TrashIcon size={13} />
+                                                            </IconButton>
+                                                        </Tooltip>
                                                     </div>
                                                 </div>
                                                 <div className={styles.metricBottom}>

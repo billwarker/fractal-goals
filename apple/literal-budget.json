@@ -1,6 +1,6 @@
 {
   "about": "Hand-set sizes and colours per FractalUI file (apple/scripts/check-native-literals.mjs). Budgets only fall.",
-  "total": 1039,
+  "total": 1011,
   "files": {
     "apple/FractalKit/Sources/FractalUI/Activities/ActivitiesView.swift": 16,
     "apple/FractalKit/Sources/FractalUI/Activities/ActivitySheets.swift": 23,
@@ -25,7 +25,7 @@
     "apple/FractalKit/Sources/FractalUI/Goals/GoalFormView.swift": 25,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalTimelineView.swift": 36,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalsTreeView.swift": 10,
-    "apple/FractalKit/Sources/FractalUI/Goals/GoalsView.swift": 46,
+    "apple/FractalKit/Sources/FractalUI/Goals/GoalsView.swift": 19,
     "apple/FractalKit/Sources/FractalUI/Notes/NoteCardView.swift": 47,
     "apple/FractalKit/Sources/FractalUI/Notes/NotesFilterPane.swift": 27,
     "apple/FractalKit/Sources/FractalUI/Notes/NotesView.swift": 37,
@@ -43,7 +43,7 @@
     "apple/FractalKit/Sources/FractalUI/SessionDetail/SessionNotes.swift": 33,
     "apple/FractalKit/Sources/FractalUI/SessionDetail/SessionSidePane.swift": 31,
     "apple/FractalKit/Sources/FractalUI/SessionDetail/SessionTagEditor.swift": 3,
-    "apple/FractalKit/Sources/FractalUI/Sessions/ActivityCardView.swift": 25,
+    "apple/FractalKit/Sources/FractalUI/Sessions/ActivityCardView.swift": 24,
     "apple/FractalKit/Sources/FractalUI/Sessions/CreateSessionView.swift": 42,
     "apple/FractalKit/Sources/FractalUI/Sessions/SessionsFilterPane.swift": 16,
     "apple/FractalKit/Sources/FractalUI/Sessions/SessionsView.swift": 38,

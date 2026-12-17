@@ -698,9 +698,25 @@ System loads storage from its own `GET /api/admin/usage/storage` and warns when 
 job has no success in 48 hours (`data_retention_state` / `analytics_export_state`). The export job applies
 the BigQuery dedupe and reporting views in `services/analytics_views.sql` after each run. The funnel splits
 into a public stage (independent counts) and a cohort stage (the window's sign-ups), rating steps only
-within a stage. See [Audit fixes](planning/analytics-audit-fixes-2026-11.md). Admin support access is explicit
-and scoped; it is not unrestricted impersonation. Operational event history is retained for
-admin analytics and export according to the documented retention controls.
+within a stage. See [Audit fixes](planning/analytics-audit-fixes-2026-11.md). Operational event history is
+retained for admin analytics and export according to the documented retention controls.
+
+Support access (plan `planning/admin-support-access-2026-12.md`): an admin views another account as its owner
+through an explicit, scoped support session, not unrestricted impersonation. Admin → Users → Read/Write starts
+one (`POST /api/admin/support-sessions`, `services/admin_support_service.py`, table `admin_support_sessions`,
+8 h, ended by Exit); the client keeps it in this tab's sessionStorage (`client/src/support/supportSession.js`)
+and names it in the `X-Support-Session` header on every request except `/api/auth/` and `/api/admin/`.
+`token_required` hands such requests to `blueprints/support_access.py`, which serves them as the **viewed
+user** (so user-wide reads such as goal levels and the fractal list match the owner's) unless the blueprint is
+in `SUPPORT_DENIED_BLUEPRINTS` (account, auth, devices, storage, sync, agents, telemetry, admin); a root in the
+path or `?root_id=` must be the target's; read-only sessions refuse writes. Audit rows: one at start, one at
+end, one per write (`support_write`); reads add none. Events made in a session carry `support_session_id`
+(`services/events.py` → `event_logs.support_session_id`), and owners see only `changed_by_support` in logs
+and the goal timeline. Client: entering and leaving clear the query cache; while a session is open there is
+no outbox, persisted cache, service worker, AI agent, onboarding or native reminders; `SupportBanner` names
+the account with Exit; `useCanEdit()` hides create/edit controls in read-only and the request guard blocks
+the rest. The viewed account's saved Goals views and completed colours come with the session.
+`tests/integration/test_support_access.py` walks the URL map so every protected route is classified.
 The Logs page (admin-only route) reads owner-scoped event history; only admins can clear a fractal's
 complete log history, after explicit confirmation regardless of filters. `useLogsData` owns that
 mutation and invalidates paginated and infinite history and the activity chart through the shared

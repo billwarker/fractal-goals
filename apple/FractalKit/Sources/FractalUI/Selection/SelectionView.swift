@@ -238,7 +238,10 @@ struct DeleteConfirmView: View {
                  primaryAction: {
                      working = true
                      Task {
-                         if await confirm() { dismiss() }
+                         if await confirm() {
+                             Haptics.destructive()
+                             dismiss()
+                         }
                          working = false
                      }
                  }) {

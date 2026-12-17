@@ -17,9 +17,10 @@ from services.user_service import UserService
 from services.data_export_service import DataExportService
 from services.demo_access_service import DemoAccessService
 from blueprints.demo_access import authorize_demo_request
+from blueprints.support_access import authorize_support_request, is_support_request
 from datetime import datetime, timezone
 
-from models import AdminAuditEvent, User, validate_root_goal
+from models import User
 from blueprints.api_utils import get_db_session, internal_error
 from blueprints.idempotency import IDEMPOTENCY_HEADER, idempotent
 from extensions import limiter
@@ -185,10 +186,10 @@ def token_required(f):
             current_user, error, status = service.get_current_user_for_token(token, audience=audience)
             if error:
                 return jsonify({'error': error}), status
-            # Enforced on the authenticated account before the admin-support
-            # id swap below, so a forced admin cannot sidestep the gate via
-            # impersonation and an impersonated user's flag cannot lock out
-            # the admin.
+            # Enforced on the authenticated account before a support session
+            # swaps in the viewed account below, so a forced admin cannot
+            # sidestep the gate via support access and the viewed user's flag
+            # cannot lock out the admin.
             if (
                 request.endpoint not in FORCE_PASSWORD_CHANGE_EXEMPT_ENDPOINTS
                 and must_change_password(current_user)
@@ -208,51 +209,10 @@ def token_required(f):
                     'error': 'Legal acceptance required',
                     'code': 'legal_acceptance_required',
                 }), 403
-            root_id = kwargs.get('root_id')
-            admin_user_id = request.args.get('admin_user_id') if token_source != 'media' else None
-            admin_mode = request.args.get('admin_mode')
-            is_user_wide_analytics_route = request.path.startswith('/api/analytics')
-            if (root_id or is_user_wide_analytics_route) and admin_user_id and admin_mode:
-                if not getattr(current_user, 'is_admin', False):
-                    return jsonify({'error': 'Admin access required'}), 403
-                if admin_mode not in ('read_only', 'read_write'):
-                    return jsonify({'error': 'Invalid admin_mode'}), 400
-                analytics_read_post = (
-                    is_user_wide_analytics_route
-                    and request.path == '/api/analytics/query/run'
-                    and request.method == 'POST'
-                )
-                if admin_mode == 'read_only' and request.method not in ('GET', 'HEAD', 'OPTIONS') and not analytics_read_post:
-                    return jsonify({'error': 'Admin read-only mode does not permit writes'}), 403
-                if root_id:
-                    root = validate_root_goal(db_session, root_id, owner_id=admin_user_id)
-                    if not root:
-                        return jsonify({'error': 'Fractal not found'}), 404
-                target_user = db_session.query(User).filter(
-                    User.id == admin_user_id,
-                    User.is_active.is_(True),
-                ).first()
-                if not target_user:
-                    return jsonify({'error': 'User not found'}), 404
-                db_session.add(AdminAuditEvent(
-                    actor_user_id=current_user.id,
-                    action='support_access',
-                    target_user_id=target_user.id,
-                    target_label=f'user:{target_user.id}',
-                    event_metadata={
-                        'mode': admin_mode,
-                        'method': request.method,
-                        'path': request.path,
-                        'root_id': root_id,
-                    },
-                ))
-                # Support access fails closed if its audit record cannot be
-                # persisted. The protected route owns a separate unit of work.
-                db_session.commit()
-                g.admin_actor_user_id = current_user.id
-                g.admin_target_user_id = admin_user_id
-                g.admin_mode = admin_mode
-                current_user.id = admin_user_id
+            if token_source != 'media' and is_support_request():
+                current_user, denied = authorize_support_request(db_session, current_user, kwargs)
+                if denied:
+                    return denied
             g.current_user = current_user
             authentication_complete = True
             return handler(current_user, *args, **kwargs)

@@ -2,6 +2,9 @@ import { API_BASE, axios } from './core';
 
 export const adminApi = {
     getSummary: () => axios.get(`${API_BASE}/admin/summary`),
+    // Viewing an account as its owner (support/supportSession.js).
+    startSupportSession: (data) => axios.post(`${API_BASE}/admin/support-sessions`, data),
+    endSupportSession: (sessionId) => axios.post(`${API_BASE}/admin/support-sessions/${sessionId}/end`),
     getUsage: (params = {}) => axios.get(`${API_BASE}/admin/usage`, { params }),
     getUsageStorage: () => axios.get(`${API_BASE}/admin/usage/storage`),
     pruneUsage: (data = {}) => axios.post(`${API_BASE}/admin/usage/prune`, data),

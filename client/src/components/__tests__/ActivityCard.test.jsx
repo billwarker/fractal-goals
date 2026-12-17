@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import ActivityCard from '../ActivityCard';
 
@@ -49,5 +49,41 @@ describe('ActivityCard', () => {
 
         expect(screen.getByText('Yield')).toBeInTheDocument();
         expect(screen.queryByText('Product')).not.toBeInTheDocument();
+    });
+
+    it('renders duplicate and delete icon buttons with tooltips', () => {
+        const onEdit = vi.fn();
+        const onDuplicate = vi.fn();
+        const onDelete = vi.fn();
+        const activity = {
+            id: 'activity-2',
+            name: 'Pull Ups',
+            metric_definitions: [],
+        };
+
+        render(
+            <ActivityCard
+                activity={activity}
+                instantiationSummary={null}
+                onEdit={onEdit}
+                onDuplicate={onDuplicate}
+                onDelete={onDelete}
+                isCreating={false}
+            />
+        );
+
+        const duplicateBtn = screen.getByRole('button', { name: 'Duplicate' });
+        const deleteBtn = screen.getByRole('button', { name: 'Delete' });
+
+        fireEvent.mouseEnter(duplicateBtn.parentElement);
+        expect(screen.getByRole('tooltip')).toHaveTextContent('Duplicate activity');
+        fireEvent.mouseLeave(duplicateBtn.parentElement);
+
+        fireEvent.click(duplicateBtn);
+        fireEvent.click(deleteBtn);
+
+        expect(onDuplicate).toHaveBeenCalledWith(activity);
+        expect(onDelete).toHaveBeenCalledWith(activity);
+        expect(onEdit).not.toHaveBeenCalled();
     });
 });

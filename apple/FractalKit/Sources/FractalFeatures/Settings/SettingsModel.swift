@@ -146,6 +146,11 @@ public final class SettingsModel {
         set { app.animatedIcons = newValue }
     }
 
+    public var hapticsEnabled: Bool {
+        get { app.hapticsEnabled }
+        set { app.hapticsEnabled = newValue }
+    }
+
     /// PrivacySettings: product analytics are shared unless the account turned them off
     /// (usePageViewTelemetry.js usageAnalyticsAllowed).
     public var usageAnalytics: Bool { user?["preferences"]?["usage_analytics"]?.bool != false }

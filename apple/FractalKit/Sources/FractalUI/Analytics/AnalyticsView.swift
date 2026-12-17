@@ -84,7 +84,7 @@ struct AnalyticsView: View {
         .fgModal(isPresented: $annotationsOpen) { AnalyticsAnnotationsSheet(annotations: $annotations) }
         .alert("Save view", isPresented: $naming) {
             TextField("View name", text: $name)
-            Button("Save") { run { try await model.save(as: name) } }
+            Button("Save") { run { try await model.save(as: name); Haptics.add() } }
             Button("Cancel", role: .cancel) {}
         } message: { Text("Name this analytics view.") }
     }
@@ -131,7 +131,7 @@ struct AnalyticsView: View {
                 Spacer(minLength: 0)
                 if model.hasUnsavedChanges && model.visualization != nil {
                     HeaderButton(title: "Save", variant: .primary) {
-                        if model.viewId == nil { name = ""; naming = true } else { run { try await model.save() } }
+                        if model.viewId == nil { name = ""; naming = true } else { run { try await model.save(); Haptics.add() } }
                     }
                 }
                 HeaderButton(title: "Saved Analytics") { savedOpen = true }
@@ -835,7 +835,7 @@ struct SavedAnalyticsSheet: View {
             }
         }
         .alert("Delete view", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { view in
-            Button("Delete", role: .destructive) { run { try await model.delete(view: view); showingPreview = false } }
+            Button("Delete", role: .destructive) { run { try await model.delete(view: view); Haptics.destructive(); showingPreview = false } }
             Button("Cancel", role: .cancel) {}
         } message: { view in Text("Delete \"\(view["name"]?.string ?? "")\"? Goals showing it lose the chart.") }
         .fgModal(isPresented: Binding(get: { attaching != nil }, set: { if !$0 { attaching = nil } })) {
@@ -923,7 +923,7 @@ struct SavedAnalyticsSheet: View {
             HStack(spacing: Metric.spacing("sm")) {
                 Button("Edit goal associations") { attaching = view }.buttonStyle(.fg(.secondary, size: .sm))
                 Button("Open") { model.open(view: view); dismiss() }.buttonStyle(.fg(.primary, size: .sm))
-                Button("Duplicate") { run { try await model.duplicate(view: view) } }.buttonStyle(.fg(.secondary, size: .sm))
+                Button("Duplicate") { run { try await model.duplicate(view: view); Haptics.add() } }.buttonStyle(.fg(.secondary, size: .sm))
                 Spacer()
                 Button("Delete", role: .destructive) { deleting = view }.buttonStyle(.fg(.danger, size: .sm))
             }
@@ -1009,6 +1009,7 @@ struct AnalyticsSetGoalSheet: View {
                              var body: [String: JSONValue] = ["name": .string(trimmed), "parent_id": .string(model.rootId)]
                              if !deadline.isEmpty { body["deadline"] = .string(deadline) }
                              _ = try await OnlineAction.send(app, "POST", "\(model.rootId)/goals", body: .object(body))
+                             Haptics.add()
                              await app.syncNow()
                              dismiss()
                          } catch {
@@ -1046,6 +1047,7 @@ struct AnalyticsAnnotationsSheet: View {
                     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !trimmed.isEmpty else { return }
                     annotations.append((date: date.isEmpty ? "Note" : date, text: trimmed))
+                    Haptics.add()
                     text = ""
                 }
                 .buttonStyle(SmallButtonStyle(variant: .primary))
@@ -1054,7 +1056,7 @@ struct AnalyticsAnnotationsSheet: View {
                     HStack {
                         Text("\(ann.date): \(ann.text)").font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
                         Spacer()
-                        Button { annotations.remove(at: idx) } label: {
+                        Button { annotations.remove(at: idx); Haptics.remove() } label: {
                             Image(systemName: "trash").font(.system(size: 12)).foregroundStyle(Palette.danger)
                         }
                         .buttonStyle(.plain)

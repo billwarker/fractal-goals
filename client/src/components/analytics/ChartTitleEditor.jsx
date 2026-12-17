@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import EditIcon from '../atoms/EditIcon';
 import IconButton from '../atoms/IconButton';
+import Tooltip from '../atoms/Tooltip';
 import Input from '../atoms/Input';
 import ChartTitle from './ChartTitle';
 import { getChartTitle } from './chartTitles';
@@ -47,19 +48,20 @@ export default function ChartTitleEditor({ number, windowState, onRename }) {
     return (
         <span className={styles.editor}>
             <ChartTitle number={number} name={title} />
-            <IconButton
-                className={styles.renameButton}
-                size="sm"
-                aria-label={`Rename ${title}`}
-                title="Rename chart"
-                onMouseDown={stopDrag}
-                onClick={(event) => {
-                    event.stopPropagation();
-                    setDraft(title);
-                }}
-            >
-                <EditIcon size={13} />
-            </IconButton>
+            <Tooltip label="Rename chart" portal>
+                <IconButton
+                    className={styles.renameButton}
+                    size="sm"
+                    aria-label={`Rename ${title}`}
+                    onMouseDown={stopDrag}
+                    onClick={(event) => {
+                        event.stopPropagation();
+                        setDraft(title);
+                    }}
+                >
+                    <EditIcon size={13} />
+                </IconButton>
+            </Tooltip>
         </span>
     );
 }

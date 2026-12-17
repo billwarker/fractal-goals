@@ -306,7 +306,7 @@ struct TagPicker: View {
                 FGText("Existing assignments remain visible, but this tag cannot be newly assigned.", size: .xxs, tone: .secondary)
                 HStack(spacing: TagPickerWeb.rowGap) {
                     Button("Archive") {
-                        run { try await model.archiveTag(tag); archiving = nil; await catalog?.load() }
+                        run { try await model.archiveTag(tag); Haptics.destructive(); archiving = nil; await catalog?.load() }
                     }.buttonStyle(.fg(.danger, size: .sm))
                     Button("Cancel") { archiving = nil }.buttonStyle(.fg(.secondary, size: .sm))
                 }
@@ -322,6 +322,7 @@ struct TagPicker: View {
                     Button("Delete") {
                         run {
                             try await model.deleteTag(tag, confirmation: confirmation.isEmpty ? tagName : confirmation)
+                            Haptics.destructive()
                             deleting = nil
                             await catalog?.load()
                         }
@@ -390,6 +391,7 @@ struct TagPicker: View {
     private func toggle(_ tag: JSONValue) {
         let wasSelected = selected.contains(tag["id"]?.string ?? "")
         selected = SessionDetailModel.toggle(selected, tag: tag, families: families, catalog: allTags)
+        Haptics.tick()
         if let onCircuitToggle {
             onCircuitToggle(tag, !wasSelected)
         } else {
@@ -403,13 +405,18 @@ struct TagPicker: View {
         let match = TagNames.find(allTags, named: typed) { $0["name"]?.string }
         name = ""
         if let onCircuitCreate {
+            Haptics.add()
             onCircuitCreate(typed)
             return
         }
         run {
             guard let tag = try await model.createTag(typed, existing: match), let id = tag["id"]?.string else { return }
+            Haptics.add()
             if !created.contains(where: { $0["id"]?.string == id }) { created.append(tag) }
-            if !selected.contains(id) { toggle(tag) }
+            if !selected.contains(id) {
+                selected = SessionDetailModel.toggle(selected, tag: tag, families: families, catalog: allTags)
+                save()
+            }
         }
     }
 }

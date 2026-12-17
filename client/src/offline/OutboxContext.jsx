@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { useAuth } from '../contexts/AuthContext';
 import { FEATURE_FLAGS, isFeatureEnabled, useFeatureFlags } from '../hooks/useFeatureFlags';
+import { useSupportSession } from '../support/supportSession';
 import AppUpdatePrompt from './AppUpdatePrompt';
 import { checkConnectivity, isOnline, subscribeConnectivity } from './connectivity';
 import { OP_STATE } from './opKinds';
@@ -15,8 +16,10 @@ export const OutboxContext = createContext(null);
 export function OutboxProvider({ children }) {
     const queryClient = useQueryClient();
     const { user } = useAuth();
-    // The demo keeps nothing on the device: no outbox, persisted cache or service worker.
-    const userId = user?.isDemo ? null : (user?.id || null);
+    const supportSession = useSupportSession();
+    // The demo and support sessions keep nothing on the device: no outbox, persisted cache or
+    // service worker. A support session's writes go straight to the server while it is open.
+    const userId = user?.isDemo || supportSession ? null : (user?.id || null);
 
     // The sync engine loads on demand, so no route's initial bundle carries it. Until it
     // arrives (milliseconds; the service worker precaches it) writes take the direct path.

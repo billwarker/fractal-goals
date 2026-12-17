@@ -41,12 +41,14 @@ struct GoalFormView: View {
             }
             field("Description") {
                 HStack(alignment: .top, spacing: Metric.spacing("sm")) {
-                    FGTextField("Description", text: $values.description, placeholder: "Write your goal's description here.",
+                    FGTextField("Description", text: $values.description,
+                                placeholder: "Write your goal's description here. Optionally attach pictures, video or audio with the paperclip, or paste or drop them in.",
                                 axis: .vertical, rows: 3, size: .bare)
                     Button {} label: {
                         Image(systemName: "paperclip")
                             .font(.system(size: Web.attachIconSize, weight: .medium))
-                            .foregroundStyle(Palette.textSecondary)
+                            // AttachMenuButton.module.css .button: the paperclip in the brand colour.
+                            .foregroundStyle(Palette.brand)
                             .frame(width: Web.attachButtonSize, height: Web.attachButtonSize)
                             .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                             .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
@@ -62,8 +64,8 @@ struct GoalFormView: View {
                 }
             }
             HStack(alignment: .top, spacing: Metric.spacing("lg")) {
-                field("Start date") { FGDateField(day: $values.startedAt, latest: values.deadline, size: .bare).accessibilityLabel("Start date") }
-                field("Deadline") { FGDateField(day: $values.deadline, earliest: values.startedAt, size: .bare).accessibilityLabel("Deadline") }
+                field("Start date") { FGDateField(day: $values.startedAt, latest: values.deadline).accessibilityLabel("Start date") }
+                field("Deadline") { FGDateField(day: $values.deadline, earliest: values.startedAt).accessibilityLabel("Deadline") }
             }
             Text("Activity before the start date and after the deadline doesn’t count toward completion.")
                 .font(Metric.font("xs")).foregroundStyle(Palette.textMuted).padding(.top, -8)
@@ -317,6 +319,7 @@ struct CompletionConditionEditor: View {
             if let next = metrics.first(where: { !used.contains($0["id"]?.string ?? "") }) {
                 Button("+ Add a metric rule") {
                     draft.rules.wrappedValue.append(.init(metricId: next["id"]?.string ?? "", op: GoalCondition.inferOperator(next), value: ""))
+                    Haptics.add()
                 }
                 .font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.brand)
             }
@@ -348,7 +351,7 @@ struct CompletionConditionEditor: View {
             TextField("", text: binding.value).inputFont(14).numberKeyboard().inputBox(height: 36).frame(maxWidth: 90)
             if !unit.isEmpty { Text(unit).font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
             if canRemove {
-                Button { draft.wrappedValue.rules.remove(at: index) } label: { Text("×").font(Metric.font("xl")).foregroundStyle(Palette.textMuted) }
+                Button { draft.wrappedValue.rules.remove(at: index); Haptics.remove() } label: { Text("×").font(Metric.font("xl")).foregroundStyle(Palette.textMuted) }
                     .buttonStyle(.plain).accessibilityLabel("Remove rule \(index + 1)")
             }
         }

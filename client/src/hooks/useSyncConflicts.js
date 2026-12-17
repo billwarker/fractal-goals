@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { isDemoMode } from '../demo/demoMode';
+import { useSupportSession } from '../support/supportSession';
 import { syncApi } from '../utils/api/syncApi';
 import { queryKeys } from './queryKeys';
 
@@ -9,10 +10,12 @@ const EMPTY = [];
 /** Fields edited on two devices at once, with the value that was set aside. */
 export function useSyncConflicts() {
     const queryClient = useQueryClient();
+    const supportSession = useSupportSession();
     const query = useQuery({
         queryKey: queryKeys.syncConflicts(),
         queryFn: async () => (await syncApi.getConflicts()).data.conflicts,
-        enabled: !isDemoMode(),
+        // Device sync belongs to the signed-in account's own devices.
+        enabled: !isDemoMode() && !supportSession,
         retry: false,
     });
 

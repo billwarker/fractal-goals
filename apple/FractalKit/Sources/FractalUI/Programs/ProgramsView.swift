@@ -268,7 +268,7 @@ struct ProgramMonthGrid: View {
         let streak = model.streakLink(on: day.date)
         let cellBg = tint.map { ColorMix(.hex($0), scheme == .dark ? 32 : 18, "color-bg-card").color(dark: scheme == .dark) }
             ?? Palette.card.color(dark: scheme == .dark)
-        return Button { if model.selecting { model.toggle(day.date) } else { model.selectedDate = day.date } } label: {
+        return Button { if model.selecting { model.toggle(day.date); Haptics.tick() } else { model.selectedDate = day.date } } label: {
             VStack(alignment: .trailing, spacing: Metric.spacing("xs")) {
                 HStack(spacing: Metric.spacing("2xs")) {
                     if hasDeadline {
@@ -582,7 +582,7 @@ struct ProgramSidebarSheet: View {
                         .buttonStyle(BareButtonStyle())
                         .accessibilityLabel("Edit \(name)")
                         Button {
-                            run { try await model.deleteBlock(programId: programId, blockId: blockId) }
+                            run { try await model.deleteBlock(programId: programId, blockId: blockId); Haptics.destructive() }
                         } label: {
                             Image(systemName: "trash").font(.system(size: ProgramsWeb.iconLg)).foregroundStyle(Palette.textPrimary)
                                 .frame(width: ProgramsWeb.blockActionSide, height: ProgramsWeb.blockActionSide)

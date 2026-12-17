@@ -1,0 +1,42 @@
+/* The corner badge (AppRouter's .cornerIndicators), clickable for Exit. */
+.banner {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs) var(--spacing-md);
+    border-radius: var(--border-radius-sm);
+    font-size: var(--font-size-2xs);
+    font-weight: 600;
+    font-family: var(--font-family-mono);
+    letter-spacing: 0.5px;
+    box-shadow: var(--shadow-md);
+    color: var(--color-text-inverse);
+    pointer-events: auto;
+}
+
+.label {
+    text-transform: uppercase;
+}
+
+.label strong {
+    text-transform: none;
+}
+
+.readOnly {
+    background: var(--color-brand-primary);
+    border: 1px solid var(--color-brand-primary-hover);
+}
+
+.readWrite {
+    background: var(--color-brand-danger);
+    border: 1px solid var(--color-brand-danger-hover);
+}
+
+.exit {
+    padding: var(--spacing-2xs) var(--spacing-sm);
+    border: 1px solid currentColor;
+    border-radius: var(--border-radius-sm);
+    color: inherit;
+    font: inherit;
+    text-transform: uppercase;
+}

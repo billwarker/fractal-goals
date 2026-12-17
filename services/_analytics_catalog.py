@@ -176,13 +176,19 @@ def _table_fields(table, *, overrides=None) -> dict[str, AnalyticsField]:
     return fields
 
 
+# Columns never queryable, structured or raw: which admin support session made a
+# change. Owners see only that support made it (services/_serialize_notes_misc.py).
+UNQUERYABLE_COLUMNS = {"event_logs": frozenset({"support_session_id"})}
+
+
 def _merge_model_columns(dataset: AnalyticsDataset) -> AnalyticsDataset:
     table = getattr(dataset.base_model, "__table__", None)
     if table is None:
         return dataset
     fields = dict(dataset.fields)
+    hidden = UNQUERYABLE_COLUMNS.get(table.name, frozenset())
     for column in table.columns:
-        if column.name not in fields:
+        if column.name not in fields and column.name not in hidden:
             fields[column.name] = _column_field(getattr(dataset.base_model, column.name))
     return AnalyticsDataset(
         id=dataset.id,

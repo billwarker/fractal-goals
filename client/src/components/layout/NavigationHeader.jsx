@@ -16,6 +16,7 @@ import { dismissGoalDetailsForNavigation } from '../../utils/navigationEvents';
 import GoalIcon from '../atoms/GoalIcon';
 import LoadingState from '../common/LoadingState';
 import Button from '../atoms/Button';
+import { useSupportSession } from '../../support/supportSession';
 import NavigationSessionAction from './NavigationSessionAction';
 import styles from '../../AppRouter.module.css';
 
@@ -208,9 +209,12 @@ export const NavigationHeader = ({ onOpenSettings, onOpenAgent, onHeightChange }
     const showLogsNav = Boolean(user?.is_admin);
     // The live demo is read-only: no AI, no account settings, and Exit leaves for the landing page.
     const isDemo = Boolean(user?.isDemo);
+    // AI agents act as the signed-in account, so they stay out of a support session.
+    const supportSession = useSupportSession();
     const showAgentAction = Boolean(
         user?.id
         && !isDemo
+        && !supportSession
         && (
             isFeatureEnabled(flags, FEATURE_FLAGS.aiAgentConnectors)
             || isFeatureEnabled(flags, FEATURE_FLAGS.aiAgentEmbedded)

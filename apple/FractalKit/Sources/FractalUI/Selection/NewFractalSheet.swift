@@ -291,8 +291,10 @@ struct NewFractalSheet: View {
         }
         Task {
             do {
-                onCreated(try await model.createFractal(name: name, description: description, deadline: deadline, type: goalType,
-                                                        levelStyles: levelStyles))
+                let id = try await model.createFractal(name: name, description: description, deadline: deadline, type: goalType,
+                                                       levelStyles: levelStyles)
+                Haptics.add()
+                onCreated(id)
             } catch {
                 self.error = "Failed to create fractal: \(OnlineAction.message(error))"
             }

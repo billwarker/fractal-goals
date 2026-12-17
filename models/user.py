@@ -225,3 +225,31 @@ class AdminAuditEvent(Base):
 
     actor = relationship("User", foreign_keys=[actor_user_id])
     target = relationship("User", foreign_keys=[target_user_id])
+
+
+SUPPORT_SESSION_MODES = ('read_only', 'read_write')
+
+
+class AdminSupportSession(Base):
+    """
+    An administrator viewing one account as its owner (blueprints/support_access.py).
+
+    Started and ended explicitly from Admin, each with one audit row; requests
+    name the session in the X-Support-Session header. Reads are covered by the
+    start row, and every write adds its own. Actor and target are SET NULL for
+    the same reason as AdminAuditEvent.
+    """
+    __tablename__ = 'admin_support_sessions'
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    actor_user_id = Column(String, ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
+    target_user_id = Column(String, ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
+    mode = Column(String(16), nullable=False)
+    # The fractal it was opened on; requests may reach any of the target's fractals.
+    root_id = Column(String, nullable=True)
+    started_at = Column(DateTime, default=utc_now, nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    ended_at = Column(DateTime, nullable=True)
+
+    actor = relationship("User", foreign_keys=[actor_user_id])
+    target = relationship("User", foreign_keys=[target_user_id])

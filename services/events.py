@@ -36,6 +36,12 @@ import uuid
 logger = logging.getLogger(__name__)
 
 
+def current_support_session_id() -> Optional[str]:
+    """The admin support session making this request's changes, if any (blueprints/support_access.py)."""
+    from flask import g, has_request_context
+    return getattr(g, 'support_session_id', None) if has_request_context() else None
+
+
 @dataclass
 class Event:
     """
@@ -47,6 +53,7 @@ class Event:
         id: Unique event ID for tracking/debugging
         timestamp: When the event was created
         source: Optional identifier of what triggered this event
+        support_session_id: The admin support session that made the change, captured from the request
     """
     name: str
     data: Dict[str, Any] = field(default_factory=dict)
@@ -54,6 +61,7 @@ class Event:
     timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     source: Optional[str] = None
     context: Dict[str, Any] = field(default_factory=dict, repr=False)
+    support_session_id: Optional[str] = field(default_factory=current_support_session_id, repr=False)
     
     def __repr__(self):
         return f"Event({self.name}, data={self.data}, id={self.id[:8]})"

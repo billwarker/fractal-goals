@@ -310,8 +310,8 @@
       },
       "goals.detail.edit": {
         "light": {
-          "score": 0.895,
-          "painted": 1
+          "score": 0.896,
+          "painted": 0
         },
         "dark": {
           "score": 0.905,
@@ -1162,8 +1162,8 @@
       },
       "templates.add-activity": {
         "light": {
-          "score": 0.937,
-          "painted": 1
+          "score": 0.953,
+          "painted": 0
         },
         "dark": {
           "score": 0.975,
@@ -1172,8 +1172,8 @@
       },
       "templates.add-circuit": {
         "light": {
-          "score": 0.643,
-          "painted": 1
+          "score": 0.949,
+          "painted": 0
         },
         "dark": {
           "score": 0.686,

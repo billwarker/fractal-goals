@@ -7,6 +7,7 @@ honest as routes are added.
 """
 from flask import g, jsonify, request
 
+from blueprints.support_access import SUPPORT_SESSION_HEADER
 from services.demo_access_service import DemoAccessService
 
 # Reads scoped to /<root_id>/: the pages a visitor tours.
@@ -111,7 +112,7 @@ def authorize_demo_request(db_session, token, view_kwargs):
         return _deny(_DEMO_READ_ONLY_MESSAGE, 403)
     if request.endpoint not in DEMO_READ_ENDPOINTS:
         return _deny('Not available in the demo', 403)
-    if request.args.get('admin_user_id') or request.args.get('admin_mode'):
+    if request.headers.get(SUPPORT_SESSION_HEADER):
         return _deny('Not available in the demo', 403)
 
     root_id = view_kwargs.get('root_id')

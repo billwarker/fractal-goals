@@ -6,6 +6,10 @@ import Foundation
 /// (four alignments, compacted, balanced), as `lib/position/bk.ts` does. Checked against
 /// tests/fixtures/flow_tree_layout_cases.json, exported from the web's own layout.
 public enum TreeLayout {
+    /// FlowTreeNode.jsx draws tree-layout icons at 30 pt on every viewport (the compact `icon` is the layout's,
+    /// not the drawn size), so edges meet at the corner plus 15.
+    public static let nodeIconSize: Double = 30
+
     public struct Dimensions: Sendable, Equatable {
         public let width: Double
         public let height: Double

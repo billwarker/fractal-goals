@@ -371,6 +371,7 @@ struct CreateSessionView: View {
                         allowGroupSelection: false,
                         onSelectActivity: { activity in
                             model.quick.add([(activity, nil)])
+                            Haptics.add()
                             addingActivity = false
                         }
                     )
@@ -399,11 +400,11 @@ struct CreateSessionView: View {
             HStack {
                 Text(item.name).font(Metric.font("lg", weight: .semibold)).foregroundStyle(Palette.success)
                 Spacer()
-                Button("↑") { model.quick.move(index, by: -1) }.buttonStyle(SmallButtonStyle()).disabled(index == 0)
+                Button("↑") { model.quick.move(index, by: -1); Haptics.tick() }.buttonStyle(SmallButtonStyle()).disabled(index == 0)
                     .accessibilityLabel("Move \(item.name) up")
-                Button("↓") { model.quick.move(index, by: 1) }.buttonStyle(SmallButtonStyle()).disabled(index == model.quick.items.count - 1)
+                Button("↓") { model.quick.move(index, by: 1); Haptics.tick() }.buttonStyle(SmallButtonStyle()).disabled(index == model.quick.items.count - 1)
                     .accessibilityLabel("Move \(item.name) down")
-                Button { model.quick.items.removeAll { $0.id == item.id } } label: {
+                Button { model.quick.items.removeAll { $0.id == item.id }; Haptics.remove() } label: {
                     Image(systemName: "xmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.textSecondary).frame(width: 32, height: 32)
                 }
                 .buttonStyle(.plain).accessibilityLabel("Remove \(item.name)")
@@ -427,6 +428,7 @@ struct CreateSessionView: View {
                     var value = binding.wrappedValue.object ?? [:]
                     value["sets"] = .array((value["sets"]?.array ?? []) + [["metrics": [], "notes": .null]])
                     binding.wrappedValue = .object(value)
+                    Haptics.add()
                 }
                 .buttonStyle(SmallButtonStyle())
             } else {
@@ -577,8 +579,10 @@ struct CreateSessionView: View {
                 if model.source == .quick {
                     let online = model.isOnline
                     try await model.completeQuick()
+                    Haptics.add()
                     message = online ? "Quick session completed." : "Quick session saved on this device. It will sync when you're back online."
                 } else if let id = try await model.start() {
+                    Haptics.add()
                     if !path.isEmpty { path.removeLast() }
                     swapPage { path.append(.session(rootId: model.rootId, sessionId: id)) }
                 }

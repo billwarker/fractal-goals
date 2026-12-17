@@ -68,7 +68,7 @@ struct GoalChartsCarousel: View {
                     Spacer()
                     if let id = item.dashboardId {
                         Button("Remove this chart") {
-                            run { try await model.detachChart(id); index = 0; await charts?.load() }
+                            run { try await model.detachChart(id); Haptics.remove(); index = 0; await charts?.load() }
                         }
                         .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                     }
@@ -137,7 +137,7 @@ struct GoalChartsCarousel: View {
                     FGDropdownMenuItem(view["name"]?.string ?? "", first: idx == 0) {
                         guard problem == nil, let id = view["id"]?.string else { return }
                         adding = false
-                        run { try await model.attachChart(id); await charts?.load() }
+                        run { try await model.attachChart(id); Haptics.add(); await charts?.load() }
                     }
                     .disabled(problem != nil)
                 }
@@ -317,6 +317,7 @@ struct ExpandedGoalChartSheet: View {
         }
         run {
             _ = try await model.createChild(type: childType, values: values)
+            Haptics.add()
             settingGoal = false
             dismiss()
         }

@@ -192,10 +192,11 @@ class AdminService(_AdminBetaSignupsMixin):
             except ValueError:
                 return None, "Invalid expires_at", 400
 
+        assigned_email = data.get("email") or None
         invite = SignupInviteKey(
             key_hash=hash_invite_key(raw_key),
-            label=data.get("label") or f"Invite for {data['email']}",
-            assigned_email=data["email"],
+            label=data.get("label") or (f"Invite for {assigned_email}" if assigned_email else "Open invite"),
+            assigned_email=assigned_email,
             created_by_user_id=current_user.id,
             expires_at=expires_at,
         )
@@ -224,8 +225,9 @@ class AdminService(_AdminBetaSignupsMixin):
         return self.serialize_invite_key(invite), None, 200
 
     def create_user(self, data: JsonDict) -> ServiceResult[JsonDict]:
+        email = data["email"].lower()
         existing = self.db_session.query(User).filter(
-            (User.username == data["username"]) | (User.email == data["email"])
+            (func.lower(User.username) == data["username"].lower()) | (func.lower(User.email) == email)
         ).first()
         if existing:
             return None, "Username or email already exists", 400
@@ -234,7 +236,7 @@ class AdminService(_AdminBetaSignupsMixin):
         membership_tier = data.get("membership_tier") or DEFAULT_ACCOUNT_TIER
         user = User(
             username=data["username"],
-            email=data["email"],
+            email=email,
             role=data.get("role") or "user",
             membership_tier=membership_tier,
             storage_limit_bytes=data.get(

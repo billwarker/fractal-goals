@@ -9,12 +9,19 @@ import { blockWeekLabel } from '../../utils/programBlockWeeks';
 import { formatProgramCalendarRange } from '../../utils/programCalendarContext';
 import { goalsBadgedOnDate } from '../../utils/programCalendarGoalEvents';
 import { blockForDate } from '../../utils/programViewModel';
+import { useCanEdit } from '../../support/supportSession';
 import ProgramSidebar from './ProgramSidebar';
 import ProgramDayPane from './ProgramDayPane';
 import { ProgramDateNoteComposer } from './ProgramDateNotes';
 import ProgramOverview from './ProgramOverview';
 import { ProgramPlusIcon } from './ProgramSvgIcons';
 import styles from './ProgramSidePane.module.css';
+
+/** Hidden in an admin's read-only support session. */
+function CreateProgramButton({ className, onClick }) {
+    const canEdit = useCanEdit();
+    return canEdit ? <Button unstyled className={className} onClick={onClick}>New Program</Button> : null;
+}
 
 export default function ProgramSidePane({
     program,
@@ -222,7 +229,7 @@ export default function ProgramSidePane({
                     <div className={styles.emptySidePaneCard}>
                         <p>No program is scheduled for this day.</p>
                         {(!contextDate || contextDate >= today) ? (
-                            <Button unstyled className={styles.emptySidePaneButton} onClick={onCreate}>New Program</Button>
+                            <CreateProgramButton className={styles.emptySidePaneButton} onClick={onCreate} />
                         ) : null}
                     </div>
                 </div>

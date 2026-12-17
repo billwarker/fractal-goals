@@ -9,6 +9,7 @@ extension AppModel {
     static let timeZoneKey = "fractal_timezone_preference"
     static let themeKey = "fractal_theme_preference"
     static let animatedIconsKey = "animatedIcons"
+    public nonisolated static let hapticsKey = "fractal_haptics_enabled"
 
     /// "local" (this device's zone) or an IANA name.
     public var timeZonePreference: String {
@@ -50,5 +51,15 @@ extension AppModel {
     public var animatedIcons: Bool {
         get { _ = preferencesVersion; return UserDefaults.standard.object(forKey: Self.animatedIconsKey) as? Bool ?? true }
         set { UserDefaults.standard.set(newValue, forKey: Self.animatedIconsKey); preferencesVersion += 1 }
+    }
+
+    /// Haptic feedback, on unless this device turned it off (read off the main actor by `Haptics`).
+    public nonisolated static var hapticsPreference: Bool {
+        UserDefaults.standard.object(forKey: hapticsKey) as? Bool ?? true
+    }
+
+    public var hapticsEnabled: Bool {
+        get { _ = preferencesVersion; return Self.hapticsPreference }
+        set { UserDefaults.standard.set(newValue, forKey: Self.hapticsKey); preferencesVersion += 1 }
     }
 }

@@ -362,6 +362,7 @@ struct ProgramFormSheet: View {
         let snapshot = values, editing = editing, duplicating = duplicating
         run {
             try await model.saveProgram(snapshot, editing: editing, duplicating: duplicating)
+            Haptics.add()
             dismiss()
         }
     }
@@ -478,7 +479,7 @@ struct BlockFormSheet: View {
                 }
                 if let id = block?["id"]?.string {
                     Button("Delete Block", role: .destructive) {
-                        run { try await model.deleteBlock(programId: programId, blockId: id); dismiss() }
+                        run { try await model.deleteBlock(programId: programId, blockId: id); Haptics.destructive(); dismiss() }
                     }
                     .buttonStyle(.fg(.danger, size: .sm))
                 }
@@ -505,6 +506,7 @@ struct BlockFormSheet: View {
         run {
             try await model.saveBlock(programId: programId, blockId: block?["id"]?.string, name: name, start: startDate,
                                       end: endDate, color: hex, trackWeeks: trackWeeks)
+            Haptics.add()
             dismiss()
         }
     }
@@ -764,7 +766,7 @@ struct DayFormSheet: View {
                 }
 
                 if let id = day?["id"]?.string {
-                    Button("Delete Day", role: .destructive) { run { try await model.deleteDay(programId: programId, dayId: id); dismiss() } }
+                    Button("Delete Day", role: .destructive) { run { try await model.deleteDay(programId: programId, dayId: id); Haptics.destructive(); dismiss() } }
                         .buttonStyle(.fg(.danger, size: .sm))
                 }
             }
@@ -804,7 +806,7 @@ struct DayFormSheet: View {
         guard !values.name.trimmingCharacters(in: .whitespaces).isEmpty else { error = "Give the day a name."; return }
         var snapshot = values
         if scheduleMode == "dates" { snapshot.weekdays = [] } else { snapshot.dates = [] }
-        run { try await model.saveDay(programId: programId, dayId: day?["id"]?.string, values: snapshot); dismiss() }
+        run { try await model.saveDay(programId: programId, dayId: day?["id"]?.string, values: snapshot); Haptics.add(); dismiss() }
     }
 }
 
@@ -854,7 +856,7 @@ struct PeriodFormSheet: View {
                     FGTextField("Notes", text: $notes, axis: .vertical, rows: 3)
                 }
                 if let id = period?["id"]?.string {
-                    Button("Delete Event", role: .destructive) { run { try await model.deletePeriod(id); dismiss() } }
+                    Button("Delete Event", role: .destructive) { run { try await model.deletePeriod(id); Haptics.destructive(); dismiss() } }
                         .buttonStyle(.fg(.danger, size: .sm))
                 }
             }
@@ -881,6 +883,7 @@ struct PeriodFormSheet: View {
         run {
             try await model.savePeriod(id: period?["id"]?.string, name: values.0, kind: values.1, start: values.2, end: values.3,
                                        protectsStreaks: values.4, notes: values.5)
+            Haptics.add()
             dismiss()
         }
     }
@@ -912,7 +915,7 @@ struct DeleteProgramSheet: View {
         WebModal(title: "Delete Program", primary: "Delete Program",
                  primaryDisabled: typed != "delete", danger: true) {
             guard let id = program["id"]?.string else { return }
-            run { try await model.deleteProgram(id); dismiss() }
+            run { try await model.deleteProgram(id); Haptics.destructive(); dismiss() }
         } content: {
             VStack(alignment: .leading, spacing: Web.contentGap) {
                 (Text("Are you sure you want to delete ") + Text("\"\(name)\"").bold() + Text("?"))

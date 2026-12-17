@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { apiToken, openOrigin } from './support/session.js';
-import { openGoalFromTree } from './support/goals.js';
+import { openGoalFromTree, showTreeView } from './support/goals.js';
 
 // Tests start signed in (e2e/auth.setup.js); this puts the page on the app's origin and returns
 // the API token for seeding.
@@ -25,7 +25,7 @@ test('a due review shows a Review banner and can be written from goal details', 
     expect(started.ok(), await started.text()).toBeTruthy();
 
     await page.goto(`/${root}/goals`);
-    if (suffix === 'mobile') await page.getByRole('button', { name: 'Tree', exact: true }).click();
+    if (suffix === 'mobile') await showTreeView(page);
     const details = suffix === 'mobile' ? page.getByRole('dialog', { name: `Browser Planning ${suffix}` }) : page;
     await openGoalFromTree(page, `Browser Planning ${suffix}`, details.getByRole('region', { name: 'Review due' }));
     // The banner alone says a review is due; the details carry no schedule line.

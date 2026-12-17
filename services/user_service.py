@@ -528,7 +528,7 @@ class UserService:
         if not user.check_password(data['password']):
             return None, 'Invalid password', 401
 
-        existing = self.db_session.query(User).filter(User.email == data['email']).first()
+        existing = self.db_session.query(User).filter(func.lower(User.email) == data['email'].lower()).first()
         if existing and existing.id != user.id:
             return None, 'Email already in use', 400
 
@@ -553,7 +553,7 @@ class UserService:
             return None, 'Incorrect password', 401
 
         existing = self.db_session.query(User).filter(
-            User.username == data['username'],
+            func.lower(User.username) == data['username'].lower(),
             User.id != user.id,
         ).first()
         if existing:

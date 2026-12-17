@@ -7,6 +7,7 @@ import { EditPencilIcon } from '../atoms/AppIcons';
 import AddItemButton from '../atoms/AddItemButton';
 import DropdownMenu, { DropdownMenuItem } from '../atoms/DropdownMenu';
 import IconButton from '../atoms/IconButton';
+import Tooltip from '../atoms/Tooltip';
 import RemoveButton from '../atoms/RemoveButton';
 import {
     SessionItemCard,
@@ -168,19 +169,20 @@ export default function CircuitRunCard({
                             {(isRunSelected || (run.tags || []).length > 0) && (
                                 <div className={activityStyles.activityHeaderActions}>
                                     {isRunSelected && onEditDefinition && (
-                                        <IconButton
-                                            size="sm"
-                                            variant="subtle"
-                                            className={activityStyles.editDefinitionButton}
-                                            onClick={(event) => {
-                                                event.stopPropagation();
-                                                onEditDefinition();
-                                            }}
-                                            title="Edit activity circuit"
-                                            aria-label={`Edit ${run.name}`}
-                                        >
-                                            <EditPencilIcon size={14} />
-                                        </IconButton>
+                                        <Tooltip label="Edit activity circuit" portal>
+                                            <IconButton
+                                                size="sm"
+                                                variant="subtle"
+                                                className={activityStyles.editDefinitionButton}
+                                                onClick={(event) => {
+                                                    event.stopPropagation();
+                                                    onEditDefinition();
+                                                }}
+                                                aria-label={`Edit ${run.name}`}
+                                            >
+                                                <EditPencilIcon size={14} />
+                                            </IconButton>
+                                        </Tooltip>
                                     )}
                                     {isRunSelected && hasInstanceOptions && (
                                         <div className={activityStyles.instanceOptionsWrapper} ref={optionsRef}>

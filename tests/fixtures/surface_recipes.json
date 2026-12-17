@@ -580,6 +580,22 @@
       ]
     },
     {
+      "id": "goals.view-settings",
+      "component": "flowTree/FlowTreeOptionsPane",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "button": "View Settings"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "flowTree/FlowTreeOptionsPane#attr:aria-expanded=isViewSettingsOpen"
+      ]
+    },
+    {
       "id": "notes.filter-activity",
       "component": "common/OptionSelectionModal",
       "open": "notes",
@@ -1603,6 +1619,26 @@
         "TemplateCard#shows:onDuplicate",
         "TemplateCard#shows:onArchiveToggle"
       ]
+    },
+    {
+      "id": "page.templates-archived",
+      "component": "pages/CreateSessionTemplate",
+      "open": "manage-session-templates",
+      "steps": [
+        {
+          "tap": {
+            "button": "Archived templates"
+          }
+        },
+        {
+          "checkpoint": "archived",
+          "states": [
+            "TemplateCard#shows:isArchived",
+            "TemplateCard#shows:isArchived (2)"
+          ]
+        }
+      ],
+      "surface": "page"
     },
     {
       "id": "settings.general",

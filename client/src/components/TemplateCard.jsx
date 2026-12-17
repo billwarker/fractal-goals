@@ -1,10 +1,11 @@
 import React from 'react';
 import { getAverageDurationStat } from '../utils/durationStats';
 import Linkify from './atoms/Linkify';
-import { ClockIcon } from './atoms/AppIcons';
-import DeleteButton from './atoms/DeleteButton';
+import { ArchiveIcon, ArchiveRestoreIcon, ClockIcon, CopyIcon } from './atoms/AppIcons';
+import IconButton from './atoms/IconButton';
+import Tooltip from './atoms/Tooltip';
+import TrashIcon from './atoms/TrashIcon';
 import SessionTemplateNameBadge from './common/SessionTemplateNameBadge';
-import Button from './atoms/Button';
 import styles from './TemplateCard.module.css';
 
 function getActivityCount(template) {
@@ -94,37 +95,53 @@ function TemplateCard({ template, onEdit, onDelete, onDuplicate, onArchiveToggle
                 </div>
             )}
 
-            <div className={styles.actions}>
+            <div className={styles.actions} onClick={(event) => event.stopPropagation()}>
                 {onDuplicate && (
-                    <Button unstyled
-                        type="button"
-                        onClick={(event) => {
-                            event.stopPropagation();
-                            onDuplicate(template);
-                        }}
-                        className={styles.ghostAction}
-                    >
-                        Duplicate
-                    </Button>
+                    <Tooltip label="Duplicate template" portal>
+                        <IconButton
+                            size="sm"
+                            variant="subtle"
+                            aria-label="Duplicate"
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                onDuplicate(template);
+                            }}
+                        >
+                            <CopyIcon size={15} />
+                        </IconButton>
+                    </Tooltip>
                 )}
                 {onArchiveToggle && (
-                    <Button unstyled
-                        type="button"
-                        onClick={(event) => {
-                            event.stopPropagation();
-                            onArchiveToggle(template);
-                        }}
-                        className={styles.ghostAction}
-                    >
-                        {isArchived ? 'Reactivate' : 'Archive'}
-                    </Button>
+                    <Tooltip label={isArchived ? 'Reactivate template' : 'Archive template'} portal>
+                        <IconButton
+                            size="sm"
+                            variant="subtle"
+                            aria-label={isArchived ? 'Reactivate' : 'Archive'}
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                onArchiveToggle(template);
+                            }}
+                        >
+                            {isArchived ? <ArchiveRestoreIcon size={15} /> : <ArchiveIcon size={15} />}
+                        </IconButton>
+                    </Tooltip>
                 )}
-                <DeleteButton
-                    onClick={(event) => {
-                        event.stopPropagation();
-                        onDelete(template);
-                    }}
-                />
+                {onDelete && (
+                    <Tooltip label="Delete template" portal>
+                        <IconButton
+                            size="sm"
+                            variant="subtle"
+                            aria-label="Delete"
+                            className={styles.deleteAction}
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                onDelete(template);
+                            }}
+                        >
+                            <TrashIcon size={15} />
+                        </IconButton>
+                    </Tooltip>
+                )}
             </div>
         </div>
     );

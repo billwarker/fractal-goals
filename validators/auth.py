@@ -209,6 +209,14 @@ class AdminUserRoleUpdateSchema(BaseModel):
     role: str = Field(..., pattern=r'^(user|admin)$')
 
 
+class AdminSupportSessionCreateSchema(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    user_id: str = Field(..., min_length=1, max_length=64)
+    mode: str = Field(..., pattern=r'^(read_only|read_write)$')
+    root_id: str | None = Field(default=None, max_length=64)
+
+
 class AdminUserStatusUpdateSchema(BaseModel):
     is_active: bool
 
@@ -307,19 +315,26 @@ class AdminLandingExamplesUpdateSchema(BaseModel):
 class AdminInviteKeyCreateSchema(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    email: str = Field(..., pattern=r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
+    email: Optional[str] = Field(None, pattern=r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
     label: Optional[str] = Field(None, max_length=255)
     expires_at: Optional[str] = None
 
-    @field_validator('email')
+    @field_validator('email', mode='before')
     @classmethod
-    def normalize_email(cls, v: str) -> str:
-        return sanitize_string(v).lower()
+    def normalize_email(cls, v: Any) -> Any:
+        if v is None:
+            return None
+        if isinstance(v, str):
+            cleaned = sanitize_string(v).strip().lower()
+            return cleaned or None
+        return v
 
     @field_validator('label')
     @classmethod
     def sanitize_label(cls, v: Optional[str]) -> Optional[str]:
-        return sanitize_string(v) if v else v
+        if not v:
+            return None
+        return sanitize_string(v) or None
 
 
 class AppearancePreferenceSchema(BaseModel):
@@ -416,6 +431,11 @@ class UserEmailUpdateSchema(BaseModel):
     
     email: str = Field(..., pattern=r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
     password: str = Field(..., min_length=1)  # Require password to change email
+
+    @field_validator('email')
+    @classmethod
+    def normalize_email(cls, v: str) -> str:
+        return sanitize_string(v).lower()
 
 
 class UserUsernameUpdateSchema(BaseModel):

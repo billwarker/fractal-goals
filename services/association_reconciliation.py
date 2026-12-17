@@ -6,6 +6,7 @@ from datetime import datetime
 from sqlalchemy import select
 
 from models import EventLog, utc_now
+from services.events import current_support_session_id
 
 
 @dataclass(frozen=True)
@@ -60,6 +61,7 @@ def append_goal_association_event(
             name_key: association_name,
         },
         source="association_reconciliation",
+        support_session_id=current_support_session_id(),
         timestamp=occurred_at or utc_now(),
     ))
 

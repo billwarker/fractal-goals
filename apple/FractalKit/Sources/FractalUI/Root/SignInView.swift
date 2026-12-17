@@ -54,7 +54,7 @@ struct SignInView: View {
                                 FormField(label: "Email", text: $form.email, placeholder: "void@nebula.io",
                                           error: form.error("email"), content: .email) { form.leave("email") }
                                 FormField(label: "Invite Key", text: $form.inviteKey, placeholder: "fg_invite_...",
-                                          error: form.error("inviteKey")) { form.leave("inviteKey") }
+                                          error: form.error("inviteKey"), content: .code) { form.leave("inviteKey") }
                             }
                             VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                                 FormField(label: "Password", text: $form.password, placeholder: "••••••••", secure: true,

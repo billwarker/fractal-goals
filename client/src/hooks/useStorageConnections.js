@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { isDemoMode } from '../demo/demoMode';
+import { useSupportSession } from '../support/supportSession';
 import { isNative, openConsent } from '../platform';
 import { storageApi } from '../utils/api/storageApi';
 import { STORAGE_CHANNEL, connectionResult } from '../utils/storageConnectionCopy';
@@ -20,14 +21,15 @@ function invalidateAttachmentReadModels(client) {
 
 export function useStorageConnections() {
     const client = useQueryClient();
+    const supportSession = useSupportSession();
     const [lastResult, setLastResult] = useState(null);
     const query = useQuery({
         queryKey: queryKeys.storageConnections(),
         queryFn: async () => (await storageApi.connections()).data,
         staleTime: 30000,
         refetchOnWindowFocus: true,
-        // Account storage isn't part of the read-only demo.
-        enabled: !isDemoMode(),
+        // Account storage isn't part of the read-only demo or a support session.
+        enabled: !isDemoMode() && !supportSession,
     });
     const { refetch } = query;
 

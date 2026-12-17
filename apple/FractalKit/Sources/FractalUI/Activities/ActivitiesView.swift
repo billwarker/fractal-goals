@@ -161,9 +161,13 @@ struct ActivitiesView: View {
                         moveButton("↑", disabled: index == 0) { move(group, up: true) }
                         moveButton("↓", disabled: index == siblings.count - 1) { move(group, up: false) }
                     }
-                    Button("Edit") { sheet = .group(group) }.buttonStyle(GroupButtonStyle())
+                    Button { sheet = .group(group) } label: {
+                        FGIcon(WebIcons.editPencil, size: ActivitiesWeb.groupActionIcon)
+                    }
+                    .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: ActivitiesWeb.groupActionSize))
+                    .accessibilityLabel("Edit \(group["name"]?.string ?? "")")
                     Button { deleting = .group(group) } label: {
-                        FGIcon(WebIcons.trash, size: ActivitiesWeb.groupTrashIcon)
+                        FGIcon(WebIcons.trash, size: ActivitiesWeb.groupActionIcon)
                     }
                     .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: ActivitiesWeb.groupActionSize))
                     .accessibilityLabel("Delete")
@@ -184,13 +188,11 @@ struct ActivitiesView: View {
         .overlay { if level > 0 { RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1) } })
     }
 
+    /// `.groupIconBtn` with an arrow: the group's move buttons, outlined like its Edit and Delete.
     private func moveButton(_ label: String, disabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            FGText(label, size: .sm, tone: .primary)
-                .frame(width: ActivitiesWeb.groupActionSize, height: ActivitiesWeb.groupActionSize)
-        }
-        .buttonStyle(BareButtonStyle()).disabled(disabled).opacity(disabled ? ActivitiesWeb.disabledOpacity : 1)
-        .accessibilityLabel(label == "↑" ? "Move group up" : "Move group down")
+        Button(action: action) { Text(label).font(Metric.font("sm")) }
+            .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: ActivitiesWeb.groupActionSize)).disabled(disabled)
+            .accessibilityLabel(label == "↑" ? "Move group up" : "Move group down")
     }
 
     private func emptyGroup(_ text: String) -> some View {
@@ -252,12 +254,8 @@ struct ActivitiesView: View {
                 Indicator(text: "\(metric["name"]?.string ?? "") (\(metric["unit"]?.string ?? ""))", color: Palette.success, filled: true)
             }
         } actions: {
-            Button("Duplicate") { sheet = .activity(activity, copy: true) }.buttonStyle(GhostButtonStyle())
-            Button { deleting = .activity(activity) } label: {
-                FGIcon(WebIcons.trash, size: ActivitiesWeb.cardTrashIcon)
-            }
-            .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: ActivitiesWeb.cardActionSize))
-            .accessibilityLabel("Delete")
+            CardIconAction(icon: WebIcons.copy, label: "Duplicate") { sheet = .activity(activity, copy: true) }
+            CardIconAction(icon: WebIcons.trash, label: "Delete") { deleting = .activity(activity) }
         }
         // Tapping the card opens it; VoiceOver opens it from its name (the card's own buttons keep theirs).
         .onTapGesture(perform: open)
@@ -269,9 +267,9 @@ struct ActivitiesView: View {
         let current = activity["group_id"]?.string
         let id = activity["id"]?.string ?? ""
         Section("Move to group") {
-            if current != nil { Button("Ungrouped") { run { try await model.move(activity: id, toGroup: nil) } } }
+            if current != nil { Button("Ungrouped") { run { try await model.move(activity: id, toGroup: nil); Haptics.tick() } } }
             ForEach(model.groupChoices.filter { $0.id != current }, id: \.id) { choice in
-                Button(choice.label) { run { try await model.move(activity: id, toGroup: choice.id) } }
+                Button(choice.label) { run { try await model.move(activity: id, toGroup: choice.id); Haptics.tick() } }
             }
         }
     }
@@ -286,12 +284,8 @@ struct ActivitiesView: View {
                 Indicator(text: "\(index + 1). \(slot["activity"]?["name"]?.string ?? "Activity")", color: Palette.textSecondary)
             }
         } actions: {
-            Button("Duplicate") { sheet = .circuit(circuit, copy: true) }.buttonStyle(GhostButtonStyle())
-            Button { deleting = .circuit(circuit) } label: {
-                FGIcon(WebIcons.trash, size: ActivitiesWeb.cardTrashIcon)
-            }
-            .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: ActivitiesWeb.cardActionSize))
-            .accessibilityLabel("Delete")
+            CardIconAction(icon: WebIcons.copy, label: "Duplicate") { sheet = .circuit(circuit, copy: true) }
+            CardIconAction(icon: WebIcons.trash, label: "Delete") { deleting = .circuit(circuit) }
         }
         // Tapping the card opens it; VoiceOver opens it from its name (the card's own buttons keep theirs).
         .onTapGesture(perform: open)
@@ -300,7 +294,7 @@ struct ActivitiesView: View {
     // MARK: Writes
 
     private func move(_ group: JSONValue, up: Bool) {
-        run { try await model.move(group: group["id"]?.string ?? "", up: up) }
+        run { try await model.move(group: group["id"]?.string ?? "", up: up); Haptics.tick() }
     }
 
     private func delete(_ target: Deleting) {
@@ -374,6 +368,20 @@ struct CatalogueCard<Indicators: View, Actions: View>: View {
     }
 }
 
+/// A catalogue card's action (Duplicate, Archive, Reactivate, Delete): the web's small subtle IconButton,
+/// named for VoiceOver as the web's aria-label (its hover tooltip has no touch equivalent).
+struct CardIconAction: View {
+    let icon: LineIcon
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) { FGIcon(icon, size: ActivitiesWeb.cardActionIcon) }
+            .buttonStyle(.fgIcon(.subtle, size: .sm))
+            .accessibilityLabel(label)
+    }
+}
+
 /// `.indicator`: a pill naming a mode or metric.
 struct Indicator: View {
     let text: String
@@ -388,38 +396,13 @@ struct Indicator: View {
     }
 }
 
-/// `.ghostAction`: Duplicate under a card.
-struct GhostButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
-            .padding(.horizontal, Metric.spacing("md")).frame(minHeight: ActivitiesWeb.cardActionSize)
-            .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: ActivitiesWeb.hairline))
-            .opacity(configuration.isPressed ? ActivitiesWeb.pressedOpacity : 1)
-    }
-}
-
-/// `.editGroupBtn`: compact 28pt group header button on mobile.
-struct GroupButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(Metric.font("xs")).foregroundStyle(Palette.textPrimary)
-            .padding(.horizontal, Metric.spacing("sm")).frame(minHeight: ActivitiesWeb.groupActionSize)
-            .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-            .opacity(configuration.isPressed ? ActivitiesWeb.pressedOpacity : 1)
-    }
-}
-
 private enum ActivitiesWeb {
     static let headerGap: CGFloat = 10 // web: client/src/pages/ManageActivities.module.css .inlineBlock2
     static let collapseSize: CGFloat = 24 // web: client/src/pages/ManageActivities.module.css .inlineBlock3
     static let collapseTint: Double = 0.05 // web: client/src/pages/ManageActivities.module.css .inlineBlock3
     static let rootTitleSize: CGFloat = 20 // web: client/src/pages/ManageActivities.module.css .groupTitleRoot
     static let nestedTitleSize: CGFloat = 18 // web: client/src/pages/ManageActivities.module.css .groupTitleNested
-    static let groupActionSize: CGFloat = 28 // web: client/src/pages/ManageActivities.module.css .deleteGroupBtn / .moveBtn
-    static let groupTrashIcon: CGFloat = 13 // web: client/src/pages/ManageActivities.jsx TrashIcon
-    static let cardActionSize: CGFloat = 36 // web: client/src/components/ActivityCard.module.css .ghostAction / .deleteAction
-    static let cardTrashIcon: CGFloat = 14 // web: client/src/components/ActivityCard.jsx TrashIcon
-    static let disabledOpacity: Double = 0.3 // web: client/src/pages/ManageActivities.module.css .moveBtn:disabled
-    static let pressedOpacity: Double = 0.7 // web: client/src/components/ActivityCard.module.css .ghostAction
-    static let hairline: CGFloat = 1 // web: client/src/components/ActivityCard.module.css .ghostAction border
+    static let groupActionSize: CGFloat = 28 // web: client/src/pages/ManageActivities.module.css .groupIconBtn
+    static let groupActionIcon: CGFloat = 13 // web: client/src/pages/ManageActivities.jsx EditPencilIcon / TrashIcon
+    static let cardActionIcon: CGFloat = 15 // web: client/src/components/ActivityCard.jsx CopyIcon / TrashIcon
 }

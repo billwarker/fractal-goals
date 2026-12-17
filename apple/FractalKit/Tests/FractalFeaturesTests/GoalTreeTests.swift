@@ -1,4 +1,6 @@
 import FractalAPI
+import FractalSync
+import Foundation
 import Testing
 @testable import FractalFeatures
 
@@ -102,10 +104,115 @@ struct GoalTreeTests {
         #expect(GoalTree.EdgeStyle.active(completedColor: true, completedEdge: true).width == 3)
     }
 
+    @Test func hierarchyEdgesShareOneTrunkPerParentAndLayer() {
+        let goals = [
+            goal("r", parent: nil, type: "UltimateGoal"),
+            goal("a", parent: "r", order: 0), goal("a1", parent: "a"),
+            goal("b", parent: "r", order: 1), goal("c", parent: "r", order: 2),
+        ]
+        let tree = GoalTree(rootId: "r", goals: goals, levels: GoalLevels(levels: []))
+        let edges = tree.edges(.hierarchy, activeLineage: [], fadeInactiveBranches: false)
+        #expect(edges.axisAligned)
+        #expect(edges.flow.isEmpty)
+        #expect(edges.layers.count == 1)
+        let segments = edges.layers[0].segments
+        // r: a stub, one trunk and three branches; a: a stub, a trunk and one branch.
+        #expect(segments.count == 8)
+        #expect(segments.allSatisfy { $0.from.x == $0.to.x || $0.from.y == $0.to.y })
+
+        let layout = GoalTree.HierarchyLayout.self
+        let root = layout.handle(tree.nodes[0])
+        let elbow = root.x - layout.stepOffset
+        let trunks = segments.filter { $0.from.x == elbow && $0.to.x == elbow }
+        let last = layout.handle(tree.nodes.first { $0.id == "c" }!)
+        #expect(trunks == [GoalEdges.Segment(from: CGPoint(x: elbow, y: root.y), to: CGPoint(x: elbow, y: last.y))])
+        // The merged edges cover exactly what each React Flow step edge would.
+        for edge in tree.edges {
+            let parent = tree.nodes.first { $0.id == edge.parentId }!, child = tree.nodes.first { $0.id == edge.childId }!
+            let corner = layout.connector(from: parent, to: child)[2]
+            #expect(segments.contains { $0.from == CGPoint(x: corner.x, y: corner.y) })
+        }
+        #expect(edges.bounds.minX == CGFloat(elbow))
+    }
+
+    @Test func edgeLayersStackAsTheWebStylesThem() {
+        let goals = [
+            goal("r", parent: nil, type: "UltimateGoal"), goal("a", parent: "r"),
+            goal("done", parent: "r", completed: true), goal("idle", parent: "r"), goal("p", parent: "r", paused: true),
+        ]
+        let tree = GoalTree(rootId: "r", goals: goals, levels: GoalLevels(levels: []))
+        let lineage = tree.activeLineage(evidence: ["a"])
+        let positions = Dictionary(uniqueKeysWithValues: tree.nodes.enumerated().map { ($1.id, CGPoint(x: Double($0) * 100, y: 0)) })
+        let edges = tree.edges(.tree(positions: positions, iconSize: 30), activeLineage: lineage, fadeInactiveBranches: true)
+
+        // Faded (idle, then paused) under the glowing active branch; "done" is off the lineage, so it fades too.
+        #expect(edges.layers.map(\.look.tier) == [.faded, .faded, .faded, .activeBranch])
+        let faded = edges.layers.filter { $0.look.tier == .faded }
+        #expect(faded.allSatisfy { $0.look.width == 1 })
+        #expect(Set(faded.map(\.look.opacity)) == [0.16, 0.26])
+        #expect(faded.contains { $0.look.ink == .completed })
+        let active = edges.layers.last!
+        #expect(active.look.ink == .activeBranch && active.look.width == 2.25 && active.look.opacity == 0.88)
+        #expect(active.look.glows.map(\.radius) == [2, 7])
+        // Straight lines between icon centres, and the journey flow over the active branch only.
+        #expect(active.segments == [GoalEdges.Segment(from: CGPoint(x: 15, y: 15), to: CGPoint(x: 115, y: 15))])
+        #expect(edges.flow.count == 1)
+        #expect(edges.flow[0].look.dash == [7, 15])
+        #expect(edges.flow[0].segments == active.segments)
+        #expect(!edges.axisAligned)
+
+        let unfaded = tree.edges(.tree(positions: positions, iconSize: 30), activeLineage: lineage, fadeInactiveBranches: false)
+        #expect(unfaded.layers.map(\.look.tier) == [.plain, .completed, .activeBranch])
+        #expect(unfaded.layers[0].segments.count == 2)
+    }
+
+    @MainActor @Test func anEmptyTreeSaysWhyAsTheWebDoes() {
+        let scoped = GoalsModel.emptyState(visibleGoals: 0, scopedProgramName: "Winter woodshed", hideInactiveGoals: true)
+        #expect(scoped?.title == "No visible goals in Winter woodshed")
+        #expect(scoped?.description == "Show inactive or completed goals, or associate goals with this program.")
+        #expect(GoalsModel.emptyState(visibleGoals: 0, scopedProgramName: nil, hideInactiveGoals: true)?.title
+            == "No active goals in this view")
+        #expect(GoalsModel.emptyState(visibleGoals: 0, scopedProgramName: nil, hideInactiveGoals: false) == nil)
+        #expect(GoalsModel.emptyState(visibleGoals: 3, scopedProgramName: "Winter woodshed", hideInactiveGoals: true) == nil)
+    }
+
     @Test func addChildNamesTheOnlyLevelBelowElseChildGoal() {
         #expect(GoalTree.childTypeName(for: "UltimateGoal") == "Child Goal")
         #expect(GoalTree.childTypeName(for: "ShortTermGoal") == "Immediate Goal")
         #expect(GoalTree.childTypeName(for: "ImmediateGoal") == nil)
+    }
+
+    @MainActor
+    @Test func viewSettingsPersistAcrossAppRestarts() {
+        let rootId = "test-persist-\(UUID().uuidString)"
+        let keys = [
+            "goals_view_mode:\(rootId)",
+            "goals_hide_completed:\(rootId)",
+            "goals_hide_inactive:\(rootId)",
+            "goals_fade_inactive:\(rootId)",
+            "goals_scoped_program:\(rootId)",
+        ]
+        defer { for key in keys { UserDefaults.standard.removeObject(forKey: key) } }
+
+        let app = AppModel(configuration: APIConfiguration(baseURL: URL(string: "https://api.test")!, build: 1, deviceName: "iPhone"),
+                           credentials: MemoryCredentialStore(), directory: FileManager.default.temporaryDirectory)
+        let first = GoalsModel(app: app, rootId: rootId)
+        first.mode = .tree
+        first.settings.hideCompletedGoals = true
+        first.settings.hideInactiveGoals = true
+        first.settings.fadeInactiveBranches = true
+        first.scopedProgramId = "program-42"
+
+        let restored = GoalsModel(app: app, rootId: rootId)
+        #expect(restored.mode == .tree)
+        #expect(restored.settings.hideCompletedGoals == true)
+        #expect(restored.settings.hideInactiveGoals == true)
+        #expect(restored.settings.fadeInactiveBranches == true)
+        #expect(restored.scopedProgramId == "program-42")
+
+        restored.scopedProgramId = nil
+        let cleared = GoalsModel(app: app, rootId: rootId)
+        #expect(cleared.scopedProgramId == nil)
     }
 }
 

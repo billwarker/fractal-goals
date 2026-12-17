@@ -100,14 +100,14 @@ struct ProgramDayPane: View {
                 FGText("This status applies to every scheduled definition on this date.", size: .xs, tone: .secondary)
             }
             statusOption("Mark complete", mark: .complete, pressed: manual == "complete", disabled: date > model.today) {
-                run { try await model.setStatus("complete", on: [date]); await reload() }
+                run { try await model.setStatus("complete", on: [date]); Haptics.add(); await reload() }
             }
             statusOption("Mark rest", mark: .rest, pressed: manual == "rest") {
-                run { try await model.setStatus("rest", on: [date]); await reload() }
+                run { try await model.setStatus("rest", on: [date]); Haptics.action(); await reload() }
             }
             if manual != nil {
                 statusOption("Use automatic status", mark: .scheduled, pressed: false) {
-                    run { try await model.setStatus("automatic", on: [date]); await reload() }
+                    run { try await model.setStatus("automatic", on: [date]); Haptics.tick(); await reload() }
                 }
             }
         }
@@ -377,7 +377,7 @@ struct ProgramDayPane: View {
             ForEach(Array(definitions.enumerated()), id: \.offset) { _, day in
                 if let dayId = day["id"]?.string {
                     Button {
-                        run { try await model.schedule(programId: programId, dayId: dayId, on: date); await reload() }
+                        run { try await model.schedule(programId: programId, dayId: dayId, on: date); Haptics.add(); await reload() }
                     } label: {
                         FGText("Schedule \(day["name"]?.string ?? "program day")", size: .xs, weight: .medium)
                             .frame(maxWidth: .infinity, minHeight: ProgramsWeb.compactButtonHeight, alignment: .leading)
@@ -404,7 +404,7 @@ struct ProgramDayPane: View {
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer()
                         Button {
-                            if let id = entry["id"]?.string { run { try await model.deleteNote(id); await reload() } }
+                            if let id = entry["id"]?.string { run { try await model.deleteNote(id); Haptics.destructive(); await reload() } }
                         } label: {
                             FGIcon(WebIcons.close, size: ProgramsWeb.iconSm)
                                 .foregroundStyle(Palette.textMuted)
@@ -424,6 +424,7 @@ struct ProgramDayPane: View {
     private func noteComposerFooter(programId: String) -> some View {
         GoalNoteComposer(app: app, rootId: model.rootId, placeholder: "Add a note for \(model.shortDate(date))…") { content, attachments in
             try await model.addDateNote(programId: programId, date: date, content: content, attachments: attachments)
+            Haptics.add()
             await reload()
         }
         .padding(.horizontal, ProgramsWeb.cardPad)

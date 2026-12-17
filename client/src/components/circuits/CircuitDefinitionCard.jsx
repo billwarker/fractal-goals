@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 
+import { CopyIcon } from '../atoms/AppIcons';
 import IconButton from '../atoms/IconButton';
+import Tooltip from '../atoms/Tooltip';
 import TrashIcon from '../atoms/TrashIcon';
-import Button from '../atoms/Button';
 import CatalogueUsageMetadata from '../activities/CatalogueUsageMetadata';
 import DeleteConfirmModal from '../modals/DeleteConfirmModal';
 import { useCircuitDefinitionMutations } from '../../hooks/useCircuitQueries';
@@ -85,26 +86,28 @@ export default function CircuitDefinitionCard({ circuit, rootId, activities, act
                     ))}
                 </ol>
                 <div className={activityStyles.actionList} onClick={(event) => event.stopPropagation()}>
-                    <Button
-                        size="sm"
-                        variant="secondary"
-                        className={activityStyles.ghostAction}
-                        disabled={createMutation.isPending}
-                        onClick={handleDuplicate}
-                        title="Copy this circuit"
-                    >
-                        Duplicate
-                    </Button>
-                    <IconButton
-                        variant="subtle"
-                        size="sm"
-                        className={activityStyles.deleteAction}
-                        aria-label="Delete"
-                        title="Delete circuit"
-                        onClick={() => setIsConfirmingArchive(true)}
-                    >
-                        <TrashIcon size={14} />
-                    </IconButton>
+                    <Tooltip label="Duplicate circuit" portal>
+                        <IconButton
+                            size="sm"
+                            variant="subtle"
+                            aria-label="Duplicate"
+                            disabled={createMutation.isPending}
+                            onClick={handleDuplicate}
+                        >
+                            <CopyIcon size={15} />
+                        </IconButton>
+                    </Tooltip>
+                    <Tooltip label="Delete circuit" portal>
+                        <IconButton
+                            size="sm"
+                            variant="subtle"
+                            aria-label="Delete"
+                            className={activityStyles.deleteAction}
+                            onClick={() => setIsConfirmingArchive(true)}
+                        >
+                            <TrashIcon size={15} />
+                        </IconButton>
+                    </Tooltip>
                 </div>
             </article>
 

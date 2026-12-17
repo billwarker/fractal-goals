@@ -12,7 +12,8 @@ struct FormField: View {
     var onLeave: () -> Void = {}
     @FocusState private var focused: Bool
 
-    enum TextContentKind { case plain, username, email, password, newPassword }
+    /// `code`: typed exactly, like an invite key (no capitals or corrections, nothing to autofill).
+    enum TextContentKind { case plain, username, email, code, password, newPassword }
 
     var body: some View {
         // Drawn from the measured Input atom, as FGTextField is; this adds secure entry and content types.
@@ -55,6 +56,7 @@ private struct TextKind: ViewModifier {
         case .email:
             content.textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+        case .code: content.textInputAutocapitalization(.never).autocorrectionDisabled()
         case .password: content.textContentType(.password)
         case .newPassword: content.textContentType(.newPassword)
         }

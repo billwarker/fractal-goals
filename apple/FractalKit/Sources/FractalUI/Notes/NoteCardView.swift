@@ -181,12 +181,21 @@ struct NoteCardView: View {
                 Button("Edit") { path.append(.page("/\(model.rootId)/goals?goal=\(goal)\(reviewQuery)")) }
             }
             if let carry = content.carryAction {
-                Button(carry) { Task { try? await model.setCarryForward(note, on: note["carry_forward"]?.string != "pending") } }
+                Button(carry) {
+                    Task {
+                        if (try? await model.setCarryForward(note, on: note["carry_forward"]?.string != "pending")) != nil {
+                            Haptics.tick()
+                        }
+                    }
+                }
             }
             Button("Delete", role: .destructive) {
                 deleting = true
                 Task {
-                    do { try await model.delete(note) } catch { deleting = false }
+                    do {
+                        try await model.delete(note)
+                        Haptics.destructive()
+                    } catch { deleting = false }
                 }
             }
         } label: {

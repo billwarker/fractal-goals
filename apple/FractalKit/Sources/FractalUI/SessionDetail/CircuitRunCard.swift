@@ -37,7 +37,7 @@ struct CircuitRunCard: View {
             }
             circuitNotesSection
             if !disabled {
-                Button { run_ { try await model.addRound(id) } } label: {
+                Button { run_ { try await model.addRound(id); Haptics.add() } } label: {
                     FGText("+ Add Round", size: .xs, tone: .secondary, weight: .medium)
                         .padding(.horizontal, 13).frame(minHeight: 44)
                         .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
@@ -69,12 +69,12 @@ struct CircuitRunCard: View {
                     FGDropdownMenu {
                         FGDropdownMenuItem("Duplicate circuit", first: true) {
                             showingOptions = false
-                            run_ { try await model.addCircuit(section: sectionIndex, definition: run) }
+                            run_ { try await model.addCircuit(section: sectionIndex, definition: run); Haptics.add() }
                         }
                         FGDropdownMenuItem("Edit circuit definition") { showingOptions = false; editingDefinition = true }
                         FGDropdownMenuItem("Delete circuit", danger: true) {
                             showingOptions = false
-                            run_ { try await model.deleteCircuit(id) }
+                            run_ { try await model.deleteCircuit(id); Haptics.remove() }
                         }
                     }
                 }
@@ -118,7 +118,7 @@ struct CircuitRunCard: View {
     }
 
     private func rail(up: Bool, enabled: Bool) -> some View {
-        Button { run_ { try await model.reorder(section: sectionIndex, item: itemIndex, up: up) } } label: {
+        Button { run_ { try await model.reorder(section: sectionIndex, item: itemIndex, up: up); Haptics.tick() } } label: {
             Image(systemName: up ? "chevron.up" : "chevron.down").font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(enabled ? AnyShapeStyle(Palette.success) : AnyShapeStyle(ThemeColor("color-border-hover")))
                 .frame(width: 36, height: 30)
@@ -151,14 +151,14 @@ struct CircuitRunCard: View {
             if !disabled {
                 HStack(spacing: Metric.spacing("sm")) {
                     if status == "planned" {
-                        Button { run_ { try await model.circuit(id, .start) } } label: {
+                        Button { run_ { try await model.circuit(id, .start); Haptics.action() } } label: {
                             HStack(spacing: Metric.spacing("xs")) { Image(systemName: "play.fill").font(.system(size: 11)); Text("Start") }
                                 .font(Metric.font("md")).foregroundStyle(.white)
                                 .frame(maxWidth: .infinity, minHeight: 36).background(Palette.brand, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                         }
                         .buttonStyle(.plain)
                     } else {
-                        Button { run_ { try await model.circuit(id, .reset) } } label: {
+                        Button { run_ { try await model.circuit(id, .reset); Haptics.action() } } label: {
                             FGText("↺ Reset", size: .sm, tone: .muted)
                                 .frame(maxWidth: .infinity, minHeight: 36)
                                 .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.textMuted, lineWidth: 1))
@@ -171,7 +171,7 @@ struct CircuitRunCard: View {
                             .frame(maxWidth: .infinity, minHeight: 36)
                             .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.success, lineWidth: 1))
                     } else {
-                        Button { run_ { try await model.circuit(id, .complete) } } label: {
+                        Button { run_ { try await model.circuit(id, .complete); Haptics.add() } } label: {
                             Text("✓ Complete").font(Metric.font("sm", weight: .medium)).foregroundStyle(.white)
                                 .frame(maxWidth: .infinity, minHeight: 36).background(Palette.success, in: RoundedRectangle(cornerRadius: 3))
                         }
@@ -218,7 +218,7 @@ struct CircuitRunCard: View {
                 FGText("Round \(number)", weight: .bold)
                 Spacer()
                 if !disabled {
-                    Button { run_ { try await model.removeRound(id, roundId: round["id"]?.string ?? "") } } label: {
+                    Button { run_ { try await model.removeRound(id, roundId: round["id"]?.string ?? ""); Haptics.remove() } } label: {
                         CloseGlyph().stroke(Palette.textMuted, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                             .frame(width: 12, height: 12).frame(width: 40, height: 40).contentShape(Rectangle())
                     }
@@ -270,7 +270,7 @@ struct CircuitRunCard: View {
                         }
                         if let value, !MetricValues.isEmpty(value), !disabled, !laterRounds.isEmpty {
                             Button {
-                                run_ { try await model.cascadeMember(id, memberId: member["id"]?.string ?? "", metricId: metricId, split: nil) }
+                                run_ { try await model.cascadeMember(id, memberId: member["id"]?.string ?? "", metricId: metricId, split: nil); Haptics.add() }
                             } label: {
                                 Text("↓ \(MetricValues.inputText(metric, value)) \(metric["unit"]?.string ?? "") to later rounds")
                                     .font(Metric.font("2xs")).foregroundStyle(Palette.textSecondary)

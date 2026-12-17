@@ -1,10 +1,11 @@
 import React from 'react';
 import Linkify from './atoms/Linkify';
+import { CopyIcon } from './atoms/AppIcons';
 import IconButton from './atoms/IconButton';
+import Tooltip from './atoms/Tooltip';
 import TrashIcon from './atoms/TrashIcon';
 import CatalogueUsageMetadata from './activities/CatalogueUsageMetadata';
 import styles from './ActivityCard.module.css';
-import Button from './atoms/Button';
 
 /**
  * Activity Card Component - Display activity as a tile
@@ -88,30 +89,34 @@ function ActivityCard({
             {/* Action Buttons */}
             {!readOnly && (
                 <div className={styles.actionList} onClick={(e) => e.stopPropagation()}>
-                    <Button unstyled
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onDuplicate(activity);
-                        }}
-                        disabled={isCreating}
-                        className={styles.ghostAction}
-                        title="Copy this activity"
-                    >
-                        Duplicate
-                    </Button>
-                    <IconButton
-                        variant="subtle"
-                        size="sm"
-                        className={styles.deleteAction}
-                        aria-label="Delete"
-                        title="Delete activity"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onDelete(activity);
-                        }}
-                    >
-                        <TrashIcon size={14} />
-                    </IconButton>
+                    <Tooltip label="Duplicate activity" portal>
+                        <IconButton
+                            size="sm"
+                            variant="subtle"
+                            aria-label="Duplicate"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onDuplicate(activity);
+                            }}
+                            disabled={isCreating}
+                        >
+                            <CopyIcon size={15} />
+                        </IconButton>
+                    </Tooltip>
+                    <Tooltip label="Delete activity" portal>
+                        <IconButton
+                            size="sm"
+                            variant="subtle"
+                            aria-label="Delete"
+                            className={styles.deleteAction}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onDelete(activity);
+                            }}
+                        >
+                            <TrashIcon size={15} />
+                        </IconButton>
+                    </Tooltip>
                 </div>
             )}
         </div>

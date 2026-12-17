@@ -224,5 +224,18 @@ if (tag && !(tag.usage?.tagged_instances > 0)) {
     await call('PUT', `${ROOT}/activity-instances/sweep-quick-transcribe/tags`, { tag_ids: [tag.id] });
 }
 
+// An archived template, so Templates' folded "Archived templates" section and its cards' Reactivate action show.
+const templates = await call('GET', `${ROOT}/session-templates`);
+const templateList = Array.isArray(templates) ? templates : templates.templates || templates.data || [];
+if (!templateList.some((item) => item.name === 'Retired warm-up')) {
+    const source = templateList.find((item) => item.id === 'sweep-template');
+    await call('POST', `${ROOT}/session-templates`, {
+        name: 'Retired warm-up',
+        description: 'Archived fixture template',
+        template_data: source?.template_data || { sections: [] },
+        is_archived: true,
+    });
+}
+
 console.log(`Extras ready: circuit session ${session.id}, program day ${day?.id}, view ${view.id}`);
 await api.dispose();

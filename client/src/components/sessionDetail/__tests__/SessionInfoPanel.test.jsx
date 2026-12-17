@@ -55,7 +55,7 @@ describe('SessionInfoPanel', () => {
         });
 
         fireEvent.click(screen.getByTitle('Expand'));
-        fireEvent.click(screen.getByTitle('Edit start time'));
+        fireEvent.click(screen.getByRole('button', { name: 'Edit start time' }));
 
         const input = screen.getByDisplayValue('2026-01-01T00:00');
         fireEvent.change(input, { target: { value: '2026-01-01T01:15' } });

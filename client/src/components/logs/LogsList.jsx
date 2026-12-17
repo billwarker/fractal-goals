@@ -1,5 +1,6 @@
 import React from 'react';
 
+import Badge from '../atoms/Badge';
 import Linkify from '../atoms/Linkify';
 import { formatDateInTimezone } from '../../utils/dateUtils';
 import { formatRelativeTime } from './logsRange';
@@ -35,6 +36,7 @@ function LogRow({ log, timezone, domainColors, now }) {
             </span>
             <div className={styles.description}>
                 <Linkify>{log.description}</Linkify>
+                {log.changed_by_support && <Badge size="sm" variant="info" className={styles.supportBadge}>Changed by support</Badge>}
                 {(log.entity_id || hasPayload) && (
                     <div className={styles.meta}>
                         {log.entity_id && <span className={styles.entity} title={log.entity_id}>ID {log.entity_id}</span>}

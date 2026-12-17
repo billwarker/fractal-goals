@@ -137,6 +137,45 @@ def test_admin_can_create_and_revoke_invite_key(admin_client):
 
 
 @pytest.mark.integration
+def test_admin_can_create_invite_key_without_email_and_recipient_can_signup(client, admin_client):
+    create_response = admin_client.post(
+        '/api/admin/invite-keys',
+        data=json.dumps({'label': 'Friend open invite', 'email': ''}),
+        content_type='application/json',
+    )
+    assert create_response.status_code == 201
+    created = json.loads(create_response.data)
+    assert created['assigned_email'] is None
+    assert created['label'] == 'Friend open invite'
+    assert created['status'] == 'available'
+
+    default_label_response = admin_client.post(
+        '/api/admin/invite-keys',
+        data=json.dumps({}),
+        content_type='application/json',
+    )
+    assert default_label_response.status_code == 201
+    assert json.loads(default_label_response.data)['label'] == 'Open invite'
+    assert json.loads(default_label_response.data)['assigned_email'] is None
+
+    signup_response = client.post(
+        '/api/auth/signup',
+        data=json.dumps({
+            'username': 'openfriend',
+            'email': 'openfriend@example.com',
+            'password': 'Password123',
+            'invite_key': created['key'],
+            'accepted_terms': True,
+            'terms_version': config.TERMS_VERSION,
+            'privacy_version': config.PRIVACY_VERSION,
+        }),
+        content_type='application/json',
+    )
+    assert signup_response.status_code == 201
+    assert json.loads(signup_response.data)['email'] == 'openfriend@example.com'
+
+
+@pytest.mark.integration
 def test_signup_without_a_waitlist_request_is_attributed_to_the_invite(client, admin_client, db_session):
     invite_response = admin_client.post(
         '/api/admin/invite-keys',
@@ -1049,44 +1088,6 @@ def test_admin_can_generate_temporary_password(admin_client, db_session, test_us
 def test_non_admin_cannot_call_admin_user_actions(authed_client, test_user):
     response = authed_client.post(f'/api/admin/users/{test_user.id}/temporary-password')
     assert response.status_code == 403
-
-
-@pytest.mark.integration
-def test_admin_read_only_and_read_write_fractal_access(client, db_session, admin_user, test_user, sample_ultimate_goal):
-    headers = auth_headers_for(admin_user)
-    root_id = sample_ultimate_goal.id
-
-    get_response = client.get(
-        f'/api/{root_id}/goals?admin_user_id={test_user.id}&admin_mode=read_only',
-        headers=headers,
-    )
-    assert get_response.status_code == 200
-
-    write_response = client.post(
-        f'/api/{root_id}/goals?admin_user_id={test_user.id}&admin_mode=read_only',
-        headers=headers,
-        data=json.dumps({'name': 'Blocked', 'type': 'LongTermGoal'}),
-        content_type='application/json',
-    )
-    assert write_response.status_code == 403
-
-    write_ok_response = client.post(
-        f'/api/{root_id}/goals?admin_user_id={test_user.id}&admin_mode=read_write',
-        headers=headers,
-        data=json.dumps({'name': 'Allowed', 'type': 'LongTermGoal'}),
-        content_type='application/json',
-    )
-    assert write_ok_response.status_code == 201
-
-    rows = db_session.query(AdminAuditEvent).filter_by(
-        actor_user_id=admin_user.id,
-        target_user_id=test_user.id,
-        action='support_access',
-    ).all()
-    assert [(row.event_metadata['method'], row.event_metadata['mode']) for row in rows] == [
-        ('GET', 'read_only'),
-        ('POST', 'read_write'),
-    ]
 
 
 @pytest.mark.integration

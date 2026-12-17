@@ -1,5 +1,6 @@
 import React from 'react';
 
+import Tooltip from './Tooltip';
 import styles from './SmartBadge.module.css';
 
 const SMART_LETTERS = [
@@ -17,7 +18,7 @@ const SMART_LETTERS = [
  * reviewed, timeBound }) to light individual letters; omit it to light all
  * five. `color` tints met letters (and the border once fully SMART); themes
  * are handled through shared tokens. `getLetterTooltip(key, isMet)` adds
- * per-letter hover help.
+ * per-letter hover help, in the shared Tooltip as the app's icon buttons use.
  */
 function SmartBadge({ status = null, color, getLetterTooltip, className = '' }) {
     const isMet = (key) => (status ? Boolean(status[key]) : true);
@@ -32,13 +33,11 @@ function SmartBadge({ status = null, color, getLetterTooltip, className = '' }) 
                 const met = isMet(key);
                 const tooltip = getLetterTooltip?.(key, met);
                 return (
-                    <span
-                        key={key}
-                        title={tooltip}
-                        className={`${styles.letter} ${met ? styles.letterMet : ''} ${tooltip ? styles.letterHelp : ''}`.trim()}
-                    >
-                        {letter}
-                    </span>
+                    <Tooltip key={key} label={tooltip} portal>
+                        <span className={`${styles.letter} ${met ? styles.letterMet : ''} ${tooltip ? styles.letterHelp : ''}`.trim()}>
+                            {letter}
+                        </span>
+                    </Tooltip>
                 );
             })}
         </span>

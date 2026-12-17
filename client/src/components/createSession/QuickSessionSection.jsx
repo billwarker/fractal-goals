@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 
 import { MAX_QUICK_SESSION_ACTIVITIES, canAddQuickActivity } from '../../utils/createSessionQuickDraft';
 import Button from '../atoms/Button';
+import Tooltip from '../atoms/Tooltip';
 import CloseIcon from '../atoms/CloseIcon';
 import PlanItemPicker from '../prescriptions/PlanItemPicker';
 import PlanItemRow from '../prescriptions/PlanItemRow';
@@ -71,20 +72,24 @@ function QuickSessionSection({
                                 onFocus={(event) => { if (shouldScopeOnFocus(event)) scopeItem(item.key); }}
                                 actions={(
                                     <>
-                                        <Button
-                                            unstyled
-                                            type="button"
-                                            onClick={() => onMoveActivity(index, -1)}
-                                            disabled={index === 0}
-                                            aria-label={`Move ${item.name} up`}
-                                        >↑</Button>
-                                        <Button
-                                            unstyled
-                                            type="button"
-                                            onClick={() => onMoveActivity(index, 1)}
-                                            disabled={index === items.length - 1}
-                                            aria-label={`Move ${item.name} down`}
-                                        >↓</Button>
+                                        <Tooltip label="Move up" portal>
+                                            <Button
+                                                unstyled
+                                                type="button"
+                                                onClick={() => onMoveActivity(index, -1)}
+                                                disabled={index === 0}
+                                                aria-label={`Move ${item.name} up`}
+                                            >↑</Button>
+                                        </Tooltip>
+                                        <Tooltip label="Move down" portal>
+                                            <Button
+                                                unstyled
+                                                type="button"
+                                                onClick={() => onMoveActivity(index, 1)}
+                                                disabled={index === items.length - 1}
+                                                aria-label={`Move ${item.name} down`}
+                                            >↓</Button>
+                                        </Tooltip>
                                         <Button
                                             unstyled
                                             type="button"

@@ -31,7 +31,10 @@ struct SessionOptionsSheet: View {
                      button: model.paused ? "Resume Session" : "Pause Session", variant: .secondary,
                      disabled: model.completed) {
                     let paused = model.paused
-                    run { if paused { try await model.resume() } else { try await model.pause() } }
+                    run {
+                        if paused { try await model.resume() } else { try await model.pause() }
+                        Haptics.action()
+                    }
                     dismiss()
                 }
                 card("Delete Session", "Permanently remove this session and its tracked activity data.",
@@ -49,7 +52,10 @@ struct SessionOptionsSheet: View {
             VStack(spacing: WebCSS.SessionOptions.inlineActions.gap) {
                 Button("Create Template") {
                     let name = templateName.trimmingCharacters(in: .whitespaces)
-                    run { try await model.saveAsTemplate(name) }
+                    run {
+                        try await model.saveAsTemplate(name)
+                        Haptics.add()
+                    }
                     dismiss()
                 }
                 .buttonStyle(.fg(.primary, fullWidth: true))

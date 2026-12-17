@@ -231,5 +231,7 @@ def serialize_event_log(log):
         "description": log.description,
         "payload": log.payload,
         "source": log.source,
+        # Never the administrator's identity: the owner sees only that support made it.
+        "changed_by_support": bool(getattr(log, "support_session_id", None)),
         "timestamp": format_utc(log.timestamp)
     }

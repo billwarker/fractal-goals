@@ -77,6 +77,9 @@ struct FGActivitySelector: View {
         static let groupSelectFill: Double = 0.08 // web: client/src/components/activityPicker/ActivityPicker.module.css .groupSelectButton
         static let groupSelectActiveFill: Double = 0.20 // web: client/src/components/activityPicker/ActivityPicker.module.css .groupSelectButtonActive
         static let groupSelectedBorderOpacity: Double = 0.70 // web: client/src/components/activityPicker/ActivityPicker.module.css .groupCardSelected
+        static let bodyGap: CGFloat = 14 // web: client/src/components/activityPicker/ActivityPicker.module.css .body
+        static let dividerHeight: CGFloat = 1 // web: client/src/components/activityPicker/ActivityPicker.module.css .divider
+        static let emptyDash: [CGFloat] = [4, 4] // web: client/src/components/activityPicker/ActivityPicker.module.css .emptyState
     }
 
     var body: some View {
@@ -87,7 +90,7 @@ struct FGActivitySelector: View {
             : nil
         let showTopRow = showTypeToggle || onClose != nil || currentGroup != nil
 
-        let listContent = VStack(alignment: .leading, spacing: showTypeToggle ? Metric.spacing("md") : Metric.spacing("sm")) {
+        let listContent = VStack(alignment: .leading, spacing: showTypeToggle ? Layout.bodyGap : Metric.spacing("sm")) {
             if selectingCircuits {
                 circuitsList(query: query)
             } else if !query.isEmpty {
@@ -100,7 +103,9 @@ struct FGActivitySelector: View {
                         .foregroundStyle(Palette.textMuted)
                         .padding(.vertical, Metric.spacing("sm"))
                 } else {
-                    ForEach(matches, id: \.self) { activityRow($0) }
+                    VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                        ForEach(matches, id: \.self) { activityRow($0) }
+                    }
                 }
             } else {
                 browseLevel(parentGroupId: browseGroupId)
@@ -108,6 +113,7 @@ struct FGActivitySelector: View {
 
             if selectingCircuits {
                 if onCreateCircuit != nil || onCopyCircuit != nil {
+                    Rectangle().fill(Palette.border).frame(height: Layout.dividerHeight)
                     VStack(spacing: Metric.spacing("xs")) {
                         if let onCreateCircuit, onCopyCircuit != nil {
                             HStack(spacing: Metric.spacing("sm")) {
@@ -116,7 +122,6 @@ struct FGActivitySelector: View {
                                     copyMode.toggle()
                                 }
                             }
-                            .padding(.top, Metric.spacing("sm"))
                         } else {
                             if let onCreateCircuit {
                                 actionButton("+ Create New Activity Circuit", action: onCreateCircuit)
@@ -128,7 +133,6 @@ struct FGActivitySelector: View {
                             }
                         }
                     }
-                    .padding(.top, Metric.spacing("xs"))
                 }
             } else if onCreateActivity != nil || onCopyActivity != nil || onCreateGroup != nil {
                 VStack(spacing: Metric.spacing("xs")) {
@@ -157,6 +161,9 @@ struct FGActivitySelector: View {
                 .padding(.top, Metric.spacing("xs"))
             }
         }
+        // ActivityPicker's 14px: the sticky header's bottom padding above the list and the body's below it,
+        // 2pt more than this stack's gap and the sheet's inset.
+        .padding(.vertical, showTypeToggle ? Metric.spacing("2xs") : 0)
 
         VStack(alignment: .leading, spacing: showTypeToggle ? Metric.spacing("md") : Metric.spacing("sm")) {
             if let banner { banner }
@@ -200,7 +207,7 @@ struct FGActivitySelector: View {
 
             // ActivitySelectorPanel's placeholder for the open tab.
             let placeholder = selectingCircuits ? "Search activity circuits..." : searchPlaceholder
-            TextField(placeholder, text: $search)
+            TextField("", text: $search, prompt: Text(placeholder).foregroundStyle(Palette.textMuted))
                 .inputFont(ComponentSpecs.inputSm.root.fontSize!)
                 .padding(.horizontal, Layout.searchPadX)
                 .frame(height: showTypeToggle ? Layout.searchHeight : ComponentSpecs.inputSm.parts["field"]!.height)
@@ -268,9 +275,17 @@ struct FGActivitySelector: View {
 
         if !directActivities.isEmpty {
             if parentGroupId == nil {
-                FGText("UNGROUPED", size: .xs, tone: .muted, weight: .bold)
-                    .tracking(Layout.sectionTracking)
-                    .padding(.vertical, Metric.spacing("sm"))
+                if showTypeToggle {
+                    // ActivityPicker's .sectionHeading: 2xs on the body's line height, 4pt below the gap.
+                    FGText("UNGROUPED", size: .xxs, tone: .muted, weight: .bold)
+                        .tracking(Layout.sectionTracking)
+                        .frame(height: Metric.fontSize("2xs") * Metric.lineHeight("base"))
+                        .padding(.top, Metric.spacing("xs"))
+                } else {
+                    FGText("UNGROUPED", size: .xs, tone: .muted, weight: .bold)
+                        .tracking(Layout.sectionTracking)
+                        .padding(.vertical, Metric.spacing("sm"))
+                }
             }
             if columns > 1 {
                 let gridColumns = [GridItem(.adaptive(minimum: Layout.cardMinWidth), spacing: Metric.spacing("sm"))]
@@ -278,7 +293,9 @@ struct FGActivitySelector: View {
                     ForEach(directActivities, id: \.self) { activityRow($0) }
                 }
             } else {
-                ForEach(directActivities, id: \.self) { activityRow($0) }
+                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                    ForEach(directActivities, id: \.self) { activityRow($0) }
+                }
             }
         }
 
@@ -402,62 +419,69 @@ struct FGActivitySelector: View {
     private func circuitsList(query: String) -> some View {
         let matches = circuits.filter { query.isEmpty || ($0["name"]?.string ?? "").lowercased().contains(query) }
         if matches.isEmpty {
-            Text("No activity circuits available.")
-                .font(Metric.font("sm"))
+            // .emptyState: the inherited 16px on the body's line height, inside lg padding and a 1px dashed border.
+            Text("No activity circuits found.")
+                .font(Metric.font("lg"))
                 .foregroundStyle(Palette.textMuted)
-                .padding(.vertical, Metric.spacing("sm"))
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, minHeight: Metric.fontSize("lg") * Metric.lineHeight("base"))
+                .padding(Metric.spacing("lg") + Layout.borderWidth)
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("md"))
+                    .strokeBorder(Palette.border, style: StrokeStyle(lineWidth: Layout.borderWidth, dash: Layout.emptyDash)))
         } else {
-            ForEach(matches, id: \.self) { circuit in
-                let id = circuit["id"]?.string ?? ""
-                let name = circuit["name"]?.string ?? ""
-                let slotCount = circuit["slots"]?.array?.count ?? 0
-                let on = selectedCircuitIds?.wrappedValue.contains(id) ?? false
-                Button {
-                    if copyMode, let onCopyCircuit {
-                        copyMode = false
-                        onCopyCircuit(circuit)
-                    } else if let selectedCircuitIds {
-                        if selectionMode == .single {
-                            if on {
-                                selectedCircuitIds.wrappedValue = []
+            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                ForEach(matches, id: \.self) { circuit in
+                    let id = circuit["id"]?.string ?? ""
+                    let name = circuit["name"]?.string ?? ""
+                    let slotCount = circuit["slots"]?.array?.count ?? 0
+                    let on = selectedCircuitIds?.wrappedValue.contains(id) ?? false
+                    Button {
+                        if copyMode, let onCopyCircuit {
+                            copyMode = false
+                            onCopyCircuit(circuit)
+                        } else if let selectedCircuitIds {
+                            if selectionMode == .single {
+                                if on {
+                                    selectedCircuitIds.wrappedValue = []
+                                } else {
+                                    selectedCircuitIds.wrappedValue = [id]
+                                    selectedActivityIds = []
+                                }
+                            } else if on {
+                                selectedCircuitIds.wrappedValue.remove(id)
                             } else {
-                                selectedCircuitIds.wrappedValue = [id]
-                                selectedActivityIds = []
+                                selectedCircuitIds.wrappedValue.insert(id)
                             }
-                        } else if on {
-                            selectedCircuitIds.wrappedValue.remove(id)
                         } else {
-                            selectedCircuitIds.wrappedValue.insert(id)
+                            onSelectCircuit?(circuit)
                         }
-                    } else {
-                        onSelectCircuit?(circuit)
+                    } label: {
+                        HStack(alignment: .top, spacing: Metric.spacing("sm")) {
+                            VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                                Text(name)
+                                    .font(Metric.font("sm", weight: .semibold))
+                                    .foregroundStyle(Palette.textPrimary)
+                                Text("Circuit • \(slotCount) activit\(slotCount == 1 ? "y" : "ies")")
+                                    .font(Metric.font("2xs"))
+                                    .foregroundStyle(Palette.textMuted)
+                            }
+                            Spacer(minLength: 0)
+                            if !copyMode && selectedCircuitIds != nil {
+                                PickerCheck(checked: on, radio: selectionMode == .single)
+                            }
+                        }
+                        .padding(.horizontal, Metric.spacing("md"))
+                        .padding(.vertical, Metric.spacing("sm"))
+                        .frame(maxWidth: .infinity, minHeight: Layout.rowMinHeight, alignment: .leading)
+                        .background(on ? AnyShapeStyle(ColorMix("color-brand-primary", 10, "color-bg-card")) : AnyShapeStyle(Palette.cardAlt),
+                                    in: RoundedRectangle(cornerRadius: Layout.rowRadius))
+                        .overlay(RoundedRectangle(cornerRadius: Layout.rowRadius).strokeBorder(on ? Palette.brand : Palette.border, lineWidth: Layout.borderWidth))
                     }
-                } label: {
-                    HStack(alignment: .top, spacing: Metric.spacing("sm")) {
-                        VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                            Text(name)
-                                .font(Metric.font("sm", weight: .semibold))
-                                .foregroundStyle(Palette.textPrimary)
-                            Text("Circuit • \(slotCount) activit\(slotCount == 1 ? "y" : "ies")")
-                                .font(Metric.font("2xs"))
-                                .foregroundStyle(Palette.textMuted)
-                        }
-                        Spacer(minLength: 0)
-                        if !copyMode && selectedCircuitIds != nil {
-                            PickerCheck(checked: on, radio: selectionMode == .single)
-                        }
-                    }
-                    .padding(.horizontal, Metric.spacing("md"))
-                    .padding(.vertical, Metric.spacing("sm"))
-                    .frame(maxWidth: .infinity, minHeight: Layout.rowMinHeight, alignment: .leading)
-                    .background(on ? AnyShapeStyle(ColorMix("color-brand-primary", 10, "color-bg-card")) : AnyShapeStyle(Palette.cardAlt),
-                                in: RoundedRectangle(cornerRadius: Layout.rowRadius))
-                    .overlay(RoundedRectangle(cornerRadius: Layout.rowRadius).strokeBorder(on ? Palette.brand : Palette.border, lineWidth: Layout.borderWidth))
+                    .buttonStyle(.plain)
+                    // ActivityPickerRows' action name.
+                    .accessibilityLabel(copyMode && onCopyCircuit != nil ? "Copy \(name)" : "Select \(name)")
+                    .accessibilityAddTraits(on ? .isSelected : [])
                 }
-                .buttonStyle(.plain)
-                // ActivityPickerRows' action name.
-                .accessibilityLabel(copyMode && onCopyCircuit != nil ? "Copy \(name)" : "Select \(name)")
-                .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
     }
@@ -627,6 +651,8 @@ struct FGActivityPickerModal: View {
                     markRegion: false
                 )
                 .padding(.horizontal, Metric.spacing("2xs"))
+                // With the type toggle the web's tabs sit 18pt into the sheet, 2pt below this body's top.
+                .padding(.top, showTypeToggle ? Metric.spacing("2xs") : 0)
             }
             .parityRegion("activity-picker"))
         }

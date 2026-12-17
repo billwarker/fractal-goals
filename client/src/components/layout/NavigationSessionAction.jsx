@@ -3,10 +3,12 @@ import { Link, matchPath, useLocation } from 'react-router-dom';
 
 import { useActiveSession, useSessionDetail } from '../../hooks/useSessionQueries';
 import CompletionCheckBadge from '../common/CompletionCheckBadge';
+import { useCanEdit } from '../../support/supportSession';
 import styles from '../../AppRouter.module.css';
 
 function NavigationSessionAction({ rootId, userId, isMobile = false, onClick }) {
     const location = useLocation();
+    const canEdit = useCanEdit();
     const { data: activeSession } = useActiveSession(userId, rootId);
     const sessionRouteMatch = matchPath('/:routeRootId/session/:routeSessionId', location.pathname);
     const routeRootId = sessionRouteMatch?.params?.routeRootId || null;
@@ -32,6 +34,8 @@ function NavigationSessionAction({ rootId, userId, isMobile = false, onClick }) 
         isMobile ? styles.mobileBtn : '',
         isMobile ? styles.mobileTopAddBtn : '',
     ].filter(Boolean).join(' ');
+    // A read-only viewer may still open a session in progress, but not start one.
+    if (!activePath && !canEdit) return null;
 
     return (
         <Link to={activePath || `/${rootId}/create-session`} className={className} onClick={onClick}>

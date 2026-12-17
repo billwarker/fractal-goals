@@ -196,8 +196,11 @@
     color: var(--completion-text, var(--color-text-primary));
 }
 
-.completionFooterButton:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--completion-accent, var(--color-brand-primary)) 16%, transparent);
+/* Only where something hovers: a touch screen would keep the tint on the button under the last tap. */
+@media (hover: hover) {
+    .completionFooterButton:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--completion-accent, var(--color-brand-primary)) 16%, transparent);
+    }
 }
 
 .completionFooterButtonActive,

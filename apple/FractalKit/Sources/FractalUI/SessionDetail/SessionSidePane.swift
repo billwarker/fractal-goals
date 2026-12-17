@@ -110,6 +110,7 @@ struct SessionDetailsPane: View {
             SessionOptionsSheet(model: model, run: run, duplicate: {
                 run {
                     if let id = try await model.duplicateSession() {
+                        Haptics.add()
                         swapPage { path.append(.session(rootId: model.rootId, sessionId: id)) }
                     }
                 }
@@ -119,6 +120,7 @@ struct SessionDetailsPane: View {
             Button("Delete", role: .destructive) {
                 run {
                     try await model.deleteSession()
+                    Haptics.destructive()
                     if !path.isEmpty { path.removeLast() }
                 }
             }
@@ -143,7 +145,7 @@ struct SessionDetailsPane: View {
 
     /// SessionCompletionButton: "Complete" filled green, or "Completed" with its check once done.
     private var completion: some View {
-        Button { run { try await model.setCompleted(!model.completed) } } label: {
+        Button { run { try await model.setCompleted(!model.completed); Haptics.add() } } label: {
             HStack(spacing: Metric.spacing("sm")) {
                 if model.completed {
                     Circle().fill(ColorMix("color-brand-success", 16, "transparent"))
@@ -262,6 +264,7 @@ struct SessionDetailsPane: View {
                 addingSubGoalFor = nil
                 run {
                     try await model.createSubGoal(name: trimmed, parentId: parentId)
+                    Haptics.add()
                 }
             }
             Button("Cancel", role: .cancel) {}

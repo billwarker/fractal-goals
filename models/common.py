@@ -236,6 +236,8 @@ class EventLog(Base):
     
     source = Column(String, nullable=True)
     event_id = Column(String(80), nullable=True)
+    # Set when an administrator made the change in a support session; owners see only that it was support.
+    support_session_id = Column(String, ForeignKey('admin_support_sessions.id', ondelete='SET NULL'), nullable=True)
     timestamp = Column(DateTime, default=utc_now)
 
 

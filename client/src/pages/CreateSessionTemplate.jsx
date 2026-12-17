@@ -23,6 +23,7 @@ import { useOutbox } from '../offline/OutboxContext';
 import { loadRecordOps, shouldQueueRecord } from '../offline/recordQueue';
 import { formatError } from '../utils/mutationNotify';
 import Select from '../components/atoms/Select';
+import { useCanEdit } from '../support/supportSession';
 
 function readStoredSort(rootId) {
     try {
@@ -52,6 +53,7 @@ function CreateSessionTemplate() {
     const { rootId } = useParams();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+    const canEdit = useCanEdit();
     const outbox = useOutbox();
 
     const [error, setError] = useState(null);
@@ -254,9 +256,11 @@ function CreateSessionTemplate() {
                                 </Select>
                             </label>
                         )}
-                        <HeaderButton variant="primary" onClick={handleCreateClick}>
-                            + Create Template
-                        </HeaderButton>
+                        {canEdit && (
+                            <HeaderButton variant="primary" onClick={handleCreateClick}>
+                                + Create Template
+                            </HeaderButton>
+                        )}
                     </>
                 )}
             />
@@ -273,9 +277,11 @@ function CreateSessionTemplate() {
                         <p className={styles.emptyText}>
                             No session templates created yet
                         </p>
-                        <HeaderButton variant="primary" onClick={handleCreateClick} className={styles.createFirstButton}>
-                            + Create Your First Template
-                        </HeaderButton>
+                        {canEdit && (
+                            <HeaderButton variant="primary" onClick={handleCreateClick} className={styles.createFirstButton}>
+                                + Create Your First Template
+                            </HeaderButton>
+                        )}
                     </div>
                 ) : (
                     <div className={styles.templateSections}>
@@ -285,9 +291,9 @@ function CreateSessionTemplate() {
                                     key={template.id}
                                     template={template}
                                     onEdit={handleEditClick}
-                                    onDelete={handleDeleteClick}
-                                    onDuplicate={handleDuplicate}
-                                    onArchiveToggle={handleArchiveToggle}
+                                    onDelete={canEdit ? handleDeleteClick : undefined}
+                                    onDuplicate={canEdit ? handleDuplicate : undefined}
+                                    onArchiveToggle={canEdit ? handleArchiveToggle : undefined}
                                 />
                             ))}
                         </div>
@@ -303,9 +309,9 @@ function CreateSessionTemplate() {
                                             key={template.id}
                                             template={template}
                                             onEdit={handleEditClick}
-                                            onDelete={handleDeleteClick}
-                                            onDuplicate={handleDuplicate}
-                                            onArchiveToggle={handleArchiveToggle}
+                                            onDelete={canEdit ? handleDeleteClick : undefined}
+                                            onDuplicate={canEdit ? handleDuplicate : undefined}
+                                            onArchiveToggle={canEdit ? handleArchiveToggle : undefined}
                                         />
                                     ))}
                                 </div>

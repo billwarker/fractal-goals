@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useAuth } from '../contexts/AuthContext';
 import { isDemoMode } from '../demo/demoMode';
+import { getSupportSession, useSupportSession } from '../support/supportSession';
 import { authApi } from '../utils/api';
 import {
     readLocalStorageValue,
@@ -56,7 +57,9 @@ function sameAccountView(left, right) {
  */
 export function useAccountFlowTreeView(rootId) {
     const { user, setUser } = useAuth();
-    const accountUserId = user && !user.isDemo ? user.id : null;
+    const supportSession = useSupportSession();
+    // A support session shows the viewed account's views and saves to neither account.
+    const accountUserId = user && !user.isDemo && !supportSession ? user.id : null;
     const saveAccountView = useCallback((viewRootId, view) => {
         if (!accountUserId) return;
         authApi.updatePreferences({ preferences: { flowtree_views: { [viewRootId]: view } } })
@@ -67,7 +70,8 @@ export function useAccountFlowTreeView(rootId) {
                 // This device keeps the view; the account catches up on the next change.
             });
     }, [accountUserId, setUser]);
-    return { accountView: user?.preferences?.flowtree_views?.[rootId] || null, saveAccountView };
+    const views = (supportSession ? supportSession.target?.preferences : user?.preferences)?.flowtree_views;
+    return { accountView: views?.[rootId] || null, saveAccountView };
 }
 
 /**
@@ -111,8 +115,8 @@ export function useFlowTreePreferences({
         }
 
         try {
-            const keepsDeviceCopy = !isDemoMode();
-            // Clears what demo visits wrote before they stopped keeping a copy.
+            const keepsDeviceCopy = !isDemoMode() && !getSupportSession();
+            // Clears what demo and support visits wrote before they stopped keeping a copy.
             if (!keepsDeviceCopy) removeLocalStorageValue(storageKey);
             const normalized = normalizeStoredPreferences(
                 (keepsDeviceCopy && (readLocalStorageValue(storageKey) || readLocalStorageValue(legacyStorageKey)))
@@ -136,7 +140,7 @@ export function useFlowTreePreferences({
     }, [defaultGoalsViewMode, legacyStorageKey, storageKey]);
 
     useEffect(() => {
-        if (!storageKey || !isHydrated || isDemoMode()) return;
+        if (!storageKey || !isHydrated || isDemoMode() || getSupportSession()) return;
         writeLocalStorageValue(storageKey, JSON.stringify({
             version: STORAGE_VERSION,
             goalsViewMode,
