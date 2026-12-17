@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test';
 
 import { apiToken, openOrigin } from './support/session.js';
-import { openGoalFromTree } from './support/goals.js';
+import { openGoalFromTree, showTreeView } from './support/goals.js';
 
 async function openGoalNotes(page, suffix, { beforeOpen } = {}) {
     await openOrigin(page);
     const token = apiToken();
     await beforeOpen?.(token);
     await page.goto(`/browser-root-${suffix}/goals`);
-    if (suffix === 'mobile') await page.getByRole('button', { name: 'Tree', exact: true }).click();
+    if (suffix === 'mobile') await showTreeView(page);
     const notesTab = page.getByRole('tab', { name: 'Notes', exact: true });
     await openGoalFromTree(page, `Browser Practice ${suffix}`, notesTab);
     await notesTab.click();

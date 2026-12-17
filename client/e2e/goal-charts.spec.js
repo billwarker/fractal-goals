@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { apiToken, openOrigin } from './support/session.js';
-import { openGoalFromTree } from './support/goals.js';
+import { openGoalFromTree, showTreeView } from './support/goals.js';
 
 // Tests start signed in (e2e/auth.setup.js); this puts the page on the app's origin and returns
 // the API token for seeding.
@@ -59,7 +59,7 @@ test('a saved view shows on a goal beside its threshold chart, expands inline, a
     // Goal details: the view first, then the threshold chart; compact, cycled with the arrows.
     await page.evaluate(() => localStorage.clear());
     await page.goto(`/${root}/goals`);
-    if (suffix === 'mobile') await page.getByRole('button', { name: 'Tree', exact: true }).click();
+    if (suffix === 'mobile') await showTreeView(page);
     const charts = page.getByRole('region', { name: 'Analytics' });
     await openGoalFromTree(page, goalName, charts);
     await expect(charts.getByRole('img', { name: 'Chart 1 of 2' })).toBeVisible();
@@ -166,7 +166,7 @@ test('a saved session chart can be added from goal details', async ({ page }, te
     const viewId = await saveView(page, headers, root, viewName, { selectedCategory: 'sessions', selectedVisualization: 'sessionTrends' });
 
     await page.goto(`/${root}/goals`);
-    if (suffix === 'mobile') await page.getByRole('button', { name: 'Tree', exact: true }).click();
+    if (suffix === 'mobile') await showTreeView(page);
     const charts = page.getByRole('region', { name: 'Analytics' });
     await openGoalFromTree(page, goalName, charts);
     await charts.getByRole('button', { name: '+ Add chart' }).click();

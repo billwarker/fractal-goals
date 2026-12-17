@@ -12,3 +12,12 @@ export async function openGoalFromTree(page, goalName, ready) {
         await expect(ready).toBeVisible({ timeout: 5000 });
     }).toPass({ timeout: 25_000 });
 }
+
+// On a phone the Goals view mode lives in the View Settings modal (FlowTreeOptionsPane).
+export async function showTreeView(page) {
+    await page.getByRole('button', { name: 'View Settings', exact: true }).click();
+    const settings = page.getByRole('dialog', { name: 'View Settings' });
+    await settings.getByRole('radio', { name: 'Tree', exact: true }).click();
+    await page.keyboard.press('Escape');
+    await expect(settings).toBeHidden();
+}

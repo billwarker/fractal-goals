@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { apiToken, openOrigin } from './support/session.js';
-import { openGoalFromTree } from './support/goals.js';
+import { openGoalFromTree, showTreeView } from './support/goals.js';
 
 // Tests start signed in (e2e/auth.setup.js); this puts the page on the app's origin and returns
 // the API token for seeding.
@@ -82,7 +82,7 @@ test('sequences sibling goals, then begins and re-pauses the next one through co
     // The goal flow tree links the steps with one dashed arrow.
     await page.goto(`/${root}/goals`);
     // Mobile opens the Goals page in hierarchy layout, where step numbers show order instead.
-    if (suffix === 'mobile') await page.getByRole('button', { name: 'Tree', exact: true }).click();
+    if (suffix === 'mobile') await showTreeView(page);
     await expect(page.locator('.react-flow__edge.sequence-edge')).toHaveCount(1);
     const secondNode = page.locator('.react-flow__node').filter({ hasText: second.name });
     await expect(secondNode).toBeVisible();

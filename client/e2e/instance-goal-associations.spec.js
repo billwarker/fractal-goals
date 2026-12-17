@@ -47,7 +47,9 @@ test('scoped instance links persist independently and builder receives the scope
     await page.getByText('One-off exercise', { exact: true }).first().click();
     const pencil = page.getByRole('button', { name: 'Edit One-off exercise', exact: true });
     const options = page.getByRole('button', { name: 'One-off exercise options', exact: true });
-    await expect(pencil.locator('..').getByRole('button', { name: `Associate with ${goalName}`, exact: true })).toBeVisible();
+    // The pencil sits in a Tooltip wrapper, so look in the header actions row that holds it.
+    const headerActions = page.locator('[class*="activityHeaderActions"]').filter({ has: pencil });
+    await expect(headerActions.getByRole('button', { name: `Associate with ${goalName}`, exact: true })).toBeVisible();
     const goalBox = await associate.first().boundingBox();
     for (const peer of [pencil, options]) {
         const peerBox = await peer.boundingBox();
