@@ -52,11 +52,29 @@ struct WebModal<Content: View>: View {
         let modalBody = usesModalBody ? ComponentSpecs.modalBody.root.padding : EdgeInsets()
         let actionVariant = primaryVariant ?? (danger ? .danger : .primary)
         let footerView = Group {
-            if let primary {
-                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-                    if let footerNote {
-                        FGText(footerNote, size: .sm, tone: .secondary)
+            if let primary, let footerNote {
+                // ActivityPicker's own footer at phone width: the summary over three equal buttons.
+                VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+                    // .footerSummary: extra-small secondary text on the body's line height.
+                    FGText(footerNote, size: .xs, tone: .secondary)
+                        .frame(height: Metric.fontSize("xs") * Metric.lineHeight("base"))
+                    HStack(spacing: PickerFooter.gap) {
+                        if let leadingActionTitle, let leadingAction {
+                            Button(leadingActionTitle, action: leadingAction)
+                                .buttonStyle(PickerFooterButtonStyle())
+                                .disabled(leadingActionDisabled)
+                        }
+                        Button(secondaryTitle, action: secondaryAction ?? closeModal)
+                            .buttonStyle(PickerFooterButtonStyle())
+                        Button(working ? "Saving…" : primary, action: primaryAction)
+                            .buttonStyle(PickerFooterButtonStyle(primary: true))
+                            .disabled(primaryDisabled || working)
                     }
+                }
+                .padding(.vertical, PickerFooter.padY)
+                .padding(.horizontal, PickerFooter.padX)
+            } else if let primary {
+                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                     FGModalFooter {
                         if let leadingActionTitle, let leadingAction {
                             Button(leadingActionTitle, action: leadingAction)
@@ -116,9 +134,44 @@ struct WebModal<Content: View>: View {
             if pinFooter, primary != nil {
                 Rectangle().fill(panel.border ?? .clear).frame(height: panel.borderWidth)
                 footerView
-                    .padding(.horizontal, body.padding.leading)
+                    .padding(.horizontal, footerNote == nil ? body.padding.leading : 0)
             }
         }
+    }
+}
+
+// client/src/components/activityPicker/ActivityPicker.module.css .footer, .footerActions and its buttons.
+private enum PickerFooter {
+    static let padY: CGFloat = 14 // web: client/src/components/activityPicker/ActivityPicker.module.css .footer
+    static let padX: CGFloat = 18 // web: client/src/components/activityPicker/ActivityPicker.module.css .footer
+    static let gap: CGFloat = 10 // web: client/src/components/activityPicker/ActivityPicker.module.css .footerActions
+    static let buttonHeight: CGFloat = 34 // web: client/src/components/activityPicker/ActivityPicker.module.css .clearButton, .cancelButton, .confirmButton
+    static let buttonPadX: CGFloat = 14 // web: client/src/components/activityPicker/ActivityPicker.module.css .clearButton, .cancelButton, .confirmButton
+    static let borderWidth: CGFloat = 1 // web: client/src/components/activityPicker/ActivityPicker.module.css .clearButton, .cancelButton, .confirmButton
+    static let disabledOpacity: Double = 0.5 // web: client/src/components/activityPicker/ActivityPicker.module.css .clearButton:disabled, .confirmButton:disabled
+}
+
+/// The picker footer's Clear, Cancel and Apply: equal widths (flex: 1), 34pt, bold extra-small type.
+private struct PickerFooterButtonStyle: ButtonStyle {
+    var primary = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Metric.radius("sm"))
+        // The shared button's 12px label and colours (button.<variant>.sm), at the picker's bold weight.
+        let box = FGButtonStyle.spec(variant: primary ? .primary : .secondary, size: .sm, active: false).root
+        configuration.label
+            .specLabel(box)
+            .fontWeight(.bold)
+            .lineLimit(1)
+            .padding(.horizontal, PickerFooter.buttonPadX)
+            .frame(maxWidth: .infinity, minHeight: PickerFooter.buttonHeight)
+            .background(primary ? AnyShapeStyle(Palette.brand) : AnyShapeStyle(Color.clear), in: shape)
+            .overlay(shape.strokeBorder(primary ? Palette.brand : Palette.border, lineWidth: PickerFooter.borderWidth))
+            // CSS opacity fades the button as one layer, not its fill and label each on their own.
+            .compositingGroup()
+            .opacity(isEnabled ? 1 : PickerFooter.disabledOpacity)
+            .contentShape(shape)
     }
 }
 

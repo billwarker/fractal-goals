@@ -6351,7 +6351,7 @@
         "atoms/Button",
         "common/SidePaneNotePanel"
       ],
-      "webHash": "da67556d3c1f5d8e",
+      "webHash": "8b565b1cc32049d5",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -6401,7 +6401,7 @@
         "goals/GoalUncompletionModal",
         "goals/GoalViewMode"
       ],
-      "webHash": "7004ee58d1e2eafa",
+      "webHash": "90e40ba719abcd29",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -6604,7 +6604,7 @@
         "contexts/ActivitiesContext",
         "contexts/GoalLevelsContext"
       ],
-      "webHash": "7b76868bb39fe7ca",
+      "webHash": "2bd238dec2d26c89",
       "native": null,
       "coveredBy": "goalDetail/ActivityAssociator",
       "status": "partial",
@@ -6753,7 +6753,7 @@
         "atoms/Button",
         "atoms/GoalIcon"
       ],
-      "webHash": "b8db488bc5b3ca23",
+      "webHash": "11c731d7886f7952",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -6774,7 +6774,7 @@
         "atoms/Button",
         "atoms/Input"
       ],
-      "webHash": "1e95c98426981e11",
+      "webHash": "f3e4ff10df3e99cc",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -6845,7 +6845,7 @@
         "goals/GoalDescriptionMedia",
         "notes/AttachableField"
       ],
-      "webHash": "5e5dadff100dd68c",
+      "webHash": "c271b1fd992f4a2c",
       "native": "FractalUI/Goals/GoalFormView.swift#GoalFormView",
       "status": "partial",
       "verified": {
@@ -6969,7 +6969,7 @@
         "goals/GoalHierarchyList",
         "goals/GoalSequenceSubView"
       ],
-      "webHash": "96170ab62432727f",
+      "webHash": "312139fb78791830",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -7082,7 +7082,7 @@
         "common/LoadingState",
         "contexts/GoalLevelsContext"
       ],
-      "webHash": "d54a99392bbc762c",
+      "webHash": "a302b117d58a399f",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -7151,7 +7151,7 @@
         "goals/GoalSmartSection",
         "notes/NoteCard"
       ],
-      "webHash": "95219d2fcf32c0ac",
+      "webHash": "70f0765b2459dc35",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -12353,7 +12353,7 @@
         "programs/ProgramSidebar",
         "programs/ProgramSvgIcons"
       ],
-      "webHash": "402e0e329c92cd91",
+      "webHash": "7811f894c08e1a70",
       "native": null,
       "coveredBy": "pages/ProgramCalendarPage",
       "status": "partial",

@@ -1,17 +1,17 @@
 {
   "about": "Places FractalUI builds by hand what a shared component does, per file (apple/scripts/check-native-reuse.mjs). Budgets only fall.",
-  "total": 872,
+  "total": 858,
   "byKind": {
-    "handText": 701,
-    "plainButton": 146,
-    "systemMenu": 9,
+    "handText": 690,
+    "plainButton": 144,
+    "systemMenu": 8,
     "spinner": 6,
     "closeGlyph": 7,
     "systemDialog": 3
   },
   "files": {
     "apple/FractalKit/Sources/FractalUI/Activities/ActivitiesView.swift": 18,
-    "apple/FractalKit/Sources/FractalUI/Activities/ActivitySheets.swift": 29,
+    "apple/FractalKit/Sources/FractalUI/Activities/ActivitySheets.swift": 27,
     "apple/FractalKit/Sources/FractalUI/Activities/TemplatesView.swift": 19,
     "apple/FractalKit/Sources/FractalUI/Analytics/AnalyticsFiltersPane.swift": 17,
     "apple/FractalKit/Sources/FractalUI/Analytics/AnalyticsView.swift": 42,
@@ -30,7 +30,7 @@
     "apple/FractalKit/Sources/FractalUI/Goals/GoalFormView.swift": 29,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalTimelineView.swift": 31,
     "apple/FractalKit/Sources/FractalUI/Goals/GoalsTreeView.swift": 5,
-    "apple/FractalKit/Sources/FractalUI/Goals/GoalsView.swift": 20,
+    "apple/FractalKit/Sources/FractalUI/Goals/GoalsView.swift": 8,
     "apple/FractalKit/Sources/FractalUI/Notes/NoteCardView.swift": 27,
     "apple/FractalKit/Sources/FractalUI/Notes/NotesFilterPane.swift": 33,
     "apple/FractalKit/Sources/FractalUI/Notes/NotesView.swift": 9,

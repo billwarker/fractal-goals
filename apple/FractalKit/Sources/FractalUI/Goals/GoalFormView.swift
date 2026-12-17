@@ -41,12 +41,14 @@ struct GoalFormView: View {
             }
             field("Description") {
                 HStack(alignment: .top, spacing: Metric.spacing("sm")) {
-                    FGTextField("Description", text: $values.description, placeholder: "Write your goal's description here.",
+                    FGTextField("Description", text: $values.description,
+                                placeholder: "Write your goal's description here. Optionally attach pictures, video or audio with the paperclip, or paste or drop them in.",
                                 axis: .vertical, rows: 3, size: .bare)
                     Button {} label: {
                         Image(systemName: "paperclip")
                             .font(.system(size: Web.attachIconSize, weight: .medium))
-                            .foregroundStyle(Palette.textSecondary)
+                            // AttachMenuButton.module.css .button: the paperclip in the brand colour.
+                            .foregroundStyle(Palette.brand)
                             .frame(width: Web.attachButtonSize, height: Web.attachButtonSize)
                             .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                             .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: 1))
@@ -62,8 +64,8 @@ struct GoalFormView: View {
                 }
             }
             HStack(alignment: .top, spacing: Metric.spacing("lg")) {
-                field("Start date") { FGDateField(day: $values.startedAt, latest: values.deadline, size: .bare).accessibilityLabel("Start date") }
-                field("Deadline") { FGDateField(day: $values.deadline, earliest: values.startedAt, size: .bare).accessibilityLabel("Deadline") }
+                field("Start date") { FGDateField(day: $values.startedAt, latest: values.deadline).accessibilityLabel("Start date") }
+                field("Deadline") { FGDateField(day: $values.deadline, earliest: values.startedAt).accessibilityLabel("Deadline") }
             }
             Text("Activity before the start date and after the deadline doesn’t count toward completion.")
                 .font(Metric.font("xs")).foregroundStyle(Palette.textMuted).padding(.top, -8)

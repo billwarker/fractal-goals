@@ -3,10 +3,18 @@ import FractalDesign
 import FractalDomain
 import FractalFeatures
 import SwiftUI
+import UIKit
 
 /// The Goals page in hierarchy mode, phones' default (pages/FractalGoals.jsx): the options bar over the
 /// goal tree, which is drawn as FlowTree.jsx draws it, fitted to the screen and then pinched and panned.
 struct GoalsView: View {
+    /// The bottom safe-area inset: the geometry's, or the window's where a parent ignores the safe area.
+    static func bottomInset(_ box: GeometryProxy) -> CGFloat {
+        let window = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows).first(where: \.isKeyWindow)?.safeAreaInsets.bottom ?? 0
+        return max(box.safeAreaInsets.bottom, window)
+    }
+
     static let openRise: CGFloat = 4 // web: client/src/components/atoms/Modal.module.css scaleIn
     static let openDuration = 0.2 // web: client/src/components/atoms/Modal.module.css scaleIn
 
@@ -69,7 +77,10 @@ struct GoalsView: View {
                                        openGoal: { openGoalCreating = false; openGoalId = $0 },
                                        startCreating: openGoalCreating,
                                        initialReviewNoteId: goalId == initialGoalId ? initialReviewNoteId : nil)
-                            .padding(.bottom, box.safeAreaInsets.bottom)
+                            // The page ignores the bottom safe area (the tree runs under the home indicator), so here the
+                            // box already reaches the screen's foot and its inset reads zero: the window's keeps the
+                            // footer above the indicator, where the web's modal ends.
+                            .padding(.bottom, GoalsView.bottomInset(box))
                             .frame(width: box.size.width, height: box.size.height + box.safeAreaInsets.bottom, alignment: .top)
                             .background(Palette.appBackground)
                             // One group, so its controls can be told from the same-named ones in the tree behind it.
