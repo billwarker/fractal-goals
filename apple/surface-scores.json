@@ -84,11 +84,11 @@
       },
       "activities.manage-tags": {
         "light": {
-          "score": 0.885,
+          "score": 0.938,
           "painted": 0
         },
         "dark": {
-          "score": 0.917,
+          "score": 0.965,
           "painted": 0
         }
       },
@@ -194,11 +194,11 @@
       },
       "create-session#start": {
         "light": {
-          "score": 0.825,
+          "score": 0.934,
           "painted": 0
         },
         "dark": {
-          "score": 0.861,
+          "score": 0.954,
           "painted": 0
         }
       },
@@ -632,7 +632,7 @@
       },
       "programs.days-error": {
         "light": {
-          "score": 0.75,
+          "score": 0.781,
           "painted": 0
         },
         "dark": {
@@ -816,7 +816,7 @@
           "painted": 0
         },
         "dark": {
-          "score": 0.9,
+          "score": 0.929,
           "painted": 1
         }
       },
@@ -826,18 +826,18 @@
           "painted": 0
         },
         "dark": {
-          "score": 0.873,
+          "score": 0.886,
           "painted": 0
         }
       },
       "selection.new-fractal#named": {
         "light": {
-          "score": 0.533,
-          "painted": 1
+          "score": 0.894,
+          "painted": 0
         },
         "dark": {
-          "score": 0.541,
-          "painted": 2
+          "score": 0.93,
+          "painted": 0
         }
       },
       "session.activity-menu": {
@@ -852,11 +852,11 @@
       },
       "session.add-activity": {
         "light": {
-          "score": 0.922,
-          "painted": 1
+          "score": 0.963,
+          "painted": 0
         },
         "dark": {
-          "score": 0.957,
+          "score": 0.979,
           "painted": 0
         }
       },
@@ -1176,7 +1176,7 @@
           "painted": 0
         },
         "dark": {
-          "score": 0.686,
+          "score": 0.98,
           "painted": 0
         }
       },

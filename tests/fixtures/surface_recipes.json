@@ -2416,6 +2416,9 @@
           }
         },
         {
+          "blur": true
+        },
+        {
           "checkpoint": "named"
         },
         {
@@ -2605,7 +2608,7 @@
         },
         {
           "tap": {
-            "text": "Scale practice"
+            "button": "Select Scale practice"
           }
         }
       ],
