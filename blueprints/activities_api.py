@@ -816,11 +816,17 @@ def remove_activity_goal(current_user, root_id, activity_id, goal_id):
 @activities_bp.route('/<root_id>/goals/<goal_id>/activities', methods=['GET'])
 @token_required
 def get_goal_activities(current_user, root_id, goal_id):
-    """Get all activities associated with a goal (including those from linked groups and INHERITED from children)."""
+    """Get all activities associated with a goal (including those from linked groups and INHERITED from children).
+
+    `?include=one_off` adds activities logged one-off on the goal or a descendant (Goal Details only; the
+    reusable catalog never includes them).
+    """
     session = get_db_session()
     try:
         service = ActivityService(session)
-        payload, error, status = service.get_goal_activities(root_id, goal_id, current_user.id)
+        payload, error, status = service.get_goal_activities(
+            root_id, goal_id, current_user.id, include_one_off=request.args.get('include') == 'one_off',
+        )
         if error:
             return jsonify({"error": error}), status
         return jsonify(payload), status

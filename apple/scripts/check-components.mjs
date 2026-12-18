@@ -14,7 +14,14 @@
 //   - a state decision isn't one of n/a-touch, n/a-phone (with a reason) or an approved deviation.
 // Known gaps live in the backlog, which only shrinks: `--update-backlog` rewrites it from today's gaps,
 // for a change that closes some (or, with a reason in the commit, deliberately accepts new ones).
+//
+// With `--since <base>` (CI on pull requests, pre-push) it is also the cross-platform gate
+// (planning/inheritance-and-flowtree-time-2026-12.md, Phase 0): each web component or ported web module
+// this branch changes must ship on the iPhone in the same branch, or be acknowledged in
+// apple/parity-pending.json. See branchGate below. `--pending-age <days>` (nightly) fails on
+// acknowledgements left pending longer than that.
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -135,6 +142,117 @@ if (process.argv.includes('--update-backlog')) {
         if (recorded !== undefined && count > recorded) problems.push(`${id}: ${count} uncovered states, up from ${recorded} (cover them with a recipe checkpoint, or record a decision)`);
     }
 }
+
+// The cross-platform gate. Every changed web component (its file or a CSS module it imports) that isn't
+// web-only, and every changed web module a Swift file says it ports, needs one of:
+//   - for a component, `verified.webHash` equal to today's (the iPhone was matched against this web:
+//     `node client/scripts/parity-stamp.mjs <id>` after checking it side by side, or parity:diff --update);
+//   - for a ported module, a change to one of its Swift ports on the same branch;
+//   - an acknowledgement in apple/parity-pending.json for today's hash: `pending` (the iPhone follows,
+//     with a reason and an issue; expires) or `no-visible-change` (a refactor the iPhone needn't follow).
+// A new overlay or screen also needs a visual-sweep surface (client/e2e/sweep/manifest.js `components`),
+// so it is captured at phone and desktop widths.
+const PENDING = 'apple/parity-pending.json';
+const pendingPath = path.join(root, PENDING);
+const pending = fs.existsSync(pendingPath) ? JSON.parse(fs.readFileSync(pendingPath, 'utf8')) : { acknowledged: [] };
+const shortHash = (text) => createHash('sha1').update(text).digest('hex').slice(0, 16);
+const cssOf = (web) => [...read(web).matchAll(/['"](\.[^'"]+\.module\.css)['"]/g)].map(([, spec]) => path.join(path.dirname(web), spec));
+
+/** Web modules (client/src/**.js) each Swift file says it ports, by the path or file name it cites. */
+function logicPorts() {
+    const webModules = new Map();
+    const walk = (dir) => fs.readdirSync(path.join(root, dir)).forEach((name) => {
+        const rel = path.join(dir, name);
+        if (fs.statSync(path.join(root, rel)).isDirectory()) { if (name !== '__tests__') walk(rel); } else if (/\.js$/.test(name)) {
+            webModules.set(name, webModules.has(name) ? null : rel);
+        }
+    });
+    walk('client/src');
+    const ports = new Map();
+    const swift = (dir) => fs.readdirSync(path.join(root, dir)).forEach((name) => {
+        const rel = path.join(dir, name);
+        if (fs.statSync(path.join(root, rel)).isDirectory()) return swift(rel);
+        if (!name.endsWith('.swift')) return;
+        for (const [, cited] of read(rel).matchAll(/([\w/]*\w+\.js)\b/g)) {
+            const web = webModules.get(path.basename(cited));
+            if (web) (ports.get(web) ?? ports.set(web, new Set()).get(web)).add(rel);
+        }
+    });
+    swift('apple/FractalKit/Sources');
+    return ports;
+}
+
+function branchGate(base) {
+    const git = (...args) => execFileSync('git', args, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim();
+    const mergeBase = git('merge-base', base, 'HEAD');
+    // Committed, staged, unstaged and new files: the gate runs before a commit as well as in CI.
+    const changed = new Set([
+        ...git('diff', '--name-only', mergeBase).split('\n'),
+        ...git('ls-files', '--others', '--exclude-standard').split('\n'),
+    ].filter(Boolean));
+    let baseCatalog = {};
+    try { baseCatalog = JSON.parse(git('show', `${mergeBase}:apple/components.catalog.json`)).components; } catch { /* first catalogue */ }
+    const acknowledged = new Set(pending.acknowledged.map((ack) => `${ack.component}@${ack.webHash}`));
+    const acked = (id, hash) => acknowledged.has(`${id}@${hash}`);
+    const manifest = read('client/e2e/sweep/manifest.js');
+    const swept = new Set([...manifest.matchAll(/components: \[([^\]]*)\]/g)].flatMap(([, list]) => [...list.matchAll(/'([^']+)'/g)].map((m) => m[1])));
+    const unmatched = [];
+    for (const [id, entry] of Object.entries(catalog)) {
+        const owner = entry.coveredBy ? catalog[entry.coveredBy] : entry;
+        if (entry.status === 'web-only' || owner?.status === 'web-only') continue;
+        if (![entry.web, ...cssOf(entry.web)].some((file) => changed.has(file))) continue;
+        const isNew = !baseCatalog[id];
+        if (isNew && ['overlay', 'screen'].includes(entry.layer) && !swept.has(id) && !acked(id, entry.webHash)) {
+            problems.push(`${id}: a new ${entry.layer} with no visual-sweep surface: list it in a client/e2e/sweep/manifest.js surface's \`components\``);
+        }
+        // A new entry's `mapped` stamp is the catalogue's automatic seed for anything with a native type, not a
+        // check: it must be stamped (parity-stamp.mjs, parity:diff) like any other change.
+        const stamped = entry.verified?.webHash === entry.webHash && !(isNew && entry.verified?.method === 'mapped');
+        if (stamped || acked(id, entry.webHash)) continue;
+        unmatched.push(`${id} [${entry.layer}${isNew ? ', new' : ''}] → ${entry.native ?? entry.coveredBy ?? 'no iPhone view'} (webHash ${entry.webHash})`);
+    }
+    for (const [web, swiftFiles] of logicPorts()) {
+        if (!changed.has(web)) continue;
+        if ([...swiftFiles].some((file) => changed.has(file))) continue;
+        const id = `logic:${web}`;
+        const hash = shortHash(read(web));
+        if (!acked(id, hash)) unmatched.push(`${id} → ${[...swiftFiles].join(', ')} unchanged (webHash ${hash})`);
+    }
+    if (unmatched.length) {
+        problems.push(`This branch changes the web without the iPhone (${unmatched.length}):\n    ${unmatched.join('\n    ')}\n  Build each on the iPhone in this branch (then \`node client/scripts/parity-stamp.mjs <id>\` once checked side by side),\n  or acknowledge it in ${PENDING}: {"component", "webHash", "kind": "pending" | "no-visible-change", "reason", "issue"?, "addedOn"}.`);
+    }
+}
+
+const ACK_KINDS = new Set(['pending', 'no-visible-change']);
+for (const ack of pending.acknowledged) {
+    const label = `${PENDING}: ${ack.component}`;
+    if (!ACK_KINDS.has(ack.kind)) problems.push(`${label} has kind "${ack.kind}" (pending or no-visible-change)`);
+    if (!ack.reason) problems.push(`${label} needs a reason`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ack.addedOn || '')) problems.push(`${label} needs addedOn (YYYY-MM-DD)`);
+    // Acknowledgements hold for one web fingerprint: a later web change asks again, and one the iPhone
+    // has since matched is done.
+    if (ack.component.startsWith('logic:')) {
+        const web = ack.component.slice('logic:'.length);
+        if (!fs.existsSync(path.join(root, web))) problems.push(`${label}: ${web} no longer exists; remove it`);
+        else if (shortHash(read(web)) !== ack.webHash) problems.push(`${label} is for an older version of ${web}; remove it or acknowledge today's`);
+    } else if (!catalog[ack.component]) {
+        problems.push(`${label} is not in the catalogue; remove it`);
+    } else if (catalog[ack.component].webHash !== ack.webHash) {
+        problems.push(`${label} is for an older web fingerprint (now ${catalog[ack.component].webHash}); remove it or acknowledge today's`);
+    } else if (catalog[ack.component].verified?.webHash === ack.webHash) {
+        problems.push(`${label} is matched on the iPhone now; remove the acknowledgement`);
+    }
+}
+const ageIndex = process.argv.indexOf('--pending-age');
+if (ageIndex > 0) {
+    const days = Number(process.argv[ageIndex + 1]);
+    const cutoff = Date.now() - days * 86_400_000;
+    for (const ack of pending.acknowledged) {
+        if (ack.kind === 'pending' && Date.parse(ack.addedOn) < cutoff) problems.push(`${PENDING}: ${ack.component} has been pending since ${ack.addedOn} (over ${days} days): build it on the iPhone`);
+    }
+}
+const sinceIndex = process.argv.indexOf('--since');
+if (sinceIndex > 0) branchGate(process.argv[sinceIndex + 1]);
 
 if (problems.length) {
     console.error(problems.map((problem) => `✗ ${problem}`).join('\n'));

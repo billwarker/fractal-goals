@@ -46,7 +46,15 @@ export const fractalGoalsApi = {
     previewGoalCondition: (rootId, goalId, condition) =>
         axios.post(`${API_BASE}/${rootId}/goals/${goalId}/condition/preview`, { condition }),
     getGoalAnalytics: (rootId, options = {}) => axios.get(`${API_BASE}/${rootId}/goals/analytics${buildQueryString(options)}`),
-    getGoalActivities: (rootId, goalId) => axios.get(`${API_BASE}/${rootId}/goals/${goalId}/activities`),
+    /** Activity time and last activity per goal; `days` null for all time. */
+    getGoalTimeStats: (rootId, days = null) => axios.get(
+        `${API_BASE}/${rootId}/goals/time-stats`,
+        { params: { days: days == null ? 'all' : days } },
+    ),
+    getGoalActivities: (rootId, goalId, { includeOneOff = false } = {}) => axios.get(
+        `${API_BASE}/${rootId}/goals/${goalId}/activities`,
+        includeOneOff ? { params: { include: 'one_off' } } : undefined,
+    ),
     getGoalActivityGroups: (rootId, goalId) => axios.get(`${API_BASE}/${rootId}/goals/${goalId}/activity-groups`),
     // Definitions whose instances were linked one-off to the goal or a descendant (never catalog links).
     getGoalInstanceLinkedActivities: (rootId, goalId) =>

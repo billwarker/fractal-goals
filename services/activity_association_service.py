@@ -253,7 +253,7 @@ class ActivityAssociationService:
         }, None, 200
 
     def get_goal_activities(
-        self, root_id, goal_id, current_user_id, *, validated_root=None, goals_by_id=None,
+        self, root_id, goal_id, current_user_id, *, validated_root=None, goals_by_id=None, include_one_off=False,
     ) -> ServiceResult[JsonList]:
         if validated_root is not None and (
             validated_root.id != root_id or validated_root.owner_id != current_user_id
@@ -272,7 +272,47 @@ class ActivityAssociationService:
         if not goal:
             return None, "Goal not found", 404
 
-        return resolve_effective_activity_entries(goal, goals_by_id), None, 200
+        entries = resolve_effective_activity_entries(goal, goals_by_id)
+        if include_one_off:
+            self._merge_one_off_links(root_id, goal, goals_by_id, entries)
+        return entries, None, 200
+
+    def _merge_one_off_links(self, root_id, goal, goals_by_id, entries):
+        """Adds one-off instance links on the goal and its descendants ("Logged one-off").
+
+        They stay execution evidence: an activity reached only this way is `one_off_only`, never a link
+        (`has_direct_association` false), so saving the goal's links can't turn it into one.
+        """
+        one_offs, _ = load_instance_linked_activities(self.db_session, root_id, goal.id)
+        by_id = {entry["id"]: entry for entry in entries}
+        for row in one_offs:
+            entry = by_id.get(row["id"])
+            if entry is None:
+                entry = {
+                    "id": row["id"], "name": row["name"], "description": None, "group_id": row["group_id"],
+                    "from_linked_group": False, "has_direct_association": False, "has_direct_link": False,
+                    "inherited_from_children": False, "inherited_from_parent": False,
+                    "inherited_source_goal_names": [], "inherited_source_goal_ids": [],
+                    "is_inherited": True, "source_goal_name": None, "source_goal_id": None,
+                    "sources": [], "one_off_only": True,
+                }
+                entries.append(entry)
+                by_id[row["id"]] = entry
+            else:
+                entry["one_off_only"] = False
+            entry["one_off"] = {
+                "instance_count": row["link_count"],
+                "last_linked_at": format_utc(row["last_linked_at"]),
+            }
+            for linked_goal_id in row["linked_goal_ids"]:
+                linked = goals_by_id.get(linked_goal_id)
+                entry["sources"].append({
+                    "kind": "one_off" if linked_goal_id == goal.id else "one_off_descendant",
+                    "goal_id": linked_goal_id,
+                    "goal_name": linked.name if linked else None,
+                })
+        for entry in entries:
+            entry.setdefault("one_off_only", False)
 
     def get_goal_instance_linked_activities(self, root_id, goal_id, current_user_id) -> ServiceResult[JsonDict]:
         _, error = self._validate_owned_root(root_id, current_user_id)

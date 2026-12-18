@@ -94,6 +94,14 @@ and what the iPhone last matched (planning/iphone-component-parity-system-2026-1
   whose specimens all pass as `matched` and verified. `npm run parity:report` writes the side-by-side page
   (`apple/.build/gallery/report.html`).
 
+- **The cross-platform gate:** `check-components.mjs --since origin/main` (CI on pull requests, pre-push) fails when
+  the branch changes a web component or a ported web module (one a Swift file cites, such as `sessionTime.js`) and
+  the iPhone doesn't follow. A component follows when its `verified.webHash` matches today's: stamp it with
+  `node client/scripts/parity-stamp.mjs <id>` after checking it side by side. A module follows when its Swift port
+  changes too. Otherwise, acknowledge that fingerprint in `apple/parity-pending.json` (`pending` with a reason and
+  an issue, which fails nightly after 14 days, or `no-visible-change`). `check-api-coverage.mjs` holds API routes
+  to the same rule.
+
 Before building or changing an iPhone screen or overlay:
 
 1. Print its component tree and its states (`parity-states.mjs --screen …`); add the data variants its states
@@ -161,6 +169,7 @@ Before building or changing an iPhone screen or overlay:
 | `logs` | web only | Logs (admin) |
 | `manage-activities` | in progress | Activities |
 | `manage-templates` | in progress | Templates |
+| `flowtree-edge-stats` | in progress | Goals |
 
 ## Screens
 
@@ -226,6 +235,9 @@ From `pages/FractalGoals.jsx`, `FlowTree.jsx` and `components/flowTree/` at phon
 - [x] Adding a child goal from the tree
 - [x] Scoping to a program
 - [x] ASK AI in the header, when the agent is on
+- [x] Time split: each edge's share of its siblings' activity time (GoalTimeStats, `flow_tree_time_stats_cases.json`), "Show time split" / "Time split over all time"
+- [x] Edge details: tap an edge or its share for the child's time, share and last activity (FlowTreeEdgeStatsCard in `.fgDropdown`)
+- [x] Activities tab: "Logged one-off" (one-off links on the goal and its descendants), captions naming the child and group, "Inherited" groups, saves sending link rows only (`goal_activity_sources_cases.json`)
 
 ### Sessions
 

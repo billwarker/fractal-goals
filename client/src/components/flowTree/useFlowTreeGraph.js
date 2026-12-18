@@ -25,6 +25,7 @@ export default function useFlowTreeGraph({
     focusGoalIds = null,
     isMobile,
     layoutMode,
+    timeStats = null,
 }) {
     const { getGoalColor, goalLevels } = useGoalLevels();
     const completedGoalColor = getGoalColor('Completed');
@@ -54,7 +55,7 @@ export default function useFlowTreeGraph({
 
     return useMemo(() => buildGraphPresentation({
         structure, geometry, completedGoalColor, metricsSummary, activities,
-        activityGroups, programs, isMobile, layoutMode,
+        activityGroups, programs, isMobile, layoutMode, timeStats,
     }), [structure, geometry, completedGoalColor, metricsSummary, activities,
-        activityGroups, programs, isMobile, layoutMode]);
+        activityGroups, programs, isMobile, layoutMode, timeStats]);
 }

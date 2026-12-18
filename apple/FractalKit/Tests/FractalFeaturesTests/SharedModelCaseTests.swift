@@ -1,3 +1,4 @@
+import CoreGraphics
 import FractalAPI
 import Foundation
 import Testing
@@ -15,6 +16,76 @@ struct SharedModelCaseTests {
     static func optional(_ value: JSONValue?) -> JSONValue? {
         guard let value, !value.isNull else { return Optional<JSONValue>.none }
         return value
+    }
+
+    /// services/effective_goal_activities.py over tests/fixtures/effective_goal_activities_cases.json (the server
+    /// and client/src/utils/effectiveGoalActivities.js check the same cases).
+    @Test func effectiveGoalsMatchTheServer() {
+        let cases = Self.load("effective_goal_activities_cases.json")["cases"]?.array ?? []
+        #expect(!cases.isEmpty)
+        for testCase in cases {
+            let byId = { (rows: [JSONValue]) in
+                Dictionary(rows.compactMap { row in row["id"]?.string.map { ($0, row) } }, uniquingKeysWith: { a, _ in a })
+            }
+            let links = GoalActivityLinks(goals: byId(testCase["goals"]?.array ?? []),
+                                          activities: byId(testCase["activities"]?.array ?? []),
+                                          groups: testCase["groups"]?.array ?? [])
+            for (activityId, expected) in testCase["expected"]?.object ?? [:] {
+                #expect(links.effectiveGoals(ofActivity: activityId).sorted() == (expected.array ?? []).compactMap(\.string),
+                        "\(testCase["name"]?.string ?? ""): \(activityId)")
+            }
+        }
+    }
+
+    /// components/flowTree/flowTreeTimeStats.js over tests/fixtures/flow_tree_time_stats_cases.json.
+    @Test func flowTreeTimeSplitMatchesTheWeb() {
+        let cases = Self.load("flow_tree_time_stats_cases.json")
+        let now = GoalTimeStats.date(cases["now"]?.string ?? "")!
+        let children = Dictionary(uniqueKeysWithValues: (cases["shares"]?["children"]?.array ?? []).compactMap { pair -> (String, [String])? in
+            guard let items = pair.array, items.count == 2, let parent = items[0].string else { return nil }
+            return (parent, (items[1].array ?? []).compactMap(\.string))
+        })
+        let stats = GoalTimeStats.stats(from: .object(["goals": cases["shares"]?["stats"] ?? .null]))
+        let shares = GoalTimeStats.siblingShares(children, stats)
+        for (edgeId, expected) in cases["shares"]?["expected"]?.object ?? [:] {
+            let share = shares[edgeId]
+            #expect(share?.share == expected["share"]?.number, "\(edgeId)")
+            #expect(share?.seconds == expected["seconds"]?.number, "\(edgeId)")
+            #expect(share?.lastActivityAt == expected["lastActivityAt"]?.string, "\(edgeId)")
+            #expect(share?.siblingCount == expected["siblingCount"]?.number.map(Int.init), "\(edgeId)")
+            #expect(GoalTimeStats.showsShareLabel(share) == cases["labels"]?[edgeId]?.bool, "\(edgeId)")
+        }
+        for row in cases["share_text"]?.array ?? [] {
+            #expect(GoalTimeStats.formatShare(row["share"]?.number) == row["text"]?.string)
+        }
+        for row in cases["durations"]?.array ?? [] {
+            #expect(GoalTimeStats.formatActivityDuration(row["seconds"]?.number ?? -1) == row["text"]?.string)
+        }
+        for row in cases["last_activity"]?.array ?? [] {
+            #expect(GoalTimeStats.formatLastActivity(row["iso"]?.string, now: now) == row["text"]?.string, "\(row["iso"]?.string ?? "nil")")
+        }
+        for row in cases["lines"]?.array ?? [] {
+            let input = row["input"] ?? .null
+            let lines = GoalTimeStats.lines(childName: input["childName"]?.string ?? "", parentName: input["parentName"]?.string ?? "",
+                                            seconds: input["seconds"]?.number ?? 0, share: input["share"]?.number,
+                                            lastActivityAt: input["lastActivityAt"]?.string, windowDays: input["windowDays"]?.number.map(Int.init), now: now)
+            let expected = row["expected"] ?? .null
+            #expect(lines == GoalTimeStats.Lines(title: expected["title"]?.string ?? "", time: expected["time"]?.string ?? "",
+                                                 share: expected["share"]?.string ?? "", last: expected["last"]?.string ?? ""))
+        }
+    }
+
+    /// utils/goalActivitySources.js over tests/fixtures/goal_activity_sources_cases.json.
+    @Test func goalActivitySourcesMatchTheWeb() {
+        let cases = Self.load("goal_activity_sources_cases.json")["cases"]?.array ?? []
+        #expect(!cases.isEmpty)
+        for testCase in cases {
+            let activity = testCase["activity"] ?? .null
+            let name = testCase["name"]?.string ?? ""
+            #expect(GoalActivitySources.isDirectLink(activity) == testCase["is_direct_link"]?.bool, "\(name)")
+            #expect(GoalActivitySources.inheritedCaption(activity) == testCase["inherited_caption"]?.string, "\(name)")
+            #expect(GoalActivitySources.oneOffCaption(activity) == testCase["one_off_caption"]?.string, "\(name)")
+        }
     }
 
     /// utils/goalConditionLines.js's goalMarkers and goalChartMarkers, over tests/fixtures/goal_marker_cases.json.

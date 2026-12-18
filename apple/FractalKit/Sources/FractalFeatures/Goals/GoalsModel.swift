@@ -29,6 +29,21 @@ public final class GoalsModel {
     /// of the server when online, else the last answer this phone kept.
     public private(set) var evidence: Set<String> = []
     public private(set) var activeLineage: Set<String> = []
+    /// The time split on each edge (GET /:rootId/goals/time-stats, as useGoalTimeStats): each child's share of
+    /// its siblings' activity time, by edge id, over the evidence window or all time.
+    public private(set) var timeShares: [String: GoalTimeStats.Share] = [:]
+    public private(set) var timeWindowDays: Int?
+    private var timeStats: [String: GoalTimeStats.Stat] = [:]
+    /// FlowTreeOptionsPane's "Show time split" (on unless turned off) and "Time split over all time".
+    public var showTimeSplit = true {
+        didSet { UserDefaults.standard.set(!showTimeSplit, forKey: "goals_hide_time_split:\(rootId)") }
+    }
+    public var timeSplitAllTime = false {
+        didSet {
+            UserDefaults.standard.set(timeSplitAllTime, forKey: "goals_time_split_all_time:\(rootId)")
+            Task { await loadTimeStats() }
+        }
+    }
     /// Hierarchy (phones' default) or tree; kept per device, as the web keeps goalsViewMode.
     public var mode: ViewMode {
         didSet { UserDefaults.standard.set(mode.rawValue, forKey: "goals_view_mode:\(rootId)") }
@@ -62,6 +77,8 @@ public final class GoalsModel {
             hideInactiveGoals: UserDefaults.standard.bool(forKey: "goals_hide_inactive:\(rootId)"),
             fadeInactiveBranches: UserDefaults.standard.bool(forKey: "goals_fade_inactive:\(rootId)"))
         scopedProgramId = UserDefaults.standard.string(forKey: "goals_scoped_program:\(rootId)")
+        showTimeSplit = !UserDefaults.standard.bool(forKey: "goals_hide_time_split:\(rootId)")
+        timeSplitAllTime = UserDefaults.standard.bool(forKey: "goals_time_split_all_time:\(rootId)")
     }
 
     private func saveSettings() {
@@ -88,7 +105,59 @@ public final class GoalsModel {
         async let goals: Void = observeGoals()
         async let programs: Void = observePrograms()
         async let evidence: Void = loadEvidence()
-        _ = await (goals, programs, evidence)
+        async let time: Void = loadTimeStats()
+        _ = await (goals, programs, evidence, time)
+    }
+
+    /// getActiveGoalWindowDaysFromSettings: the root's `active_goal_window_days`, 1 to 90, else 7.
+    var activeGoalWindowDays: Int {
+        let raw = root.flatMap { GoalActivityLinks.field($0, "progress_settings")?["active_goal_window_days"]?.number }
+        guard let raw, raw.isFinite else { return 7 }
+        return min(90, max(1, Int(raw.rounded())))
+    }
+
+    public func loadTimeStats() async {
+        let days = timeSplitAllTime ? nil : activeGoalWindowDays
+        guard let api = app.account?.api,
+              let answer = try? await api.get("\(rootId)/goals/time-stats?days=\(days.map(String.init) ?? "all")", as: JSONValue.self)
+        else { return }
+        timeStats = GoalTimeStats.stats(from: answer)
+        timeWindowDays = days
+        recomputeTimeShares()
+    }
+
+    /// Every goal's children, so the shares are over all of a parent's children, not just those shown.
+    private func recomputeTimeShares() {
+        var children: [String: [String]] = [:]
+        for goal in goals where goal["deleted_at"]?.string == nil {
+            guard let id = goal["id"]?.string, let parent = GoalActivityLinks.field(goal, "parent_id")?.string else { continue }
+            children[parent, default: []].append(id)
+        }
+        timeShares = GoalTimeStats.siblingShares(children, timeStats)
+    }
+
+    /// A goal's name, for the edge details.
+    public func goalName(_ id: String) -> String {
+        goals.first { $0["id"]?.string == id }?["name"]?.string ?? ""
+    }
+
+    /// The edges for hit testing and share labels, per layout (cached with the edges).
+    @ObservationIgnored private var edgeHitsCache: (key: EdgesKey, hits: [GoalTree.EdgeHit])?
+
+    public func hierarchyEdgeHits() -> [GoalTree.EdgeHit] { edgeHits(.hierarchy) }
+
+    public func treeEdgeHits(_ dimensions: TreeLayout.Dimensions) -> [GoalTree.EdgeHit] { edgeHits(.tree(dimensions)) }
+
+    private func edgeHits(_ key: EdgesKey) -> [GoalTree.EdgeHit] {
+        if let cached = edgeHitsCache, cached.key == key { return cached.hits }
+        guard let tree else { return [] }
+        let geometry: GoalTree.EdgeGeometry = switch key {
+        case .hierarchy: .hierarchy
+        case .tree(let dimensions): .tree(positions: treePositions(dimensions), iconSize: TreeLayout.nodeIconSize)
+        }
+        let hits = tree.edgeHits(geometry)
+        edgeHitsCache = (key, hits)
+        return hits
     }
 
     /// The server's window is the fractal's `active_goal_window_days` (7 by default) when none is asked for.
@@ -223,6 +292,8 @@ public final class GoalsModel {
         defer { Perf.end(timing) }
         treePositionsCache = nil
         edgesCache = nil
+        edgeHitsCache = nil
+        recomputeTimeShares()
         guard !goals.isEmpty else { tree = nil; activeLineage = []; return }
         if scopedProgramId != nil && !programsLoaded { return }
         let full = GoalTree(rootId: rootId, goals: goals, levels: levels, settings: .init())

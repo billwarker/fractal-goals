@@ -62,6 +62,8 @@ export const DEFAULT_TREE_VIEW = {
     hideInactiveGoals: false,
     hideCompletedGoals: false,
     showMetricsOverlay: false,
+    showTimeSplit: true,
+    timeSplitAllTime: false,
 };
 
 function normalizeTreeView(treeView, { mobile = false } = {}) {

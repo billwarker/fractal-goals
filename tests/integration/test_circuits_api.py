@@ -506,6 +506,43 @@ def test_circuit_scope_tags_validate_ownership_archives_and_round_membership(
     assert invalid_payload.status_code == 400
 
 
+def test_mid_session_circuit_scopes_member_group_goals_and_goals_view_counts_members(
+    authed_client, db_session, test_user, sample_ultimate_goal, sample_goal_hierarchy, sample_activity_definition,
+):
+    """A circuit added mid-session scopes what a template would: a member's group-linked goals (through a
+    subgroup) and their ancestors; the goals view counts the members as session activities."""
+    root = sample_ultimate_goal
+    session = _session(db_session, root, test_user)
+    parent_group = ActivityGroup(id=str(uuid.uuid4()), root_id=root.id, name="Push")
+    child_group = ActivityGroup(id=str(uuid.uuid4()), root_id=root.id, name="Horizontal", parent_id=parent_group.id)
+    db_session.add_all([parent_group, child_group])
+    db_session.flush()
+    member = _non_set_activity(db_session, root)
+    member.group_id = child_group.id
+    db_session.commit()
+    goal = sample_goal_hierarchy["short_term"]
+    linked = authed_client.post(f"/api/{root.id}/goals/{goal.id}/activity-groups/{parent_group.id}")
+    assert linked.status_code in (200, 201), linked.get_json()
+    definition = _create_definition(authed_client, root, sample_activity_definition, member)
+
+    response = authed_client.post(
+        f"/api/{root.id}/sessions/{session.id}/circuit-runs",
+        json={"circuit_definition_id": definition["id"], "section_index": 0},
+    )
+    assert response.status_code == 201, response.get_json()
+    attached = {
+        goal_id for (goal_id,) in db_session.query(session_goals.c.goal_id).filter_by(session_id=session.id).all()
+    }
+    assert {goal.id, sample_goal_hierarchy["mid_term"].id, sample_goal_hierarchy["long_term"].id} <= attached
+
+    view = authed_client.get(f"/api/fractal/{root.id}/sessions/{session.id}/goals-view")
+    assert view.status_code == 200, view.get_json()
+    payload = view.get_json()
+    assert member.id in payload["session_activity_ids"]
+    assert goal.id in payload["activity_goal_ids_by_activity"][member.id]
+    assert goal.id in payload["automatic_goal_ids"]
+
+
 def test_circuit_snapshot_occurrences_typed_order_and_archive(
     authed_client,
     db_session,

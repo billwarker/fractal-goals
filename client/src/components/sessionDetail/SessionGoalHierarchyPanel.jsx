@@ -42,6 +42,7 @@ function SessionGoalHierarchyPanel({
         conditionProgressByGoalId,
         sessionGoalsView,
         sessionGoalsViewLoading,
+        circuitRuns,
     } = useActiveSessionData();
     const { createGoal, updateSession } = useActiveSessionActions();
     const queryClient = useQueryClient();
@@ -107,6 +108,7 @@ function SessionGoalHierarchyPanel({
         sessionGoalsView,
         activityInstances,
         localSessionData,
+        circuitRuns,
         selectedActivity,
         conditionProgressByGoalId: snapshotProgressByGoalId || conditionProgressByGoalId,
     });

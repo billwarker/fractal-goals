@@ -5,15 +5,13 @@ import { invalidateGoalAssociationQueries } from '../components/goals/goalDetail
 import { fractalApi } from '../utils/api';
 import { useActivityGoalAssociations } from './useActivityGoalAssociations';
 import { queryKeys } from './queryKeys';
+import { isDirectLink } from '../utils/goalActivitySources';
 import { logError } from '../utils/logger';
 
 function dedupeById(items) {
     return Array.from(new Map((items || []).map((item) => [item.id, item])).values());
 }
 
-function isDirectActivityAssociation(activity) {
-    return activity?.has_direct_association !== false;
-}
 
 function arePrimitiveArraysEqual(left = [], right = []) {
     if (left.length !== right.length) return false;
@@ -133,7 +131,7 @@ export function useGoalAssociationMutations({
         setAssociatedActivities(normalizedFetchedActivities);
         setAssociatedActivityGroups(normalizedFetchedGroups);
         initialActivitiesRef.current = normalizedFetchedActivities
-            .filter(isDirectActivityAssociation)
+            .filter(isDirectLink)
             .map((activity) => activity.id);
         initialGroupsRef.current = normalizedFetchedGroups.map((group) => group.id);
     }, [normalizedFetchedActivities, normalizedFetchedGroups, mode, goalId]);
@@ -157,7 +155,7 @@ export function useGoalAssociationMutations({
 
         try {
             const activityIds = nextActivities
-                .filter(isDirectActivityAssociation)
+                .filter(isDirectLink)
                 .map((activity) => activity.id);
             const groupIds = nextGroups.map((group) => group.id);
 

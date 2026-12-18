@@ -6,6 +6,7 @@ import ActivityAssociator from '../ActivityAssociator';
 const createActivityGroup = vi.fn();
 const setActivityGroupGoals = vi.fn();
 const useGoalAssociations = vi.fn(() => ({ activities: [] }));
+const useGoalOneOffActivities = vi.fn(() => ({ data: [] }));
 const updateGoal = vi.fn(() => Promise.resolve());
 
 vi.mock('../../../contexts/ActivitiesContext', () => ({
@@ -21,6 +22,7 @@ vi.mock('../../../contexts/ActivitiesContext', () => ({
 
 vi.mock('../../../hooks/useGoalQueries', () => ({
     useGoalAssociations: (...args) => useGoalAssociations(...args),
+    useGoalOneOffActivities: (...args) => useGoalOneOffActivities(...args),
 }));
 
 vi.mock('../../../utils/api', () => ({
@@ -88,6 +90,7 @@ describe('ActivityAssociator', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         useGoalAssociations.mockReturnValue({ activities: [] });
+        useGoalOneOffActivities.mockReturnValue({ data: [] });
     });
 
     it('converts a hybrid direct-plus-child-inherited card into inherited-only after removing the direct association', async () => {
@@ -118,7 +121,7 @@ describe('ActivityAssociator', () => {
         });
 
         expect(screen.getByText('Day 2 Exercises')).toBeInTheDocument();
-        expect(screen.getByText('↑ inherited from child')).toBeInTheDocument();
+        expect(screen.getByText('↑ inherited from Nail Day 2 Rhythm')).toBeInTheDocument();
         expect(screen.queryByTitle('Remove direct association')).not.toBeInTheDocument();
 
         const savedActivities = onSave.mock.calls.at(-1)[0];
@@ -130,6 +133,29 @@ describe('ActivityAssociator', () => {
                 is_inherited: true,
             }),
         ]);
+    });
+
+    it('lists one-off links read-only under "Logged one-off" and marks inherited-only groups', () => {
+        useGoalOneOffActivities.mockReturnValue({ data: [{
+            id: 'pike', name: 'Pike Push Ups', one_off_only: true,
+            sources: [{ kind: 'one_off_descendant', goal_id: 'singles', goal_name: 'HSPU Singles' }],
+        }] });
+        render(
+            <ActivityAssociatorHarness
+                initialActivities={[{
+                    id: 'wall', name: 'Wall Walks', group_id: 'handstand', has_direct_association: false, is_inherited: true,
+                    inherited_from_children: true,
+                    sources: [{ kind: 'descendant_group', goal_id: 'singles', goal_name: 'HSPU Singles', group_id: 'handstand', group_name: 'Handstand' }],
+                }]}
+                activityGroups={[{ id: 'handstand', name: 'Handstand', sort_order: 0 }]}
+            />,
+        );
+        const section = screen.getByRole('region', { name: 'Logged one-off' });
+        expect(within(section).getByText('Pike Push Ups')).toBeInTheDocument();
+        expect(within(section).getByText('one-off · from HSPU Singles')).toBeInTheDocument();
+        expect(within(section).queryByRole('button')).not.toBeInTheDocument();
+        expect(screen.getByText("↑ via HSPU Singles's Handstand group")).toBeInTheDocument();
+        expect(screen.getByText('Inherited')).toBeInTheDocument();
     });
 
     it('renders distinct arrow badges for child- and parent-inherited activities', () => {

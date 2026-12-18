@@ -8,15 +8,20 @@
  *   tests/fixtures/program_duplication_cases.json   (src/utils/programDuplication.js)
  *   tests/fixtures/create_session_cases.json        (createSessionPayload.js, createSessionQuickDraft.js, quickSessionSummary.js)
  *   tests/fixtures/analytics_filter_cases.json      (components/analytics/analyticsGlobalFilters.js)
+ *   tests/fixtures/goal_activity_sources_cases.json (src/utils/goalActivitySources.js)
+ *   tests/fixtures/flow_tree_time_stats_cases.json  (components/flowTree/flowTreeTimeStats.js)
  *
  * The helpers import without file extensions, so bundle first (packages stay external; the API client
  * is stubbed for duplication); from client/, after changing them:
  *
  *   npx esbuild scripts/export-shared-model-cases.mjs --bundle --platform=node --format=esm --packages=external \
  *     '--define:import.meta.env={"VITE_API_URL":""}' | node --input-type=module
+ *
+ * With FIXTURE_CHECK=1 it writes nothing and fails if a committed file is stale (`npm run check:fixtures`).
  */
-import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+
+import { checking, writeFixture } from './lib/fixtureWriter.mjs';
 
 import { evaluatePlannedMetric, getPlannedValue } from '../src/utils/sessionPrescription.js';
 import {
@@ -35,11 +40,15 @@ import { duplicateProgramStructure } from '../src/utils/programDuplication.js';
 import { buildTemplateSessionPayload } from '../src/utils/createSessionPayload.js';
 import { buildQuickSessionPayload, recordedValues } from '../src/utils/createSessionQuickDraft.js';
 import { distinctQuickSessions } from '../src/utils/quickSessionSummary.js';
+import { inheritedCaption, isDirectLink, oneOffCaption } from '../src/utils/goalActivitySources.js';
+import {
+    edgeStatsLines, formatActivityDuration, formatLastActivity, formatShare, showsShareLabel, siblingShares,
+} from '../src/components/flowTree/flowTreeTimeStats.js';
 import { instanceMatchesScope, resolveAnalyticsGlobalFilters, sessionMatchesScope } from '../src/components/analytics/analyticsGlobalFilters.js';
 
 // Run from client/.
 const root = resolve(process.cwd(), '..');
-const write = (name, value) => writeFileSync(resolve(root, 'tests/fixtures', name), `${JSON.stringify(value, null, 2)}\n`);
+const write = (name, value) => writeFixture(root, name, value);
 
 // Prescriptions: each step's result, from an empty plan up.
 const prescription = [];
@@ -274,4 +283,56 @@ write('analytics_filter_cases.json', {
     })),
 });
 
-console.log('Wrote prescription, goal condition series, goal timeline entry, program duplication, create session and analytics filter cases.');
+// Goal Details' wording of where an activity comes from, and which entries saving may send as links.
+const hspuGroup = { kind: 'descendant_group', goal_id: 'hspu', goal_name: 'HSPU', group_id: 'push', group_name: 'Push' };
+const sourceActivities = [
+    { name: 'own direct link', activity: { has_direct_link: true, has_direct_association: true, sources: [{ kind: 'direct' }] } },
+    { name: 'own group only', activity: { has_direct_link: false, has_direct_association: true, from_linked_group: true, sources: [{ kind: 'own_group', group_id: 'push', group_name: 'Push' }] } },
+    { name: 'picked definition', activity: { id: 'new' } },
+    { name: 'old payload group member', activity: { has_direct_association: true, from_linked_group: true } },
+    { name: 'child group', activity: { has_direct_association: false, is_inherited: true, inherited_from_children: true, sources: [hspuGroup] } },
+    { name: 'child direct and group', activity: { has_direct_association: false, inherited_from_children: true, sources: [{ kind: 'descendant', goal_id: 'hspu', goal_name: 'HSPU' }, hspuGroup] } },
+    { name: 'two children', activity: { has_direct_association: false, inherited_from_children: true, sources: [{ kind: 'descendant', goal_id: 'a', goal_name: 'A' }, { kind: 'descendant', goal_id: 'b', goal_name: 'B' }] } },
+    { name: 'parent', activity: { has_direct_association: false, inherited_from_parent: true, sources: [{ kind: 'parent' }] } },
+    { name: 'old payload child', activity: { has_direct_association: false, inherited_from_children: true, inherited_source_goal_names: ['Older'] } },
+    { name: 'one-off on goal', activity: { one_off_only: true, one_off: { instance_count: 3, last_linked_at: '2026-12-12T10:00:00Z' }, sources: [{ kind: 'one_off', goal_id: 'g' }] } },
+    { name: 'one-off once', activity: { one_off_only: true, one_off: { instance_count: 1 }, sources: [{ kind: 'one_off', goal_id: 'g' }] } },
+    { name: 'one-off from child', activity: { one_off_only: true, sources: [{ kind: 'one_off_descendant', goal_id: 'c', goal_name: 'HSPU Singles' }] } },
+    { name: 'one-off from two children', activity: { one_off_only: true, sources: [{ kind: 'one_off_descendant', goal_id: 'c1', goal_name: 'A' }, { kind: 'one_off_descendant', goal_id: 'c2', goal_name: 'B' }] } },
+];
+write('goal_activity_sources_cases.json', {
+    description: 'client/src/utils/goalActivitySources.js over each kind of source; dates are passed through unformatted.',
+    cases: sourceActivities.map(({ name, activity }) => ({
+        name,
+        activity,
+        is_direct_link: isDirectLink(activity),
+        inherited_caption: inheritedCaption(activity),
+        one_off_caption: oneOffCaption(activity),
+    })),
+});
+
+// The FlowTree's time split and edge details, at a fixed "now".
+const timeNow = Date.parse('2026-12-18T12:00:00Z');
+const timeChildren = [['root', ['fl', 'hspu', 'idle']], ['fl', ['tuck']], ['quiet', ['a', 'b']]];
+const timeStats = {
+    fl: { seconds: 1620, last_activity_at: '2026-12-17T10:00:00Z' }, hspu: { seconds: 420, last_activity_at: '2026-12-15T08:00:00Z' },
+    idle: { seconds: 0, last_activity_at: null }, tuck: { seconds: 1500, last_activity_at: '2026-12-17T10:00:00Z' },
+};
+const shares = siblingShares(new Map(timeChildren), timeStats);
+write('flow_tree_time_stats_cases.json', {
+    description: 'components/flowTree/flowTreeTimeStats.js; relative times are measured from `now`.',
+    now: '2026-12-18T12:00:00Z',
+    shares: { children: timeChildren, stats: timeStats, expected: shares },
+    labels: Object.fromEntries(Object.entries(shares).map(([edgeId, share]) => [edgeId, showsShareLabel(share)])),
+    share_text: [null, 0, 0.004, 0.005, 0.38, 0.794, 1].map((share) => ({ share, text: formatShare(share) })),
+    durations: [0, 30, 59, 60, 2700, 3600, 8040, 90061].map((seconds) => ({ seconds, text: formatActivityDuration(seconds) })),
+    last_activity: [null, '2026-12-18T08:00:00Z', '2026-12-17T08:00:00Z', '2026-12-15T08:00:00Z', '2026-12-04T13:00:00Z',
+        '2026-11-20T08:00:00Z', '2026-08-01T08:00:00Z', '2025-11-20T08:00:00Z', '2023-01-01T00:00:00Z']
+        .map((iso) => ({ iso, text: formatLastActivity(iso, timeNow) })),
+    lines: [
+        { childName: 'Front Lever', parentName: 'Calisthenics', seconds: 8040, share: 0.38, lastActivityAt: '2026-12-15T08:00:00Z', windowDays: 30 },
+        { childName: 'Idle', parentName: 'Root', seconds: 0, share: null, lastActivityAt: null, windowDays: null },
+    ].map((input) => ({ input, expected: edgeStatsLines(input, timeNow) })),
+});
+
+if (!checking) console.log('Wrote prescription, goal condition series, goal timeline entry, program duplication, create session, analytics filter, goal activity source and FlowTree time split cases.');

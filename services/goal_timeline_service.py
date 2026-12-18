@@ -337,9 +337,11 @@ class GoalTimelineService:
         group_ids = {row.activity_group_id for row in group_rows}
         activities_by_group = {}
         if group_ids:
+            # Keyed by each linked group that reaches the activity: its own group or an ancestor.
             group_activities = history.group_activities(group_ids)
             for activity in group_activities:
-                activities_by_group.setdefault(activity.group_id, []).append(activity)
+                for linked_group_id in history.group_lineage(activity.group_id) & group_ids:
+                    activities_by_group.setdefault(linked_group_id, []).append(activity)
         for group_id, source_goal_id, associated_at in group_rows:
             source_goal = goals_by_id.get(source_goal_id) or parent_goal
             if not source_goal:

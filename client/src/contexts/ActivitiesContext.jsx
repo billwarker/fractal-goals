@@ -6,7 +6,7 @@ import { useOutbox } from '../offline/OutboxContext';
 import { loadRecordOps, shouldQueueRecord } from '../offline/recordQueue';
 import { queryKeys } from '../hooks/queryKeys';
 import { logError } from '../utils/logger';
-import { invalidateOnboardingProgress } from '../utils/queryInvalidation';
+import { invalidateGoalActivityReadModels, invalidateOnboardingProgress } from '../utils/queryInvalidation';
 
 const ActivitiesContext = createContext();
 
@@ -29,6 +29,8 @@ export function ActivitiesProvider({ children }) {
                 next.push(created);
                 return next;
             });
+            // A new activity in a linked group, or linked to goals, joins those goals' lists and their ancestors'.
+            await invalidateGoalActivityReadModels(queryClient, rootId, queryKeys);
             await invalidateOnboardingProgress(queryClient, queryKeys);
             return created;
         },
@@ -52,8 +54,8 @@ export function ActivitiesProvider({ children }) {
             });
             await queryClient.invalidateQueries({ queryKey: queryKeys.sessionRoot(rootId) });
             await queryClient.invalidateQueries({ queryKey: queryKeys.sessionActivitiesRoot(rootId) });
-            await queryClient.invalidateQueries({ queryKey: queryKeys.sessionGoalsViewRoot(rootId) });
-            await queryClient.invalidateQueries({ queryKey: queryKeys.fractalTree(rootId) });
+            // Moving an activity between groups, or changing its goals, moves it between goals' lists.
+            await invalidateGoalActivityReadModels(queryClient, rootId, queryKeys);
             await invalidateOnboardingProgress(queryClient, queryKeys);
             return updated;
         },
@@ -84,6 +86,7 @@ export function ActivitiesProvider({ children }) {
                 if (!Array.isArray(prev)) return prev;
                 return prev.filter((item) => item.id !== activityId);
             });
+            await invalidateGoalActivityReadModels(queryClient, rootId, queryKeys);
             await invalidateOnboardingProgress(queryClient, queryKeys);
             return deletedActivity;
         },
@@ -128,6 +131,8 @@ export function ActivitiesProvider({ children }) {
                 if (!Array.isArray(prev)) return prev;
                 return prev.map((item) => item.id === groupId ? { ...item, ...updated } : item);
             });
+            // Moving a group under another moves its activities into goals linked to the new parent.
+            await invalidateGoalActivityReadModels(queryClient, rootId, queryKeys);
 
             return updated;
         },
@@ -145,9 +150,7 @@ export function ActivitiesProvider({ children }) {
             const res = await fractalApi.setActivityGroupGoals(rootId, groupId, goalIds);
             const updated = res.data;
             // The goals' payloads and catalogs change with their groups.
-            await Promise.all([
-                queryKeys.fractalTree(rootId), queryKeys.goalActivitiesRoot(rootId), queryKeys.goalActivityGroupsRoot(rootId),
-            ].map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+            await invalidateGoalActivityReadModels(queryClient, rootId, queryKeys);
 
             if (updated?.id) {
                 queryClient.setQueryData(queryKeys.activityGroups(rootId), (prev = []) => {
@@ -180,6 +183,7 @@ export function ActivitiesProvider({ children }) {
 
             await queryClient.invalidateQueries({ queryKey: queryKeys.activities(rootId) });
             await queryClient.invalidateQueries({ queryKey: ['circuits', rootId] });
+            await invalidateGoalActivityReadModels(queryClient, rootId, queryKeys);
         },
         {
             success: 'Deleted group',
