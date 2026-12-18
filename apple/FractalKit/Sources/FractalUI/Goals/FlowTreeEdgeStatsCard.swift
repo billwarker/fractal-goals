@@ -64,12 +64,14 @@ struct EdgeShareLabels: View {
                                 }
                                 .alignmentGuide(VerticalAlignment.center) { dimensions in dimensions.height + Self.valueLift }
                         }
-                        .position(hit.label)
+                        // The tap area and the button belong to the dot, so they come before `.position`, which makes
+                        // a view fill its parent (after it, every tap on the canvas would open these details).
                         .touchArea(Metric.spacing("md")) { select(hit) }
                         .accessibilityElement()
                         .accessibilityAddTraits(.isButton)
                         .accessibilityLabel("Time split for \(model.goalName(hit.childId)): \(text) of \(model.goalName(hit.parentId))'s activity time")
                         .accessibilityAction { select(hit) }
+                        .position(hit.label)
                 }
             }
         }
