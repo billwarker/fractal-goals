@@ -90,8 +90,8 @@ def _upsert_activity(
 
 def _process_goal(goal, activities_map, *, is_inherited=False, source_name=None, direction=None):
     source_goal_id = goal.id if is_inherited else None
-    direct_kind = {"child": "descendant", "parent": "parent"}.get(direction, "direct")
-    group_kind = {"child": "descendant_group", "parent": "parent"}.get(direction, "own_group")
+    direct_kind = {"child": "descendant", "parent": "parent"}.get(direction or "", "direct")
+    group_kind = {"child": "descendant_group", "parent": "parent"}.get(direction or "", "own_group")
     for activity in goal.associated_activities or []:
         if not activity.deleted_at:
             _upsert_activity(

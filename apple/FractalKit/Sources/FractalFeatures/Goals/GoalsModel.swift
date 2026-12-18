@@ -119,7 +119,8 @@ public final class GoalsModel {
     public func loadTimeStats() async {
         let days = timeSplitAllTime ? nil : activeGoalWindowDays
         guard let api = app.account?.api,
-              let answer = try? await api.get("\(rootId)/goals/time-stats?days=\(days.map(String.init) ?? "all")", as: JSONValue.self)
+              let answer = try? await api.get("\(rootId)/goals/time-stats", query: ["days": days.map(String.init) ?? "all"],
+                                              as: JSONValue.self)
         else { return }
         timeStats = GoalTimeStats.stats(from: answer)
         timeWindowDays = days

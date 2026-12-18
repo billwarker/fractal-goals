@@ -28,7 +28,8 @@ public final class GoalActivitiesModel {
 
     public func load() async {
         // `include=one_off` adds the one-off-only entries, kept apart from the catalog (useGoalOneOffActivities).
-        let activities = CachedRead(app: app, path: "\(rootId)/goals/\(goalId)/activities?include=one_off")
+        // A query, not part of the path: APIClient appends the path, which would escape a "?".
+        let activities = CachedRead(app: app, path: "\(rootId)/goals/\(goalId)/activities", query: ["include": "one_off"])
         let groups = CachedRead(app: app, path: "\(rootId)/goals/\(goalId)/activity-groups")
         async let a: Void = activities.load()
         async let g: Void = groups.load()

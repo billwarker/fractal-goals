@@ -19,7 +19,11 @@ const normalizeRoute = (route) => route.replace(/^\/api\//, '').replace(/\{[^}]+
 const normalizeLiteral = (literal) => literal.split('?')[0].replace(/\\\([^)]*\)/g, '{}').replace(/^\/?(api\/)?/, '').replace(/\/$/, '');
 
 const routes = Object.keys(JSON.parse(read('docs/api/openapi.json')).paths).map((route) => [route, normalizeRoute(route)]);
+const routePatterns = new Set(routes.map(([, normalized]) => normalized));
 const called = new Set();
+// APIClient appends the path with `appending(path:)`, which escapes "?": a query in an API path literal sends
+// the request to a path that doesn't exist. Queries go in `query:` (as CachedRead and APIClient.get take them).
+const queryInPath = [];
 const walk = (dir) => fs.readdirSync(path.join(root, dir)).forEach((name) => {
     const rel = path.join(dir, name);
     if (fs.statSync(path.join(root, rel)).isDirectory()) return walk(rel);
@@ -27,12 +31,15 @@ const walk = (dir) => fs.readdirSync(path.join(root, dir)).forEach((name) => {
     // String literals, interpolations included ("\(a)/b/\(c)").
     for (const [, literal] of read(rel).matchAll(/"((?:[^"\\\n]|\\.)*)"/g)) {
         if (literal.includes('/') || /^[a-z-]+$/.test(literal)) called.add(normalizeLiteral(literal));
+        if (literal.includes('?') && !literal.startsWith('/') && routePatterns.has(normalizeLiteral(literal))) {
+            queryInPath.push(`${rel}: "${literal}" puts its query in the path; pass it as \`query:\``);
+        }
     }
 });
 walk('apple/FractalKit/Sources');
 
 const coverage = fs.existsSync(path.join(root, COVERAGE)) ? JSON.parse(read(COVERAGE)) : { webOnly: {}, baseline: [] };
-const problems = [];
+const problems = [...queryInPath];
 const uncovered = routes.filter(([, normalized]) => !called.has(normalized)).map(([route]) => route);
 const baseline = new Set(coverage.baseline);
 for (const route of uncovered) {
