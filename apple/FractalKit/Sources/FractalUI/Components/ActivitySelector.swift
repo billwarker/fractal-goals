@@ -80,6 +80,7 @@ struct FGActivitySelector: View {
         static let bodyGap: CGFloat = 14 // web: client/src/components/activityPicker/ActivityPicker.module.css .body
         static let dividerHeight: CGFloat = 1 // web: client/src/components/activityPicker/ActivityPicker.module.css .divider
         static let emptyDash: [CGFloat] = [4, 4] // web: client/src/components/activityPicker/ActivityPicker.module.css .emptyState
+        static let circuitActivityPadY: CGFloat = 6 // web: client/src/components/common/ActivitySelectorPanel.module.css .circuitActivityItem
     }
 
     var body: some View {
@@ -415,6 +416,41 @@ struct FGActivitySelector: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
+    /// ActivitySelectorPanel's CircuitActivityList: the circuit's activities in order, numbered, each in a
+    /// bordered row (its description under its name).
+    @ViewBuilder
+    private func circuitActivities(_ circuit: JSONValue) -> some View {
+        let slots = (circuit["slots"]?.array ?? []).sorted { ($0["sort_order"]?.number ?? 0) < ($1["sort_order"]?.number ?? 0) }
+        if !slots.isEmpty {
+            VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                ForEach(Array(slots.enumerated()), id: \.offset) { index, slot in
+                    let activity = slot["activity"]
+                    HStack(alignment: .firstTextBaseline, spacing: Metric.spacing("sm")) {
+                        FGText("\(index + 1).", size: .xxs, tone: .muted)
+                            .monospacedDigit()
+                        VStack(alignment: .leading, spacing: .zero) {
+                            FGText(activity?["name"]?.string ?? slot["activity_name"]?.string ?? "Unavailable activity",
+                                   size: .xxs, tone: .secondary, weight: .bold)
+                            if let description = activity?["description"]?.string, !description.isEmpty {
+                                FGText(description, size: .xxs, tone: .muted)
+                            }
+                        }
+                    }
+                    .padding(.vertical, Layout.circuitActivityPadY)
+                    .padding(.horizontal, Metric.spacing("sm"))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: Layout.borderWidth))
+                }
+            }
+            // .circuitActivityList's top margin, and the room the web's card keeps under its last row.
+            .padding(.top, Metric.spacing("sm"))
+            .padding(.bottom, Metric.spacing("sm"))
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("\(circuit["name"]?.string ?? "") activities")
+        }
+    }
+
     @ViewBuilder
     private func circuitsList(query: String) -> some View {
         let matches = circuits.filter { query.isEmpty || ($0["name"]?.string ?? "").lowercased().contains(query) }
@@ -430,6 +466,12 @@ struct FGActivitySelector: View {
                     .strokeBorder(Palette.border, style: StrokeStyle(lineWidth: Layout.borderWidth, dash: Layout.emptyDash)))
         } else {
             VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                // ActivitySelectorPanel's ungroupedLabel for circuits, drawn as the activities' section heading.
+                FGText("UNGROUPED ACTIVITY CIRCUITS", size: .xxs, tone: .muted, weight: .bold)
+                    .tracking(Layout.sectionTracking)
+                    .frame(height: Metric.fontSize("2xs") * Metric.lineHeight("base"))
+                    .padding(.top, Metric.spacing("xs"))
+                    .padding(.bottom, Metric.spacing("xs") + Metric.spacing("2xs"))
                 ForEach(matches, id: \.self) { circuit in
                     let id = circuit["id"]?.string ?? ""
                     let name = circuit["name"]?.string ?? ""
@@ -464,14 +506,16 @@ struct FGActivitySelector: View {
                                 Text("Circuit • \(slotCount) activit\(slotCount == 1 ? "y" : "ies")")
                                     .font(Metric.font("2xs"))
                                     .foregroundStyle(Palette.textMuted)
+                                circuitActivities(circuit)
                             }
                             Spacer(minLength: 0)
                             if !copyMode && selectedCircuitIds != nil {
                                 PickerCheck(checked: on, radio: selectionMode == .single)
                             }
                         }
+                        // A card like an activity's (.activityCard), now that it lists the circuit's activities.
                         .padding(.horizontal, Metric.spacing("md"))
-                        .padding(.vertical, Metric.spacing("sm"))
+                        .padding(.vertical, Metric.spacing("md"))
                         .frame(maxWidth: .infinity, minHeight: Layout.rowMinHeight, alignment: .leading)
                         .background(on ? AnyShapeStyle(ColorMix("color-brand-primary", 10, "color-bg-card")) : AnyShapeStyle(Palette.cardAlt),
                                     in: RoundedRectangle(cornerRadius: Layout.rowRadius))

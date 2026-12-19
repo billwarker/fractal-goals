@@ -4,4 +4,10 @@ set -euo pipefail
 ROOT_DIR="$(git rev-parse --show-toplevel)"
 
 echo "Running pre-push verification..."
+# The cross-platform gate (apple/scripts/check-components.mjs --since): web changes on this branch ship
+# on the iPhone too, or are acknowledged in apple/parity-pending.json.
+git -C "$ROOT_DIR" fetch --quiet --no-tags origin main || true
+node "$ROOT_DIR/apple/scripts/check-components.mjs" --since origin/main
+node "$ROOT_DIR/apple/scripts/check-api-coverage.mjs"
+node "$ROOT_DIR/apple/scripts/check-parity.mjs"
 exec "$ROOT_DIR/run-tests.sh" verify

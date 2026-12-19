@@ -226,6 +226,51 @@ def _seed_goal_heatmap(db, suffix, user, now):
             payload={'goal_id': goal_id, 'activity_name': f'Practice plan {index}'}))
 
 
+def _seed_time_split(db, suffix, user, ultimate_level, now):
+    """Two sibling goals with timed practice and a one-off link (e2e/inheritance-and-time-split.spec.js)."""
+    from datetime import timedelta
+    from models import (
+        ActivityDefinition, ActivityInstance, Goal, GoalLevel, Session, activity_goal_associations,
+        activity_instance_goal_associations,
+    )
+
+    root_id = f"browser-time-split-root-{suffix}"
+    level_id = f"browser-time-split-level-{suffix}"
+    db.add(Goal(id=root_id, root_id=root_id, owner_id=user.id, level_id=ultimate_level.id, name=f"Browser Time Split {suffix}",
+                created_at=now - timedelta(days=60)))
+    db.flush()
+    db.add(GoalLevel(id=level_id, name='Long Term Goal', rank=1, color='#ff9800', owner_id=user.id, root_id=root_id))
+    db.flush()
+    goals = {key: f"browser-time-split-{key}-{suffix}" for key in ("lever", "press", "singles")}
+    for key, name, parent in (("lever", "Front Lever", root_id), ("press", "Handstand Press", root_id),
+                              ("singles", "Press Singles", goals["press"])):
+        db.add(Goal(id=goals[key], root_id=root_id, parent_id=parent, owner_id=user.id, level_id=level_id, name=name,
+                    created_at=now - timedelta(days=60)))
+    db.flush()
+    for key, goal_key in (("holds", "lever"), ("presses", "press"), ("walks", None)):
+        activity_id = f"browser-time-split-{key}-{suffix}"
+        db.add(ActivityDefinition(id=activity_id, root_id=root_id, name=key.capitalize(), has_metrics=False, has_sets=False))
+        db.flush()
+        if goal_key:
+            db.execute(activity_goal_associations.insert().values(goal_id=goals[goal_key], activity_id=activity_id))
+    # Over a day before the run, items included, so the edge details read "Last activity yesterday".
+    occurred = now - timedelta(days=1, hours=2)
+    session_id = f"browser-time-split-session-{suffix}"
+    db.add(Session(id=session_id, root_id=root_id, owner_id=user.id, name='Upper body', session_start=occurred,
+                   completed=True, completed_at=occurred))
+    db.flush()
+    # Front Lever 45 minutes, Handstand Press 15: a 75% / 25% split under the root.
+    for key, minutes in (("holds", 45), ("presses", 15), ("walks", 5)):
+        db.add(ActivityInstance(id=f"browser-time-split-instance-{key}-{suffix}", root_id=root_id, session_id=session_id,
+                                activity_definition_id=f"browser-time-split-{key}-{suffix}", completed=True,
+                                created_at=occurred, time_start=occurred, time_stop=occurred + timedelta(minutes=minutes),
+                                duration_seconds=minutes * 60, data={}))
+    db.flush()
+    # Walks are linked one-off to Press Singles, so they show under "Logged one-off" there and above.
+    db.execute(activity_instance_goal_associations.insert().values(
+        activity_instance_id=f"browser-time-split-instance-walks-{suffix}", goal_id=goals["singles"]))
+
+
 def _seed_performance_fractal(db, suffix, user, ultimate_level, now):
     """Large list/tree fixtures kept separate from workflow-mutated browser roots."""
     from datetime import timedelta
@@ -526,6 +571,7 @@ def main():
                 )
                 _seed_performance_fractal(db, suffix, user, ultimate_level, now)
                 _seed_goal_heatmap(db, suffix, user, now)
+                _seed_time_split(db, suffix, user, ultimate_level, now)
                 _seed_planning_fractal(db, suffix, user, ultimate_level, today)
                 adjustments_root = f"browser-adjustments-root-{suffix}"
                 db.add(Goal(id=adjustments_root, root_id=adjustments_root, owner_id=user.id,

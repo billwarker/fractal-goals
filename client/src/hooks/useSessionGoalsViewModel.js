@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { normalizeGoalNode } from '../utils/goalNodeModel';
-import { getCurrentSessionActivityDefIds, instanceGoalIds } from '../utils/sessionGoalScope';
+import { getCurrentSessionActivityDefIds, getCurrentSessionInstances, instanceGoalIds } from '../utils/sessionGoalScope';
 import { getGoalStatus } from '../utils/sessionGoalStatus';
 
 /**
@@ -68,6 +68,7 @@ export function useSessionGoalsViewModel({
     sessionGoalsView,
     activityInstances,
     localSessionData,
+    circuitRuns,
     selectedActivity,
     conditionProgressByGoalId,
 }) {
@@ -84,8 +85,14 @@ export function useSessionGoalsViewModel({
     const currentSessionActivityDefIds = useMemo(() => getCurrentSessionActivityDefIds({
         activityInstances,
         localSessionData,
+        circuitRuns,
         sessionGoalsView,
-    }), [activityInstances, localSessionData, sessionGoalsView]);
+    }), [activityInstances, circuitRuns, localSessionData, sessionGoalsView]);
+    // Evidence and completed evidence read the same instances the sections show, circuit members included.
+    const currentSessionInstances = useMemo(
+        () => getCurrentSessionInstances({ activityInstances, localSessionData, circuitRuns }),
+        [activityInstances, circuitRuns, localSessionData],
+    );
 
     const activeActivityDefId = selectedActivity?.activity_definition_id || selectedActivity?.activity_id || null;
     const activeActivityInstanceId = selectedActivity?.id || null;
@@ -128,27 +135,18 @@ export function useSessionGoalsViewModel({
         currentSessionActivityDefIds.forEach((activityDefId) => {
             (activityGoalIdsByActivity[activityDefId] || []).forEach((goalId) => direct.add(String(goalId)));
         });
-        (activityInstances || []).filter((instance) => !instance.deleted_at).forEach((instance) => {
+        currentSessionInstances.forEach((instance) => {
             (instance.associated_goal_ids || []).forEach((goalId) => direct.add(String(goalId)));
         });
         return collectIdsWithAncestors(direct, parentMap);
-    }, [activityGoalIdsByActivity, currentSessionActivityDefIds, parentMap, activityInstances]);
+    }, [activityGoalIdsByActivity, currentSessionActivityDefIds, currentSessionInstances, parentMap]);
     const completedEvidenceGoalIds = useMemo(() => {
-        const completedDefinitionIds = new Set(
-            (activityInstances || [])
-                .filter((instance) => instance?.completed && !instance?.deleted_at)
-                .map((instance) => String(instance.activity_definition_id || instance.activity_id || ''))
-                .filter(Boolean)
-        );
         const direct = new Set();
-        completedDefinitionIds.forEach((activityDefId) => {
-            (activityGoalIdsByActivity[activityDefId] || []).forEach((goalId) => direct.add(String(goalId)));
-        });
-        (activityInstances || []).filter((instance) => instance.completed && !instance.deleted_at).forEach((instance) => {
-            (instance.associated_goal_ids || []).forEach((goalId) => direct.add(String(goalId)));
+        currentSessionInstances.filter((instance) => instance.completed).forEach((instance) => {
+            instanceGoalIds(instance, activityGoalIdsByActivity).forEach((goalId) => direct.add(goalId));
         });
         return collectIdsWithAncestors(direct, parentMap);
-    }, [activityGoalIdsByActivity, activityInstances, parentMap]);
+    }, [activityGoalIdsByActivity, currentSessionInstances, parentMap]);
 
     // 2. Derive Session Hierarchy from the backend-pruned manual/evidence tree.
     const sessionHierarchy = useMemo(() => {

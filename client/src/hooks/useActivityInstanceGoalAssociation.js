@@ -5,6 +5,7 @@ import { SESSION_OP } from '../offline/opKinds';
 import { fractalApi } from '../utils/api';
 import notify from '../utils/notify';
 import { shouldAutoLinkToScopedGoal } from '../utils/sessionActivityScope';
+import { invalidateGoalActivityReadModels } from '../utils/queryInvalidation';
 import { queryKeys } from './queryKeys';
 
 export function invalidateInstanceGoalQueries(queryClient, rootId, sessionId) {
@@ -16,7 +17,11 @@ export function invalidateInstanceGoalQueries(queryClient, rootId, sessionId) {
         queryKeys.goalConditionRoot(rootId), queryKeys.goalInstanceLinksRoot(rootId),
         queryKeys.programMetricsRoot(rootId), queryKeys.programDayReadModelRoot(rootId),
     ];
-    return Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+    return Promise.all([
+        ...keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+        // One-off links show in Goal Details ("Logged one-off") on the goal and its ancestors.
+        invalidateGoalActivityReadModels(queryClient, rootId, queryKeys),
+    ]);
 }
 
 // Queued: a link then an unlink made offline (or the reverse) cancel out before sending.

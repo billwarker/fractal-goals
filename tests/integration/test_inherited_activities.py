@@ -228,3 +228,35 @@ class TestInheritedActivities:
         assert activity['inherited_from_parent'] is True
         assert activity['source_goal_name'] == sample_ultimate_goal.name
         assert activity['source_goal_id'] == root_id
+
+
+@pytest.mark.integration
+def test_sources_name_each_way_an_activity_reaches_a_goal(authed_client, db_session, sample_goal_hierarchy):
+    """A group linked on a grandchild rolls up through subgroups to the root; it is not the root's own group."""
+    from models import ActivityGroup
+
+    root = sample_goal_hierarchy['ultimate']
+    grandchild = sample_goal_hierarchy['mid_term']
+    push = ActivityGroup(id=str(uuid.uuid4()), root_id=root.id, name='Push')
+    horizontal = ActivityGroup(id=str(uuid.uuid4()), root_id=root.id, name='Horizontal', parent_id=push.id)
+    db_session.add_all([push, horizontal])
+    db_session.commit()
+    pike = authed_client.post(f'/api/{root.id}/activities', json={'name': 'Pike Push Ups', 'group_id': horizontal.id}).get_json()['id']
+    direct = authed_client.post(f'/api/{root.id}/activities', json={'name': 'Wall Walks'}).get_json()['id']
+    assert authed_client.post(f'/api/{root.id}/goals/{grandchild.id}/activity-groups/{push.id}').status_code in (200, 201)
+    assert authed_client.post(f'/api/{root.id}/activities/{direct}/goals', json={'goal_ids': [root.id]}).status_code == 200
+
+    entries = {item['id']: item for item in authed_client.get(f'/api/{root.id}/goals/{root.id}/activities').get_json()}
+    assert entries[pike]['from_linked_group'] is False
+    assert entries[pike]['has_direct_link'] is False
+    assert entries[pike]['sources'] == [{
+        'kind': 'descendant_group', 'goal_id': grandchild.id, 'goal_name': grandchild.name,
+        'group_id': push.id, 'group_name': 'Push',
+    }]
+    assert entries[direct]['has_direct_link'] is True
+    assert entries[direct]['sources'] == [{'kind': 'direct'}]
+
+    own = {item['id']: item for item in authed_client.get(f'/api/{root.id}/goals/{grandchild.id}/activities').get_json()}
+    assert own[pike]['from_linked_group'] is True and own[pike]['has_direct_association'] is True
+    assert own[pike]['has_direct_link'] is False
+    assert own[pike]['sources'] == [{'kind': 'own_group', 'group_id': push.id, 'group_name': 'Push'}]

@@ -1,0 +1,93 @@
+{
+  "about": "Web changes the iPhone hasn't followed yet, acknowledged for one web fingerprint each (apple/scripts/check-components.mjs --since). kind: pending (the iPhone follows; fails nightly after 14 days) or no-visible-change (nothing for the iPhone to do). Remove an entry once the iPhone matches.",
+  "acknowledged": [
+    {
+      "component": "sessionDetail/SessionGoalHierarchyPanel",
+      "webHash": "3c7973925e706285",
+      "kind": "pending",
+      "reason": "Circuit members now highlight in the hierarchy. The iPhone already counted them; on this branch it also gained the 'Goals: <activity>' label and one-off links in its highlight (SessionSidePane.swift). The side-by-side capture of a selected circuit member is still to run before stamping.",
+      "issue": "planning/inheritance-and-flowtree-time-2026-12.md Phase 1",
+      "addedOn": "2026-12-18"
+    },
+    {
+      "component": "FlowTree",
+      "webHash": "508f13d0f60cf142",
+      "kind": "pending",
+      "reason": "Edge share labels and tap-for-details on TreeCanvas/HierarchyCanvas (FlowTreeEdgeStatsCard.swift). Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping.",
+      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
+      "addedOn": "2026-12-18"
+    },
+    {
+      "component": "flowTree/FlowTreeEdgeStats",
+      "webHash": "fc074e757883f288",
+      "kind": "pending",
+      "reason": "FlowTreeEdgeStatsCard in an .fgDropdown at the tap (recipe goals.edge-stats). Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping.",
+      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
+      "addedOn": "2026-12-18"
+    },
+    {
+      "component": "flowTree/flowTreeEdges",
+      "webHash": "e8950e6d2a043214",
+      "kind": "pending",
+      "reason": "EdgeShareLabels (FlowTreeEdgeStatsCard.swift) and GoalTree.edgeHits. Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping.",
+      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
+      "addedOn": "2026-12-18"
+    },
+    {
+      "component": "flowTree/FlowTreeOptionsPane",
+      "webHash": "9eb103cf6441f4d9",
+      "kind": "pending",
+      "reason": "\"Show time split\" and \"Time split over all time\" in GoalsOptionsBar. Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping.",
+      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
+      "addedOn": "2026-12-18"
+    },
+    {
+      "component": "pages/FractalGoals",
+      "webHash": "2a3c997bd59a29f7",
+      "kind": "pending",
+      "reason": "GoalsModel loads goals/time-stats with the same window. Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping.",
+      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
+      "addedOn": "2026-12-18"
+    },
+    {
+      "component": "goalDetail/ActivityAssociator",
+      "webHash": "0115ebd10e5b6cb6",
+      "kind": "pending",
+      "reason": "Logged one-off section, source captions, \"Inherited\" group badge and link-only saves in GoalActivitiesView/GoalActivities.swift (shared cases pass). Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping.",
+      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
+      "addedOn": "2026-12-18"
+    },
+    {
+      "component": "goalDetail/ActivityGroupContainer",
+      "webHash": "ca8b4b45fd203194",
+      "kind": "pending",
+      "reason": "\"Inherited\" badge in GoalActivitiesView.groupContainer. Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping.",
+      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
+      "addedOn": "2026-12-18"
+    },
+    {
+      "component": "goalDetail/ActivityMiniCard",
+      "webHash": "2365470f8a8aa06d",
+      "kind": "pending",
+      "reason": "GoalActivitySources.inheritedCaption in GoalActivitiesView.miniCard. Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping.",
+      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
+      "addedOn": "2026-12-18"
+    },
+    {
+      "component": "goalDetail/OneOffActivitiesSection",
+      "webHash": "f699af81fc550f12",
+      "kind": "pending",
+      "reason": "GoalActivitiesView.listBox(\"LOGGED ONE-OFF\") (recipe goals.detail.activities.one-off). Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping.",
+      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
+      "addedOn": "2026-12-18"
+    },
+    {
+      "component": "analytics/annotate/GoalParentPicker",
+      "webHash": "07c6afb66dcf87aa",
+      "kind": "pending",
+      "reason": "Picks start goals by the shared effective-goal rule (subgroups now count). The iPhone has no chart goal placement yet (catalogue: missing), so there is nothing to follow until that is built.",
+      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
+      "addedOn": "2026-12-18"
+    }
+  ]
+}

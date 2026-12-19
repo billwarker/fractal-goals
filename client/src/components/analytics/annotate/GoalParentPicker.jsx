@@ -1,22 +1,28 @@
 import React, { useMemo, useRef } from 'react';
 
+import { useActivityGroups } from '../../../hooks/useActivityQueries';
+import { effectiveGoalIdsByActivity, goalRecordsFromTree } from '../../../utils/effectiveGoalActivities';
 import { getChildType } from '../../../utils/goalHelpers';
-import { flattenGoalTree, getGoalNodeChildren } from '../../../utils/goalNodeModel';
+import { flattenGoalTree } from '../../../utils/goalNodeModel';
 import GoalPickerModal from '../../goals/GoalPicker';
 
 const canHoldGoals = (goal) => Boolean(getChildType(goal?.type));
 
-/** Goals associated with an activity: directly, through its group, or inheriting from a parent that is. */
-export function goalIdsForActivity(node, activity, parentHasIt = false) {
-    if (!node) return [];
-    const attributes = node.attributes || {};
-    const hasIt = Boolean(
-        attributes.associated_activity_ids?.includes(activity.id)
-        || (activity.group_id && attributes.associated_activity_group_ids?.includes(activity.group_id))
-        || (parentHasIt && attributes.inherit_parent_activities),
-    );
-    const below = getGoalNodeChildren(node).flatMap((child) => goalIdsForActivity(child, activity, hasIt));
-    return hasIt ? [node.id, ...below] : below;
+/**
+ * Goals associated with an activity, by the server's rule (utils/effectiveGoalActivities.js): those
+ * linking it or a group above it, and children inheriting from them. Not their ancestors: the picker
+ * offers where a goal about the activity belongs, not everything the activity rolls up to.
+ */
+export function goalIdsForActivity(tree, activity, activityGroups = []) {
+    if (!tree || !activity) return [];
+    const byActivity = effectiveGoalIdsByActivity({
+        goals: goalRecordsFromTree(tree),
+        groups: activityGroups,
+        activities: [{ id: activity.id, group_id: activity.group_id ?? null }],
+        activityIds: [activity.id],
+        includeAncestors: false,
+    });
+    return byActivity[String(activity.id)] || [];
 }
 
 /**
@@ -32,7 +38,11 @@ export default function GoalParentPicker({ tree, activity = null, initialGoalId 
     // The modal closes after any confirm, so a close after a pick isn't a cancel.
     const picked = useRef(false);
     const goals = useMemo(() => flattenGoalTree(tree, { includeRoot: true }), [tree]);
-    const scopeGoalIds = useMemo(() => (activity ? goalIdsForActivity(tree, activity) : []), [activity, tree]);
+    const { activityGroups } = useActivityGroups(tree?.id, { enabled: Boolean(activity) });
+    const scopeGoalIds = useMemo(
+        () => (activity ? goalIdsForActivity(tree, activity, activityGroups) : []),
+        [activity, activityGroups, tree],
+    );
     const { selectedGoalIds, startScoped } = useMemo(() => {
         const usable = (goal) => goal && canHoldGoals(goal) && !goal.completed;
         const scoped = goals.filter((goal) => scopeGoalIds.includes(goal.id) && usable(goal));

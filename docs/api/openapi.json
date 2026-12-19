@@ -21086,6 +21086,44 @@
     ]
    }
   },
+  "/api/{root_id}/goals/time-stats": {
+   "get": {
+    "operationId": "goals_get_goal_time_stats",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "root_id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success"
+     },
+     "default": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Error"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "goals"
+    ]
+   }
+  },
   "/api/{root_id}/goals/{goal_id}": {
    "delete": {
     "operationId": "goals_delete_fractal_goal",

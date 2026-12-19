@@ -12,6 +12,7 @@ import {
 } from '../../utils/goalNodeModel';
 import { isSMART } from '../../utils/smartHelpers';
 import { buildTreeMaps, getLineagePath, sortChildren } from './flowTreeTreeUtils';
+import { siblingShares } from './flowTreeTimeStats';
 import { orderSequencedSiblings } from '../../utils/goalSequenceOrder';
 
 export { orderSequencedSiblings };
@@ -239,6 +240,7 @@ export const buildGraphPresentation = ({
     getSortChildrenBy = null,
     structure = null,
     geometry = null,
+    timeStats = null,
 }) => {
     const prepared = structure || prepareGraphPresentation({
         treeData, onNodeClick, onAddChild, selectedNodeId, completedGoalColor, viewSettings,
@@ -257,6 +259,10 @@ export const buildGraphPresentation = ({
     const layoutedEdges = rawEdges.map((edge) => ({ ...edge, type: edgeGeometry.get(edge.id)?.type || edge.type,
         className: [edge.className, layoutMode === 'hierarchy' ? 'hierarchy-edge' : ''].filter(Boolean).join(' ') }));
     const layoutedNodeById = new Map(layoutedNodes.map((node) => [node.id, node]));
+
+    // Each edge's share of its siblings' time, over every child so filters don't move the ratios.
+    const timeShares = timeStats?.goals ? siblingShares(treeMaps.childrenById, timeStats.goals) : null;
+    const goalName = (id) => getGoalNodeName(treeMaps.nodeById.get(id) || {});
 
     const nodeStyleMap = new Map();
     const pausedNodeIds = new Set();
@@ -327,14 +333,23 @@ export const buildGraphPresentation = ({
             style.strokeWidth = 1;
         }
 
+        const timeShare = timeShares?.[edge.id]
+            ? {
+                ...timeShares[edge.id],
+                childName: goalName(targetId),
+                parentName: goalName(sourceId),
+                windowDays: timeStats.window_days ?? null,
+            }
+            : null;
         const baseEdge = {
             ...edge,
-            type: layoutMode === 'tree' ? 'treeCenter' : edge.type,
+            type: layoutMode === 'tree' ? 'treeCenter' : 'hierarchyStep',
             className: nextClassName,
             style,
             data: layoutMode === 'tree'
                 ? {
                     ...(edge.data || {}),
+                    timeShare,
                     sourceCenter: layoutedNodeById.has(sourceId)
                         ? getTreeIconCenter(layoutedNodeById.get(sourceId))
                         : null,
@@ -342,7 +357,7 @@ export const buildGraphPresentation = ({
                         ? getTreeIconCenter(layoutedNodeById.get(targetId))
                         : null,
                 }
-                : edge.data,
+                : { ...(edge.data || {}), timeShare },
         };
 
         if (layoutMode === 'hierarchy' || !isActiveBranchEdge || shouldFadeEdge) {

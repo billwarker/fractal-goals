@@ -592,7 +592,8 @@
       ],
       "surface": "modal",
       "states": [
-        "flowTree/FlowTreeOptionsPane#attr:aria-expanded=isViewSettingsOpen"
+        "flowTree/FlowTreeOptionsPane#attr:aria-expanded=isViewSettingsOpen",
+        "flowTree/FlowTreeOptionsPane#shows:viewSettings.showTimeSplit*"
       ]
     },
     {
@@ -2415,6 +2416,9 @@
           }
         },
         {
+          "blur": true
+        },
+        {
           "checkpoint": "named"
         },
         {
@@ -2604,7 +2608,7 @@
         },
         {
           "tap": {
-            "text": "Scale practice"
+            "button": "Select Scale practice"
           }
         }
       ],
@@ -2626,6 +2630,43 @@
       "states": [
         "pages/CreateSession#shows:!quickSelected && (effectiveSessionSource === 'program' || (hasProgramD…"
       ]
+    },
+    {
+      "id": "goals.detail.activities.one-off",
+      "component": "goalDetail/ActivityAssociator",
+      "covers": [
+        "goalDetail/OneOffActivitiesSection"
+      ],
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "text": "Activities"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "goalDetail/ActivityAssociator#shows:oneOffActivities.length > 0"
+      ]
+    },
+    {
+      "id": "goals.edge-stats",
+      "component": "flowTree/FlowTreeEdgeStats",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "button": "Time split for Learn Blue Bossa"
+          }
+        }
+      ],
+      "surface": "dropdown"
     }
   ]
 }

@@ -2,13 +2,13 @@
 /**
  * Writes tests/fixtures/flow_tree_layout_cases.json: goal trees laid out by the web's own tree layout
  * (src/components/flowTree/flowTreeLayout.js, dagre), so the iPhone app's port is checked against the
- * same positions. Run after changing the layout: `node scripts/export-flow-tree-layout.mjs`.
+ * same positions. Run after changing the layout: `node scripts/export-flow-tree-layout.mjs` (`--check` in CI).
  */
-import { writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { getLayoutedElements } from '../src/components/flowTree/flowTreeLayout.js';
+import { checking, writeFixture } from './lib/fixtureWriter.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -79,9 +79,9 @@ const cases = Object.entries(trees).flatMap(([name, spec]) => [false, true].map(
     };
 }));
 
-writeFileSync(resolve(root, 'tests/fixtures/flow_tree_layout_cases.json'), `${JSON.stringify({
+writeFixture(root, 'flow_tree_layout_cases.json', `${JSON.stringify({
     description: 'Goal trees laid out by client/src/components/flowTree/flowTreeLayout.js (dagre, top to bottom). '
         + 'Positions are each node\'s top-left icon corner. Regenerate with client/scripts/export-flow-tree-layout.mjs.',
     cases,
 }, null, 2)}\n`);
-console.log(`Wrote ${cases.length} cases`);
+if (!checking) console.log(`Wrote ${cases.length} cases`);

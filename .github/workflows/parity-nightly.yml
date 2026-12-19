@@ -19,6 +19,32 @@ env:
   JWT_SECRET_KEY: parity-nightly-secret
 
 jobs:
+  # Web changes acknowledged as pending in apple/parity-pending.json get 14 days for the iPhone to follow
+  # (planning/inheritance-and-flowtree-time-2026-12.md, Phase 0). Node only.
+  parity-pending:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Pending iPhone work older than 14 days
+        run: node apple/scripts/check-components.mjs --pending-age 14
+      - name: Open issue on failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `iPhone parity: pending web changes past 14 days (${new Date().toISOString().slice(0, 10)})`,
+              body: `Entries in \`apple/parity-pending.json\` have waited more than 14 days for the iPhone. Run: ${runUrl}`,
+              labels: ['iphone-parity', 'nightly'],
+            });
+
   parity-nightly:
     # Xcode 27.2, the toolchain the app is built with; macos-15 defaults to Xcode 16.4 (Swift 6.1).
     runs-on: xcode-27

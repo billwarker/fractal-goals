@@ -4,8 +4,9 @@
  * (planning/iphone-component-parity-system-2026-11-30.md), current with the web app.
  *
  * What it works out on every run, from the code:
- *   - each component file under client/src/components and client/src/pages, what it imports, and how
- *     many other components use it;
+ *   - each component file under client/src/components and client/src/pages (and a top-level
+ *     client/src/*.jsx one of them renders, such as FlowTree.jsx), what it imports, and how many other
+ *     components use it;
  *   - its layer: primitive (atoms and the shared building blocks), overlay (anything rendering a modal,
  *     menu, tooltip or side pane, and everything in components/modals), screen (pages), composite (used
  *     by three or more components) or feature;
@@ -161,8 +162,17 @@ function screens() {
 
 export { fingerprint, idOf, specSourceHash, CLIENT, CATALOG, root };
 
+/** Top-level client/src/*.jsx that a component renders (FlowTree.jsx), not the app shell around them. */
+function renderedTopLevel(componentFiles) {
+    const topLevel = readdirSync(CLIENT).filter((name) => name.endsWith('.jsx')).map((name) => join(CLIENT, name));
+    const imported = new Set(componentFiles.flatMap((file) => [...read(file).matchAll(/from\s+['"]([^'"]+)['"]/g)]
+        .map(([, spec]) => resolveImport(file, spec)).filter(Boolean)));
+    return topLevel.filter((file) => imported.has(file));
+}
+
 export function buildCatalog() {
-    const files = [...walk(join(CLIENT, 'components')), ...walk(join(CLIENT, 'pages'))];
+    const componentFiles = [...walk(join(CLIENT, 'components')), ...walk(join(CLIENT, 'pages'))];
+    const files = [...componentFiles, ...renderedTopLevel(componentFiles)];
     const ids = new Set(files.map(idOf));
     const sources = new Map(files.map((file) => [file, read(file)]));
     const imports = new Map(files.map((file) => {
@@ -176,6 +186,7 @@ export function buildCatalog() {
     const { pages, status } = screens();
     const previousCatalog = existsSync(CATALOG) ? JSON.parse(read(CATALOG)) : {};
     const previous = previousCatalog.components ?? {};
+    const seededCatalog = Object.keys(previous).length > 0;
     // Components whose every state must be covered (prefixes of ids): the areas being brought to parity.
     const stateScope = previousCatalog.stateScope ?? [];
 
@@ -240,9 +251,11 @@ export function buildCatalog() {
             ...(webOnly && !before.reason ? { reason: webOnly[1] } : before.reason ? { reason: before.reason } : {}),
             ...(recipes.has(id) ? { recipes: recipes.get(id) } : {}),
             ...(gallery.has(id) ? { gallery: gallery.get(id) } : {}),
-            // The fingerprint the iPhone last matched: seeded from today's for anything already built, so
-            // web changes from here on show as "iPhone behind"; replaced by a scored stamp once diffed.
-            verified: before.verified ?? (native.has(id) || (route && ['native', 'in progress'].includes(status.get(route)))
+            // The fingerprint the iPhone last matched: seeded from today's for anything already built when the
+            // catalogue was first written, so web changes from then on show as "iPhone behind"; replaced by a
+            // scored stamp once diffed. A component catalogued later starts unverified: it has never been
+            // checked against the iPhone, so the cross-platform gate asks for a stamp (parity-stamp.mjs).
+            verified: before.verified ?? (!seededCatalog && (native.has(id) || (route && ['native', 'in progress'].includes(status.get(route))))
                 ? { webHash: fingerprint(file, source), commit: head(), method: 'mapped', date: new Date().toISOString().slice(0, 10) } : null),
             ...stateFields(id, file, source, before, stateScope, coverage),
             enhancements: before.enhancements ?? [],

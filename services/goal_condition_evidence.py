@@ -23,6 +23,7 @@ from models import (
     activity_goal_associations,
     goal_activity_group_associations,
 )
+from services.goal_activity_scope_sql import group_lineage_ids, load_group_parents
 from services.goal_condition_evaluator import EvidenceInstance, EvidenceSet, to_float
 from services.goal_contribution import as_utc_datetime, goal_was_paused_at
 from services.instance_goal_evidence import (
@@ -94,7 +95,7 @@ def _attribution_view(goal):
 
 
 def associated_goal_ids(db_session, activity_id, goal_ids) -> set[str]:
-    """Goals in `goal_ids` linked to the activity directly or through its group."""
+    """Goals in `goal_ids` linked to the activity directly or through its group or an ancestor group."""
     if not goal_ids:
         return set()
     result = set(db_session.execute(
@@ -104,13 +105,15 @@ def associated_goal_ids(db_session, activity_id, goal_ids) -> set[str]:
             activity_goal_associations.c.deleted_at.is_(None),
         )
     ).scalars())
-    group_id = db_session.execute(
-        select(ActivityDefinition.group_id).where(ActivityDefinition.id == activity_id)
-    ).scalar()
-    if group_id:
+    definition = db_session.execute(
+        select(ActivityDefinition.group_id, ActivityDefinition.root_id).where(ActivityDefinition.id == activity_id)
+    ).first()
+    # A link on the activity's group or any live ancestor group reaches it (goal_activity_scope_sql).
+    lineage = group_lineage_ids(load_group_parents(db_session, definition.root_id), definition.group_id) if definition and definition.group_id else set()
+    if lineage:
         result.update(db_session.execute(
             select(goal_activity_group_associations.c.goal_id).where(
-                goal_activity_group_associations.c.activity_group_id == group_id,
+                goal_activity_group_associations.c.activity_group_id.in_(lineage),
                 goal_activity_group_associations.c.goal_id.in_(goal_ids),
                 goal_activity_group_associations.c.deleted_at.is_(None),
             )

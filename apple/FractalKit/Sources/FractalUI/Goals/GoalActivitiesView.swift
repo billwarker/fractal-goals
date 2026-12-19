@@ -76,24 +76,19 @@ struct GoalActivitiesView: View {
             }
             if !model.loaded {
                 EmptyView()
-            } else if tree.roots.isEmpty && tree.ungrouped.isEmpty {
+            } else if tree.roots.isEmpty && tree.ungrouped.isEmpty && model.oneOffActivities.isEmpty {
                 Text("No activities associated yet. Click below to browse and add activities.")
                     .font(Metric.font("sm")).foregroundStyle(Palette.textMuted).multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity).padding(Metric.spacing("xl"))
                     .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
             } else {
                 ForEach(tree.roots) { node in groupContainer(node, groups: groups, nested: false, linkedAncestor: false) }
-                if !tree.ungrouped.isEmpty {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("UNGROUPED").font(Metric.font("sm", weight: .medium)).tracking(0.5).foregroundStyle(Palette.textMuted)
-                            .accessibilityAddTraits(.isHeader)
-                        grid(tree.ungrouped, groups: groups)
-                    }
-                    .padding(.vertical, 15).padding(.horizontal, 17)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
-                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
-                    .padding(.bottom, Metric.spacing("sm"))
+                if !tree.ungrouped.isEmpty { listBox("UNGROUPED", tree.ungrouped, groups: groups) }
+                // OneOffActivitiesSection.jsx: one-off links on the goal or a descendant, read-only, in the same box.
+                if !model.oneOffActivities.isEmpty {
+                    listBox("LOGGED ONE-OFF", model.oneOffActivities, groups: groups, oneOff: true)
+                        .accessibilityElement(children: .contain)
+                        .accessibilityLabel("Logged one-off")
                 }
             }
         }
@@ -110,6 +105,34 @@ struct GoalActivitiesView: View {
     }
 
     private func show(_ text: String) { model.show(text) }
+
+    /// .ungroupedContainer: a titled box of mini cards (Ungrouped, and "Logged one-off").
+    private func listBox(_ title: String, _ activities: [JSONValue], groups: [JSONValue], oneOff: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title).font(Metric.font("sm", weight: .medium)).tracking(0.5).foregroundStyle(Palette.textMuted)
+                .accessibilityAddTraits(.isHeader)
+            grid(activities, groups: groups, oneOff: oneOff)
+        }
+        .padding(.vertical, 15).padding(.horizontal, 17)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1))
+        .padding(.bottom, Metric.spacing("sm"))
+    }
+
+    /// toLocaleDateString(undefined, { month: 'short', day: 'numeric' }).
+    static func linkedDate(_ iso: String) -> String {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let plain = ISO8601DateFormatter()
+        guard let date = formatter.date(from: iso) ?? plain.date(from: iso) else { return iso }
+        return date.formatted(.dateTime.month(.abbreviated).day())
+    }
+
+    /// Whether every activity under a group reaches the goal only by inheritance.
+    private static func holdsOnlyInherited(_ node: GoalActivitiesModel.GroupNode) -> Bool {
+        node.activities.allSatisfy { $0["has_direct_association"]?.bool == false } && node.children.allSatisfy(holdsOnlyInherited)
+    }
 
     private func toggle(_ id: String, _ isCollapsed: Bool) {
         if isCollapsed { collapsed.remove(id) } else { collapsed.insert(id) }
@@ -140,7 +163,8 @@ struct GoalActivitiesView: View {
                 Spacer(minLength: 6)
                 if linked || !linkedAncestor {
                     HStack(spacing: 6) {
-                        Text(linked ? "Linked" : "Unlinked").font(Metric.font(size: 10))
+                        // Shown only because a child or the parent tracks its activities: "Inherited".
+                        Text(linked ? "Linked" : node.totalCount > 0 && Self.holdsOnlyInherited(node) ? "Inherited" : "Unlinked").font(Metric.font(size: 10))
                             .foregroundStyle(linked ? Palette.textSecondary : Palette.textMuted)
                             .fixedSize()
                         GroupSwitch(on: linked, color: Color(hex: color),
@@ -182,28 +206,29 @@ struct GoalActivitiesView: View {
     }
 
     /// .activityGrid: one column on phones (≤480), else cards at least 180 wide.
-    @ViewBuilder private func grid(_ activities: [JSONValue], groups: [JSONValue]) -> some View {
+    @ViewBuilder private func grid(_ activities: [JSONValue], groups: [JSONValue], oneOff: Bool = false) -> some View {
         let columns = viewport.atMost(480) ? [GridItem(.flexible(), spacing: Metric.spacing("sm"))] : [GridItem(.adaptive(minimum: 180), spacing: Metric.spacing("sm"))]
         LazyVGrid(columns: columns, alignment: .leading, spacing: Metric.spacing("sm")) {
-            ForEach(activities, id: \.self) { activity in miniCard(activity, groups: groups) }
+            ForEach(activities, id: \.self) { activity in miniCard(activity, groups: groups, oneOff: oneOff) }
         }
     }
 
     /// ActivityMiniCard: the name (an arrow when only inherited), × for a direct association, and where it
     /// also comes from.
-    private func miniCard(_ activity: JSONValue, groups: [JSONValue]) -> some View {
-        let direct = GoalActivitiesModel.isDirect(activity)
+    /// `oneOff`: a "Logged one-off" card, dashed like an inherited one, with its one-off caption and no ×.
+    private func miniCard(_ activity: JSONValue, groups: [JSONValue], oneOff: Bool = false) -> some View {
+        let direct = !oneOff && GoalActivitiesModel.isDirect(activity)
         let fromChildren = activity["inherited_from_children"]?.bool == true
         let fromParent = activity["inherited_from_parent"]?.bool == true
-        let inheritedOnly = !direct && (fromChildren || fromParent)
-        let protected = model.protectedByGroup(activity, groups: groups)
+        let inheritedOnly = oneOff || (!direct && (fromChildren || fromParent))
+        let protected = !oneOff && model.protectedByGroup(activity, groups: groups)
         let sources = activity["inherited_source_goal_names"]?.array?.compactMap(\.string) ?? []
         let childLabel = sources.count > 1 ? "↑ Also inherited from \(sources.count) child goals"
             : sources.first.map { "↑ Also inherited from \($0)" } ?? "↑ Also inherited from a child goal"
         return VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top, spacing: 6) {
                 HStack(spacing: 6) {
-                    if inheritedOnly {
+                    if inheritedOnly && !oneOff {
                         Image(systemName: fromParent ? "arrow.down" : "arrow.up").font(.system(size: 10, weight: .bold))
                             .foregroundStyle(Palette.textSecondary).opacity(0.7)
                     }
@@ -233,7 +258,10 @@ struct GoalActivitiesView: View {
             if protected { note("Included via linked group", fill: Palette.input) }
             if direct && fromChildren { note(childLabel, fill: Color.black.opacity(0.04)) }
             if direct && fromParent { note("↓ Also inherited from parent goal", fill: Color.black.opacity(0.04)) }
-            if inheritedOnly { note(fromParent ? "↓ inherited from parent" : "↑ inherited from child", fill: Color.black.opacity(0.04)) }
+            if let badge = oneOff ? GoalActivitySources.oneOffCaption(activity, formatDate: Self.linkedDate)
+                : inheritedOnly ? GoalActivitySources.inheritedCaption(activity) : nil {
+                note(badge, fill: Color.black.opacity(0.04))
+            }
         }
         .padding(.vertical, 11).padding(.horizontal, 13)
         .frame(maxWidth: .infinity, alignment: .leading)

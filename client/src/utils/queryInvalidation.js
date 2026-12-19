@@ -57,3 +57,27 @@ export function invalidateOnboardingProgress(queryClient, queryKeys) {
         predicate: (query) => !['dismissed', 'completed'].includes(query.state.data?.status),
     });
 }
+
+/**
+ * Every read model that says which activities count toward which goals. A goal's activities roll up from
+ * all its descendants (services/effective_goal_activities.py), so a change on one goal or activity can
+ * change any ancestor's list: invalidate the whole fractal, never one goal.
+ */
+export function invalidateGoalActivityReadModels(queryClient, rootId, queryKeys) {
+    if (!queryClient || !rootId) return Promise.resolve();
+    return Promise.all([
+        queryKeys.goalActivitiesRoot(rootId),
+        queryKeys.goalActivityGroupsRoot(rootId),
+        queryKeys.goalInstanceLinksRoot(rootId),
+        queryKeys.goalTimelinesRoot(rootId),
+        queryKeys.goalConditionRoot(rootId),
+        queryKeys.goalMetricsRoot(),
+        queryKeys.goalAnalytics(rootId),
+        queryKeys.fractalTree(rootId),
+        queryKeys.sessionsEvidenceGoalsRoot(rootId),
+        queryKeys.sessionsFlowtreeMetricsRoot(rootId),
+        queryKeys.goalTimeStatsRoot(rootId),
+        queryKeys.sessionGoalsViewRoot(rootId),
+        queryKeys.programMetricsRoot(rootId),
+    ].map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+}

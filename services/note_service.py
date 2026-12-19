@@ -19,6 +19,7 @@ from services.quota_service import QuotaService
 from services.service_types import JsonDict, JsonList, ServiceResult
 from services.serializers import derive_note_type, serialize_note_display
 from services.session_runtime import is_quick_session
+from services.goal_activity_scope_sql import group_subtree_ids, load_group_parents
 from services.media_service import MediaService
 from services.note_display_context import attach_program_names
 from services.note_feed import notes_heatmap, notes_page
@@ -375,7 +376,8 @@ class NoteService:
                 goal_activity_group_associations.c.deleted_at.is_(None),
             )
         ).all()
-        group_ids = {group_id for (group_id,) in group_rows}
+        # Linked groups reach their live subgroups too (goal_activity_scope_sql).
+        group_ids = group_subtree_ids(load_group_parents(self.db_session, root_id), {group_id for (group_id,) in group_rows})
         if group_ids:
             group_activity_rows = self.db_session.execute(
                 select(ActivityDefinition.id).where(

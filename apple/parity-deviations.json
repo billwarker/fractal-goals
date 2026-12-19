@@ -48,6 +48,13 @@
       "kind": "deviation",
       "approved": "2026-12-09",
       "reason": "The web's math keys open from a toggle beside a number field (MathKeyBar), since a phone browser's number pad has none. In the app the same + − × ÷ ( ) and = result keys are always in the bar over the number pad while a number field is being edited, so there's no toggle."
+    },
+    {
+      "recipes": ["^programs\\.day-pane#(move|remove)$"],
+      "painted": ["^heading:off plan sessions$", "^button:cancel$"],
+      "kind": "deviation",
+      "approved": "2026-12-18",
+      "reason": "Move day and Remove from this date autofocus their first control (the date field; Cancel, the safe choice before removing). Desktop Chrome (the runner) honours that, scrolling the date field into view, which slides \"Off-plan sessions\" under the pane's tinted header, and drawing Cancel in its focused ink. Mobile Safari doesn't focus a field without a tap, and neither does the app, so neither scrolls nor focuses."
     }
   ]
 }

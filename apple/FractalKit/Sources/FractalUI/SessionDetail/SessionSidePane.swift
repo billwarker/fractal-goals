@@ -196,7 +196,8 @@ struct SessionDetailsPane: View {
         VStack(alignment: .leading, spacing: Metric.spacing("md")) {
             // HierarchySection: .contextLabel and .editLink ("adjust scope", lower case), on one baseline.
             HStack(alignment: .firstTextBaseline) {
-                Text("SESSION GOALS").font(Metric.font("2xs", weight: .semibold)).tracking(0.5)
+                // HierarchySection's label: "Goals: <activity>" while an activity (a circuit member too) is chosen.
+                Text(Self.hierarchyLabel(model).uppercased()).font(Metric.font("2xs", weight: .semibold)).tracking(0.5)
                     .foregroundStyle(ThemeColor("color-text-tertiary"))
                     .padding(.leading, Metric.spacing("2xs"))
                 Spacer()
@@ -271,6 +272,15 @@ struct SessionDetailsPane: View {
         }
     }
 
+    /// HierarchySection.jsx: "Goals: <name>" for the chosen activity's definition, else "Session Goals".
+    static func hierarchyLabel(_ model: SessionDetailModel) -> String {
+        guard let instance = model.selectedInstanceId.flatMap(model.instance) else { return "Session Goals" }
+        let definitionId = instance["activity_definition_id"]?.string
+        let name = definitionId.flatMap { model.definitions[$0]?["name"]?.string }
+            ?? instance["name"]?.string ?? instance["definition_name"]?.string
+        return name.map { "Goals: \($0)" } ?? "Session Goals"
+    }
+
     static func allTreeOptions(_ node: JSONValue, depth: Int = 0) -> [(goal: JSONValue, depth: Int)] {
         var result: [(goal: JSONValue, depth: Int)] = [(node, depth)]
         for child in node["children"]?.array ?? [] {
@@ -295,12 +305,16 @@ struct SessionDetailsPane: View {
         let goalsFor = { (definitionIds: [String]) in
             Set(definitionIds.flatMap { view["activity_goal_ids_by_activity"]?[$0]?.array?.compactMap(\.string) ?? [] })
         }
-        let instances = model.instances
-        let evidence = withAncestors(goalsFor(instances.compactMap { $0["activity_definition_id"]?.string })
-            .union(instances.flatMap { $0["associated_goal_ids"]?.array?.compactMap(\.string) ?? [] }))
-        let completed = withAncestors(goalsFor(instances.filter { $0["completed"]?.bool == true }.compactMap { $0["activity_definition_id"]?.string }))
-        let chosen = model.selectedInstanceId.flatMap(model.instance)?["activity_definition_id"]?.string
-        let selected = chosen.map { withAncestors(goalsFor([$0])) } ?? []
+        // sessionGoalScope.instanceGoalIds: an instance counts for its definition's (and group's) goals and
+        // its own one-off links.
+        let instanceGoals = { (instance: JSONValue) -> Set<String> in
+            goalsFor(instance["activity_definition_id"]?.string.map { [$0] } ?? [])
+                .union(instance["associated_goal_ids"]?.array?.compactMap(\.string) ?? [])
+        }
+        let instances = model.instances.filter { $0["deleted_at"]?.string == nil }
+        let evidence = withAncestors(instances.reduce(into: Set<String>()) { $0.formUnion(instanceGoals($1)) })
+        let completed = withAncestors(instances.filter { $0["completed"]?.bool == true }.reduce(into: Set<String>()) { $0.formUnion(instanceGoals($1)) })
+        let selected = model.selectedInstanceId.flatMap(model.instance).map { withAncestors(instanceGoals($0)) } ?? []
         var states: [String: FGGoalHierarchy<EmptyView>.Edge] = [:]
         for row in rows {
             guard let id = row.goal["id"]?.string else { continue }

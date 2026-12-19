@@ -165,4 +165,22 @@ describe('ActivitiesContext', () => {
         expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.sessionGoalsViewRoot('root-1') });
         expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.fractalTree('root-1') });
     });
+    it('refreshes every goal\'s activity list after any activity or group change, since lists roll up to ancestors', async () => {
+        const mutations = [
+            ['createActivity', () => createActivity.mockResolvedValueOnce({ data: { id: 'a-1', name: 'Pike Push Ups', group_id: 'g-1' } }), (api) => api.createActivity('root-1', { name: 'Pike Push Ups' })],
+            ['updateActivity', () => updateActivity.mockResolvedValueOnce({ data: { id: 'a-1', name: 'Pike Push Ups', group_id: 'g-2' } }), (api) => api.updateActivity('root-1', 'a-1', { group_id: 'g-2' })],
+            ['updateActivityGroup', () => updateActivityGroup.mockResolvedValueOnce({ data: { id: 'g-1', name: 'Horizontal', parent_id: 'g-0' } }), (api) => api.updateActivityGroup('root-1', 'g-1', { parent_id: 'g-0' })],
+            ['deleteActivityGroup', () => deleteActivityGroup.mockResolvedValueOnce({ data: {} }), (api) => api.deleteActivityGroup('root-1', 'g-1')],
+            ['setActivityGroupGoals', () => setActivityGroupGoals.mockResolvedValueOnce({ data: { id: 'g-1' } }), (api) => api.setActivityGroupGoals('root-1', 'g-1', ['goal-1'])],
+        ];
+        for (const [name, arrange, act_] of mutations) {
+            const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+            const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries');
+            arrange();
+            const { result } = renderHook(() => useActivities(), { wrapper: createWrapper(queryClient) });
+            await act(async () => { await act_(result.current); });
+            expect(invalidateSpy, name).toHaveBeenCalledWith({ queryKey: queryKeys.goalActivitiesRoot('root-1') });
+            expect(invalidateSpy, name).toHaveBeenCalledWith({ queryKey: queryKeys.goalTimelinesRoot('root-1') });
+        }
+    });
 });
