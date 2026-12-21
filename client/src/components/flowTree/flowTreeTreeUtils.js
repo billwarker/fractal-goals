@@ -1,5 +1,59 @@
 const toId = (value) => (value == null ? null : String(value));
 
+export const DRAFT_NEW_GOAL_ID = '__draft_new_goal__';
+
+/**
+ * Inject a transient draft goal node under its parent so the flow tree previews
+ * an in-progress child goal before it is created.
+ */
+export const injectDraftGoal = (treeData, draftGoal) => {
+    if (!treeData || !draftGoal?.parent_id) return treeData;
+    const parentId = toId(draftGoal.parent_id);
+    const draftId = toId(draftGoal.id) || DRAFT_NEW_GOAL_ID;
+    const draftFields = {
+        id: draftId,
+        name: draftGoal.name || 'New Goal',
+        type: draftGoal.type,
+        level_id: draftGoal.level_id ?? null,
+        level_name: draftGoal.level_name ?? null,
+        parent_id: parentId,
+        deadline: draftGoal.deadline || null,
+        started_at: draftGoal.started_at || null,
+        description: draftGoal.description || '',
+        completed: false,
+        paused: false,
+        is_smart: Boolean(draftGoal.is_smart),
+        isDraft: true,
+    };
+    const draftNode = {
+        ...draftFields,
+        children: [],
+        attributes: { ...draftFields },
+    };
+
+    const visit = (node) => {
+        if (!node) return node;
+        const nodeId = toId(node.id || node.attributes?.id);
+        if (nodeId === parentId) {
+            const existingChildren = Array.isArray(node.children) ? node.children : [];
+            return {
+                ...node,
+                children: [...existingChildren, draftNode],
+            };
+        }
+        if (!Array.isArray(node.children) || node.children.length === 0) return node;
+        let changed = false;
+        const nextChildren = node.children.map((child) => {
+            const visited = visit(child);
+            if (visited !== child) changed = true;
+            return visited;
+        });
+        return changed ? { ...node, children: nextChildren } : node;
+    };
+
+    return visit(treeData);
+};
+
 export const getLineagePath = (treeData, targetNodeId) => {
     const lineageIds = new Set();
 

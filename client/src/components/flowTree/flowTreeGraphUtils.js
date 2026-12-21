@@ -99,12 +99,13 @@ export const convertTreeToFlow = (
         const normalizedNode = normalizeGoalNode(node);
         const nodeId = toId(getGoalNodeId(normalizedNode));
         if (!nodeId) return;
+        const isDraft = Boolean(node.isDraft || node.attributes?.isDraft);
 
         if (addedNodeIds.has(nodeId)) return;
-        if (allowedGoalIds && !allowedGoalIds.has(nodeId)) return;
+        if (!isDraft && allowedGoalIds && !allowedGoalIds.has(nodeId)) return;
         if (lineagePath && !lineagePath.has(nodeId)) return;
-        if (hideCompletedGoals && Boolean(node.attributes?.completed || node.completed)) return;
-        if (hiddenInactiveGoalIds?.has(nodeId) && !activeLineageIds.has(nodeId)) return;
+        if (!isDraft && hideCompletedGoals && Boolean(node.attributes?.completed || node.completed)) return;
+        if (!isDraft && hiddenInactiveGoalIds?.has(nodeId) && !activeLineageIds.has(nodeId)) return;
 
         const nodeType = getGoalNodeType(normalizedNode);
 
@@ -118,7 +119,8 @@ export const convertTreeToFlow = (
                 source: toId(parentId),
                 target: nodeId,
                 type: 'straight',
-                className: isCompleted ? 'completed-edge' : '',
+                className: isDraft ? 'draft-edge' : (isCompleted ? 'completed-edge' : ''),
+                data: isDraft ? { isDraft: true } : undefined,
                 style: {
                     stroke: isCompleted ? completedGoalColor : 'var(--color-connection-line)',
                     strokeWidth: isCompleted ? 2.5 : 1.5,
@@ -127,7 +129,7 @@ export const convertTreeToFlow = (
         }
 
         const validChildren = getValidChildTypes(nodeType);
-        const hasAddChild = Boolean(onAddChild) && validChildren.length > 0;
+        const hasAddChild = !isDraft && Boolean(onAddChild) && validChildren.length > 0;
         const childTypeName = hasAddChild
             ? (validChildren.length === 1 ? validChildren[0].replace(/([A-Z])/g, ' $1').trim() : 'Child Goal')
             : null;
@@ -148,8 +150,9 @@ export const convertTreeToFlow = (
                 deadline: normalizedNode.deadline,
                 hasChildren: normalizedNode.children.length > 0,
                 isSmart: normalizedNode.is_smart || isSMART(node),
+                isDraft,
                 layoutMode: 'tree',
-                onClick: onNodeClick ? () => onNodeClick(node) : undefined,
+                onClick: !isDraft && onNodeClick ? () => onNodeClick(node) : undefined,
                 onAddChild: hasAddChild ? () => onAddChild(node) : null,
                 childTypeName,
             },
@@ -261,6 +264,14 @@ export const buildGraphPresentation = ({
     const nodeStyleMap = new Map();
     const pausedNodeIds = new Set();
     layoutedNodes.forEach((node) => {
+        if (node.data?.isDraft) {
+            nodeStyleMap.set(node.id, {
+                opacity: 0.52,
+                pointerEvents: 'none',
+                transition: 'opacity 220ms ease-in-out',
+            });
+            return;
+        }
         const isActive = activeLineageIds.has(node.id);
         const isInactive = inactiveNodeIds.has(node.id);
         const isPaused = Boolean(node.data?.paused);
@@ -293,7 +304,8 @@ export const buildGraphPresentation = ({
     const baseEdges = layoutedEdges.flatMap((edge) => {
         const sourceId = toId(edge.source);
         const targetId = toId(edge.target);
-        const isActiveBranchEdge = activeLineageIds.has(sourceId) && activeLineageIds.has(targetId);
+        const isDraftEdge = Boolean(edge.data?.isDraft);
+        const isActiveBranchEdge = !isDraftEdge && activeLineageIds.has(sourceId) && activeLineageIds.has(targetId);
         const sourceNode = treeMaps.nodeById.get(sourceId);
         const targetNode = treeMaps.nodeById.get(targetId);
         const sourceCompleted = Boolean(sourceNode?.attributes?.completed || sourceNode?.completed);
@@ -303,7 +315,7 @@ export const buildGraphPresentation = ({
             ? completedGoalColor
             : 'var(--color-active-branch-line, #60a5fa)';
 
-        const shouldFadeEdge = normalizedSettings.fadeInactiveBranches
+        const shouldFadeEdge = !isDraftEdge && normalizedSettings.fadeInactiveBranches
             && (
                 pausedNodeIds.has(targetId)
                 || inactiveNodeIds.has(targetId)
@@ -316,6 +328,11 @@ export const buildGraphPresentation = ({
         ].filter(Boolean).join(' ');
 
         const style = { ...(edge.style || {}) };
+        if (isDraftEdge) {
+            style.opacity = 0.52;
+            style.strokeDasharray = '6 4';
+            style.transition = 'opacity 220ms ease-in-out';
+        }
         if (isActiveBranchEdge && !shouldFadeEdge) {
             style.stroke = activeBranchColor;
             style.strokeWidth = edge.className?.includes('completed-edge') ? 3 : 2.25;
@@ -394,11 +411,18 @@ export const buildGraphPresentation = ({
         const source = layoutedNodeById.get(edge.source);
         const target = layoutedNodeById.get(edge.target);
         if (!source || !target) return [];
+        const touchesDraft = Boolean(source.data?.isDraft || target.data?.isDraft);
         return [{
             ...edge,
             // zIndex 0 keeps the arrow in the edge layer, beneath goal names and metadata.
             zIndex: 0,
-            style: { stroke: 'var(--color-text-muted)', strokeWidth: 1.5, strokeDasharray: '5 5', pointerEvents: 'none' },
+            style: {
+                stroke: 'var(--color-text-muted)',
+                strokeWidth: 1.5,
+                strokeDasharray: '5 5',
+                pointerEvents: 'none',
+                ...(touchesDraft ? { opacity: 0.6 } : {}),
+            },
             markerEnd: { type: 'arrowclosed', color: 'var(--color-text-muted)', width: 14, height: 14 },
             data: {
                 ...edge.data,

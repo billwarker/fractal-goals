@@ -41,6 +41,8 @@ function GoalOptionsView({
     rootId,
     goalColor,
     treeData,
+    associatedActivities = [],
+    associatedActivityGroups = [],
     onGoalSelect,
     setViewState,
     setIsEditing,
@@ -216,7 +218,9 @@ function GoalOptionsView({
                 goal={goal}
                 goalId={goalId}
                 childCount={((treeData && findGoalNodeById(treeData, goalId))?.children || goal?.children || []).length}
-                onBack={() => setSubView('main')}
+                associatedActivities={associatedActivities}
+                associatedActivityGroups={associatedActivityGroups}
+                registerFooterAction={registerFooterAction}
                 onConfirm={handleDelete}
             />
         );

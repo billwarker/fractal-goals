@@ -128,8 +128,22 @@
 }
 
 .parentLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     color: var(--color-text-muted);
     font-size: var(--font-size-xs);
+}
+
+.parentGoalIcon {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.parentGoalName {
+    font-weight: 700;
+    color: var(--color-text-primary);
 }
 
 .dateRow {

@@ -39,4 +39,33 @@ describe('useLevelDefaultDeadline', () => {
         const editing = setup({ mode: 'edit', levelConfig: mid, deadline: '' });
         expect(editing.setDeadline).not.toHaveBeenCalled();
     });
+
+    it('falls back to days when offset value is set without a unit and clears when switching to a level with no default', () => {
+        const { setDeadline, rerender } = setup({
+            mode: 'create',
+            levelConfig: { default_deadline_offset_value: 10, default_deadline_offset_unit: null },
+            deadline: '',
+        });
+        expect(setDeadline).toHaveBeenLastCalledWith('2026-10-29');
+
+        rerender({
+            mode: 'create',
+            levelConfig: { default_deadline_offset_value: null, default_deadline_offset_unit: null },
+            deadline: '2026-10-29',
+        });
+        expect(setDeadline).toHaveBeenLastCalledWith('');
+    });
+
+    it('waits while enabled is false (e.g. level picker) before prefilling', () => {
+        const { setDeadline, rerender } = setup({
+            mode: 'create',
+            levelConfig: mid,
+            deadline: '',
+            enabled: false,
+        });
+        expect(setDeadline).not.toHaveBeenCalled();
+
+        rerender({ mode: 'create', levelConfig: short, deadline: '', enabled: true });
+        expect(setDeadline).toHaveBeenLastCalledWith('2026-11-02');
+    });
 });

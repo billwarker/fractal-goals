@@ -130,6 +130,10 @@ const FlowTree = React.forwardRef(({
         () => nodes.map((node) => node.id).join('|'),
         [nodes]
     );
+    const renderedLayoutSignature = useMemo(
+        () => nodes.map((node) => `${node.id}:${Math.round(node.position.x)},${Math.round(node.position.y)}`).join('|'),
+        [nodes]
+    );
     const graphNodeSignature = useMemo(
         () => graphNodes.map((node) => node.id).join('|'),
         [graphNodes]
@@ -284,7 +288,7 @@ const prefersReducedMotion = () => (
     }, [graphNodeSignature, isMobile, layoutMode, nodes, renderedNodeSignature, rfInstance, scopeTransitionKey, setInitialViewport]);
 
     useEffect(() => {
-        if (rfInstance && nodes.length > 0 && isVisible) {
+        if (rfInstance && renderedLayoutSignature && isVisible) {
             if (skipNextVisibleFitViewRef.current) {
                 skipNextVisibleFitViewRef.current = false;
                 return undefined;
@@ -295,7 +299,7 @@ const prefersReducedMotion = () => (
             return () => cancelAnimationFrame(frameId);
         }
         return undefined;
-    }, [nodes, rfInstance, isVisible, setInitialViewport]);
+    }, [renderedLayoutSignature, rfInstance, isVisible, setInitialViewport]);
 
     useEffect(() => {
         if (rfInstance) {

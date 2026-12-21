@@ -89,6 +89,7 @@ export default function FlowTreeNode({ data }) {
     const { animatedIcons } = useTheme();
     const isCompleted = data.completed || false;
     const isSmartGoal = data.isSmart || false;
+    const isDraft = Boolean(data.isDraft);
     const isHierarchyLayout = data.layoutMode === 'hierarchy';
     const goalForDisplay = data.goal || data.type;
     const completionChar = getLevelByName('Completed') || { icon: 'check' };
@@ -96,7 +97,7 @@ export default function FlowTreeNode({ data }) {
     const config = isCompleted ? { ...completionChar, icon: levelChar.icon } : levelChar;
     const fillColor = isCompleted ? getCompletionColor() : getGoalColor(goalForDisplay);
     const isUltimate = data.type === 'UltimateGoal';
-    const age = getAgeLabel(data.created_at);
+    const age = isDraft ? null : getAgeLabel(data.created_at);
     const { timezone } = useTimezone();
     const today = getISOYMDInTimezone(new Date(), timezone || 'UTC');
     const timingLabel = age ? `Age: ${age}` : null;
@@ -111,7 +112,11 @@ export default function FlowTreeNode({ data }) {
         : { shape: config.icon, color: fillColor, secondaryColor: smartRingFillColor, isSmart: isSmartGoal, size: iconSize };
 
     return (
-        <div className={`${styles.nodeContainer} ${isHierarchyLayout ? styles.nodeContainerHierarchy : ''}`} data-has-evidence={data.hasEvidence ? 'true' : 'false'}>
+        <div
+            className={`${styles.nodeContainer} ${isHierarchyLayout ? styles.nodeContainerHierarchy : ''}`}
+            data-has-evidence={data.hasEvidence ? 'true' : 'false'}
+            data-draft={isDraft ? 'true' : undefined}
+        >
             <div
                 className={styles.nodeCircleWrapper}
                 onClick={data.onClick}

@@ -9,14 +9,24 @@ import { addInterval } from '../utils/goalDeadlineRules';
  * 3 months). It follows the chosen level while the field still holds that default, and never
  * replaces a date the user typed or cleared.
  */
-export default function useLevelDefaultDeadline({ mode, levelConfig, deadline, setDeadline }) {
+export default function useLevelDefaultDeadline({ mode, levelConfig, deadline, setDeadline, enabled = true }) {
     const { timezone } = useTimezone();
     const prefilledRef = useRef(null);
     const value = levelConfig?.default_deadline_offset_value;
-    const unit = levelConfig?.default_deadline_offset_unit;
+    const unit = value ? (levelConfig?.default_deadline_offset_unit || 'days') : null;
 
     useEffect(() => {
-        if (mode !== 'create' || !value || !unit) return;
+        if (mode !== 'create' || !enabled) {
+            prefilledRef.current = null;
+            return;
+        }
+        if (!value || !unit) {
+            if (prefilledRef.current !== null && deadline === prefilledRef.current) {
+                prefilledRef.current = null;
+                setDeadline('');
+            }
+            return;
+        }
         const untouched = deadline === '' ? prefilledRef.current === null : deadline === prefilledRef.current;
         if (!untouched) return;
         const today = getISOYMDInTimezone(new Date(), timezone || 'UTC');
@@ -27,5 +37,5 @@ export default function useLevelDefaultDeadline({ mode, levelConfig, deadline, s
         }
     // setDeadline is recreated each render by useGoalForm; the inputs that matter are listed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [deadline, mode, timezone, unit, value]);
+    }, [deadline, enabled, mode, timezone, unit, value]);
 }

@@ -21,6 +21,10 @@ function GoalHeader({
     goalIcon = 'circle',
     goalIsSmart = false,
     parentGoal,
+    parentGoalColor = null,
+    parentGoalSecondaryColor = null,
+    parentGoalIcon = null,
+    parentGoalIsSmart = false,
     onClose, // Callback to close modal when navigating
     onCollapse, // Mobile panel collapse toggle
     deadline,
@@ -154,11 +158,6 @@ function GoalHeader({
                 <div className={styles.metaRow}>
                     {/* Pans sideways on phones; focusable so keyboard users can scroll it too. */}
                     <div className={`${styles.badgeRow} ${styles.metadataRail}`} tabIndex={0} role="group" aria-label="Goal status and dates">
-                        {mode === 'create' && (
-                            <span className={styles.createLabel}>
-                                + Create
-                            </span>
-                        )}
                         <span className={styles.smartBadgeTarget} data-onboarding-target="smart-badge">
                             <SMARTIndicator
                                 goal={goal}
@@ -166,6 +165,11 @@ function GoalHeader({
                                 color={goalColor}
                             />
                         </span>
+                        {mode === 'create' && (
+                            <span className={styles.createLabel}>
+                                + Create
+                            </span>
+                        )}
                         {mode !== 'create' && (
                             <span className={styles.statusBadge}>
                                 {statusConfig.label}
@@ -174,7 +178,19 @@ function GoalHeader({
 
                         {mode === 'create' && parentGoal && (
                             <span className={styles.parentLabel}>
-                                under "{parentGoal.name}"
+                                <span>under</span>
+                                {parentGoalIcon && (
+                                    <span className={styles.parentGoalIcon} aria-hidden="true">
+                                        <GoalIcon
+                                            shape={parentGoalIcon}
+                                            color={parentGoalColor || 'var(--color-text-secondary)'}
+                                            secondaryColor={parentGoalSecondaryColor || 'var(--color-bg-surface)'}
+                                            isSmart={parentGoalIsSmart}
+                                            size={14}
+                                        />
+                                    </span>
+                                )}
+                                <strong className={styles.parentGoalName}>{parentGoal.attributes?.name || parentGoal.name}</strong>
                             </span>
                         )}
 
@@ -206,7 +222,7 @@ function GoalHeader({
                 </div>
             </div>
 
-            {mode !== 'create' && headerTabs}
+            {headerTabs}
         </div>
     );
 }

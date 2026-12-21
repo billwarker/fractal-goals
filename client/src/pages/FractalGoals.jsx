@@ -8,7 +8,7 @@ import FlowTreeOptionsPane from '../components/flowTree/FlowTreeOptionsPane';
 import { useGoals } from '../contexts/GoalsContext';
 import { useDebug } from '../contexts/DebugContext';
 import { useAuth } from '../contexts/AuthContext';
-import { applySequenceDraft, buildTreeMaps, getLineagePath, getSequencingScope } from '../components/flowTree/flowTreeTreeUtils';
+import { applySequenceDraft, buildTreeMaps, getLineagePath, getSequencingScope, injectDraftGoal } from '../components/flowTree/flowTreeTreeUtils';
 import { useActivities as useActivitiesQuery, useActivityGroups } from '../hooks/useActivityQueries';
 import { useFractalTree } from '../hooks/useGoalQueries';
 import { getActiveGoalWindowDaysFromSettings, getInactiveNodeIds } from '../hooks/useFlowTreeMetrics';
@@ -116,6 +116,11 @@ function FractalGoals() {
 
     const [showGoalModal, setShowGoalModal] = useState(false);
     const [selectedParent, setSelectedParent] = useState(null);
+    // Live create-mode draft goal for semi-transparent FlowTree preview under selectedParent.
+    const [draftGoal, setDraftGoal] = useState(null);
+    // Incremented when chaining "Create & Add Sibling" or "Create & Add Child" to reset the form cleanly.
+    const [createFlowKey, setCreateFlowKey] = useState(0);
+    const [createInitialChildType, setCreateInitialChildType] = useState(null);
 
     const [alertData, setAlertData] = useState({ isOpen: false, title: '', message: '' });
 
@@ -141,6 +146,9 @@ function FractalGoals() {
     const flowTreeRef = useRef(null);
     const flowTreeScopeTransitionTimerRef = useRef(null);
     const selectedNodeId = viewingGoal ? (viewingGoal.attributes?.id || viewingGoal.id) : null;
+    // Focus the flow tree on the parent goal while creating a child goal under it.
+    const creatingParentId = showGoalModal && selectedParent ? getGoalNodeId(selectedParent) : null;
+    const effectiveSelectedNodeId = creatingParentId || selectedNodeId;
     const fadeOutTree = useCallback(() => flowTreeRef.current?.startFadeOut?.(), []);
     const expandedChart = useExpandedGoalChart({ isMobile, selectedNodeId, isCreatingGoal: showGoalModal, setSidebarMode, fadeOutTree });
     const evidenceGoalIds = useMemo(() => {
@@ -149,14 +157,21 @@ function FractalGoals() {
     }, [evidenceData]);
     const flowtreeMaps = useMemo(() => buildTreeMaps(fractalData), [fractalData]);
     const sequencingScopeIds = useMemo(() => (
-        fractalData && sequencingGoalId && sequencingGoalId === String(selectedNodeId)
+        fractalData && !showGoalModal && sequencingGoalId && sequencingGoalId === String(selectedNodeId)
             ? getSequencingScope(fractalData, sequencingGoalId)
             : null
-    ), [fractalData, selectedNodeId, sequencingGoalId]);
-    // Only the flow tree previews the draft; goal details keep reading the saved tree.
-    const flowTreeData = useMemo(() => (
-        sequencingScopeIds ? applySequenceDraft(fractalData, sequenceDraft) : fractalData
-    ), [fractalData, sequenceDraft, sequencingScopeIds]);
+    ), [fractalData, selectedNodeId, sequencingGoalId, showGoalModal]);
+    // Only the flow tree previews drafts (create-mode branch or sequence order); goal details keep reading the saved tree.
+    const flowTreeData = useMemo(() => {
+        if (showGoalModal && draftGoal) {
+            const withDraft = injectDraftGoal(fractalData, draftGoal);
+            if (draftGoal.sequenceDraft?.stepIds?.length >= 2) {
+                return applySequenceDraft(withDraft, draftGoal.sequenceDraft);
+            }
+            return withDraft;
+        }
+        return sequencingScopeIds ? applySequenceDraft(fractalData, sequenceDraft) : fractalData;
+    }, [draftGoal, fractalData, sequenceDraft, sequencingScopeIds, showGoalModal]);
     const todayInTimezone = useMemo(
         () => getISOYMDInTimezone(new Date(), timezone || 'UTC'),
         [timezone]
@@ -704,19 +719,40 @@ function FractalGoals() {
         }
 
         setSelectedParent(nodeDatum);
+        setCreateInitialChildType(null);
+        setCreateFlowKey((prev) => prev + 1);
         setShowGoalModal(true);
     }, [showAlert]);
 
     const handleCreateGoal = async (goalData) => {
         try {
-            const newGoal = await createGoal(rootId, goalData);
-            setShowGoalModal(false);
-            return newGoal;
+            return await createGoal(rootId, goalData);
         } catch (err) {
             showFailure('Creation Failed', 'Error creating goal: ', err);
             return null;
         }
     };
+
+    const closeCreateModal = useCallback(() => {
+        setDraftGoal(null);
+        setCreateInitialChildType(null);
+        setShowGoalModal(false);
+    }, []);
+
+    const handleCreateComplete = useCallback((nextAction, newGoal, createdGoalType) => {
+        setDraftGoal(null);
+        if (nextAction === 'sibling' || (nextAction === 'child' && newGoal)) {
+            if (nextAction === 'child') setSelectedParent(newGoal);
+            setCreateInitialChildType(nextAction === 'sibling' ? (createdGoalType || null) : null);
+            setCreateFlowKey((prev) => prev + 1);
+            return;
+        }
+        if (selectedParent) {
+            setViewingGoal(selectedParent);
+            setSidebarMode('goal-details');
+        }
+        closeCreateModal();
+    }, [closeCreateModal, selectedParent]);
 
     const handleUpdateNode = async (goalIdOrPayload, maybePayload) => {
         try {
@@ -754,6 +790,7 @@ function FractalGoals() {
     };
 
     const handleCloseGoalDetails = useCallback(() => {
+        setDraftGoal(null);
         setShowGoalModal(false);
         setSidebarMode(null);
         setViewingGoal(null);
@@ -784,6 +821,13 @@ function FractalGoals() {
         evidenceGoalIds, activityDefinitions: activities, rootId, treeData: fractalData, programs, activityGroups,
         onGoalSelect: handleGoalNameClick, onSequencingChange: setSequenceDraft,
         chartExpansion: expandedChart.chartExpansion, programScope: goalDetailProgramScope,
+    };
+    const createGoalDetailProps = {
+        isOpen: true, mode: 'create', onCreate: handleCreateGoal, onCreateComplete: handleCreateComplete,
+        initialChildType: createInitialChildType, parentGoal: selectedParent, treeData: fractalData,
+        programScope: goalDetailProgramScope, onDraftGoalChange: setDraftGoal,
+        activityDefinitions: activities, activityGroups, rootId,
+        onGoalSelect: (goal) => { closeCreateModal(); handleGoalNameClick(goal); },
     };
     const handleToggleViewSetting = (settingKey) => (event) => {
         const nextChecked = event.target.checked;
@@ -920,7 +964,7 @@ function FractalGoals() {
                                 viewSettings={viewSettings}
                                 scopeTransitionKey={flowTreeScopeTransitionKey}
                                 onNodeClick={handleGoalNameClick}
-                                selectedNodeId={selectedNodeId}
+                                selectedNodeId={effectiveSelectedNodeId}
                                 zoomTargetNodeId={effectiveZoomTargetNodeId}
                                 onAddChild={handleAddChildClick}
                                 sidebarOpen={isSidebarOpen}
@@ -935,19 +979,10 @@ function FractalGoals() {
                                     {showGoalModal ? (
                                         <Suspense fallback={<LoadingState label="Loading goal details…" />}>
                                             <GoalDetailModal
-                                                isOpen={true}
-                                                onClose={() => setShowGoalModal(false)}
-                                                mode="create"
-                                                onCreate={handleCreateGoal}
-                                                parentGoal={selectedParent}
-                                                activityDefinitions={activities}
-                                                activityGroups={activityGroups}
-                                                rootId={rootId}
+                                                {...createGoalDetailProps}
+                                                key={`create-panel-${createFlowKey}`}
+                                                onClose={closeCreateModal}
                                                 displayMode="panel"
-                                                onGoalSelect={(goal) => {
-                                                    setShowGoalModal(false);
-                                                    handleGoalNameClick(goal);
-                                                }}
                                             />
                                         </Suspense>
                                     ) : (
@@ -966,19 +1001,10 @@ function FractalGoals() {
                 <Suspense fallback={<LoadingState label="Loading goal details…" />}>
                     {showGoalModal ? (
                         <GoalDetailModal
-                            isOpen={true}
+                            {...createGoalDetailProps}
+                            key={`create-modal-${createFlowKey}`}
                             onClose={handleCloseGoalDetails}
-                            mode="create"
-                            onCreate={handleCreateGoal}
-                            parentGoal={selectedParent}
-                            activityDefinitions={activities}
-                            activityGroups={activityGroups}
-                            rootId={rootId}
                             displayMode="modal"
-                            onGoalSelect={(goal) => {
-                                setShowGoalModal(false);
-                                handleGoalNameClick(goal);
-                            }}
                         />
                     ) : (
                         <GoalDetailModal {...viewGoalDetailProps} displayMode="modal" />

@@ -199,9 +199,13 @@ batch-loaded by `load_fractal_goals_for_serialization`. Notes carry an explicit
 level's default horizon.
 
 Goals are created from the Program calendar, Days and Session Detail hierarchies by scoping a goal
-through its icon and using its "+" (`GoalHierarchyList`, `onStartSubGoalCreation`). Every create
-path inserts the server's goal into cached trees and refetches goal read models through
-`utils/goalTreeCache.js` `applyCreatedGoal`. Interaction details:
+through its icon and using its "+" (`GoalHierarchyList`, `onStartSubGoalCreation`), or from the
+FlowTree via `GoalDetailModal`'s 4-step sequential flow (`GoalCreateFlow`, `GoalCreateStepper`,
+`useCreateGoalDraft`: Details + level, Activities via `ActivityAssociator` with optional parent-activity
+filter, Completion scoped to linked activities, Sequence + sibling/child chaining) with a live
+semi-transparent draft branch preview on the focused parent. Every create path inserts the server's
+goal into cached trees and refetches goal read models through `utils/goalTreeCache.js` `applyCreatedGoal`.
+Interaction details:
 [UI behaviour contracts](planning/ui-contracts-reference.md#creating-goals-from-hierarchies).
 
 Due dates are soft guidance. `services/goal_deadline_rules.py` (mirrored by
