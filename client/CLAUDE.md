@@ -8,7 +8,7 @@
 - Check phone (768px and below) and desktop widths. Add each new page, modal or sheet to `e2e/sweep/manifest.js`.
 - Pure-logic tests start with `// @vitest-environment node`.
 
-Commands (in `client/`): `npm run lint`, `npm run typecheck`, `npm run check:maintainability`,
+Commands (in `client/`): `npm run lint`, `npm run typecheck`, `npm run check:maintainability`, `npm run check:unused`,
 `npm run check:responsive`, `npm run test:related -- <files>`.
 
 After changing components, measured styles or tokens, run `./run-tests.sh sync-generated`.

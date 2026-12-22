@@ -46,7 +46,7 @@ Tauri Mac shell.
 - Feature or cross-cutting change: present the plan in planning mode so it can be edited inline. Grade the
   existing codebase for that area from F to S, then propose what would reach S+ in engineering quality,
   usability and overall quality. Include a section each for web desktop, web mobile and iPhone.
-- Save a confirmed plan as markdown in `planning/`.
+- Save a confirmed plan as markdown in `planning/`; move it to `planning/archive/` once shipped, unless code cites it.
 
 ## Documentation
 

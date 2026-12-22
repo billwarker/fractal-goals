@@ -6,7 +6,7 @@
 | [`architecture/`](architecture/) | Standing decisions (ADRs), policies and runbooks |
 | [`api/`](api/) | The generated API contract, `openapi.json` |
 | [`../planning/`](../planning/) | Plans, audits and delivery records: history, not always current behaviour |
-| `features/`, `migrations/`, `planning/`, `guides/` | Early-2026 records, mostly out of date. Don't rely on them |
+| [`guides/`](guides/) | How-to pages: the beta release checklist and a testing quick start |
 
 [Data retention](data-retention.md) and the [BigQuery export](bigquery-export.md) are current operational guides.
 

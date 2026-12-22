@@ -133,8 +133,7 @@ pytest -v
 ## What's Next?
 
 - Read the full guide: `/tests/README.md`
-- Review testing strategy: `/docs/planning/TESTING_STRATEGY.md`
-- Check implementation details: `/docs/planning/TESTING_FRAMEWORK_IMPLEMENTATION.md`
+- How the suites fit together: `/docs/domains/testing.md`
 
 ---
 

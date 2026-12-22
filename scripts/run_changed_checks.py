@@ -150,6 +150,7 @@ def plan(changed: Iterable[str], sources: dict[str, str], existing: set[str], ha
         checks.append(Check("backend size limits", (PYTHON, "scripts/check_backend_maintainability.py")))
     if touches("client/"):
         for name, script in (("client types", "typecheck"), ("client size limits", "check:maintainability"),
+                             ("unused client modules", "check:unused"),
                              ("responsive audit", "check:responsive"), ("theme contrast", "check:contrast"),
                              ("web style budget", "check:web-styles")):
             checks.append(Check(name, ("npm", "run", "-s", script), "client"))

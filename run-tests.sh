@@ -320,6 +320,7 @@ run_frontend_maintainability() {
     print_message "$GREEN" "Running frontend maintainability checks..."
     ensure_frontend_tools
     frontend_npm_script check:maintainability
+    frontend_npm_script check:unused
     frontend_npm_script check:responsive
     frontend_npm_script check:contrast
 }

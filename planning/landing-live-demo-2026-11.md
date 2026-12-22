@@ -1,6 +1,6 @@
 # Landing → Live Demo: one hero page, the real app as the demo, a guided walkthrough
 
-Branch: `feat/beta-launch-polish` · On approval, save as `planning/landing-live-demo-2026-11.md` and replace Phase 6 in `planning/beta-launch-polish-2026-11.md` with a pointer to it.
+Branch: `feat/beta-launch-polish` · On approval, save as `planning/landing-live-demo-2026-11.md` and replace Phase 6 in `planning/archive/beta-launch-polish-2026-11.md` with a pointer to it.
 
 ## Context
 

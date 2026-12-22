@@ -1,7 +1,7 @@
 # Scoped-goal QoL: group prefill, one group per goal, one-off-linked activities, linked-goal icons
 
 > **Superseded in part (2026-11-23):** the one-group-per-goal rule was reversed by
-> [many-activity-groups-per-goal.md](many-activity-groups-per-goal.md); goals now link any number of groups.
+> [many-activity-groups-per-goal.md](archive/many-activity-groups-per-goal.md); goals now link any number of groups.
 
 ## Context
 

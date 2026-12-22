@@ -3,13 +3,13 @@
   "summary": {
     "feature": {
       "partial": 40,
-      "covered": 178,
-      "missing": 54,
+      "covered": 174,
+      "missing": 49,
       "web-only": 20
     },
     "overlay": {
       "partial": 35,
-      "missing": 16,
+      "missing": 14,
       "web-only": 2,
       "covered": 12
     },
@@ -426,47 +426,6 @@
       "stateSummary": {
         "total": 0,
         "uncovered": 0
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
-    "SessionNotesPreview": {
-      "web": "client/src/components/SessionNotesPreview.jsx",
-      "layer": "feature",
-      "usedBy": 0,
-      "imports": [
-        "common/LoadingState",
-        "contexts/TimezoneContext",
-        "notes/MarkdownNoteContent"
-      ],
-      "webHash": "6f996b8148d2c6c8",
-      "native": null,
-      "status": "missing",
-      "verified": null,
-      "stateSummary": {
-        "total": 0,
-        "uncovered": 0
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
-    "Sidebar": {
-      "web": "client/src/components/Sidebar.jsx",
-      "layer": "feature",
-      "usedBy": 0,
-      "imports": [
-        "atoms/Button",
-        "common/LoadingState"
-      ],
-      "webHash": "e0ad004f515f8d0f",
-      "native": null,
-      "status": "missing",
-      "verified": null,
-      "stateSummary": {
-        "total": 1,
-        "uncovered": 1
       },
       "enhancements": [],
       "deviations": [],
@@ -1403,27 +1362,6 @@
       "deviations": [],
       "webDebt": []
     },
-    "analytics/ActivityGraphSelector": {
-      "web": "client/src/components/analytics/ActivityGraphSelector.jsx",
-      "layer": "feature",
-      "usedBy": 0,
-      "imports": [
-        "atoms/Button",
-        "common/ActivityFilterModal"
-      ],
-      "webHash": "608e95b222169813",
-      "native": null,
-      "coveredBy": "pages/Analytics",
-      "status": "partial",
-      "verified": null,
-      "stateSummary": {
-        "total": 1,
-        "uncovered": 1
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
     "analytics/AddViewToGoalsModal": {
       "web": "client/src/components/analytics/AddViewToGoalsModal.jsx",
       "layer": "overlay",
@@ -1572,29 +1510,6 @@
       "stateSummary": {
         "total": 5,
         "uncovered": 3
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
-    "analytics/AnalyticsGlobalFilterControl": {
-      "web": "client/src/components/analytics/AnalyticsGlobalFilterControl.jsx",
-      "layer": "feature",
-      "usedBy": 0,
-      "imports": [
-        "atoms/Button",
-        "atoms/Input",
-        "common/ActivityFilterModal",
-        "goals/GoalPicker"
-      ],
-      "webHash": "1383b01b8a27c122",
-      "native": null,
-      "coveredBy": "pages/Analytics",
-      "status": "partial",
-      "verified": null,
-      "stateSummary": {
-        "total": 7,
-        "uncovered": 5
       },
       "enhancements": [],
       "deviations": [],
@@ -1870,7 +1785,7 @@
     "analytics/ChartJSWrapper": {
       "web": "client/src/components/analytics/ChartJSWrapper.jsx",
       "layer": "composite",
-      "usedBy": 18,
+      "usedBy": 17,
       "imports": [],
       "webHash": "3db3091b7cd0065c",
       "native": "FractalUI/Analytics/ChartScrubbing.swift#ChartTooltip",
@@ -2372,48 +2287,6 @@
       "stateSummary": {
         "total": 4,
         "uncovered": 1
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
-    "analytics/graphs/GoalDurationGraph": {
-      "web": "client/src/components/analytics/graphs/GoalDurationGraph.jsx",
-      "layer": "feature",
-      "usedBy": 0,
-      "imports": [
-        "analytics/ChartJSWrapper",
-        "common/EmptyState"
-      ],
-      "webHash": "4616a3da45ab3629",
-      "native": null,
-      "coveredBy": "pages/Analytics",
-      "status": "partial",
-      "verified": null,
-      "stateSummary": {
-        "total": 0,
-        "uncovered": 0
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
-    "analytics/graphs/GraphProfileModal": {
-      "web": "client/src/components/analytics/graphs/GraphProfileModal.jsx",
-      "layer": "feature",
-      "usedBy": 0,
-      "imports": [
-        "atoms/CloseButton",
-        "atoms/ModalBackdrop",
-        "common/LoadingState"
-      ],
-      "webHash": "2e68b32bbcace843",
-      "native": null,
-      "status": "missing",
-      "verified": null,
-      "stateSummary": {
-        "total": 2,
-        "uncovered": 2
       },
       "enhancements": [],
       "deviations": [],
@@ -2985,7 +2858,7 @@
     "atoms/AppIcons": {
       "web": "client/src/components/atoms/AppIcons.jsx",
       "layer": "primitive",
-      "usedBy": 35,
+      "usedBy": 34,
       "imports": [],
       "webHash": "f7f244125bb94d57",
       "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
@@ -3069,7 +2942,7 @@
     "atoms/Button": {
       "web": "client/src/components/atoms/Button.jsx",
       "layer": "primitive",
-      "usedBy": 219,
+      "usedBy": 213,
       "imports": [
         "atoms/Spinner"
       ],
@@ -3226,7 +3099,7 @@
     "atoms/CloseButton": {
       "web": "client/src/components/atoms/CloseButton.jsx",
       "layer": "primitive",
-      "usedBy": 12,
+      "usedBy": 11,
       "imports": [
         "atoms/CloseIcon",
         "atoms/IconButton"
@@ -3515,7 +3388,7 @@
     "atoms/GoalIcon": {
       "web": "client/src/components/atoms/GoalIcon.jsx",
       "layer": "primitive",
-      "usedBy": 36,
+      "usedBy": 35,
       "imports": [
         "atoms/goalIcons/IllusionIconBody"
       ],
@@ -3608,7 +3481,7 @@
     "atoms/Input": {
       "web": "client/src/components/atoms/Input.jsx",
       "layer": "primitive",
-      "usedBy": 86,
+      "usedBy": 84,
       "imports": [],
       "webHash": "957699d334fbfca4",
       "native": "FractalUI/Primitives/FGControls.swift#FGTextField",
@@ -3691,7 +3564,7 @@
     "atoms/Modal": {
       "web": "client/src/components/atoms/Modal.jsx",
       "layer": "primitive",
-      "usedBy": 33,
+      "usedBy": 31,
       "imports": [
         "atoms/Card",
         "atoms/CloseButton",
@@ -3725,7 +3598,7 @@
     "atoms/ModalBackdrop": {
       "web": "client/src/components/atoms/ModalBackdrop.jsx",
       "layer": "primitive",
-      "usedBy": 15,
+      "usedBy": 14,
       "imports": [],
       "webHash": "72dfca5ec7a851ef",
       "native": "FractalUI/Primitives/FGModal.swift#FGModalBackdrop",
@@ -3751,7 +3624,7 @@
     "atoms/ModalBody": {
       "web": "client/src/components/atoms/ModalBody.jsx",
       "layer": "primitive",
-      "usedBy": 27,
+      "usedBy": 25,
       "imports": [],
       "webHash": "c6434aec1e3edc4b",
       "native": "FractalUI/Primitives/FGLayout.swift#FGModalBody",
@@ -3777,7 +3650,7 @@
     "atoms/ModalFooter": {
       "web": "client/src/components/atoms/ModalFooter.jsx",
       "layer": "primitive",
-      "usedBy": 23,
+      "usedBy": 21,
       "imports": [],
       "webHash": "e38bb41f713913bb",
       "native": "FractalUI/Primitives/FGLayout.swift#FGModalFooter",
@@ -4517,7 +4390,7 @@
     "common/ActivityFilterModal": {
       "web": "client/src/components/common/ActivityFilterModal.jsx",
       "layer": "composite",
-      "usedBy": 5,
+      "usedBy": 3,
       "imports": [],
       "webHash": "276044dca36a51ca",
       "native": "FractalUI/Components/ActivitySelector.swift#FGActivityPickerModal",
@@ -4531,25 +4404,6 @@
       "stateSummary": {
         "total": 0,
         "uncovered": 0
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
-    "common/ActivitySearchWidget": {
-      "web": "client/src/components/common/ActivitySearchWidget.jsx",
-      "layer": "feature",
-      "usedBy": 0,
-      "imports": [
-        "atoms/Button"
-      ],
-      "webHash": "0a5b0adc4f6321ac",
-      "native": null,
-      "status": "missing",
-      "verified": null,
-      "stateSummary": {
-        "total": 18,
-        "uncovered": 11
       },
       "enhancements": [],
       "deviations": [],
@@ -4822,7 +4676,7 @@
     "common/EmptyState": {
       "web": "client/src/components/common/EmptyState.jsx",
       "layer": "primitive",
-      "usedBy": 18,
+      "usedBy": 17,
       "imports": [
         "atoms/Button"
       ],
@@ -4981,7 +4835,7 @@
     "common/LoadingState": {
       "web": "client/src/components/common/LoadingState.jsx",
       "layer": "primitive",
-      "usedBy": 59,
+      "usedBy": 56,
       "imports": [
         "atoms/Button",
         "atoms/Spinner"
@@ -6680,25 +6534,6 @@
       "deviations": [],
       "webDebt": []
     },
-    "goalDetail/GoalSessionList": {
-      "web": "client/src/components/goalDetail/GoalSessionList.jsx",
-      "layer": "feature",
-      "usedBy": 0,
-      "imports": [
-        "contexts/TimezoneContext"
-      ],
-      "webHash": "b67024935524afa5",
-      "native": null,
-      "status": "missing",
-      "verified": null,
-      "stateSummary": {
-        "total": 2,
-        "uncovered": 2
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
     "goalDetail/GoalTimelineEntries": {
       "web": "client/src/components/goalDetail/GoalTimelineEntries.jsx",
       "layer": "feature",
@@ -6871,27 +6706,6 @@
       "stateSummary": {
         "total": 2,
         "uncovered": 0
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
-    "goals/GoalChildrenList": {
-      "web": "client/src/components/goals/GoalChildrenList.jsx",
-      "layer": "feature",
-      "usedBy": 0,
-      "imports": [
-        "atoms/GoalIcon",
-        "contexts/GoalLevelsContext"
-      ],
-      "webHash": "6405b2010cfa14ca",
-      "native": null,
-      "coveredBy": "GoalDetailModal",
-      "status": "partial",
-      "verified": null,
-      "stateSummary": {
-        "total": 3,
-        "uncovered": 2
       },
       "enhancements": [],
       "deviations": [],
@@ -7284,7 +7098,7 @@
       "web": "client/src/components/goals/GoalPicker.jsx",
       "layer": "overlay",
       "overlay": true,
-      "usedBy": 12,
+      "usedBy": 11,
       "imports": [
         "atoms/Button",
         "atoms/Modal",
@@ -8615,54 +8429,6 @@
       "deviations": [],
       "webDebt": []
     },
-    "modals/SelectActivitiesModal": {
-      "web": "client/src/components/modals/SelectActivitiesModal.jsx",
-      "layer": "overlay",
-      "overlay": true,
-      "usedBy": 0,
-      "imports": [
-        "atoms/Button",
-        "atoms/Modal",
-        "atoms/ModalBody",
-        "atoms/ModalFooter"
-      ],
-      "webHash": "8ba3c5249b050607",
-      "native": null,
-      "status": "missing",
-      "verified": null,
-      "stateSummary": {
-        "total": 10,
-        "uncovered": 10
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
-    "modals/SessionModal": {
-      "web": "client/src/components/modals/SessionModal.jsx",
-      "layer": "overlay",
-      "overlay": true,
-      "usedBy": 0,
-      "imports": [
-        "atoms/AppIcons",
-        "atoms/Button",
-        "atoms/Input",
-        "atoms/Modal",
-        "atoms/ModalBody",
-        "atoms/ModalFooter"
-      ],
-      "webHash": "2f70b6aded58b92c",
-      "native": null,
-      "status": "missing",
-      "verified": null,
-      "stateSummary": {
-        "total": 3,
-        "uncovered": 3
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
     "modals/SettingsModal": {
       "web": "client/src/components/modals/SettingsModal.jsx",
       "layer": "overlay",
@@ -8959,7 +8725,7 @@
     "notes/MarkdownNoteContent": {
       "web": "client/src/components/notes/MarkdownNoteContent.jsx",
       "layer": "composite",
-      "usedBy": 6,
+      "usedBy": 5,
       "imports": [
         "notes/markdownComponents"
       ],

@@ -24,6 +24,7 @@ layers avoids executing the same backend tests again only to collect coverage.
 `pytest.ini` owns the services/blueprints coverage scope and ratcheted threshold;
 `scripts/check_backend_coverage_gate.py` prevents CI from stripping it through `addopts`.
 `scripts/check_backend_maintainability.py` caps oversized backend modules and exception debt.
+`npm run check:unused` fails on client files that `main.jsx` can't reach.
 Static types ratchet: basedpyright checks all backend application code against
 `.basedpyright/baseline.json` (new errors fail; fixed ones drop out), and TypeScript `checkJs`
 covers the client API layer, query keys, and pure view models with zero errors.

@@ -10,6 +10,7 @@
     "brand:assets": "node scripts/build-brand-assets.mjs",
     "check:responsive": "node scripts/responsive-audit.mjs",
     "check:maintainability": "node scripts/maintainability-audit.mjs",
+    "check:unused": "node scripts/check-unused-modules.mjs",
     "check:web-styles": "node scripts/check-web-styles.mjs",
     "snap:tokens": "node scripts/snap-to-tokens.mjs",
     "lint": "eslint . --max-warnings=0",
