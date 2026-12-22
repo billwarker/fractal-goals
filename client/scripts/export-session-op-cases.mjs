@@ -6,8 +6,9 @@
  * after changing them:
  *
  *   npx esbuild scripts/export-session-op-cases.mjs --bundle --platform=node --format=esm | node --input-type=module
+ *
+ * With FIXTURE_CHECK=1 it writes nothing and fails if the committed file is stale (`npm run check:fixtures`).
  */
-import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import {
@@ -19,6 +20,7 @@ import {
     instanceBase,
 } from '../src/offline/sessionOps.js';
 import { applyTagChange, buildPlaceholderRound, buildPlaceholderRun, cascadeMemberMetric, patchRun, placeholderCircuitInstances, removeRoundFromRun } from '../src/offline/circuitOps.js';
+import { checking, writeFixture } from './lib/fixtureWriter.mjs';
 
 // Run from client/.
 const root = resolve(process.cwd(), '..');
@@ -179,5 +181,5 @@ const circuitCases = {
 circuitCases.createdInstanceIds = placeholderCircuitInstances(circuitCases.created, { sessionId: 'session-1', rootId }).map((instance) => instance.id);
 delete circuitCases.created._pendingSync;
 const cases = { at, rootId, circuit: circuitCases, timer: timerCases, pause: pauseCases, completion: completionCases, instanceUpdate: updateCases };
-writeFileSync(resolve(root, 'tests/fixtures/session_op_cases.json'), `${JSON.stringify(cases, null, 2)}\n`);
-console.log('Wrote tests/fixtures/session_op_cases.json');
+writeFixture(root, 'session_op_cases.json', cases);
+if (!checking) console.log('Wrote tests/fixtures/session_op_cases.json');

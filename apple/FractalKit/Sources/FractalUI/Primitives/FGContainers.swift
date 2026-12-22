@@ -74,19 +74,23 @@ struct FGText: View {
     var size: Size = .md
     var tone: Tone = .primary
     var weight: Weight = .normal
+    /// A colour no tone names, such as text over a goal's own colour.
+    var ink: AnyShapeStyle?
 
-    init(_ text: String, size: Size = .md, tone: Tone = .primary, weight: Weight = .normal) {
+    init(_ text: String, size: Size = .md, tone: Tone = .primary, weight: Weight = .normal, ink: AnyShapeStyle? = nil) {
         self.text = text
         self.size = size
         self.tone = tone
         self.weight = weight
+        self.ink = ink
     }
 
     var body: some View {
         let box = ComponentSpecs.named("text.\(size.rawValue)").root
         let color = tone == .primary ? box.foreground : ComponentSpecs.named("text.md.\(tone.rawValue)").root.foreground
         let fontWeight = weight == .normal ? box.weight : ComponentSpecs.named("text.md.\(weight.rawValue)").root.weight
-        Text(text).specText(box, foreground: color).fontWeight(fontWeight)
+        // The colour set first is the one a text keeps.
+        (ink.map { Text(text).foregroundStyle($0) } ?? Text(text)).specText(box, foreground: color).fontWeight(fontWeight)
     }
 }
 

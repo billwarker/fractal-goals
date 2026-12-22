@@ -255,6 +255,15 @@ reconciles affected goal conditions in the same transaction. The additive `activ
 on soft removal/restoration and cascades hard deletion. Canonical instance serialization exposes
 only direct links as `associated_goal_ids`, projected with instance reads rather than per-row queries.
 
+One inheritance rule everywhere: `services/effective_goal_activities.py` is the reference (direct and group
+links, live subgroups included, rolled up through every ancestor, plus one level of `inherit_parent_activities`),
+and every SQL read that matches activities to goals through groups uses `services/goal_activity_scope_sql.py`
+(a group link reaches its live subgroups) — timeline, heatmap, conditions, metrics, history and notes. The client
+(`utils/effectiveGoalActivities.js`) and the iPhone (`GoalActivityLinks`) port it, all three checked against
+`tests/fixtures/effective_goal_activities_cases.json`. Goal activity payloads carry `sources` and
+`has_direct_link`; `?include=one_off` adds one-off-only entries for Goal Details ("Logged one-off"). Any change to
+activities, groups or links invalidates every goal's read models (`invalidateGoalActivityReadModels`).
+
 A goal links any number of live activity groups (migration `68b47064d279` dropped the one-group index;
 its downgrade refuses while any goal holds several, listed by `scripts/report_multi_group_goals.py`).
 Every goal↔group write goes through `set_goal_activity_groups` in `services/goal_activity_group_links.py`,
@@ -511,6 +520,12 @@ to defer offscreen layout and paint. Intrinsic block sizes remember rendered hei
 and focused cards stay rendered. No observer-driven unmounting or placeholder buttons participate
 in scrolling. Background
 session refreshes retain the loaded list instead of replacing it with a loading screen.
+
+FlowTree time split: `GET /api/<root>/goals/time-stats` (`services/goal_time_stats.py`) returns each goal's
+activity seconds in a window (or all time) and its last activity, in one bounded pass with the evidence rule;
+circuit members share their run's duration. The client computes each edge's share of its siblings' time
+(`flowTree/flowTreeTimeStats.js`) and shows labels and edge details
+([UI contracts](planning/ui-contracts-reference.md#flowtree-time-split-and-edge-details)).
 
 `flowTreeLayout.js` owns geometry. `useFlowTreeGraph` memoizes it by ordered topology,
 layout mode and viewport class, separately from callbacks, colors and evidence presentation.
@@ -798,6 +813,14 @@ unsent changes laid over it, the same requests and op kinds as `client/src/offli
 `FractalDesign` reads `npm run export:tokens`. Screens not yet native are the bundled `client/dist` in a web view at
 `app://localhost` (also in `CORS_ORIGINS`), where the app owns the sign-in (`ownsSession`, `session_token`).
 `apple/App/project.yml` is generated with XcodeGen from `apple/Tools`. Plan: `planning/iphone-app-2026-11.md`.
+Cross-platform gate (`planning/inheritance-and-flowtree-time-2026-12.md`, Phase 0): on pull requests and pre-push,
+`apple/scripts/check-components.mjs --since <base>` fails when the branch changes a non-web-only web component (or a
+CSS module it imports) without stamping the iPhone match (`client/scripts/parity-stamp.mjs`), or changes a web module
+a Swift file cites as its source without touching that port. The only way around it is an acknowledgement for that
+web fingerprint in `apple/parity-pending.json` (`pending`, which fails nightly after 14 days, or `no-visible-change`).
+A new overlay or screen must also be named by a visual-sweep surface (`components`), so both web widths are captured.
+`apple/scripts/check-api-coverage.mjs` requires every OpenAPI route to be called by FractalKit or declared web-only
+(`apple/api-coverage.json`, whose baseline only shrinks). `npm run check:fixtures` fails when a shared fixture is stale.
 
 Rate limits key on the real client: `request_identity.py` trusts `X-Forwarded-For` only for
 requests attested by the nginx frontend's `TRUSTED_PROXY_SECRET`, at `TRUSTED_PROXY_HOPS`.

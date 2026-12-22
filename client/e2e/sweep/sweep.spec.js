@@ -55,8 +55,8 @@ function measureLayout({ touch, minimum, recommended }) {
             if (style.visibility === 'hidden' || style.pointerEvents === 'none') continue;
             // Links inside running text are exempt from target size (WCAG 2.5.8).
             if (element.tagName === 'A' && style.display === 'inline') continue;
-            // Goal-tree nodes sit on a pinch-zoomable canvas: their size follows the zoom.
-            if (element.closest('.react-flow__node')) continue;
+            // Goal-tree nodes and the edges' share points sit on a pinch-zoomable canvas: their size follows the zoom.
+            if (element.closest('.react-flow__node, .react-flow__edgelabel-renderer')) continue;
             // A checkbox or radio inside its <label> is tapped through the whole label.
             const label = ['checkbox', 'radio'].includes(element.type) ? element.closest('label') : null;
             const box = label ? label.getBoundingClientRect() : rect;

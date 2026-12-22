@@ -18,6 +18,9 @@ const DEFAULT_VIEW_SETTINGS = Object.freeze({
     hideInactiveGoals: false,
     hideCompletedGoals: false,
     showMetricsOverlay: false,
+    // Each edge's share of its siblings' activity time (planning/inheritance-and-flowtree-time-2026-12.md).
+    showTimeSplit: true,
+    timeSplitAllTime: false,
 });
 
 function normalizeStoredPreferences(rawValue) {

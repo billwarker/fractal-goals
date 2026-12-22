@@ -45,17 +45,26 @@ jobs:
 
       # iPhone parity, tier 0 (planning/iphone-component-parity-system-2026-11-30.md): every web component
       # catalogued with its iPhone equivalent, no new gaps, and a note of what this change puts behind.
-      # Node only, a few seconds; never blocks web-first work beyond keeping the catalogue current.
-      - name: iPhone parity catalogue
+      # On pull requests it is also the cross-platform gate (planning/inheritance-and-flowtree-time-2026-12.md):
+      # every web component or ported web module the branch changes ships on the iPhone in the same branch,
+      # or is acknowledged in apple/parity-pending.json; every API route is called by the iPhone or declared
+      # web-only; the fixtures the iPhone's ports are tested against are current. Node only, a few seconds.
+      - name: iPhone parity catalogue and cross-platform gate
         run: |
-          node ../apple/scripts/check-components.mjs
+          SINCE=""
+          if [ -n "${{ github.base_ref }}" ]; then
+            git fetch --no-tags --depth=200 origin "${{ github.base_ref }}"
+            SINCE="--since origin/${{ github.base_ref }}"
+          fi
+          node ../apple/scripts/check-components.mjs $SINCE
+          node ../apple/scripts/check-api-coverage.mjs
+          npm run check:fixtures
           node ../apple/scripts/check-native-literals.mjs
           node ../apple/scripts/check-native-reuse.mjs
           node ../apple/scripts/generate-web-css.mjs --check
           node ../apple/scripts/check-parity.mjs
-          if [ -n "${{ github.base_ref }}" ]; then
-            git fetch --no-tags --depth=200 origin "${{ github.base_ref }}"
-            node scripts/parity-behind.mjs --since "origin/${{ github.base_ref }}" --markdown || true
+          if [ -n "$SINCE" ]; then
+            node scripts/parity-behind.mjs $SINCE --markdown || true
           fi
 
       - name: Type check

@@ -357,6 +357,8 @@ class FlowTreeViewSettingsSchema(BaseModel):
     hideInactiveGoals: Optional[bool] = None
     hideCompletedGoals: Optional[bool] = None
     showMetricsOverlay: Optional[bool] = None
+    showTimeSplit: Optional[bool] = None
+    timeSplitAllTime: Optional[bool] = None
 
 
 class FlowTreeViewPreferenceSchema(BaseModel):

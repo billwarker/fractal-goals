@@ -397,7 +397,8 @@ describe('buildGraphPresentation', () => {
         expect(child.position.x).toBeGreaterThan(parent.position.x);
         expect(parent.position.y).toBeGreaterThan(root.position.y);
         expect(child.position.y).toBeGreaterThan(parent.position.y);
-        expect(graph.edges.every((edge) => edge.type === 'step')).toBe(true);
+        // React Flow's step geometry, drawn by flowTreeEdges.jsx so it can carry a time share.
+        expect(graph.edges.every((edge) => edge.type === 'hierarchyStep')).toBe(true);
     });
 });
 

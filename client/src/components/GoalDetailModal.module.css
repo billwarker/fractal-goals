@@ -193,7 +193,8 @@
     overflow-wrap: normal;
 }
 
-.completionFooterButton:not(.completionFooterDone):not(.completionFooterPaused) {
+/* A filled button keeps the ink chosen for its fill. */
+.completionFooterButton:not(.completionFooterDone, .completionFooterPaused, .editFooterSaveButton, .activitiesFooterConfirmButton) {
     color: var(--completion-text, var(--color-text-primary));
 }
 

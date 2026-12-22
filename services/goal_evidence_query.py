@@ -5,6 +5,7 @@ from models import (
     ActivityDefinition, ActivityInstance, EventLog, Goal, GoalPauseInterval, Session,
     activity_goal_associations, activity_instance_goal_associations, goal_activity_group_associations,
 )
+from services.goal_activity_scope_sql import activity_group_closure_cte
 from services.instance_goal_evidence import instance_contribution_clause
 
 ASSOCIATION_EVENTS = (
@@ -21,9 +22,13 @@ def timeline_evidence_query(root_id, goal_ids, *, inherited_parent_id=None):
         activity_goal_associations.c.activity_id == ActivityInstance.activity_definition_id,
         activity_goal_associations.c.deleted_at.is_(None),
     ).correlate(Goal, ActivityInstance).exists()
+    # A linked group reaches activities in it and in every live subgroup (goal_activity_scope_sql).
+    closure = activity_group_closure_cte(root_id, name='timeline_group_closure')
     grouped = select(ActivityDefinition.id).join(
+        closure, closure.c.group_id == ActivityDefinition.group_id,
+    ).join(
         goal_activity_group_associations,
-        goal_activity_group_associations.c.activity_group_id == ActivityDefinition.group_id,
+        goal_activity_group_associations.c.activity_group_id == closure.c.ancestor_id,
     ).where(
         ActivityDefinition.id == ActivityInstance.activity_definition_id,
         ActivityDefinition.root_id == root_id, ActivityDefinition.deleted_at.is_(None),

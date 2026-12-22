@@ -1,0 +1,144 @@
+{
+  "about": "Web changes the iPhone hasn't followed yet, acknowledged for one web fingerprint each (apple/scripts/check-components.mjs --since). kind: pending (the iPhone follows; fails nightly after 14 days) or no-visible-change (nothing for the iPhone to do). Remove an entry once the iPhone matches.",
+  "acknowledged": [
+    {
+      "component": "sessionDetail/SessionGoalHierarchyPanel",
+      "webHash": "b9e0d30bbfd5bffc",
+      "kind": "pending",
+      "reason": "Circuit members now highlight in the hierarchy. The iPhone already counted them; on this branch it also gained the 'Goals: <activity>' label and one-off links in its highlight (SessionSidePane.swift). The side-by-side capture of a selected circuit member is still to run before stamping. The goal-creation branch only words the message when a saved goal can't join the session's goals.",
+      "issue": "planning/inheritance-and-flowtree-time-2026-12.md Phase 1",
+      "addedOn": "2026-12-18"
+    },
+    {
+      "component": "FlowTree",
+      "webHash": "1fc02bebe5d83c56",
+      "kind": "pending",
+      "reason": "Edge share labels and tap-for-details on TreeCanvas/HierarchyCanvas (FlowTreeEdgeStatsCard.swift). Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping. The goal-creation branch adds only the desktop draft and delete previews, drawn behind the open pane; on a phone the pane covers the tree.",
+      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
+      "addedOn": "2026-12-18"
+    },
+    {
+      "component": "flowTree/flowTreeEdges",
+      "webHash": "e8950e6d2a043214",
+      "kind": "pending",
+      "reason": "EdgeShareLabels (FlowTreeEdgeStatsCard.swift) and GoalTree.edgeHits. Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping.",
+      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
+      "addedOn": "2026-12-18"
+    },
+    {
+      "component": "flowTree/FlowTreeOptionsPane",
+      "webHash": "9eb103cf6441f4d9",
+      "kind": "pending",
+      "reason": "\"Show time split\" and \"Time split over all time\" in GoalsOptionsBar. Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping.",
+      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
+      "addedOn": "2026-12-18"
+    },
+    {
+      "component": "pages/FractalGoals",
+      "webHash": "7639b4a60cf1af4f",
+      "kind": "pending",
+      "reason": "GoalsModel loads goals/time-stats with the same window. Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping. The goal-creation branch also changes how create, delete and undo are sent; the iPhone's GoalsModel follows it in the same branch.",
+      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
+      "addedOn": "2026-12-18"
+    },
+    {
+      "component": "analytics/annotate/GoalParentPicker",
+      "webHash": "07c6afb66dcf87aa",
+      "kind": "pending",
+      "reason": "Picks start goals by the shared effective-goal rule (subgroups now count). The iPhone has no chart goal placement yet (catalogue: missing), so there is nothing to follow until that is built.",
+      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
+      "addedOn": "2026-12-18"
+    },
+    {
+      "component": "ConfirmationModal",
+      "webHash": "02288345a7cfc1f1",
+      "kind": "no-visible-change",
+      "reason": "Takes a layer so it can open above the goal form; it looks the same. The iPhone asks with its own dialog.",
+      "addedOn": "2026-12-21"
+    },
+    {
+      "component": "analytics/ChartGoalSurface",
+      "webHash": "5554313bebf6209b",
+      "kind": "no-visible-change",
+      "reason": "Only how the goal is sent (one retry-safe request) and when lists refresh; nothing it draws changed.",
+      "addedOn": "2026-12-21"
+    },
+    {
+      "component": "atoms/Tooltip",
+      "webHash": "4a6079ec43720a71",
+      "kind": "no-visible-change",
+      "reason": "A long hover tooltip now wraps. There is no hover on the iPhone.",
+      "addedOn": "2026-12-21"
+    },
+    {
+      "component": "flowTree/FlowTreeNode",
+      "webHash": "9e0e70ec2040681b",
+      "kind": "no-visible-change",
+      "reason": "Marks the draft goal and the goals about to be deleted, seen beside the desktop pane. On a phone the pane covers the tree.",
+      "addedOn": "2026-12-21"
+    },
+    {
+      "component": "goalDetail/InlineActivityBuilderModal",
+      "webHash": "14ded8d14173d914",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, which gained the create-flow styles.",
+      "addedOn": "2026-12-21"
+    },
+    {
+      "component": "goals/GoalConvertSubView",
+      "webHash": "624e6322d62eca39",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, which gained the create-flow styles.",
+      "addedOn": "2026-12-21"
+    },
+    {
+      "component": "goals/GoalViewMode",
+      "webHash": "376605e840a74c72",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, which gained the create-flow styles.",
+      "addedOn": "2026-12-21"
+    },
+    {
+      "component": "goalDetail/InlineGroupCreator",
+      "webHash": "57478e49544f469e",
+      "kind": "no-visible-change",
+      "reason": "Escape on a hardware keyboard cancels the group and leaves the goal form open; it looks the same.",
+      "addedOn": "2026-12-21"
+    },
+    {
+      "component": "layout/NavigationHeader",
+      "webHash": "53438637b1108443",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares AppRouter.module.css, where the desktop sync badge moved to the bottom left. Mobile web keeps its place.",
+      "addedOn": "2026-12-21"
+    },
+    {
+      "component": "layout/NavigationSessionAction",
+      "webHash": "4f57ead504441cbf",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares AppRouter.module.css, where the desktop sync badge moved to the bottom left. Mobile web keeps its place.",
+      "addedOn": "2026-12-21"
+    },
+    {
+      "component": "sessionDetail/SessionSyncIndicator",
+      "webHash": "65a9e3a7fdce2947",
+      "kind": "no-visible-change",
+      "reason": "Clicks pass through the sync status to what it floats over; it looks the same.",
+      "addedOn": "2026-12-21"
+    },
+    {
+      "component": "logic:client/src/components/flowTree/flowTreeTreeUtils.js",
+      "webHash": "aaa178f4b9134389",
+      "kind": "no-visible-change",
+      "reason": "Adds the desktop tree's draft goal and delete highlight. The rules GoalTree.swift mirrors are unchanged.",
+      "addedOn": "2026-12-21"
+    },
+    {
+      "component": "logic:client/src/offline/outboxTransport.js",
+      "webHash": "a877afee28a2b9ee",
+      "kind": "no-visible-change",
+      "reason": "The fallback id for browsers without randomUUID is now a UUID. The iPhone always has UUID(); the failure rules are unchanged.",
+      "addedOn": "2026-12-21"
+    }
+  ]
+}

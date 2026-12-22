@@ -7,6 +7,7 @@ import SwiftUI
 /// children by straight lines between icon centres, active branches glowing with a dashed flow running
 /// to the root. The view starts fitted to the layout's bounds (React Flow's `getViewportForBounds`,
 /// 8% padding on phones), then pinch zooms (0.06 to 1.6) and drag pans.
+// @web FlowTree
 struct TreeCanvas: View {
     let tree: GoalTree
     let model: GoalsModel
@@ -19,6 +20,7 @@ struct TreeCanvas: View {
     @State private var camera = HierarchyCanvas.Camera()
     @State private var fittedTo: CGSize?
     @State private var gestureStart: HierarchyCanvas.Camera?
+    @State private var selectedEdge: SelectedEdge?
 
     private var dimensions: TreeLayout.Dimensions { viewport.isMobile ? .compact : .regular }
     private var dark: Bool { scheme == .dark }
@@ -38,6 +40,7 @@ struct TreeCanvas: View {
             .frame(width: box.size.width, height: box.size.height, alignment: .topLeading)
             .contentShape(Rectangle())
             .gesture(interactive ? panZoom($camera, start: $gestureStart) : nil)
+            .modifier(GoalCanvasEdgeDetails(model: model, selected: $selectedEdge))
             .onAppear { fit(box.size, positions) }
             .onChange(of: box.size) { fit(box.size, positions, force: true) }
             .onChange(of: tree.nodes.map(\.id)) { fit(box.size, positions, force: true) }
@@ -57,6 +60,11 @@ struct TreeCanvas: View {
                     FlowTreeNode(node: node, model: model, animated: animated, open: { open(node.id) }, addChild: { addChild(node.id) })
                         .opacity(model.isFaded(node.id) ? 0.35 : 1)
                         .offset(x: at.x, y: at.y)
+                }
+            }
+            if interactive && model.showTimeSplit {
+                EdgeShareLabels(hits: model.treeEdgeHits(dimensions), model: model) { hit in
+                    selectedEdge = SelectedEdge(hit: hit, anchor: hit.screenLabel(camera))
                 }
             }
         }

@@ -181,11 +181,14 @@ public final class SessionDetailModel {
             obj["children"] = .array((childrenByParent[node.id] ?? []).map(buildJSON))
             return .object(obj)
         }
+        // The server's effective goals (GoalActivityLinks): linked directly or through a group (subgroups
+        // included), every ancestor of those, and children inheriting from them.
+        let links = GoalActivityLinks(goals: goals, activities: definitions, groups: groups)
         var byActivity: [String: JSONValue] = [:]
         var automatic = Set<String>()
         for inst in instances {
             if let defId = inst["activity_definition_id"]?.string, byActivity[defId] == nil {
-                let ids = definitions[defId]?["associated_goal_ids"]?.array?.compactMap(\.string) ?? []
+                let ids = links.effectiveGoals(ofActivity: defId).sorted()
                 byActivity[defId] = .array(ids.map(JSONValue.string))
                 automatic.formUnion(ids)
             }

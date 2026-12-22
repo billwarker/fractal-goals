@@ -224,6 +224,10 @@ if (tag && !(tag.usage?.tagged_instances > 0)) {
     await call('PUT', `${ROOT}/activity-instances/sweep-quick-transcribe/tags`, { tag_ids: [tag.id] });
 }
 
+// A one-off link under Learn Blue Bossa (its child "Memorise the Blue Bossa head"), so Goal Details' "Logged one-off"
+// section shows (recipe goals.detail.activities.one-off). Linking is idempotent.
+await call('POST', `${ROOT}/activity-instances/sweep-quick-transcribe/goals`, { goal_id: 'sweep-goal-bossa-head' });
+
 // An archived template, so Templates' folded "Archived templates" section and its cards' Reactivate action show.
 const templates = await call('GET', `${ROOT}/session-templates`);
 const templateList = Array.isArray(templates) ? templates : templates.templates || templates.data || [];

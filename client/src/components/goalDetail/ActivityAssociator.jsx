@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useOptionalActivities } from '../../contexts/ActivitiesContext';
-import { useGoalAssociations } from '../../hooks/useGoalQueries';
+import { useGoalAssociations, useGoalOneOffActivities } from '../../hooks/useGoalQueries';
 import { fractalApi } from '../../utils/api';
 import { getBranchActivityScope } from '../../utils/branchActivityScope';
 import { sortGroupsTreeOrder } from '../../utils/manageActivities';
@@ -12,6 +12,7 @@ import { ActivityPicker } from '../activityPicker';
 import notify from '../../utils/notify';
 import ActivityGroupContainer from './ActivityGroupContainer';
 import ActivityMiniCard from './ActivityMiniCard';
+import OneOffActivitiesSection from './OneOffActivitiesSection';
 import InlineGroupCreator from './InlineGroupCreator';
 import { useActivityAssociatorDerivedData } from './useActivityAssociatorDerivedData';
 import styles from './ActivityAssociator.module.css';
@@ -102,6 +103,7 @@ const ActivityAssociator = ({
     const associatedGroupsRef = useRef(associatedActivityGroups);
     const shouldFetchParentScope = Boolean(rootId && parentGoalId && String(parentGoalId) !== String(rootId) && ((!goalId && inheritParentActivities) || isDiscoveryActive));
     const { activities: fetchedParentActivities = [], groups: fetchedParentGroups = [] } = useGoalAssociations(shouldFetchParentScope ? rootId : null, shouldFetchParentScope ? parentGoalId : null);
+    const { data: oneOffActivities = [] } = useGoalOneOffActivities(rootId, goalId);
     const previewParentActivities = useMemo(
         () => ((!goalId && inheritParentActivities ? fetchedParentActivities : []) || [])
             .filter((activity) => activity.has_direct_association !== false)
@@ -183,9 +185,14 @@ const ActivityAssociator = ({
         return ids;
     }, [activityGroups]);
 
+    // Unlinking a group drops what only it brought; an activity also linked directly stays, as a direct link.
     const withoutGroupLinkedActivities = useCallback((activities, groupId) => {
         const subtreeIds = getGroupSubtreeIds(groupId);
-        return activities.filter((activity) => !activity?.from_linked_group || !subtreeIds.has(activity.group_id));
+        return activities
+            .filter((activity) => !activity?.from_linked_group || !subtreeIds.has(activity.group_id) || activity.has_direct_link)
+            .map((activity) => (activity?.from_linked_group && subtreeIds.has(activity.group_id)
+                ? { ...activity, from_linked_group: false }
+                : activity));
     }, [getGroupSubtreeIds]);
 
     /** Link `groups` to the goal alongside its other groups. */
@@ -283,6 +290,7 @@ const ActivityAssociator = ({
                 return {
                     ...item,
                     has_direct_association: false,
+                    has_direct_link: false,
                     is_inherited: true,
                     inherited_from_children: Boolean(item.inherited_from_children),
                     inherited_from_parent: Boolean(item.inherited_from_parent),
@@ -725,6 +733,14 @@ const ActivityAssociator = ({
                                 </div>
                             </div>
                         )}
+
+                        {oneOffActivities.length > 0 && (
+                            <OneOffActivitiesSection activities={oneOffActivities} />
+                        )}
+                    </div>
+                ) : oneOffActivities.length > 0 ? (
+                    <div className={styles.associatedActivitiesList}>
+                        <OneOffActivitiesSection activities={oneOffActivities} />
                     </div>
                 ) : (
                     <div className={styles.emptyState}>

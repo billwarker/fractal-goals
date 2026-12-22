@@ -13,10 +13,10 @@ import { logError } from '../utils/logger';
 import { formatError } from '../utils/mutationNotify';
 import { isNetworkError } from '../utils/networkErrors';
 import notify from '../utils/notify';
+import { isDirectLink } from '../utils/goalActivitySources';
 
 const idsOf = (items) => (items || []).map((item) => String(item.id));
 const sameIds = (left, right) => [...left].sort().join() === [...right].sort().join();
-const isDirect = (activity) => activity?.has_direct_association !== false;
 
 /**
  * The create flow: which step is open, what is wrong with the draft and where, and one safe submit.
@@ -148,7 +148,7 @@ export default function useGoalCreateFlow({
     const buildPayload = () => {
         draftIdRef.current ??= defaultId();
         const id = draftIdRef.current;
-        const activityIds = associatedActivities.filter(isDirect).map((activity) => activity.id);
+        const activityIds = associatedActivities.filter(isDirectLink).map((activity) => activity.id);
         const groupIds = associatedActivityGroups.map((group) => group.id);
         const stepIds = draftSequence?.stepIds || [];
         return {

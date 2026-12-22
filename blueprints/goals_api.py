@@ -470,6 +470,28 @@ def update_fractal_goal(current_user, root_id, goal_id, validated_data):
         db_session.close()
 
 
+@goals_bp.route('/<root_id>/goals/time-stats', methods=['GET'])
+@token_required
+def get_goal_time_stats(current_user, root_id):
+    """Activity time and last activity per goal, for the FlowTree's time split and edge details.
+
+    `days`: a window in days for the time (1–3650); `all` or none for all time. `last_activity_at`
+    always covers all time.
+    """
+    from services.goal_time_stats import GoalTimeStatsService, parse_window_days
+
+    db_session = get_db_session()
+    try:
+        payload, error, status = GoalTimeStatsService(db_session).get_time_stats(
+            root_id, current_user.id, days=parse_window_days(request.args.get('days')),
+        )
+        if error:
+            return jsonify({'error': error}), status
+        return jsonify(payload), status
+    finally:
+        db_session.close()
+
+
 @goals_bp.route('/<root_id>/goals/analytics', methods=['GET'])
 @token_required
 def get_goal_analytics(current_user, root_id):

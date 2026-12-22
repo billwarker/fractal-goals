@@ -50,14 +50,11 @@ struct GoalCreateStepper: View {
         let label = Self.labels[step.rawValue]
         return Button { flow.go(to: step) } label: {
             VStack(spacing: CreateFlowWeb.stepItemGap) {
-                Text(failed ? "!" : chosen ? "✓" : "\(step.rawValue + 1)")
-                    .font(Metric.font("2xs", weight: .bold)).monospacedDigit()
+                FGText(failed ? "!" : chosen ? "✓" : "\(step.rawValue + 1)", size: .xxs, weight: .bold, ink: ink)
+                    .monospacedDigit()
                     .frame(width: CreateFlowWeb.stepDotSize, height: CreateFlowWeb.stepDotSize)
-                    .foregroundStyle(ink)
                     .background(fill, in: Circle())
-                Text(label)
-                    .font(Metric.font("2xs", weight: .semibold))
-                    .foregroundStyle(failed ? AnyShapeStyle(Palette.danger) : AnyShapeStyle(active ? Palette.textPrimary : visited ? Palette.textSecondary : Palette.textMuted))
+                FGText(label, size: .xxs, tone: failed ? .danger : active ? .primary : visited ? .secondary : .muted, weight: .semibold)
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity)
@@ -69,7 +66,7 @@ struct GoalCreateStepper: View {
                 .strokeBorder(active ? AnyShapeStyle(Palette.border) : AnyShapeStyle(.clear), lineWidth: SidePaneWeb.hairline))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(BareButtonStyle())
         .accessibilityLabel(failed ? "\(label), needs attention" : label)
         .accessibilityAddTraits(active ? .isSelected : [])
     }
@@ -132,7 +129,7 @@ struct GoalCreateFlowView: View {
     private func label(_ text: String, required: Bool = false) -> some View {
         HStack(spacing: Metric.spacing("2xs")) {
             FGText(text, size: .xs, weight: .bold)
-            if required { Text("*").font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.danger) }
+            if required { FGText("*", size: .xs, tone: .danger, weight: .bold) }
         }
         // The field under it carries the name.
         .accessibilityHidden(true)
@@ -181,9 +178,8 @@ struct GoalCreateFlowView: View {
             let warnings = model.deadlineWarnings(flow.values, creatingType: flow.type)
             if !warnings.isEmpty {
                 VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                    ForEach(warnings, id: \.self) { Text("•  \($0)") }
+                    ForEach(warnings, id: \.self) { FGText("•  \($0)", size: .xs) }
                 }
-                .font(Metric.font("xs")).foregroundStyle(Palette.textPrimary)
                 .padding(.vertical, Metric.spacing("xs")).padding(.horizontal, Metric.spacing("sm"))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(ThemeColor("color-brand-warning-soft"), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
@@ -195,7 +191,7 @@ struct GoalCreateFlowView: View {
 
     @ViewBuilder private func fieldError(_ name: String) -> some View {
         if let message = flow.errors[name] {
-            Text(message).font(Metric.font("xs")).foregroundStyle(Palette.danger).accessibilityLabel("Error: \(message)")
+            FGText(message, size: .xs, tone: .danger).accessibilityLabel("Error: \(message)")
         }
     }
 
@@ -212,9 +208,7 @@ struct GoalCreateFlowView: View {
                         GoalIcon(shape: model.levels.icon(for: stub), color: Color(hex: color),
                                  secondaryColor: Color(hex: model.levels.secondaryColor(for: stub, dark: dark)),
                                  isSmart: false, size: CreateFlowWeb.levelIconSize)
-                        Text(word)
-                            .font(Metric.font("xs", weight: .semibold))
-                            .foregroundStyle(selected ? Palette.textPrimary : Palette.textSecondary)
+                        FGText(word, size: .xs, tone: selected ? .primary : .secondary, weight: .semibold)
                             .lineLimit(1)
                     }
                     .frame(maxWidth: .infinity, minHeight: CreateFlowWeb.levelTabMinHeight)
@@ -223,7 +217,7 @@ struct GoalCreateFlowView: View {
                                 in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(BareButtonStyle())
                 .accessibilityLabel(typeDisplayName(type))
                 .accessibilityAddTraits(selected ? [.isToggle, .isSelected] : .isToggle)
             }
@@ -249,7 +243,8 @@ struct GoalCreateFlowView: View {
         VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             FGText("How does this goal complete?", size: .xs, weight: .bold)
             CompletionConditionEditor(values: $flow.values, model: model, creatingType: flow.type, errors: flow.conditionErrors,
-                                      eligibleActivityIds: flow.eligibleActivityIds, onJumpToActivities: { flow.go(to: .activities) })
+                                      eligibleActivityIds: flow.eligibleActivityIds, onJumpToActivities: { flow.go(to: .activities) },
+                                      accentColor: accentColor)
         }
     }
 

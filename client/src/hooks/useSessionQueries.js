@@ -63,6 +63,16 @@ export function useFlowTreeEvidence(rootId, days = ACTIVE_GOAL_WINDOW_DAYS) {
     });
 }
 
+/** The FlowTree's time split and edge details (GET …/goals/time-stats); `days` null for all time. */
+export function useGoalTimeStats(rootId, days, { enabled = true } = {}) {
+    return useQuery({
+        queryKey: queryKeys.goalTimeStats(rootId, days ?? 'all'),
+        queryFn: async () => (await fractalApi.getGoalTimeStats(rootId, days)).data || { goals: {} },
+        enabled: Boolean(rootId) && enabled,
+        staleTime: 60 * 1000,
+    });
+}
+
 export function useFlowtreeSessionMetrics(rootId, goalIds = [], options = {}) {
     const normalizedGoalIds = Array.isArray(goalIds)
         ? [...new Set(goalIds.map((goalId) => String(goalId)).filter(Boolean))].sort()

@@ -13,6 +13,8 @@ public final class GoalActivitiesModel {
     public let goalId: String
     private var savedActivities: [JSONValue] = []
     private var savedGroups: [JSONValue] = []
+    /// "Logged one-off": activities reaching the goal only through one-off links on it or a descendant.
+    public private(set) var oneOffActivities: [JSONValue] = []
     public private(set) var loaded = false
     public private(set) var stale = false
     /// The web's toast after a change ("Activity association removed"), for a few seconds.
@@ -63,6 +65,7 @@ public final class GoalActivitiesModel {
         let mark = { (activity: JSONValue, direct: Bool, fromParent: Bool) -> JSONValue in
             guard case .object(var fields) = activity else { return activity }
             fields["has_direct_association"] = .bool(direct)
+            fields["has_direct_link"] = .bool(direct)
             fields["inherited_from_parent"] = .bool(fromParent)
             fields["inherited_from_children"] = false
             fields["from_linked_group"] = false
@@ -110,12 +113,16 @@ public final class GoalActivitiesModel {
 
     public func load() async {
         if isDraft { loaded = true; return }
-        let activities = CachedRead(app: app, path: "\(rootId)/goals/\(goalId)/activities")
+        // `include=one_off` adds the one-off-only entries, kept apart from the catalog (useGoalOneOffActivities).
+        // A query, not part of the path: APIClient appends the path, which would escape a "?".
+        let activities = CachedRead(app: app, path: "\(rootId)/goals/\(goalId)/activities", query: ["include": "one_off"])
         let groups = CachedRead(app: app, path: "\(rootId)/goals/\(goalId)/activity-groups")
         async let a: Void = activities.load()
         async let g: Void = groups.load()
         _ = await (a, g)
-        savedActivities = activities.value?.array ?? []
+        let entries = activities.value?.array ?? []
+        savedActivities = entries.filter { $0["one_off_only"]?.bool != true }
+        oneOffActivities = entries.filter { $0["one_off_only"]?.bool == true }
         savedGroups = groups.value?.array ?? []
         stale = activities.stale || groups.stale
         loaded = true
@@ -202,7 +209,8 @@ public final class GoalActivitiesModel {
         await load()
     }
 
-    var directIds: [String] { isDraft ? draftActivityIds : activities.filter(Self.isDirect).compactMap { $0["id"]?.string } }
+    /// Link rows only (GoalActivitySources.isDirectLink): a group member saved here would become a link.
+    var directIds: [String] { isDraft ? draftActivityIds : activities.filter(GoalActivitySources.isDirectLink).compactMap { $0["id"]?.string } }
     var groupIds: [String] { isDraft ? draftGroupIds : linkedGroups.compactMap { $0["id"]?.string } }
 
     /// Adds the activities and groups chosen in the picker to those already linked, and says what was added.
@@ -259,19 +267,10 @@ public final class GoalActivitiesModel {
         try await save(activityIds: directIds, groupIds: groupIds + [id])
     }
 
-    /// Unlinks a group; the activities that came through it (or its subgroups) leave with it.
+    /// Unlinks a group; the activities that came only through it (or its subgroups) leave with it, and one
+    /// also linked directly stays.
     public func unlinkGroup(_ id: String, groups: [JSONValue]) async throws {
-        var subtree: Set<String> = [id], queue = [id]
-        while !queue.isEmpty {
-            let current = queue.removeFirst()
-            for child in groups where child["parent_id"]?.string == current {
-                if let childId = child["id"]?.string, subtree.insert(childId).inserted { queue.append(childId) }
-            }
-        }
-        let kept = activities.filter(Self.isDirect).filter {
-            $0["from_linked_group"]?.bool != true || !subtree.contains($0["group_id"]?.string ?? "")
-        }
-        try await save(activityIds: kept.compactMap { $0["id"]?.string }, groupIds: groupIds.filter { $0 != id })
+        try await save(activityIds: directIds, groupIds: groupIds.filter { $0 != id })
     }
 
     public func setInheritsFromParent(_ on: Bool) async throws {

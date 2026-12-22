@@ -84,11 +84,11 @@
       },
       "activities.manage-tags": {
         "light": {
-          "score": 0.885,
+          "score": 0.938,
           "painted": 0
         },
         "dark": {
-          "score": 0.917,
+          "score": 0.965,
           "painted": 0
         }
       },
@@ -194,11 +194,11 @@
       },
       "create-session#start": {
         "light": {
-          "score": 0.825,
+          "score": 0.934,
           "painted": 0
         },
         "dark": {
-          "score": 0.861,
+          "score": 0.954,
           "painted": 0
         }
       },
@@ -244,12 +244,12 @@
       },
       "goals.create.error": {
         "light": {
-          "score": 0.895,
+          "score": 0.898,
           "painted": 2
         },
         "dark": {
-          "score": 0.909,
-          "painted": 2
+          "score": 0.912,
+          "painted": 3
         }
       },
       "goals.create.linked-activity": {
@@ -264,11 +264,11 @@
       },
       "goals.create.linked-activity#linked": {
         "light": {
-          "score": 0.883,
+          "score": 0.879,
           "painted": 0
         },
         "dark": {
-          "score": 0.9,
+          "score": 0.898,
           "painted": 0
         }
       },
@@ -334,11 +334,11 @@
       },
       "goals.create.steps#threshold": {
         "light": {
-          "score": 0.904,
+          "score": 0.903,
           "painted": 0
         },
         "dark": {
-          "score": 0.915,
+          "score": 0.913,
           "painted": 0
         }
       },
@@ -400,32 +400,32 @@
       },
       "goals.detail.delete": {
         "light": {
-          "score": 0.921,
-          "painted": 1
+          "score": 0.919,
+          "painted": 0
         },
         "dark": {
-          "score": 0.926,
-          "painted": 1
+          "score": 0.923,
+          "painted": 0
         }
       },
       "goals.detail.delete-error": {
         "light": {
           "score": 0.922,
-          "painted": 1
+          "painted": 0
         },
         "dark": {
           "score": 0.924,
-          "painted": 1
+          "painted": 0
         }
       },
       "goals.detail.delete-loading": {
         "light": {
           "score": 0.929,
-          "painted": 1
+          "painted": 0
         },
         "dark": {
           "score": 0.93,
-          "painted": 1
+          "painted": 0
         }
       },
       "goals.detail.edit": {
@@ -461,7 +461,11 @@
       "goals.detail.sequence": {
         "light": {
           "score": 0.92,
-          "painted": 1
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.922,
+          "painted": 0
         }
       },
       "goals.detail.timeline": {
@@ -752,7 +756,7 @@
       },
       "programs.days-error": {
         "light": {
-          "score": 0.75,
+          "score": 0.781,
           "painted": 0
         },
         "dark": {
@@ -936,7 +940,7 @@
           "painted": 0
         },
         "dark": {
-          "score": 0.9,
+          "score": 0.929,
           "painted": 1
         }
       },
@@ -946,18 +950,18 @@
           "painted": 0
         },
         "dark": {
-          "score": 0.873,
+          "score": 0.886,
           "painted": 0
         }
       },
       "selection.new-fractal#named": {
         "light": {
-          "score": 0.533,
-          "painted": 1
+          "score": 0.894,
+          "painted": 0
         },
         "dark": {
-          "score": 0.541,
-          "painted": 2
+          "score": 0.93,
+          "painted": 0
         }
       },
       "session.activity-menu": {
@@ -972,11 +976,11 @@
       },
       "session.add-activity": {
         "light": {
-          "score": 0.922,
-          "painted": 1
+          "score": 0.963,
+          "painted": 0
         },
         "dark": {
-          "score": 0.957,
+          "score": 0.979,
           "painted": 0
         }
       },
@@ -1296,7 +1300,7 @@
           "painted": 0
         },
         "dark": {
-          "score": 0.686,
+          "score": 0.98,
           "painted": 0
         }
       },

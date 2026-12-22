@@ -2,8 +2,9 @@
 // `open` step that brings up a modal or sheet. Data comes from the read-only showcase seed
 // (scripts/browser_showcase_seed.py), so screenshots stay comparable between runs.
 //
-// Add a surface whenever a page, modal or sheet is added. `npm run sweep -- --grep <id>`
-// re-captures one surface.
+// Add a surface whenever a page, modal or sheet is added, naming its catalogue ids in `components`
+// (apple/components.catalog.json): the cross-platform gate (apple/scripts/check-components.mjs --since)
+// fails on a new overlay or screen no surface names. `npm run sweep -- --grep <id>` re-captures one surface.
 
 import { DEMO_SHOWCASE, SHOWCASE_ROOT_ID, demoId } from '../demoIds.js';
 
@@ -50,6 +51,26 @@ export const SURFACES = [
     { id: 'logs', path: r('/logs') },
     { id: 'manage-activities', path: r('/manage-activities') },
     { id: 'manage-templates', path: r('/manage-session-templates') },
+    {
+        // The FlowTree's edge details, pinned by tapping a share label (planning/inheritance-and-flowtree-time-2026-12.md).
+        id: 'flowtree-edge-stats',
+        path: r('/goals'),
+        open: async (page) => {
+            await page.getByRole('button', { name: /^Time split for Learn Blue Bossa/ }).first().click();
+        },
+        components: ['flowTree/FlowTreeEdgeStats'],
+    },
+
+    {
+        // The create form's last step: the new goal's place in a sequence, and what comes next.
+        id: 'goal-create-sequence',
+        path: `${r('/goals')}?goal=sweep-goal-ii-v-i`,
+        open: async (page) => {
+            await page.getByRole('button', { name: '+ Add Child Goal', exact: true }).first().click();
+            await page.getByRole('button', { name: 'Sequence', exact: true }).click();
+        },
+        components: ['goals/GoalCreateSequenceSection', 'goals/GoalCreateStepper'],
+    },
 
     // Settings tabs
     ...['general', 'styling', 'account', 'ai-connections', 'storage'].map((tab) => ({

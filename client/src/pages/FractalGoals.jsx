@@ -14,7 +14,7 @@ import { applySequenceDraft, buildTreeMaps, getLineagePath, getSequencingScope, 
 import { useActivities as useActivitiesQuery, useActivityGroups } from '../hooks/useActivityQueries';
 import { useFractalTree } from '../hooks/useGoalQueries';
 import { getActiveGoalWindowDaysFromSettings, getInactiveNodeIds } from '../hooks/useFlowTreeMetrics';
-import { useFlowTreeEvidence, useFlowtreeSessionMetrics } from '../hooks/useSessionQueries';
+import { useFlowTreeEvidence, useFlowtreeSessionMetrics, useGoalTimeStats } from '../hooks/useSessionQueries';
 import { findGoalNodeById, getGoalNodeId } from '../utils/goalNodeModel';
 import { getGoalSearchMatches, getVisibleGoalSearchCandidates } from '../utils/goalTypeToZoomSearch';
 import notify from '../utils/notify';
@@ -242,6 +242,12 @@ function FractalGoals() {
         visibleGoalIds,
         { enabled: viewSettings.showMetricsOverlay, days: activeGoalWindowDays }
     );
+    // The time split on each edge: the evidence window, or all time (planning/inheritance-and-flowtree-time-2026-12.md).
+    const { data: goalTimeStats = null } = useGoalTimeStats(
+        rootId,
+        viewSettings.timeSplitAllTime ? null : activeGoalWindowDays,
+        { enabled: viewSettings.showTimeSplit !== false },
+    );
     const typeToZoomCandidates = useMemo(() => (
         getVisibleGoalSearchCandidates(fractalData, {
             selectedNodeId,
@@ -318,6 +324,8 @@ function FractalGoals() {
             hideInactiveGoals: !!treeView.hideInactiveGoals,
             hideCompletedGoals: !!treeView.hideCompletedGoals,
             showMetricsOverlay: !!treeView.showMetricsOverlay,
+            showTimeSplit: treeView.showTimeSplit !== false,
+            timeSplitAllTime: !!treeView.timeSplitAllTime,
         });
         if (treeView.mode === 'tree' || treeView.mode === 'hierarchy') {
             setGoalsViewMode(treeView.mode);
@@ -413,6 +421,8 @@ function FractalGoals() {
                         hideInactiveGoals: viewSettings.hideInactiveGoals,
                         hideCompletedGoals: viewSettings.hideCompletedGoals,
                         showMetricsOverlay: viewSettings.showMetricsOverlay,
+                        showTimeSplit: viewSettings.showTimeSplit !== false,
+                        timeSplitAllTime: !!viewSettings.timeSplitAllTime,
                     },
                 },
             },
@@ -906,6 +916,7 @@ function FractalGoals() {
                                 treeData={flowTreeData}
                                 evidenceGoalIds={evidenceGoalIds}
                                 metricsSummary={flowtreeMetricsSummary}
+                                timeStats={goalTimeStats}
                                 activeGoalWindowDays={activeGoalWindowDays}
                                 activities={activities}
                                 activityGroups={activityGroups}

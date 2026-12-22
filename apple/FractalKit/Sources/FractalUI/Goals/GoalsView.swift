@@ -253,6 +253,13 @@ struct GoalsOptionsBar: View {
                             set: { next in onScopeChange { model.settings.hideCompletedGoals = next } }
                         ))
                         .toggleStyle(.fgCheckboxRow)
+                        // FlowTreeOptionsPane: each edge's share of its siblings' activity time.
+                        Toggle("Show time split", isOn: $model.showTimeSplit)
+                            .toggleStyle(.fgCheckboxRow)
+                        if model.showTimeSplit {
+                            Toggle("Time split over all time", isOn: $model.timeSplitAllTime)
+                                .toggleStyle(.fgCheckboxRow)
+                        }
                     }
 
                     if !model.activePrograms.isEmpty {
@@ -329,6 +336,7 @@ struct HierarchyCanvas: View {
     @State private var drawn: [String: CGRect] = [:]
     @State private var fittedTo: CGSize?
     @State private var gestureStart: Camera?
+    @State private var selectedEdge: SelectedEdge?
 
     struct Camera: Equatable {
         var zoom: CGFloat = 1
@@ -351,6 +359,7 @@ struct HierarchyCanvas: View {
             .frame(width: box.size.width, height: box.size.height, alignment: .topLeading)
             .contentShape(Rectangle())
             .gesture(interactive ? panZoom($camera, start: $gestureStart) : nil)
+            .modifier(GoalCanvasEdgeDetails(model: model, selected: $selectedEdge))
             .onChange(of: drawn) { fit(box.size, bottomSafeArea: box.safeAreaInsets.bottom) }
             .onChange(of: box.size) { fit(box.size, bottomSafeArea: box.safeAreaInsets.bottom, force: true) }
         }
@@ -375,6 +384,11 @@ struct HierarchyCanvas: View {
                         }
                     }
                     .offset(x: at.x, y: at.y)
+            }
+            if interactive && model.showTimeSplit {
+                EdgeShareLabels(hits: model.hierarchyEdgeHits(), model: model) { hit in
+                    selectedEdge = SelectedEdge(hit: hit, anchor: hit.screenLabel(camera))
+                }
             }
         }
         .frame(width: flowSize.width, height: flowSize.height, alignment: .topLeading)

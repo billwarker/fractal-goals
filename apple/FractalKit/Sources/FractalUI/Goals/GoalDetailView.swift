@@ -332,7 +332,7 @@ struct GoalDetailView: View {
                 .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Color(hex: color), lineWidth: SidePaneWeb.hairline))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(BareButtonStyle())
     }
 
     /// Runs an online action, showing its failure.
@@ -375,14 +375,14 @@ struct GoalDetailView: View {
                 let parentGoal = model.goal ?? [:]
                 HStack(spacing: Metric.spacing("sm")) {
                     FGSmartBadge(met: flow.smart, color: color)
-                    Text("+ Create").font(Metric.font("sm", weight: .bold)).foregroundStyle(Palette.success).fixedSize()
+                    FGText("+ Create", size: .sm, tone: .success, weight: .bold).fixedSize()
                     HStack(spacing: Metric.spacing("xs")) {
-                        Text("under").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                        FGText("under", size: .xs, tone: .muted)
                         GoalIcon(shape: levels.icon(for: parentGoal), color: Color(hex: levels.color(for: parentGoal, dark: dark)),
                                  secondaryColor: Color(hex: levels.secondaryColor(for: parentGoal, dark: dark)),
                                  isSmart: model.isSmart, size: Self.parentIconSize)
                             .frame(width: Self.parentIconSize, height: Self.parentIconSize)
-                        Text(model.name).font(Metric.font("xs", weight: .bold)).foregroundStyle(Palette.textPrimary)
+                        FGText(model.name, size: .xs, weight: .bold)
                             .lineLimit(1).truncationMode(.tail)
                     }
                 }
@@ -743,8 +743,9 @@ struct GoalDetailView: View {
         footerRow {
             footerButton("Cancel", color: color, filled: false) { screen = .goal }
             if screen == .sequence, let primary = sequencePrimary {
-                footerButton(primary.label, color: color, filled: true, action: primary.action)
-                    .disabled(!primary.enabled).opacity(primary.enabled ? 1 : 0.55)
+                // An outline that can still be read until it can be pressed.
+                footerButton(primary.label, color: color, filled: primary.enabled, ink: primary.enabled ? nil : Palette.textSecondary, action: primary.action)
+                    .disabled(!primary.enabled)
             } else if screen == .delete, let primary = deletePrimary {
                 // .footerDangerButton: filled once it can be pressed, an outline that can still be read until then.
                 Button(action: primary.action) {
@@ -759,7 +760,7 @@ struct GoalDetailView: View {
                                           lineWidth: SidePaneWeb.hairline))
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(BareButtonStyle())
                 .disabled(!primary.enabled)
             }
         }
@@ -773,18 +774,18 @@ struct GoalDetailView: View {
             .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
     }
 
-    private func footerButton(_ title: String, color: String, filled: Bool, action: @escaping () -> Void) -> some View {
+    private func footerButton(_ title: String, color: String, filled: Bool, ink: ThemeColor? = nil, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             // .editFooterSaveButton: filled with the accent, its text readable on it.
             Text(title).font(Metric.font("sm", weight: .heavy))
-                .foregroundStyle(filled ? AnyShapeStyle(Color(hex: ThemeColors.textColor(on: color))) : AnyShapeStyle(Palette.textPrimary))
+                .foregroundStyle(filled ? AnyShapeStyle(Color(hex: ThemeColors.textColor(on: color))) : AnyShapeStyle(ink ?? Palette.textPrimary))
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, minHeight: Self.footerButtonHeight)
                 .background(filled ? AnyShapeStyle(Color(hex: color)) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                 .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Color(hex: color), lineWidth: 1))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(BareButtonStyle())
     }
 
     private func footerButton(_ title: String, color: String, action: @escaping () -> Void) -> some View {

@@ -5,7 +5,7 @@ import { fractalApi } from '../utils/api';
 import notify from '../utils/notify';
 import { queryKeys } from './queryKeys';
 import { mergeUniqueIds } from '../utils/sessionGoalScope';
-import { invalidateOnboardingProgress } from '../utils/queryInvalidation';
+import { invalidateGoalActivityReadModels, invalidateOnboardingProgress } from '../utils/queryInvalidation';
 import { logError } from '../utils/logger';
 
 export function normalizeGoalIds(goalIds) {
@@ -56,7 +56,6 @@ export function patchActivityGoalAssociationCache(queryClient, {
 export function invalidateActivityGoalAssociationQueries(queryClient, {
     rootId,
     sessionId = null,
-    goalId = null,
 }) {
     if (!queryClient || !rootId) return Promise.resolve();
 
@@ -88,12 +87,8 @@ export function invalidateActivityGoalAssociationQueries(queryClient, {
         );
     }
 
-    if (goalId) {
-        invalidations.push(
-            queryClient.invalidateQueries({ queryKey: queryKeys.goalActivities(rootId, goalId) }),
-            queryClient.invalidateQueries({ queryKey: queryKeys.goalActivityGroups(rootId, goalId) })
-        );
-    }
+    // Every goal's list, not just `goalId`'s: the activity rolls up to all its new goals' ancestors.
+    invalidations.push(invalidateGoalActivityReadModels(queryClient, rootId, queryKeys));
 
     return Promise.all(invalidations);
 }

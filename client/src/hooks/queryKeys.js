@@ -82,6 +82,8 @@ export const queryKeys = {
     fractals: (userId = null) => userId ? ['fractals', userId] : ['fractals'],
     goalActivities: (rootId, goalId) => ['goalActivities', rootId, goalId],
     goalActivitiesRoot: (rootId) => ['goalActivities', rootId],
+    // Under goalActivities so every catalog invalidation refreshes it too.
+    goalOneOffActivities: (rootId, goalId) => ['goalActivities', rootId, goalId, 'one-off'],
     goalActivityGroups: (rootId, goalId) => ['goalActivityGroups', rootId, goalId],
     goalActivityGroupsRoot: (rootId) => ['goalActivityGroups', rootId],
     goalInstanceLinkedActivities: (rootId, goalId) => ['goalInstanceLinks', rootId, goalId],
@@ -167,6 +169,9 @@ export const queryKeys = {
     sessionsEvidenceGoalsRoot: (rootId) => ['sessions', rootId, 'evidence-goals'],
     sessionsEvidenceGoals: (rootId, days) => ['sessions', rootId, 'evidence-goals', days],
     sessionsFlowtreeMetricsRoot: (rootId) => ['sessions', rootId, 'flowtree-metrics'],
+    // Under ['sessions', rootId] so every session write refreshes the FlowTree's time split.
+    goalTimeStatsRoot: (rootId) => ['sessions', rootId, 'goal-time-stats'],
+    goalTimeStats: (rootId, days) => ['sessions', rootId, 'goal-time-stats', days],
     sessionsFlowtreeMetrics: (rootId, goalIds = [], days) => ['sessions', rootId, 'flowtree-metrics', goalIds, days],
     sessionsSearch: (rootId, filters = {}) => ['sessions', rootId, 'search', filters],
     sessionsHeatmap: (rootId, filters = {}) => ['sessions', rootId, 'heatmap', filters],

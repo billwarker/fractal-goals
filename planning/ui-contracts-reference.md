@@ -519,3 +519,42 @@ notes.
 Within a session group, consecutive notes on the same activity instance share one activity header (name,
 note count, the instance's values); the notes beneath show only their time, set ("Set #2"), that set's
 values and text. A lone note on an instance keeps its own header and links.
+
+## FlowTree time split and edge details
+
+(planning/inheritance-and-flowtree-time-2026-12.md)
+
+- Each parent→child edge carries the child's share of its siblings' activity time, from
+  `GET /api/<root>/goals/time-stats` (`services/goal_time_stats.py`). An instance counts in full for every
+  goal it reaches, so a share is of the siblings' summed time, not of the parent's. Shares are over every
+  child, so filters never move them. Only-children and branches with no time show no label.
+- The window is the fractal's evidence window (`active_goal_window_days`), or all time with
+  "Time split over all time". "Show time split" (on by default) turns labels and details off. Both are
+  view settings, saved with the other FlowTree filters.
+- The share is a dot on the edge, in the edge's colour (no ring), and the number beside
+  it in plain text, never in a pill. On a tree line the dot sits at the middle and the number above it, on the
+  side the line leaves clear (towards the child). In the hierarchy the dot sits where the child's branch leaves
+  the parent's trunk, and the number sits just above the branch.
+- Only the dot (and its number) takes the pointer; edges take none. Hovering it shows the details beneath it: the
+  child's time in the window, its share of the parent's branch, and its last activity (all time, timed as the goal
+  timeline times it). Clicking or tapping pins them until the next tap elsewhere or Escape. On touch screens the
+  dot's hit area grows to a finger's width.
+- The dots are buttons named "Time split for <child>: <share> of <parent>'s activity time". The iPhone matches:
+  dots in layout points (scaling with the zoom), and tapping one opens FlowTreeEdgeStatsCard in an `.fgDropdown`.
+- Wording lives in `components/flowTree/flowTreeTimeStats.js`, ported by `GoalTimeStats.swift` and pinned by
+  `tests/fixtures/flow_tree_time_stats_cases.json`.
+
+## Goal Details activity sources
+
+- `GET …/goals/<id>/activities` lists each entry's `sources`: `direct`, `own_group`, `descendant`,
+  `descendant_group` (with the child and the group it links), `parent`. `has_direct_link` marks a link row.
+  Saving the goal's links sends only those, so group membership never becomes a row.
+- Captions name where an inherited activity comes from ("↑ via HSPU's Push group", "↑ inherited from 2 child
+  goals"). "Included via linked group" is only for this goal's own groups. A group shown only because a child or
+  the parent tracks its activities reads "Inherited" beside its switch.
+- With `?include=one_off` (Goal Details only), activities reached only through one-off instance links on the goal
+  or a descendant come back as `one_off_only`, listed read-only under "Logged one-off" ("one-off · 3 times, last
+  Dec 12", "one-off · from <child>"). The reusable catalog never includes them.
+- Wording lives in `utils/goalActivitySources.js`, ported by `GoalActivitySources.swift` and pinned by
+  `tests/fixtures/goal_activity_sources_cases.json`.
+

@@ -364,3 +364,28 @@ def test_deleted_instance_preserves_alternative_evidence(authed_client, db_sessi
         response = authed_client.delete(f'/api/{root.id}/sessions/{session.id}/activities/{instances[index].id}')
         assert response.status_code == 200
         assert completed(db_session, goal) is expected
+
+
+@pytest.mark.integration
+def test_goal_details_list_one_off_links_on_the_goal_and_its_ancestors(authed_client, db_session, one_off):
+    """"Logged one-off": a one-off link shows on the goal it was made to and every goal above it, read-only."""
+    root, goal, parent, _, instances = one_off
+    assert authed_client.post(url_for(one_off), json={'goal_id': goal.id}).status_code in (200, 201)
+    activity_id = instances[0].activity_definition_id
+
+    def entry(goal_id):
+        response = authed_client.get(f'/api/{root.id}/goals/{goal_id}/activities', query_string={'include': 'one_off'})
+        assert response.status_code == 200, response.get_json()
+        return next(item for item in response.get_json() if item['id'] == activity_id)
+
+    on_goal = entry(goal.id)
+    assert on_goal['one_off_only'] is True
+    assert on_goal['has_direct_association'] is False and on_goal['has_direct_link'] is False
+    assert on_goal['one_off']['instance_count'] == 1
+    assert [(source['kind'], source['goal_id']) for source in on_goal['sources']] == [('one_off', goal.id)]
+    for ancestor in (parent, root):
+        above = entry(ancestor.id)
+        assert above['one_off_only'] is True
+        assert [(source['kind'], source['goal_id']) for source in above['sources']] == [('one_off_descendant', goal.id)]
+    # The reusable catalog (no `include`) never lists it.
+    assert authed_client.get(f'/api/{root.id}/goals/{goal.id}/activities').get_json() == []

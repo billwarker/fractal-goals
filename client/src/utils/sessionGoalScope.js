@@ -7,18 +7,34 @@ export function mergeUniqueIds(existing = [], additions = []) {
     ].filter(Boolean).map((id) => String(id))));
 }
 
-export function getCurrentSessionInstanceIds(localSessionData) {
+/** A circuit run's activity instances: each slot's (activities with sets) and each round member's. */
+function circuitRunInstanceIds(run) {
+    if (!run) return [];
+    return [
+        ...(run.slots || []).map((slot) => slot?.activity_instance_id),
+        ...(run.rounds || []).flatMap((round) => (round?.members || []).map((member) => member?.activity_instance_id)),
+    ];
+}
+
+/**
+ * The activity instances the session's sections show, circuit members included: a section lists a
+ * circuit as one item, and its members live on the run.
+ */
+export function getCurrentSessionInstanceIds(localSessionData, circuitRuns = []) {
     if (!localSessionData || !Array.isArray(localSessionData.sections)) {
         return null;
     }
+    const runById = new Map((Array.isArray(circuitRuns) ? circuitRuns : []).map((run) => [String(run?.id), run]));
 
     return new Set(
         localSessionData.sections
             .flatMap((section) => {
                 if (Array.isArray(section?.items)) {
-                    return section.items
-                        .filter((item) => item?.type === 'activity')
-                        .map((item) => item.activity_instance_id);
+                    return section.items.flatMap((item) => {
+                        if (item?.type === 'activity') return [item.activity_instance_id];
+                        if (item?.type === 'circuit') return circuitRunInstanceIds(runById.get(String(item.circuit_run_id)));
+                        return [];
+                    });
                 }
                 return section?.activity_ids || [];
             })
@@ -27,21 +43,26 @@ export function getCurrentSessionInstanceIds(localSessionData) {
     );
 }
 
+/** The live instances the session's sections show (all live ones when sections aren't loaded). */
+export function getCurrentSessionInstances({ activityInstances, localSessionData, circuitRuns }) {
+    const currentSessionInstanceIds = getCurrentSessionInstanceIds(localSessionData, circuitRuns);
+    return (Array.isArray(activityInstances) ? activityInstances : []).filter((instance) => (
+        instance
+        && !instance.deleted_at
+        && (!currentSessionInstanceIds || currentSessionInstanceIds.has(String(instance.id)))
+    ));
+}
+
 export function getCurrentSessionActivityDefIds({
     activityInstances,
     localSessionData,
+    circuitRuns,
     sessionGoalsView,
 }) {
-    const currentSessionInstanceIds = getCurrentSessionInstanceIds(localSessionData);
-
     if (Array.isArray(activityInstances)) {
         return new Set(
-            activityInstances
-                .filter((instance) => (
-                    !currentSessionInstanceIds
-                    || currentSessionInstanceIds.has(String(instance?.id))
-                ))
-                .map((instance) => instance?.activity_definition_id || instance?.activity_id)
+            getCurrentSessionInstances({ activityInstances, localSessionData, circuitRuns })
+                .map((instance) => instance.activity_definition_id || instance.activity_id)
                 .filter(Boolean)
                 .map((activityId) => String(activityId))
         );

@@ -96,6 +96,8 @@ function GoalsViewToggle({ goalsViewMode, onChange, className = '' }) {
     );
 }
 
+const timeSplitTooltip = "Each line shows its goal's share of the activity time among its siblings. Hover or tap a line for its time and last activity.";
+
 export default function FlowTreeOptionsPane({
     isMobile,
     isMinimized,
@@ -172,6 +174,20 @@ export default function FlowTreeOptionsPane({
                     label="Show metrics overlay"
                     checked={viewSettings.showMetricsOverlay}
                     onChange={onToggleViewSetting('showMetricsOverlay')}
+                />
+            )}
+            <Checkbox
+                className={checkClassName}
+                label={<span title={timeSplitTooltip}>Show time split</span>}
+                checked={viewSettings.showTimeSplit !== false}
+                onChange={onToggleViewSetting('showTimeSplit')}
+            />
+            {viewSettings.showTimeSplit !== false && (
+                <Checkbox
+                    className={checkClassName}
+                    label="Time split over all time"
+                    checked={Boolean(viewSettings.timeSplitAllTime)}
+                    onChange={onToggleViewSetting('timeSplitAllTime')}
                 />
             )}
         </>

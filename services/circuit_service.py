@@ -225,14 +225,27 @@ class CircuitService:
         return circuit_round
 
     def _attach_member_goals(self, session, definition, root_id):
-        """Attach the union of member activity goals; circuits own no goal links."""
+        """Attach the union of member activities' effective goals; circuits own no goal links.
+
+        Effective goals are the ones a template session's scope uses (services/effective_goal_activities.py):
+        direct and group links (subgroups included) and every ancestor they roll up to, so a circuit added
+        mid-session scopes the same goals as one planned in the template.
+        """
+        from services.effective_goal_activities import resolve_effective_goals_by_activity
+        from services.goal_loading import load_fractal_goals_for_serialization
         from services.goal_type_utils import get_canonical_goal_type
         from services.session_activity_service import SessionActivityService
 
+        activity_ids = {slot.activity_definition_id for slot in definition.slots if slot.activity_definition_id}
+        if not activity_ids:
+            return
+        goals_by_id = load_fractal_goals_for_serialization(
+            self.db_session, root_id, include_group_activities=True, with_review_dates=False,
+        )
         goals = {
             goal.id: goal
-            for slot in definition.slots
-            for goal in (slot.activity_definition.associated_goals or [])
+            for member_goals in resolve_effective_goals_by_activity(goals_by_id, activity_ids).values()
+            for goal in member_goals
             if not goal.deleted_at and goal.root_id == root_id
         }
         if not goals:

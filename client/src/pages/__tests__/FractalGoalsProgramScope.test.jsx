@@ -70,6 +70,7 @@ vi.mock('../../hooks/useActivityQueries', () => ({
 vi.mock('../../hooks/useSessionQueries', () => ({
     useFlowTreeEvidence: () => ({ data: { goal_ids: [] }, isLoading: false }),
     useFlowtreeSessionMetrics: () => ({ data: null }),
+    useGoalTimeStats: () => ({ data: null }),
 }));
 vi.mock('../../hooks/useProgramQueries', () => ({ usePrograms: () => ({ programs, isLoading: false }) }));
 vi.mock('../../hooks/usePageSurfaceQueries', () => ({

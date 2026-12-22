@@ -155,6 +155,8 @@ struct CompletionConditionEditor: View {
     let errors: [String: String]
     var eligibleActivityIds: Set<String>? = nil
     var onJumpToActivities: (() -> Void)? = nil
+    /// The goal's colour, around "← Associate activities".
+    var accentColor: String? = nil
 
     static let hints = ["activity_threshold": "Completes on its own when your logged activity reaches the threshold.",
                         "children": "Completes on its own when every child goal is complete.",
@@ -181,18 +183,26 @@ struct CompletionConditionEditor: View {
                 .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             if values.completionCondition == "activity_threshold" {
                 if choices.isEmpty {
+                    // .emptyThresholdCard
                     VStack(spacing: Metric.spacing("sm")) {
-                        FGText("No activities associated yet", size: .sm, weight: .bold)
-                        FGText("Associate at least one activity to configure an activity threshold for this goal.", size: .xs, tone: .muted)
+                        FGText("No activities associated yet", size: .md, weight: .semibold)
+                        FGText("Link at least one activity to this goal so you can configure an automatic completion threshold.", size: .sm, tone: .secondary)
                             .multilineTextAlignment(.center)
                         if let onJumpToActivities {
-                            Button("← Associate activities", action: onJumpToActivities)
-                                .buttonStyle(.fg(.secondary, size: .sm))
-                                .padding(.top, Metric.spacing("2xs"))
+                            Button(action: onJumpToActivities) {
+                                FGText("← Associate activities", size: .sm, weight: .semibold)
+                                    .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, Metric.spacing("md"))
+                                    .background(ThemeColor("color-bg-surface"), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
+                                        .strokeBorder(accentColor.map { AnyShapeStyle(Color(hex: $0)) } ?? AnyShapeStyle(Palette.brand), lineWidth: SidePaneWeb.hairline))
+                                    .contentShape(Rectangle().inset(by: -Metric.spacing("xs")))
+                            }
+                            .buttonStyle(BareButtonStyle())
+                            .padding(.top, Metric.spacing("xs"))
                         }
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(Metric.spacing("xl"))
+                    .padding(.vertical, Metric.spacing("2xl")).padding(.horizontal, Metric.spacing("lg"))
                     .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
                     .overlay(RoundedRectangle(cornerRadius: Metric.radius("md"))
                         .strokeBorder(Palette.border, style: StrokeStyle(lineWidth: SidePaneWeb.hairline, dash: SequenceWeb.dash)))
