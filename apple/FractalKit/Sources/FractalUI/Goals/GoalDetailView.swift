@@ -107,7 +107,8 @@ struct GoalDetailView: View {
                 // The footer steps aside while the keyboard is up (the field being typed in has the room), except
                 // the Notes tab's composer, which is that field.
                 if !KeyboardAssist.shared.visible || (screen == .goal && model.tab == .notes) {
-                    footerFor(color: color)
+                    // Deleting closes the panel, so its toast doesn't wait above a footer on its way out.
+                    footerFor(color: color).raisesToast(screen != .delete)
                 }
             }
         }
