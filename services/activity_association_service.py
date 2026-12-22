@@ -1,5 +1,7 @@
 from models import (
+    COMPLETION_CONDITION_ACTIVITY_THRESHOLD,
     ActivityDefinition,
+    ActivityGroup,
     Goal,
     activity_goal_associations,
     validate_root_goal,
@@ -12,12 +14,14 @@ from services._completion_context import _emit_pending_events
 from services.events import Event, Events, event_bus
 from services.effective_goal_activities import resolve_effective_activity_entries
 from services.goal_activity_group_links import (
+    GroupLinkChange,
     current_group_ids,
     live_group,
     lock_root,
     reconcile_group_link_conditions,
     set_goal_activity_groups,
 )
+from services.goal_condition_evidence import associated_goal_ids
 from services.goal_loading import load_fractal_goals_for_serialization
 from services.instance_goal_evidence import load_instance_linked_activities
 from services._serialize_common import format_utc
@@ -161,27 +165,36 @@ class ActivityAssociationService:
 
         return {"message": "Goal association removed"}, None, 200
 
-    def set_goal_associations_batch(
-        self, root_id, goal_id, current_user_id, activity_ids, group_ids
-    ) -> ServiceResult[JsonDict]:
-        if not isinstance(activity_ids, list) or not isinstance(group_ids, list):
-            return None, "activity_ids and group_ids must be lists", 400
-        activity_ids = normalize_id_list(activity_ids)
-        group_ids = normalize_id_list(group_ids)
-        _, error = self._validate_owned_root(root_id, current_user_id)
-        if error:
-            return None, *error
-        lock_root(self.db_session, root_id)
+    def unknown_association_ids(self, root_id, activity_ids, group_ids) -> str | None:
+        """'activity_ids' or 'group_ids' when that list names something that isn't live in this fractal."""
+        for field, model, ids in (
+            ('activity_ids', ActivityDefinition, activity_ids), ('group_ids', ActivityGroup, group_ids),
+        ):
+            if ids and self.db_session.query(model.id).filter(
+                model.root_id == root_id, model.id.in_(ids), model.deleted_at.is_(None),
+            ).count() != len(set(ids)):
+                return field
+        return None
 
-        goals_by_id = load_fractal_goals_for_serialization(
-            self.db_session,
-            root_id,
-            include_group_activities=True,
-        )
-        goal = goals_by_id.get(goal_id)
-        if not goal:
-            return None, "Goal not found", 404
+    def _condition_activity_losing_its_link(self, root_id, goal, activity_ids, group_ids):
+        """The goal's threshold activity, if this new set would stop counting it for the goal."""
+        if goal.completion_condition != COMPLETION_CONDITION_ACTIVITY_THRESHOLD or goal.condition is None:
+            return None
+        activity_id = goal.condition.activity_definition_id
+        if activity_id in activity_ids or goal.id not in associated_goal_ids(self.db_session, activity_id, {goal.id}):
+            return None
+        if goal.inherit_parent_activities and goal.parent_id and associated_goal_ids(
+            self.db_session, activity_id, {goal.parent_id},
+        ):
+            return None
+        activity = self.db_session.get(ActivityDefinition, activity_id)
+        if activity is None or activity.deleted_at or activity.group_id in group_ids:
+            return None
+        return activity
 
+    def write_goal_associations(self, root_id, goal, activity_ids, group_ids) -> tuple[set, set, GroupLinkChange]:
+        """Make these the goal's whole set of activities and groups. The caller holds the root lock and commits."""
+        goal_id = goal.id
         valid_activities = self.db_session.query(ActivityDefinition.id).filter(
             ActivityDefinition.root_id == root_id,
             ActivityDefinition.id.in_(activity_ids),
@@ -241,6 +254,40 @@ class ActivityAssociationService:
                     action=action,
                     occurred_at=activity_delta.occurred_at,
                 )
+
+        return valid_activity_ids, valid_group_ids, group_change
+
+    def set_goal_associations_batch(
+        self, root_id, goal_id, current_user_id, activity_ids, group_ids
+    ) -> ServiceResult[JsonDict]:
+        if not isinstance(activity_ids, list) or not isinstance(group_ids, list):
+            return None, "activity_ids and group_ids must be lists", 400
+        activity_ids = normalize_id_list(activity_ids)
+        group_ids = normalize_id_list(group_ids)
+        _, error = self._validate_owned_root(root_id, current_user_id)
+        if error:
+            return None, *error
+        lock_root(self.db_session, root_id)
+
+        goals_by_id = load_fractal_goals_for_serialization(
+            self.db_session,
+            root_id,
+            include_group_activities=True,
+        )
+        goal = goals_by_id.get(goal_id)
+        if not goal:
+            return None, "Goal not found", 404
+
+        still_needed = self._condition_activity_losing_its_link(root_id, goal, activity_ids, group_ids)
+        if still_needed is not None:
+            return None, {
+                "error": f"\"{still_needed.name}\" decides when this goal completes. "
+                         "Change how the goal completes before removing it.",
+                "code": "condition_activity_required", "field": "activity_ids", "activity_id": still_needed.id,
+            }, 409
+        valid_activity_ids, valid_group_ids, group_change = self.write_goal_associations(
+            root_id, goal, activity_ids, group_ids,
+        )
 
         pending_events = []
         if group_change.changed:

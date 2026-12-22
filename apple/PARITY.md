@@ -170,6 +170,7 @@ Before building or changing an iPhone screen or overlay:
 | `manage-activities` | in progress | Activities |
 | `manage-templates` | in progress | Templates |
 | `flowtree-edge-stats` | in progress | Goals |
+| `goal-create-sequence` | in progress | Goals |
 
 ## Screens
 
@@ -233,6 +234,9 @@ From `pages/FractalGoals.jsx`, `FlowTree.jsx` and `components/flowTree/` at phon
 - [x] Description media, the expanded chart, setting a goal from a chart, editing a past review
 - [x] Goal links from Sessions and Notes (`/goals?goal=`) open native Goal Detail
 - [x] Adding a child goal from the tree
+- [x] Creating a goal in the web's four steps (Details, Activities, Completion, Sequence), saved with its links and sequence as one queued change (offline too); a refused field opens its step; the discard prompt; the form's rules from `goal_create_rule_cases.json`, `goal_create_sequence_cases.json` and `goal_smart_draft_cases.json`. Recipes `goals.create.*`
+- [x] Deleting a goal: totals and names from the server's preview, not offered on the root, Undo in the toast. Recipes `goals.detail.delete*`
+- [ ] The "Outside program" badge on goals in the sequence views
 - [x] Scoping to a program
 - [x] ASK AI in the header, when the agent is on
 - [x] Time split: each edge's share of its siblings' activity time (GoalTimeStats, `flow_tree_time_stats_cases.json`), "Show time split" / "Time split over all time"

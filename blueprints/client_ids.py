@@ -1,7 +1,7 @@
 import re
 from functools import wraps
 
-from flask import jsonify, request
+from flask import g, jsonify, request
 
 from blueprints.api_utils import get_db_session
 from models import Goal, ProgramBlock, ProgramDay, Program
@@ -15,6 +15,19 @@ def _owned_by(db, row, user_id) -> bool:
         row = db.get(Program, row.program_id)
     root = db.get(Goal, row.root_id) if row is not None else None
     return root is not None and root.owner_id == user_id
+
+
+def _taken(db, row, user_id):
+    # A replay past the idempotency window: the device can treat its create as done.
+    owned = _owned_by(db, row, user_id)
+    db.rollback()
+    return jsonify({'error': 'That id is already in use', 'code': 'client_id_taken', 'already_created': owned}), 409
+
+
+def client_id_taken_response(db, model, entity_id, user_id):
+    """The same answer for a create that lost a race for its id; None when the id is free."""
+    row = db.get(model, entity_id) if entity_id else None
+    return _taken(db, row, user_id) if row is not None else None
 
 
 def accepts_client_id(model):
@@ -35,13 +48,9 @@ def accepts_client_id(model):
             db = get_db_session()
             existing = db.get(model, entity_id)
             if existing is not None:
-                # A replay past the idempotency window: the device can treat its create as done.
-                owned = _owned_by(db, existing, current_user.id)
-                db.rollback()
-                return jsonify({
-                    'error': 'That id is already in use', 'code': 'client_id_taken', 'already_created': owned,
-                }), 409
+                return _taken(db, existing, current_user.id)
             set_client_id(model, entity_id)
+            g.client_id = entity_id
             try:
                 return handler(current_user, *args, **kwargs)
             finally:

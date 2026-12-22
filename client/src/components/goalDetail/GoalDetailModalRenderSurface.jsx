@@ -2,19 +2,18 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 
 import { prepareActivityDefinitionCopy, prepareActivityDefinitionDraft } from '../../utils/activityBuilder';
 import { getProgramsAffectedByGoalCompletion } from '../../utils/goalCompletionPrograms';
-import { getTypeDisplayName } from '../../utils/goalHelpers';
 import { findGoalNodeById } from '../../utils/goalNodeModel';
 import { getGoalCompletionCondition, getGoalCondition } from '../../utils/goalConditions';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { useAttachmentDraft } from '../../hooks/useAttachmentDraft';
 import { useSequenceCompletionChoice } from '../../hooks/useGoalSequenceQueries';
 import notify from '../../utils/notify';
-import Button from '../atoms/Button';
-import CloseButton from '../atoms/CloseButton';
-import GoalIcon from '../atoms/GoalIcon';
+import ConfirmationModal from '../ConfirmationModal';
 import ModalBackdrop from '../atoms/ModalBackdrop';
 import ViewToggleTabs from '../common/ViewToggleTabs';
 import GoalCompletionModal from '../goals/GoalCompletionModal';
+import GoalCreateFlow from '../goals/GoalCreateFlow';
+import GoalCreateStepper from '../goals/GoalCreateStepper';
 import GoalEditForm from '../goals/GoalEditForm';
 import GoalHeader from '../goals/GoalHeader';
 import GoalUncompletionModal from '../goals/GoalUncompletionModal';
@@ -67,9 +66,12 @@ function GoalDetailModalRenderSurface({
     conditionErrors,
     conditionSnapshot,
     contentScrollRef,
+    createFlow,
     deadline,
     description,
     descriptionAttachments,
+    draftSequence = null,
+    setDraftSequence,
     displayGoalColor,
     displayGoalSecondaryColor,
     displayMode,
@@ -113,10 +115,10 @@ function GoalDetailModalRenderSurface({
     localCompletedAt,
     mode,
     name,
-    needsLevelPicker,
     onDelete,
     onGoalSelect,
     onSequencingChange,
+    onDeletePreviewChange,
     chartExpansion,
     programScope,
     onMobileCollapse,
@@ -124,7 +126,6 @@ function GoalDetailModalRenderSurface({
     parentGoal,
     parentGoalColor,
     parentGoalName,
-    parentType,
     persistAssociations,
     portalTarget,
     overlayClassName,
@@ -142,7 +143,6 @@ function GoalDetailModalRenderSurface({
     registerActivitiesAssociateCancelAction,
     registerActivityPickerFooterActions,
     rootId,
-    selectedChildType,
     setActivityBuilderReturnView,
     setActivityBuilderTemplate,
     setActivityGroups,
@@ -236,62 +236,38 @@ function GoalDetailModalRenderSurface({
         }
     }, [viewState, resetCompletionAttachments]);
 
-    const renderLevelPicker = () => (
-        <div className={styles.levelPickerContainer}>
-            <div className={styles.levelPickerHeader}>
-                <CloseButton
-                    onClick={handleClose}
-                    className={styles.levelPickerClose}
-                    size={20}
-                />
-            </div>
-            <p className={styles.levelPickerPrompt}>
-                What level of goal do you want to create under{' '}
-                <strong
-                    className={styles.levelPickerParentName}
-                    style={{ '--level-picker-accent': getGoalColor(parentType) }}
-                >
-                    {parentGoal?.attributes?.name || parentGoal?.name}
-                </strong>?
-            </p>
-            <div className={styles.levelPickerGrid}>
-                {validChildTypes.map((type) => {
-                    const color = getGoalColor(type);
-                    const secondaryColor = getGoalSecondaryColor(type);
-                    const icon = getGoalIcon(type);
-                    return (
-                        <Button
-                            unstyled
-                            key={type}
-                            className={styles.levelPickerOption}
-                            style={{ '--level-picker-accent': color }}
-                            onClick={() => setSelectedChildType(type)}
-                        >
-                            <GoalIcon
-                                shape={icon}
-                                color={color}
-                                secondaryColor={secondaryColor}
-                                size={20}
-                                className={styles.levelPickerIcon}
-                            />
-                            {getTypeDisplayName(type)}
-                        </Button>
-                    );
-                })}
-            </div>
-            {onGoalSelect && parentGoal && (
-                <Button
-                    unstyled
-                    onClick={() => onGoalSelect(parentGoal)}
-                    className={styles.levelPickerBack}
-                >
-                    ← Back
-                </Button>
-            )}
-        </div>
-    );
-
+    const createStep = createFlow.step;
     const renderGoalContent = () => {
+        if (mode === 'create') {
+            return (
+                <GoalCreateFlow
+                    step={createStep} onStepChange={createFlow.goToStep}
+                    nextAction={createFlow.nextAction} onNextActionChange={createFlow.setNextAction}
+                    canChainCreate={createFlow.canChain} rootId={rootId}
+                    descriptionRequired={createFlow.descriptionRequired} levelNote={createFlow.levelNote}
+                    capacityMessage={createFlow.capacityMessage} focusRequest={createFlow.focusRequest}
+                    goalType={goalType} goalColor={displayGoalColor} goalSecondaryColor={displayGoalSecondaryColor}
+                    goalIcon={getGoalIcon(goalType)} goalTextColor={displayTextColor} goalIsSmart={goalIsSmart}
+                    getGoalColor={getGoalColor} getGoalSecondaryColor={getGoalSecondaryColor} getGoalIcon={getGoalIcon}
+                    parentGoal={parentGoal} deadlineParentGoal={deadlineParentGoal}
+                    levelConfig={levelConfig} treeData={treeData} programScope={programScope}
+                    validChildTypes={validChildTypes} onLevelChange={setSelectedChildType}
+                    name={name} setName={setName} description={description} setDescription={setDescription}
+                    deadline={deadline} setDeadline={setDeadline} startedAt={startedAt} setStartedAt={setStartedAt}
+                    completionCondition={completionCondition} setCompletionCondition={setCompletionCondition}
+                    conditionDraft={conditionDraft} setConditionDraft={setConditionDraft} conditionErrors={conditionErrors}
+                    activityDefinitions={activityDefinitions} activityGroups={activityGroups} setActivityGroups={setActivityGroups}
+                    associatedActivities={associatedActivities} setAssociatedActivities={setAssociatedActivities}
+                    associatedActivityGroups={associatedActivityGroups} setAssociatedActivityGroups={setAssociatedActivityGroups}
+                    inheritParentActivities={inheritParentActivities} setInheritParentActivities={setInheritParentActivities}
+                    onCreateActivity={handleCreateActivityFromActivities} onCopyActivity={handleCopyActivityFromActivities}
+                    refreshAssociations={refreshAssociations}
+                    pickerMinimized={createFlow.pickerMinimized} onPickerMinimizedChange={createFlow.setPickerMinimized}
+                    draftSequence={draftSequence} onDraftSequenceChange={setDraftSequence} errors={errors}
+                />
+            );
+        }
+
         return (
             <>
                 {isEditing ? (
@@ -303,12 +279,20 @@ function GoalDetailModalRenderSurface({
                         rootId={rootId}
                         goalType={goalType}
                         goalColor={displayGoalColor}
+                        goalSecondaryColor={displayGoalSecondaryColor}
+                        goalIcon={getGoalIcon(goalType)}
+                        goalIsSmart={goalIsSmart}
+                        getGoalColor={getGoalColor}
+                        getGoalSecondaryColor={getGoalSecondaryColor}
+                        getGoalIcon={getGoalIcon}
                         textColor={displayTextColor}
                         parentGoal={parentGoal}
                         parentGoalName={parentGoalName}
                         parentGoalColor={parentGoalColor}
                         deadlineParentGoal={deadlineParentGoal}
                         levelConfig={levelConfig}
+                        treeData={treeData}
+                        programScope={programScope}
                         isCompleted={isCompleted}
                         validChildTypes={validChildTypes}
                         onLevelChange={setSelectedChildType}
@@ -324,9 +308,12 @@ function GoalDetailModalRenderSurface({
                         conditionErrors={conditionErrors}
                         associatedActivities={associatedActivities} setAssociatedActivities={setAssociatedActivities}
                         associatedActivityGroups={associatedActivityGroups} setAssociatedActivityGroups={setAssociatedActivityGroups}
+                        inheritParentActivities={inheritParentActivities}
                         activityDefinitions={activityDefinitions}
                         activityGroups={activityGroups} setActivityGroups={setActivityGroups}
                         setViewState={setViewState}
+                        draftSequence={draftSequence}
+                        onDraftSequenceChange={setDraftSequence}
                         refreshAssociations={refreshAssociations}
                         handleCancel={handleCancel}
                         handleSave={handleSave}
@@ -433,6 +420,7 @@ function GoalDetailModalRenderSurface({
                     rootId={rootId}
                     goalId={goalId}
                     parentGoalId={mode === 'create' ? (parentGoal?.attributes?.id || parentGoal?.id) : (goal?.attributes?.parent_id || goal?.parent_id)}
+                    treeData={treeData}
                     goalName={name}
                     isEditing={true}
                     conditionActivityId={savedConditionActivityId}
@@ -447,6 +435,7 @@ function GoalDetailModalRenderSurface({
                     onRefreshAssociations={refreshAssociations}
                     inheritParentActivities={inheritParentActivities}
                     setInheritParentActivities={setInheritParentActivities}
+                    startInDiscovery={mode === 'create' && associatedActivities.length === 0 && associatedActivityGroups.length === 0}
                     onCreateActivity={(seed) => {
                         setActivityBuilderReturnView('activity-associator');
                         setActivityBuilderTemplate(prepareActivityDefinitionDraft(seed));
@@ -498,6 +487,7 @@ function GoalDetailModalRenderSurface({
                     rootId={rootId}
                     goalId={goalId}
                     parentGoalId={mode === 'create' ? (parentGoal?.attributes?.id || parentGoal?.id) : (goal?.attributes?.parent_id || goal?.parent_id)}
+                    treeData={treeData}
                     goalName={name}
                     isEditing={true}
                     conditionActivityId={savedConditionActivityId}
@@ -508,13 +498,14 @@ function GoalDetailModalRenderSurface({
                     onAssociationFlowChange={setIsActivitiesAssociationMode}
                     registerPickerFooterActions={registerActivityPickerFooterActions}
                     onClose={handleClose}
-                    onSave={persistAssociations}
+                    onSave={mode === 'create' ? undefined : persistAssociations}
                     onRefreshAssociations={refreshAssociations}
                     inheritParentActivities={inheritParentActivities}
                     setInheritParentActivities={setInheritParentActivities}
                     dividerColor={displayGoalColor}
                     goalColor={displayGoalColor}
                     goalTextColor={displayTextColor}
+                    startInDiscovery={mode === 'create' && associatedActivities.length === 0 && associatedActivityGroups.length === 0}
                     onCreateActivity={handleCreateActivityFromActivities}
                     onCopyActivity={handleCopyActivityFromActivities}
                 />
@@ -535,9 +526,8 @@ function GoalDetailModalRenderSurface({
                     setViewState={setViewState}
                     setIsEditing={setIsEditing}
                     onDelete={onDelete}
-                    onClose={handleClose}
-                    displayMode={displayMode}
                     onSequencingChange={onSequencingChange}
+                    onDeletePreviewChange={onDeletePreviewChange}
                     programScope={programScope}
                     registerFooterAction={setSubViewFooterAction}
                 />
@@ -593,16 +583,27 @@ function GoalDetailModalRenderSurface({
                 />
             </Suspense>
         );
-    } else if (needsLevelPicker && selectedChildType === null) {
-        content = renderLevelPicker();
     } else {
         content = renderGoalContent();
     }
 
-    const shouldShowPersistentHeader = (viewState === 'goal' || viewState === 'goal-review' || viewState === 'completion-note' || viewState === 'goal-options' || viewState === 'goal-notes' || viewState === 'goal-timeline' || viewState === 'goal-activities' || viewState === 'complete-confirm' || viewState === 'uncomplete-confirm')
-        && !(needsLevelPicker && selectedChildType === null);
+    const shouldShowPersistentHeader = (viewState === 'goal' || viewState === 'goal-review' || viewState === 'completion-note' || viewState === 'goal-options' || viewState === 'goal-notes' || viewState === 'goal-timeline' || viewState === 'goal-activities' || viewState === 'complete-confirm' || viewState === 'uncomplete-confirm');
     if (shouldShowPersistentHeader) {
-        const headerTabs = mode !== 'create' ? (
+        const headerTabs = mode === 'create' ? (
+            <GoalCreateStepper
+                activeStep={createStep}
+                onStepSelect={createFlow.goToStep}
+                errorSteps={createFlow.errorSteps}
+                goalColor={displayGoalColor}
+                goalTextColor={displayTextColor}
+                stepIndicators={{
+                    details: Boolean(name?.trim()),
+                    activities: associatedActivities.length > 0 || associatedActivityGroups.length > 0 || inheritParentActivities,
+                    completion: completionCondition !== 'manual',
+                    sequence: Boolean(draftSequence?.stepIds?.length >= 2),
+                }}
+            />
+        ) : (
             <ViewToggleTabs
                 items={[
                     { value: 'goal', label: 'Details' },
@@ -618,7 +619,7 @@ function GoalDetailModalRenderSurface({
                     '--view-toggle-panel-bg': 'var(--color-bg-surface)',
                 }}
             />
-        ) : null;
+        );
 
         content = (
             <>
@@ -628,10 +629,14 @@ function GoalDetailModalRenderSurface({
                     goal={goalForSmart}
                     goalType={goalType}
                     goalColor={displayGoalColor}
-                    goalSecondaryColor={mode !== 'create' && (isCompleted || goalIsSmart) ? displayGoalSecondaryColor : null}
+                    goalSecondaryColor={isCompleted || goalIsSmart ? displayGoalSecondaryColor : null}
                     goalIcon={getGoalIcon(goalType)}
-                    goalIsSmart={mode !== 'create' && goalIsSmart}
+                    goalIsSmart={goalIsSmart}
                     parentGoal={parentGoal}
+                    parentGoalColor={parentGoal ? getGoalColor(parentGoal) : null}
+                    parentGoalSecondaryColor={parentGoal ? getGoalSecondaryColor(parentGoal) : null}
+                    parentGoalIcon={parentGoal ? getGoalIcon(parentGoal) : null}
+                    parentGoalIsSmart={Boolean(parentGoal && (parentGoal.is_smart || parentGoal.attributes?.is_smart))}
                     onClose={handleClose}
                     onCollapse={onMobileCollapse}
                     deadline={deadline}
@@ -658,8 +663,7 @@ function GoalDetailModalRenderSurface({
         && !['complete-confirm', 'uncomplete-confirm'].includes(viewState);
     const showCreateFooter = viewState === 'goal'
         && mode === 'create'
-        && isEditing
-        && !(needsLevelPicker && selectedChildType === null);
+        && isEditing;
     const showEditFooter = viewState === 'goal'
         && mode !== 'create'
         && !editLocked
@@ -669,7 +673,6 @@ function GoalDetailModalRenderSurface({
         && !editLocked
         && !isEditing;
     const showActivitiesFooter = viewState === 'goal-activities'
-        && mode !== 'create'
         && !editLocked
         && Boolean(activitiesAssociateAction);
     const showCompletionConfirmFooter = (viewState === 'complete-confirm' || viewState === 'uncomplete-confirm')
@@ -687,6 +690,17 @@ function GoalDetailModalRenderSurface({
             handleQuickGoalNote={handleQuickGoalNote}
             rootId={rootId}
             showCreateFooter={showCreateFooter}
+            createStep={createStep}
+            onCreateStepChange={createFlow.goToStep}
+            createNextAction={createFlow.canChain ? createFlow.nextAction : 'done'}
+            isCreating={createFlow.isCreating}
+            createStepHasContent={
+                createStep === 1
+                    ? (associatedActivities.length > 0 || associatedActivityGroups.length > 0 || inheritParentActivities)
+                    : createStep === 2
+                        ? completionCondition !== 'manual'
+                        : true
+            }
             showEditFooter={showEditFooter}
             handleCancel={handleCancel}
             handleSave={handleSave}
@@ -750,6 +764,7 @@ function GoalDetailModalRenderSurface({
             />
         </Suspense>
     ) : null;
+    const discardPrompt = mode === 'create' ? <ConfirmationModal layer="top" {...createFlow.discard} /> : null;
     if (displayMode === 'panel') {
         return (
             <>
@@ -764,15 +779,14 @@ function GoalDetailModalRenderSurface({
                     )}
                 </div>
                 {activityBuilderModal}
+                {discardPrompt}
             </>
         );
     }
 
-    // Choosing a level is a short question: a dialog, not the full-screen form that follows on a phone.
-    const pickingLevel = needsLevelPicker && selectedChildType === null;
     const modalMarkup = (
         <ModalBackdrop
-            className={`${styles.modalOverlay} ${pickingLevel ? styles.levelPickerOverlay : ''} ${overlayClassName}`}
+            className={`${styles.modalOverlay} ${overlayClassName}`}
             onClose={handleClose}
         >
             <div
@@ -781,7 +795,7 @@ function GoalDetailModalRenderSurface({
                 data-parity-surface="modal"
                 aria-label={mode === 'create' ? 'New goal' : (goal?.attributes?.name || goal?.name || name || 'Goal details')}
                 onClick={(e) => e.stopPropagation()}
-                className={`${styles.modalContent} ${pickingLevel ? styles.levelPickerContent : ''} ${readOnly ? styles.readOnlySurface : ''}`}
+                className={`${styles.modalContent} ${readOnly ? styles.readOnlySurface : ''}`}
                 style={{ '--goal-detail-accent': displayGoalColor }}
             >
                 <div className={styles.modalScrollArea} ref={contentScrollRef} data-tour="goal-detail">
@@ -800,6 +814,7 @@ function GoalDetailModalRenderSurface({
     return (
         <>
             <GoalDetailModalPortal portalTarget={portalTarget}>{modalMarkup}</GoalDetailModalPortal>
+            {discardPrompt}
         </>
     );
 }

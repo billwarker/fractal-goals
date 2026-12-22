@@ -56,6 +56,20 @@ struct OpLogTests {
         #expect(try mirror.entity("goal", id: "g")?.data["name"] == "New")
     }
 
+    @Test(arguments: [
+        ["error": "Validation failed", "details": [["field": "sequence", "message": "Pick a sibling"]]],
+        ["error": "Pick a sibling", "field": "sequence"],
+    ] as [JSONValue])
+    func aRefusalKeepsTheFieldAndItsMessage(answer: JSONValue) async throws {
+        let server = FakeServer { _ in (400, answer) }
+        let log = OpLog(mirror: mirror, api: client(server), clock: ServerClock(), now: { Date() }, random: { 0 })
+        try await log.submit(rename("g", to: "New"))
+        await log.drain()
+        let error = try #require(try await log.ops().first?.lastError)
+        #expect(error.field == "sequence")
+        #expect(error.message == "Pick a sibling")
+    }
+
     @Test func noSignalHoldsEverythingAndKeepsTheChange() async throws {
         let server = FakeServer { _ in throw Offline() }
         let clock = TestClock()

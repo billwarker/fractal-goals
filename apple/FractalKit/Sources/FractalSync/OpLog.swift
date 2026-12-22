@@ -235,8 +235,12 @@ public actor OpLog {
     /// Records a failed send. Returns whether to go on to the next change.
     private func failed(_ op: QueuedOp, _ error: APIError) throws -> Bool {
         let verdict = FailureRules.verdict(error)
-        let described = QueuedOp.StoredError(status: error.status, code: error.code, message: error.message,
-                                             activeSession: FailureRules.isWaitingForSession(error) ? error.details["active_session"] : nil)
+        let details = error.details
+        // A validation error lists what failed; its first entry says more than the summary does.
+        let invalid = details["details"]?.array?.first
+        let described = QueuedOp.StoredError(status: error.status, code: error.code, message: invalid?["message"]?.string ?? error.message,
+                                             activeSession: FailureRules.isWaitingForSession(error) ? details["active_session"] : nil,
+                                             field: invalid?["field"]?.string ?? details["field"]?.string)
         if verdict == .reject {
             try reject(op, described)
             return true

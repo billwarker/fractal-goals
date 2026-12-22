@@ -1,0 +1,412 @@
+{
+  "cases": [
+    {
+      "name": "nothing linked",
+      "rootId": "root",
+      "activityDefinitions": [
+        {
+          "id": "in-linked",
+          "group_id": "linked"
+        },
+        {
+          "id": "in-nested",
+          "group_id": "nested"
+        },
+        {
+          "id": "elsewhere",
+          "group_id": "other"
+        },
+        {
+          "id": "fetched",
+          "group_id": "other"
+        },
+        {
+          "id": "direct",
+          "associated_goal_ids": [
+            "p"
+          ]
+        },
+        {
+          "id": "claimed",
+          "group_id": "claims"
+        },
+        {
+          "id": "loose"
+        }
+      ],
+      "activityGroups": [
+        {
+          "id": "top"
+        },
+        {
+          "id": "linked",
+          "parent_id": "top"
+        },
+        {
+          "id": "nested",
+          "parent_id": "linked"
+        },
+        {
+          "id": "other"
+        },
+        {
+          "id": "claims",
+          "associated_goal_ids": [
+            "p"
+          ]
+        }
+      ],
+      "parentGoalId": "q",
+      "expected": {
+        "activityIds": [],
+        "groupIds": []
+      }
+    },
+    {
+      "name": "the fractal itself has no scope",
+      "rootId": "root",
+      "activityDefinitions": [
+        {
+          "id": "in-linked",
+          "group_id": "linked"
+        },
+        {
+          "id": "in-nested",
+          "group_id": "nested"
+        },
+        {
+          "id": "elsewhere",
+          "group_id": "other"
+        },
+        {
+          "id": "fetched",
+          "group_id": "other"
+        },
+        {
+          "id": "direct",
+          "associated_goal_ids": [
+            "p"
+          ]
+        },
+        {
+          "id": "claimed",
+          "group_id": "claims"
+        },
+        {
+          "id": "loose"
+        }
+      ],
+      "activityGroups": [
+        {
+          "id": "top"
+        },
+        {
+          "id": "linked",
+          "parent_id": "top"
+        },
+        {
+          "id": "nested",
+          "parent_id": "linked"
+        },
+        {
+          "id": "other"
+        },
+        {
+          "id": "claims",
+          "associated_goal_ids": [
+            "p"
+          ]
+        }
+      ],
+      "parentGoalId": "root",
+      "fetchedParentActivities": [
+        {
+          "id": "loose"
+        }
+      ],
+      "expected": {
+        "activityIds": [],
+        "groupIds": []
+      }
+    },
+    {
+      "name": "a linked group brings its subgroups and shows its ancestors",
+      "rootId": "root",
+      "activityDefinitions": [
+        {
+          "id": "in-linked",
+          "group_id": "linked"
+        },
+        {
+          "id": "in-nested",
+          "group_id": "nested"
+        },
+        {
+          "id": "elsewhere",
+          "group_id": "other"
+        },
+        {
+          "id": "fetched",
+          "group_id": "other"
+        },
+        {
+          "id": "direct",
+          "associated_goal_ids": [
+            "p"
+          ]
+        },
+        {
+          "id": "claimed",
+          "group_id": "claims"
+        },
+        {
+          "id": "loose"
+        }
+      ],
+      "activityGroups": [
+        {
+          "id": "top"
+        },
+        {
+          "id": "linked",
+          "parent_id": "top"
+        },
+        {
+          "id": "nested",
+          "parent_id": "linked"
+        },
+        {
+          "id": "other"
+        },
+        {
+          "id": "claims",
+          "associated_goal_ids": [
+            "p"
+          ]
+        }
+      ],
+      "parentGoalId": "q",
+      "fetchedParentGroups": [
+        {
+          "id": "linked"
+        }
+      ],
+      "expected": {
+        "activityIds": [
+          "in-linked",
+          "in-nested"
+        ],
+        "groupIds": [
+          "linked",
+          "nested",
+          "top"
+        ]
+      }
+    },
+    {
+      "name": "activities the server listed",
+      "rootId": "root",
+      "activityDefinitions": [
+        {
+          "id": "in-linked",
+          "group_id": "linked"
+        },
+        {
+          "id": "in-nested",
+          "group_id": "nested"
+        },
+        {
+          "id": "elsewhere",
+          "group_id": "other"
+        },
+        {
+          "id": "fetched",
+          "group_id": "other"
+        },
+        {
+          "id": "direct",
+          "associated_goal_ids": [
+            "p"
+          ]
+        },
+        {
+          "id": "claimed",
+          "group_id": "claims"
+        },
+        {
+          "id": "loose"
+        }
+      ],
+      "activityGroups": [
+        {
+          "id": "top"
+        },
+        {
+          "id": "linked",
+          "parent_id": "top"
+        },
+        {
+          "id": "nested",
+          "parent_id": "linked"
+        },
+        {
+          "id": "other"
+        },
+        {
+          "id": "claims",
+          "associated_goal_ids": [
+            "p"
+          ]
+        }
+      ],
+      "parentGoalId": "q",
+      "fetchedParentActivities": [
+        {
+          "id": "fetched"
+        }
+      ],
+      "expected": {
+        "activityIds": [
+          "fetched"
+        ],
+        "groupIds": [
+          "other"
+        ]
+      }
+    },
+    {
+      "name": "links named by the library itself",
+      "rootId": "root",
+      "activityDefinitions": [
+        {
+          "id": "in-linked",
+          "group_id": "linked"
+        },
+        {
+          "id": "in-nested",
+          "group_id": "nested"
+        },
+        {
+          "id": "elsewhere",
+          "group_id": "other"
+        },
+        {
+          "id": "fetched",
+          "group_id": "other"
+        },
+        {
+          "id": "direct",
+          "associated_goal_ids": [
+            "p"
+          ]
+        },
+        {
+          "id": "claimed",
+          "group_id": "claims"
+        },
+        {
+          "id": "loose"
+        }
+      ],
+      "activityGroups": [
+        {
+          "id": "top"
+        },
+        {
+          "id": "linked",
+          "parent_id": "top"
+        },
+        {
+          "id": "nested",
+          "parent_id": "linked"
+        },
+        {
+          "id": "other"
+        },
+        {
+          "id": "claims",
+          "associated_goal_ids": [
+            "p"
+          ]
+        }
+      ],
+      "parentGoalId": "p",
+      "expected": {
+        "activityIds": [
+          "claimed",
+          "direct"
+        ],
+        "groupIds": [
+          "claims"
+        ]
+      }
+    },
+    {
+      "name": "a group the library no longer has",
+      "rootId": "root",
+      "activityDefinitions": [
+        {
+          "id": "in-linked",
+          "group_id": "linked"
+        },
+        {
+          "id": "in-nested",
+          "group_id": "nested"
+        },
+        {
+          "id": "elsewhere",
+          "group_id": "other"
+        },
+        {
+          "id": "fetched",
+          "group_id": "other"
+        },
+        {
+          "id": "direct",
+          "associated_goal_ids": [
+            "p"
+          ]
+        },
+        {
+          "id": "claimed",
+          "group_id": "claims"
+        },
+        {
+          "id": "loose"
+        }
+      ],
+      "activityGroups": [
+        {
+          "id": "top"
+        },
+        {
+          "id": "linked",
+          "parent_id": "top"
+        },
+        {
+          "id": "nested",
+          "parent_id": "linked"
+        },
+        {
+          "id": "other"
+        },
+        {
+          "id": "claims",
+          "associated_goal_ids": [
+            "p"
+          ]
+        }
+      ],
+      "parentGoalId": "q",
+      "fetchedParentGroups": [
+        {
+          "id": "gone"
+        }
+      ],
+      "expected": {
+        "activityIds": [],
+        "groupIds": []
+      }
+    }
+  ]
+}

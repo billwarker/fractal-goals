@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useGoalLevels } from '../../contexts/GoalLevelsContext';
 import { useGoalSequence, useSequenceTrackMutations } from '../../hooks/useGoalSequenceQueries';
 import usePointerReorder from '../../hooks/usePointerReorder';
-import { findGoalNodeById, getGoalNodeChildren, getGoalNodeId, normalizeGoalNode } from '../../utils/goalNodeModel';
+import { findGoalNodeById, getGoalNodeChildren, getGoalNodeId, getGoalNodeType, normalizeGoalNode } from '../../utils/goalNodeModel';
 import { isSMART } from '../../utils/smartHelpers';
 import Badge from '../atoms/Badge';
 import Button from '../atoms/Button';
@@ -20,10 +20,11 @@ const read = (node, key) => node?.[key] ?? node?.attributes?.[key] ?? null;
 export function sequenceCandidates(treeData, goal, goalId) {
     const parentId = toId(read(goal, 'parent_id'));
     const parent = treeData && parentId ? findGoalNodeById(treeData, parentId) : null;
-    const levelId = read(goal, 'level_id');
+    // By type, as the server does: customising a level gives it a new row, not a new rank.
+    const goalType = getGoalNodeType(goal);
     return getGoalNodeChildren(parent || {})
         .filter((child) => !read(child, 'deleted_at'))
-        .filter((child) => toId(getGoalNodeId(child)) === toId(goalId) || read(child, 'level_id') === levelId)
+        .filter((child) => toId(getGoalNodeId(child)) === toId(goalId) || getGoalNodeType(child) === goalType)
         .map((child) => ({
             id: toId(getGoalNodeId(child)),
             name: child.name ?? child.attributes?.name,

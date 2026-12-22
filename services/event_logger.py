@@ -179,6 +179,7 @@ def _get_event_description(event: Event):
         Events.GOAL_COMPLETED: f"Completed goal: {name}" if name else "Goal completed",
         Events.GOAL_UNCOMPLETED: f"Uncompleted goal: {name}" if name else "Goal uncompleted",
         Events.GOAL_DELETED: f"Deleted goal: {name}" if name else "Deleted goal",
+        Events.GOAL_RESTORED: f"Restored goal: {name}" if name else "Restored goal",
         Events.GOAL_BLOCK_ASSOCIATED: f"Associated goal '{event.data.get('goal_name', 'Unknown')}' to block '{event.data.get('block_name', 'Unknown')}'",
         
         Events.ACTIVITY_INSTANCE_CREATED: f"Started activity: {event.data.get('activity_name', 'Unknown')}",

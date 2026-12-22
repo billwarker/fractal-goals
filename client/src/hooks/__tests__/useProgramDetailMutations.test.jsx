@@ -175,6 +175,7 @@ describe('useProgramDetailMutations', () => {
 
     it('deletes a confirmed goal with the sequence choice, then refreshes and closes the goal editor', async () => {
         const confirmSpy = vi.spyOn(window, 'confirm');
+        deleteGoal.mockResolvedValueOnce({ data: { goal_id: 'goal-1' } });
         const { result } = renderMutations();
 
         await act(async () => {
@@ -186,7 +187,7 @@ describe('useProgramDetailMutations', () => {
         expect(deleteGoal).toHaveBeenCalledWith('root-1', 'goal-1', { beginNext: false });
         expect(callbacks.onGoalEditorClosed).toHaveBeenCalledTimes(1);
         expect(refreshers.programGoals).toHaveBeenCalledTimes(1);
-        expect(notify.success).toHaveBeenCalledWith('Goal deleted');
+        expect(notify.success).toHaveBeenCalledWith('“Goal 1” deleted');
 
         confirmSpy.mockRestore();
     });

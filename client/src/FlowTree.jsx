@@ -78,6 +78,7 @@ const FlowTree = React.forwardRef(({
     programs = EMPTY_ARRAY,
     allowedGoalIds = null,
     focusGoalIds = null,
+    deleteWarningGoalIds = null,
     scopedProgramName = null,
     viewSettings = DEFAULT_VIEW_SETTINGS,
     onNodeClick,
@@ -110,7 +111,8 @@ const FlowTree = React.forwardRef(({
 
     const { nodes: graphNodes, edges: graphEdges, metrics: graphMetrics } = useFlowTreeGraph({
         treeData, onNodeClick, onAddChild, selectedNodeId, viewSettings, evidenceGoalIds,
-        metricsSummary, activities, activityGroups, programs, allowedGoalIds, focusGoalIds, isMobile, layoutMode,
+        metricsSummary, activities, activityGroups, programs, allowedGoalIds, focusGoalIds,
+        deleteWarningGoalIds, isMobile, layoutMode,
         timeStats: viewSettings.showTimeSplit === false ? null : timeStats,
     });
     const [nodes, setNodes, onNodesChange] = useNodesState(graphNodes);
@@ -134,6 +136,10 @@ const FlowTree = React.forwardRef(({
             : null);
     const renderedNodeSignature = useMemo(
         () => nodes.map((node) => node.id).join('|'),
+        [nodes]
+    );
+    const renderedLayoutSignature = useMemo(
+        () => nodes.map((node) => `${node.id}:${Math.round(node.position.x)},${Math.round(node.position.y)}`).join('|'),
         [nodes]
     );
     const graphNodeSignature = useMemo(
@@ -290,7 +296,7 @@ const prefersReducedMotion = () => (
     }, [graphNodeSignature, isMobile, layoutMode, nodes, renderedNodeSignature, rfInstance, scopeTransitionKey, setInitialViewport]);
 
     useEffect(() => {
-        if (rfInstance && nodes.length > 0 && isVisible) {
+        if (rfInstance && renderedLayoutSignature && isVisible) {
             if (skipNextVisibleFitViewRef.current) {
                 skipNextVisibleFitViewRef.current = false;
                 return undefined;
@@ -301,7 +307,7 @@ const prefersReducedMotion = () => (
             return () => cancelAnimationFrame(frameId);
         }
         return undefined;
-    }, [nodes, rfInstance, isVisible, setInitialViewport]);
+    }, [renderedLayoutSignature, rfInstance, isVisible, setInitialViewport]);
 
     useEffect(() => {
         if (rfInstance) {

@@ -95,7 +95,6 @@ struct GoalCanvasEdgeDetails: ViewModifier {
             .overlay(alignment: .topLeading) {
                 Color.clear
                     .frame(width: .zero, height: .zero)
-                    .position(selected?.anchor ?? .zero)
                     .fgDropdown(isPresented: Binding(get: { selected != nil }, set: { if !$0 { selected = nil } }),
                                 hug: true, align: .center) {
                         if let selected, let share = model.timeShares[selected.hit.id] {
@@ -105,6 +104,8 @@ struct GoalCanvasEdgeDetails: ViewModifier {
                                 windowDays: model.timeWindowDays))
                         }
                     }
+                    // After the dropdown: `.position` makes a view fill its parent, which would be its anchor.
+                    .position(selected?.anchor ?? .zero)
                     .allowsHitTesting(false)
             }
     }

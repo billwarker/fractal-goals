@@ -1,18 +1,23 @@
 import React from 'react';
 
 import Button from '../atoms/Button';
+import ChevronIcon from '../atoms/ChevronIcon';
 import CloseButton from '../atoms/CloseButton';
 import styles from './ActivityPicker.module.css';
 
 
 export default function ActivityPickerHeader({
     headerLeading,
+    headerActions = null,
     displayTitle,
     subtitle,
     isCopyMode,
     copyModeDescription = 'select an existing activity definition to duplicate into a new one.',
     showBackButton,
     onBack,
+    collapsible = false,
+    isMinimized = false,
+    onToggleMinimized,
     showCloseButton,
     onClose,
 }) {
@@ -31,9 +36,23 @@ export default function ActivityPickerHeader({
                 </div>
             )}
             <div className={styles.headerActions}>
+                {headerActions}
                 {showBackButton && (
                     <Button type="button" size="sm" variant="secondary" onClick={onBack}>
                         ← Back
+                    </Button>
+                )}
+                {collapsible && onToggleMinimized && (
+                    <Button
+                        unstyled
+                        type="button"
+                        className={styles.collapseButton}
+                        aria-expanded={!isMinimized}
+                        aria-label={isMinimized ? 'Expand activity selector' : 'Minimize activity selector'}
+                        title={isMinimized ? 'Expand activity selector' : 'Minimize activity selector'}
+                        onClick={onToggleMinimized}
+                    >
+                        <ChevronIcon size={16} direction={isMinimized ? 'down' : 'up'} />
                     </Button>
                 )}
                 {showCloseButton && onClose && (

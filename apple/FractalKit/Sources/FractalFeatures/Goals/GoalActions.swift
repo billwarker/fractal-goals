@@ -110,13 +110,15 @@ extension GoalDetailModel {
         try await OnlineAction.send(app, "PATCH", "\(rootId)/goals/\(goalId)/convert-level", body: ["level_id": .string(levelId)])
     }
 
-    /// The goal's same-level siblings (itself included), for Options → Sequence.
+    /// The goal's same-level siblings (itself included), for Options → Sequence. Matched by canonical type, as the
+    /// server does: a customised level has another id but is the same level.
     public var sequenceCandidates: [JSONValue] {
         let parent = Self.field(goal, "parent_id")?.string
-        let level = Self.field(goal, "level_id")?.string
-        let siblings = goals.values.filter { Self.field($0, "parent_id")?.string == parent && $0["deleted_at"]?.string == nil }
-        return siblings.filter { $0["id"]?.string == goalId || Self.field($0, "level_id")?.string == level }
-            .sorted { (Self.field($0, "sort_order")?.number ?? 0) < (Self.field($1, "sort_order")?.number ?? 0) }
+        return goals.values.filter { candidate in
+            candidate["id"]?.string == goalId
+                || (Self.field(candidate, "parent_id")?.string == parent && Self.field(candidate, "deleted_at") == nil
+                    && candidate["type"]?.string == type)
+        }.sorted { (Self.field($0, "sort_order")?.number ?? 0) < (Self.field($1, "sort_order")?.number ?? 0) }
     }
 
     public func createSequence(_ goalIds: [String]) async throws {
@@ -131,20 +133,6 @@ extension GoalDetailModel {
 
     public func breakSequence(track: String) async throws {
         try await OnlineAction.send(app, "DELETE", "\(rootId)/sequence-tracks/\(track)")
-    }
-
-    /// How many notes go with the goal (and those under it), for Delete's warning.
-    public func ownedNoteCount() async -> Int? {
-        guard let api = app.account?.api,
-              let answer = try? await api.get("\(rootId)/notes/owned-count", query: ["goal_id": goalId], as: JSONValue.self)
-        else { return nil }
-        return answer["count"]?.number.map(Int.init) ?? answer.number.map(Int.init)
-    }
-
-    public var childCount: Int { goals.values.filter { Self.field($0, "parent_id")?.string == goalId }.count }
-
-    public func delete(beginNext: Bool?) async throws {
-        try await OnlineAction.send(app, "DELETE", "\(rootId)/goals/\(goalId)", query: beginNext == false ? ["begin_next": "false"] : [:])
     }
 }
 

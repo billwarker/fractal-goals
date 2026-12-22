@@ -4,14 +4,19 @@ Mixin for GoalService (audit P1-7). Instance methods; cross-method calls use
 `self.<method>(...)` and resolve through the composed GoalService instance.
 """
 
+from typing import TYPE_CHECKING
+
 from sqlalchemy.orm import Session, selectinload
 
 from models import Goal, GoalLevel, Session, get_goal_by_id, session_goals
+from services.activity_association_service import ActivityAssociationService
 from services.events import event_bus, Event, Events
+from services.goal_activity_group_links import reconcile_group_link_conditions
 from services.goal_domain_rules import should_inherit_parent_activities
 from services.goal_loading import goal_serializer_load_options
+from services.goal_sequence_service import GoalSequenceService
 from services.media_service import MediaService
-from services.payload_normalizers import normalize_goal_payload
+from services.payload_normalizers import normalize_goal_payload, normalize_id_list
 from services.quota_service import QuotaService
 from services.service_types import JsonDict, ServiceResult
 from services.storage_common import StorageError
@@ -21,8 +26,23 @@ from services.client_ids import new_id
 
 
 
+class _CreateRejected(Exception):
+    """Undoes a create part way through (its savepoint), carrying the answer for the caller."""
+
+    def __init__(self, error, status):
+        super().__init__(str(error))
+        self.error = error
+        self.status = status
+
+
 class _GoalCrudMixin:
     db_session: Session  # Provided by GoalService.
+
+    if TYPE_CHECKING:
+        # Provided by _GoalHelpersMixin in the composed GoalService.
+        def _apply_completion_fields(self, goal, data, pending_events) -> tuple[str | dict, int] | None: ...
+        def _associate_goal_with_activity(self, goal_id, activity_id) -> None: ...
+
     def create_global_goal(self, current_user_id, data) -> ServiceResult[Goal]:
         data = normalize_goal_payload(data)
         quota_service = QuotaService(self.db_session)
@@ -163,7 +183,11 @@ class _GoalCrudMixin:
         commit=True,
         pending_events=None,
     ) -> ServiceResult[Goal]:
-        new_goal, error, status = self.create_fractal_goal_record(root_id, current_user_id, data)
+        """Create a goal with whatever it names (condition, activities, groups, sequence): all of it or none."""
+        link_events: list = []
+        new_goal, error, status = self.create_fractal_goal_record(
+            root_id, current_user_id, data, pending_events=link_events,
+        )
         if error:
             return None, error, status
 
@@ -177,12 +201,15 @@ class _GoalCrudMixin:
         if commit:
             self.db_session.commit()
             self.db_session.refresh(new_goal)
-            event_bus.emit(event)
-        elif pending_events is not None:
-            pending_events.append(event)
+        self._dispatch_events([event, *link_events], None if commit else (
+            pending_events if pending_events is not None else []
+        ))
         return new_goal, None, 201
 
-    def create_fractal_goal_record(self, root_id, current_user_id, data) -> ServiceResult[Goal]:
+    def create_fractal_goal_record(
+        self, root_id, current_user_id, data, *, pending_events=None,
+    ) -> ServiceResult[Goal]:
+        pending_events = pending_events if pending_events is not None else []
         data = normalize_goal_payload(data)
         _, error = self._validate_owned_root(root_id, current_user_id)
         if error:
@@ -234,10 +261,18 @@ class _GoalCrudMixin:
 
         description_error = self._validate_description_required(level_obj, data.get('description'))
         if description_error:
-            return None, description_error, 400
+            return None, {"error": description_error, "field": "description", "code": "description_required"}, 400
 
         parent_id = data.get('parent_id')
         parent_goal = None
+        activity_ids = normalize_id_list(data.get('activity_ids') or [])
+        group_ids = normalize_id_list(data.get('group_ids') or [])
+        sequence = data.get('sequence')
+        if sequence and not parent_id:
+            return None, {"error": "A sequence needs a parent goal", "field": "sequence", "code": "sequence_invalid"}, 400
+        if activity_ids or group_ids:
+            # Lock order: fractal, parent, activities. Link writes queue on the fractal (lock_root).
+            self.db_session.query(Goal.id).filter(Goal.id == root_id).with_for_update(key_share=True).one()
         if parent_id:
             # Locked: its row version moves below, so a second device's create waits instead of failing.
             # FOR NO KEY UPDATE (key_share): creates still queue on the parent, but the KEY SHARE locks that
@@ -257,7 +292,7 @@ class _GoalCrudMixin:
                 error_prefix="Cannot create goal: Parent level",
             )
             if parent_capacity_error:
-                return None, parent_capacity_error, 400
+                return None, {"error": parent_capacity_error, "field": "parent_id", "code": "parent_full"}, 400
 
             monotonicity_error = self._validate_ancestor_rank_monotonicity(level_obj, parent_goal)
             if monotonicity_error:
@@ -271,44 +306,79 @@ class _GoalCrudMixin:
             explicit_value=data.get('inherit_parent_activities'),
         )
 
-        with self.db_session.begin_nested():
-            new_goal = Goal(
-                id=new_id(Goal),
-                name=data['name'],
-                description=data.get('description', ''),
-                level_id=level_id,
-                parent_id=parent_id,
-                deadline=deadline,
-                completed=False,
-                inherit_parent_activities=inherit_parent_activities,
-                track_activities=data.get('track_activities', True),
-                root_id=root_id,
-                owner_id=current_user_id,
-            )
-            if parent_goal:
-                parent_goal.row_version += 1
-            self.db_session.add(new_goal)
-            self.db_session.flush()
+        try:
+            with self.db_session.begin_nested():
+                new_goal = Goal(
+                    id=new_id(Goal),
+                    name=data['name'],
+                    description=data.get('description', ''),
+                    level_id=level_id,
+                    parent_id=parent_id,
+                    deadline=deadline,
+                    completed=False,
+                    inherit_parent_activities=inherit_parent_activities,
+                    track_activities=data.get('track_activities', True),
+                    root_id=root_id,
+                    owner_id=current_user_id,
+                )
+                if parent_goal:
+                    parent_goal.row_version += 1
+                self.db_session.add(new_goal)
+                self.db_session.flush()
 
-            completion_error = self._apply_completion_fields(new_goal, data, [])
-            if completion_error:
-                return None, *completion_error
+                # Links first: the condition then adds its own activity only if they don't cover it.
+                links_error = self._link_new_goal(root_id, new_goal, activity_ids, group_ids, pending_events)
+                if links_error:
+                    raise _CreateRejected(*links_error)
+                completion_error = self._apply_completion_fields(new_goal, data, [])
+                if completion_error:
+                    raise _CreateRejected(*completion_error)
 
-            if activity:
-                self._associate_goal_with_activity(new_goal.id, activity.id)
+                if activity:
+                    self._associate_goal_with_activity(new_goal.id, activity.id)
 
-            if linked_session:
-                self.db_session.execute(session_goals.insert().values(
-                    **session_goal_insert_values(
-                        self.db_session,
-                        linked_session.id,
-                        new_goal.id,
-                        data.get('type', 'Goal'),
-                        'manual',
+                if linked_session:
+                    self.db_session.execute(session_goals.insert().values(
+                        **session_goal_insert_values(
+                            self.db_session,
+                            linked_session.id,
+                            new_goal.id,
+                            data.get('type', 'Goal'),
+                            'manual',
+                        )
+                    ))
+
+                if sequence:
+                    sequence_error = GoalSequenceService(self.db_session).place_new_goal(
+                        root_id, current_user_id, new_goal, sequence, pending_events,
                     )
-                ))
+                    if sequence_error:
+                        raise _CreateRejected(
+                            {"error": sequence_error, "field": "sequence", "code": "sequence_invalid"}, 400,
+                        )
+        except _CreateRejected as rejected:
+            # The savepoint is undone, so nothing of the goal is left in a caller's transaction either.
+            pending_events.clear()
+            return None, rejected.error, rejected.status
 
         return new_goal, None, 201
+
+    def _link_new_goal(self, root_id, goal, activity_ids, group_ids, pending_events) -> tuple[JsonDict, int] | None:
+        if not activity_ids and not group_ids:
+            return None
+        links = ActivityAssociationService(self.db_session)
+        unknown = links.unknown_association_ids(root_id, activity_ids, group_ids)
+        if unknown:
+            what = 'activities' if unknown == 'activity_ids' else 'activity groups'
+            return {
+                "error": f"Some of the chosen {what} no longer exist. Remove them and try again.",
+                "field": unknown, "code": "association_not_found",
+            }, 400
+        links.write_goal_associations(root_id, goal, activity_ids, group_ids)
+        if group_ids and goal.parent_id:
+            # Evidence rolls up. The new goal itself is left for the user to confirm (pending_completion).
+            reconcile_group_link_conditions(self.db_session, root_id, {goal.parent_id}, pending_events)
+        return None
 
     def get_fractal_goal(self, root_id, goal_id, current_user_id, *, include_children=True) -> ServiceResult[Goal]:
         _, error = self._validate_owned_root(root_id, current_user_id)

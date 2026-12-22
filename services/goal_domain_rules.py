@@ -18,6 +18,14 @@ def should_inherit_parent_activities(goal, parent_goal, explicit_value=None) -> 
     return False
 
 
+def goal_can_have_children(goal) -> bool:
+    """Immediate goals are the last level; a level may also be set to hold no children."""
+    level = getattr(goal, "level", None)
+    if level is not None and getattr(level, "max_children", None) == 0:
+        return False
+    return get_canonical_goal_type(goal) != "ImmediateGoal"
+
+
 def goal_completes_via_children(goal) -> bool:
     return getattr(goal, "completion_condition", None) == "children"
 

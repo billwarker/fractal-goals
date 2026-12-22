@@ -17,6 +17,7 @@ from models import (
     DeviceRefreshToken,
     EmailDeliveryEvent,
     EmailWebhookEvent,
+    GoalDeletion,
     PasswordResetToken,
     ProductEvent,
     SyncFieldEdit,
@@ -44,6 +45,8 @@ class DataRetentionService:
             "email_events": now - datetime.timedelta(days=config.EMAIL_EVENT_RETENTION_DAYS),
             "admin_audits": now - datetime.timedelta(days=config.ADMIN_AUDIT_RETENTION_DAYS),
             "beta_signups": now - datetime.timedelta(days=config.BETA_SIGNUP_CLOSED_RETENTION_DAYS),
+            # A deletion can be undone for a day (services/_goal_deletion.RESTORE_WINDOW).
+            "goal_deletions": now - datetime.timedelta(days=2),
             "agent_history": now - datetime.timedelta(days=config.AGENT_BRIEF_RETENTION_DAYS),
             "agent_credentials": now - datetime.timedelta(days=30),
         }
@@ -72,6 +75,7 @@ class DataRetentionService:
                 BetaSignupRequest.status.in_(("invited", "dismissed")),
                 BetaSignupRequest.updated_at < cutoffs["beta_signups"],
             ),
+            "goal_deletions": self._delete(GoalDeletion, GoalDeletion.deleted_at < cutoffs["goal_deletions"]),
             # Task cascades remove proposals, approvals, runs, operations, and
             # any task-linked private prompt or diff at the same boundary.
             "agent_task_briefs": self._delete(

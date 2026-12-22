@@ -40,6 +40,7 @@
 
 .panelContent {
     --goal-detail-content-bg: var(--color-bg-surface);
+    --picker-scroller-padding: var(--spacing-xl);
     padding: var(--spacing-xl);
     padding-bottom: var(--spacing-xl);
     color: var(--color-text-primary);
@@ -192,7 +193,8 @@
     overflow-wrap: normal;
 }
 
-.completionFooterButton:not(.completionFooterDone):not(.completionFooterPaused) {
+/* A filled button keeps the ink chosen for its fill. */
+.completionFooterButton:not(.completionFooterDone, .completionFooterPaused, .editFooterSaveButton, .activitiesFooterConfirmButton) {
     color: var(--completion-text, var(--color-text-primary));
 }
 
@@ -341,6 +343,7 @@
     flex: 1;
     min-height: 0;
     min-width: 0;
+    --picker-scroller-padding: var(--spacing-xl);
     padding: var(--spacing-xl);
     overflow-y: auto;
     overflow-x: hidden;
@@ -1168,4 +1171,403 @@
 
 .confirmMoveButton:disabled {
     opacity: 0.6;
+}
+
+/* Goal creation: Associated activities & inline sequence */
+.createSectionHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+}
+
+.createSectionTitleGroup {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+.createSectionCount {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px; /* one-off: between two spacing steps, for a compact control */
+    border-radius: 999px; /* one-off: a pill */
+    background: color-mix(in srgb, var(--goal-edit-accent, var(--color-brand-primary)) 18%, transparent);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-2xs);
+    font-weight: 700;
+}
+
+.createAssociateButton {
+    padding: 5px 10px; /* one-off: between two spacing steps, for a compact control */
+    border: 1px solid var(--goal-edit-accent, var(--color-border));
+    border-radius: var(--border-radius-sm);
+    background: transparent;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.createAssociateButton:hover {
+    background: color-mix(in srgb, var(--goal-edit-accent, var(--color-brand-primary)) 14%, transparent);
+}
+
+.createAssociationChips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+    margin-top: var(--spacing-2xs);
+}
+
+.createAssociationChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px; /* one-off: between two spacing steps, for a compact control */
+    max-width: 100%;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
+    background: var(--color-bg-input);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-xs);
+}
+
+.createAssociationChipMuted {
+    border-style: dashed;
+    color: var(--color-text-secondary);
+}
+
+.createAssociationChipType {
+    font-size: var(--font-size-2xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.createAssociationChipName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.createAssociationChipRemove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    line-height: 1;
+    cursor: pointer;
+}
+
+.createAssociationChipRemove:hover {
+    background: var(--color-border);
+    color: var(--color-text-primary);
+}
+
+.createSequenceBody {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.sequenceJoinGroup {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.sequencePreviewStep {
+    display: grid;
+    grid-template-columns: 24px 20px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px; /* one-off: between two spacing steps, for a compact control */
+    padding: var(--spacing-sm) 10px; /* one-off: between two spacing steps, for a compact control */
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
+    background: var(--color-bg-input);
+    font-size: var(--font-size-sm);
+}
+
+.sequencePreviewStep[data-completed='true'] {
+    opacity: 0.5;
+}
+
+/* Inline goal level toggle in single-view create form */
+.createLevelTabs {
+    --view-toggle-panel-bg: var(--color-bg-card-alt);
+}
+
+.createLevelTabLabel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px; /* one-off: between two spacing steps, for a compact control */
+}
+
+/* Sequential goal creation stepper & step transition */
+.createStepper {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--spacing-xs);
+    padding: 3px; /* one-off: between two spacing steps, for a compact control */
+    border-radius: var(--border-radius-md);
+    background: var(--color-bg-card-alt);
+    border: 1px solid var(--color-border);
+}
+
+.createStepItem {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px; /* one-off: between two spacing steps, for a compact control */
+    min-width: 0;
+    padding: 6px var(--spacing-sm); /* one-off: between two spacing steps, for a compact control */
+    border: 1px solid transparent;
+    border-radius: var(--border-radius-sm);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.createStepItem:hover {
+    color: var(--color-text-primary);
+}
+
+.createStepItemActive {
+    background: var(--color-bg-surface);
+    border-color: var(--color-border);
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-sm);
+}
+
+.createStepItemDone {
+    color: var(--color-text-secondary);
+}
+
+.createStepDot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px; /* one-off: a pill */
+    background: color-mix(in srgb, var(--color-border) 55%, transparent);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-2xs);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.createStepItemActive .createStepDot {
+    background: var(--create-step-accent, var(--color-brand-primary));
+    color: var(--create-step-ink, var(--color-text-inverse));
+}
+
+.createStepItemDone .createStepDot {
+    background: color-mix(in srgb, var(--create-step-accent, var(--color-brand-primary)) 22%, transparent);
+    color: var(--color-text-primary);
+}
+
+.createStepItemError {
+    color: var(--color-brand-danger);
+}
+
+.createStepItemError .createStepDot {
+    background: var(--color-brand-danger);
+    color: var(--color-text-inverse);
+}
+
+.createErrorBanner {
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 1px solid color-mix(in srgb, var(--color-brand-danger) 55%, var(--color-border));
+    border-radius: var(--border-radius-sm);
+    background: color-mix(in srgb, var(--color-brand-danger) 9%, transparent);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    line-height: 1.45;
+}
+
+.createErrorBanner p {
+    margin: 0;
+}
+
+.createLevelNote {
+    margin: var(--spacing-xs) 0 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+}
+
+.createStepLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.createStepPanel {
+    animation: createStepReveal 160ms ease-out;
+}
+
+@keyframes createStepReveal {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.createNextSection {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    margin-top: var(--spacing-xs);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--color-border);
+}
+
+.createFooterSubmitButton:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.requiredAsterisk {
+    color: var(--color-brand-danger);
+}
+
+/* Options → Delete confirmation card & danger footer action */
+.deleteConfirmCard {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    padding: var(--spacing-lg);
+    border: 1px solid color-mix(in srgb, var(--color-brand-danger) 42%, var(--color-border));
+    border-radius: var(--border-radius-md);
+    background: color-mix(in srgb, var(--color-brand-danger) 7%, var(--color-bg-card-alt));
+}
+
+.deleteConfirmHeader {
+    font-size: var(--font-size-md);
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.deleteConfirmSummary {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+}
+
+.deleteImpactSection {
+    display: flex;
+    flex-direction: column;
+    gap: 6px; /* one-off: between two spacing steps, for a compact control */
+    padding-top: var(--spacing-sm);
+    border-top: 1px solid color-mix(in srgb, var(--color-brand-danger) 24%, var(--color-border));
+}
+
+.deleteImpactHeading {
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.deleteImpactList {
+    margin: 0;
+    padding-left: var(--spacing-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    font-size: var(--font-size-xs);
+    line-height: 1.45;
+    color: var(--color-text-secondary);
+}
+
+.deleteConfirmField {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.deleteConfirmLabel {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+}
+
+.completionFooterButton.footerDangerButton {
+    border-color: var(--color-brand-danger);
+    background: var(--color-brand-danger);
+    color: var(--color-text-inverse);
+}
+
+.completionFooterButton.footerDangerButton:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-brand-danger) 86%, var(--color-bg-app));
+}
+
+/* An outline while it waits: faded white on faded red can't be read. */
+.completionFooterButton.footerDangerButton:disabled {
+    border-color: color-mix(in srgb, var(--color-brand-danger) 55%, var(--color-border));
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: not-allowed;
+}
+
+/* The panel's own width, not the window's: the Goals side pane is as narrow as a phone. */
+@container (max-width: 560px) {
+    .createStepItem {
+        flex-direction: column;
+        gap: 3px; /* one-off: between two spacing steps, for a compact control */
+        padding: 5px var(--spacing-xs); /* one-off: between two spacing steps, for a compact control */
+        font-size: var(--font-size-2xs);
+    }
+
+    .completionFooterActionRow[data-create-row] {
+        width: 100%;
+        grid-auto-flow: initial;
+        grid-auto-columns: initial;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    /* Back and Create alone: Create takes the room Next had. */
+    .completionFooterActionRow[data-create-row='last'] {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .completionFooterActionRow[data-create-row] .completionFooterButton {
+        min-width: 0;
+        padding: var(--spacing-sm) 10px; /* one-off: between two spacing steps, for a compact control */
+        font-size: var(--font-size-xs);
+    }
+}
+
+@media (max-width: 560px) {
+    .createLevelTabs {
+        flex-wrap: wrap;
+    }
+
+    .createLevelTabs > button {
+        flex: 1 1 calc(50% - var(--spacing-xs));
+        min-height: 36px;
+        padding: var(--spacing-xs) var(--spacing-sm);
+        font-size: var(--font-size-xs);
+    }
 }

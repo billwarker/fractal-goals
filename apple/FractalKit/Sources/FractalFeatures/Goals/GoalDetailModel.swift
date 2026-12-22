@@ -107,6 +107,12 @@ public final class GoalDetailModel {
         } catch {}
     }
 
+    /// The goals as a test has them, in place of the mirror's.
+    package func replaceGoals(_ goals: [String: JSONValue]) {
+        self.goals = goals
+        goal = goals[goalId]
+    }
+
     nonisolated static func byId(_ rows: [JSONValue]) -> [String: JSONValue] {
         Dictionary(rows.compactMap { row in row["id"]?.string.map { ($0, row) } }, uniquingKeysWith: { first, _ in first })
     }

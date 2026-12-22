@@ -9,7 +9,6 @@ enum ProgramsWeb {
     static let none: CGFloat = 0
     static let hairline: CGFloat = 1
     static let touchTarget: CGFloat = 44
-    static let footerButtonHeight: CGFloat = 46
     static let bulkButtonHeight: CGFloat = 40
     static let footerRadius: CGFloat = 6
     static let titleFontSize: CGFloat = 20
@@ -89,62 +88,50 @@ struct ProgramsView: View {
     @State private var sidebarTab = "details"
     @State private var failure: String?
     @State private var sheet: ProgramSheet?
+    private var paneOpen: Bool { model.selectedDate != nil || sidebar }
 
     var body: some View {
         GeometryReader { screen in
             let full = screen.size.height
             VStack(spacing: ProgramsWeb.none) {
-                ZStack {
-                    VStack(spacing: ProgramsWeb.none) {
-                        AppHeader(model: app.header(rootId: model.rootId), current: .programs, path: $path)
-                        ProgramPageTitle(model: model) { sheet = .options }
-                        if model.showingDays {
-                            ProgramDaysView(model: model, path: $path) { day in
-                                if let id = model.displayProgram?["id"]?.string { sheet = .day(programId: id, day: day) }
-                            }
-                        } else {
-                        ProgramCalendarToolbar(model: model)
-                            .padding(.horizontal, ProgramsWeb.toolbarPadH)
-                            .padding(.top, ProgramsWeb.toolbarPadTop)
-                            .background(Palette.card)
-                            .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: ProgramsWeb.borderRule) }
-                        ScrollViewReader { reader in
-                        ScrollView {
-                            VStack(spacing: Metric.spacing("md")) {
-                                if model.selecting, let label = model.selectionLabel {
-                                    Text(label).font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.brand)
-                                        .frame(maxWidth: .infinity, alignment: .trailing)
-                                }
-                                if model.stale {
-                                    Text("Showing what this phone kept. Connect to refresh.").font(Metric.font("xs"))
-                                        .foregroundStyle(Palette.textMuted)
-                                }
-                                if let failure = model.failure, model.feed == nil {
-                                    Text(failure).font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
-                                }
-                                ProgramMonthGrid(model: model)
-                            }
-                            .padding(Metric.spacing("md"))
-                            .background(Palette.card)
-                            .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: ProgramsWeb.borderRule) }
+                VStack(spacing: ProgramsWeb.none) {
+                    AppHeader(model: app.header(rootId: model.rootId), current: .programs, path: $path)
+                    ProgramPageTitle(model: model) { sheet = .options }
+                    if model.showingDays {
+                        ProgramDaysView(model: model, path: $path) { day in
+                            if let id = model.displayProgram?["id"]?.string { sheet = .day(programId: id, day: day) }
                         }
+                    } else {
+                    ProgramCalendarToolbar(model: model)
+                        .padding(.horizontal, ProgramsWeb.toolbarPadH)
+                        .padding(.top, ProgramsWeb.toolbarPadTop)
                         .background(Palette.card)
-                        .onChange(of: model.continuous) { _, on in
-                            if on { Task { try? await Task.sleep(for: .milliseconds(100)); reader.scrollTo("week-\(model.anchorRow)", anchor: .top) } }
+                        .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: ProgramsWeb.borderRule) }
+                    ScrollViewReader { reader in
+                    ScrollView {
+                        VStack(spacing: Metric.spacing("md")) {
+                            if model.selecting, let label = model.selectionLabel {
+                                Text(label).font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.brand)
+                                    .frame(maxWidth: .infinity, alignment: .trailing)
+                            }
+                            if model.stale {
+                                Text("Showing what this phone kept. Connect to refresh.").font(Metric.font("xs"))
+                                    .foregroundStyle(Palette.textMuted)
+                            }
+                            if let failure = model.failure, model.feed == nil {
+                                Text(failure).font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
+                            }
+                            ProgramMonthGrid(model: model)
                         }
-                        }
-                        }
+                        .padding(Metric.spacing("md"))
+                        .background(Palette.card)
+                        .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: ProgramsWeb.borderRule) }
                     }
-                    BottomSheet(isPresented: Binding(get: { model.selectedDate != nil || sidebar },
-                                                     set: { if !$0 { model.selectedDate = nil; sidebar = false } }),
-                                height: min(full * 0.82, 760, full - 56)) {
-                        if let date = model.selectedDate {
-                            ProgramDayPane(model: model, date: date, path: $path, run: run) { model.selectedDate = nil }
-                        } else if sidebar && model.showingDays {
-                            ProgramDaysNavigator(model: model, path: $path, tab: $sidebarTab, edit: { sheet = $0 }, run: run) { sidebar = false }
-                        } else if sidebar {
-                            ProgramSidebarSheet(model: model, path: $path, tab: $sidebarTab, edit: { sheet = $0 }, run: run) { sidebar = false }
-                        }
+                    .background(Palette.card)
+                    .onChange(of: model.continuous) { _, on in
+                        if on { Task { try? await Task.sleep(for: .milliseconds(100)); reader.scrollTo("week-\(model.anchorRow)", anchor: .top) } }
+                    }
+                    }
                     }
                 }
                 if model.selecting && !model.selectedDates.isEmpty {
@@ -154,19 +141,22 @@ struct ProgramsView: View {
                         onAddBlock: { id, start, end in sheet = .block(programId: id, block: nil, start: start, end: end) },
                         onPlanEvent: { dates in sheet = .period(nil, dates: dates) }
                     )
-                } else if model.selectedDate == nil && !sidebar {
-                Button { withAnimation(.easeOut(duration: 0.25)) { sidebar.toggle() } } label: {
-                    Text("Show Sidebar").font(Metric.font("md", weight: .medium)).foregroundStyle(Palette.textPrimary)
-                        .frame(maxWidth: .infinity, minHeight: ProgramsWeb.footerButtonHeight)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius))
-                        .overlay(RoundedRectangle(cornerRadius: ProgramsWeb.footerRadius).strokeBorder(Palette.border, lineWidth: 1))
-                        .contentShape(Rectangle())
+                } else {
+                    MobilePageFooter(label: paneOpen ? "Hide Sidebar" : "Show Sidebar", expanded: paneOpen) { sidebar.toggle() }
                 }
-                .buttonStyle(.plain)
-                .padding(EdgeInsets(top: Metric.spacing("sm"), leading: Metric.spacing("md"),
-                                    bottom: Metric.spacing("md"), trailing: Metric.spacing("md")))
-                .background(ThemeColor("color-bg-sidebar"))
-                .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: ProgramsWeb.hairline) }
+            }
+            // Over the whole page, footer included, so the pane slides in front of the footer as the web's does.
+            .overlay {
+                BottomSheet(isPresented: Binding(get: { paneOpen },
+                                                 set: { if !$0 { model.selectedDate = nil; sidebar = false } }),
+                            height: min(full * 0.82, 760, full - 56)) {
+                    if let date = model.selectedDate {
+                        ProgramDayPane(model: model, date: date, path: $path, run: run) { model.selectedDate = nil }
+                    } else if sidebar && model.showingDays {
+                        ProgramDaysNavigator(model: model, path: $path, tab: $sidebarTab, edit: { sheet = $0 }, run: run) { sidebar = false }
+                    } else if sidebar {
+                        ProgramSidebarSheet(model: model, path: $path, tab: $sidebarTab, edit: { sheet = $0 }, run: run) { sidebar = false }
+                    }
                 }
             }
         }
@@ -189,7 +179,7 @@ struct ProgramsView: View {
                                     showGoals: {
                                         sheet = nil
                                         sidebarTab = "goals"
-                                        withAnimation(.easeOut(duration: 0.25)) { sidebar = true }
+                                        sidebar = true
                                     })
             case .program(let editing, let duplicating):
                 ProgramFormSheet(model: model, editing: editing, duplicating: duplicating, run: run)

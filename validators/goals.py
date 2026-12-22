@@ -95,6 +95,22 @@ class GoalCreateSchema(BaseModel):
             raise ValueError("Invalid deadline format. Use YYYY-MM-DD")
 
 
+class GoalCreateSequenceSchema(BaseModel):
+    """The sequence a new goal starts in: every step in order, the new goal's own id among them."""
+    track_id: Optional[str] = None  # Join this sequence; without it a new one is made.
+    goal_ids: List[str] = Field(..., min_length=2, max_length=50)
+
+
+class GoalCreateWithLinksSchema(GoalCreateSchema):
+    """A new goal with its activities, groups and sequence, saved together or not at all.
+
+    Separate from GoalCreateSchema, which the agent's strict create builds on.
+    """
+    activity_ids: Optional[List[str]] = Field(None, max_length=1000)
+    group_ids: Optional[List[str]] = Field(None, max_length=500)
+    sequence: Optional[GoalCreateSequenceSchema] = None
+
+
 class GoalUpdateSchema(BaseModel):
     """Schema for updating an existing goal."""
     model_config = ConfigDict(str_strip_whitespace=True)

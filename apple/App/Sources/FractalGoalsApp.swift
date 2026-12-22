@@ -36,7 +36,8 @@ struct FractalGoalsApp: App {
         if testing {
             UITestNetwork.listen(connectivity)
             // Nothing to wait out between a tap and the screen it opens: tests wait for what appears, not time.
-            UIView.setAnimationsEnabled(false)
+            // FRACTAL_UI_ANIMATIONS=on keeps them, for tests of what a transition leaves behind.
+            UIView.setAnimationsEnabled(ProcessInfo.processInfo.environment["FRACTAL_UI_ANIMATIONS"] == "on")
         }
     }
 

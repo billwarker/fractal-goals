@@ -342,9 +342,10 @@
     }
 }
 
+/* Bottom left: every side pane keeps its buttons at the bottom right. */
 .globalSyncSlot {
     position: fixed;
-    right: 24px;
+    left: 24px;
     bottom: 24px;
     z-index: 999;
 }
@@ -356,6 +357,7 @@
     }
 
     .globalSyncSlot {
+        left: auto;
         right: 16px;
         bottom: calc(var(--mobile-page-footer-height) + var(--spacing-sm));
     }

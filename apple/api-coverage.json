@@ -26,7 +26,8 @@
     "/api/storage/{provider}/callback": "OAuth redirect target opened by the provider in a browser",
     "/api/{root_id}/logs": "Admin logs stay on the web (PARITY.md: web only)",
     "/api/{root_id}/logs/activity": "Admin logs stay on the web (PARITY.md: web only)",
-    "/api/{root_id}/logs/clear": "Admin logs stay on the web (PARITY.md: web only)"
+    "/api/{root_id}/logs/clear": "Admin logs stay on the web (PARITY.md: web only)",
+    "/api/{root_id}/notes/owned-count": "How many notes go with a session or program, for the web's delete dialogs. Goals' delete-preview carries its own count on both; the iPhone's session and program dialogs don't show one"
   },
   "baseline": [
     "/api/agent/changes/{root_id}",

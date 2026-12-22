@@ -18,6 +18,7 @@ import {
     replaceGoalInList,
     replaceGoalInTree,
 } from './sessionDetailMutationUtils';
+import { createGoalOnce } from '../utils/createGoalOnce';
 import notify from '../utils/notify';
 import { cloneMetricRows, cloneSetRows, getSectionItems, withSectionItems } from './sessionItemMutationUtils';
 
@@ -742,18 +743,13 @@ export function useSessionDetailMutations({
     });
 
     const createGoal = useCallback(async (goalData) => {
-        try {
-            const response = await fractalApi.createGoal(rootId, goalData);
-            applyCreatedGoal(queryClient, queryKeys, rootId, response.data);
-            invalidateGoalQueries();
-            queryClient.invalidateQueries({ queryKey: sessionKey });
-            queryClient.invalidateQueries({ queryKey: activitiesKey });
-            return response.data;
-        } catch (error) {
-            logError('Failed to create goal', error);
-            notify.error(`Failed to create goal: ${formatError(error)}`);
-            throw error;
-        }
+        // The goal form reports success and failure.
+        const goal = await createGoalOnce(rootId, goalData);
+        void applyCreatedGoal(queryClient, queryKeys, rootId, goal);
+        invalidateGoalQueries();
+        queryClient.invalidateQueries({ queryKey: sessionKey });
+        queryClient.invalidateQueries({ queryKey: activitiesKey });
+        return goal;
     }, [activitiesKey, invalidateGoalQueries, queryClient, rootId, sessionKey]);
 
     return {

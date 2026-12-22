@@ -2,7 +2,10 @@ from datetime import datetime, timezone
 
 from sqlalchemy.orm import selectinload
 
-from models import COMPLETION_CONDITION_ACTIVITY_THRESHOLD, Goal, GoalLevel, GoalPauseInterval, validate_root_goal
+from models import (
+    COMPLETION_CONDITION_ACTIVITY_THRESHOLD, COMPLETION_CONDITION_CHILDREN, Goal, GoalLevel, GoalPauseInterval,
+    validate_root_goal,
+)
 from services._completion_context import _emit_pending_events
 from services.goal_condition_service import reconcile_goal
 from services.goal_loading import load_fractal_goals_for_serialization
@@ -331,6 +334,14 @@ class GoalWorkflowService:
             child_level = child.level or self.db_session.query(GoalLevel).filter_by(id=child.level_id).first()
             if child_level and new_level.rank >= child_level.rank:
                 return None, f"New level '{new_level.name}' must be above child level '{child_level.name}'", 400
+
+        if goal.completion_condition == COMPLETION_CONDITION_CHILDREN and (
+            new_level.name in execution_tier_names or new_level.max_children == 0
+        ):
+            return None, (
+                f"'{new_level.name}' can't have child goals, but this goal completes through them. "
+                "Change how it completes first."
+            ), 400
 
         # A sequence holds goals of one level, so a converted goal leaves its track.
         pending_events = []

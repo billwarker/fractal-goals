@@ -166,7 +166,7 @@ final class SurfaceRecipeTests: XCTestCase {
         if let field = step.focus { return try self.field(field.field, in: app).tap() }
         if step.blur == true {
             // The keyboard's Done, as a finger would end editing; a single-line field's return otherwise.
-            let done = app.toolbars.buttons["Done"]
+            let done = app.buttons["Done"].firstMatch
             if done.exists { return done.tap() }
             if app.keyboards.firstMatch.exists { app.typeText("\n") }
             return
