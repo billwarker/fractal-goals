@@ -5,7 +5,7 @@
 - Emit domain events after commit, or through the pending-event queue.
 - Catch the exception you expect. Don't copy the rollback/log/500 block into new routes; the count is capped.
 - A new serializer field goes into `contracts/entities.py` in the same change; then run
-  `ENV=testing python scripts/generate_openapi.py`.
+  `./run-tests.sh sync-generated`.
 - A new table that reaches a fractal must be classified for sync (`models/sync.py`) and for demo snapshots
   (`services/demo_snapshot_service.py`). Integration tests fail until it is.
 - Migrations are append-only; follow `docs/architecture/MIGRATION_POLICY.md`.

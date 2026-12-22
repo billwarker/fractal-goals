@@ -4,6 +4,8 @@ What each suite and gate covers, and how to run it quickly.
 
 Use `./run-tests.sh` as the canonical entry point:
 
+- `./run-tests.sh changed` — what this branch's changes can affect, in parallel; also the pre-push hook
+- `./run-tests.sh sync-generated` — every generated file
 - `./run-tests.sh backend` / `frontend` / `all`
 - `./run-tests.sh coverage`
 - `./run-tests.sh browser` / `restore-drill`

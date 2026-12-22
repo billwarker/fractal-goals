@@ -5,12 +5,11 @@
 - Bug fixes start with a failing test and include the neighbouring boundary cases.
 - Coverage, type and size limits only tighten. Never lower one to land a change.
 - `tests/fixtures/` holds cases shared with JavaScript and Swift. Change every port together, then run
-  `npm run check:fixtures` in `client/`.
+  `./run-tests.sh sync-generated`.
 
 ## Browser tests (`client/e2e/`)
 
-- They serve the built `client/dist`, not the dev server. Run `npm run build` first or you test an old bundle.
-- `client/playwright.config.js` uses port 8012 and won't share it. If another session holds it, use a temporary
-  config that spreads the base one and sets `use.baseURL`, `webServer.url` and
-  `webServer.env.BROWSER_SERVER_PORT` to another port. Pass it with `--config=`, then delete it. Each server has its
-  own database, so two can run at once.
+- They serve the built `client/dist`, not the dev server. Without a fresh build you test an old bundle.
+- `./run-tests.sh browser` builds first and picks a free port. For a single spec, run `npm run build`, then
+  `npx playwright test <spec>`; if another session holds port 8012, set `BROWSER_SERVER_PORT` to a free one. Each
+  server has its own database, so two can run at once.

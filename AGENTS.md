@@ -9,8 +9,7 @@ Tauri Mac shell.
 2. Read the local rules for the folders you touch: [client](client/CLAUDE.md), [services](services/CLAUDE.md),
    [apple](apple/CLAUDE.md), [tests](tests/CLAUDE.md).
 3. Treat `planning/` as history. The code and `docs/domains/` describe current behaviour.
-4. In a new worktree, `./run-tests.sh doctor` says what's missing. The backend commands need a
-   `fractal-goals-venv` at the worktree's root.
+4. In a new worktree, run `scripts/setup-worktree.sh`.
 
 ## Rules
 
@@ -19,15 +18,15 @@ Tauri Mac shell.
 - Web server data lives in TanStack Query; in-session writes go through the outbox (`client/src/offline/`).
 - Every new feature ships on web desktop, web mobile and the native iPhone app together. The iPhone may lag only
   with an entry and a reason in `apple/parity-pending.json`; `pending` entries expire after 14 days.
-- Generated files are regenerated, never hand-edited (see the local rules for the command).
+- Never hand-edit generated files: run `./run-tests.sh sync-generated`, then review what changed.
 - Delete what you replace: old code, its tests, styles and exceptions.
 - A new quality gate needs a local command, a one-line fix message and a condition for removing it.
 
 ## Check your work
 
 - While working: `./run-tests.sh file <path>` (backend); `npm run test:related -- <files>` in `client/`.
-- Before finishing: `./run-tests.sh lint`, the tests for what you changed, and for web or API changes
-  `node apple/scripts/check-components.mjs --since origin/main` and `node apple/scripts/check-api-coverage.mjs`.
+- Before finishing: `./run-tests.sh changed` must pass. It compares the branch with `origin/main` and runs only the
+  checks and tests that apply, the cross-platform gate included. `--list` shows them without running.
 - See the change working in the app, not only in tests.
 - In your summary, say what you didn't check.
 - Get a fresh-context review for changes to auth, sync, migrations or tenant isolation.

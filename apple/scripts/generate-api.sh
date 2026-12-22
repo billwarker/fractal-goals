@@ -22,7 +22,7 @@ fi
 
 if [[ "${1:-}" == "--check" ]]; then
     diff -r "$WORK_DIR/out" "$OUT_DIR" >/dev/null || {
-        echo "apple/FractalKit/Sources/FractalAPI/Generated is out of date: run apple/scripts/generate-api.sh" >&2
+        echo "apple/FractalKit/Sources/FractalAPI/Generated is out of date: run ./run-tests.sh sync-generated" >&2
         exit 1
     }
     exit 0

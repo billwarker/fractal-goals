@@ -20,7 +20,8 @@ build/
 !.env.testing
 
 # Virtual Environments
-fractal-goals-venv/
+# No trailing slash: a worktree links to the main checkout's environment.
+fractal-goals-venv
 venv/
 env/
 ENV/

@@ -52,6 +52,8 @@ const workflowProjects = [
 ];
 
 const sweeping = process.env.SWEEP === '1';
+// Another session may hold the default port: BROWSER_SERVER_PORT (which the server reads too) picks another.
+const server = `http://127.0.0.1:${process.env.BROWSER_SERVER_PORT || 8012}`;
 
 export default defineConfig({
     testDir: './e2e',
@@ -68,11 +70,11 @@ export default defineConfig({
     // run past the 5 s default on a busy machine without anything being wrong.
     expect: { timeout: 10_000 },
     reporter: [['list'], ['html', { open: 'never' }]],
-    use: { baseURL: 'http://127.0.0.1:8012', trace: 'retain-on-failure' },
+    use: { baseURL: server, trace: 'retain-on-failure' },
     projects: sweeping ? sweepProjects : workflowProjects,
     webServer: {
         command: `${process.env.PYTHON || '../fractal-goals-venv/bin/python'} ../scripts/browser_test_server.py`,
-        url: 'http://127.0.0.1:8012/api/readyz',
+        url: `${server}/api/readyz`,
         timeout: 60_000,
         reuseExistingServer: false,
         gracefulShutdown: { signal: 'SIGTERM', timeout: 10_000 },

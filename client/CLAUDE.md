@@ -11,5 +11,4 @@
 Commands (in `client/`): `npm run lint`, `npm run typecheck`, `npm run check:maintainability`,
 `npm run check:responsive`, `npm run test:related -- <files>`.
 
-After changing components, run `npm run parity:catalog`; after changing measured styles, `npm run parity:specs`;
-after changing tokens, `npm run export:tokens`.
+After changing components, measured styles or tokens, run `./run-tests.sh sync-generated`.

@@ -36,6 +36,7 @@
     "check:contrast": "node scripts/check-theme-contrast.mjs",
     "export:tokens": "node scripts/export-design-tokens.mjs && node scripts/export-goal-icons.mjs",
     "check:tokens": "node scripts/export-design-tokens.mjs --check && node scripts/export-goal-icons.mjs --check",
+    "export:fixtures": "node scripts/export-flow-tree-layout.mjs && npx esbuild scripts/export-session-op-cases.mjs --bundle --platform=node --format=esm --log-level=warning | node --input-type=module && npx esbuild scripts/export-shared-model-cases.mjs --bundle --platform=node --format=esm --packages=external --log-level=warning '--define:import.meta.env={\"VITE_API_URL\":\"\"}' | node --input-type=module",
     "check:fixtures": "node scripts/export-flow-tree-layout.mjs --check && npx esbuild scripts/export-session-op-cases.mjs --bundle --platform=node --format=esm --log-level=warning | FIXTURE_CHECK=1 node --input-type=module && npx esbuild scripts/export-shared-model-cases.mjs --bundle --platform=node --format=esm --packages=external --log-level=warning '--define:import.meta.env={\"VITE_API_URL\":\"\"}' | FIXTURE_CHECK=1 node --input-type=module"
   },
   "dependencies": {
