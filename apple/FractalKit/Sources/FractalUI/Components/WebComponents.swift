@@ -125,7 +125,7 @@ struct MobilePageFooter: View {
     static let height: CGFloat = 68
 
     var body: some View {
-        FGMobilePageFooter(label: label, expanded: expanded, action: action)
+        FGMobilePageFooter(label: label, expanded: expanded, action: action).raisesToast()
     }
 }
 

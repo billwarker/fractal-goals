@@ -23,6 +23,7 @@ struct MainPages: View {
                     .opacity(current ? 1 : 0)
                     .allowsHitTesting(current)
                     .accessibilityHidden(!current)
+                    .environment(\.mainPageShown, current)
             }
         }
         .environment(\.switchMainPage) { next in
@@ -37,11 +38,21 @@ struct MainPages: View {
     }
 }
 
+private struct MainPageShownKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
 private struct SwitchMainPageKey: EnvironmentKey {
     nonisolated(unsafe) static let defaultValue: ((Route) -> Void)? = nil
 }
 
 extension EnvironmentValues {
+    /// Whether the main page a view is on is the one showing; the others are kept, invisible.
+    var mainPageShown: Bool {
+        get { self[MainPageShownKey.self] }
+        set { self[MainPageShownKey.self] = newValue }
+    }
+
     /// Shows another main page in place (MainPages), when the screen is one.
     var switchMainPage: ((Route) -> Void)? {
         get { self[SwitchMainPageKey.self] }
