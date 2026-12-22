@@ -21,7 +21,7 @@ def main():
     expected = json.dumps(proposal_json_schema(), indent=2, sort_keys=True) + "\n"
     if args.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != expected:
-            raise SystemExit("Agent proposal schema artifact is stale; run scripts/generate_agent_proposal_schema.py")
+            raise SystemExit("Agent proposal schema artifact is stale: run ./run-tests.sh sync-generated")
         return
     OUTPUT.write_text(expected)
 

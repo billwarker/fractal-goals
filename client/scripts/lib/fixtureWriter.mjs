@@ -17,7 +17,7 @@ export function writeFixture(root, name, value) {
     }
     const current = existsSync(target) ? readFileSync(target, 'utf8') : '';
     if (current !== text) {
-        console.error(`✗ ${relative(root, target)} is stale: rerun the exporter that writes it and commit the result.`);
+        console.error(`✗ ${relative(root, target)} is stale: run ./run-tests.sh sync-generated and commit the result.`);
         process.exitCode = 1;
     }
 }

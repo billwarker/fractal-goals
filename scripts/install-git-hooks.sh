@@ -1,20 +1,21 @@
 #!/bin/bash
+# Installs small hooks that run the checked-out branch's own .githooks, so they never go stale. Git keeps
+# one hooks folder for a repository and all its worktrees, so this covers every worktree.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SOURCE_DIR="$ROOT_DIR/.githooks"
-TARGET_DIR="$ROOT_DIR/.git/hooks"
-
-if [ ! -d "$ROOT_DIR/.git" ]; then
-    echo "Error: .git directory not found. Run this script from a cloned repository." >&2
-    exit 1
-fi
-
-mkdir -p "$TARGET_DIR"
+HOOKS_DIR="$(cd "$ROOT_DIR" && cd "$(git rev-parse --git-common-dir)" && pwd)/hooks"
+mkdir -p "$HOOKS_DIR"
 
 for hook in pre-commit pre-push; do
-    cp "$SOURCE_DIR/$hook" "$TARGET_DIR/$hook"
-    chmod +x "$TARGET_DIR/$hook"
+    cat > "$HOOKS_DIR/$hook" <<'HOOK'
+#!/bin/bash
+# Installed by scripts/install-git-hooks.sh.
+hook="$(git rev-parse --show-toplevel)/.githooks/$(basename "$0")"
+[ -x "$hook" ] || exit 0
+exec "$hook" "$@"
+HOOK
+    chmod +x "$HOOKS_DIR/$hook"
 done
 
-echo "Installed git hooks to $TARGET_DIR"
+echo "Installed git hooks to $HOOKS_DIR"

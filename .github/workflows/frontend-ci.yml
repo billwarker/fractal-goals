@@ -81,7 +81,9 @@ jobs:
         run: npm run check:responsive
 
       - name: Maintainability audit
-        run: npm run check:maintainability
+        run: |
+          npm run check:maintainability
+          npm run check:unused
 
       - name: Theme contrast check
         run: npm run check:contrast

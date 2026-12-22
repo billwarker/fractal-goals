@@ -81,7 +81,7 @@ const { specSourceHash } = await import(path.join(root, 'client/scripts/catalog-
 const staleSpecs = Object.entries(specs.sources).filter(([id]) => !catalog[id] || specSourceHash(id, catalog) !== specs.sources[id]).map(([id]) => id);
 if (staleSpecs.length) {
     // Web work isn't held up by it; iPhone work (Apple CI, --strict) builds from current specs.
-    const message = `Component specs are stale for ${staleSpecs.join(', ')}: run node client/scripts/extract-component-specs.mjs, then node apple/scripts/generate-component-specs.mjs`;
+    const message = `Component specs are stale for ${staleSpecs.join(', ')}: run ./run-tests.sh sync-generated`;
     if (process.argv.includes('--strict')) problems.push(message);
     else console.warn(`! ${message}`);
 }

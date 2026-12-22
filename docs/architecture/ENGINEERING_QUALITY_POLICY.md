@@ -1,7 +1,7 @@
 # Engineering Quality Policy
 
 This document defines standing review gates. Feature plans hold implementation detail;
-`index.md` remains an architectural map.
+`index.md` remains an architectural map, and `docs/domains/` describes current behaviour.
 
 ## Tests are part of the contract
 

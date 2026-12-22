@@ -135,6 +135,7 @@ jobs:
         run: |
           python -m compileall -q blueprints services models validators contracts app.py config.py
           python scripts/check_backend_maintainability.py
+          python scripts/check_agent_docs.py
 
       - name: API changes don't break installed apps
         # Compares with the branch this merges into; apps in use were built against that document.
