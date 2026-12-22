@@ -336,7 +336,7 @@ run_lint() {
     run_frontend_maintainability
     run_typecheck
     activate_venv
-    (cd "$ROOT_DIR" && python scripts/check_backend_maintainability.py)
+    (cd "$ROOT_DIR" && python scripts/check_backend_maintainability.py && python scripts/check_agent_docs.py)
 }
 
 run_fix() {
