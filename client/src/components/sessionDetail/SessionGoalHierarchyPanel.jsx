@@ -13,6 +13,7 @@ import LoadingState from '../common/LoadingState';
 import HierarchySection from './HierarchySection';
 import styles from './SessionGoalHierarchyPanel.module.css';
 import { logError } from '../../utils/logger';
+import notify from '../../utils/notify';
 import { fractalApi } from '../../utils/api';
 import { queryKeys } from '../../hooks/queryKeys';
 import { flattenGoals } from '../../utils/goalHelpers';
@@ -155,7 +156,13 @@ function SessionGoalHierarchyPanel({
             // Without a selected activity the new goal joins this session's goals, so the
             // session hierarchy keeps showing it; with one, working toward that activity does.
             if (newGoalId && !activeActivityDef) {
-                await handleApplyScope([...manualGoalIds, String(newGoalId)]);
+                try {
+                    await handleApplyScope([...manualGoalIds, String(newGoalId)]);
+                } catch (scopeError) {
+                    // The goal is saved; failing here would make the form say it wasn't.
+                    logError('Failed to add the new goal to this session', scopeError);
+                    notify.error('Goal created, but it couldn’t be added to this session’s goals');
+                }
             }
             markGoalCreated(newGoalData);
             if (onGoalCreated) onGoalCreated(newGoalData?.name);

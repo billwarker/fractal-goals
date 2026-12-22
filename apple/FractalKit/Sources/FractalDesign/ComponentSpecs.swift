@@ -3137,6 +3137,38 @@ public enum ComponentSpecs {
         specHash: "1a852894c09a"
     )
 
+    /// atoms/PanelFooter
+    public static let panelFooterElevated = ComponentSpec(
+        id: "panelFooter.elevated", component: "atoms/PanelFooter",
+        root: SpecBox(
+            width: 358, height: 63,
+            fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+            lineHeight: 24.8, letterSpacing: nil,
+            padding: EdgeInsets(top: 12, leading: 14, bottom: 12, trailing: 14),
+            borderWidth: 1, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: SpecColor(token: "color-bg-elevated", light: 0xF5F5F4FF, dark: 0x171D24FF),
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
+        ),
+        specHash: "87f01421cc8c"
+    )
+
+    /// atoms/PanelFooter
+    public static let panelFooterSubtle = ComponentSpec(
+        id: "panelFooter.subtle", component: "atoms/PanelFooter",
+        root: SpecBox(
+            width: 358, height: 63,
+            fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
+            lineHeight: 24.8, letterSpacing: nil,
+            padding: EdgeInsets(top: 12, leading: 14, bottom: 12, trailing: 14),
+            borderWidth: 1, radius: 0, minHeight: 0, gap: nil, opacity: 1,
+            background: SpecColor(token: "color-bg-card-alt", light: 0xF5F5F4FF, dark: 0x151C24FF),
+            foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
+            border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
+        ),
+        specHash: "f62640843ce0"
+    )
+
     /// atoms/PanningText
     public static let panningText = ComponentSpec(
         id: "panningText", component: "atoms/PanningText",
@@ -4692,6 +4724,8 @@ public enum ComponentSpecs {
         "modalFooter.left": modalFooterLeft,
         "modalFooter.right": modalFooterRight,
         "pageHeader": pageHeader,
+        "panelFooter.elevated": panelFooterElevated,
+        "panelFooter.subtle": panelFooterSubtle,
         "panningText": panningText,
         "programDayStatusMark.complete.md": programDayStatusMarkCompleteMd,
         "programDayStatusMark.complete.sm": programDayStatusMarkCompleteSm,

@@ -61,6 +61,17 @@ export const SURFACES = [
         components: ['flowTree/FlowTreeEdgeStats'],
     },
 
+    {
+        // The create form's last step: the new goal's place in a sequence, and what comes next.
+        id: 'goal-create-sequence',
+        path: `${r('/goals')}?goal=sweep-goal-ii-v-i`,
+        open: async (page) => {
+            await page.getByRole('button', { name: '+ Add Child Goal', exact: true }).first().click();
+            await page.getByRole('button', { name: 'Sequence', exact: true }).click();
+        },
+        components: ['goals/GoalCreateSequenceSection', 'goals/GoalCreateStepper'],
+    },
+
     // Settings tabs
     ...['general', 'styling', 'account', 'ai-connections', 'storage'].map((tab) => ({
         id: `settings-${tab}`,

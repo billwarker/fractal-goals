@@ -16,6 +16,7 @@ export const queryKeys = {
     instanceGoalMutation: (rootId, instanceId) => ['instance-goal', rootId, instanceId],
     goalConditionRoot: (rootId) => ['goalCondition', rootId],
     goalSequenceRoot: (rootId) => ['goalSequence', rootId],
+    goalDeletePreview: (rootId, goalId) => ['goalDeletePreview', rootId, goalId],
     goalSequence: (rootId, goalId) => ['goalSequence', rootId, goalId],
     activities: (rootId) => ['activities', rootId],
     circuitsRoot: (rootId) => ['circuits', rootId],

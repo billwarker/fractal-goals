@@ -8,6 +8,8 @@ import { useProgramLogic } from './useProgramLogic';
 import { logError } from '../utils/logger';
 import { calendarConflictMessage } from '../utils/programCalendarConflicts';
 import { focusError } from '../utils/programFocus';
+import { createGoalOnce } from '../utils/createGoalOnce';
+import { refreshAfterGoalDeletion, showGoalDeletedToast } from '../utils/goalDeleteUndo';
 import { applyCreatedGoal, refreshGoalReadModels } from '../utils/goalTreeCache';
 import { queryKeys } from './queryKeys';
 
@@ -188,35 +190,36 @@ export function useProgramDetailMutations({
     // The goal modal's Delete option confirms (and asks about a sequence's next goal) before this runs.
     const deleteGoal = useCallback(async (goal, { beginNext = true } = {}) => {
         try {
-            await fractalApi.deleteGoal(rootId, goal.id, { beginNext });
+            const { data: deletion } = await fractalApi.deleteGoal(rootId, goal.id, { beginNext });
             onGoalEditorClosed?.();
-            await Promise.all([
+            showGoalDeletedToast({ queryClient, rootId, name: goal.name ?? goal.attributes?.name, deletion });
+            void Promise.all([
                 resolvedRefreshers.programGoals(),
-                refreshGoalReadModels(queryClient, queryKeys, rootId),
-            ]);
-            notify.success('Goal deleted');
+                refreshAfterGoalDeletion(queryClient, rootId),
+            ]).catch((error) => logError('Refreshing after deleting a goal failed:', error));
         } catch (error) {
             logError('Failed to delete goal:', error);
             notify.error(`Failed to delete goal: ${formatError(error)}`);
         }
     }, [onGoalEditorClosed, queryClient, resolvedRefreshers, rootId]);
 
-    // Returns the created goal so the goal modal can attach its pending activities, and leaves
+    // Returns the created goal, and leaves
     // success and failure toasts to the modal.
     const createGoal = useCallback(async (payload) => {
         let goal;
         try {
-            goal = (await fractalApi.createGoal(rootId, payload)).data;
+            goal = await createGoalOnce(rootId, payload);
         } catch (error) {
             logError('Failed to create goal:', error);
             throw error;
         }
         onGoalEditorClosed?.();
         onGoalCreated?.(goal);
-        await Promise.all([
+        // The goal is saved; a view that fails to refresh doesn't make it otherwise.
+        void Promise.all([
             applyCreatedGoal(queryClient, queryKeys, rootId, goal),
             resolvedRefreshers.programGoals(),
-        ]);
+        ]).catch((error) => logError('Refreshing after creating a goal failed:', error));
         return goal;
     }, [onGoalCreated, onGoalEditorClosed, queryClient, resolvedRefreshers, rootId]);
 

@@ -20,6 +20,11 @@ class AgentHarnessError(ValueError):
         self.code = code
 
 
+def service_error_text(error):
+    """The words of a service refusal, plain or coded ({error, field, code})."""
+    return str(error.get("error", error)) if isinstance(error, dict) else str(error)
+
+
 def harness_validation_error(exc):
     """Map a service validation failure to a harness error, keeping structured codes and statuses."""
     payload = getattr(exc, "payload", None)

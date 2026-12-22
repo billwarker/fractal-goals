@@ -250,6 +250,7 @@ class Events:
     GOAL_COMPLETED = 'goal.completed'
     GOAL_UNCOMPLETED = 'goal.uncompleted'
     GOAL_DELETED = 'goal.deleted'
+    GOAL_RESTORED = 'goal.restored'
     
     # Activity Instance events
     ACTIVITY_INSTANCE_CREATED = 'activity_instance.created'

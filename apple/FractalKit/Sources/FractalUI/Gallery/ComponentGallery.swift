@@ -122,6 +122,9 @@ public enum ComponentGallery {
                 }
             }
         }
+        for variant in ["elevated", "subtle"] {
+            add("panelFooter.\(variant)") { FGPanelFooter(variant: variant) { Button("Add") {}.buttonStyle(.fg(.secondary)) } }
+        }
         add("stepContainer") { FGStepContainer { Text("Step content") } }
         add("metaField") { FGMetaField(label: "Started", value: "9:30 AM") }
         add("sectionHeader") { FGSectionHeader(title: "Activities", meta: "4 items") { Button("Edit") {}.buttonStyle(.fgHeader()) } }

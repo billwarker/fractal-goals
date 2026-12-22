@@ -926,7 +926,76 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "*#css:.completionFooterButton.footerDangerButton:disabled",
+        "goals/GoalDeleteConfirmSubView#shows:needsTyping",
+        "goals/GoalDeleteConfirmSubView#shows:impactItems.length > 0",
+        "goalDetail/GoalDetailModalFooter#shows:optionsFooterAction"
+      ]
+    },
+    {
+      "id": "goals.detail.delete-loading",
+      "component": "goals/GoalDeleteConfirmSubView",
+      "open": "goals",
+      "network": {
+        "hold": [
+          "delete-preview"
+        ]
+      },
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "Options"
+          }
+        },
+        {
+          "tap": {
+            "button": "Delete Goal"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "goals/GoalDeleteConfirmSubView#shows:!preview && !isError"
+      ]
+    },
+    {
+      "id": "goals.detail.delete-error",
+      "component": "goals/GoalDeleteConfirmSubView",
+      "open": "goals",
+      "network": {
+        "fail": [
+          "delete-preview"
+        ]
+      },
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "Options"
+          }
+        },
+        {
+          "tap": {
+            "button": "Delete Goal"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "goals/GoalDeleteConfirmSubView#shows:!preview && isError",
+        "goals/GoalDeleteConfirmSubView#message:role=alert"
+      ]
     },
     {
       "id": "goals.detail.complete",
@@ -963,6 +1032,252 @@
         }
       ],
       "surface": "modal"
+    },
+    {
+      "id": "goals.create.steps",
+      "component": "goals/GoalCreateFlow",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "+ Add Child Goal"
+          }
+        },
+        {
+          "blur": true
+        },
+        {
+          "type": {
+            "field": "Name",
+            "text": "Play it from memory"
+          }
+        },
+        {
+          "blur": true
+        },
+        {
+          "checkpoint": "details",
+          "states": [
+            "*#css:.completionFooterActionRow[data-create-row]*",
+            "*#motion:@keyframes createStepReveal",
+            "goals/GoalHeader#shows:mode === 'create' && parentGoal",
+            "goals/GoalHeader#shows:parentGoalIcon",
+            "goals/GoalHeader#shows:onClose",
+            "goalDetail/GoalDetailModalFooter#shows:!isLastCreateStep",
+            "goalDetail/GoalDetailModalRenderSurface#shows:mode === 'create'",
+            "goalDetail/GoalDetailModalRenderSurface#shows:footerContent*"
+          ]
+        },
+        {
+          "tap": {
+            "button": "Next: Activities"
+          }
+        },
+        {
+          "checkpoint": "activities",
+          "states": [
+            "activityPicker/ActivityPicker#shows:showHeader",
+            "activityPicker/ActivityPicker#shows:showSearch",
+            "activityPicker/ActivityPicker#shows:(!isMinimized || isSearching)*",
+            "activityPicker/ActivityPicker#shows:allowCreateActivity",
+            "activityPicker/ActivityPicker#shows:allowCopyActivity",
+            "activityPicker/ActivityPicker#shows:allowCreateGroup",
+            "activityPicker/ActivityPicker#shows:onCancel",
+            "activityPicker/ActivityPicker#shows:!browseGroupId && rootUngroupedActivities.length > 0",
+            "activityPicker/ActivityPicker#class:panel when variant === 'panel'",
+            "activityPicker/ActivityPicker*#css:.clearButton:disabled",
+            "activityPicker/ActivityPicker*#css:.confirmButton:disabled",
+            "activityPicker/ActivityPickerHeader#shows:displayTitle",
+            "activityPicker/ActivityPickerHeader#shows:(displayTitle || subtitle || isCopyMode)",
+            "activityPicker/ActivityPickerHeader#shows:collapsible && onToggleMinimized"
+          ]
+        },
+        {
+          "tap": {
+            "button": "Skip"
+          }
+        },
+        {
+          "checkpoint": "completion"
+        },
+        {
+          "tap": {
+            "text": "Activity threshold"
+          }
+        },
+        {
+          "checkpoint": "threshold",
+          "states": [
+            "goalDetail/ConditionEditorFields#shows:!activity",
+            "goalDetail/ConditionEditorFields#shows:allowCatalogSelection",
+            "goalDetail/ConditionEditorFields#shows:choices.length === 0",
+            "goalDetail/ConditionEditorFields#shows:onBrowseActivities"
+          ]
+        },
+        {
+          "tap": {
+            "text": "Manually"
+          }
+        },
+        {
+          "tap": {
+            "button": "Skip"
+          }
+        }
+      ],
+      "surface": "modal",
+      "covers": [
+        "goalDetail/GoalDetailModalRenderSurface"
+      ],
+      "states": [
+        "*#css:.completionFooterActionRow[data-create-row='last']"
+      ]
+    },
+    {
+      "id": "goals.create.error",
+      "component": "goals/GoalCreateStepper",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "+ Add Child Goal"
+          }
+        },
+        {
+          "blur": true
+        },
+        {
+          "tap": {
+            "button": "Completion"
+          }
+        },
+        {
+          "blur": true
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "goals/GoalCreateFlow#message:role=alert*"
+      ]
+    },
+    {
+      "id": "goals.create.sequence",
+      "component": "goals/GoalCreateSequenceSection",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "+ Add Child Goal"
+          }
+        },
+        {
+          "blur": true
+        },
+        {
+          "type": {
+            "field": "Name",
+            "text": "Play it from memory"
+          }
+        },
+        {
+          "blur": true
+        },
+        {
+          "tap": {
+            "button": "Sequence"
+          }
+        },
+        {
+          "tap": {
+            "button": "Add Memorise"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "*#css:.sequenceStep[data-current='true']",
+        "*#css:.sequenceStep[data-reorder-item]",
+        "*#css:.sequenceStepActions button:disabled"
+      ]
+    },
+    {
+      "id": "goals.create.linked-activity",
+      "component": "activityPicker/ActivityPicker",
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Learn Blue Bossa"
+          }
+        },
+        {
+          "tap": {
+            "button": "+ Add Child Goal"
+          }
+        },
+        {
+          "blur": true
+        },
+        {
+          "type": {
+            "field": "Name",
+            "text": "Play it from memory"
+          }
+        },
+        {
+          "blur": true
+        },
+        {
+          "tap": {
+            "button": "Activities"
+          }
+        },
+        {
+          "tap": {
+            "button": "Select Comping"
+          }
+        },
+        {
+          "checkpoint": "ticked"
+        },
+        {
+          "tap": {
+            "button": "Add Selected"
+          }
+        },
+        {
+          "checkpoint": "linked"
+        },
+        {
+          "tap": {
+            "button": "Completion"
+          }
+        },
+        {
+          "tap": {
+            "text": "Activity threshold"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "goalDetail/ConditionEditorFields#shows:allowCatalogSelection && catalogChoices.length > 0 && choices.length > 0"
+      ]
     },
     {
       "id": "goals.detail.activities",
@@ -1060,7 +1375,10 @@
           }
         }
       ],
-      "surface": "modal"
+      "surface": "modal",
+      "states": [
+        "*#css:.sequenceAddCard[data-completed='true']"
+      ]
     },
     {
       "id": "programs.day-edit",

@@ -16,6 +16,11 @@ function GoalDetailModalFooter({
     handleQuickGoalNote,
     rootId,
     showCreateFooter,
+    createStep = 0,
+    onCreateStepChange,
+    createNextAction = 'done',
+    isCreating = false,
+    createStepHasContent = true,
     showEditFooter,
     handleCancel,
     handleSave,
@@ -68,6 +73,18 @@ function GoalDetailModalFooter({
             '--completion-primary-text': displayTextColor,
         };
 
+    const isLastCreateStep = createStep >= 3;
+    const createPrimaryLabel = isCreating ? 'Creating…' : createNextAction === 'sibling'
+        ? 'Create & Add Sibling'
+        : createNextAction === 'child'
+            ? 'Create & Add Child'
+            : 'Create';
+    const nextStepLabel = createStep === 0
+        ? 'Next: Activities →'
+        : createStep === 1
+            ? (createStepHasContent ? 'Next: Completion →' : 'Skip →')
+            : (createStepHasContent ? 'Next: Sequence →' : 'Skip →');
+
     return showGoalNoteComposer ? (
         <SidePaneNotePanel
             composerOnly
@@ -76,7 +93,53 @@ function GoalDetailModalFooter({
             rootId={rootId}
             className={styles.modalFooterComposer}
         />
-    ) : (showCreateFooter || showEditFooter) ? (
+    ) : showCreateFooter ? (
+        <div className={styles.completionFooter} style={footerShellStyle}>
+            <FooterActions data-create-row={isLastCreateStep ? 'last' : 'true'}>
+                <Button
+                    unstyled
+                    type="button"
+                    disabled={isCreating}
+                    onClick={createStep === 0 ? handleCancel : () => onCreateStepChange?.(createStep - 1)}
+                    className={styles.completionFooterButton}
+                >
+                    {createStep === 0 ? 'Cancel' : '← Back'}
+                </Button>
+                {!isLastCreateStep ? (
+                    <>
+                        <Button
+                            unstyled
+                            type="button"
+                            disabled={isCreating}
+                            onClick={() => onCreateStepChange?.(createStep + 1)}
+                            className={`${styles.completionFooterButton} ${styles.editFooterSaveButton}`}
+                        >
+                            {nextStepLabel}
+                        </Button>
+                        <Button
+                            unstyled
+                            type="button"
+                            disabled={isCreating}
+                            onClick={handleSave}
+                            className={`${styles.completionFooterButton} ${styles.createFooterSubmitButton}`}
+                        >
+                            {isCreating ? 'Creating…' : 'Create'}
+                        </Button>
+                    </>
+                ) : (
+                    <Button
+                        unstyled
+                        type="button"
+                        disabled={isCreating}
+                        onClick={handleSave}
+                        className={`${styles.completionFooterButton} ${styles.editFooterSaveButton} ${styles.createFooterSubmitButton}`}
+                    >
+                        {createPrimaryLabel}
+                    </Button>
+                )}
+            </FooterActions>
+        </div>
+    ) : showEditFooter ? (
         <div className={styles.completionFooter} style={footerShellStyle}>
             <FooterActions>
                 <Button
@@ -93,7 +156,7 @@ function GoalDetailModalFooter({
                     onClick={handleSave}
                     className={`${styles.completionFooterButton} ${styles.editFooterSaveButton}`}
                 >
-                    {showCreateFooter ? 'Create' : 'Save'}
+                    Save
                 </Button>
             </FooterActions>
         </div>
@@ -182,7 +245,7 @@ function GoalDetailModalFooter({
                         onClick={optionsFooterAction.onClick}
                         disabled={optionsFooterAction.disabled}
                         title={optionsFooterAction.title}
-                        className={`${styles.completionFooterButton} ${styles.activitiesFooterConfirmButton}`}
+                        className={`${styles.completionFooterButton} ${optionsFooterAction.variant === 'danger' ? styles.footerDangerButton : styles.activitiesFooterConfirmButton}`}
                     >
                         {optionsFooterAction.label}
                     </Button>

@@ -40,6 +40,7 @@ DEMO_ROOT_READ_ENDPOINTS = frozenset({
     'goals.get_goal_analytics',
     'goals.get_goal_condition_evidence',
     'goals.get_goal_condition_progress',
+    'goals.get_goal_delete_preview',
     'goals.get_goal_sequence',
     'goals.get_goal_time_stats',
     'goals.get_goal_timeline',

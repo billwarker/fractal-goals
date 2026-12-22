@@ -2,8 +2,8 @@
   "source": "client/scripts/catalog-components.mjs (planning/iphone-component-parity-system-2026-11-30.md)",
   "summary": {
     "feature": {
-      "partial": 37,
-      "covered": 179,
+      "partial": 40,
+      "covered": 178,
       "missing": 54,
       "web-only": 20
     },
@@ -11,7 +11,7 @@
       "partial": 35,
       "missing": 16,
       "web-only": 2,
-      "covered": 11
+      "covered": 12
     },
     "composite": {
       "web-only": 2,
@@ -21,7 +21,7 @@
     },
     "primitive": {
       "matched": 63,
-      "missing": 5,
+      "missing": 6,
       "partial": 2
     },
     "screen": {
@@ -52,7 +52,7 @@
         "flowTree/FlowTreeNode",
         "flowTree/flowTreeEdges"
       ],
-      "webHash": "508f13d0f60cf142",
+      "webHash": "1fc02bebe5d83c56",
       "native": "FractalUI/Goals/GoalsTreeView.swift#TreeCanvas",
       "status": "partial",
       "verified": {
@@ -62,8 +62,8 @@
         "date": "2026-12-18"
       },
       "stateSummary": {
-        "total": 4,
-        "uncovered": 4
+        "total": 5,
+        "uncovered": 5
       },
       "enhancements": [],
       "deviations": [],
@@ -131,7 +131,7 @@
       "web": "client/src/components/ConfirmationModal.jsx",
       "layer": "overlay",
       "overlay": true,
-      "usedBy": 3,
+      "usedBy": 5,
       "imports": [
         "atoms/Button",
         "atoms/Modal",
@@ -139,7 +139,7 @@
         "atoms/ModalFooter",
         "atoms/Typography"
       ],
-      "webHash": "e3c02a82c8766aac",
+      "webHash": "02288345a7cfc1f1",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -247,14 +247,19 @@
         "contexts/ThemeContext",
         "settings/SettingsSection"
       ],
-      "webHash": "77e1c035a88f93ba",
+      "webHash": "82d1b0eb5aa911f1",
       "native": null,
       "coveredBy": "modals/SettingsModal",
       "status": "partial",
       "recipes": [
         "settings.goal-characteristics"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "82d1b0eb5aa911f1",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
+      },
       "states": [
         {
           "id": "shows:customized",
@@ -283,7 +288,7 @@
         {
           "id": "attr:aria-checked=selected",
           "kind": "attr",
-          "source": "client/src/components/GoalCharacteristicsSettings.jsx:130",
+          "source": "client/src/components/GoalCharacteristicsSettings.jsx:136",
           "coveredBy": [
             "settings.goal-characteristics#level-open"
           ]
@@ -360,18 +365,18 @@
         "contexts/GoalLevelsContext",
         "goalDetail/GoalDetailModalRenderSurface"
       ],
-      "webHash": "ebe47857a6d314bb",
+      "webHash": "daa3ac198546afea",
       "native": "FractalUI/Goals/GoalDetailView.swift#GoalDetailView",
       "status": "partial",
       "verified": {
-        "webHash": "ebe47857a6d314bb",
-        "commit": "8c3e4b69ad6d",
-        "method": "mapped",
-        "date": "2026-11-30"
+        "webHash": "daa3ac198546afea",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
       },
       "stateSummary": {
-        "total": 1,
-        "uncovered": 1
+        "total": 0,
+        "uncovered": 0
       },
       "enhancements": [],
       "deviations": [],
@@ -703,24 +708,26 @@
         "activityPicker/ActivityPickerHeader",
         "activityPicker/ActivityPickerRows",
         "atoms/Button",
-        "atoms/Input"
+        "atoms/Input",
+        "atoms/PanelFooter"
       ],
-      "webHash": "f21d7f63439f5987",
+      "webHash": "66b3187137afc0c7",
       "native": "FractalUI/Components/ActivitySelector.swift#FGActivitySelector",
       "coveredBy": "common/FilterPickerModals",
       "status": "partial",
       "recipes": [
-        "templates.add-circuit"
+        "templates.add-circuit",
+        "goals.create.linked-activity"
       ],
       "verified": {
-        "webHash": "edf87baa80dd4ae5",
-        "commit": "9332a1b56531",
-        "method": "mapped",
-        "date": "2026-12-02"
+        "webHash": "66b3187137afc0c7",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
       },
       "stateSummary": {
-        "total": 22,
-        "uncovered": 16
+        "total": 24,
+        "uncovered": 6
       },
       "enhancements": [],
       "deviations": [],
@@ -732,16 +739,22 @@
       "usedBy": 1,
       "imports": [
         "atoms/Button",
+        "atoms/ChevronIcon",
         "atoms/CloseButton"
       ],
-      "webHash": "1ce56d254ad8b4af",
+      "webHash": "1e41dbe759678a0d",
       "native": null,
       "coveredBy": "common/FilterPickerModals",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "1e41dbe759678a0d",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
+      },
       "stateSummary": {
-        "total": 13,
-        "uncovered": 9
+        "total": 16,
+        "uncovered": 6
       },
       "enhancements": [],
       "deviations": [],
@@ -780,14 +793,19 @@
       "imports": [
         "atoms/Button"
       ],
-      "webHash": "165dfe0b1feffc71",
+      "webHash": "98ac93e5066dbbd1",
       "native": null,
       "coveredBy": "common/FilterPickerModals",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "98ac93e5066dbbd1",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
+      },
       "stateSummary": {
-        "total": 14,
-        "uncovered": 10
+        "total": 15,
+        "uncovered": 8
       },
       "enhancements": [],
       "deviations": [],
@@ -1837,7 +1855,7 @@
         "analytics/annotate/AxisExtendButtons",
         "atoms/DropdownMenu"
       ],
-      "webHash": "0757ef78a056f1a2",
+      "webHash": "5554313bebf6209b",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -2993,7 +3011,7 @@
     "atoms/Badge": {
       "web": "client/src/components/atoms/Badge.jsx",
       "layer": "primitive",
-      "usedBy": 14,
+      "usedBy": 15,
       "imports": [],
       "webHash": "c43014dc596ec4db",
       "native": "FractalUI/Primitives/FGControls.swift#FGBadge",
@@ -3051,7 +3069,7 @@
     "atoms/Button": {
       "web": "client/src/components/atoms/Button.jsx",
       "layer": "primitive",
-      "usedBy": 218,
+      "usedBy": 219,
       "imports": [
         "atoms/Spinner"
       ],
@@ -3182,7 +3200,7 @@
     "atoms/ChevronIcon": {
       "web": "client/src/components/atoms/ChevronIcon.jsx",
       "layer": "primitive",
-      "usedBy": 7,
+      "usedBy": 8,
       "imports": [],
       "webHash": "546854df13ff5af8",
       "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
@@ -3208,7 +3226,7 @@
     "atoms/CloseButton": {
       "web": "client/src/components/atoms/CloseButton.jsx",
       "layer": "primitive",
-      "usedBy": 13,
+      "usedBy": 12,
       "imports": [
         "atoms/CloseIcon",
         "atoms/IconButton"
@@ -3497,7 +3515,7 @@
     "atoms/GoalIcon": {
       "web": "client/src/components/atoms/GoalIcon.jsx",
       "layer": "primitive",
-      "usedBy": 34,
+      "usedBy": 36,
       "imports": [
         "atoms/goalIcons/IllusionIconBody"
       ],
@@ -3590,7 +3608,7 @@
     "atoms/Input": {
       "web": "client/src/components/atoms/Input.jsx",
       "layer": "primitive",
-      "usedBy": 85,
+      "usedBy": 86,
       "imports": [],
       "webHash": "957699d334fbfca4",
       "native": "FractalUI/Primitives/FGControls.swift#FGTextField",
@@ -3779,6 +3797,32 @@
       "stateSummary": {
         "total": 2,
         "uncovered": 2
+      },
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
+    "atoms/PanelFooter": {
+      "web": "client/src/components/atoms/PanelFooter.jsx",
+      "layer": "primitive",
+      "usedBy": 1,
+      "imports": [],
+      "webHash": "c63caadcddc49f2f",
+      "native": "FractalUI/Primitives/FGLayout.swift#FGPanelFooter",
+      "status": "missing",
+      "gallery": [
+        "panelFooter.elevated",
+        "panelFooter.subtle"
+      ],
+      "verified": {
+        "webHash": "c63caadcddc49f2f",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
+      },
+      "stateSummary": {
+        "total": 1,
+        "uncovered": 1
       },
       "enhancements": [],
       "deviations": [],
@@ -4084,9 +4128,9 @@
     "atoms/Tooltip": {
       "web": "client/src/components/atoms/Tooltip.jsx",
       "layer": "primitive",
-      "usedBy": 24,
+      "usedBy": 25,
       "imports": [],
-      "webHash": "61076ed9dddbe1db",
+      "webHash": "4a6079ec43720a71",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -4628,9 +4672,14 @@
       "usedBy": 0,
       "imports": [],
       "webHash": "00defd7b02983476",
-      "native": null,
+      "native": "FractalUI/Primitives/FGChrome.swift#ToastHost",
       "status": "missing",
-      "verified": null,
+      "verified": {
+        "webHash": "00defd7b02983476",
+        "commit": "076c17ccab3e",
+        "method": "mapped",
+        "date": "2026-12-21"
+      },
       "stateSummary": {
         "total": 0,
         "uncovered": 0
@@ -4932,7 +4981,7 @@
     "common/LoadingState": {
       "web": "client/src/components/common/LoadingState.jsx",
       "layer": "primitive",
-      "usedBy": 57,
+      "usedBy": 59,
       "imports": [
         "atoms/Button",
         "atoms/Spinner"
@@ -5458,7 +5507,7 @@
     "common/ViewToggleTabs": {
       "web": "client/src/components/common/ViewToggleTabs.jsx",
       "layer": "primitive",
-      "usedBy": 14,
+      "usedBy": 16,
       "imports": [
         "atoms/Button"
       ],
@@ -5806,7 +5855,12 @@
       "recipes": [
         "goals.edge-stats"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "fc074e757883f288",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
+      },
       "stateSummary": {
         "total": 0,
         "uncovered": 0
@@ -5827,7 +5881,7 @@
         "contexts/TimezoneContext",
         "goals/GoalDueText"
       ],
-      "webHash": "63c5b38f86ab0f4e",
+      "webHash": "9e0e70ec2040681b",
       "native": "FractalUI/Goals/GoalsTreeView.swift#FlowTreeNode",
       "status": "partial",
       "verified": {
@@ -5837,8 +5891,18 @@
         "date": "2026-11-30"
       },
       "stateSummary": {
-        "total": 11,
+        "total": 13,
         "uncovered": 11
+      },
+      "stateDecisions": {
+        "shows:isPendingDelete": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only: the tree marks what a delete would remove beside the side pane; on a phone the goal's panel covers the tree."
+        },
+        "css:.nodeContainer[data-pending-delete='true'] .nodeLabel": {
+          "decision": "n/a-phone",
+          "reason": "Desktop only, as isPendingDelete."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -6109,8 +6173,7 @@
     },
     "goalDetail/ActivityAssociator": {
       "web": "client/src/components/goalDetail/ActivityAssociator.jsx",
-      "layer": "overlay",
-      "overlay": true,
+      "layer": "feature",
       "usedBy": 0,
       "imports": [
         "atoms/Button",
@@ -6123,7 +6186,7 @@
         "goalDetail/InlineGroupCreator",
         "goalDetail/OneOffActivitiesSection"
       ],
-      "webHash": "0115ebd10e5b6cb6",
+      "webHash": "63d2cb0c5eaa7549",
       "native": "FractalUI/Goals/GoalActivitiesView.swift#GoalActivitiesView",
       "status": "partial",
       "recipes": [
@@ -6131,10 +6194,10 @@
         "goals.detail.activities.one-off"
       ],
       "verified": {
-        "webHash": "94a13087177493d1",
-        "commit": "8c3e4b69ad6d",
-        "method": "mapped",
-        "date": "2026-11-30"
+        "webHash": "63d2cb0c5eaa7549",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
       },
       "stateSummary": {
         "total": 37,
@@ -6152,11 +6215,16 @@
         "atoms/Button",
         "atoms/Switch"
       ],
-      "webHash": "ca8b4b45fd203194",
+      "webHash": "109a823e44d6539e",
       "native": null,
       "coveredBy": "goalDetail/ActivityAssociator",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "109a823e44d6539e",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
+      },
       "stateSummary": {
         "total": 27,
         "uncovered": 12
@@ -6174,11 +6242,16 @@
         "atoms/CloseIcon",
         "atoms/InheritanceArrowIcon"
       ],
-      "webHash": "2365470f8a8aa06d",
+      "webHash": "1f55f794c8d0fccc",
       "native": null,
       "coveredBy": "goalDetail/ActivityAssociator",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "1f55f794c8d0fccc",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
+      },
       "stateSummary": {
         "total": 30,
         "uncovered": 15
@@ -6216,7 +6289,7 @@
     "goalDetail/CompletionConditionEditor": {
       "web": "client/src/components/goalDetail/CompletionConditionEditor.jsx",
       "layer": "feature",
-      "usedBy": 1,
+      "usedBy": 2,
       "imports": [
         "atoms/Button",
         "atoms/Input",
@@ -6225,18 +6298,18 @@
         "goalDetail/ConditionEditorFields",
         "goalDetail/ConditionSentence"
       ],
-      "webHash": "821b9a1b9b137f10",
+      "webHash": "7d669b1930db540c",
       "native": "FractalUI/Goals/GoalFormView.swift#CompletionConditionEditor",
       "status": "partial",
       "verified": {
-        "webHash": "68928ef7f16e8511",
-        "commit": "8c3e4b69ad6d",
-        "method": "mapped",
-        "date": "2026-11-30"
+        "webHash": "7d669b1930db540c",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
       },
       "stateSummary": {
-        "total": 33,
-        "uncovered": 32
+        "total": 34,
+        "uncovered": 31
       },
       "enhancements": [],
       "deviations": [],
@@ -6275,13 +6348,18 @@
         "common/ViewToggleTabs",
         "sessionDetail/ActivityTagEditor"
       ],
-      "webHash": "636d1db539ae8539",
+      "webHash": "511b0e567cf73175",
       "native": null,
       "coveredBy": "goalDetail/CompletionConditionEditor",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "511b0e567cf73175",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
+      },
       "stateSummary": {
-        "total": 11,
+        "total": 18,
         "uncovered": 10
       },
       "enhancements": [],
@@ -6410,14 +6488,19 @@
         "atoms/Button",
         "common/SidePaneNotePanel"
       ],
-      "webHash": "8b565b1cc32049d5",
+      "webHash": "f757f5702b646941",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "f757f5702b646941",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
+      },
       "stateSummary": {
-        "total": 32,
-        "uncovered": 23
+        "total": 45,
+        "uncovered": 21
       },
       "enhancements": [],
       "deviations": [],
@@ -6443,31 +6526,40 @@
     },
     "goalDetail/GoalDetailModalRenderSurface": {
       "web": "client/src/components/goalDetail/GoalDetailModalRenderSurface.jsx",
-      "layer": "feature",
+      "layer": "overlay",
+      "overlay": true,
       "usedBy": 1,
       "imports": [
-        "atoms/Button",
-        "atoms/CloseButton",
-        "atoms/GoalIcon",
+        "ConfirmationModal",
         "atoms/ModalBackdrop",
         "common/LoadingState",
         "common/ViewToggleTabs",
         "goalDetail/GoalDetailModalFooter",
         "goalDetail/GoalDetailModalPortal",
         "goals/GoalCompletionModal",
+        "goals/GoalCreateFlow",
+        "goals/GoalCreateStepper",
         "goals/GoalEditForm",
         "goals/GoalHeader",
         "goals/GoalUncompletionModal",
         "goals/GoalViewMode"
       ],
-      "webHash": "90e40ba719abcd29",
+      "webHash": "e3d1eecb0a467594",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
-      "verified": null,
+      "recipes": [
+        "goals.create.steps"
+      ],
+      "verified": {
+        "webHash": "e3d1eecb0a467594",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
+      },
       "stateSummary": {
-        "total": 34,
-        "uncovered": 25
+        "total": 42,
+        "uncovered": 18
       },
       "enhancements": [],
       "deviations": [],
@@ -6663,14 +6755,14 @@
         "contexts/ActivitiesContext",
         "contexts/GoalLevelsContext"
       ],
-      "webHash": "2bd238dec2d26c89",
+      "webHash": "14ded8d14173d914",
       "native": null,
       "coveredBy": "goalDetail/ActivityAssociator",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 26,
-        "uncovered": 17
+        "total": 37,
+        "uncovered": 15
       },
       "enhancements": [],
       "deviations": [],
@@ -6686,7 +6778,7 @@
         "atoms/ModalBackdrop",
         "atoms/Select"
       ],
-      "webHash": "3e5d62b437aad09c",
+      "webHash": "57478e49544f469e",
       "native": null,
       "coveredBy": "goalDetail/ActivityAssociator",
       "status": "partial",
@@ -6723,14 +6815,19 @@
       "layer": "feature",
       "usedBy": 1,
       "imports": [],
-      "webHash": "f699af81fc550f12",
+      "webHash": "910fabd0cfbd63ea",
       "native": null,
       "coveredBy": "goalDetail/ActivityAssociator",
       "status": "partial",
       "recipes": [
         "goals.detail.activities.one-off"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "910fabd0cfbd63ea",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
+      },
       "stateSummary": {
         "total": 22,
         "uncovered": 7
@@ -6833,14 +6930,106 @@
         "atoms/Button",
         "atoms/GoalIcon"
       ],
-      "webHash": "11c731d7886f7952",
+      "webHash": "624e6322d62eca39",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 27,
-        "uncovered": 18
+        "total": 38,
+        "uncovered": 16
+      },
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
+    "goals/GoalCreateFlow": {
+      "web": "client/src/components/goals/GoalCreateFlow.jsx",
+      "layer": "feature",
+      "usedBy": 1,
+      "imports": [
+        "atoms/GoalIcon",
+        "atoms/Input",
+        "common/LoadingState",
+        "common/ViewToggleTabs",
+        "contexts/TimezoneContext",
+        "goalDetail/CompletionConditionEditor",
+        "goals/GoalCreateSequenceSection"
+      ],
+      "webHash": "e3f2e5cb139c8e3c",
+      "native": "FractalUI/Goals/GoalCreateFlowView.swift#GoalCreateFlowView",
+      "status": "partial",
+      "recipes": [
+        "goals.create.steps"
+      ],
+      "verified": {
+        "webHash": "e3f2e5cb139c8e3c",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
+      },
+      "stateSummary": {
+        "total": 59,
+        "uncovered": 35
+      },
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
+    "goals/GoalCreateSequenceSection": {
+      "web": "client/src/components/goals/GoalCreateSequenceSection.jsx",
+      "layer": "overlay",
+      "overlay": true,
+      "usedBy": 2,
+      "imports": [
+        "atoms/Badge",
+        "atoms/Button",
+        "atoms/GoalIcon",
+        "atoms/Tooltip",
+        "contexts/GoalLevelsContext"
+      ],
+      "webHash": "4ba87ba86de23346",
+      "native": "FractalUI/Goals/GoalCreateFlowView.swift#GoalCreateSequenceView",
+      "status": "partial",
+      "recipes": [
+        "goals.create.sequence"
+      ],
+      "verified": {
+        "webHash": "4ba87ba86de23346",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
+      },
+      "stateSummary": {
+        "total": 44,
+        "uncovered": 22
+      },
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
+    "goals/GoalCreateStepper": {
+      "web": "client/src/components/goals/GoalCreateStepper.jsx",
+      "layer": "feature",
+      "usedBy": 1,
+      "imports": [
+        "atoms/Button"
+      ],
+      "webHash": "7746e55acafbfe28",
+      "native": "FractalUI/Goals/GoalCreateFlowView.swift#GoalCreateStepper",
+      "status": "partial",
+      "recipes": [
+        "goals.create.error"
+      ],
+      "verified": {
+        "webHash": "7746e55acafbfe28",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
+      },
+      "stateSummary": {
+        "total": 41,
+        "uncovered": 19
       },
       "enhancements": [],
       "deviations": [],
@@ -6852,19 +7041,27 @@
       "usedBy": 1,
       "imports": [
         "atoms/Button",
-        "atoms/Input"
+        "atoms/Input",
+        "common/LoadingState"
       ],
-      "webHash": "f3e4ff10df3e99cc",
+      "webHash": "8d40844f98586816",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
       "recipes": [
-        "goals.detail.delete"
+        "goals.detail.delete",
+        "goals.detail.delete-loading",
+        "goals.detail.delete-error"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "8d40844f98586816",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
+      },
       "stateSummary": {
-        "total": 28,
-        "uncovered": 19
+        "total": 44,
+        "uncovered": 17
       },
       "enhancements": [],
       "deviations": [],
@@ -6918,24 +7115,27 @@
       "usedBy": 1,
       "imports": [
         "atoms/Button",
+        "atoms/GoalIcon",
         "atoms/Input",
+        "common/ViewToggleTabs",
         "contexts/TimezoneContext",
         "goalDetail/CompletionConditionEditor",
         "goalDetail/GoalReviewCadence",
+        "goals/GoalCreateSequenceSection",
         "goals/GoalDescriptionMedia",
         "notes/AttachableField"
       ],
-      "webHash": "c271b1fd992f4a2c",
+      "webHash": "ba17d23ac3525f44",
       "native": "FractalUI/Goals/GoalFormView.swift#GoalFormView",
       "status": "partial",
       "verified": {
-        "webHash": "a81cd9845259b0a0",
-        "commit": "8c3e4b69ad6d",
-        "method": "mapped",
-        "date": "2026-11-30"
+        "webHash": "ba17d23ac3525f44",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
       },
       "stateSummary": {
-        "total": 33,
+        "total": 46,
         "uncovered": 24
       },
       "enhancements": [],
@@ -6955,14 +7155,19 @@
         "contexts/TimezoneContext",
         "goals/GoalHeaderTitle"
       ],
-      "webHash": "a0330b6f993ad353",
+      "webHash": "a6b9c406cbe3bcf0",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "a6b9c406cbe3bcf0",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
+      },
       "stateSummary": {
-        "total": 11,
-        "uncovered": 11
+        "total": 12,
+        "uncovered": 9
       },
       "enhancements": [],
       "deviations": [],
@@ -6975,11 +7180,16 @@
       "imports": [
         "atoms/PanningText"
       ],
-      "webHash": "5f9cf488803824bb",
+      "webHash": "2fd3ea79d209ed8b",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "2fd3ea79d209ed8b",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
+      },
       "stateSummary": {
         "total": 0,
         "uncovered": 0
@@ -7049,17 +7259,22 @@
         "goals/GoalHierarchyList",
         "goals/GoalSequenceSubView"
       ],
-      "webHash": "312139fb78791830",
+      "webHash": "0c21a8cb8fafeb90",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
       "recipes": [
         "goals.detail.move"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "0c21a8cb8fafeb90",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
+      },
       "stateSummary": {
-        "total": 28,
-        "uncovered": 19
+        "total": 40,
+        "uncovered": 18
       },
       "enhancements": [],
       "deviations": [],
@@ -7162,17 +7377,22 @@
         "common/LoadingState",
         "contexts/GoalLevelsContext"
       ],
-      "webHash": "a302b117d58a399f",
+      "webHash": "e1046d2e498e8a47",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
       "recipes": [
         "goals.detail.sequence"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "e1046d2e498e8a47",
+        "commit": "371420e8bb81",
+        "method": "recipe",
+        "date": "2026-12-22"
+      },
       "stateSummary": {
-        "total": 33,
-        "uncovered": 24
+        "total": 44,
+        "uncovered": 22
       },
       "enhancements": [],
       "deviations": [],
@@ -7231,13 +7451,13 @@
         "goals/GoalSmartSection",
         "notes/NoteCard"
       ],
-      "webHash": "70f0765b2459dc35",
+      "webHash": "376605e840a74c72",
       "native": null,
       "status": "missing",
       "verified": null,
       "stateSummary": {
-        "total": 29,
-        "uncovered": 20
+        "total": 40,
+        "uncovered": 18
       },
       "enhancements": [],
       "deviations": [],
@@ -7375,7 +7595,7 @@
         "contexts/HeaderContext",
         "layout/NavigationSessionAction"
       ],
-      "webHash": "960c2d3d3528cc31",
+      "webHash": "53438637b1108443",
       "native": "FractalUI/Root/AppHeader.swift#AppHeader",
       "status": "partial",
       "recipes": [
@@ -7402,7 +7622,7 @@
       "imports": [
         "common/CompletionCheckBadge"
       ],
-      "webHash": "335a18f5cf14c531",
+      "webHash": "4f57ead504441cbf",
       "native": null,
       "coveredBy": "layout/NavigationHeader",
       "status": "partial",
@@ -15066,7 +15286,7 @@
         "goals/GoalPicker",
         "sessionDetail/HierarchySection"
       ],
-      "webHash": "3c7973925e706285",
+      "webHash": "b9e0d30bbfd5bffc",
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
@@ -15287,7 +15507,7 @@
         "atoms/Button",
         "offline/OutboxContext"
       ],
-      "webHash": "8f2f2fb1355ad0bb",
+      "webHash": "65a9e3a7fdce2947",
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
@@ -16563,6 +16783,7 @@
       "overlay": true,
       "usedBy": 0,
       "imports": [
+        "ConfirmationModal",
         "ErrorBoundary",
         "FractalView",
         "common/LoadingState",
@@ -16575,7 +16796,7 @@
         "modals/AlertModal",
         "surface/PageSurface"
       ],
-      "webHash": "2a3c997bd59a29f7",
+      "webHash": "7639b4a60cf1af4f",
       "native": "FractalUI/Goals/GoalsView.swift#GoalsView",
       "status": "partial",
       "recipes": [

@@ -12,6 +12,9 @@ export const fractalGoalsApi = {
     deleteGoal: (rootId, goalId, { beginNext = true } = {}) => axios.delete(`${API_BASE}/${rootId}/goals/${goalId}`, {
         params: beginNext === false ? { begin_next: 'false' } : undefined,
     }),
+    getGoalDeletePreview: (rootId, goalId) => axios.get(`${API_BASE}/${rootId}/goals/${goalId}/delete-preview`),
+    // Undoes a delete, given the `deletion_id` its answer carried.
+    restoreGoalDeletion: (rootId, deletionId) => axios.post(`${API_BASE}/${rootId}/goal-deletions/${deletionId}/restore`),
     // `sequenceOptions`: { beginNext } when completing / { pauseNext } when un-completing a sequenced goal.
     toggleGoalCompletion: (rootId, goalId, completed, sessionId = null, sequenceOptions = null) =>
         axios.patch(`${API_BASE}/${rootId}/goals/${goalId}/complete`, {

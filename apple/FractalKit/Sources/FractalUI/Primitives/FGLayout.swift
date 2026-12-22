@@ -37,6 +37,31 @@ struct FGModalFooter<Content: View>: View {
     }
 }
 
+/// The part along a panel's or picker's foot, under a rule across the whole panel.
+/// @web atoms/PanelFooter
+struct FGPanelFooter<Content: View>: View {
+    /// The web's `variant`: elevated or subtle.
+    var variant = "elevated"
+    /// Inside a panel that has its own padding, how much: the rule runs out over it, and the panel pads the rest.
+    var inset: CGFloat = 0
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        let box = ComponentSpecs.named("panelFooter.\(variant)").root
+        let nested = inset > 0
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, nested ? 0 : box.padding.leading)
+            .padding(.trailing, nested ? 0 : box.padding.trailing)
+            .padding(.top, box.padding.top + box.borderWidth)
+            .padding(.bottom, nested ? 0 : box.padding.bottom)
+            .background(nested ? AnyShapeStyle(.clear) : AnyShapeStyle(box.background))
+            .overlay(alignment: .top) {
+                if let border = box.border { Rectangle().fill(border).frame(height: box.borderWidth).padding(.horizontal, -inset) }
+            }
+    }
+}
+
 /// justify-content: space-between: the first child at the start, the last at the end, the rest spread
 /// evenly between.
 struct SpaceBetween: Layout {

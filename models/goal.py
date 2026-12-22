@@ -343,6 +343,23 @@ class GoalSequenceTrack(Base):
     deleted_at = Column(DateTime, nullable=True)
 
 
+class GoalDeletion(Base):
+    """What one goal deletion took, so undoing it brings back exactly that. Short-lived: pruned daily."""
+    __tablename__ = 'goal_deletions'
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    root_id = Column(String, ForeignKey('goals.id', ondelete='CASCADE'), nullable=False, index=True)
+    goal_id = Column(String, ForeignKey('goals.id', ondelete='CASCADE'), nullable=False, index=True)
+    user_id = Column(String, ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    # The exact `deleted_at` stamped on the rows: one deleted again since isn't this deletion's to restore.
+    deleted_at = Column(DateTime, nullable=False, index=True)
+    goal_ids = Column(JSON_TYPE, nullable=False)
+    note_ids = Column(JSON_TYPE, nullable=False)
+    # {track_id, goal_ids}: the sequence the goal was in, itself included, in order.
+    sequence = Column(JSON_TYPE, nullable=True)
+    restored_at = Column(DateTime, nullable=True)
+
+
 class GoalCompletionCondition(Base):
     """The activity threshold a goal completes on (one live row per goal).
 

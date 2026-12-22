@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { useOptionalActivities } from '../../contexts/ActivitiesContext';
 import { useGoalAssociations, useGoalOneOffActivities } from '../../hooks/useGoalQueries';
 import { fractalApi } from '../../utils/api';
+import { getBranchActivityScope } from '../../utils/branchActivityScope';
 import { sortGroupsTreeOrder } from '../../utils/manageActivities';
 import Modal from '../atoms/Modal';
 import Button from '../atoms/Button';
@@ -53,6 +54,7 @@ const ActivityAssociator = ({
     rootId,
     goalId,
     parentGoalId,
+    treeData = null,
     onOpenSelector,
     onCloseSelector,
     onCreateActivity,
@@ -73,14 +75,16 @@ const ActivityAssociator = ({
     dividerColor,
     goalColor,
     goalTextColor,
-    onCopyActivity,
-    readOnly = false,
+    onCopyActivity, readOnly = false, startInDiscovery = false,
+    alwaysShowDiscovery = false, pickerMinimized = undefined, onPickerMinimizedChange = null,
 }) => {
     const activityActions = useOptionalActivities();
     const createActivityGroup = activityActions?.createActivityGroup;
 
     // STATE
-    const [isDiscoveryActive, setIsDiscoveryActive] = useState(false);
+    const [isDiscoveryActive, setIsDiscoveryActive] = useState(Boolean(startInDiscovery || alwaysShowDiscovery));
+    const [showAllCatalog, setShowAllCatalog] = useState(false);
+    const [pickerResetKey, setPickerResetKey] = useState(0);
     const [tempSelectedActivities, setTempSelectedActivities] = useState([]);
     const [tempSelectedGroups, setTempSelectedGroups] = useState([]); // Whole-group selection
     const [collapsedGroups, setCollapsedGroups] = useState(new Set());
@@ -90,7 +94,6 @@ const ActivityAssociator = ({
     const [newGroupName, setNewGroupName] = useState('');
     const [newGroupParentId, setNewGroupParentId] = useState('');
     const [isCreatingGroup, setIsCreatingGroup] = useState(false);
-    const [pendingActivityRemoval, setPendingActivityRemoval] = useState(null);
     const wasDiscoveryActiveRef = useRef(false);
     const linkedGroupIds = useMemo(
         () => new Set((associatedActivityGroups || []).map(g => g.id)),
@@ -98,14 +101,11 @@ const ActivityAssociator = ({
     );
     const associatedActivitiesRef = useRef(associatedActivities);
     const associatedGroupsRef = useRef(associatedActivityGroups);
-    const shouldPreviewParentActivities = Boolean(!goalId && inheritParentActivities && rootId && parentGoalId);
-    const { activities: fetchedParentActivities = [] } = useGoalAssociations(
-        shouldPreviewParentActivities ? rootId : null,
-        shouldPreviewParentActivities ? parentGoalId : null
-    );
+    const shouldFetchParentScope = Boolean(rootId && parentGoalId && String(parentGoalId) !== String(rootId) && ((!goalId && inheritParentActivities) || isDiscoveryActive));
+    const { activities: fetchedParentActivities = [], groups: fetchedParentGroups = [] } = useGoalAssociations(shouldFetchParentScope ? rootId : null, shouldFetchParentScope ? parentGoalId : null);
     const { data: oneOffActivities = [] } = useGoalOneOffActivities(rootId, goalId);
     const previewParentActivities = useMemo(
-        () => (fetchedParentActivities || [])
+        () => ((!goalId && inheritParentActivities ? fetchedParentActivities : []) || [])
             .filter((activity) => activity.has_direct_association !== false)
             .map((activity) => ({
                 ...activity,
@@ -115,7 +115,7 @@ const ActivityAssociator = ({
                 source_goal_name: 'Parent Goal',
                 source_goal_id: parentGoalId || null,
             })),
-        [fetchedParentActivities, parentGoalId]
+        [fetchedParentActivities, goalId, inheritParentActivities, parentGoalId]
     );
 
     useEffect(() => {
@@ -130,6 +130,7 @@ const ActivityAssociator = ({
         if (!isDiscoveryActive) {
             setTempSelectedActivities([]);
             setTempSelectedGroups([]);
+            setShowAllCatalog(false);
             setShowGroupCreator(false);
             setNewGroupName('');
             setNewGroupParentId('');
@@ -220,9 +221,9 @@ const ActivityAssociator = ({
         const updated = [...latestActivities, ...newActivities];
         const unique = Array.from(new Map(updated.map(item => [item.id, item])).values());
 
-        setTempSelectedActivities([]);
-        setTempSelectedGroups([]);
-        setIsDiscoveryActive(false);
+        setTempSelectedActivities([]); setTempSelectedGroups([]);
+        if (alwaysShowDiscovery) { setPickerResetKey((k) => k + 1); onPickerMinimizedChange?.(true); }
+        else setIsDiscoveryActive(false);
 
         const currentGroupIds = new Set(latestGroups.map((group) => group.id));
         const newGroups = finalSelectedGroups
@@ -245,7 +246,9 @@ const ActivityAssociator = ({
     }, [
         activityDefinitions,
         activityGroups,
+        alwaysShowDiscovery,
         linkGroups,
+        onPickerMinimizedChange,
         onSave,
         setAssociatedActivities,
         tempSelectedActivities,
@@ -253,10 +256,16 @@ const ActivityAssociator = ({
     ]);
 
     const handlePickerCancel = useCallback(() => {
+        if (alwaysShowDiscovery) {
+            setTempSelectedActivities([]); setTempSelectedGroups([]);
+            setPickerResetKey((k) => k + 1); onPickerMinimizedChange?.(true);
+            return;
+        }
         setIsDiscoveryActive(false);
-    }, []);
+    }, [alwaysShowDiscovery, onPickerMinimizedChange]);
 
-    const handlePickerCreateGroup = useCallback(() => {
+    const handlePickerCreateGroup = useCallback((seedName) => {
+        if (typeof seedName === 'string' && seedName.trim()) { setNewGroupName(seedName.trim()); setShowGroupCreator(true); return; }
         setShowGroupCreator((current) => !current);
     }, []);
 
@@ -297,7 +306,10 @@ const ActivityAssociator = ({
         setAssociatedActivities(next);
 
         if (onSave) {
-            await onSave(next, associatedActivityGroups);
+            if (await onSave(next, associatedActivityGroups) === false) {
+                setAssociatedActivities(associatedActivities);
+                return;
+            }
             if (remainsInherited && onRefreshAssociations) {
                 await onRefreshAssociations();
             }
@@ -327,20 +339,11 @@ const ActivityAssociator = ({
         }
 
         if (conditionActivityId && activityId === conditionActivityId) {
-            setPendingActivityRemoval({ activityId });
+            notify.error(`This goal completes on "${activity?.name || 'this activity'}". Change how it completes before removing it.`);
             return;
         }
 
         await executeRemoveActivity(activity);
-    };
-
-    const handleConfirmActivityRemoval = async () => {
-        if (!pendingActivityRemoval?.activityId) return;
-
-        const { activityId } = pendingActivityRemoval;
-        const activity = associatedActivities.find((item) => item.id === activityId);
-        await executeRemoveActivity(activity);
-        setPendingActivityRemoval(null);
     };
 
     const handleCreateGroup = async () => {
@@ -535,6 +538,14 @@ const ActivityAssociator = ({
         />
     );
 
+    const parentScope = useMemo(() => getBranchActivityScope({
+        treeData, parentGoalId, activityDefinitions: availableActivityDefinitions,
+        activityGroups, fetchedParentActivities, fetchedParentGroups,
+    }), [activityGroups, availableActivityDefinitions, fetchedParentActivities, fetchedParentGroups, parentGoalId, treeData]);
+    const isParentFiltered = parentScope.hasBranchScope && !showAllCatalog;
+    const discoveryActivities = isParentFiltered ? parentScope.activities : availableActivityDefinitions;
+    const discoveryGroups = isParentFiltered ? parentScope.activityGroups : activityGroups;
+
     // Determine if we're in "selector" mode (full pane) or "list" mode (inline in edit form)
     const isSelectorMode = !!onCloseSelector || embedded;
 
@@ -548,27 +559,6 @@ const ActivityAssociator = ({
                 '--activity-associator-goal-text': goalTextColor || 'var(--color-text-inverse)',
             }}
         >
-            <Modal
-                isOpen={!readOnly && !!pendingActivityRemoval}
-                onClose={() => setPendingActivityRemoval(null)}
-                title="Remove Activity?"
-                size="sm"
-                showCloseButton={true}
-            >
-                <p className={styles.removeModalText}>
-                    This goal completes on this activity. Once it’s unlinked, its sessions stop counting
-                    toward the goal unless you link them one by one.
-                </p>
-                <div className={styles.removeModalActions}>
-                    <Button variant="secondary" onClick={() => setPendingActivityRemoval(null)}>
-                        Cancel
-                    </Button>
-                    <Button variant="danger" onClick={handleConfirmActivityRemoval}>
-                        Remove Activity
-                    </Button>
-                </div>
-            </Modal>
-
             {/* ============ INLINE SECTION HEADER (list mode in edit form) ============ */}
             {!isSelectorMode && (
                 <div className={styles.inlineSectionHeader}>
@@ -652,6 +642,7 @@ const ActivityAssociator = ({
                                         <Input
                                             unstyled
                                             type="checkbox"
+                                            aria-label="Inherit the parent goal’s activities"
                                             checked={inheritParentActivities}
                                             onChange={(e) => handleInheritFromParentChange(e.target.checked)}
                                             className={styles.inheritCheckboxInput}
@@ -670,18 +661,25 @@ const ActivityAssociator = ({
             {isSelectorMode && isDiscoveryActive && !readOnly && (
                 <div className={styles.discoveryWrapper}>
                     <ActivityPicker
-                        activities={availableActivityDefinitions}
-                        activityGroups={activityGroups}
-                        selectedActivityIds={tempSelectedActivities}
-                        selectedGroupIds={tempSelectedGroups}
-                        selectionMode="multiple"
-                        allowActivitySelection
-                        allowGroupSelection={true}
-                        allowCreateActivity={Boolean(onCreateActivity)}
-                        allowCopyActivity={Boolean(onCopyActivity)}
-                        allowCreateGroup
-                        showFooter={!useFooterAssociateAction}
+                        key={pickerResetKey}
+                        activities={discoveryActivities} activityGroups={discoveryGroups}
+                        selectedActivityIds={tempSelectedActivities} selectedGroupIds={tempSelectedGroups}
+                        selectionMode="multiple" allowActivitySelection allowGroupSelection={true}
+                        allowCreateActivity={Boolean(onCreateActivity)} allowCopyActivity={Boolean(onCopyActivity)}
+                        allowCreateGroup showFooter={!useFooterAssociateAction}
                         registerFooterActions={useFooterAssociateAction ? registerPickerFooterActions : undefined}
+                        collapsible minimized={pickerMinimized} onMinimizedChange={onPickerMinimizedChange}
+                        headerActions={parentScope.hasBranchScope ? (
+                            <label className={styles.parentFilterRow}>
+                                <Input
+                                    unstyled
+                                    type="checkbox"
+                                    checked={isParentFiltered}
+                                    onChange={(e) => setShowAllCatalog(!e.target.checked)}
+                                />
+                                <span>Parent activities ({parentScope.activities.length})</span>
+                            </label>
+                        ) : null}
                         title="Available Activities & Groups"
                         confirmLabel="Add Selected"
                         onCancel={handlePickerCancel}
@@ -754,7 +752,7 @@ const ActivityAssociator = ({
             )}
 
             {/* ============ ASSOCIATE BUTTON (selector mode only) ============ */}
-            {isSelectorMode && !isDiscoveryActive && !useFooterAssociateAction && !readOnly && (
+            {isSelectorMode && !alwaysShowDiscovery && !isDiscoveryActive && !useFooterAssociateAction && !readOnly && (
                 <div className={styles.associateActions}>
                     <Button
                         unstyled

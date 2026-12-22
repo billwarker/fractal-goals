@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import Button from '../atoms/Button';
 import Input from '../atoms/Input';
+import PanelFooter from '../atoms/PanelFooter';
 import ActivityPickerHeader from './ActivityPickerHeader';
 import { ActivityPickerActivityRow, ActivityPickerGroupCard } from './ActivityPickerRows';
 import {
@@ -63,17 +64,24 @@ function ActivityPicker({
     onCopyActivity,
     canCopyActivity,
     onCreateGroup,
-    extraActions = null,
-    headerLeading = null,
+    extraActions = null, headerLeading = null, headerActions = null,
+    collapsible = false, minimized = undefined, onMinimizedChange = null,
     renderActivityDetails = null,
     flatActivityList = false,
     registerFooterActions,
 }) {
     const [pendingActivityIds, setPendingActivityIds] = useState(() => toSelectionSet(selectedActivityIds));
     const [pendingGroupIds, setPendingGroupIds] = useState(() => toSelectionSet(selectedGroupIds));
+    const [activeActivityIds, activeGroupIds] = [pendingActivityIds, pendingGroupIds];
     const [manualBrowseGroupId, setManualBrowseGroupId] = useState(undefined);
     const [searchText, setSearchText] = useState('');
     const [pickerMode, setPickerMode] = useState(PICK_MODE);
+    const [uncontrolledMinimized, setUncontrolledMinimized] = useState(false);
+    const isMinimized = minimized !== undefined ? Boolean(minimized) : uncontrolledMinimized;
+    const handleToggleMinimized = () => {
+        if (minimized === undefined) setUncontrolledMinimized(!isMinimized);
+        onMinimizedChange?.(!isMinimized);
+    };
 
     const isSingleSelect = selectionMode === 'single';
     const isCopyMode = allowCopyActivity && pickerMode === COPY_MODE;
@@ -87,13 +95,13 @@ function ActivityPicker({
     );
 
     const selectedActivities = useMemo(
-        () => model.activities.filter((activity) => pendingActivityIds.has(activity.id)),
-        [model.activities, pendingActivityIds]
+        () => model.activities.filter((activity) => activeActivityIds.has(activity.id)),
+        [model.activities, activeActivityIds]
     );
 
     const selectedGroups = useMemo(
-        () => model.activityGroups.filter((group) => pendingGroupIds.has(group.id)),
-        [model.activityGroups, pendingGroupIds]
+        () => model.activityGroups.filter((group) => activeGroupIds.has(group.id)),
+        [model.activityGroups, activeGroupIds]
     );
 
     const publishChange = useCallback((activityIds, groupIds) => {
@@ -112,14 +120,14 @@ function ActivityPicker({
             return;
         }
 
-        const nextActivityIds = toggleActivitySelection(pendingActivityIds, activity.id, isSingleSelect);
+        const nextActivityIds = toggleActivitySelection(activeActivityIds, activity.id, isSingleSelect);
         setPendingActivityIds(nextActivityIds);
-        publishChange(nextActivityIds, pendingGroupIds);
+        publishChange(nextActivityIds, activeGroupIds);
 
         if (closeOnSelect) {
             onConfirm?.({
                 activityIds: [...nextActivityIds],
-                groupIds: [...pendingGroupIds],
+                groupIds: [...activeGroupIds],
                 activities: model.activities.filter((item) => nextActivityIds.has(item.id)),
                 groups: selectedGroups,
             });
@@ -130,34 +138,31 @@ function ActivityPicker({
     const toggleGroup = (group) => {
         if (!allowGroupSelection || !group?.id) return;
         const { groupIds: nextGroupIds, activityIds: nextActivityIds } = toggleGroupSelection({
-            groupIds: pendingGroupIds,
-            activityIds: pendingActivityIds,
+            groupIds: activeGroupIds,
+            activityIds: activeActivityIds,
             groupId: group.id,
             getActivityIdsForGroup: model.getActivityIdsForGroup,
         });
 
-        setPendingGroupIds(nextGroupIds);
-        setPendingActivityIds(nextActivityIds);
+        setPendingGroupIds(nextGroupIds); setPendingActivityIds(nextActivityIds);
         publishChange(nextActivityIds, nextGroupIds);
     };
 
     const handleClear = useCallback(() => {
-        const nextActivityIds = new Set();
-        const nextGroupIds = new Set();
-        setPendingActivityIds(nextActivityIds);
-        setPendingGroupIds(nextGroupIds);
+        const empty = new Set();
+        setPendingActivityIds(empty); setPendingGroupIds(empty);
         onClearExtra?.();
-        publishChange(nextActivityIds, nextGroupIds);
+        publishChange(empty, empty);
     }, [onClearExtra, publishChange]);
 
     const handleConfirm = useCallback(() => {
         onConfirm?.({
-            activityIds: [...pendingActivityIds],
-            groupIds: [...pendingGroupIds],
+            activityIds: [...activeActivityIds],
+            groupIds: [...activeGroupIds],
             activities: selectedActivities,
             groups: selectedGroups,
         });
-    }, [onConfirm, pendingActivityIds, pendingGroupIds, selectedActivities, selectedGroups]);
+    }, [onConfirm, activeActivityIds, activeGroupIds, selectedActivities, selectedGroups]);
 
     const handleToggleCopyMode = useCallback(() => {
         setPickerMode((mode) => (mode === COPY_MODE ? PICK_MODE : COPY_MODE));
@@ -207,11 +212,11 @@ function ActivityPicker({
         }
     };
 
-    const totalSelected = pendingActivityIds.size + pendingGroupIds.size + extraSelectedCount;
+    const totalSelected = activeActivityIds.size + activeGroupIds.size + extraSelectedCount;
     const selectedSummary = extraSelectedCount > 0
         ? (totalSelected === 0 ? 'None selected' : `${totalSelected} selected`)
         : formatActivityPickerSelectionSummary(
-            pendingActivityIds.size, pendingGroupIds.size, itemLabelSingular, itemLabelPlural
+            activeActivityIds.size, activeGroupIds.size, itemLabelSingular, itemLabelPlural
         );
 
     useEffect(() => {
@@ -260,7 +265,7 @@ function ActivityPicker({
             <ActivityPickerActivityRow
                 key={activity.id}
                 activity={activity}
-                isSelected={pendingActivityIds.has(activity.id)}
+                isSelected={activeActivityIds.has(activity.id)}
                 isCopyMode={isCopyMode}
                 isSingleSelect={isSingleSelect}
                 breadcrumb={showBreadcrumb ? model.getBreadcrumb(activity.group_id).map((item) => item.name).join(' / ') : ''}
@@ -280,8 +285,8 @@ function ActivityPicker({
                 group={group}
                 hasChildren={(model.childGroupsByParent[group.id] || []).length > 0}
                 count={count}
-                selectedCount={model.getActivityIdsForGroup(group.id).filter((activityId) => pendingActivityIds.has(activityId)).length}
-                isLinked={pendingGroupIds.has(group.id)}
+                selectedCount={model.getActivityIdsForGroup(group.id).filter((activityId) => activeActivityIds.has(activityId)).length}
+                isLinked={activeGroupIds.has(group.id)}
                 itemLabelSingular={itemLabelSingular}
                 itemLabelPlural={itemLabelPlural}
                 allowGroupSelection={allowGroupSelection}
@@ -306,15 +311,13 @@ function ActivityPicker({
             <div className={styles.stickyHeader}>
                 {showHeader && (
                     <ActivityPickerHeader
-                        headerLeading={headerLeading}
-                        displayTitle={displayTitle}
-                        subtitle={subtitle}
-                        isCopyMode={isCopyMode}
-                        copyModeDescription={copyModeDescription}
-                        showBackButton={Boolean(browseGroupId)}
-                        onBack={handleBack}
-                        showCloseButton={showCloseButton}
-                        onClose={onClose}
+                        headerLeading={headerLeading} headerActions={headerActions}
+                        displayTitle={displayTitle} subtitle={subtitle}
+                        isCopyMode={isCopyMode} copyModeDescription={copyModeDescription}
+                        showBackButton={Boolean(browseGroupId)} onBack={handleBack}
+                        collapsible={collapsible} isMinimized={isMinimized}
+                        onToggleMinimized={handleToggleMinimized}
+                        showCloseButton={showCloseButton} onClose={onClose}
                     />
                 )}
 
@@ -331,6 +334,7 @@ function ActivityPicker({
                 )}
             </div>
 
+            {(!isMinimized || isSearching) && (
             <div className={styles.body}>
 
                 {isSearching ? (
@@ -372,40 +376,40 @@ function ActivityPicker({
                         )}
                     </>
                 )}
-
-                {showPrimaryActions && (allowCreateActivity || allowCopyActivity || allowCreateGroup || extraActions) && (
-                    <>
-                        <div className={styles.divider} />
-                        <div className={styles.primaryActions}>
-                            {allowCreateActivity && (
-                                <Button unstyled type="button" className={styles.secondaryAction} onClick={handleCreateActivityClick}>
-                                    {createFromSearch.mode === 'none'
-                                        ? createActionLabel
-                                        : `${createActionLabel} "${createFromSearch.seedName}"`}
-                                </Button>
-                            )}
-                            {allowCopyActivity && (
-                                <Button
-                                    unstyled
-                                    type="button"
-                                    className={`${styles.secondaryAction} ${isCopyMode ? styles.secondaryActionActive : ''}`}
-                                    onClick={handleToggleCopyMode}
-                                >
-                                    {isCopyMode ? cancelCopyActionLabel : copyActionLabel}
-                                </Button>
-                            )}
-                            {allowCreateGroup && (
-                                <Button unstyled type="button" className={styles.secondaryAction} onClick={onCreateGroup}>
-                                    + Create New Group
-                                </Button>
-                            )}
-                            {extraActions}
-                        </div>
-                    </>
-                )}
             </div>
+            )}
 
-            {showFooter && (
+            {(!isMinimized || isSearching) && showPrimaryActions && (allowCreateActivity || allowCopyActivity || allowCreateGroup || extraActions) && (
+                <PanelFooter className={styles.primaryActionsFooter}>
+                    <div className={styles.primaryActions}>
+                        {allowCreateActivity && (
+                            <Button unstyled type="button" className={styles.secondaryAction} onClick={handleCreateActivityClick}>
+                                {createFromSearch.mode === 'none'
+                                    ? createActionLabel
+                                    : `${createActionLabel} "${createFromSearch.seedName}"`}
+                            </Button>
+                        )}
+                        {allowCopyActivity && (
+                            <Button
+                                unstyled
+                                type="button"
+                                className={`${styles.secondaryAction} ${isCopyMode ? styles.secondaryActionActive : ''}`}
+                                onClick={handleToggleCopyMode}
+                            >
+                                {isCopyMode ? cancelCopyActionLabel : copyActionLabel}
+                            </Button>
+                        )}
+                        {allowCreateGroup && (
+                            <Button unstyled type="button" className={styles.secondaryAction} onClick={() => onCreateGroup?.(createFromSearch.mode !== 'none' ? createFromSearch.seedName : undefined)}>
+                                {createFromSearch.mode === 'none' ? '+ Create New Group' : `+ Create New Group "${createFromSearch.seedName}"`}
+                            </Button>
+                        )}
+                        {extraActions}
+                    </div>
+                </PanelFooter>
+            )}
+
+            {(!isMinimized || isSearching) && showFooter && (
                 <div className={styles.footer}>
                     <div className={styles.footerSummary}>{selectedSummary}</div>
                     <div className={styles.footerActions}>

@@ -5,6 +5,7 @@ import { queryKeys } from '../../hooks/queryKeys';
 import { useFractalTree } from '../../hooks/useGoalQueries';
 import { fractalApi } from '../../utils/api';
 import { findGoalNodeById } from '../../utils/goalNodeModel';
+import { createGoalOnce } from '../../utils/createGoalOnce';
 import { applyCreatedGoal, refreshGoalReadModels } from '../../utils/goalTreeCache';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { formatError } from '../../utils/mutationNotify';
@@ -266,29 +267,22 @@ export default function ChartGoalSurface({ Chart, context, rootId, annotating = 
 
     const parentGoal = draftGoal?.parentId && tree ? findGoalNodeById(tree, draftGoal.parentId) : null;
     const createGoal = async (payload) => {
-        try {
-            const response = await fractalApi.createGoal(rootId, payload);
-            await applyCreatedGoal(queryClient, queryKeys, rootId, response.data);
-            await queryClient.invalidateQueries({ queryKey: queryKeys.goalConditionRoot(rootId) });
-            if (chartToSave) {
-                // The goal stands either way.
-                try {
-                    await saveChartToGoal({ rootId, goalId: response.data.id, goalName: response.data.name, ...chartToSave });
-                    await Promise.all([
-                        queryClient.invalidateQueries({ queryKey: queryKeys.goalCharts(rootId, response.data.id) }),
-                        queryClient.invalidateQueries({ queryKey: queryKeys.analyticsViews(rootId) }),
-                    ]);
-                } catch {
-                    notify.error('Goal created, but its chart couldn’t be saved');
-                }
+        // The goal form reports success and failure.
+        const goal = await createGoalOnce(rootId, payload);
+        void applyCreatedGoal(queryClient, queryKeys, rootId, goal);
+        if (chartToSave) {
+            // The goal stands either way.
+            try {
+                await saveChartToGoal({ rootId, goalId: goal.id, goalName: goal.name, ...chartToSave });
+                queryClient.invalidateQueries({ queryKey: queryKeys.goalCharts(rootId, goal.id) });
+                queryClient.invalidateQueries({ queryKey: queryKeys.analyticsViews(rootId) });
+            } catch {
+                notify.error('Goal created, but its chart couldn’t be saved');
             }
-            setDraftGoal(null);
-            setOpenGoalId(response.data.id);
-            return response.data;
-        } catch (error) {
-            notify.error(`Couldn’t create the goal: ${formatError(error)}`);
-            throw error;
         }
+        setDraftGoal(null);
+        setOpenGoalId(goal.id);
+        return goal;
     };
     const updateGoal = async (goalId, condition) => {
         try {

@@ -64,6 +64,8 @@ struct ActivityBuilderSheet: View {
     let editing: JSONValue?
     let seed: JSONValue?
     let copy: Bool
+    /// The activity just made (or copied), for the form it was made from.
+    var onCreated: ((JSONValue) -> Void)?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @State private var draft = ActivityDraft()
@@ -439,7 +441,8 @@ struct ActivityBuilderSheet: View {
         working = true
         Task {
             do {
-                try await model.save(activity: editing?["id"]?.string, draft)
+                let saved = try await model.save(activity: editing?["id"]?.string, draft)
+                if editing == nil, let saved { onCreated?(saved) }
                 Haptics.add()
                 dismiss()
             } catch {

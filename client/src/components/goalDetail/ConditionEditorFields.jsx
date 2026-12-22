@@ -148,3 +148,89 @@ export function ConditionTagFilter({ rootId, activityId, tagIds, tagMatch, usesS
         </div>
     );
 }
+
+/** Activity selector for an activity threshold, optionally showing the full catalog so picking one auto-links it. */
+export function ConditionActivitySelect({
+    value,
+    error,
+    activity,
+    choices,
+    catalogChoices,
+    allowCatalogSelection,
+    onSelectActivity,
+    onBrowseActivities,
+}) {
+    return (
+        <>
+            <Select
+                label="Activity"
+                value={value}
+                error={error}
+                onChange={(event) => onSelectActivity(event.target.value)}
+            >
+                {!activity ? <option value="">Choose an activity…</option> : null}
+                {allowCatalogSelection && catalogChoices.length > 0 && choices.length > 0 ? (
+                    <>
+                        <optgroup label="Associated with this goal">
+                            {choices.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
+                        </optgroup>
+                        <optgroup label="Other activities (will be linked)">
+                            {catalogChoices.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
+                        </optgroup>
+                    </>
+                ) : (
+                    [...choices, ...catalogChoices].map((candidate) => (
+                        <option key={candidate.id} value={candidate.id}>{candidate.name}</option>
+                    ))
+                )}
+            </Select>
+            {allowCatalogSelection ? (
+                <div className={styles.catalogHelperRow}>
+                    {choices.length === 0 ? (
+                        <span className={styles.hint}>Selecting an activity links it to this goal.</span>
+                    ) : <span />}
+                    {onBrowseActivities ? (
+                        <Button
+                            unstyled
+                            type="button"
+                            className={styles.browseActivitiesLink}
+                            onClick={onBrowseActivities}
+                        >
+                            Browse groups or create activity →
+                        </Button>
+                    ) : null}
+                </div>
+            ) : null}
+        </>
+    );
+}
+
+export function ConditionEmptyActivityNotice({ allowCatalogSelection, onBrowseActivities }) {
+    if (!onBrowseActivities) {
+        return (
+            <p className={styles.subtle}>
+                {allowCatalogSelection
+                    ? 'No activities exist in this fractal yet.'
+                    : 'Link an activity to this goal to complete it on a threshold.'}
+            </p>
+        );
+    }
+    return (
+        <div className={styles.emptyThresholdCard}>
+            <div className={styles.emptyThresholdTitle}>
+                {allowCatalogSelection ? 'No activities in this fractal yet' : 'No activities associated yet'}
+            </div>
+            <p className={styles.emptyThresholdDescription}>
+                Link at least one activity to this goal so you can configure an automatic completion threshold.
+            </p>
+            <Button
+                unstyled
+                type="button"
+                className={styles.emptyThresholdAction}
+                onClick={onBrowseActivities}
+            >
+                {allowCatalogSelection ? '+ Create an activity' : '← Associate activities'}
+            </Button>
+        </div>
+    );
+}

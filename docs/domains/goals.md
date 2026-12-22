@@ -61,10 +61,22 @@ level's default horizon.
 ## Creating, due dates and sequences
 
 Goals are created from the Program calendar, Days and Session Detail hierarchies by scoping a goal
-through its icon and using its "+" (`GoalHierarchyList`, `onStartSubGoalCreation`). Every create
-path inserts the server's goal into cached trees and refetches goal read models through
-`utils/goalTreeCache.js` `applyCreatedGoal`. Interaction details:
+through its icon and using its "+" (`GoalHierarchyList`, `onStartSubGoalCreation`), or from the
+FlowTree via `GoalDetailModal`'s 4-step sequential flow (`GoalCreateFlow`, `GoalCreateStepper`,
+`useCreateGoalDraft`: Details + level, Activities via `ActivityAssociator` with optional parent-activity
+filter, Completion scoped to linked activities, Sequence + sibling/child chaining) with a live
+semi-transparent draft branch preview on the focused parent. Every create path inserts the server's
+goal into cached trees and refetches goal read models through `utils/goalTreeCache.js` `applyCreatedGoal`.
+`POST /<root>/goals` takes the goal with its `activity_ids`, `group_ids` and `sequence` in one transaction:
+all of it saves or none does, and errors name the `field`. Clients choose the goal's `id` once per draft, so a
+retry never makes a second goal. Form rules (`utils/goalCreateRules.js`, `FractalFeatures/Goals/GoalCreateRules.swift`)
+run the shared `tests/fixtures/goal_create_*_cases.json` and `goal_smart_draft_cases.json`. Interaction details:
 [UI behaviour contracts](../../planning/ui-contracts-reference.md#creating-goals-from-hierarchies).
+
+Deleting a goal takes its descendants and their notes (`services/_goal_deletion.py`). Fractal roots are refused
+(`root_goal_delete`): the fractal itself is deleted instead. `GET …/delete-preview` gives what would go, and each
+deletion leaves a `goal_deletions` record that `POST /<root>/goal-deletions/<id>/restore` undoes within 24 hours,
+bringing back exactly those rows, and the sequence if its other steps are unchanged. Retention purges the records.
 
 Due dates are soft guidance. `services/goal_deadline_rules.py` (mirrored by
 `client/src/utils/goalDeadlineRules.js`, both checked against `tests/fixtures/goal_deadline_cases.json`)

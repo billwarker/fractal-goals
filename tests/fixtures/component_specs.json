@@ -40,13 +40,14 @@
     "atoms/ModalBackdrop": "aa7546ef9ca03334",
     "atoms/ModalBody": "d1fb251ae07cc097",
     "atoms/ModalFooter": "40c92d2bee7e32ca",
+    "atoms/PanelFooter": "66d2da8fa5eceb6e",
     "atoms/PanningText": "4188561bf49335fa",
     "atoms/PlusIcon": "8a688e821ec29835",
     "atoms/ProgramName": "dc34dba022c22b60",
     "atoms/Radio": "d15e4a7726e440c0",
     "atoms/RemoveButton": "c82857586f5fbb34",
     "atoms/Select": "0ee1de264fea3c84",
-    "atoms/SmartBadge": "94a411c9e9b0c510",
+    "atoms/SmartBadge": "25affe8b85b2db19",
     "atoms/Spinner": "4fc4f3577e867f66",
     "atoms/StorageProviderIcon": "0696d81c5328c720",
     "atoms/Switch": "df50aff5e18bb780",
@@ -60,7 +61,7 @@
     "common/CompletionButton": "783565a41bb68a97",
     "common/CompletionCheckBadge": "b8741f465f673713",
     "common/EmptyState": "7e2dfecf54323f36",
-    "common/FilterPickerField": "40bebd81b4b83a6e",
+    "common/FilterPickerField": "f27299d5493b552b",
     "common/GoalNameBadge": "91828c9d8cf30ce4",
     "common/LoadingState": "fe994036a727043f",
     "common/MetaField": "c1e1b78f8bb5f76a",
@@ -8704,6 +8705,88 @@
         }
       },
       "specHash": "1a852894c09a"
+    },
+    "panelFooter.elevated": {
+      "component": "atoms/PanelFooter",
+      "root": {
+        "width": 358,
+        "height": 63,
+        "fontFamily": "DM Sans",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "lineHeight": 24.8,
+        "letterSpacing": null,
+        "padding": [
+          12,
+          14,
+          12,
+          14
+        ],
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "radius": 0,
+        "minHeight": 0,
+        "gap": null,
+        "opacity": 1,
+        "background": {
+          "token": "color-bg-elevated",
+          "light": "#f5f5f4ff",
+          "dark": "#171d24ff"
+        },
+        "foreground": {
+          "token": "color-text-primary",
+          "light": "#0a0a0aff",
+          "dark": "#e6edf5ff"
+        },
+        "border": {
+          "token": "color-border",
+          "light": "#c4c2bdff",
+          "dark": "#304052ff"
+        },
+        "shadow": null
+      },
+      "specHash": "87f01421cc8c"
+    },
+    "panelFooter.subtle": {
+      "component": "atoms/PanelFooter",
+      "root": {
+        "width": 358,
+        "height": 63,
+        "fontFamily": "DM Sans",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "lineHeight": 24.8,
+        "letterSpacing": null,
+        "padding": [
+          12,
+          14,
+          12,
+          14
+        ],
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "radius": 0,
+        "minHeight": 0,
+        "gap": null,
+        "opacity": 1,
+        "background": {
+          "token": "color-bg-card-alt",
+          "light": "#f5f5f4ff",
+          "dark": "#151c24ff"
+        },
+        "foreground": {
+          "token": "color-text-primary",
+          "light": "#0a0a0aff",
+          "dark": "#e6edf5ff"
+        },
+        "border": {
+          "token": "color-border",
+          "light": "#c4c2bdff",
+          "dark": "#304052ff"
+        },
+        "shadow": null
+      },
+      "specHash": "f62640843ce0"
     },
     "panningText": {
       "component": "atoms/PanningText",

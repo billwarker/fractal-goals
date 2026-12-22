@@ -43,10 +43,12 @@ public final class KeyboardAssist {
                 KeyboardAssist.shared.keyboardTop = nil
             }
         }
-        // Moving from one field to the next while the keyboard stays up.
+        // The bar over the keyboard; and moving from one field to the next while the keyboard stays up.
         for name in [UITextField.textDidBeginEditingNotification, UITextView.textDidBeginEditingNotification] {
-            center.addObserver(forName: name, object: nil, queue: .main) { _ in
+            center.addObserver(forName: name, object: nil, queue: .main) { note in
+                let field = note.object as? UIView
                 MainActor.assumeIsolated {
+                    KeyboardBar.shared.attach(to: field)
                     guard KeyboardAssist.shared.visible else { return }
                     Task { @MainActor in
                         try? await Task.sleep(for: Reveal.settle)
