@@ -79,30 +79,30 @@
     },
     {
       "component": "goalDetail/InlineActivityBuilderModal",
-      "webHash": "14ded8d14173d914",
+      "webHash": "acc9c900e01961ed",
       "kind": "no-visible-change",
-      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, which gained the create-flow styles.",
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, which holds the create flow and footer styles.",
       "addedOn": "2026-12-21"
     },
     {
       "component": "goals/GoalConvertSubView",
-      "webHash": "624e6322d62eca39",
+      "webHash": "4d3b6e7d7d323a00",
       "kind": "no-visible-change",
-      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, which gained the create-flow styles.",
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, which holds the create flow and footer styles.",
       "addedOn": "2026-12-21"
     },
     {
       "component": "goals/GoalViewMode",
-      "webHash": "376605e840a74c72",
+      "webHash": "16ace9a333ebcb41",
       "kind": "no-visible-change",
-      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, which gained the create-flow styles.",
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, which holds the create flow and footer styles.",
       "addedOn": "2026-12-21"
     },
     {
       "component": "goalDetail/InlineGroupCreator",
-      "webHash": "57478e49544f469e",
+      "webHash": "0b7b1ca958c866df",
       "kind": "no-visible-change",
-      "reason": "Escape on a hardware keyboard cancels the group and leaves the goal form open; it looks the same.",
+      "reason": "Escape on a hardware keyboard cancels the group and leaves the goal form open; it looks the same. Shares ActivityAssociator.module.css, where the parent filter's spacing changed.",
       "addedOn": "2026-12-21"
     },
     {

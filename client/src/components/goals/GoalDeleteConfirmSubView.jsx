@@ -24,7 +24,7 @@ function impactList(preview) {
 
 /**
  * Options → Delete, for every page that shows goal details: one confirmation listing what the server says
- * will go, typed when other goals go too, and — when the goal is a sequence's active step — whether its
+ * will go, confirmed by typing "delete", and — when the goal is a sequence's active step — whether its
  * next goal begins.
  */
 export default function GoalDeleteConfirmSubView({
@@ -42,10 +42,9 @@ export default function GoalDeleteConfirmSubView({
     const isDeletingRef = useRef(false);
     const isMountedRef = useRef(true);
     const name = goal?.name ?? goal?.attributes?.name ?? 'this goal';
-    const needsTyping = (preview?.descendant_count ?? 0) > 0;
     const nextStep = preview?.next_step ?? null;
     const impactItems = preview ? impactList(preview) : [];
-    const isDisabled = !preview || isDeleting || (needsTyping && typed.trim().toLowerCase() !== 'delete');
+    const isDisabled = !preview || isDeleting || typed.trim().toLowerCase() !== 'delete';
     const label = isDeleting ? 'Deleting…' : 'Delete Goal';
 
     const confirmRef = useRef(() => {});
@@ -115,7 +114,7 @@ export default function GoalDeleteConfirmSubView({
                         <span>Begin next goal in sequence: <strong>{nextStep.name}</strong></span>
                     </label>
                 ) : null}
-                {needsTyping ? (
+                {preview ? (
                     <div className={styles.deleteConfirmField}>
                         <label className={styles.deleteConfirmLabel} htmlFor="delete-goal-confirm-input">
                             Type <strong>delete</strong> to confirm

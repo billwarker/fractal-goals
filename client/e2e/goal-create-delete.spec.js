@@ -92,7 +92,11 @@ test('saves a goal with its sequence once, then deletes it and brings it back', 
     await page.getByRole('button', { name: 'Options', exact: true }).first().click();
     await page.getByRole('button', { name: /^Delete Goal/ }).first().click();
     await expect(page.getByText('You can undo this right after.')).toBeVisible();
-    await page.getByRole('button', { name: 'Delete Goal', exact: true }).last().click();
+    const remove = page.getByRole('button', { name: 'Delete Goal', exact: true }).last();
+    await expect(remove).toBeDisabled();
+    await page.getByRole('textbox', { name: 'Type delete to confirm' }).fill('delete');
+    await leaveField(page);
+    await remove.click();
     const undo = page.getByRole('button', { name: 'Undo' });
     await expect(undo).toBeVisible();
     await expect.poll(async () => (await childrenOf(page)).map((goal) => goal.id)).toEqual([first.id]);
@@ -180,13 +184,24 @@ test('a draft is only thrown away when you say so, and its buttons fit a narrow 
     // Whole, in a phone's width or the desktop side pane's, with nothing else on top of it.
     await expect(create).toBeInViewport({ ratio: 1 });
     expect(await create.evaluate((element) => element.scrollWidth <= element.clientWidth
-        && element.getBoundingClientRect().right <= element.closest('[data-create-row]').parentElement.getBoundingClientRect().right)).toBe(true);
+        && element.getBoundingClientRect().right <= element.closest('[data-compact-row]').parentElement.getBoundingClientRect().right)).toBe(true);
     const lines = await create.evaluate((element) => {
         const range = document.createRange();
         range.selectNodeContents(element);
         return new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size;
     });
     expect(lines).toBe(1);
+    // Equal shares for however many buttons there are.
+    const footerWidths = () => createButton(form).evaluate((element) => [...element.closest('[data-compact-row]').children]
+        .map((button) => Math.round(button.getBoundingClientRect().width)));
+    const spread = (widths) => Math.max(...widths) - Math.min(...widths);
+    expect(await footerWidths()).toHaveLength(3);
+    expect(spread(await footerWidths())).toBeLessThanOrEqual(1);
+    // The SMART badge starts under the goal's icon.
+    const badge = await page.locator('[data-onboarding-target="smart-badge"]').last().boundingBox();
+    const icon = await page.locator('[data-onboarding-target="smart-badge"]').last()
+        .evaluate((element) => element.closest('[class*="metaPanel"]').previousElementSibling.firstElementChild.getBoundingClientRect().left);
+    expect(Math.abs(badge.x - icon)).toBeLessThanOrEqual(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
     await openStep(page, 'Activities');
@@ -197,11 +212,22 @@ test('a draft is only thrown away when you say so, and its buttons fit a narrow 
         const [bar, footer] = [await add.boundingBox(), await createButton(form).boundingBox()];
         return Boolean(bar && footer) && bar.y + bar.height <= footer.y;
     }).toBe(true);
+    // The chevron keeps the corner beside the title.
+    const [title, chevron, picker] = await Promise.all([
+        form.getByRole('heading', { name: 'Available Activities & Groups' }).boundingBox(),
+        form.getByRole('button', { name: 'Minimize activity selector' }).boundingBox(),
+        page.locator('[data-parity-region="activity-picker"]').last().boundingBox(),
+    ]);
+    expect(chevron.y).toBeLessThan(title.y + title.height);
+    expect(picker.x + picker.width - (chevron.x + chevron.width)).toBeLessThanOrEqual(20);
     if (process.env.GOAL_CREATE_SCREENSHOTS) await page.screenshot({ path: `${process.env.GOAL_CREATE_SCREENSHOTS}/web-activities-${testInfo.project.name}.png` });
 
     await page.keyboard.press('Escape');
     const ask = page.getByRole('dialog', { name: 'Discard this goal?' });
     await ask.getByRole('button', { name: 'Keep editing' }).click();
+    await openStep(page, 'Sequence');
+    await expect.poll(footerWidths).toHaveLength(2);
+    expect(spread(await footerWidths())).toBeLessThanOrEqual(1);
     await openStep(page, 'Details');
     await expect(form.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Half written');
     await page.keyboard.press('Escape');

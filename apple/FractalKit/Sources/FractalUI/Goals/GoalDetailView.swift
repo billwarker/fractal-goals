@@ -59,7 +59,7 @@ struct GoalDetailView: View {
     private var dark: Bool { scheme == .dark }
     private static let closeSize: CGFloat = 24 // web: client/src/components/goals/GoalHeader.module.css .closeButton
     private static let parentIconSize: CGFloat = 14 // web: client/src/components/goals/GoalHeader.jsx .parentGoalIcon
-    private static let createButtonPad: CGFloat = 10 // web: client/src/components/GoalDetailModal.module.css .completionFooterActionRow[data-create-row] (phones)
+    private static let createButtonPad: CGFloat = 4 // web: client/src/components/GoalDetailModal.module.css .completionFooterActionRow[data-compact-row] (phones)
     private static let footerButtonHeight: CGFloat = 44 // web: client/src/components/GoalDetailModal.module.css .completionFooterButton
     private static let waitingOpacity: Double = 0.45 // web: client/src/components/GoalDetailModal.module.css .createFooterSubmitButton:disabled
 
@@ -273,8 +273,8 @@ struct GoalDetailView: View {
         }
     }
 
-    /// The create form's row: back, then on to the next step or create now. Its buttons are as wide as their words
-    /// (grid auto / 1fr / auto), so none is cut short.
+    /// The create form's row: back, then on to the next step or create now, in equal shares. The stepper names the
+    /// next step, so the button only says "Next →".
     private func createFooter(_ flow: GoalCreateModel, color: String) -> some View {
         let step = flow.step
         let next: String = switch step {
@@ -284,55 +284,39 @@ struct GoalDetailView: View {
         }
         let create = flow.isCreating ? "Creating…" : step != .sequence ? "Create"
             : flow.nextAction == .sibling ? "Create & Add Sibling" : flow.nextAction == .child ? "Create & Add Child" : "Create"
-        return VStack(spacing: 0) {
-            if step == .activities && !flow.pickerMinimized { pickerFooter(flow) }
-            footerRow {
-                createRow(flow, next: next, create: create, color: color)
-            }
-        }
+        return footerRow { createRow(flow, next: next, create: create, color: color) }
         .opacity(flow.isCreating ? Self.waitingOpacity : 1)
-    }
-
-    /// The Activities step's picker buttons, over the form's own so they stay in reach as the web's sticky footer does.
-    private func pickerFooter(_ flow: GoalCreateModel) -> some View {
-        let nothing = pickedActivities.count == 0
-        let fold = { pickedActivities = .init(); flow.pickerMinimized = true }
-        return ActivityPickerFooter(
-            summary: pickedActivities.summary, clearTitle: "Clear", clearDisabled: nothing, clear: { pickedActivities = .init() },
-            cancel: fold, confirmTitle: "Add Selected (\(pickedActivities.count))", confirmDisabled: nothing,
-            confirm: { GoalActivitiesPicker.add($pickedActivities, to: flow.links, run: run) { flow.pickerMinimized = true } })
-            .background(Palette.card)
-            .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: SidePaneWeb.hairline) }
     }
 
     @ViewBuilder
     private func createRow(_ flow: GoalCreateModel, next: String, create: String, color: String) -> some View {
         let step = flow.step
-        createButton(step == .details ? "Cancel" : "← Back", color: color, grows: false) {
+        createButton(step == .details ? "Cancel" : "← Back", color: color) {
             if let back = GoalCreateModel.Step(rawValue: step.rawValue - 1) { flow.go(to: back) } else { leaveCreate() }
         }
         if let following = GoalCreateModel.Step(rawValue: step.rawValue + 1) {
-            createButton(next, color: color, filled: true) { flow.go(to: following) }
-            createButton(create, color: color, grows: false) { submitCreate() }
+            createButton(next.hasPrefix("Next") ? "Next →" : next, color: color, filled: true) { flow.go(to: following) }
+                .accessibilityLabel(next)
+            createButton(create, color: color) { submitCreate() }
         } else {
             createButton(create, color: color, filled: true) { submitCreate() }
         }
     }
 
-    private func createButton(_ title: String, color: String, filled: Bool = false, grows: Bool = true,
+    private func createButton(_ title: String, color: String, filled: Bool = false, enabled: Bool = true,
                               action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).font(Metric.font("xs", weight: .heavy))
-                .foregroundStyle(filled ? AnyShapeStyle(Color(hex: ThemeColors.textColor(on: color))) : AnyShapeStyle(Palette.textPrimary))
-                .lineLimit(1)
-                .fixedSize(horizontal: !grows, vertical: false)
+                .foregroundStyle(filled ? AnyShapeStyle(Color(hex: ThemeColors.textColor(on: color))) : AnyShapeStyle(enabled ? Palette.textPrimary : Palette.textSecondary))
+                .lineLimit(2).multilineTextAlignment(.center)
                 .padding(.horizontal, Self.createButtonPad)
-                .frame(maxWidth: grows ? .infinity : nil, minHeight: Self.footerButtonHeight)
+                .frame(maxWidth: .infinity, minHeight: Self.footerButtonHeight)
                 .background(filled ? AnyShapeStyle(Color(hex: color)) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                 .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Color(hex: color), lineWidth: SidePaneWeb.hairline))
                 .contentShape(Rectangle())
         }
         .buttonStyle(BareButtonStyle())
+        .disabled(!enabled)
     }
 
     /// Runs an online action, showing its failure.
@@ -386,7 +370,7 @@ struct GoalDetailView: View {
                             .lineLimit(1).truncationMode(.tail)
                     }
                 }
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 GoalCreateStepper(flow: flow, accentColor: color).padding(.top, Metric.spacing("xs"))
                 if flow.step == .activities {
                     GoalActivitiesCounts(model: flow.links, hasParent: true, inherits: flow.values.inheritParentActivities, color: text) { on in
@@ -433,7 +417,6 @@ struct GoalDetailView: View {
                     }
                 }
             }
-            .frame(minWidth: 358)
         }
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .fixedSize(horizontal: false, vertical: true)
@@ -667,16 +650,14 @@ struct GoalDetailView: View {
         footerRow {
             if pickingActivities, let activities {
                 let nothing = pickedActivities.count == 0
-                createButton("Cancel", color: color, grows: false) {
+                createButton("Cancel", color: color) {
                     pickedActivities = .init()
                     pickingActivities = false
                 }
-                createButton("Clear", color: color, grows: false) { pickedActivities = .init() }
-                    .disabled(nothing).opacity(nothing ? Self.waitingOpacity : 1)
-                createButton(nothing ? "Add Selected" : "Add Selected (\(pickedActivities.summary))", color: color, filled: !nothing) {
+                createButton("Clear", color: color, enabled: !nothing) { pickedActivities = .init() }
+                createButton("Add Selected (\(pickedActivities.count))", color: color, filled: !nothing, enabled: !nothing) {
                     GoalActivitiesPicker.add($pickedActivities, to: activities, run: run) { pickingActivities = false }
                 }
-                .disabled(nothing)
             } else {
                 footerButton("+ Associate Activities", color: color, filled: false) {
                     pickedActivities = .init()

@@ -929,7 +929,7 @@
       "surface": "modal",
       "states": [
         "*#css:.completionFooterButton.footerDangerButton:disabled",
-        "goals/GoalDeleteConfirmSubView#shows:needsTyping",
+        "goals/GoalDeleteConfirmSubView#shows:preview",
         "goals/GoalDeleteConfirmSubView#shows:impactItems.length > 0",
         "goalDetail/GoalDetailModalFooter#shows:optionsFooterAction"
       ]
@@ -1063,7 +1063,7 @@
         {
           "checkpoint": "details",
           "states": [
-            "*#css:.completionFooterActionRow[data-create-row]*",
+            "*#css:.completionFooterActionRow[data-compact-row]*",
             "*#motion:@keyframes createStepReveal",
             "goals/GoalHeader#shows:mode === 'create' && parentGoal",
             "goals/GoalHeader#shows:parentGoalIcon",

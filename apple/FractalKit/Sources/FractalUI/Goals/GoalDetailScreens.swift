@@ -397,17 +397,15 @@ struct GoalDeleteScreen: View {
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(beginNext ? [.isToggle, .isSelected] : .isToggle)
                 }
-                if preview.descendantCount > 0 {
-                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                        (Text("Type ") + Text("delete").bold() + Text(" to confirm"))
-                            .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
-                            .accessibilityHidden(true)
-                        FGTextField("Type delete to confirm", text: $typed, placeholder: "delete", labelHidden: true)
-                            .autocorrectionDisabled()
-                            #if os(iOS)
-                            .textInputAutocapitalization(.never)
-                            #endif
-                    }
+                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                    (Text("Type ") + Text("delete").bold() + Text(" to confirm"))
+                        .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
+                        .accessibilityHidden(true)
+                    FGTextField("Type delete to confirm", text: $typed, placeholder: "delete", labelHidden: true)
+                        .autocorrectionDisabled()
+                        #if os(iOS)
+                        .textInputAutocapitalization(.never)
+                        #endif
                 }
             }
         }

@@ -711,7 +711,7 @@
         "atoms/Input",
         "atoms/PanelFooter"
       ],
-      "webHash": "66b3187137afc0c7",
+      "webHash": "6c70ae96e36b463a",
       "native": "FractalUI/Components/ActivitySelector.swift#FGActivitySelector",
       "coveredBy": "common/FilterPickerModals",
       "status": "partial",
@@ -720,8 +720,8 @@
         "goals.create.linked-activity"
       ],
       "verified": {
-        "webHash": "66b3187137afc0c7",
-        "commit": "371420e8bb81",
+        "webHash": "6c70ae96e36b463a",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -742,19 +742,19 @@
         "atoms/ChevronIcon",
         "atoms/CloseButton"
       ],
-      "webHash": "1e41dbe759678a0d",
+      "webHash": "37e05f96f6db2c48",
       "native": null,
       "coveredBy": "common/FilterPickerModals",
       "status": "partial",
       "verified": {
-        "webHash": "1e41dbe759678a0d",
-        "commit": "371420e8bb81",
+        "webHash": "37e05f96f6db2c48",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
       "stateSummary": {
-        "total": 16,
-        "uncovered": 6
+        "total": 17,
+        "uncovered": 7
       },
       "enhancements": [],
       "deviations": [],
@@ -793,13 +793,13 @@
       "imports": [
         "atoms/Button"
       ],
-      "webHash": "98ac93e5066dbbd1",
+      "webHash": "d93ccd480b04311c",
       "native": null,
       "coveredBy": "common/FilterPickerModals",
       "status": "partial",
       "verified": {
-        "webHash": "98ac93e5066dbbd1",
-        "commit": "371420e8bb81",
+        "webHash": "d93ccd480b04311c",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -6186,7 +6186,7 @@
         "goalDetail/InlineGroupCreator",
         "goalDetail/OneOffActivitiesSection"
       ],
-      "webHash": "63d2cb0c5eaa7549",
+      "webHash": "0a44a3c6c202d2af",
       "native": "FractalUI/Goals/GoalActivitiesView.swift#GoalActivitiesView",
       "status": "partial",
       "recipes": [
@@ -6194,8 +6194,8 @@
         "goals.detail.activities.one-off"
       ],
       "verified": {
-        "webHash": "63d2cb0c5eaa7549",
-        "commit": "371420e8bb81",
+        "webHash": "0a44a3c6c202d2af",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -6215,13 +6215,13 @@
         "atoms/Button",
         "atoms/Switch"
       ],
-      "webHash": "109a823e44d6539e",
+      "webHash": "2b423de2dec9b682",
       "native": null,
       "coveredBy": "goalDetail/ActivityAssociator",
       "status": "partial",
       "verified": {
-        "webHash": "109a823e44d6539e",
-        "commit": "371420e8bb81",
+        "webHash": "2b423de2dec9b682",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -6242,13 +6242,13 @@
         "atoms/CloseIcon",
         "atoms/InheritanceArrowIcon"
       ],
-      "webHash": "1f55f794c8d0fccc",
+      "webHash": "815d792183fd7df2",
       "native": null,
       "coveredBy": "goalDetail/ActivityAssociator",
       "status": "partial",
       "verified": {
-        "webHash": "1f55f794c8d0fccc",
-        "commit": "371420e8bb81",
+        "webHash": "815d792183fd7df2",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -6488,13 +6488,13 @@
         "atoms/Button",
         "common/SidePaneNotePanel"
       ],
-      "webHash": "f757f5702b646941",
+      "webHash": "2f357a056900a0fd",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
       "verified": {
-        "webHash": "f757f5702b646941",
-        "commit": "371420e8bb81",
+        "webHash": "2f357a056900a0fd",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -6544,7 +6544,7 @@
         "goals/GoalUncompletionModal",
         "goals/GoalViewMode"
       ],
-      "webHash": "e3d1eecb0a467594",
+      "webHash": "a32e4b33a298cad2",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -6552,8 +6552,8 @@
         "goals.create.steps"
       ],
       "verified": {
-        "webHash": "e3d1eecb0a467594",
-        "commit": "371420e8bb81",
+        "webHash": "a32e4b33a298cad2",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -6755,7 +6755,7 @@
         "contexts/ActivitiesContext",
         "contexts/GoalLevelsContext"
       ],
-      "webHash": "14ded8d14173d914",
+      "webHash": "acc9c900e01961ed",
       "native": null,
       "coveredBy": "goalDetail/ActivityAssociator",
       "status": "partial",
@@ -6778,7 +6778,7 @@
         "atoms/ModalBackdrop",
         "atoms/Select"
       ],
-      "webHash": "57478e49544f469e",
+      "webHash": "0b7b1ca958c866df",
       "native": null,
       "coveredBy": "goalDetail/ActivityAssociator",
       "status": "partial",
@@ -6815,7 +6815,7 @@
       "layer": "feature",
       "usedBy": 1,
       "imports": [],
-      "webHash": "910fabd0cfbd63ea",
+      "webHash": "b3f9f8d2d62ecafe",
       "native": null,
       "coveredBy": "goalDetail/ActivityAssociator",
       "status": "partial",
@@ -6823,8 +6823,8 @@
         "goals.detail.activities.one-off"
       ],
       "verified": {
-        "webHash": "910fabd0cfbd63ea",
-        "commit": "371420e8bb81",
+        "webHash": "b3f9f8d2d62ecafe",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -6930,7 +6930,7 @@
         "atoms/Button",
         "atoms/GoalIcon"
       ],
-      "webHash": "624e6322d62eca39",
+      "webHash": "4d3b6e7d7d323a00",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -6956,15 +6956,15 @@
         "goalDetail/CompletionConditionEditor",
         "goals/GoalCreateSequenceSection"
       ],
-      "webHash": "e3f2e5cb139c8e3c",
+      "webHash": "af2a9e76bf510ac8",
       "native": "FractalUI/Goals/GoalCreateFlowView.swift#GoalCreateFlowView",
       "status": "partial",
       "recipes": [
         "goals.create.steps"
       ],
       "verified": {
-        "webHash": "e3f2e5cb139c8e3c",
-        "commit": "371420e8bb81",
+        "webHash": "af2a9e76bf510ac8",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -6988,15 +6988,15 @@
         "atoms/Tooltip",
         "contexts/GoalLevelsContext"
       ],
-      "webHash": "4ba87ba86de23346",
+      "webHash": "55267bdafb6317e6",
       "native": "FractalUI/Goals/GoalCreateFlowView.swift#GoalCreateSequenceView",
       "status": "partial",
       "recipes": [
         "goals.create.sequence"
       ],
       "verified": {
-        "webHash": "4ba87ba86de23346",
-        "commit": "371420e8bb81",
+        "webHash": "55267bdafb6317e6",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -7015,15 +7015,15 @@
       "imports": [
         "atoms/Button"
       ],
-      "webHash": "7746e55acafbfe28",
+      "webHash": "c0d92afbe6b4be06",
       "native": "FractalUI/Goals/GoalCreateFlowView.swift#GoalCreateStepper",
       "status": "partial",
       "recipes": [
         "goals.create.error"
       ],
       "verified": {
-        "webHash": "7746e55acafbfe28",
-        "commit": "371420e8bb81",
+        "webHash": "c0d92afbe6b4be06",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -7044,7 +7044,7 @@
         "atoms/Input",
         "common/LoadingState"
       ],
-      "webHash": "8d40844f98586816",
+      "webHash": "aac22dff5b2c1d68",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -7054,8 +7054,8 @@
         "goals.detail.delete-error"
       ],
       "verified": {
-        "webHash": "8d40844f98586816",
-        "commit": "371420e8bb81",
+        "webHash": "aac22dff5b2c1d68",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -7125,12 +7125,12 @@
         "goals/GoalDescriptionMedia",
         "notes/AttachableField"
       ],
-      "webHash": "ba17d23ac3525f44",
+      "webHash": "dd4ee8e9419fb331",
       "native": "FractalUI/Goals/GoalFormView.swift#GoalFormView",
       "status": "partial",
       "verified": {
-        "webHash": "ba17d23ac3525f44",
-        "commit": "371420e8bb81",
+        "webHash": "dd4ee8e9419fb331",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -7155,13 +7155,13 @@
         "contexts/TimezoneContext",
         "goals/GoalHeaderTitle"
       ],
-      "webHash": "a6b9c406cbe3bcf0",
+      "webHash": "0c6b165108ffe30a",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
       "verified": {
-        "webHash": "a6b9c406cbe3bcf0",
-        "commit": "371420e8bb81",
+        "webHash": "0c6b165108ffe30a",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -7180,13 +7180,13 @@
       "imports": [
         "atoms/PanningText"
       ],
-      "webHash": "2fd3ea79d209ed8b",
+      "webHash": "72b7213134f1802f",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
       "verified": {
-        "webHash": "2fd3ea79d209ed8b",
-        "commit": "371420e8bb81",
+        "webHash": "72b7213134f1802f",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -7259,7 +7259,7 @@
         "goals/GoalHierarchyList",
         "goals/GoalSequenceSubView"
       ],
-      "webHash": "0c21a8cb8fafeb90",
+      "webHash": "0d0259ac25658df5",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -7267,8 +7267,8 @@
         "goals.detail.move"
       ],
       "verified": {
-        "webHash": "0c21a8cb8fafeb90",
-        "commit": "371420e8bb81",
+        "webHash": "0d0259ac25658df5",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -7377,7 +7377,7 @@
         "common/LoadingState",
         "contexts/GoalLevelsContext"
       ],
-      "webHash": "e1046d2e498e8a47",
+      "webHash": "9182e9a74e11b0fe",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -7385,8 +7385,8 @@
         "goals.detail.sequence"
       ],
       "verified": {
-        "webHash": "e1046d2e498e8a47",
-        "commit": "371420e8bb81",
+        "webHash": "9182e9a74e11b0fe",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -7451,7 +7451,7 @@
         "goals/GoalSmartSection",
         "notes/NoteCard"
       ],
-      "webHash": "376605e840a74c72",
+      "webHash": "16ace9a333ebcb41",
       "native": null,
       "status": "missing",
       "verified": null,

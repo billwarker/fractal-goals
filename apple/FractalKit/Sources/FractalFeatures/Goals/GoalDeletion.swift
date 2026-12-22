@@ -25,9 +25,9 @@ public struct GoalDeletePreview: Equatable, Sendable {
         impact = items
     }
 
-    /// Whether what was typed confirms a deletion that takes other goals too.
+    /// Whether what was typed confirms the deletion.
     public func confirms(_ typed: String) -> Bool {
-        descendantCount == 0 || typed.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "delete"
+        typed.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "delete"
     }
 }
 

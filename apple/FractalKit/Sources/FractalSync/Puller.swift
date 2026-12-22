@@ -3,7 +3,8 @@ import Foundation
 import GRDB
 
 /// Brings the mirror up to date: a first download page by page, then the change feed from its cursor
-/// (ADR 0005). One pull at a time; a pull asked for while one runs waits for it.
+/// (ADR 0005). One pull at a time. One asked for while another runs follows it, as the one running may already have read past
+/// what the caller just changed; every such caller shares that next pull.
 public actor Puller {
     public struct Progress: Sendable, Equatable {
         /// Entities downloaded so far in a first download; nil while reading changes.
@@ -16,6 +17,8 @@ public actor Puller {
     private let pageSize: Int
     private let onProgress: @Sendable (Progress) -> Void
     private var running: Task<Void, any Error>?
+    /// Waiting for `running` to end.
+    private var next: Task<Void, any Error>?
 
     public init(mirror: Mirror, api: APIClient, clock: ServerClock, pageSize: Int = 200,
                 onProgress: @escaping @Sendable (Progress) -> Void = { _ in }) {
@@ -27,11 +30,25 @@ public actor Puller {
     }
 
     public func pull() async throws {
-        if let running { return try await running.value }
-        let task = Task { try await self.run() }
+        if let next { return try await next.value }
+        guard let running else { return try await start().value }
+        let following = Task {
+            _ = await running.result
+            next = nil
+            try await start().value
+        }
+        next = following
+        try await following.value
+    }
+
+    private func start() -> Task<Void, any Error> {
+        let task = Task {
+            // Cleared before anyone waiting on this resumes.
+            defer { running = nil }
+            try await run()
+        }
         running = task
-        defer { running = nil }
-        try await task.value
+        return task
     }
 
     private func run() async throws {
