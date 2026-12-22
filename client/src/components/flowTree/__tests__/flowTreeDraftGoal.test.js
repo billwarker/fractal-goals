@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
-import { applySequenceDraft, DRAFT_NEW_GOAL_ID, injectDraftGoal } from '../flowTreeTreeUtils';
+import { applySequenceDraft, buildTreeMaps, DRAFT_NEW_GOAL_ID, getSubtreeGoalIds, injectDraftGoal } from '../flowTreeTreeUtils';
 import { buildGraphPresentation } from '../flowTreeGraphUtils';
 
 const sampleTree = {
@@ -97,5 +97,65 @@ describe('FlowTree draft goal preview', () => {
         const seqArrow = edges.find((e) => e.id === `sequence-sib-1-${DRAFT_NEW_GOAL_ID}`);
         expect(seqArrow).toBeDefined();
         expect(seqArrow.style.opacity).toBeCloseTo(0.6);
+    });
+
+    it('marks the target goal and all nested descendants with delete warnings while scoping to the affected branch', () => {
+        const deepTree = {
+            id: 'root',
+            name: 'Root',
+            type: 'UltimateGoal',
+            children: [
+                {
+                    id: 'parent',
+                    name: 'Parent',
+                    type: 'LongTermGoal',
+                    children: [
+                        {
+                            id: 'child',
+                            name: 'Child',
+                            type: 'MidTermGoal',
+                            children: [
+                                {
+                                    id: 'grandchild',
+                                    name: 'Grandchild',
+                                    type: 'ShortTermGoal',
+                                    children: [
+                                        { id: 'great-grandchild', name: 'Great Grandchild', type: 'ImmediateGoal', children: [] },
+                                    ],
+                                },
+                            ],
+                        },
+                    ],
+                },
+                { id: 'other', name: 'Other Branch', type: 'LongTermGoal', children: [] },
+            ],
+        };
+        const maps = buildTreeMaps(deepTree);
+        const warningIds = getSubtreeGoalIds(maps.childrenById, 'parent');
+        expect(Array.from(warningIds).sort()).toEqual(['child', 'grandchild', 'great-grandchild', 'parent']);
+
+        const { nodes, edges } = buildGraphPresentation({
+            treeData: deepTree,
+            selectedNodeId: 'parent',
+            evidenceGoalIds: new Set(['great-grandchild']),
+            deleteWarningGoalIds: warningIds,
+            viewSettings: { hideCompletedGoals: false, hideInactiveGoals: false, fadeInactiveBranches: false },
+            isMobile: false,
+            layoutMode: 'tree',
+        });
+
+        const byId = new Map(nodes.map((n) => [n.id, n]));
+        expect(byId.has('other')).toBe(false);
+        expect(byId.get('root').data.isPendingDelete).toBe(false);
+        expect(byId.get('parent').data.isPendingDelete).toBe(true);
+        expect(byId.get('child').data.isPendingDelete).toBe(true);
+        expect(byId.get('grandchild').data.isPendingDelete).toBe(true);
+        expect(byId.get('great-grandchild').data.isPendingDelete).toBe(true);
+        ['parent', 'child', 'grandchild', 'great-grandchild'].forEach((targetId) => {
+            const edge = edges.find((e) => e.target === targetId && !e.data?.overlay);
+            expect(edge?.className).toBe('delete-warning-edge');
+            expect(edge?.style?.stroke).toBe('var(--color-brand-danger)');
+            expect(edges.find((e) => e.id === `${edge.id}-active-flow`)).toBeUndefined();
+        });
     });
 });

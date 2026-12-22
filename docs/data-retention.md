@@ -38,7 +38,8 @@ The job also enforces:
 
 - password-reset record deletion after 30 days;
 - delivery, webhook, and administrative-audit deletion after 730 days;
-- invited or dismissed beta-request deletion after 365 days.
+- invited or dismissed beta-request deletion after 365 days;
+- goal-deletion undo records after 2 days (Undo itself is offered for 24 hours).
 
 Each run is recorded in `app_settings.data_retention_state` (`last_run_at`,
 `last_success_at`, counts). Admin → Overview → System warns when this job, or the

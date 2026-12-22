@@ -139,14 +139,41 @@ extension GoalDetailModel {
         return Array(ranks[(index + 1)...])
     }
 
-    /// Creates a child goal (record.goal.create, queued); its id, to open it.
-    public func createChild(type childType: String, values: GoalFormValues) async throws -> String {
-        var fields = values.payload(usesReviews: false)
-        fields["type"] = .string(childType)
-        fields["parent_id"] = .string(goalId)
-        let draft = RecordOps.goalCreate(rootId: rootId, fields: fields)
-        _ = try await app.submit(draft)
-        return draft.creates.first ?? ""
+    /// The default deadline pre-populated for a new goal at `childType`, counted from today (useLevelDefaultDeadline.js).
+    public func defaultDeadline(for childType: String) -> String? {
+        guard let level = levels.level(named: childType),
+              let rawValue = level["default_deadline_offset_value"]?.number, Int(rawValue) > 0
+        else { return nil }
+        return GoalDeadlineRules.addInterval(reviewToday, amount: Int(rawValue), unit: level["default_deadline_offset_unit"]?.string ?? "days")
+    }
+
+    /// Expands directly selected activity IDs and linked group IDs (including subgroups) into all eligible activity IDs.
+    public func expandedActivityIds(directIds: Set<String>, linkedGroupIds: Set<String>) -> Set<String> {
+        var result = directIds
+        guard !linkedGroupIds.isEmpty else { return result }
+        var groupTree = linkedGroupIds
+        var queue = Array(linkedGroupIds)
+        while !queue.isEmpty {
+            let current = queue.removeFirst()
+            for group in groups where group["parent_id"]?.string == current {
+                if let id = group["id"]?.string, groupTree.insert(id).inserted { queue.append(id) }
+            }
+        }
+        for (id, activity) in activities {
+            if let groupId = activity["group_id"]?.string, groupTree.contains(groupId) {
+                result.insert(id)
+            }
+        }
+        return result
+    }
+
+    /// Same-level children of this goal, matched by canonical type (GoalCreateSequenceSection.jsx).
+    public func sequenceSiblings(for childType: String) -> [JSONValue] {
+        goals.values.filter { candidate in
+            Self.field(candidate, "parent_id")?.string == goalId
+                && Self.field(candidate, "deleted_at") == nil
+                && candidate["type"]?.string == childType
+        }.sorted { (Self.field($0, "sort_order")?.number ?? 0) < (Self.field($1, "sort_order")?.number ?? 0) }
     }
 }
 

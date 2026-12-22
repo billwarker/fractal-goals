@@ -65,6 +65,7 @@ EXCLUDED_TABLES = {
     'storage_uploads': 'the demo serves no media',
     'goal_attachments': 'the demo serves no media',
     'note_attachments': 'the demo serves no media',
+    'goal_deletions': 'a day-long undo record of the owner\'s own deletions',
     'sync_conflicts': 'device sync state belongs to the owner\'s account',
     'sync_changes': 'device sync state belongs to the owner\'s account',
     'product_events': 'telemetry about the owner, not part of the fractal',

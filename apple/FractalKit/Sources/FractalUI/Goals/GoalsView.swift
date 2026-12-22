@@ -37,6 +37,7 @@ struct GoalsView: View {
     /// The goal open in its detail panel.
     @State private var openGoalId: String?
     @State private var openGoalCreating = false
+    @State private var createReturnsToGoal = false
     @State private var openedInitial = false
     /// Mirrors FlowTree.jsx's fade-out -> re-fit -> fade-in transition when scope/mode changes.
     @State private var treeVisible = true
@@ -74,6 +75,8 @@ struct GoalsView: View {
                 GoalsOptionsBar(width: viewport.width, model: model, onScopeChange: applyScopeTransition)
             }
             .clipped()
+            // Covered by an open goal, so VoiceOver stays in the panel (the web dialog's aria-modal).
+            .accessibilityHidden(openGoalId != nil)
             .overlay {
                 if let goalId = openGoalId {
                     GeometryReader { box in
@@ -81,7 +84,8 @@ struct GoalsView: View {
                                        activeLineage: model.activeLineage, path: $path,
                                        close: { openGoalId = nil; openGoalCreating = false },
                                        openGoal: { openGoalCreating = false; openGoalId = $0 },
-                                       startCreating: openGoalCreating,
+                                       openCreateChild: { openGoalCreating = true; createReturnsToGoal = true; openGoalId = $0 },
+                                       startCreating: openGoalCreating, createReturnsToGoal: createReturnsToGoal,
                                        initialReviewNoteId: goalId == initialGoalId ? initialReviewNoteId : nil)
                             // The page ignores the bottom safe area (the tree runs under the home indicator), so here the
                             // box already reaches the screen's foot and its inset reads zero: the window's keeps the
@@ -89,7 +93,7 @@ struct GoalsView: View {
                             .padding(.bottom, GoalsView.bottomInset(box))
                             .frame(width: box.size.width, height: box.size.height + box.safeAreaInsets.bottom, alignment: .top)
                             .background(Palette.appBackground)
-                            // One group, so its controls can be told from the same-named ones in the tree behind it.
+                            // One group, which the tests find by name.
                             .accessibilityElement(children: .contain)
                             .accessibilityIdentifier("goal-detail")
                             .paritySurface("modal")
@@ -134,7 +138,7 @@ struct GoalsView: View {
     }
 
     private func openAddChild(_ id: String) {
-        openGoalCreating = true
+        openGoalCreating = true; createReturnsToGoal = false
         openGoalId = id
     }
 

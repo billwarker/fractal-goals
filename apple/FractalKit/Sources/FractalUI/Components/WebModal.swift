@@ -53,26 +53,10 @@ struct WebModal<Content: View>: View {
         let actionVariant = primaryVariant ?? (danger ? .danger : .primary)
         let footerView = Group {
             if let primary, let footerNote {
-                // ActivityPicker's own footer at phone width: the summary over three equal buttons.
-                VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-                    // .footerSummary: extra-small secondary text on the body's line height.
-                    FGText(footerNote, size: .xs, tone: .secondary)
-                        .frame(height: Metric.fontSize("xs") * Metric.lineHeight("base"))
-                    HStack(spacing: PickerFooter.gap) {
-                        if let leadingActionTitle, let leadingAction {
-                            Button(leadingActionTitle, action: leadingAction)
-                                .buttonStyle(PickerFooterButtonStyle())
-                                .disabled(leadingActionDisabled)
-                        }
-                        Button(secondaryTitle, action: secondaryAction ?? closeModal)
-                            .buttonStyle(PickerFooterButtonStyle())
-                        Button(working ? "Saving…" : primary, action: primaryAction)
-                            .buttonStyle(PickerFooterButtonStyle(primary: true))
-                            .disabled(primaryDisabled || working)
-                    }
-                }
-                .padding(.vertical, PickerFooter.padY)
-                .padding(.horizontal, PickerFooter.padX)
+                ActivityPickerFooter(summary: footerNote, clearTitle: leadingActionTitle, clearDisabled: leadingActionDisabled,
+                                     clear: leadingAction, cancelTitle: secondaryTitle, cancel: secondaryAction ?? closeModal,
+                                     confirmTitle: working ? "Saving…" : primary, confirmDisabled: primaryDisabled || working,
+                                     confirm: primaryAction)
             } else if let primary {
                 VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                     FGModalFooter {
@@ -149,6 +133,36 @@ private enum PickerFooter {
     static let buttonPadX: CGFloat = 14 // web: client/src/components/activityPicker/ActivityPicker.module.css .clearButton, .cancelButton, .confirmButton
     static let borderWidth: CGFloat = 1 // web: client/src/components/activityPicker/ActivityPicker.module.css .clearButton, .cancelButton, .confirmButton
     static let disabledOpacity: Double = 0.5 // web: client/src/components/activityPicker/ActivityPicker.module.css .clearButton:disabled, .confirmButton:disabled
+}
+
+/// ActivityPicker's own footer at phone width: the summary over three equal buttons.
+struct ActivityPickerFooter: View {
+    let summary: String
+    var clearTitle: String?
+    var clearDisabled = false
+    var clear: (() -> Void)?
+    var cancelTitle = "Cancel"
+    let cancel: () -> Void
+    let confirmTitle: String
+    var confirmDisabled = false
+    let confirm: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Metric.spacing("md")) {
+            // .footerSummary: extra-small secondary text on the body's line height.
+            FGText(summary, size: .xs, tone: .secondary)
+                .frame(height: Metric.fontSize("xs") * Metric.lineHeight("base"))
+            ShareRow(mode: .flex, spacing: PickerFooter.gap) {
+                if let clearTitle, let clear {
+                    Button(clearTitle, action: clear).buttonStyle(PickerFooterButtonStyle()).disabled(clearDisabled)
+                }
+                Button(cancelTitle, action: cancel).buttonStyle(PickerFooterButtonStyle())
+                Button(confirmTitle, action: confirm).buttonStyle(PickerFooterButtonStyle(primary: true)).disabled(confirmDisabled)
+            }
+        }
+        .padding(.vertical, PickerFooter.padY)
+        .padding(.horizontal, PickerFooter.padX)
+    }
 }
 
 /// The picker footer's Clear, Cancel and Apply: equal widths (flex: 1), 34pt, bold extra-small type.

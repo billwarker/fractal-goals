@@ -19,7 +19,7 @@ function GoalDetailModalFooter({
     createStep = 0,
     onCreateStepChange,
     createNextAction = 'done',
-    canSubmitCreate = true,
+    isCreating = false,
     createStepHasContent = true,
     showEditFooter,
     handleCancel,
@@ -74,7 +74,7 @@ function GoalDetailModalFooter({
         };
 
     const isLastCreateStep = createStep >= 3;
-    const createPrimaryLabel = createNextAction === 'sibling'
+    const createPrimaryLabel = isCreating ? 'Creating…' : createNextAction === 'sibling'
         ? 'Create & Add Sibling'
         : createNextAction === 'child'
             ? 'Create & Add Child'
@@ -95,10 +95,11 @@ function GoalDetailModalFooter({
         />
     ) : showCreateFooter ? (
         <div className={styles.completionFooter} style={footerShellStyle}>
-            <FooterActions>
+            <FooterActions data-create-row={isLastCreateStep ? 'last' : 'true'}>
                 <Button
                     unstyled
                     type="button"
+                    disabled={isCreating}
                     onClick={createStep === 0 ? handleCancel : () => onCreateStepChange?.(createStep - 1)}
                     className={styles.completionFooterButton}
                 >
@@ -109,6 +110,7 @@ function GoalDetailModalFooter({
                         <Button
                             unstyled
                             type="button"
+                            disabled={isCreating}
                             onClick={() => onCreateStepChange?.(createStep + 1)}
                             className={`${styles.completionFooterButton} ${styles.editFooterSaveButton}`}
                         >
@@ -117,18 +119,18 @@ function GoalDetailModalFooter({
                         <Button
                             unstyled
                             type="button"
-                            disabled={!canSubmitCreate}
+                            disabled={isCreating}
                             onClick={handleSave}
                             className={`${styles.completionFooterButton} ${styles.createFooterSubmitButton}`}
                         >
-                            Create
+                            {isCreating ? 'Creating…' : 'Create'}
                         </Button>
                     </>
                 ) : (
                     <Button
                         unstyled
                         type="button"
-                        disabled={!canSubmitCreate}
+                        disabled={isCreating}
                         onClick={handleSave}
                         className={`${styles.completionFooterButton} ${styles.editFooterSaveButton} ${styles.createFooterSubmitButton}`}
                     >

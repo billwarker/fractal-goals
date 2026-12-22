@@ -93,7 +93,6 @@ const ActivityAssociator = ({
     const [newGroupName, setNewGroupName] = useState('');
     const [newGroupParentId, setNewGroupParentId] = useState('');
     const [isCreatingGroup, setIsCreatingGroup] = useState(false);
-    const [pendingActivityRemoval, setPendingActivityRemoval] = useState(null);
     const wasDiscoveryActiveRef = useRef(false);
     const linkedGroupIds = useMemo(
         () => new Set((associatedActivityGroups || []).map(g => g.id)),
@@ -299,7 +298,10 @@ const ActivityAssociator = ({
         setAssociatedActivities(next);
 
         if (onSave) {
-            await onSave(next, associatedActivityGroups);
+            if (await onSave(next, associatedActivityGroups) === false) {
+                setAssociatedActivities(associatedActivities);
+                return;
+            }
             if (remainsInherited && onRefreshAssociations) {
                 await onRefreshAssociations();
             }
@@ -329,20 +331,11 @@ const ActivityAssociator = ({
         }
 
         if (conditionActivityId && activityId === conditionActivityId) {
-            setPendingActivityRemoval({ activityId });
+            notify.error(`This goal completes on "${activity?.name || 'this activity'}". Change how it completes before removing it.`);
             return;
         }
 
         await executeRemoveActivity(activity);
-    };
-
-    const handleConfirmActivityRemoval = async () => {
-        if (!pendingActivityRemoval?.activityId) return;
-
-        const { activityId } = pendingActivityRemoval;
-        const activity = associatedActivities.find((item) => item.id === activityId);
-        await executeRemoveActivity(activity);
-        setPendingActivityRemoval(null);
     };
 
     const handleCreateGroup = async () => {
@@ -558,27 +551,6 @@ const ActivityAssociator = ({
                 '--activity-associator-goal-text': goalTextColor || 'var(--color-text-inverse)',
             }}
         >
-            <Modal
-                isOpen={!readOnly && !!pendingActivityRemoval}
-                onClose={() => setPendingActivityRemoval(null)}
-                title="Remove Activity?"
-                size="sm"
-                showCloseButton={true}
-            >
-                <p className={styles.removeModalText}>
-                    This goal completes on this activity. Once it’s unlinked, its sessions stop counting
-                    toward the goal unless you link them one by one.
-                </p>
-                <div className={styles.removeModalActions}>
-                    <Button variant="secondary" onClick={() => setPendingActivityRemoval(null)}>
-                        Cancel
-                    </Button>
-                    <Button variant="danger" onClick={handleConfirmActivityRemoval}>
-                        Remove Activity
-                    </Button>
-                </div>
-            </Modal>
-
             {/* ============ INLINE SECTION HEADER (list mode in edit form) ============ */}
             {!isSelectorMode && (
                 <div className={styles.inlineSectionHeader}>
@@ -662,6 +634,7 @@ const ActivityAssociator = ({
                                         <Input
                                             unstyled
                                             type="checkbox"
+                                            aria-label="Inherit the parent goal’s activities"
                                             checked={inheritParentActivities}
                                             onChange={(e) => handleInheritFromParentChange(e.target.checked)}
                                             className={styles.inheritCheckboxInput}

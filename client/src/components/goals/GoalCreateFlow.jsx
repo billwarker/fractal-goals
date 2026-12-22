@@ -4,6 +4,7 @@ import { useTimezone } from '../../contexts/TimezoneContext';
 import { getISOYMDInTimezone } from '../../utils/dateUtils';
 import { deadlineContextForGoal, deadlineWarnings, describeDeadlineWarning } from '../../utils/goalDeadlineRules';
 import { formatDueDate } from '../../utils/goalDueFormat';
+import { createStepForField } from '../../utils/goalCreateRules';
 import { getTypeDisplayName, getValidChildTypes } from '../../utils/goalHelpers';
 import { isExecutionGoalType } from '../../utils/goalNodeModel';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
@@ -19,6 +20,18 @@ const ActivityAssociator = lazyWithRetry(
     () => import('../goalDetail/ActivityAssociator'),
     'components/goalDetail/ActivityAssociator',
 );
+
+const FIELD_INPUT_IDS = {
+    name: 'goal-name',
+    description: 'goal-description',
+    started_at: 'goal-started-at',
+    deadline: 'goal-deadline',
+};
+const INLINE_DETAIL_FIELDS = Object.keys(FIELD_INPUT_IDS);
+
+function FieldError({ id, message }) {
+    return message ? <span id={id} className={styles.errorText} role="alert">{message}</span> : null;
+}
 
 const NEXT_ACTION_OPTIONS_BASE = [
     { value: 'done', label: 'Finish' },
@@ -85,10 +98,31 @@ export default function GoalCreateFlow({
     draftSequence,
     onDraftSequenceChange,
     errors = {},
+    descriptionRequired = false,
+    levelNote = null,
+    capacityMessage = null,
+    focusRequest = null,
 }) {
     const { timezone } = useTimezone();
     const today = getISOYMDInTimezone(new Date(), timezone || 'UTC');
     const canCompleteViaChildren = getValidChildTypes(goalType).length > 0;
+    // Errors shown beside their field need no repeat in the banner.
+    const inlineFields = step === 0 ? INLINE_DETAIL_FIELDS : [];
+    const bannerMessages = [...new Set([
+        ...(step === 0 && capacityMessage ? [capacityMessage] : []),
+        ...Object.entries(errors)
+            .filter(([field]) => !inlineFields.includes(field))
+            .filter(([field]) => (createStepForField(field) ?? step) === step)
+            .map(([, message]) => message),
+    ])];
+    const panelRef = React.useRef(null);
+    React.useEffect(() => {
+        if (!focusRequest) return;
+        const field = panelRef.current?.querySelector(`#${FIELD_INPUT_IDS[focusRequest.field] || 'goal-create-errors'}`)
+            || panelRef.current?.querySelector('#goal-create-errors');
+        field?.focus?.();
+        field?.scrollIntoView?.({ block: 'center' });
+    }, [focusRequest]);
     const parentGoalId = parentGoal?.attributes?.id || parentGoal?.id || null;
 
     // Include directly associated activities plus activities belonging to any linked group (or its subgroups).
@@ -128,9 +162,15 @@ export default function GoalCreateFlow({
     return (
         <div
             key={step}
+            ref={panelRef}
             className={`${styles.editContainer} ${styles.createStepPanel}`}
-            style={{ '--goal-edit-accent': goalColor }}
+            style={{ '--goal-edit-accent': goalColor }} /* one-off: the goal's own colour, chosen at run time */
         >
+            {bannerMessages.length > 0 ? (
+                <div id="goal-create-errors" className={styles.createErrorBanner} role="alert" tabIndex={-1}>
+                    {bannerMessages.map((message) => <p key={message}>{message}</p>)}
+                </div>
+            ) : null}
             {step === 0 && (
                 <>
                     <div className={styles.fieldGroup}>
@@ -145,7 +185,10 @@ export default function GoalCreateFlow({
                             onChange={(e) => setName(e.target.value)}
                             placeholder="What do you want to achieve?"
                             className={errors.name ? styles.inputError : ''}
+                            aria-invalid={Boolean(errors.name)}
+                            aria-describedby={errors.name ? 'goal-name-error' : undefined}
                         />
+                        <FieldError id="goal-name-error" message={errors.name} />
                     </div>
 
                     {validChildTypes.length > 1 && onLevelChange ? (
@@ -181,12 +224,13 @@ export default function GoalCreateFlow({
                                     };
                                 })}
                             />
+                            {levelNote ? <p className={styles.createLevelNote} role="status">{levelNote}</p> : null}
                         </div>
                     ) : null}
 
                     <div className={styles.fieldGroup}>
                         <label className={`${styles.label} ${styles.labelPrimary}`} htmlFor="goal-description">
-                            Description
+                            Description{descriptionRequired ? <> <span className={styles.requiredAsterisk} aria-hidden="true">*</span></> : null}
                         </label>
                         <textarea
                             id="goal-description"
@@ -194,8 +238,12 @@ export default function GoalCreateFlow({
                             onChange={(e) => setDescription(e.target.value)}
                             placeholder="Write your goal's description here."
                             rows={3}
-                            className={styles.textarea}
+                            required={descriptionRequired}
+                            className={`${styles.textarea} ${errors.description ? styles.inputError : ''}`}
+                            aria-invalid={Boolean(errors.description)}
+                            aria-describedby={errors.description ? 'goal-description-error' : undefined}
                         />
+                        <FieldError id="goal-description-error" message={errors.description} />
                     </div>
 
                     <div className={styles.dateRow}>
@@ -209,7 +257,11 @@ export default function GoalCreateFlow({
                                 value={startedAt}
                                 onChange={(e) => setStartedAt(e.target.value)}
                                 max={deadline || undefined}
+                                className={errors.started_at ? styles.inputError : ''}
+                                aria-invalid={Boolean(errors.started_at)}
+                                aria-describedby={errors.started_at ? 'goal-started-at-error' : undefined}
                             />
+                            <FieldError id="goal-started-at-error" message={errors.started_at} />
                         </div>
                         {!isExecutionGoalType(goalType) && (
                             <div className={styles.fieldGroup}>
@@ -222,8 +274,11 @@ export default function GoalCreateFlow({
                                     value={deadline}
                                     onChange={(e) => setDeadline(e.target.value)}
                                     min={startedAt || undefined}
-                                    aria-describedby={deadlineIssues.length ? 'goal-deadline-warnings' : undefined}
+                                    className={errors.deadline ? styles.inputError : ''}
+                                    aria-invalid={Boolean(errors.deadline)}
+                                    aria-describedby={[errors.deadline ? 'goal-deadline-error' : '', deadlineIssues.length ? 'goal-deadline-warnings' : ''].filter(Boolean).join(' ') || undefined}
                                 />
+                                <FieldError id="goal-deadline-error" message={errors.deadline} />
                             </div>
                         )}
                     </div>
@@ -321,7 +376,6 @@ export default function GoalCreateFlow({
                                 ariaLabel="After creating this goal"
                                 value={nextAction}
                                 onChange={onNextActionChange}
-                                className={styles.createLevelTabs}
                                 items={nextActionOptions}
                             />
                             <div className={styles.optionsSectionHint}>

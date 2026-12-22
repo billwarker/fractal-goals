@@ -834,14 +834,11 @@ struct MetricField: View {
 
 extension View {
     /// A number field's keyboard: the number pad, and (given the field's text) MathKeyBar's + − × ÷ ( ) and
-    /// "= result" in the bar over it, beside Done (keyboardDoneBar). A number pad has no operator keys.
-    /// The keys join the bar only while this field is focused: a keyboard toolbar serves every field in the page,
-    /// and keys that change as another field is typed in resize the bar mid-animation, which hung SwiftUI.
+    /// "= result" in the bar over it while this field is focused, beside Done (KeyboardBar).
     @ViewBuilder func metricKeyboard(duration: Bool, text: String? = nil, focused: Bool = false) -> some View {
         #if os(iOS)
         if let text, !duration {
-            keyboardType(.decimalPad)
-                .toolbar { if focused { ToolbarItemGroup(placement: .keyboard) { MathKeys(text: text) } } }
+            keyboardType(.decimalPad).modifier(MathKeyBarModifier(text: text, focused: focused))
         } else {
             keyboardType(duration ? .numbersAndPunctuation : .decimalPad)
         }
@@ -852,39 +849,6 @@ extension View {
 }
 
 #if os(iOS)
-/// MathKeyBar: the operator keys, typed at the caret of the field being edited, and "= result", which replaces
-/// the field's text with what it works out to.
-private enum MathKeyBar {
-    static let resultWidth: CGFloat = 75 // web: client/src/components/common/MathKeyBar.module.css .equals (2 of 8 shares of 300px)
-}
-
-private struct MathKeys: View {
-    let text: String
-    private static let keys: [(text: String, label: String)] = [
-        ("+", "Plus"), ("−", "Minus"), ("×", "Times"), ("÷", "Divide"), ("(", "Open bracket"), (")", "Close bracket"),
-    ]
-
-    var body: some View {
-        let result = MetricValues.expressionResult(text)
-        ForEach(Self.keys, id: \.text) { key in
-            Button(key.text) { EditingField.insert(key.text) }
-                .accessibilityLabel(key.label)
-        }
-        Button(result.map { "= \(MetricValues.formatResult($0))" } ?? "=") {
-            if let result {
-                EditingField.replace(with: MetricValues.formatResult(result))
-                Haptics.tick()
-            }
-        }
-        // One width whatever the result reads, cut short with "…" as the web's is, so typing never resizes the
-        // keyboard's bar.
-        .lineLimit(1).truncationMode(.tail)
-        .frame(width: MathKeyBar.resultWidth)
-        .disabled(result == nil)
-        .accessibilityLabel(result.map { "Equals \(MetricValues.formatResult($0))" } ?? "Equals")
-    }
-}
-
 /// The text field being edited, found as the first responder.
 @MainActor
 enum EditingField {

@@ -152,10 +152,8 @@ test('Set goal mode extends the axes for a goal beyond the data, and leaves no t
     await dialog.getByText('Only goals associated with Front Lever').click();
     await dialog.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(dialog).toContainText('Lever goal');
-    const level = dialog.getByRole('button', { name: 'Short Term Goal' });
+    const level = dialog.getByRole('radio', { name: 'Short Term', exact: true });
     await expect(level).toBeVisible();
-    // A dialog on a phone too, not the full-screen form that follows.
-    expect((await dialog.boundingBox()).height).toBeLessThan(page.viewportSize().height * 0.75);
     await level.click();
     const goalName = `Hold it better ${suffix}`;
     await dialog.locator('#goal-name').fill(goalName);
@@ -377,7 +375,7 @@ test('Metric Trends offers Set goal with one metric showing, and not with two', 
     await page.getByRole('button', { name: 'Create goal…' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: 'Next', exact: true }).click();
-    await dialog.getByRole('button', { name: 'Short Term Goal' }).click();
+    await dialog.getByRole('radio', { name: 'Short Term', exact: true }).click();
     const goalName = `Yield goal ${suffix}`;
     await dialog.locator('#goal-name').fill(goalName);
     const created = page.waitForResponse((response) => response.url().endsWith(`/api/${root}/goals`) && response.request().method() === 'POST');
@@ -642,7 +640,7 @@ test('a goal can be set from an expanded Progress chart on a session', async ({ 
     await page.getByRole('button', { name: 'Create goal…' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: 'Next', exact: true }).click();
-    await dialog.getByRole('button', { name: 'Short Term Goal' }).click();
+    await dialog.getByRole('radio', { name: 'Short Term', exact: true }).click();
     const goalName = 'Goal from progress';
     await dialog.locator('#goal-name').fill(goalName);
     const created = page.waitForResponse((response) => response.url().endsWith(`/api/${root}/goals`) && response.request().method() === 'POST');
@@ -741,7 +739,7 @@ test('a goal’s progress chart marks the goal and sets new ones', async ({ page
     await page.getByRole('button', { name: 'Create goal…' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: 'Next', exact: true }).click();
-    await dialog.getByRole('button', { name: 'Short Term Goal' }).click();
+    await dialog.getByRole('radio', { name: 'Short Term', exact: true }).click();
     const goalName = 'Goal from goal chart';
     await dialog.locator('#goal-name').fill(goalName);
     const created = page.waitForResponse((response) => response.url().endsWith(`/api/${root}/goals`) && response.request().method() === 'POST');

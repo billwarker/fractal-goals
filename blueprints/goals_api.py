@@ -1,7 +1,7 @@
 from flask import Blueprint, g, request, jsonify
 import logging
 import models
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 logger = logging.getLogger(__name__)
 from models import (
@@ -10,7 +10,7 @@ from models import (
 )
 from validators import (
     validate_request,
-    GoalCreateSchema, GoalUpdateSchema,
+    GoalCreateSchema, GoalCreateWithLinksSchema, GoalUpdateSchema,
     GoalCompletionUpdateSchema,
     GoalConvertLevelSchema,
     GoalPauseSchema,
@@ -22,6 +22,7 @@ from blueprints.idempotency import idempotent
 from blueprints.goal_history_api import register_goal_history_routes
 from blueprints.goal_conditions_api import error_response, goal_response, register_goal_condition_routes
 from blueprints.goal_charts_api import register_goal_chart_routes
+from blueprints.goal_deletions_api import register_goal_deletion_routes
 from blueprints.goal_reviews_api import register_goal_review_routes
 from blueprints.goal_sequences_api import register_goal_sequence_routes
 from blueprints.api_utils import (
@@ -36,7 +37,7 @@ from services.serializers import (
 from extensions import limiter
 from services.goal_analytics_service import GoalAnalyticsService
 from services.goal_deadline_rules import warnings_for_goal
-from blueprints.client_ids import accepts_client_id
+from blueprints.client_ids import accepts_client_id, client_id_taken_response
 from blueprints.sync_merge import merges
 from services.goal_service import (
     GoalService,
@@ -130,7 +131,7 @@ def delete_goal_endpoint(current_user, goal_id: str):
         service = GoalService(db_session)
         payload, error, status = service.delete_global_goal(goal_id, current_user.id)
         if error:
-            return jsonify({"error": error}), status
+            return error_response(error, status)
         is_root = payload["is_root"]
 
         logger.info(f"Deleted {'root ' if is_root else ''}goal {goal_id}")
@@ -376,9 +377,9 @@ def get_active_goals_for_selection(current_user, root_id):
 @goals_bp.route('/<root_id>/goals', methods=['POST'])
 @token_required
 @accepts_client_id(Goal)
-@validate_request(GoalCreateSchema)
+@validate_request(GoalCreateWithLinksSchema)
 def create_fractal_goal(current_user, root_id, validated_data):
-    """Create a new goal within a fractal."""
+    """Create a goal with its activities, groups and sequence, saved together or not at all."""
     db_session = get_db_session()
     try:
         service = GoalService(db_session)
@@ -386,9 +387,15 @@ def create_fractal_goal(current_user, root_id, validated_data):
         if error:
             return error_response(error, status)
         return goal_response(db_session, new_goal, 201, check_pending=True)
-        
-    except SQLAlchemyError:
+
+    except SQLAlchemyError as exc:
         db_session.rollback()
+        # The same create sent twice at once: the other request won the id.
+        taken = isinstance(exc, IntegrityError) and client_id_taken_response(
+            db_session, Goal, g.get('client_id'), current_user.id,
+        )
+        if taken:
+            return taken
         logger.exception("Error creating fractal goal")
         return internal_error(logger, "Error creating fractal goal")
     finally:
@@ -425,11 +432,11 @@ def delete_fractal_goal(current_user, root_id, goal_id):
     try:
         service = GoalService(db_session)
         begin_next = request.args.get('begin_next', 'true').lower() not in ('false', '0', 'no')
-        goal, error, status = service.delete_fractal_goal(root_id, goal_id, current_user.id, begin_next=begin_next)
+        payload, error, status = service.delete_fractal_goal(root_id, goal_id, current_user.id, begin_next=begin_next)
         if error:
-            return jsonify({"error": error}), status
+            return error_response(error, status)
 
-        return jsonify({"status": "success", "message": "Goal deleted"}), status
+        return jsonify({"status": "success", "message": "Goal deleted", **(payload or {})}), status
         
     except SQLAlchemyError:
         db_session.rollback()
@@ -656,5 +663,6 @@ def convert_goal_level_endpoint(current_user, root_id: str, goal_id: str, valida
 register_goal_history_routes(goals_bp)
 register_goal_condition_routes(goals_bp)
 register_goal_sequence_routes(goals_bp)
+register_goal_deletion_routes(goals_bp)
 register_goal_review_routes(goals_bp)
 register_goal_chart_routes(goals_bp)

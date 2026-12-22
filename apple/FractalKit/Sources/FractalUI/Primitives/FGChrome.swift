@@ -1,4 +1,5 @@
 import FractalDesign
+import FractalFeatures
 import SwiftUI
 
 /// The web's SidePaneHeader: a title and subtitle with actions on the right, atop a side pane or sheet.
@@ -84,6 +85,7 @@ struct FGSheetHandle: View {
 /// @web atoms/ActionToast
 struct FGActionToast: View {
     let message: String
+    var details: String?
     var actionLabel: String?
     var action: (() -> Void)?
     let dismiss: () -> Void
@@ -94,7 +96,11 @@ struct FGActionToast: View {
         let actionBox = spec[part: "action"] ?? spec.root
         let closeBox = spec[part: "close"] ?? spec.root
         HStack(spacing: spec.root.gap ?? 0) {
-            Text(message).specText(messageBox).frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                Text(message).specText(messageBox)
+                if let details { FGText(details, size: .xs, tone: .secondary) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             if let actionLabel, let action {
                 Button(actionLabel) { dismiss(); action() }.buttonStyle(FGSpecButtonStyle(box: actionBox))
             }
@@ -106,6 +112,36 @@ struct FGActionToast: View {
         }
         .specFrame(spec.root)
         .accessibilityElement(children: .contain)
+    }
+}
+
+/// The app's one toast, along the foot of whatever page is open and clear of its footer (AppToaster, bottom-center).
+/// @web common/AppToaster
+struct ToastHost: ViewModifier {
+    @Environment(AppModel.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private enum Web {
+        static let margin: CGFloat = 16 // web: client/src/components/atoms/ActionToast.module.css .toast (100vw - 32px)
+        static let maxWidth: CGFloat = 420 // web: client/src/components/atoms/ActionToast.module.css .toast
+        static let fade: Double = 0.2 // web: client/src/components/atoms/ActionToast.module.css .toast transition
+    }
+
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .bottom) {
+            if let toast = app.toast {
+                FGActionToast(message: toast.message, details: toast.details, actionLabel: toast.actionLabel, action: toast.action,
+                              dismiss: { app.dismiss(toast.id) })
+                    .frame(maxWidth: Web.maxWidth)
+                    .padding(.horizontal, Web.margin)
+                    // Above the page's footer, whose buttons stay in reach.
+                    .padding(.bottom, ComponentSpecs.buttonPrimaryMd.root.height + Web.margin * 2)
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
+                    .id(toast.id)
+                    .onAppear { AccessibilityNotification.Announcement(toast.message).post() }
+            }
+        }
+        .animation(.easeOut(duration: Web.fade), value: app.toast?.id)
     }
 }
 

@@ -1,6 +1,6 @@
 .footer {
     flex-shrink: 0;
-    padding: 12px var(--spacing-lg);
+    padding: var(--spacing-md) var(--spacing-lg);
     border-top: 1px solid var(--color-border);
 }
 
@@ -10,4 +10,10 @@
 
 .subtle {
     background: var(--color-bg-card-alt);
+}
+
+@media (max-width: 720px) {
+    .footer {
+        padding: 12px 14px; /* one-off: matches ActivityPicker's 14px mobile horizontal rhythm */
+    }
 }

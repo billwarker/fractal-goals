@@ -6,6 +6,8 @@ import { fractalApi } from '../utils/api';
 import { useActivityGoalAssociations } from './useActivityGoalAssociations';
 import { queryKeys } from './queryKeys';
 import { logError } from '../utils/logger';
+import { formatError } from '../utils/mutationNotify';
+import notify from '../utils/notify';
 
 function dedupeById(items) {
     return Array.from(new Map((items || []).map((item) => [item.id, item])).values());
@@ -146,6 +148,7 @@ export function useGoalAssociationMutations({
         return invalidateGoalAssociationQueries(queryClient, rootId, goalId);
     };
 
+    // Saves an edited goal's links; a new goal's go with its create request.
     const persistAssociations = async (updatedActivities, updatedGroups, overrideGoalId) => {
         const nextActivities = dedupeById(updatedActivities || associatedActivitiesRef.current || associatedActivities);
         const nextGroups = dedupeById(updatedGroups || associatedGroupsRef.current || associatedActivityGroups);
@@ -188,6 +191,7 @@ export function useGoalAssociationMutations({
             return true;
         } catch (error) {
             logError('Error persisting activity associations:', error);
+            notify.error(`Couldn’t update this goal’s activities: ${formatError(error)}`);
             return false;
         }
     };

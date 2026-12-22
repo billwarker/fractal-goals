@@ -29,6 +29,7 @@ import LinkIcon from '../components/atoms/LinkIcon';
 import Linkify from '../components/atoms/Linkify';
 import ModalBody from '../components/atoms/ModalBody';
 import ModalFooter from '../components/atoms/ModalFooter';
+import PanelFooter from '../components/atoms/PanelFooter';
 import PanningText from '../components/atoms/PanningText';
 import PlusIcon from '../components/atoms/PlusIcon';
 import ProgramName from '../components/atoms/ProgramName';
@@ -229,6 +230,10 @@ export const SPECIMENS = [
     ...['right', 'left', 'between'].map((align) => ({
         id: `modalFooter.${align}`, component: 'atoms/ModalFooter',
         render: () => <ModalFooter align={align}><Button variant="secondary">Cancel</Button><Button>Save</Button></ModalFooter>,
+    })),
+    ...['elevated', 'subtle'].map((variant) => ({
+        id: `panelFooter.${variant}`, component: 'atoms/PanelFooter',
+        render: () => <PanelFooter variant={variant}><Button variant="secondary">Add</Button></PanelFooter>,
     })),
     ...['info', 'success', 'error'].map((tone) => ({
         id: `actionToast.${tone}`, component: 'atoms/ActionToast', parts: { message: 'p', action: '[class*="action"]', close: '[aria-label="Dismiss"]' },

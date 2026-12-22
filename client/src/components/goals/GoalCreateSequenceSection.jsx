@@ -20,7 +20,7 @@ import styles from '../GoalDetailModal.module.css';
 const toId = (value) => (value == null ? null : String(value));
 const read = (node, key) => node?.[key] ?? node?.attributes?.[key] ?? null;
 
-function stepStatus(step, activeId) {
+export function stepStatus(step, activeId) {
     if (step.completed) return 'Done';
     if (step.id === activeId) return 'Active';
     return 'Waits';
@@ -64,6 +64,20 @@ export function createModeSequenceSiblings(treeData, parentGoal, goalType) {
             node: child,
             isDraft: false,
         }));
+}
+
+/**
+ * The step ids after adding a sibling. The new goal goes last, so the goal under way stays active: siblings
+ * join ahead of it until the user moves it. A completed one joins ahead of the first step still to do.
+ */
+export function addDraftSequenceSibling(steps, candidate) {
+    const last = steps.length - 1;
+    const firstOpen = steps.findIndex((step) => !step.completed);
+    let at = steps.length;
+    if (candidate.completed && firstOpen !== -1) at = firstOpen;
+    else if (steps[last]?.isDraft) at = last;
+    const ids = steps.map((step) => step.id);
+    return [...ids.slice(0, at), candidate.id, ...ids.slice(at)];
 }
 
 /**
@@ -136,11 +150,7 @@ export default function GoalCreateSequenceSection({
     };
 
     const addSibling = (candidate) => {
-        const firstOpen = candidate.completed ? steps.findIndex((step) => !step.completed) : -1;
-        const nextSteps = firstOpen === -1
-            ? [...steps, candidate]
-            : [...steps.slice(0, firstOpen), candidate, ...steps.slice(firstOpen)];
-        updateStepIds(nextSteps.map((step) => step.id), joinedTrackId);
+        updateStepIds(addDraftSequenceSibling(steps, candidate), joinedTrackId);
     };
 
     const joinTrack = (track) => {
@@ -171,7 +181,7 @@ export default function GoalCreateSequenceSection({
     };
 
     return (
-        <div className={styles.fieldGroup} style={{ '--goal-detail-accent': goalColor }}>
+        <div className={styles.fieldGroup} style={{ '--goal-detail-accent': goalColor }} /* one-off: the goal's own colour, chosen at run time */>
             <div className={styles.createSectionHeader}>
                 <span className={`${styles.label} ${styles.labelPrimary}`}>Sequence</span>
                 {joinedTrackId ? (

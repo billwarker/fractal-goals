@@ -101,6 +101,28 @@ export const getLineagePath = (treeData, targetNodeId) => {
 };
 
 /**
+ * Returns a Set of the target goal ID and all its descendant goal IDs (for delete preview warnings).
+ */
+export const getSubtreeGoalIds = (childrenById, targetGoalId) => {
+    const startId = toId(targetGoalId);
+    if (!startId || !childrenById) return null;
+    const ids = new Set([startId]);
+    const queue = [startId];
+    while (queue.length > 0) {
+        const current = queue.shift();
+        const children = childrenById.get(current) || [];
+        children.forEach((childId) => {
+            const normalized = toId(childId);
+            if (normalized && !ids.has(normalized)) {
+                ids.add(normalized);
+                queue.push(normalized);
+            }
+        });
+    }
+    return ids;
+};
+
+/**
  * The flow tree while a goal is being sequenced: its ancestors, itself, and its same-level
  * siblings, the goals it can share a sequence with. No goal's children are included.
  */

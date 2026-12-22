@@ -5083,6 +5083,228 @@
     "title": "GoalCreateSchema",
     "type": "object"
    },
+   "GoalCreateSequenceSchema": {
+    "description": "The sequence a new goal starts in: every step in order, the new goal's own id among them.",
+    "properties": {
+     "goal_ids": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 50,
+      "minItems": 2,
+      "title": "Goal Ids",
+      "type": "array"
+     },
+     "track_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Track Id"
+     }
+    },
+    "required": [
+     "goal_ids"
+    ],
+    "title": "GoalCreateSequenceSchema",
+    "type": "object"
+   },
+   "GoalCreateWithLinksSchema": {
+    "description": "A new goal with its activities, groups and sequence, saved together or not at all.\n\nSeparate from GoalCreateSchema, which the agent's strict create builds on.",
+    "properties": {
+     "activity_definition_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Activity Definition Id"
+     },
+     "activity_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 1000,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Activity Ids"
+     },
+     "completion_condition": {
+      "anyOf": [
+       {
+        "enum": [
+         "activity_threshold",
+         "children",
+         "manual"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Completion Condition"
+     },
+     "condition": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Condition"
+     },
+     "deadline": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Deadline"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "maxLength": 5000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Description"
+     },
+     "group_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 500,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Group Ids"
+     },
+     "inherit_parent_activities": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": false,
+      "title": "Inherit Parent Activities"
+     },
+     "name": {
+      "maxLength": 255,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "parent_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Parent Id"
+     },
+     "sequence": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GoalCreateSequenceSchema"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null
+     },
+     "session_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Session Id"
+     },
+     "started_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Started At"
+     },
+     "track_activities": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": true,
+      "title": "Track Activities"
+     },
+     "type": {
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "type"
+    ],
+    "title": "GoalCreateWithLinksSchema",
+    "type": "object"
+   },
    "GoalLevelChange": {
     "properties": {
      "data": {
@@ -20843,6 +21065,52 @@
     ]
    }
   },
+  "/api/{root_id}/goal-deletions/{deletion_id}/restore": {
+   "post": {
+    "operationId": "goals_restore_goal_deletion",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "root_id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "deletion_id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success"
+     },
+     "default": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Error"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "goals"
+    ]
+   }
+  },
   "/api/{root_id}/goals": {
    "get": {
     "operationId": "goals_get_fractal_goals",
@@ -20896,7 +21164,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/GoalCreateSchema"
+        "$ref": "#/components/schemas/GoalCreateWithLinksSchema"
        }
       }
      },
@@ -22073,6 +22341,52 @@
   "/api/{root_id}/goals/{goal_id}/copy": {
    "post": {
     "operationId": "goals_copy_goal_endpoint",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "root_id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "goal_id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success"
+     },
+     "default": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Error"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "goals"
+    ]
+   }
+  },
+  "/api/{root_id}/goals/{goal_id}/delete-preview": {
+   "get": {
+    "operationId": "goals_get_goal_delete_preview",
     "parameters": [
      {
       "in": "path",

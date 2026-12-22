@@ -6,7 +6,7 @@ import SwiftUI
 
 /// The goal panel's views besides the goal itself (GoalDetailModalRenderSurface's view states).
 enum GoalDetailScreen: Equatable {
-    case goal, edit, levelPicker, create, complete, uncomplete, options, move, convert, sequence, delete, review
+    case goal, edit, create, complete, uncomplete, options, move, convert, sequence, delete, review
 }
 
 /// GoalCompletionModal / GoalUncompletionModal: when, the completion note, the programs it touches, the
@@ -170,7 +170,13 @@ struct GoalOptionsScreen: View {
                            : "Change the goal level without allowing conversion into the root tier.",
                        disabled: convert.levels.isEmpty) { go(.convert) }
             }
-            option("Delete Goal", "Remove this goal and its descendants.", tint: .hex("#d32f2f")) { go(.delete) }
+            if model.isRoot {
+                FGText("This goal is the fractal itself. To delete it with everything inside, use Delete Fractal on the page that lists your fractals.",
+                       size: .xs, tone: .secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                option("Delete Goal", "Remove this goal and its descendants.", tint: .hex("#d32f2f")) { go(.delete) }
+            }
         }
     }
 
@@ -339,55 +345,105 @@ struct GoalConvertScreen: View {
     }
 }
 
-/// GoalDeleteConfirmSubView: typed confirmation when it has children, the note count, the next step.
+/// GoalDeleteConfirmSubView: danger-tinted confirmation card listing associations to be removed,
+/// typed confirmation when it has children, and Delete Goal registered in the modal footer.
 struct GoalDeleteScreen: View {
     let model: GoalDetailModel
-    let back: () -> Void
     let run: (@escaping () async throws -> Void) -> Void
     let closePanel: () -> Void
+    @Binding var primary: (label: String, enabled: Bool, action: () -> Void)?
     @State private var typed = ""
-    @State private var noteCount: Int?
-    @State private var nextStep: JSONValue?
+    @State private var preview: GoalDeletePreview?
+    @State private var previewFailed = false
     @State private var beginNext = true
+    @State private var deleting = false
 
     var body: some View {
-        let children = model.childCount
-        let notes = noteCount.map { $0 > 0 ? " Its \(NoteCategories.notesPhrase($0)) will be deleted too." : "" } ?? ""
         VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-            OptionsHeading(title: "Delete goal?",
-                           hint: children > 0
-                               ? "“\(model.name)” and its \(children) child \(children == 1 ? "goal" : "goals") (and their descendants) will be deleted.\(notes)"
-                               : "“\(model.name)” will be deleted.\(notes)", back: back)
-            if let step = nextStep {
-                Button { beginNext.toggle() } label: {
-                    HStack(spacing: Metric.spacing("sm")) {
-                        PickerCheck(checked: beginNext).scaleEffect(0.8).frame(width: 16, height: 16)
-                        (Text("Begin next goal in sequence: ") + Text(step["name"]?.string ?? "").bold())
-                            .font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
+            FGText("Delete goal?", size: .md, weight: .bold).accessibilityAddTraits(.isHeader)
+            FGText("“\(model.name)” will be deleted. You can undo this right after.", size: .sm, tone: .secondary)
+
+            if preview == nil {
+                if previewFailed {
+                    CreateErrorBanner(messages: ["Couldn’t check what this would delete."]) {
+                        Button("Try again") { Task { await loadPreview() } }.buttonStyle(.fg(.secondary, size: .sm))
+                    }
+                } else {
+                    FGLoadingState(label: "Checking what this deletes…")
+                }
+            }
+
+            if let preview {
+                if !preview.impact.isEmpty {
+                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                        FGText("What goes with it", size: .xs, weight: .bold)
+                        ForEach(preview.impact, id: \.self) { FGText("•  \($0)", size: .xs, tone: .secondary) }
+                    }
+                    .padding(.top, Metric.spacing("sm"))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .overlay(alignment: .top) {
+                        Rectangle().fill(ColorMix("color-brand-danger", 24, "color-border")).frame(height: SidePaneWeb.hairline)
                     }
                 }
-                .buttonStyle(.plain)
-            }
-            if children > 0 {
-                VStack(alignment: .leading, spacing: 6) {
-                    (Text("Type ") + Text("delete").bold() + Text(" to confirm")).font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
-                    TextField("", text: $typed).inputFont(14).inputBox(height: 40).accessibilityLabel("Type delete to confirm")
-                        .autocorrectionDisabled()
-                        #if os(iOS)
-                        .textInputAutocapitalization(.never)
-                        #endif
+                if let next = preview.nextStep {
+                    Button { beginNext.toggle() } label: {
+                        HStack(spacing: Metric.spacing("sm")) {
+                            PickerCheck(checked: beginNext)
+                            (Text("Begin next goal in sequence: ") + Text(next).bold())
+                                .font(Metric.font("sm")).foregroundStyle(Palette.textPrimary)
+                                .multilineTextAlignment(.leading)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(beginNext ? [.isToggle, .isSelected] : .isToggle)
+                }
+                if preview.descendantCount > 0 {
+                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                        (Text("Type ") + Text("delete").bold() + Text(" to confirm"))
+                            .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
+                            .accessibilityHidden(true)
+                        FGTextField("Type delete to confirm", text: $typed, placeholder: "delete", labelHidden: true)
+                            .autocorrectionDisabled()
+                            #if os(iOS)
+                            .textInputAutocapitalization(.never)
+                            #endif
+                    }
                 }
             }
-            OptionCard(title: "Delete Goal", tint: "color-brand-danger") {
-                run { try await model.delete(beginNext: nextStep == nil ? nil : beginNext); Haptics.destructive(); closePanel() }
+        }
+        .padding(Metric.spacing("lg"))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ColorMix("color-brand-danger", 7, "color-bg-card-alt"),
+                    in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md"))
+            .strokeBorder(ColorMix("color-brand-danger", 42, "color-border"), lineWidth: SidePaneWeb.hairline))
+        .task { await loadPreview() }
+        .onChange(of: typed) { updatePrimary() }
+        .onChange(of: beginNext) { updatePrimary() }
+        .onChange(of: preview) { updatePrimary() }
+        .onDisappear { primary = nil }
+    }
+
+    private func loadPreview() async {
+        updatePrimary()
+        previewFailed = false
+        do { preview = try await model.deletePreview() } catch { previewFailed = true }
+    }
+
+    /// The footer's button, which waits until the server has said what would go.
+    private func updatePrimary() {
+        let choice = preview?.nextStep == nil ? nil : beginNext
+        primary = (deleting ? "Deleting…" : "Delete Goal", !deleting && preview?.confirms(typed) == true, {
+            guard !deleting else { return }
+            deleting = true
+            updatePrimary()
+            run {
+                defer { deleting = false; updatePrimary() }
+                try await model.delete(beginNext: choice)
+                Haptics.destructive()
+                closePanel()
             }
-            .disabled(children > 0 && typed != "delete")
-            .opacity(children > 0 && typed != "delete" ? 0.55 : 1)
-        }
-        .task {
-            noteCount = await model.ownedNoteCount()
-            if !model.completed, !model.paused { nextStep = await model.loadSequence()?["next_step"] }
-        }
+        })
     }
 }
 
@@ -405,6 +461,130 @@ enum SequenceWeb {
     static let addDoneOpacity: Double = 0.75 // web: client/src/components/GoalDetailModal.module.css .sequenceAddCard[data-completed]
     static let disabledOpacity: Double = 0.4 // web: client/src/components/GoalDetailModal.module.css .sequenceStepActions button:disabled
     static let dash: [CGFloat] = [4, 3] // web: client/src/components/GoalDetailModal.module.css .sequenceAddCard (dashed)
+}
+
+/// SequenceGoalIcon: a sibling's level icon, in the completed colours once done.
+struct SequenceGoalIcon: View {
+    let goal: JSONValue?
+    let levels: GoalLevels
+    /// Overrides the goal's own SMART mark (a goal still being created).
+    var isSmart: Bool?
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let dark = scheme == .dark
+        let goal = goal ?? [:]
+        let done = goal["completed"]?.bool == true
+        GoalIcon(shape: levels.icon(for: goal),
+                 color: Color(hex: done ? levels.completedColor(dark: dark) : levels.color(for: goal, dark: dark)),
+                 secondaryColor: Color(hex: done ? levels.completedSecondaryColor(dark: dark) : levels.secondaryColor(for: goal, dark: dark)),
+                 isSmart: isSmart ?? SmartGoals.isSmart(goal), size: SequenceWeb.icon)
+            .frame(width: SequenceWeb.icon, height: SequenceWeb.icon)
+    }
+}
+
+/// .sequenceStep: a step's handle, number, level icon, name, status and ↑ ↓ ×; dragged to reorder. Without
+/// `move` it only shows a step (.sequencePreviewStep, a sequence that could be joined).
+struct SequenceStepRow: View {
+    let index: Int
+    var count = 0
+    let id: String
+    let name: String
+    let status: String
+    let done: Bool
+    var current = false
+    let accent: String
+    let icon: SequenceGoalIcon
+    var removable = true
+    var move: ((_ from: Int, _ to: Int) -> Void)?
+    var indexOf: (String) -> Int? = { _ in nil }
+    var remove: () -> Void = {}
+
+    var body: some View {
+        let row = HStack(spacing: SequenceWeb.gap) {
+            if move != nil {
+                FGText("⠿", size: .md, tone: .muted).frame(width: SequenceWeb.handle).accessibilityHidden(true)
+            }
+            FGText("\(index + 1)", size: .xxs, weight: .bold).monospacedDigit()
+                .frame(width: SequenceWeb.number, height: SequenceWeb.number)
+                .background(Color(hex: accent).opacity(SequenceWeb.numberTint), in: Circle())
+                .accessibilityHidden(true)
+            icon.accessibilityHidden(true)
+            FGText(name, size: .sm).lineLimit(1).truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityLabel("Step \(index + 1), \(name), \(status)")
+            FGText(status, size: .xxs, tone: .muted).accessibilityHidden(true)
+            if let move {
+                HStack(spacing: Metric.spacing("2xs")) {
+                    action("↑", label: "Move \(name) earlier", disabled: index == 0) { move(index, index - 1); Haptics.tick() }
+                    action("↓", label: "Move \(name) later", disabled: index == count - 1) { move(index, index + 1); Haptics.tick() }
+                    action("×", label: "Remove \(name) from the sequence", disabled: !removable) { remove(); Haptics.remove() }
+                }
+            }
+        }
+        .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, SequenceWeb.padX)
+        .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
+            .strokeBorder(current ? AnyShapeStyle(Color(hex: accent)) : AnyShapeStyle(Palette.border), lineWidth: SidePaneWeb.hairline))
+        .opacity(done ? SequenceWeb.doneOpacity : 1)
+        if let move {
+            row.draggable(id)
+                .dropDestination(for: String.self) { dropped, _ in
+                    guard let from = dropped.first.flatMap(indexOf), from != index else { return false }
+                    move(from, index)
+                    Haptics.tick()
+                    return true
+                }
+        } else {
+            row
+        }
+    }
+
+    /// .sequenceStepActions button: a small bordered square, touchable for the row's whole height.
+    private func action(_ glyph: String, label: String, disabled: Bool, perform: @escaping () -> Void) -> some View {
+        Button(action: perform) {
+            FGText(glyph, size: .sm, tone: .secondary)
+                .frame(minWidth: SequenceWeb.action, minHeight: SequenceWeb.action)
+                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: SidePaneWeb.hairline))
+                .padding(.vertical, Metric.spacing("sm"))
+                .contentShape(Rectangle())
+                .padding(.vertical, -Metric.spacing("sm"))
+        }
+        .buttonStyle(BareButtonStyle())
+        .disabled(disabled)
+        .opacity(disabled ? SequenceWeb.disabledOpacity : 1)
+        .accessibilityLabel(label)
+    }
+}
+
+/// .sequenceAddCard: a sibling that could join, dashed, its level icon, name and "+ Add".
+struct SequenceAddCard: View {
+    let goal: JSONValue
+    let levels: GoalLevels
+    let add: () -> Void
+
+    var body: some View {
+        let done = goal["completed"]?.bool ?? false
+        let name = goal["name"]?.string ?? ""
+        Button {
+            add()
+            Haptics.add()
+        } label: {
+            HStack(spacing: SequenceWeb.gap) {
+                SequenceGoalIcon(goal: goal, levels: levels)
+                FGText(name, size: .sm).lineLimit(1).truncationMode(.tail)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                FGText(done ? "+ Add (done)" : "+ Add", size: .xxs, tone: .muted)
+            }
+            .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, SequenceWeb.padX)
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
+                .strokeBorder(Palette.border, style: StrokeStyle(lineWidth: SidePaneWeb.hairline, dash: SequenceWeb.dash)))
+            .contentShape(Rectangle())
+            .opacity(done ? SequenceWeb.addDoneOpacity : 1)
+        }
+        .buttonStyle(BareButtonStyle())
+        .accessibilityLabel("Add \(name)\(done ? " (completed)" : "")")
+    }
 }
 
 /// GoalSequenceSubView: order same-level siblings so each begins when the one before completes.
@@ -464,113 +644,36 @@ struct GoalSequenceScreen: View {
         .onDisappear { primary = nil }
     }
 
-    /// One step of the sequence: handle, number, level icon, name, status, ↑ ↓ ×; dragged to reorder.
+    /// One step of the sequence, dragged or stepped into place.
     private func stepRow(index: Int, id: String, steps: [String], byId: [String: JSONValue], active: String?, track: String?) -> some View {
         let goal = byId[id]
-        let name = goal?["name"]?.string ?? "Goal"
         let done = goal?["completed"]?.bool ?? false
-        let status = done ? "Done" : id == active ? "Active" : "Waits"
-        let border = id == model.goalId ? AnyShapeStyle(Color(hex: accent)) : AnyShapeStyle(Palette.border)
-        return HStack(spacing: SequenceWeb.gap) {
-            FGText("⠿", size: .md, tone: .muted).frame(width: SequenceWeb.handle)
-                .accessibilityHidden(true)
-            FGText("\(index + 1)", size: .xxs, weight: .bold).monospacedDigit()
-                .frame(width: SequenceWeb.number, height: SequenceWeb.number)
-                .background(Color(hex: accent).opacity(SequenceWeb.numberTint), in: Circle())
-            icon(goal)
-            FGText(name, size: .sm).lineLimit(1).truncationMode(.tail)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            FGText(status, size: .xxs, tone: .muted)
-            stepActions(index: index, id: id, name: name, steps: steps, track: track)
-        }
-        .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, SequenceWeb.padX)
-        .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(border, lineWidth: SidePaneWeb.hairline))
-        .opacity(done ? SequenceWeb.doneOpacity : 1)
-        .draggable(id)
-        .dropDestination(for: String.self) { dropped, _ in
-            guard let dragged = dropped.first, let from = steps.firstIndex(of: dragged), from != index else { return false }
-            var next = steps
-            next.move(fromOffsets: IndexSet(integer: from), toOffset: from < index ? index + 1 : index)
-            draft = next
-            Haptics.tick()
-            return true
-        }
+        return SequenceStepRow(index: index, count: steps.count, id: id, name: goal?["name"]?.string ?? "Goal",
+                               status: done ? "Done" : id == active ? "Active" : "Waits", done: done, current: id == model.goalId,
+                               accent: accent, icon: SequenceGoalIcon(goal: goal, levels: model.levels),
+                               removable: !(track == nil && id == model.goalId),
+                               move: { from, to in
+                                   var next = steps
+                                   next.insert(next.remove(at: from), at: to)
+                                   draft = next
+                               },
+                               indexOf: { steps.firstIndex(of: $0) },
+                               remove: { draft = steps.filter { $0 != id } })
     }
 
-    private func stepActions(index: Int, id: String, name: String, steps: [String], track: String?) -> some View {
-        HStack(spacing: Metric.spacing("2xs")) {
-            stepButton("↑", label: "Move \(name) earlier", disabled: index == 0) { move(index, -1, steps); Haptics.tick() }
-            stepButton("↓", label: "Move \(name) later", disabled: index == steps.count - 1) { move(index, 1, steps); Haptics.tick() }
-            stepButton("×", label: "Remove \(name) from the sequence", disabled: track == nil && id == model.goalId) {
-                draft = steps.filter { $0 != id }
-                Haptics.remove()
-            }
-        }
-    }
-
-    /// A sibling that could join: a dashed card, its level icon, name and "+ Add". A done one goes before
-    /// the first open step.
+    /// A sibling that could join. A done one goes before the first open step.
     private func addCard(_ goal: JSONValue, steps: [String], byId: [String: JSONValue]) -> some View {
-        let done = goal["completed"]?.bool ?? false
-        let name = goal["name"]?.string ?? ""
-        return Button {
+        SequenceAddCard(goal: goal, levels: model.levels) {
             guard let id = goal["id"]?.string else { return }
-            let firstOpen = done ? steps.firstIndex { !(byId[$0]?["completed"]?.bool ?? false) } : nil
+            let firstOpen = goal["completed"]?.bool == true ? steps.firstIndex { !(byId[$0]?["completed"]?.bool ?? false) } : nil
             var next = steps
             if let firstOpen { next.insert(id, at: firstOpen) } else { next.append(id) }
             draft = next
-            Haptics.add()
-        } label: {
-            HStack(spacing: SequenceWeb.gap) {
-                icon(goal)
-                FGText(name, size: .sm).lineLimit(1).truncationMode(.tail)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                FGText(done ? "+ Add (done)" : "+ Add", size: .xxs, tone: .muted)
-            }
-            .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, SequenceWeb.padX)
-            .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
-                .strokeBorder(Palette.border, style: StrokeStyle(lineWidth: SidePaneWeb.hairline, dash: SequenceWeb.dash)))
-            .contentShape(Rectangle())
-            .opacity(done ? SequenceWeb.addDoneOpacity : 1)
         }
-        .buttonStyle(BareButtonStyle())
-        .accessibilityLabel("Add \(name)\(done ? " (completed)" : "")")
     }
 
     /// The goal detail's accent (--goal-detail-accent): this goal's level colour.
     private var accent: String { model.levels.color(for: model.goal ?? [:], dark: scheme == .dark) }
-
-    /// SequenceGoalIcon: the sibling's level icon, in the completed colours once done.
-    private func icon(_ goal: JSONValue?) -> some View {
-        let dark = scheme == .dark
-        let done = goal?["completed"]?.bool == true
-        let levels = model.levels
-        return GoalIcon(shape: levels.icon(for: goal ?? [:]),
-                        color: Color(hex: done ? levels.completedColor(dark: dark) : levels.color(for: goal ?? [:], dark: dark)),
-                        secondaryColor: Color(hex: done ? levels.completedSecondaryColor(dark: dark) : levels.secondaryColor(for: goal ?? [:], dark: dark)),
-                        isSmart: false, size: SequenceWeb.icon)
-            .frame(width: SequenceWeb.icon, height: SequenceWeb.icon)
-    }
-
-    /// .sequenceStepActions button: a small bordered square.
-    private func stepButton(_ glyph: String, label: String, disabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            FGText(glyph, size: .sm, tone: .secondary)
-                .frame(minWidth: SequenceWeb.action, minHeight: SequenceWeb.action)
-                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: SidePaneWeb.hairline))
-        }
-        .buttonStyle(BareButtonStyle())
-        .disabled(disabled)
-        .opacity(disabled ? SequenceWeb.disabledOpacity : 1)
-        .accessibilityLabel(label)
-    }
-
-    private func move(_ index: Int, _ offset: Int, _ steps: [String]) {
-        var next = steps
-        next.swapAt(index, index + offset)
-        draft = next
-    }
 
     private func updatePrimary(track: String?) {
         let steps = draft ?? saved

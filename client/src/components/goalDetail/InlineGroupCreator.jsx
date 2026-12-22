@@ -34,7 +34,11 @@ const InlineGroupCreator = ({
                         autoFocus
                         onKeyDown={(event) => {
                             if (event.key === 'Enter') onCreate();
-                            if (event.key === 'Escape') onCancel();
+                            if (event.key === 'Escape') {
+                                    // Handled here, so the form around it stays open.
+                                    event.preventDefault();
+                                    onCancel();
+                                }
                         }}
                     />
                     <Select

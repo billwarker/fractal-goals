@@ -242,6 +242,106 @@
           "painted": 0
         }
       },
+      "goals.create.error": {
+        "light": {
+          "score": 0.895,
+          "painted": 2
+        },
+        "dark": {
+          "score": 0.909,
+          "painted": 2
+        }
+      },
+      "goals.create.linked-activity": {
+        "light": {
+          "score": 0.868,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.886,
+          "painted": 0
+        }
+      },
+      "goals.create.linked-activity#linked": {
+        "light": {
+          "score": 0.883,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.9,
+          "painted": 0
+        }
+      },
+      "goals.create.linked-activity#ticked": {
+        "light": {
+          "score": 0.871,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.896,
+          "painted": 0
+        }
+      },
+      "goals.create.sequence": {
+        "light": {
+          "score": 0.894,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.906,
+          "painted": 0
+        }
+      },
+      "goals.create.steps": {
+        "light": {
+          "score": 0.898,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.907,
+          "painted": 0
+        }
+      },
+      "goals.create.steps#activities": {
+        "light": {
+          "score": 0.872,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.902,
+          "painted": 0
+        }
+      },
+      "goals.create.steps#completion": {
+        "light": {
+          "score": 0.922,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.93,
+          "painted": 0
+        }
+      },
+      "goals.create.steps#details": {
+        "light": {
+          "score": 0.893,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.909,
+          "painted": 0
+        }
+      },
+      "goals.create.steps#threshold": {
+        "light": {
+          "score": 0.904,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.915,
+          "painted": 0
+        }
+      },
       "goals.detail": {
         "light": {
           "score": 0.929,
@@ -274,12 +374,12 @@
       },
       "goals.detail.add-child": {
         "light": {
-          "score": 0.899,
-          "painted": 0
+          "score": 0.864,
+          "painted": 1
         },
         "dark": {
-          "score": 0.894,
-          "painted": 0
+          "score": 0.878,
+          "painted": 1
         }
       },
       "goals.detail.charts": {
@@ -305,6 +405,26 @@
         },
         "dark": {
           "score": 0.926,
+          "painted": 1
+        }
+      },
+      "goals.detail.delete-error": {
+        "light": {
+          "score": 0.922,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.924,
+          "painted": 1
+        }
+      },
+      "goals.detail.delete-loading": {
+        "light": {
+          "score": 0.929,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.93,
           "painted": 1
         }
       },

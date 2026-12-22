@@ -1,86 +1,87 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import { useGoalSequence } from '../../hooks/useGoalSequenceQueries';
-import { useOwnedNoteCount } from '../../hooks/useOwnedNoteCount';
-import { getGoalCompletionCondition } from '../../utils/goalConditions';
+import { useGoalDeletePreview } from '../../hooks/useGoalDeletePreview';
 import { notesPhrase } from '../../utils/noteTypes';
 import Button from '../atoms/Button';
 import Input from '../atoms/Input';
+import LoadingState from '../common/LoadingState';
 import styles from '../GoalDetailModal.module.css';
 
+const plural = (count, one, many) => (count === 1 ? one : many);
+
+function impactList(preview) {
+    const { activity_names: activities = [], activity_group_names: groups = [] } = preview;
+    return [
+        preview.descendant_count > 0
+            && `${preview.descendant_count} ${plural(preview.descendant_count, 'goal', 'goals')} under it`,
+        preview.note_count > 0 && notesPhrase(preview.note_count),
+        activities.length > 0 && `Links to ${plural(activities.length, 'activity', 'activities')}: ${activities.join(', ')}`,
+        groups.length > 0 && `Links to activity ${plural(groups.length, 'group', 'groups')}: ${groups.join(', ')}`,
+        preview.has_activity_threshold && 'Its activity completion threshold',
+        preview.sequence_position != null && `Its place in a sequence (step ${preview.sequence_position})`,
+    ].filter(Boolean);
+}
+
 /**
- * Options → Delete, for every page that shows goal details: one confirmation, typed when the
- * goal has children, and — when the goal is a sequence's active step — whether its next goal
- * begins.
+ * Options → Delete, for every page that shows goal details: one confirmation listing what the server says
+ * will go, typed when other goals go too, and — when the goal is a sequence's active step — whether its
+ * next goal begins.
  */
 export default function GoalDeleteConfirmSubView({
     rootId,
     goal,
     goalId,
-    childCount = 0,
-    associatedActivities = [],
-    associatedActivityGroups = [],
     onConfirm,
+    onDeletePreviewChange = null,
     registerFooterAction = null,
 }) {
-    const read = (key) => goal?.[key] ?? goal?.attributes?.[key];
-    const inSequence = Boolean(read('sequence_track_id'));
-    const sequencePosition = read('sequence_position');
-    const isActiveStep = inSequence && !read('completed') && !read('paused');
-    const sequenceQuery = useGoalSequence(rootId, goalId, { enabled: isActiveStep });
-    const nextStep = isActiveStep ? sequenceQuery.data?.next_step : null;
+    const { data: preview, isError, isFetching, refetch } = useGoalDeletePreview(rootId, goalId);
     const [beginNext, setBeginNext] = useState(true);
     const [typed, setTyped] = useState('');
-    const needsTyping = childCount > 0;
+    const [isDeleting, setIsDeleting] = useState(false);
+    const isDeletingRef = useRef(false);
+    const isMountedRef = useRef(true);
     const name = goal?.name ?? goal?.attributes?.name ?? 'this goal';
-    // Its notes, reviews and completion notes (and those of the goals under it) go too.
-    const noteCount = useOwnedNoteCount(rootId, { goal_id: goalId });
-    const withNotes = noteCount ? ` Its ${notesPhrase(noteCount)} will be deleted too.` : '';
-    const isDisabled = (needsTyping && typed !== 'delete') || (isActiveStep && sequenceQuery.isLoading);
-
-    const directActivities = (associatedActivities || []).filter(
-        (activity) => activity && activity.has_direct_association !== false && !activity.from_linked_group
-    );
-    const linkedGroups = associatedActivityGroups || [];
-    const hasActivityThreshold = getGoalCompletionCondition(goal) === 'activity_threshold';
-
-    const impactItems = [];
-    if (childCount > 0) {
-        impactItems.push(`${childCount} child ${childCount === 1 ? 'goal' : 'goals'} (and their descendants)`);
-    }
-    if (directActivities.length > 0) {
-        const names = directActivities.map((a) => a.name).join(', ');
-        impactItems.push(`Activity ${directActivities.length === 1 ? 'association' : 'associations'}: ${names}`);
-    }
-    if (linkedGroups.length > 0) {
-        const names = linkedGroups.map((g) => g.name).join(', ');
-        impactItems.push(`Linked activity ${linkedGroups.length === 1 ? 'group' : 'groups'}: ${names}`);
-    }
-    if (hasActivityThreshold) {
-        impactItems.push('Its activity completion threshold');
-    }
-    if (inSequence) {
-        impactItems.push(`Its position in the sibling sequence${sequencePosition != null ? ` (Step ${sequencePosition})` : ''}`);
-    }
-    if (noteCount > 0) {
-        impactItems.push(`Its ${notesPhrase(noteCount)}`);
-    }
+    const needsTyping = (preview?.descendant_count ?? 0) > 0;
+    const nextStep = preview?.next_step ?? null;
+    const impactItems = preview ? impactList(preview) : [];
+    const isDisabled = !preview || isDeleting || (needsTyping && typed.trim().toLowerCase() !== 'delete');
+    const label = isDeleting ? 'Deleting…' : 'Delete Goal';
 
     const confirmRef = useRef(() => {});
     useEffect(() => {
-        confirmRef.current = () => onConfirm(nextStep ? { beginNext } : {});
+        confirmRef.current = async () => {
+            // The ref answers a second quick tap, before the disabled button has rendered.
+            if (isDeletingRef.current) return;
+            isDeletingRef.current = true;
+            setIsDeleting(true);
+            try {
+                await onConfirm(nextStep ? { beginNext } : {});
+            } finally {
+                isDeletingRef.current = false;
+                if (isMountedRef.current) setIsDeleting(false);
+            }
+        };
     });
 
     useEffect(() => {
-        if (!registerFooterAction) return undefined;
-        registerFooterAction({
-            label: 'Delete Goal',
+        isMountedRef.current = true;
+        return () => { isMountedRef.current = false; };
+    }, []);
+
+    useEffect(() => {
+        onDeletePreviewChange?.(goalId);
+        return () => onDeletePreviewChange?.(null);
+    }, [goalId, onDeletePreviewChange]);
+
+    useEffect(() => {
+        registerFooterAction?.({
+            label,
             variant: 'danger',
             disabled: isDisabled,
             onClick: () => confirmRef.current(),
         });
-        return undefined;
-    }, [isDisabled, registerFooterAction]);
+    }, [isDisabled, label, registerFooterAction]);
 
     useEffect(() => () => registerFooterAction?.(null), [registerFooterAction]);
 
@@ -89,13 +90,18 @@ export default function GoalDeleteConfirmSubView({
             <div className={styles.deleteConfirmCard}>
                 <div className={styles.deleteConfirmHeader}>Delete goal?</div>
                 <p className={styles.deleteConfirmSummary}>
-                    {needsTyping
-                        ? `“${name}” and its ${childCount} child ${childCount === 1 ? 'goal' : 'goals'} (and their descendants) will be deleted.${withNotes}`
-                        : `“${name}” will be deleted.${withNotes}`}
+                    “{name}” will be deleted. You can undo this right after.
                 </p>
+                {!preview && !isError ? <LoadingState label="Checking what this deletes…" /> : null}
+                {!preview && isError ? (
+                    <div className={styles.createErrorBanner} role="alert">
+                        <p>Couldn’t check what this would delete.</p>
+                        <Button size="sm" variant="secondary" onClick={() => refetch()} disabled={isFetching}>Try again</Button>
+                    </div>
+                ) : null}
                 {impactItems.length > 0 ? (
                     <div className={styles.deleteImpactSection}>
-                        <div className={styles.deleteImpactHeading}>What will be removed</div>
+                        <div className={styles.deleteImpactHeading}>What goes with it</div>
                         <ul className={styles.deleteImpactList}>
                             {impactItems.map((item) => (
                                 <li key={item}>{item}</li>
@@ -117,6 +123,8 @@ export default function GoalDeleteConfirmSubView({
                         <Input
                             id="delete-goal-confirm-input"
                             type="text"
+                            autoCapitalize="none"
+                            autoComplete="off"
                             value={typed}
                             onChange={(event) => setTyped(event.target.value)}
                             placeholder="delete"
@@ -131,9 +139,9 @@ export default function GoalDeleteConfirmSubView({
                     type="button"
                     className={`${styles.optionButton} ${styles.inlineBlock2}`}
                     disabled={isDisabled}
-                    onClick={() => onConfirm(nextStep ? { beginNext } : {})}
+                    onClick={() => confirmRef.current()}
                 >
-                    <span className={styles.optionButtonTitle}>Delete Goal</span>
+                    <span className={styles.optionButtonTitle}>{label}</span>
                 </Button>
             ) : null}
         </div>

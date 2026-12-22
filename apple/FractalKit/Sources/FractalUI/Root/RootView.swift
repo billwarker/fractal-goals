@@ -141,7 +141,7 @@ struct MainView: View {
     var body: some View {
         NavigationStack(path: $path) {
             SelectionView(model: SelectionModel(app: model), path: $path)
-                .keyboardDoneBar()
+                .scrollLowersKeyboard()
                 .navigationDestination(for: Route.self) { route in
                     Group { switch route {
                     case .web(let path): WebScreen(path: path)
@@ -177,10 +177,11 @@ struct MainView: View {
                         SessionDetailView(model: SessionDetailModel(app: model, rootId: rootId, sessionId: sessionId,
                                                                     selectedInstanceId: instanceId), path: $path)
                     } }
-                    .keyboardDoneBar()
+                    .scrollLowersKeyboard()
                 }
         }
         .tint(Palette.textPrimary)
+        .modifier(ToastHost())
         .background {
             // UI tests wait for this to show the open link they just sent before tapping (UITestControl).
             if UITestControl.enabled {

@@ -165,7 +165,7 @@ private struct ModalCover<Layer: View>: ViewModifier {
                     .environment(\.fgModalDismiss, presentation == .sheet ? nil : closeWithoutSlide)
                     .background { if presentation != .sheet { ModalNoSlideTransition() } }
                     .modifier(AppearanceFollower())
-                    .keyboardDoneBar()
+                    .scrollLowersKeyboard()
             }
             #else
             .sheet(isPresented: $shown, onDismiss: { isPresented = false; onDismiss?() }) {

@@ -153,6 +153,8 @@ struct CompletionConditionEditor: View {
     let model: GoalDetailModel
     let creatingType: String?
     let errors: [String: String]
+    var eligibleActivityIds: Set<String>? = nil
+    var onJumpToActivities: (() -> Void)? = nil
 
     static let hints = ["activity_threshold": "Completes on its own when your logged activity reaches the threshold.",
                         "children": "Completes on its own when every child goal is complete.",
@@ -166,10 +168,12 @@ struct CompletionConditionEditor: View {
         let viaChildren = ["UltimateGoal", "LongTermGoal", "MidTermGoal", "ShortTermGoal"].contains(type ?? "")
             || values.completionCondition == "children"
         let options = ["activity_threshold"] + (viaChildren ? ["children"] : []) + ["manual"]
+        let allowedIds = eligibleActivityIds ?? model.associatedActivityIds
         let choices = model.activities.values.filter { activity in
-            model.associatedActivityIds.contains(activity["id"]?.string ?? "") || activity["id"]?.string == values.conditionDraft?.activityId
+            let id = activity["id"]?.string ?? ""
+            return allowedIds.contains(id) || (eligibleActivityIds == nil && id == values.conditionDraft?.activityId)
         }.sorted { ($0["name"]?.string ?? "") < ($1["name"]?.string ?? "") }
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             FGToggleTabs(items: options.map { ($0, GoalCondition.completionLabels[$0] ?? $0) },
                          selection: Binding(get: { values.completionCondition }, set: { choose($0, choices: choices) }),
                          minTabHeight: ComponentSpecs.inputDefault.parts["field"]!.height)
@@ -177,7 +181,21 @@ struct CompletionConditionEditor: View {
                 .font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
             if values.completionCondition == "activity_threshold" {
                 if choices.isEmpty {
-                    Text("Link an activity to this goal to complete it on a threshold.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
+                    VStack(spacing: Metric.spacing("sm")) {
+                        FGText("No activities associated yet", size: .sm, weight: .bold)
+                        FGText("Associate at least one activity to configure an activity threshold for this goal.", size: .xs, tone: .muted)
+                            .multilineTextAlignment(.center)
+                        if let onJumpToActivities {
+                            Button("← Associate activities", action: onJumpToActivities)
+                                .buttonStyle(.fg(.secondary, size: .sm))
+                                .padding(.top, Metric.spacing("2xs"))
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(Metric.spacing("xl"))
+                    .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("md"))
+                        .strokeBorder(Palette.border, style: StrokeStyle(lineWidth: SidePaneWeb.hairline, dash: SequenceWeb.dash)))
                 } else if let draft = values.conditionDraft {
                     threshold(draft, choices: choices)
                 }
@@ -409,40 +427,5 @@ struct CompletionConditionEditor: View {
 
     private func errorLine(_ text: String) -> some View {
         Text(text).font(Metric.font("xs")).foregroundStyle(Palette.danger)
-    }
-}
-
-/// The level picker before creating a child (GoalDetailModal's needsLevelPicker): "What level of goal do
-/// you want to create under …?", each level in its colours.
-struct GoalLevelPicker: View {
-    let model: GoalDetailModel
-    let pick: (String) -> Void
-    let back: () -> Void
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        let dark = scheme == .dark
-        VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-            (Text("What level of goal do you want to create under ")
-                + Text(model.name).foregroundStyle(Color(hex: model.levels.color(for: model.goal ?? [:], dark: dark))).bold() + Text("?"))
-                .font(Metric.font("md")).foregroundStyle(Palette.textPrimary)
-            ForEach(model.childTypes, id: \.self) { type in
-                let goal: JSONValue = ["type": .string(type)]
-                let color = model.levels.color(for: goal, dark: dark)
-                Button { pick(type) } label: {
-                    HStack(spacing: 10) {
-                        GoalIcon(shape: model.levels.icon(for: goal), color: Color(hex: color),
-                                 secondaryColor: Color(hex: model.levels.secondaryColor(for: goal, dark: dark)), isSmart: false, size: 20)
-                        Text(typeDisplayName(type)).font(Metric.font("base", weight: .semibold)).foregroundStyle(Color(hex: color))
-                        Spacer()
-                    }
-                    .padding(.vertical, Metric.spacing("md")).padding(.horizontal, 14)
-                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(hex: color), lineWidth: 2))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-            Button("← Back", action: back).font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
-        }
     }
 }

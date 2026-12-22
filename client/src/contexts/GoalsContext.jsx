@@ -4,8 +4,10 @@ import { fractalApi } from '../utils/api';
 import { formatError } from '../utils/mutationNotify';
 import notify from '../utils/notify';
 import { queryKeys } from '../hooks/queryKeys';
-import { invalidateNotesAfterDelete, invalidateOnboardingProgress } from '../utils/queryInvalidation';
-import { applyCreatedGoal, getGoalId, mergeGoalRecord, replaceGoalInList, replaceGoalInTree } from '../utils/goalTreeCache';
+import { createGoalOnce } from '../utils/createGoalOnce';
+import { refreshAfterGoalDeletion, showGoalDeletedToast } from '../utils/goalDeleteUndo';
+import { invalidateOnboardingProgress } from '../utils/queryInvalidation';
+import { applyCreatedGoal, findGoalInTree, getGoalId, mergeGoalRecord, replaceGoalInList, replaceGoalInTree } from '../utils/goalTreeCache';
 import { useOutbox } from '../offline/OutboxContext';
 import { loadRecordOps, shouldQueueRecord } from '../offline/recordQueue';
 
@@ -23,16 +25,12 @@ export function GoalsProvider({ children }) {
     // 2. Mutations
     const createGoalMutation = useMutation({
         mutationFn: async ({ rootId, goalData }) => {
-            const res = await fractalApi.createGoal(rootId, goalData);
-            return res.data;
+            return createGoalOnce(rootId, goalData);
         },
-        onSuccess: async (goal, variables) => {
-            applyCreatedGoal(queryClient, queryKeys, variables.rootId, goal);
-            await invalidateOnboardingProgress(queryClient, queryKeys);
-            notify.success('Goal created');
-        },
-        onError: (error) => {
-            notify.error(`Failed to create goal: ${formatError(error)}`);
+        // The form that asked says whether it worked. It doesn't wait for these refetches.
+        onSuccess: (goal, variables) => {
+            void applyCreatedGoal(queryClient, queryKeys, variables.rootId, goal);
+            void invalidateOnboardingProgress(queryClient, queryKeys);
         },
     });
 
@@ -57,18 +55,10 @@ export function GoalsProvider({ children }) {
             const res = await fractalApi.deleteGoal(rootId, goalId, { beginNext });
             return res.data;
         },
-        onSuccess: async (_, variables) => {
-            queryClient.invalidateQueries({ queryKey: queryKeys.fractalTree(variables.rootId) });
-            queryClient.invalidateQueries({ queryKey: queryKeys.goalTimelinesRoot(variables.rootId) });
-            queryClient.invalidateQueries({ queryKey: queryKeys.goalConditionRoot(variables.rootId) });
-            queryClient.invalidateQueries({ queryKey: queryKeys.sessionRoot(variables.rootId) });
-            queryClient.invalidateQueries({ queryKey: queryKeys.sessionActivitiesRoot(variables.rootId) });
-            // The goals' notes went with them.
-            invalidateNotesAfterDelete(queryClient, variables.rootId, queryKeys);
-            await invalidateOnboardingProgress(queryClient, queryKeys);
-            queryClient.invalidateQueries({ queryKey: queryKeys.sessionGoalsViewRoot(variables.rootId) });
-            queryClient.invalidateQueries({ queryKey: queryKeys.goalSequenceRoot(variables.rootId) });
-            notify.success('Goal deleted');
+        onSuccess: (deletion, { rootId, goalId, name }) => {
+            const cached = findGoalInTree(queryClient.getQueryData(queryKeys.fractalTree(rootId)), goalId);
+            void refreshAfterGoalDeletion(queryClient, rootId);
+            showGoalDeletedToast({ queryClient, rootId, name: name || cached?.name, deletion });
         },
         onError: (error) => {
             notify.error(`Failed to delete goal: ${formatError(error)}`);
@@ -117,7 +107,7 @@ export function GoalsProvider({ children }) {
         updateGoal: (rootId, goalId, updates) => (shouldQueueRecord(outbox, rootId)
             ? loadRecordOps().then((ops) => ops.queueGoalUpdate(outbox, queryClient, rootId, goalId, updates))
             : updateGoalMutation.mutateAsync({ rootId, goalId, updates })),
-        deleteGoal: (rootId, goalId, { beginNext = true } = {}) => deleteGoalMutation.mutateAsync({ rootId, goalId, beginNext }),
+        deleteGoal: (rootId, goalId, { beginNext = true, name } = {}) => deleteGoalMutation.mutateAsync({ rootId, goalId, beginNext, name }),
         toggleGoalCompletion: (rootId, goalId, completed, sequenceOptions = null) => toggleGoalCompletionMutation.mutateAsync({ rootId, goalId, completed, sequenceOptions }),
     }), [
         activeRootId,

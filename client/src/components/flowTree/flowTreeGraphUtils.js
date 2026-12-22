@@ -20,7 +20,6 @@ const toId = (value) => (value == null ? null : String(value));
 
 // FlowTreeNode draws tree-layout icons at 30px on every viewport, so edges meet at the corner plus 15.
 const TREE_ICON_SIZE = 30;
-
 const getTreeIconCenter = (node) => ({
     x: node.position.x + (TREE_ICON_SIZE / 2),
     y: node.position.y + (TREE_ICON_SIZE / 2),
@@ -81,6 +80,7 @@ export const convertTreeToFlow = (
         activeLineageIds = new Set(),
         allowedGoalIds = null,
         focusGoalIds = null,
+        deleteWarningGoalIds = null,
         getSortChildrenBy = null,
     } = {}
 ) => {
@@ -112,6 +112,7 @@ export const convertTreeToFlow = (
         addedNodeIds.add(nodeId);
         visibleNodeIds.add(nodeId);
 
+        const isPendingDelete = Boolean(deleteWarningGoalIds?.has(nodeId));
         if (parentId) {
             const isCompleted = Boolean(node.attributes?.completed || node.completed);
             edges.push({
@@ -119,11 +120,11 @@ export const convertTreeToFlow = (
                 source: toId(parentId),
                 target: nodeId,
                 type: 'straight',
-                className: isDraft ? 'draft-edge' : (isCompleted ? 'completed-edge' : ''),
-                data: isDraft ? { isDraft: true } : undefined,
+                className: isPendingDelete ? 'delete-warning-edge' : (isDraft ? 'draft-edge' : (isCompleted ? 'completed-edge' : '')),
+                data: isPendingDelete ? { isPendingDelete: true } : (isDraft ? { isDraft: true } : undefined),
                 style: {
-                    stroke: isCompleted ? completedGoalColor : 'var(--color-connection-line)',
-                    strokeWidth: isCompleted ? 2.5 : 1.5,
+                    stroke: isPendingDelete ? 'var(--color-brand-danger)' : (isCompleted ? completedGoalColor : 'var(--color-connection-line)'),
+                    strokeWidth: isPendingDelete ? 2.2 : (isCompleted ? 2.5 : 1.5),
                 },
             });
         }
@@ -151,6 +152,7 @@ export const convertTreeToFlow = (
                 hasChildren: normalizedNode.children.length > 0,
                 isSmart: normalizedNode.is_smart || isSMART(node),
                 isDraft,
+                isPendingDelete,
                 layoutMode: 'tree',
                 onClick: !isDraft && onNodeClick ? () => onNodeClick(node) : undefined,
                 onAddChild: hasAddChild ? () => onAddChild(node) : null,
@@ -186,6 +188,7 @@ export const prepareGraphPresentation = ({
     evidenceGoalIds,
     allowedGoalIds = null,
     focusGoalIds = null,
+    deleteWarningGoalIds = null,
     getSortChildrenBy = null,
 }) => {
     if (!treeData) {
@@ -214,6 +217,7 @@ export const prepareGraphPresentation = ({
             activeLineageIds,
             allowedGoalIds,
             focusGoalIds,
+            deleteWarningGoalIds,
             getSortChildrenBy,
         }
     );
@@ -237,6 +241,7 @@ export const buildGraphPresentation = ({
     programs,
     allowedGoalIds = null,
     focusGoalIds = null,
+    deleteWarningGoalIds = null,
     isMobile,
     layoutMode = 'tree',
     getSortChildrenBy = null,
@@ -245,7 +250,7 @@ export const buildGraphPresentation = ({
 }) => {
     const prepared = structure || prepareGraphPresentation({
         treeData, onNodeClick, onAddChild, selectedNodeId, completedGoalColor, viewSettings,
-        evidenceGoalIds, allowedGoalIds, focusGoalIds, getSortChildrenBy,
+        evidenceGoalIds, allowedGoalIds, focusGoalIds, deleteWarningGoalIds, getSortChildrenBy,
     });
     if (!prepared) return { nodes: [], edges: [], metrics: null };
     const { rawNodes, rawEdges, visibleNodeIds, treeMaps, effectiveEvidenceGoalIds,
@@ -305,7 +310,8 @@ export const buildGraphPresentation = ({
         const sourceId = toId(edge.source);
         const targetId = toId(edge.target);
         const isDraftEdge = Boolean(edge.data?.isDraft);
-        const isActiveBranchEdge = !isDraftEdge && activeLineageIds.has(sourceId) && activeLineageIds.has(targetId);
+        const isDeleteWarningEdge = Boolean(edge.data?.isPendingDelete);
+        const isActiveBranchEdge = !isDraftEdge && !isDeleteWarningEdge && activeLineageIds.has(sourceId) && activeLineageIds.has(targetId);
         const sourceNode = treeMaps.nodeById.get(sourceId);
         const targetNode = treeMaps.nodeById.get(targetId);
         const sourceCompleted = Boolean(sourceNode?.attributes?.completed || sourceNode?.completed);
@@ -315,7 +321,7 @@ export const buildGraphPresentation = ({
             ? completedGoalColor
             : 'var(--color-active-branch-line, #60a5fa)';
 
-        const shouldFadeEdge = !isDraftEdge && normalizedSettings.fadeInactiveBranches
+        const shouldFadeEdge = !isDraftEdge && !isDeleteWarningEdge && normalizedSettings.fadeInactiveBranches
             && (
                 pausedNodeIds.has(targetId)
                 || inactiveNodeIds.has(targetId)
@@ -332,6 +338,9 @@ export const buildGraphPresentation = ({
             style.opacity = 0.52;
             style.strokeDasharray = '6 4';
             style.transition = 'opacity 220ms ease-in-out';
+        }
+        if (isDeleteWarningEdge) {
+            Object.assign(style, { stroke: 'var(--color-brand-danger)', strokeWidth: 2.25, opacity: 0.92 });
         }
         if (isActiveBranchEdge && !shouldFadeEdge) {
             style.stroke = activeBranchColor;

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import { useTimezone } from '../contexts/TimezoneContext';
 import { getISOYMDInTimezone } from '../utils/dateUtils';
@@ -7,7 +7,7 @@ import { addInterval } from '../utils/goalDeadlineRules';
 /**
  * Creating a goal: start its due date at the level's default horizon (e.g. a Mid Term goal in
  * 3 months). It follows the chosen level while the field still holds that default, and never
- * replaces a date the user typed or cleared.
+ * replaces a date the user typed or cleared. Returns whether the field holds that default.
  */
 export default function useLevelDefaultDeadline({ mode, levelConfig, deadline, setDeadline, enabled = true }) {
     const { timezone } = useTimezone();
@@ -38,4 +38,6 @@ export default function useLevelDefaultDeadline({ mode, levelConfig, deadline, s
     // setDeadline is recreated each render by useGoalForm; the inputs that matter are listed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [deadline, enabled, mode, timezone, unit, value]);
+
+    return useCallback((candidate) => prefilledRef.current !== null && candidate === prefilledRef.current, []);
 }

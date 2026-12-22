@@ -979,7 +979,7 @@ describe('GoalDetailModal smoke coverage', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Create' }));
 
-        await waitFor(() => expect(mockNotify.error).toHaveBeenCalledWith('Please fix the errors before saving.'));
+        expect(await screen.findByRole('button', { name: /Completion.*needs attention/ })).toBeInTheDocument();
         expect(onCreate).not.toHaveBeenCalled();
     });
 });

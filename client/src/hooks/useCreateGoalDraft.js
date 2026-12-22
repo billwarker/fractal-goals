@@ -1,21 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 
 import { DRAFT_NEW_GOAL_ID } from '../components/flowTree/flowTreeTreeUtils';
-import { fractalApi } from '../utils/api';
-import { refreshGoalReadModels } from '../utils/goalTreeCache';
-import { logError } from '../utils/logger';
-import notify from '../utils/notify';
-import { queryKeys } from './queryKeys';
 
 /**
  * Coordinates create-mode transient state for GoalDetailModal:
- * - Draft sibling sequence (reset on parent/level change, persisted after goal creation)
+ * - Draft sibling sequence (reset on parent/level change, sent with the goal)
  * - Live FlowTree preview draft emitted via `onDraftGoalChange`
  */
 export default function useCreateGoalDraft({
     mode,
-    rootId,
     parentGoal,
     parentType,
     selectedChildType,
@@ -29,7 +22,6 @@ export default function useCreateGoalDraft({
     draftGoalIsSmart,
     onDraftGoalChange,
 }) {
-    const queryClient = useQueryClient();
     const createParentId = parentGoal?.attributes?.id || parentGoal?.id || null;
     const draftLevelId = levelConfig?.id ?? null;
     const draftLevelName = levelConfig?.name ?? null;
@@ -83,34 +75,8 @@ export default function useCreateGoalDraft({
 
     useEffect(() => () => onDraftGoalChange?.(null), [onDraftGoalChange]);
 
-    const persistDraftSequence = useCallback(async (newGoalId) => {
-        const hasPendingSequence = Boolean(
-            newGoalId
-            && rootId
-            && draftSequence?.stepIds?.length >= 2
-            && draftSequence.stepIds.includes(DRAFT_NEW_GOAL_ID)
-        );
-        if (!hasPendingSequence) return;
-
-        const resolvedStepIds = draftSequence.stepIds.map((id) => (
-            id === DRAFT_NEW_GOAL_ID ? String(newGoalId) : id
-        ));
-        try {
-            if (draftSequence.trackId) {
-                await fractalApi.setSequenceSteps(rootId, draftSequence.trackId, resolvedStepIds);
-            } else if (createParentId) {
-                await fractalApi.createSequenceTrack(rootId, createParentId, resolvedStepIds);
-            }
-            await refreshGoalReadModels(queryClient, queryKeys, rootId);
-        } catch (seqErr) {
-            logError('Goal sequence persistence failed:', seqErr);
-            notify.error('Goal created, but failed to save sequence');
-        }
-    }, [createParentId, draftSequence, queryClient, rootId]);
-
     return {
         draftSequence,
         setDraftSequence,
-        persistDraftSequence,
     };
 }

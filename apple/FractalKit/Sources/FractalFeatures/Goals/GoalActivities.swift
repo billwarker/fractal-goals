@@ -4,34 +4,119 @@ import Observation
 
 /// A goal's Activities tab (ActivityAssociator.jsx): the activities it tracks, directly, through a linked
 /// group, or inherited from its children or parent, by group; and the changes to them, which are direct
-/// requests on the web too, so they need a connection.
+/// requests on the web too, so they need a connection. For a goal still being created (`draftUnder`), the same
+/// choices are held here instead, to be sent with the goal.
 @MainActor
 @Observable
 public final class GoalActivitiesModel {
     public let rootId: String
     public let goalId: String
-    public private(set) var activities: [JSONValue] = []
-    public private(set) var linkedGroups: [JSONValue] = []
+    private var savedActivities: [JSONValue] = []
+    private var savedGroups: [JSONValue] = []
     public private(set) var loaded = false
     public private(set) var stale = false
     /// The web's toast after a change ("Activity association removed"), for a few seconds.
     public private(set) var notice: String?
     let app: AppModel
+    /// The parent of the goal being created; nil for a saved goal.
+    private let draftParent: GoalDetailModel?
+    private var draftActivityIds: [String] = []
+    private var draftGroupIds: [String] = []
+    /// Made from the form, until the sync feed brings them.
+    private var madeActivities: [String: JSONValue] = [:]
+    private var madeGroups: [String: JSONValue] = [:]
+    /// The parent's own activities, shown as inherited while the draft inherits them.
+    private var parentActivities: [JSONValue] = []
+    public private(set) var draftInherits = false
+    /// The parent goal's activities and groups, for the picker's "Parent activities" filter.
+    public private(set) var parentScope = BranchActivityScope()
 
     public init(app: AppModel, rootId: String, goalId: String) {
         self.app = app
         self.rootId = rootId
         self.goalId = goalId
+        draftParent = nil
+    }
+
+    init(draftUnder parent: GoalDetailModel) {
+        app = parent.app
+        rootId = parent.rootId
+        goalId = ""
+        draftParent = parent
+    }
+
+    public var isDraft: Bool { draftParent != nil }
+
+    /// Every activity definition the goal could use, with any just made.
+    var definitions: [String: JSONValue] { madeActivities.merging(draftParent?.activities ?? [:]) { _, synced in synced } }
+
+    public var linkedGroups: [JSONValue] {
+        guard let draftParent else { return savedGroups }
+        let byId = GoalDetailModel.byId(draftParent.groups)
+        return draftGroupIds.compactMap { byId[$0] ?? madeGroups[$0] }
+    }
+
+    public var activities: [JSONValue] {
+        guard draftParent != nil else { return savedActivities }
+        let inherited = draftInherits ? parentActivities.filter(Self.isDirect) : []
+        let inheritedIds = Set(inherited.compactMap { $0["id"]?.string })
+        let mark = { (activity: JSONValue, direct: Bool, fromParent: Bool) -> JSONValue in
+            guard case .object(var fields) = activity else { return activity }
+            fields["has_direct_association"] = .bool(direct)
+            fields["inherited_from_parent"] = .bool(fromParent)
+            fields["inherited_from_children"] = false
+            fields["from_linked_group"] = false
+            return .object(fields)
+        }
+        let chosen = draftActivityIds.compactMap { id in definitions[id].map { mark($0, true, inheritedIds.contains(id)) } }
+        return chosen + inherited.filter { !draftActivityIds.contains($0["id"]?.string ?? "") }.map { mark($0, false, true) }
+    }
+
+    /// Reads the parent's links: what the draft (or an existing goal's picker) offers first, and can inherit.
+    public func loadParentScope(parentId: String?, in goalModel: GoalDetailModel) async {
+        guard let parentId, parentId != rootId else { parentScope = BranchActivityScope(); return }
+        let activities = CachedRead(app: app, path: "\(rootId)/goals/\(parentId)/activities")
+        let groups = CachedRead(app: app, path: "\(rootId)/goals/\(parentId)/activity-groups")
+        async let a: Void = activities.load()
+        async let g: Void = groups.load()
+        _ = await (a, g)
+        parentActivities = activities.value?.array ?? []
+        // What the phone already knows stands in when the server can't be asked.
+        let known = GoalActivityLinks(goals: goalModel.goals, activities: goalModel.activities, groups: goalModel.groups).direct(parentId)
+        parentScope = BranchActivityScope(
+            parentId: parentId, rootId: rootId, parent: goalModel.goals[parentId],
+            activities: Array(goalModel.activities.values), groups: goalModel.groups,
+            linkedActivityIds: known.union(parentActivities.compactMap { $0["id"]?.string }),
+            linkedGroupIds: Set((groups.value?.array ?? []).compactMap { $0["id"]?.string }))
+        if activities.value == nil {
+            parentActivities = known.compactMap { goalModel.activities[$0] }
+        }
+    }
+
+    /// Something was made for the draft: it stays in the library whatever becomes of the goal.
+    var madeAnything: Bool { !madeActivities.isEmpty || !madeGroups.isEmpty }
+
+    func link(made activity: JSONValue) {
+        guard let id = activity["id"]?.string else { return }
+        madeActivities[id] = activity
+        if !draftActivityIds.contains(id) { draftActivityIds.append(id) }
+    }
+
+    func link(madeGroup group: JSONValue) {
+        guard let id = group["id"]?.string else { return }
+        madeGroups[id] = group
+        if !draftGroupIds.contains(id) { draftGroupIds.append(id) }
     }
 
     public func load() async {
+        if isDraft { loaded = true; return }
         let activities = CachedRead(app: app, path: "\(rootId)/goals/\(goalId)/activities")
         let groups = CachedRead(app: app, path: "\(rootId)/goals/\(goalId)/activity-groups")
         async let a: Void = activities.load()
         async let g: Void = groups.load()
         _ = await (a, g)
-        self.activities = activities.value?.array ?? []
-        linkedGroups = groups.value?.array ?? []
+        savedActivities = activities.value?.array ?? []
+        savedGroups = groups.value?.array ?? []
         stale = activities.stale || groups.stale
         loaded = true
     }
@@ -106,29 +191,61 @@ public final class GoalActivitiesModel {
 
     /// PUT …/associations/batch with the direct activities and linked groups.
     func save(activityIds: [String], groupIds: [String]) async throws {
+        if isDraft {
+            draftActivityIds = activityIds
+            draftGroupIds = groupIds
+            return
+        }
         try await OnlineAction.send(app, "PUT", "\(rootId)/goals/\(goalId)/associations/batch",
                                     body: ["activity_ids": .array(activityIds.map(JSONValue.string)),
                                            "group_ids": .array(groupIds.map(JSONValue.string))])
         await load()
     }
 
-    var directIds: [String] { activities.filter(Self.isDirect).compactMap { $0["id"]?.string } }
-    var groupIds: [String] { linkedGroups.compactMap { $0["id"]?.string } }
+    var directIds: [String] { isDraft ? draftActivityIds : activities.filter(Self.isDirect).compactMap { $0["id"]?.string } }
+    var groupIds: [String] { isDraft ? draftGroupIds : linkedGroups.compactMap { $0["id"]?.string } }
 
-    /// Adds the activities chosen in the picker to the direct ones (keeping the linked groups).
-    public func associate(_ activityIds: [String]) async throws {
-        var ids = directIds
-        for id in activityIds where !ids.contains(id) { ids.append(id) }
-        try await save(activityIds: ids, groupIds: groupIds)
+    /// Adds the activities and groups chosen in the picker to those already linked, and says what was added.
+    @discardableResult
+    public func associate(_ activityIds: [String], groupIds added: [String] = []) async throws -> String {
+        let before = directIds, linked = groupIds
+        try await save(activityIds: before + activityIds.filter { !before.contains($0) },
+                       groupIds: linked + added.filter { !linked.contains($0) })
+        var parts: [String] = []
+        if !activityIds.isEmpty { parts.append("\(activityIds.count) \(activityIds.count == 1 ? "activity" : "activities")") }
+        if added.count == 1, let group = linkedGroups.first(where: { $0["id"]?.string == added[0] }) {
+            parts.append("the group \"\(group["name"]?.string ?? "")\"")
+        } else if added.count > 1 {
+            parts.append("\(added.count) groups")
+        }
+        return parts.isEmpty ? "" : "Added \(parts.joined(separator: " and "))"
     }
 
-    /// Removes a direct association; one that comes through a linked group can't be removed alone.
-    public func remove(_ activity: JSONValue, groups: [JSONValue]) async throws -> String {
+    /// An activity made from the picker: linked at once, and saved with the goal when it is still a draft.
+    public func adopt(activity: JSONValue) async throws {
+        if isDraft { return link(made: activity) }
+        if let id = activity["id"]?.string { try await associate([id]) }
+    }
+
+    /// Creates a group in the library and links it.
+    public func createGroup(named name: String) async throws -> JSONValue? {
+        guard let group = try await OnlineAction.send(app, "POST", "\(rootId)/activity-groups", body: ["name": .string(name)]),
+              let id = group["id"]?.string else { return nil }
+        if isDraft { link(madeGroup: group) } else { try await linkGroup(id) }
+        return group
+    }
+
+    /// Removes a direct association; one that comes through a linked group can't be removed alone, nor can the one
+    /// the goal completes on.
+    public func remove(_ activity: JSONValue, groups: [JSONValue], conditionActivityId: String? = nil) async throws -> String {
         if protectedByGroup(activity, groups: groups) {
             let name = linkedAncestor(of: activity, groups: groups)?["name"]?.string
             throw OnlineAction.Failure(message: "Cannot remove \"\(activity["name"]?.string ?? "")\" directly because it is included via linked activity group\(name.map { " \"\($0)\"" } ?? ""). Unlink the group first.", offline: false)
         }
         let id = activity["id"]?.string ?? ""
+        if let conditionActivityId, conditionActivityId == id {
+            throw OnlineAction.Failure(message: "This goal completes on \"\(activity["name"]?.string ?? "this activity")\". Change how it completes before removing it.", offline: false)
+        }
         try await save(activityIds: directIds.filter { $0 != id }, groupIds: groupIds)
         let fromChildren = activity["inherited_from_children"]?.bool == true, fromParent = activity["inherited_from_parent"]?.bool == true
         guard fromChildren || fromParent else { return "Activity association removed" }
@@ -158,6 +275,7 @@ public final class GoalActivitiesModel {
     }
 
     public func setInheritsFromParent(_ on: Bool) async throws {
+        if isDraft { draftInherits = on; return }
         try await OnlineAction.send(app, "PUT", "\(rootId)/goals/\(goalId)", body: ["inherit_parent_activities": .bool(on)])
         await load()
     }

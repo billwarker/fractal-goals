@@ -114,6 +114,14 @@ program goal is in the program's focus automatically, because focus includes liv
 The Program calendar Goals pane hides completed goals by default (a "Show completed" toggle),
 keeping a completed goal while it still leads to open work.
 
+The create form saves everything in one request. A refused field opens its step, with the message beside
+it. Closing a changed form asks first; activities and groups made along the way stay in the library.
+A new goal joins a sequence last, so the current step stays active; dragging reorders it. Offline, the
+whole goal waits in the outbox as one change.
+
+Delete shows the real totals before it can be confirmed, is not offered on a fractal's root, and its
+toast offers Undo.
+
 ## Goal due dates on the Program calendar
 
 Goal due dates read as inline text, "Due: 2.4mo" (`GoalDueText`, `utils/goalDueFormat.js`, the

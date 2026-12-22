@@ -41,15 +41,12 @@ function GoalOptionsView({
     rootId,
     goalColor,
     treeData,
-    associatedActivities = [],
-    associatedActivityGroups = [],
     onGoalSelect,
     setViewState,
     setIsEditing,
     onDelete,
-    onClose,
-    displayMode,
     onSequencingChange,
+    onDeletePreviewChange,
     programScope,
     registerFooterAction,
 }) {
@@ -60,6 +57,7 @@ function GoalOptionsView({
         getGoalIcon,
     } = useGoalLevels();
     const [subView, setSubView] = useState('main');
+    const isRootGoal = toId(goalId) === toId(rootId);
     const isPaused = Boolean(
         goal?.paused
         || goal?.attributes?.paused
@@ -200,15 +198,13 @@ function GoalOptionsView({
         );
     }
 
-    const handleDelete = (deleteOptions = {}) => {
-        if (!onDelete) {
-            return;
+    // The host closes the goal once it's gone; a refused delete leaves it open to try again.
+    const handleDelete = async (deleteOptions = {}) => {
+        try {
+            await onDelete?.(goal, deleteOptions);
+        } catch {
+            // The host reports the failure.
         }
-
-        if (displayMode === 'modal' && onClose) {
-            onClose();
-        }
-        onDelete(goal, deleteOptions);
     };
 
     if (subView === 'delete') {
@@ -217,10 +213,8 @@ function GoalOptionsView({
                 rootId={rootId}
                 goal={goal}
                 goalId={goalId}
-                childCount={((treeData && findGoalNodeById(treeData, goalId))?.children || goal?.children || []).length}
-                associatedActivities={associatedActivities}
-                associatedActivityGroups={associatedActivityGroups}
                 registerFooterAction={registerFooterAction}
+                onDeletePreviewChange={onDeletePreviewChange}
                 onConfirm={handleDelete}
             />
         );
@@ -288,7 +282,7 @@ function GoalOptionsView({
             onClick: () => setSubView('convert'),
             disabled: convertState.eligibleLevels.length === 0,
         } : null,
-        {
+        isRootGoal ? null : {
             label: 'Delete Goal',
             description: 'Remove this goal and its descendants.',
             onClick: () => setSubView('delete'),
@@ -318,6 +312,11 @@ function GoalOptionsView({
                     <span className={styles.optionButtonDescription}>{option.description}</span>
                 </Button>
             ))}
+            {isRootGoal ? (
+                <p className={styles.optionsSectionHint}>
+                    This goal is the fractal itself. To delete it with everything inside, use Delete Fractal on the page that lists your fractals.
+                </p>
+            ) : null}
         </div>
     );
 }

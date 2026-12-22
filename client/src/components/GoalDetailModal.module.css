@@ -40,6 +40,7 @@
 
 .panelContent {
     --goal-detail-content-bg: var(--color-bg-surface);
+    --picker-scroller-padding: var(--spacing-xl);
     padding: var(--spacing-xl);
     padding-bottom: var(--spacing-xl);
     color: var(--color-text-primary);
@@ -341,6 +342,7 @@
     flex: 1;
     min-height: 0;
     min-width: 0;
+    --picker-scroller-padding: var(--spacing-xl);
     padding: var(--spacing-xl);
     overflow-y: auto;
     overflow-x: hidden;
@@ -1190,8 +1192,8 @@
     justify-content: center;
     min-width: 20px;
     height: 20px;
-    padding: 0 6px;
-    border-radius: 999px;
+    padding: 0 6px; /* one-off: between two spacing steps, for a compact control */
+    border-radius: 999px; /* one-off: a pill */
     background: color-mix(in srgb, var(--goal-edit-accent, var(--color-brand-primary)) 18%, transparent);
     color: var(--color-text-primary);
     font-size: var(--font-size-2xs);
@@ -1199,7 +1201,7 @@
 }
 
 .createAssociateButton {
-    padding: 5px 10px;
+    padding: 5px 10px; /* one-off: between two spacing steps, for a compact control */
     border: 1px solid var(--goal-edit-accent, var(--color-border));
     border-radius: var(--border-radius-sm);
     background: transparent;
@@ -1224,9 +1226,9 @@
 .createAssociationChip {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 6px; /* one-off: between two spacing steps, for a compact control */
     max-width: 100%;
-    padding: 4px 8px;
+    padding: var(--spacing-xs) var(--spacing-sm);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     background: var(--color-bg-input);
@@ -1289,8 +1291,8 @@
     display: grid;
     grid-template-columns: 24px 20px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 10px;
-    padding: var(--spacing-sm) 10px;
+    gap: 10px; /* one-off: between two spacing steps, for a compact control */
+    padding: var(--spacing-sm) 10px; /* one-off: between two spacing steps, for a compact control */
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     background: var(--color-bg-input);
@@ -1310,15 +1312,15 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 6px; /* one-off: between two spacing steps, for a compact control */
 }
 
 /* Sequential goal creation stepper & step transition */
 .createStepper {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-    padding: 3px;
+    gap: var(--spacing-xs);
+    padding: 3px; /* one-off: between two spacing steps, for a compact control */
     border-radius: var(--border-radius-md);
     background: var(--color-bg-card-alt);
     border: 1px solid var(--color-border);
@@ -1328,9 +1330,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 6px; /* one-off: between two spacing steps, for a compact control */
     min-width: 0;
-    padding: 6px 8px;
+    padding: 6px var(--spacing-sm); /* one-off: between two spacing steps, for a compact control */
     border: 1px solid transparent;
     border-radius: var(--border-radius-sm);
     background: transparent;
@@ -1363,7 +1365,7 @@
     flex-shrink: 0;
     width: 18px;
     height: 18px;
-    border-radius: 999px;
+    border-radius: 999px; /* one-off: a pill */
     background: color-mix(in srgb, var(--color-border) 55%, transparent);
     color: var(--color-text-secondary);
     font-size: var(--font-size-2xs);
@@ -1373,12 +1375,41 @@
 
 .createStepItemActive .createStepDot {
     background: var(--create-step-accent, var(--color-brand-primary));
-    color: var(--color-text-inverse);
+    color: var(--create-step-ink, var(--color-text-inverse));
 }
 
 .createStepItemDone .createStepDot {
     background: color-mix(in srgb, var(--create-step-accent, var(--color-brand-primary)) 22%, transparent);
     color: var(--color-text-primary);
+}
+
+.createStepItemError {
+    color: var(--color-brand-danger);
+}
+
+.createStepItemError .createStepDot {
+    background: var(--color-brand-danger);
+    color: var(--color-text-inverse);
+}
+
+.createErrorBanner {
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 1px solid color-mix(in srgb, var(--color-brand-danger) 55%, var(--color-border));
+    border-radius: var(--border-radius-sm);
+    background: color-mix(in srgb, var(--color-brand-danger) 9%, transparent);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    line-height: 1.45;
+}
+
+.createErrorBanner p {
+    margin: 0;
+}
+
+.createLevelNote {
+    margin: var(--spacing-xs) 0 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
 }
 
 .createStepLabel {
@@ -1448,7 +1479,7 @@
 .deleteImpactSection {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 6px; /* one-off: between two spacing steps, for a compact control */
     padding-top: var(--spacing-sm);
     border-top: 1px solid color-mix(in srgb, var(--color-brand-danger) 24%, var(--color-border));
 }
@@ -1464,7 +1495,7 @@
     padding-left: var(--spacing-lg);
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--spacing-xs);
     font-size: var(--font-size-xs);
     line-height: 1.45;
     color: var(--color-text-secondary);
@@ -1491,7 +1522,51 @@
     background: color-mix(in srgb, var(--color-brand-danger) 86%, var(--color-bg-app));
 }
 
+/* An outline while it waits: faded white on faded red can't be read. */
 .completionFooterButton.footerDangerButton:disabled {
-    opacity: 0.45;
+    border-color: color-mix(in srgb, var(--color-brand-danger) 55%, var(--color-border));
+    background: transparent;
+    color: var(--color-text-secondary);
     cursor: not-allowed;
+}
+
+/* The panel's own width, not the window's: the Goals side pane is as narrow as a phone. */
+@container (max-width: 560px) {
+    .createStepItem {
+        flex-direction: column;
+        gap: 3px; /* one-off: between two spacing steps, for a compact control */
+        padding: 5px var(--spacing-xs); /* one-off: between two spacing steps, for a compact control */
+        font-size: var(--font-size-2xs);
+    }
+
+    .completionFooterActionRow[data-create-row] {
+        width: 100%;
+        grid-auto-flow: initial;
+        grid-auto-columns: initial;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    /* Back and Create alone: Create takes the room Next had. */
+    .completionFooterActionRow[data-create-row='last'] {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .completionFooterActionRow[data-create-row] .completionFooterButton {
+        min-width: 0;
+        padding: var(--spacing-sm) 10px; /* one-off: between two spacing steps, for a compact control */
+        font-size: var(--font-size-xs);
+    }
+}
+
+@media (max-width: 560px) {
+    .createLevelTabs {
+        flex-wrap: wrap;
+    }
+
+    .createLevelTabs > button {
+        flex: 1 1 calc(50% - var(--spacing-xs));
+        min-height: 36px;
+        padding: var(--spacing-xs) var(--spacing-sm);
+        font-size: var(--font-size-xs);
+    }
 }

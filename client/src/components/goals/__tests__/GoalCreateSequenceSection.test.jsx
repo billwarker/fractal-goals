@@ -53,7 +53,7 @@ describe('GoalCreateSequenceSection', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Add First Sibling' }));
         expect(onDraftSequenceChange).toHaveBeenCalledWith({
             trackId: null,
-            stepIds: [DRAFT_NEW_GOAL_ID, 'sib-1'],
+            stepIds: ['sib-1', DRAFT_NEW_GOAL_ID],
         });
 
         // Rerender with the drafted sequence and reorder
@@ -68,14 +68,14 @@ describe('GoalCreateSequenceSection', () => {
                 goalSecondaryColor="#4c1d95"
                 goalIcon="triangle"
                 goalIsSmart={false}
-                draftSequence={{ trackId: null, stepIds: [DRAFT_NEW_GOAL_ID, 'sib-1'] }}
+                draftSequence={{ trackId: null, stepIds: ['sib-1', DRAFT_NEW_GOAL_ID] }}
                 onDraftSequenceChange={onDraftSequenceChange}
             />
         );
-        fireEvent.click(screen.getByRole('button', { name: 'Move First Sibling earlier' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Move First Sibling later' }));
         expect(onDraftSequenceChange).toHaveBeenLastCalledWith({
             trackId: null,
-            stepIds: ['sib-1', DRAFT_NEW_GOAL_ID],
+            stepIds: [DRAFT_NEW_GOAL_ID, 'sib-1'],
         });
 
         // Join existing track

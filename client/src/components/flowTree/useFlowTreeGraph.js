@@ -23,6 +23,7 @@ export default function useFlowTreeGraph({
     programs,
     allowedGoalIds,
     focusGoalIds = null,
+    deleteWarningGoalIds = null,
     isMobile,
     layoutMode,
 }) {
@@ -35,9 +36,9 @@ export default function useFlowTreeGraph({
 
     const structure = useMemo(() => prepareGraphPresentation({
         treeData, onNodeClick, onAddChild, selectedNodeId, completedGoalColor, viewSettings,
-        evidenceGoalIds, allowedGoalIds, focusGoalIds, getSortChildrenBy,
+        evidenceGoalIds, allowedGoalIds, focusGoalIds, deleteWarningGoalIds, getSortChildrenBy,
     }), [treeData, onNodeClick, onAddChild, selectedNodeId, completedGoalColor,
-        viewSettings, evidenceGoalIds, allowedGoalIds, focusGoalIds, getSortChildrenBy]);
+        viewSettings, evidenceGoalIds, allowedGoalIds, focusGoalIds, deleteWarningGoalIds, getSortChildrenBy]);
 
     // Fixed node dimensions make geometry depend only on ordered topology and layout.
     // Selection still changes topology when it narrows the tree to a lineage.

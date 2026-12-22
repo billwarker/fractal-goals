@@ -90,6 +90,7 @@ export default function FlowTreeNode({ data }) {
     const isCompleted = data.completed || false;
     const isSmartGoal = data.isSmart || false;
     const isDraft = Boolean(data.isDraft);
+    const isPendingDelete = Boolean(data.isPendingDelete);
     const isHierarchyLayout = data.layoutMode === 'hierarchy';
     const goalForDisplay = data.goal || data.type;
     const completionChar = getLevelByName('Completed') || { icon: 'check' };
@@ -116,6 +117,7 @@ export default function FlowTreeNode({ data }) {
             className={`${styles.nodeContainer} ${isHierarchyLayout ? styles.nodeContainerHierarchy : ''}`}
             data-has-evidence={data.hasEvidence ? 'true' : 'false'}
             data-draft={isDraft ? 'true' : undefined}
+            data-pending-delete={isPendingDelete ? 'true' : undefined}
         >
             <div
                 className={styles.nodeCircleWrapper}
@@ -132,6 +134,30 @@ export default function FlowTreeNode({ data }) {
                 {data.sequencePosition != null ? (
                     <span className={styles.sequenceStepNumber} aria-label={`Step ${data.sequencePosition} in sequence`}>
                         {data.sequencePosition}
+                    </span>
+                ) : null}
+                {isPendingDelete ? (
+                    <span
+                        className={styles.deleteWarningBadge}
+                        aria-label="Will be deleted"
+                        title="Will be deleted"
+                    >
+                        <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <path
+                                d="M8 1.5L14.8 13.5H1.2L8 1.5Z"
+                                fill="currentColor"
+                                stroke="currentColor"
+                                strokeWidth="1.2"
+                                strokeLinejoin="round"
+                            />
+                            <path
+                                d="M8 6V9.4"
+                                stroke="var(--color-text-inverse)"
+                                strokeWidth="1.6"
+                                strokeLinecap="round"
+                            />
+                            <circle cx="8" cy="11.7" r="0.9" fill="var(--color-text-inverse)" />
+                        </svg>
                     </span>
                 ) : null}
                 <IconComponent

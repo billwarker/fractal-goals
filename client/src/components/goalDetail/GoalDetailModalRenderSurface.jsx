@@ -8,6 +8,7 @@ import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { useAttachmentDraft } from '../../hooks/useAttachmentDraft';
 import { useSequenceCompletionChoice } from '../../hooks/useGoalSequenceQueries';
 import notify from '../../utils/notify';
+import ConfirmationModal from '../ConfirmationModal';
 import ModalBackdrop from '../atoms/ModalBackdrop';
 import ViewToggleTabs from '../common/ViewToggleTabs';
 import GoalCompletionModal from '../goals/GoalCompletionModal';
@@ -65,13 +66,7 @@ function GoalDetailModalRenderSurface({
     conditionErrors,
     conditionSnapshot,
     contentScrollRef,
-    createStep = 0,
-    onCreateStepChange,
-    createNextAction = 'done',
-    onCreateNextActionChange,
-    createPickerMinimized = false,
-    onCreatePickerMinimizedChange,
-    canChainCreate = false,
+    createFlow,
     deadline,
     description,
     descriptionAttachments,
@@ -123,6 +118,7 @@ function GoalDetailModalRenderSurface({
     onDelete,
     onGoalSelect,
     onSequencingChange,
+    onDeletePreviewChange,
     chartExpansion,
     programScope,
     onMobileCollapse,
@@ -240,13 +236,16 @@ function GoalDetailModalRenderSurface({
         }
     }, [viewState, resetCompletionAttachments]);
 
+    const createStep = createFlow.step;
     const renderGoalContent = () => {
         if (mode === 'create') {
             return (
                 <GoalCreateFlow
-                    step={createStep} onStepChange={onCreateStepChange}
-                    nextAction={createNextAction} onNextActionChange={onCreateNextActionChange}
-                    canChainCreate={canChainCreate} rootId={rootId}
+                    step={createStep} onStepChange={createFlow.goToStep}
+                    nextAction={createFlow.nextAction} onNextActionChange={createFlow.setNextAction}
+                    canChainCreate={createFlow.canChain} rootId={rootId}
+                    descriptionRequired={createFlow.descriptionRequired} levelNote={createFlow.levelNote}
+                    capacityMessage={createFlow.capacityMessage} focusRequest={createFlow.focusRequest}
                     goalType={goalType} goalColor={displayGoalColor} goalSecondaryColor={displayGoalSecondaryColor}
                     goalIcon={getGoalIcon(goalType)} goalTextColor={displayTextColor} goalIsSmart={goalIsSmart}
                     getGoalColor={getGoalColor} getGoalSecondaryColor={getGoalSecondaryColor} getGoalIcon={getGoalIcon}
@@ -263,7 +262,7 @@ function GoalDetailModalRenderSurface({
                     inheritParentActivities={inheritParentActivities} setInheritParentActivities={setInheritParentActivities}
                     onCreateActivity={handleCreateActivityFromActivities} onCopyActivity={handleCopyActivityFromActivities}
                     refreshAssociations={refreshAssociations}
-                    pickerMinimized={createPickerMinimized} onPickerMinimizedChange={onCreatePickerMinimizedChange}
+                    pickerMinimized={createFlow.pickerMinimized} onPickerMinimizedChange={createFlow.setPickerMinimized}
                     draftSequence={draftSequence} onDraftSequenceChange={setDraftSequence} errors={errors}
                 />
             );
@@ -523,15 +522,12 @@ function GoalDetailModalRenderSurface({
                     textColor={displayTextColor}
                     goalType={goalType}
                     treeData={treeData}
-                    associatedActivities={associatedActivities}
-                    associatedActivityGroups={associatedActivityGroups}
                     onGoalSelect={onGoalSelect}
                     setViewState={setViewState}
                     setIsEditing={setIsEditing}
                     onDelete={onDelete}
-                    onClose={handleClose}
-                    displayMode={displayMode}
                     onSequencingChange={onSequencingChange}
+                    onDeletePreviewChange={onDeletePreviewChange}
                     programScope={programScope}
                     registerFooterAction={setSubViewFooterAction}
                 />
@@ -596,8 +592,10 @@ function GoalDetailModalRenderSurface({
         const headerTabs = mode === 'create' ? (
             <GoalCreateStepper
                 activeStep={createStep}
-                onStepSelect={onCreateStepChange}
+                onStepSelect={createFlow.goToStep}
+                errorSteps={createFlow.errorSteps}
                 goalColor={displayGoalColor}
+                goalTextColor={displayTextColor}
                 stepIndicators={{
                     details: Boolean(name?.trim()),
                     activities: associatedActivities.length > 0 || associatedActivityGroups.length > 0 || inheritParentActivities,
@@ -693,9 +691,9 @@ function GoalDetailModalRenderSurface({
             rootId={rootId}
             showCreateFooter={showCreateFooter}
             createStep={createStep}
-            onCreateStepChange={onCreateStepChange}
-            createNextAction={canChainCreate ? createNextAction : 'done'}
-            canSubmitCreate={Boolean(name && name.trim())}
+            onCreateStepChange={createFlow.goToStep}
+            createNextAction={createFlow.canChain ? createFlow.nextAction : 'done'}
+            isCreating={createFlow.isCreating}
             createStepHasContent={
                 createStep === 1
                     ? (associatedActivities.length > 0 || associatedActivityGroups.length > 0 || inheritParentActivities)
@@ -766,6 +764,7 @@ function GoalDetailModalRenderSurface({
             />
         </Suspense>
     ) : null;
+    const discardPrompt = mode === 'create' ? <ConfirmationModal layer="top" {...createFlow.discard} /> : null;
     if (displayMode === 'panel') {
         return (
             <>
@@ -780,6 +779,7 @@ function GoalDetailModalRenderSurface({
                     )}
                 </div>
                 {activityBuilderModal}
+                {discardPrompt}
             </>
         );
     }
@@ -814,6 +814,7 @@ function GoalDetailModalRenderSurface({
     return (
         <>
             <GoalDetailModalPortal portalTarget={portalTarget}>{modalMarkup}</GoalDetailModalPortal>
+            {discardPrompt}
         </>
     );
 }

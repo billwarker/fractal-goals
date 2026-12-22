@@ -76,6 +76,7 @@ const FlowTree = React.forwardRef(({
     programs = EMPTY_ARRAY,
     allowedGoalIds = null,
     focusGoalIds = null,
+    deleteWarningGoalIds = null,
     scopedProgramName = null,
     viewSettings = DEFAULT_VIEW_SETTINGS,
     onNodeClick,
@@ -107,7 +108,8 @@ const FlowTree = React.forwardRef(({
 
     const { nodes: graphNodes, edges: graphEdges, metrics: graphMetrics } = useFlowTreeGraph({
         treeData, onNodeClick, onAddChild, selectedNodeId, viewSettings, evidenceGoalIds,
-        metricsSummary, activities, activityGroups, programs, allowedGoalIds, focusGoalIds, isMobile, layoutMode,
+        metricsSummary, activities, activityGroups, programs, allowedGoalIds, focusGoalIds,
+        deleteWarningGoalIds, isMobile, layoutMode,
     });
     const [nodes, setNodes, onNodesChange] = useNodesState(graphNodes);
     // Read by setInitialViewport, so a node change (e.g. a sequence preview) refits without
