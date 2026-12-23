@@ -105,6 +105,11 @@ extension View {
     func specLabel(_ box: SpecBox) -> some View {
         font(box.font).tracking(box.letterSpacing ?? 0).foregroundStyle(box.foreground)
     }
+
+    /// `font-family: var(--font-family-mono)`: a clock's digits, which keep their width as they change.
+    func timeText(size: CGFloat) -> some View {
+        font(.system(size: size, design: .monospaced)).monospacedDigit()
+    }
 }
 
 /// A button that draws only its label: the primitives own every pixel. (`.plain` dims a disabled label
@@ -145,9 +150,14 @@ struct FGIcon: View {
         let scale = side / 24
         ZStack {
             ForEach(Array(icon.paths.enumerated()), id: \.offset) { _, stroke in
-                IconPath(data: stroke.d).stroke(style: StrokeStyle(
-                    lineWidth: (stroke.width ?? strokeWidth ?? icon.strokeWidth) * scale,
-                    lineCap: icon.round ? .round : .square, lineJoin: icon.round ? .round : .miter))
+                let width = (stroke.width ?? strokeWidth ?? icon.strokeWidth) * scale
+                // The web's solid icons have no outline (`fill="currentColor" strokeWidth={0}`).
+                if width == 0 {
+                    IconPath(data: stroke.d).fill()
+                } else {
+                    IconPath(data: stroke.d).stroke(style: StrokeStyle(
+                        lineWidth: width, lineCap: icon.round ? .round : .square, lineJoin: icon.round ? .round : .miter))
+                }
             }
         }
         .frame(width: side, height: side)

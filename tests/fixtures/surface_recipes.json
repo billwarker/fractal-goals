@@ -855,6 +855,38 @@
       "surface": "dropdown"
     },
     {
+      "id": "session.time-edit",
+      "component": "sessionDetail/SessionActivityItemView",
+      "covers": [
+        "sessionDetail/SessionActivityTimer",
+        "sessionDetail/SessionTimerRow",
+        "sessionDetail/useRelativeTimeAdjustment"
+      ],
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "text": "Scale practice"
+          }
+        },
+        {
+          "tap": {
+            "button": "Edit start time"
+          }
+        }
+      ],
+      "surface": "dropdown",
+      "states": [
+        "sessionDetail/*#css:.time[aria-expanded=\"true\"]*",
+        "circuits/*#css:.time[aria-expanded=\"true\"]*",
+        "sessionDetail/SessionTimerRow#attr:aria-expanded=*",
+        "sessionDetail/SessionTimerRow#shows:const { day, minutes, seconds }*",
+        "sessionDetail/SessionTimerRow#shows:done",
+        "sessionDetail/SessionTimerRow#message:role=status",
+        "sessionDetail/SessionActivityTimer#css::global([data-session-detail-content])*"
+      ]
+    },
+    {
       "id": "session.time-adjust",
       "component": "sessionDetail/SessionInfoPanel",
       "open": "session/sweep-session-0",

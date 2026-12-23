@@ -1,11 +1,11 @@
-import React from 'react';
-
 import { useTimezone } from '../../contexts/TimezoneContext';
+import useIsMobile from '../../hooks/useIsMobile';
 import useSecondTicker from '../../hooks/useSecondTicker';
 import { formatForInput, validateTimerRange } from '../../utils/dateUtils';
 import { formatClockDuration, liveCircuitSeconds } from '../../utils/sessionTime';
-import { PlayIcon } from '../atoms/AppIcons';
+import { PlayIcon, ResetIcon } from '../atoms/AppIcons';
 import Button from '../atoms/Button';
+import CompletionCheckIcon from '../atoms/CompletionCheckIcon';
 import Input from '../atoms/Input';
 import CompletionButton from '../common/CompletionButton';
 import {
@@ -13,6 +13,8 @@ import {
     SessionItemTimerControls,
     SessionItemTimerMeta,
 } from '../sessionDetail/SessionItemCardPrimitives';
+import SessionTimerRow from '../sessionDetail/SessionTimerRow';
+import rowStyles from '../sessionDetail/SessionTimerRow.module.css';
 import useRelativeTimeAdjustment from '../sessionDetail/useRelativeTimeAdjustment';
 import activityStyles from '../sessionDetail/SessionActivityItem.module.css';
 
@@ -22,13 +24,16 @@ export default function CircuitRunTimerControls({
     disabled,
     pending,
     isSelected,
+    sessionDay = '',
     onAction,
 }) {
     const { timezone } = useTimezone();
     // The shared clock keeps this in step with activity cards and the session's Activity total.
     const nowMs = useSecondTicker(run.status === 'active');
 
+    const isMobile = useIsMobile();
     const actionsDisabled = disabled || pending;
+    const canAdjust = !actionsDisabled && !run.is_paused && !run.total_paused_seconds;
     const localStartTime = formatForInput(run.time_start, timezone);
     const localStopTime = formatForInput(run.time_stop, timezone);
     const getTimerRangeError = (target, candidateIso) => validateTimerRange({
@@ -52,13 +57,40 @@ export default function CircuitRunTimerControls({
         onAction({ action });
     };
 
+    if (isMobile) {
+        const state = { planned: 'idle', active: 'running', paused: 'paused' }[run.status] || 'done';
+        const editable = { start: canAdjust && Boolean(run.time_start), stop: canAdjust && Boolean(run.time_stop) };
+        return (
+            <SessionTimerRow
+                state={state}
+                startTime={localStartTime}
+                stopTime={localStopTime}
+                referenceDay={sessionDay}
+                duration={formatClockDuration(liveCircuitSeconds(run, nowMs))}
+                editable={editable}
+                openTarget={relativeTimeAdjustment.activeTarget}
+                onToggleTime={relativeTimeAdjustment.toggle}
+                onStart={(event) => invoke(event, 'startRun')}
+                onReset={(event) => invoke(event, 'resetRun')}
+                onComplete={(event) => invoke(event, 'completeRun')}
+                disabled={actionsDisabled}
+                entityName="circuit"
+                completedTitle={`Completed at ${localStopTime}`}
+                idleField={<div className={`${rowStyles.field} ${rowStyles.idle}`}>Not started</div>}
+            >
+                {editable.start && relativeTimeAdjustment.renderPanel('start', localStartTime)}
+                {editable.stop && relativeTimeAdjustment.renderPanel('stop', localStopTime)}
+            </SessionTimerRow>
+        );
+    }
+
     return (
         <SessionItemTimerControls>
             <SessionItemTimerMeta>
                 <div className={activityStyles.timerFieldContainer}>
                     <div className={activityStyles.timerLabelRow}>
                         <label className={activityStyles.timerLabel} htmlFor={`circuit-${run.id}-start`}>Start</label>
-                        {isSelected && !actionsDisabled && !run.is_paused && !run.total_paused_seconds && run.time_start
+                        {isSelected && canAdjust && run.time_start
                             && relativeTimeAdjustment.renderToggle('start')}
                     </div>
                     <Input
@@ -77,7 +109,7 @@ export default function CircuitRunTimerControls({
                 <div className={activityStyles.timerFieldContainer}>
                     <div className={activityStyles.timerLabelRow}>
                         <label className={activityStyles.timerLabel} htmlFor={`circuit-${run.id}-stop`}>Stop</label>
-                        {isSelected && !actionsDisabled && !run.is_paused && !run.total_paused_seconds && run.time_stop
+                        {isSelected && canAdjust && run.time_stop
                             && relativeTimeAdjustment.renderToggle('stop')}
                     </div>
                     <Input
@@ -141,7 +173,7 @@ export default function CircuitRunTimerControls({
                         disabled={actionsDisabled}
                         title="Reset timer"
                     >
-                        ↺ Reset
+                        <ResetIcon size={12} /> <span>Reset</span>
                     </Button>
                 )}
                 {run.status === 'completed' ? (
@@ -158,6 +190,7 @@ export default function CircuitRunTimerControls({
                         type="button"
                         entityName="Circuit"
                         aria-label="Complete circuit"
+                        pendingLabel={<><CompletionCheckIcon checked size={12} /><span>Complete</span></>}
                         className={activityStyles.timerCompletionButton}
                         size="sm"
                         onClick={(event) => invoke(event, 'completeRun')}

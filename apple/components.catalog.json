@@ -2,8 +2,8 @@
   "source": "client/scripts/catalog-components.mjs (planning/iphone-component-parity-system-2026-11-30.md)",
   "summary": {
     "feature": {
-      "partial": 40,
-      "covered": 174,
+      "partial": 41,
+      "covered": 175,
       "missing": 49,
       "web-only": 20
     },
@@ -2858,9 +2858,9 @@
     "atoms/AppIcons": {
       "web": "client/src/components/atoms/AppIcons.jsx",
       "layer": "primitive",
-      "usedBy": 34,
+      "usedBy": 36,
       "imports": [],
-      "webHash": "f7f244125bb94d57",
+      "webHash": "8169fc018eff9bcb",
       "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
       "status": "matched",
       "gallery": [
@@ -2942,7 +2942,7 @@
     "atoms/Button": {
       "web": "client/src/components/atoms/Button.jsx",
       "layer": "primitive",
-      "usedBy": 213,
+      "usedBy": 215,
       "imports": [
         "atoms/Spinner"
       ],
@@ -3154,7 +3154,7 @@
     "atoms/CompletionCheckIcon": {
       "web": "client/src/components/atoms/CompletionCheckIcon.jsx",
       "layer": "primitive",
-      "usedBy": 1,
+      "usedBy": 4,
       "imports": [],
       "webHash": "1a21dcf925876472",
       "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
@@ -4204,13 +4204,13 @@
         "sessionDetail/InstanceGoalLinkControl",
         "sessionDetail/SessionItemCardPrimitives"
       ],
-      "webHash": "3819cefc8eb27802",
+      "webHash": "559226b6389d3227",
       "native": null,
       "coveredBy": "circuits/CircuitRunCard",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 71,
+        "total": 73,
         "uncovered": 8
       },
       "enhancements": [],
@@ -4227,13 +4227,13 @@
         "sessionDetail/MetricValueEditor",
         "sessionDetail/PlannedValueChip"
       ],
-      "webHash": "5bdc37051146e279",
+      "webHash": "a3dcfa26dd2bf2b3",
       "native": null,
       "coveredBy": "circuits/CircuitRunCard",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 69,
+        "total": 71,
         "uncovered": 6
       },
       "enhancements": [],
@@ -4259,7 +4259,7 @@
         "circuits/CircuitTagControls",
         "sessionDetail/SessionItemCardPrimitives"
       ],
-      "webHash": "983d41ab8a24fef6",
+      "webHash": "d951ce81a8db505d",
       "native": "FractalUI/SessionDetail/CircuitRunCard.swift#CircuitRunCard",
       "status": "partial",
       "verified": {
@@ -4269,7 +4269,7 @@
         "date": "2026-11-30"
       },
       "stateSummary": {
-        "total": 83,
+        "total": 85,
         "uncovered": 20
       },
       "enhancements": [],
@@ -4284,13 +4284,13 @@
         "sessionDetail/NoteQuickAdd",
         "sessionDetail/NoteTimeline"
       ],
-      "webHash": "ff08deaac8bc17d1",
+      "webHash": "1188c07d83da9c98",
       "native": null,
       "coveredBy": "circuits/CircuitRunCard",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 12,
+        "total": 13,
         "uncovered": 2
       },
       "enhancements": [],
@@ -4304,20 +4304,49 @@
       "imports": [
         "atoms/AppIcons",
         "atoms/Button",
+        "atoms/CompletionCheckIcon",
         "atoms/Input",
         "common/CompletionButton",
         "contexts/TimezoneContext",
         "sessionDetail/SessionItemCardPrimitives",
+        "sessionDetail/SessionTimerRow",
         "sessionDetail/useRelativeTimeAdjustment"
       ],
-      "webHash": "9b8c615f7b94ccb2",
+      "webHash": "9e592ec02b3726d6",
       "native": null,
       "coveredBy": "circuits/CircuitRunCard",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "9e592ec02b3726d6",
+        "commit": "fc64e6cf3d7e",
+        "method": "side-by-side",
+        "date": "2026-12-23"
+      },
       "stateSummary": {
-        "total": 61,
-        "uncovered": 8
+        "total": 66,
+        "uncovered": 4
+      },
+      "stateDecisions": {
+        "shows:!run.time_start": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "shows:run.status === 'planned'": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "shows:run.status === 'paused'": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "shows:run.status !== 'planned'": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "shows:run.status === 'completed'": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -4622,7 +4651,7 @@
     "common/CompletionCheckBadge": {
       "web": "client/src/components/common/CompletionCheckBadge.jsx",
       "layer": "primitive",
-      "usedBy": 10,
+      "usedBy": 11,
       "imports": [
         "atoms/CompletionCheckIcon",
         "atoms/CompletionInProgressIcon",
@@ -14433,13 +14462,13 @@
       "layer": "feature",
       "usedBy": 1,
       "imports": [],
-      "webHash": "c5b4688d6ec055ab",
+      "webHash": "0d2f124b0a18164d",
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 0,
+        "total": 1,
         "uncovered": 0
       },
       "enhancements": [],
@@ -14559,12 +14588,12 @@
         "atoms/IconButton",
         "atoms/Tooltip"
       ],
-      "webHash": "efa9f233a8fcb9b7",
+      "webHash": "eda4f687e010f667",
       "native": null,
       "status": "missing",
       "verified": null,
       "stateSummary": {
-        "total": 66,
+        "total": 67,
         "uncovered": 7
       },
       "enhancements": [],
@@ -14580,12 +14609,12 @@
         "atoms/Select",
         "common/MathKeyBar"
       ],
-      "webHash": "3865aae72a5ab579",
+      "webHash": "dfbd6242a89bead2",
       "native": null,
       "status": "missing",
       "verified": null,
       "stateSummary": {
-        "total": 60,
+        "total": 61,
         "uncovered": 4
       },
       "enhancements": [],
@@ -14622,7 +14651,7 @@
         "notes/AttachMenuButton",
         "notes/NoteAttachmentsEditor"
       ],
-      "webHash": "eefd57c7731121a8",
+      "webHash": "deb83a51724c3eb5",
       "native": null,
       "status": "missing",
       "recipes": [
@@ -14665,13 +14694,13 @@
       "layer": "feature",
       "usedBy": 2,
       "imports": [],
-      "webHash": "1e357c6980f9e43d",
+      "webHash": "618b3656e408c86a",
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 59,
+        "total": 60,
         "uncovered": 4
       },
       "enhancements": [],
@@ -14857,15 +14886,20 @@
         "sessionDetail/SessionActivityProgressSummary",
         "sessionDetail/usePlannedValues"
       ],
-      "webHash": "23522aedb18bbe45",
+      "webHash": "a282eade16aabe6f",
       "native": "FractalUI/SessionDetail/SessionActivityCard.swift#SessionActivityCard",
       "status": "partial",
       "recipes": [
         "session.activity-menu"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "a282eade16aabe6f",
+        "commit": "fc64e6cf3d7e",
+        "method": "side-by-side",
+        "date": "2026-12-23"
+      },
       "stateSummary": {
-        "total": 59,
+        "total": 60,
         "uncovered": 3
       },
       "enhancements": [],
@@ -14882,11 +14916,9 @@
         "atoms/Button",
         "atoms/CloseIcon",
         "atoms/DropdownMenu",
-        "atoms/Input",
         "atoms/Linkify",
         "atoms/RemoveButton",
         "atoms/Tooltip",
-        "common/ActivityCompletionButton",
         "common/MetricCascadeButton",
         "sessionDetail/ActivityPlanNote",
         "sessionDetail/ActivityTagEditor",
@@ -14894,21 +14926,26 @@
         "sessionDetail/NoteQuickAdd",
         "sessionDetail/NoteTimeline",
         "sessionDetail/SessionActivityProgressSummary",
+        "sessionDetail/SessionActivityTimer",
         "sessionDetail/SessionItemCardPrimitives",
-        "sessionDetail/TimerConflictAction",
-        "sessionDetail/useRelativeTimeAdjustment",
         "ui/DeletedEntityFallback"
       ],
-      "webHash": "7ecc028e4672d53f",
+      "webHash": "277524995214a31a",
       "native": "FractalUI/SessionDetail/SessionActivityCard.swift#SessionActivityCard",
       "status": "partial",
       "recipes": [
         "session.activity-menu",
+        "session.time-edit",
         "session.card"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "277524995214a31a",
+        "commit": "fc64e6cf3d7e",
+        "method": "side-by-side",
+        "date": "2026-12-23"
+      },
       "stateSummary": {
-        "total": 98,
+        "total": 85,
         "uncovered": 5
       },
       "enhancements": [],
@@ -14923,14 +14960,100 @@
         "common/ActivitySummaryRail",
         "common/activitySummaryMetrics"
       ],
-      "webHash": "e180c9092b401f06",
+      "webHash": "0604619ae189995f",
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 58,
+        "total": 59,
         "uncovered": 4
+      },
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
+    "sessionDetail/SessionActivityTimer": {
+      "web": "client/src/components/sessionDetail/SessionActivityTimer.jsx",
+      "layer": "feature",
+      "usedBy": 1,
+      "imports": [
+        "atoms/AppIcons",
+        "atoms/Button",
+        "atoms/CompletionCheckIcon",
+        "atoms/Input",
+        "common/ActivityCompletionButton",
+        "sessionDetail/SessionItemCardPrimitives",
+        "sessionDetail/SessionTimerRow",
+        "sessionDetail/TimerConflictAction",
+        "sessionDetail/useRelativeTimeAdjustment"
+      ],
+      "webHash": "21b9e0c713ee2ab2",
+      "native": null,
+      "coveredBy": "sessionDetail/SessionActivityItemView",
+      "status": "partial",
+      "recipes": [
+        "session.time-edit"
+      ],
+      "verified": {
+        "webHash": "21b9e0c713ee2ab2",
+        "commit": "fc64e6cf3d7e",
+        "method": "side-by-side",
+        "date": "2026-12-23"
+      },
+      "stateSummary": {
+        "total": 79,
+        "uncovered": 9
+      },
+      "stateDecisions": {
+        "shows:timeInputErrors.start": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "shows:timeInputErrors.stop": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "shows:targetDurationError": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "shows:countdownPreview (2)": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "shows:!exercise.time_start": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "shows:!exercise.time_start (2)": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "class:timerInputError when timeInputErrors.start": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "class:timerInputDisabled when !exercise.time_start": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "class:timerInputError when timeInputErrors.stop": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "class:timerInputError when targetDurationError": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "class:durationActive when isRunning": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "class:durationCountdownAlert when = 10": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -15109,12 +15232,12 @@
     "sessionDetail/SessionItemCardPrimitives": {
       "web": "client/src/components/sessionDetail/SessionItemCardPrimitives.jsx",
       "layer": "composite",
-      "usedBy": 4,
+      "usedBy": 5,
       "imports": [
         "atoms/AppIcons",
         "atoms/Button"
       ],
-      "webHash": "8df782d5d4aefef2",
+      "webHash": "df2a7d528dfb4b4b",
       "native": null,
       "status": "missing",
       "recipes": [
@@ -15122,7 +15245,7 @@
       ],
       "verified": null,
       "stateSummary": {
-        "total": 62,
+        "total": 63,
         "uncovered": 6
       },
       "enhancements": [],
@@ -15197,6 +15320,7 @@
         "common/MobileSelectorSheet",
         "common/SectionHeader",
         "contexts/ActiveSessionContext",
+        "contexts/TimezoneContext",
         "sessionDetail/InstanceGoalLinkControl",
         "sessionDetail/SessionActivityDragCard",
         "sessionDetail/SessionActivityItem",
@@ -15204,7 +15328,7 @@
         "sessionDetail/SessionCircuitDefinitionBuilderModal",
         "sessionDetail/SessionSectionActivitySelector"
       ],
-      "webHash": "4d8d707dfa7e77e1",
+      "webHash": "bf5a7c5a0f05b3aa",
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
@@ -15286,6 +15410,36 @@
       "deviations": [],
       "webDebt": []
     },
+    "sessionDetail/SessionTimerRow": {
+      "web": "client/src/components/sessionDetail/SessionTimerRow.jsx",
+      "layer": "feature",
+      "usedBy": 2,
+      "imports": [
+        "atoms/AppIcons",
+        "atoms/Button",
+        "atoms/CompletionCheckIcon",
+        "common/CompletionCheckBadge"
+      ],
+      "webHash": "47bdb27ae3a8321e",
+      "native": "FractalUI/SessionDetail/SessionTimerRow.swift#SessionTimerRow",
+      "status": "partial",
+      "recipes": [
+        "session.time-edit"
+      ],
+      "verified": {
+        "webHash": "47bdb27ae3a8321e",
+        "commit": "fc64e6cf3d7e",
+        "method": "side-by-side",
+        "date": "2026-12-23"
+      },
+      "stateSummary": {
+        "total": 16,
+        "uncovered": 9
+      },
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
     "sessionDetail/TagCreator": {
       "web": "client/src/components/sessionDetail/TagCreator.jsx",
       "layer": "feature",
@@ -15315,12 +15469,12 @@
         "atoms/Button",
         "atoms/CloseIcon"
       ],
-      "webHash": "a4bf2e8259b6360e",
+      "webHash": "1b5e66e0bc8b04f9",
       "native": null,
       "status": "missing",
       "verified": null,
       "stateSummary": {
-        "total": 59,
+        "total": 60,
         "uncovered": 5
       },
       "enhancements": [],
@@ -15354,14 +15508,17 @@
         "atoms/Button",
         "atoms/Input"
       ],
-      "webHash": "a8e0ef5d376c8f4d",
+      "webHash": "9d4644168ed9cb41",
       "native": "FractalUI/SessionDetail/TimeAdjustmentPanel.swift#TimeAdjustmentToggle",
       "status": "missing",
+      "recipes": [
+        "session.time-edit"
+      ],
       "verified": {
-        "webHash": "7e7ce07ea3e8a4cb",
-        "commit": "118b3c9809b3",
-        "method": "mapped",
-        "date": "2026-12-02"
+        "webHash": "9d4644168ed9cb41",
+        "commit": "fc64e6cf3d7e",
+        "method": "side-by-side",
+        "date": "2026-12-23"
       },
       "stateSummary": {
         "total": 61,

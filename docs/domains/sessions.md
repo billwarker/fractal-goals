@@ -88,9 +88,12 @@ one shared clock, `hooks/useSecondTicker.js`, so they change together.
 ## Session Detail on phones
 
 Session Detail's main mobile workspace uses full-width hierarchy bands with depth-independent
-insets, three-column name/value/unit rows with progress hints underneath, and one mobile
-Start/Stop/Duration row; circuit names align left and selection perimeters paint above
-descendant backgrounds.
+insets, name/value/unit rows whose value box is one width everywhere, with progress hints
+underneath, and one timer row (`SessionTimerRow`) shared by activities and circuits; circuit names
+align left and selection perimeters paint above descendant backgrounds.
+Tapping an activity's time opens the relative adjustment panel (`useRelativeTimeAdjustment`), with the full
+date and time above it. A circuit's times only take the adjustments its clock allows, and are read only on the iPhone. A set is removed from its
+own bottom row, once chosen.
 The page's `data-session-detail-content` boundary scopes the shared component styles.
 See [Mobile session hierarchy](../../planning/ui-contracts-reference.md#session-detail-mobile-hierarchy).
 

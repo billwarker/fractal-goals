@@ -255,7 +255,7 @@ struct AttachmentStrip: View {
 struct SessionNoteComposer: View {
     let model: SessionDetailModel
     let placeholder: String
-    /// In the session's content (an activity's notes), not the side pane.
+    /// In a card in the session's content (an activity's or circuit's notes), not the side pane.
     var edge = false
     let send: (String, [JSONValue]) -> Void
     @State private var text = ""
@@ -328,18 +328,11 @@ struct SessionNoteComposer: View {
                 }
             }
         }
-        // .noteQuickAdd: a box on the secondary background; in the session's content at phone width, edge to edge,
-        // ruled above and below.
-        .padding(edge ? Metric.spacing("sm") : Metric.spacing("md"))
-        .background(ThemeColor("color-bg-secondary"), in: RoundedRectangle(cornerRadius: edge ? 0 : Metric.radius("md")))
-        .overlay {
-            if edge {
-                VStack { Rectangle().fill(Palette.border).frame(height: 1); Spacer(); Rectangle().fill(Palette.border).frame(height: 1) }
-            } else {
-                RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1)
-            }
-        }
-        .padding(.bottom, 20)
+        // .noteQuickAdd: a box on the secondary background; in a card, on the card itself, level with its other rows.
+        .padding(.horizontal, Metric.spacing("md")).padding(.vertical, edge ? 0 : Metric.spacing("md"))
+        .background { if !edge { RoundedRectangle(cornerRadius: Metric.radius("md")).fill(ThemeColor("color-bg-secondary")) } }
+        .overlay { if !edge { RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1) } }
+        .padding(.bottom, edge ? 0 : 20)
         // A phone browser's file input offers the photo library or files.
         .confirmationDialog("Attach from this device", isPresented: $choosingSource) {
             Button("Photo Library") { pickingPhotos = true }
@@ -384,8 +377,9 @@ struct SessionNoteComposer: View {
 
     /// .noteSubmitBtn: the input's background, the brand's icon; faded and muted while it can't be used.
     private func composerButton(_ icon: LineIcon, enabled: Bool) -> some View {
-        FGIcon(icon, size: Composer.icon).foregroundStyle(enabled ? Palette.brand : Palette.textMuted)
-            .frame(width: Composer.side, height: Composer.side)
+        let side = edge ? Composer.inputHeight : Composer.side
+        return FGIcon(icon, size: Composer.icon).foregroundStyle(enabled ? Palette.brand : Palette.textMuted)
+            .frame(width: side, height: side)
             .background(Palette.input, in: RoundedRectangle(cornerRadius: Composer.radius))
             .overlay(RoundedRectangle(cornerRadius: Composer.radius).strokeBorder(Palette.border, lineWidth: 1))
             .opacity(enabled ? 1 : 0.3)

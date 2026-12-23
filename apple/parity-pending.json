@@ -146,6 +146,107 @@
       "kind": "no-visible-change",
       "reason": "Moves the sequence arrows to flowTreeSequenceEdges.js unchanged, and draws the desktop tree's draft goal and delete highlight. On a phone the goal pane covers the tree. The rules GoalEdges.swift, GoalTimeStats.swift and GoalTree.swift mirror are the same.",
       "addedOn": "2026-12-22"
+    },
+    {
+      "component": "circuits/CircuitRunCard",
+      "webHash": "d951ce81a8db505d",
+      "kind": "pending",
+      "reason": "This branch's change (one timer row, 104pt metric boxes, 12pt inset) is on the iPhone and was compared side by side. Older differences in the circuit card remain, so it isn't stamped: its options menu for the delete button, + Tag, + Add Round, and the round and member headings.",
+      "issue": "planning/compact-activity-cards-2026-12-22.md",
+      "addedOn": "2026-12-22"
+    },
+    {
+      "component": "circuits/CircuitMemberMetrics",
+      "webHash": "a3dcfa26dd2bf2b3",
+      "kind": "pending",
+      "reason": "This branch's change (one timer row, 104pt metric boxes, 12pt inset) is on the iPhone and was compared side by side. Older differences in the circuit card remain, so it isn't stamped: its options menu for the delete button, + Tag, + Add Round, and the round and member headings.",
+      "issue": "planning/compact-activity-cards-2026-12-22.md",
+      "addedOn": "2026-12-22"
+    },
+    {
+      "component": "circuits/CircuitMemberHeader",
+      "webHash": "559226b6389d3227",
+      "kind": "no-visible-change",
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which holds the card's inset, metric columns and timer rules.",
+      "addedOn": "2026-12-22"
+    },
+    {
+      "component": "circuits/CircuitRunNotes",
+      "webHash": "1188c07d83da9c98",
+      "kind": "no-visible-change",
+      "reason": "Only the shorter note placeholder and the shared 12px inset, both on the iPhone (SessionNotes.swift, SessionDetailModel.swift) and compared side by side.",
+      "addedOn": "2026-12-22"
+    },
+    {
+      "component": "sessionDetail/ActivityPlanNote",
+      "webHash": "0d2f124b0a18164d",
+      "kind": "pending",
+      "reason": "The note's inset is now 12px, as on the iPhone. No seeded session has a plan note, so the side-by-side capture is still to run.",
+      "issue": "planning/compact-activity-cards-2026-12-22.md",
+      "addedOn": "2026-12-22"
+    },
+    {
+      "component": "sessionDetail/InstanceGoalLinkControl",
+      "webHash": "eda4f687e010f667",
+      "kind": "no-visible-change",
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which holds the card's inset, metric columns and timer rules.",
+      "addedOn": "2026-12-22"
+    },
+    {
+      "component": "sessionDetail/MetricValueEditor",
+      "webHash": "dfbd6242a89bead2",
+      "kind": "no-visible-change",
+      "reason": "The value box is 104px wide in every row, as the iPhone's MetricRowLayout draws it; compared side by side in single, set, split and circuit rows.",
+      "addedOn": "2026-12-22"
+    },
+    {
+      "component": "sessionDetail/NoteQuickAdd",
+      "webHash": "deb83a51724c3eb5",
+      "kind": "no-visible-change",
+      "reason": "The note box lost its band and its buttons are 44px in a session, as in the iPhone's SessionNotes.swift; compared side by side.",
+      "addedOn": "2026-12-22"
+    },
+    {
+      "component": "sessionDetail/PlannedValueChip",
+      "webHash": "618b3656e408c86a",
+      "kind": "no-visible-change",
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which holds the card's inset, metric columns and timer rules.",
+      "addedOn": "2026-12-22"
+    },
+    {
+      "component": "sessionDetail/SessionActivityProgressSummary",
+      "webHash": "0604619ae189995f",
+      "kind": "no-visible-change",
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which holds the card's inset, metric columns and timer rules.",
+      "addedOn": "2026-12-22"
+    },
+    {
+      "component": "sessionDetail/SessionItemCardPrimitives",
+      "webHash": "df2a7d528dfb4b4b",
+      "kind": "no-visible-change",
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which holds the card's inset, metric columns and timer rules.",
+      "addedOn": "2026-12-22"
+    },
+    {
+      "component": "sessionDetail/SessionSection",
+      "webHash": "bf5a7c5a0f05b3aa",
+      "kind": "no-visible-change",
+      "reason": "Only passes the session's start day to its cards; it draws the same.",
+      "addedOn": "2026-12-22"
+    },
+    {
+      "component": "sessionDetail/TimerConflictAction",
+      "webHash": "1b5e66e0bc8b04f9",
+      "kind": "no-visible-change",
+      "reason": "On a phone the message now sits in the card under the timer row instead of floating over the next card. The iPhone asks with its own dialog, as before.",
+      "addedOn": "2026-12-22"
+    },
+    {
+      "component": "atoms/AppIcons",
+      "webHash": "8169fc018eff9bcb",
+      "kind": "no-visible-change",
+      "reason": "Adds ResetIcon, generated into WebIcons for the iPhone; the other icons are unchanged.",
+      "addedOn": "2026-12-22"
     }
   ]
 }

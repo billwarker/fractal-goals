@@ -511,7 +511,7 @@ public final class SessionDetailModel {
         return CircuitNoteTarget(
             kind: "circuit",
             label: runName,
-            placeholder: "Add a note about this activity circuit...",
+            placeholder: "Add a note...",
             fields: [
                 "context_type": "circuit_run",
                 "context_id": .string(runId),
@@ -869,12 +869,14 @@ extension SessionDetailModel {
         return served.map(SessionCardContent.templateColor) ?? own
     }
 
+    public var sessionStart: Date? { session.flatMap { Self.field($0, "session_start")?.string }.flatMap(SessionCardContent.parseDate) }
+
     /// The session's time so far (useSessionDuration): its recorded total once done, else since it
     /// started, less its pauses.
     public func sessionSeconds(at now: Date) -> Double? {
         guard let session else { return nil }
         if completed, let total = Self.field(session, "total_duration_seconds")?.number { return total }
-        guard let start = Self.field(session, "session_start")?.string.flatMap(SessionCardContent.parseDate) else { return nil }
+        guard let start = sessionStart else { return nil }
         let end = Self.field(session, "session_end")?.string.flatMap(SessionCardContent.parseDate) ?? now
         let pausedAt = paused ? Self.field(session, "last_paused_at")?.string.flatMap(SessionCardContent.parseDate) : nil
         let current = pausedAt.map { max(0, now.timeIntervalSince($0)) } ?? 0

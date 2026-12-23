@@ -184,7 +184,7 @@
     }
 
     :global([data-session-detail-content]) .roundHeader {
-        padding-inline: var(--spacing-sm);
+        padding-inline: var(--spacing-md);
         min-width: 0;
     }
 
@@ -210,7 +210,11 @@
     }
 
     :global([data-session-detail-content]) .error {
-        padding-inline: var(--spacing-sm);
+        padding-inline: var(--spacing-md);
+    }
+
+    :global([data-session-detail-content]) .notesTimeline {
+        padding-inline: var(--spacing-md);
     }
 }
 

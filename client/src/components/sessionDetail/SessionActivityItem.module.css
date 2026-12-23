@@ -151,10 +151,6 @@
     color: inherit;
 }
 
-.activityAverage {
-    color: inherit;
-}
-
 .activityMetaSeparator {
     color: var(--color-text-muted);
     opacity: 0.7;
@@ -628,10 +624,10 @@
 }
 
 .resetButton {
-    background: transparent;
-    border: 1px solid var(--color-text-muted);
+    background: var(--color-bg-input);
+    border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
-    color: var(--color-text-muted);
+    color: var(--color-text-secondary);
     cursor: pointer;
     font-size: var(--font-size-xs);
     padding: 6px 10px;
@@ -1268,6 +1264,36 @@
     border: 0;
 }
 
+/* Room for 16px inputs and a finger on phones. */
+@media (max-width: 768px) {
+    .timeAdjustmentPanel {
+        width: 264px;
+        padding: var(--spacing-md);
+        border-radius: var(--border-radius-md);
+    }
+
+    .timeAdjustmentControls {
+        gap: var(--spacing-sm);
+    }
+
+    .timeAdjustmentInput {
+        box-sizing: border-box;
+        height: 44px;
+        padding: 0 var(--spacing-sm);
+        font-size: var(--font-size-lg);
+    }
+
+    .timeAdjustmentApplyButton {
+        padding: 0 var(--spacing-md);
+        font-size: var(--font-size-md);
+    }
+
+    .timeAdjustmentValidation {
+        font-size: var(--font-size-xs);
+        white-space: normal;
+    }
+}
+
 /* Session Detail's mobile hierarchy uses bands, rather than cumulative insets.
    Scope to the workspace: these primitives also render in other features. */
 @media (max-width: 768px) {
@@ -1298,7 +1324,7 @@
     }
 
     :global([data-session-detail-content]) .activityHeader {
-        padding-inline: var(--spacing-sm);
+        padding-inline: var(--spacing-md);
         min-width: 0;
     }
 
@@ -1310,28 +1336,6 @@
         min-width: 0;
     }
 
-    :global([data-session-detail-content]) .timerMetaColumn {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(64px, 0.6fr);
-        align-items: start;
-        gap: var(--spacing-sm);
-    }
-
-    :global([data-session-detail-content]) .timerFieldContainer > .timerLabel {
-        min-height: 14px;
-    }
-
-    :global([data-session-detail-content]) .timerInput,
-    :global([data-session-detail-content]) .durationDisplay {
-        height: 36px;
-        min-height: 36px;
-    }
-
-    :global([data-session-detail-content]) .timerValidationError,
-    :global([data-session-detail-content]) .timerModeHint {
-        max-width: 100%;
-        overflow-wrap: anywhere;
-    }
-
     :global([data-session-detail-content]) .contentArea {
         padding: 0;
         min-width: 0;
@@ -1339,10 +1343,40 @@
 
     :global([data-session-detail-content]) .setRow {
         position: relative;
-        padding: var(--spacing-sm);
+        padding: var(--spacing-sm) var(--spacing-md);
         border-width: 1px 0;
         border-radius: 0;
         min-width: 0;
+    }
+
+    /* The fields use the whole row; the chosen set's × takes the corner above the unit. */
+    :global([data-session-detail-content]) .setNumber + .setMetricsContent {
+        grid-column: 2 / 4;
+    }
+
+    :global([data-session-detail-content]) .removeSetButton {
+        grid-area: auto; /* else the corner is its grid cell's, not the row's */
+        position: absolute;
+        top: 0;
+        right: 0;
+        box-sizing: border-box;
+        width: 44px;
+        height: 44px;
+        padding: var(--spacing-xs) var(--spacing-sm);
+        align-items: flex-start;
+        justify-content: flex-end;
+    }
+
+    /* Both ×s, the activity's and the chosen set's, end where the rows do. */
+    :global([data-session-detail-content]) .deleteButton {
+        right: 0;
+        justify-content: flex-end;
+        padding-right: var(--spacing-sm);
+        border-width: 0;
+    }
+
+    :global([data-session-detail-content]) .addSetButton {
+        margin-inline: var(--spacing-md);
     }
 
     /* One width for "#1" and "#10", so each set's fields start in the same place. */
@@ -1360,22 +1394,39 @@
     }
 
     :global([data-session-detail-content]) .singleMetricGroup {
-        padding-inline: var(--spacing-sm);
+        padding-inline: var(--spacing-md);
     }
 
     :global([data-session-detail-content]) .singleMetricsContainer {
-        padding-inline: var(--spacing-sm);
+        padding-inline: var(--spacing-md);
         flex-direction: column;
         align-items: stretch;
     }
 
+    :global([data-session-detail-content]) .progressSummary,
+    :global([data-session-detail-content]) .noMetricsMessage,
+    :global([data-session-detail-content]) .notesTimelineContainer {
+        padding-inline: var(--spacing-md);
+    }
+
     :global([data-session-detail-content]) .contentArea > .planNote {
-        padding-inline: var(--spacing-sm);
+        padding-inline: var(--spacing-md);
         min-width: 0;
     }
 
     :global([data-session-detail-content]) .notesSection {
         min-width: 0;
+    }
+
+    /* Under the timer row, in the card, rather than floating over the next one. */
+    :global([data-session-detail-content]) .timerConflict {
+        position: static;
+        box-sizing: border-box;
+        width: 100%;
+        max-width: none;
+        margin-top: var(--spacing-sm);
+        justify-content: space-between;
+        box-shadow: none;
     }
 
     :global([data-session-detail-content]) .setTrailingControls,
@@ -1443,9 +1494,9 @@
 /* Three mobile columns keep units beside their field; comparison hints own
    the supporting row below. Desktop retains its existing metadata grouping. */
 @media (max-width: 768px) {
-    /* A fixed unit column (not max-content) keeps every row's and set's values in line. */
+    /* Fixed value and unit columns keep every activity's, set's and round's fields the same size and in line. */
     :global([data-session-detail-content]) .metricInputContainer {
-        grid-template-columns: minmax(0, 1fr) minmax(88px, 1.2fr) 3rem;
+        grid-template-columns: minmax(0, 1fr) 104px 76px;
         align-items: center;
     }
 
@@ -1495,20 +1546,5 @@
     .removeSetButton {
         min-width: 40px;
         min-height: 40px;
-    }
-}
-
-/* Phones: a full date-time at the 16px phone field size doesn't fit three across, so the
-   start, stop and duration fields stack, each full width. */
-@media (max-width: 480px) {
-    .timerMetaColumn,
-    :global([data-session-detail-content]) .timerMetaColumn {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        width: 100%;
-    }
-
-    .timerInput {
-        width: 100%;
     }
 }

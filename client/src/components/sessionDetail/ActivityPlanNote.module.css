@@ -22,3 +22,9 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
+
+@media (max-width: 768px) {
+    :global([data-session-detail-content]) .item {
+        margin-inline: var(--spacing-md);
+    }
+}

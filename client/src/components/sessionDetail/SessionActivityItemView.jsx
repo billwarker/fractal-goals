@@ -1,15 +1,13 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import useAnchoredMenuController from '../../hooks/useAnchoredMenuController';
-import { formatForInput, localToISO, validateTimerRange } from '../../utils/dateUtils';
+import useIsMobile from '../../hooks/useIsMobile';
 import { formatAggValue } from '../../utils/progressAggregations';
-import { formatDuration, isMetricValueEmpty } from '../../utils/sessionActivityMetrics';
+import { isMetricValueEmpty } from '../../utils/sessionActivityMetrics';
 import Button from '../atoms/Button';
 import Tooltip from '../atoms/Tooltip';
-import Input from '../atoms/Input';
-import ActivityCompletionButton from '../common/ActivityCompletionButton';
 import MetricCascadeButton from '../common/MetricCascadeButton';
-import { EditPencilIcon, PlayIcon } from '../atoms/AppIcons';
+import { EditPencilIcon } from '../atoms/AppIcons';
 import DropdownMenu, { DropdownMenuItem } from '../atoms/DropdownMenu';
 import Linkify from '../atoms/Linkify';
 import CloseIcon from '../atoms/CloseIcon';
@@ -19,9 +17,8 @@ import { carriedNotesForInstance } from '../../utils/carriedNotes';
 import ActivityPlanNote from './ActivityPlanNote';
 import NoteQuickAdd from './NoteQuickAdd';
 import NoteTimeline from './NoteTimeline';
+import SessionActivityTimer from './SessionActivityTimer';
 import SessionActivityProgressSummary, { SummaryDelta } from './SessionActivityProgressSummary';
-import TimerConflictAction, { startTimerWithConflict } from './TimerConflictAction';
-import useRelativeTimeAdjustment from './useRelativeTimeAdjustment';
 import ActivityTagEditor from './ActivityTagEditor';
 import {
     SessionItemCard,
@@ -29,9 +26,6 @@ import {
     SessionItemHeaderLeft,
     SessionItemHeaderRight,
     SessionItemOrderRail,
-    SessionItemTimerActions,
-    SessionItemTimerControls,
-    SessionItemTimerMeta,
 } from './SessionItemCardPrimitives';
 import styles from './SessionActivityItem.module.css';
 import InstanceGoalIcons, { useInstanceLowestGoals } from './InstanceGoalIcons';
@@ -63,6 +57,7 @@ function SessionActivityItemView({
     showCopyPreviousValuesOption = false,
     copyPreviousValuesDisabled = false,
     copyPreviousValuesLabel = 'Copy values from previous instance',
+    sessionDay = '',
     localStartTime,
     setStartTimeDraft,
     timezone,
@@ -117,8 +112,7 @@ function SessionActivityItemView({
     // Notes pinned to this activity from earlier sessions lead its own notes.
     const timelineNotes = [...carriedNotesForInstance(notePins?.carried, exercise), ...(activityNotes || [])];
     const [isOptionsOpen, setIsOptionsOpen] = useState(false);
-    const [timerConflictExtras, setTimerConflictExtras] = useState(null);
-    const [timeInputErrors, setTimeInputErrors] = useState({ start: '', stop: '' });
+    const isMobile = useIsMobile();
     const hasInstanceOptions = Boolean(onDuplicate || showCopyPreviousValuesOption || onClearValues || onDelete);
     const { anchorRef: optionsRef, menuRef: optionsMenuRef } = useAnchoredMenuController({
         open: isOptionsOpen,
@@ -132,75 +126,6 @@ function SessionActivityItemView({
         setIsOptionsOpen(false);
         action?.();
     };
-
-    const getTimerRangeError = (target, isoValue) => {
-        try {
-            return validateTimerRange({
-                target,
-                candidateIso: isoValue,
-                startIso: localStartTime ? localToISO(localStartTime, timezone) : null,
-                stopIso: localStopTime ? localToISO(localStopTime, timezone) : null,
-            });
-        } catch {
-            return '';
-        }
-    };
-
-    const handleCommitTimeInput = async (event, target, field, setDraft) => {
-        if (event.target.value) {
-            let isoValue;
-            try {
-                isoValue = localToISO(event.target.value, timezone);
-            } catch {
-                setTimeInputErrors((current) => ({
-                    ...current,
-                    [target]: 'Use YYYY-MM-DD HH:MM:SS',
-                }));
-                return;
-            }
-
-            const rangeError = getTimerRangeError(target, isoValue);
-            if (rangeError) {
-                setTimeInputErrors((current) => ({ ...current, [target]: rangeError }));
-                return;
-            }
-
-            try {
-                const saved = await onUpdate(field, isoValue);
-                if (saved?.error) throw saved.error;
-                setDraft(null);
-                setTimeInputErrors((current) => ({ ...current, [target]: '' }));
-            } catch (error) {
-                setTimeInputErrors((current) => ({
-                    ...current,
-                    [target]: error?.response?.data?.error
-                        || error?.message
-                        || 'Use YYYY-MM-DD HH:MM:SS',
-                }));
-            }
-        } else {
-            try {
-                const saved = await onUpdate(field, null);
-                if (saved?.error) throw saved.error;
-                setDraft(null);
-                setTimeInputErrors((current) => ({ ...current, [target]: '' }));
-            } catch (error) {
-                setTimeInputErrors((current) => ({
-                    ...current,
-                    [target]: error?.response?.data?.error || error?.message || 'Unable to save time',
-                }));
-            }
-        }
-    };
-
-    const relativeTimeAdjustment = useRelativeTimeAdjustment({
-        timezone,
-        validate: getTimerRangeError,
-        onApply: (target, isoValue) => onUpdate(
-            target === 'start' ? 'time_start' : 'time_stop',
-            isoValue,
-        ),
-    });
 
     // "Cascade" copies a set's value into the following empty sets; the last set has none to fill.
     const renderCascadeButtons = (set, setIdx) => {
@@ -226,6 +151,25 @@ function SessionActivityItemView({
         }
         return buttons.length ? <div className={styles.cascadeButtonsContainer}>{buttons}</div> : null;
     };
+
+    const renderRemoveSet = (setIdx) => (
+        <Button
+            unstyled
+            onClick={(event) => {
+                event.stopPropagation();
+                handleRemoveSet(setIdx);
+                // Its number now belongs to the next set, which must not inherit the choice (or the ×).
+                if (selectedSetIndex === setIdx) {
+                    setSelectedSetIndex(null);
+                    onFocus?.(exercise, null);
+                }
+            }}
+            className={styles.removeSetButton}
+            aria-label="Remove set"
+        >
+            <CloseIcon size={14} />
+        </Button>
+    );
 
     return (
         <SessionItemCard
@@ -361,23 +305,12 @@ function SessionActivityItemView({
                                         </div>
                                     )}
                                 </div>
-                                {(groupLabel || averageDuration || lowestGoals.length > 0) && (
+                                {(groupLabel || lowestGoals.length > 0) && (
                                     <div className={styles.activityMetaLine}>
                                         {groupLabel && (
                                             <span className={styles.activityGroupLabel}>{groupLabel}</span>
                                         )}
-                                        {groupLabel && averageDuration && (
-                                            <span className={styles.activityMetaSeparator}>•</span>
-                                        )}
-                                        {averageDuration && (
-                                            <span
-                                                className={styles.activityAverage}
-                                                title={`Average based on ${averageDuration.sampleCount} completed activity instances`}
-                                            >
-                                                Avg {averageDuration.label}
-                                            </span>
-                                        )}
-                                        {lowestGoals.length > 0 && (groupLabel || averageDuration) && (
+                                        {lowestGoals.length > 0 && groupLabel && (
                                             <span className={styles.activityMetaSeparator}>•</span>
                                         )}
                                         <InstanceGoalIcons goals={lowestGoals} directGoalIds={exercise?.associated_goal_ids} />
@@ -399,195 +332,30 @@ function SessionActivityItemView({
 
                 <SessionItemHeaderRight>
                     {!quickMode && (
-                        <div className={styles.actionStack}>
-                            <SessionItemTimerControls>
-                                <SessionItemTimerMeta>
-                                    {/* DateTime Start Field */}
-                                    <div className={styles.timerFieldContainer}>
-                                        <div className={styles.timerLabelRow}>
-                                            <label className={styles.timerLabel}>Start</label>
-                                            {isSelected && exercise.time_start && (
-                                                relativeTimeAdjustment.renderToggle('start')
-                                            )}
-                                        </div>
-                                        <Input
-                                            unstyled
-                                            type="text"
-                                            placeholder="YYYY-MM-DD HH:MM:SS"
-                                            value={localStartTime}
-                                            aria-label="Activity start time"
-                                            title={localStartTime || 'YYYY-MM-DD HH:MM:SS'}
-                                            onChange={(e) => {
-                                                setStartTimeDraft(e.target.value);
-                                                setTimeInputErrors((current) => ({ ...current, start: '' }));
-                                            }}
-                                            onBlur={(e) => { void handleCommitTimeInput(e, 'start', 'time_start', setStartTimeDraft); }}
-                                            className={`${styles.timerInput} ${timeInputErrors.start ? styles.timerInputError : ''}`}
-                                        />
-                                        {timeInputErrors.start && (
-                                            <div className={styles.timerValidationError}>{timeInputErrors.start}</div>
-                                        )}
-                                        {relativeTimeAdjustment.renderPanel('start', localStartTime)}
-                                    </div>
-
-                                    {/* DateTime Stop Field */}
-                                    <div className={styles.timerFieldContainer}>
-                                        <div className={styles.timerLabelRow}>
-                                            <label className={styles.timerLabel}>Stop</label>
-                                            {isSelected && exercise.time_stop && (
-                                                relativeTimeAdjustment.renderToggle('stop')
-                                            )}
-                                        </div>
-                                        <Input
-                                            unstyled
-                                            type="text"
-                                            placeholder="YYYY-MM-DD HH:MM:SS"
-                                            value={localStopTime}
-                                            aria-label="Activity stop time"
-                                            title={localStopTime || 'YYYY-MM-DD HH:MM:SS'}
-                                            onChange={(e) => {
-                                                setStopTimeDraft(e.target.value);
-                                                setTimeInputErrors((current) => ({ ...current, stop: '' }));
-                                            }}
-                                            onBlur={(e) => { void handleCommitTimeInput(e, 'stop', 'time_stop', setStopTimeDraft); }}
-                                            disabled={!exercise.time_start}
-                                            className={`${styles.timerInput} ${!exercise.time_start ? styles.timerInputDisabled : ''} ${timeInputErrors.stop ? styles.timerInputError : ''}`}
-                                        />
-                                        {timeInputErrors.stop && (
-                                            <div className={styles.timerValidationError}>{timeInputErrors.stop}</div>
-                                        )}
-                                        {relativeTimeAdjustment.renderPanel('stop', localStopTime)}
-                                    </div>
-
-                                    {/* Duration Display / Pre-start target input */}
-                                    <div className={styles.timerFieldContainer}>
-                                        {!exercise.time_start ? (
-                                            <>
-                                                <label className={styles.timerLabel}>Duration</label>
-                                                <Input
-                                                    unstyled
-                                                    type="text"
-                                                    placeholder="30m"
-                                                    aria-label="Target duration"
-                                                    value={targetDurationInput}
-                                                    onChange={(e) => {
-                                                        setTargetDurationInput(e.target.value);
-                                                        setTargetDurationError('');
-                                                    }}
-                                                    onClick={(e) => e.stopPropagation()}
-                                                    className={`${styles.timerInput} ${targetDurationError ? styles.timerInputError : ''}`}
-                                                    title="Optional: set a target duration to enable countdown mode"
-                                                />
-                                                {targetDurationError && (
-                                                    <div className={styles.timerValidationError}>{targetDurationError}</div>
-                                                )}
-                                                {countdownPreview && (
-                                                    <div className={styles.timerModeHint}>{countdownPreview}</div>
-                                                )}
-                                            </>
-                                        ) : (
-                                            <>
-                                                <label className={styles.timerLabel}>{isCountingDown ? 'Remaining' : 'Duration'}</label>
-                                                <div
-                                                    className={[
-                                                        styles.durationDisplay,
-                                                        isRunning ? styles.durationActive : styles.durationInactive,
-                                                        isCountingDown && countdownRemaining <= 10 ? styles.durationCountdownAlert : '',
-                                                    ].join(' ')}
-                                                >{isCountingDown ? formatDuration(countdownRemaining) : formatDuration(displayedDuration)}</div>
-                                            </>
-                                        )}
-                                    </div>
-                                </SessionItemTimerMeta>
-
-                                <SessionItemTimerActions>
-                                    {!exercise.time_start ? (
-                                        <>
-                                            <Button
-                                                unstyled
-                                                onClick={(event) => startTimerWithConflict(event, {
-                                                    autoCompletedRef, hasTargetDurationInput, parsedTargetDuration, onUpdate,
-                                                    setError: setTargetDurationError, setConflict: setTimerConflictExtras,
-                                                })}
-                                                className={styles.startButton}
-                                                title="Start timer"
-                                            >
-                                                <PlayIcon size={13} />
-                                                <span>Start</span>
-                                            </Button>
-                                            <ActivityCompletionButton
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    onUpdate('timer_action', 'complete');
-                                                }}
-                                                className={styles.timerCompletionButton}
-                                                size="sm"
-                                                title="Instant complete (0s duration)"
-                                            />
-                                        </>
-                                    ) : (!exercise.time_stop && !exercise.completed) ? (
-                                        <>
-                                            <Button
-                                                unstyled
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    autoCompletedRef.current = false;
-                                                    setTargetDurationInput('');
-                                                    setTargetDurationError('');
-                                                    onUpdate('timer_action', 'reset');
-                                                }}
-                                                className={styles.resetButton}
-                                                title="Reset timer"
-                                            >
-                                                ↺ Reset
-                                            </Button>
-                                            <ActivityCompletionButton
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    onUpdate('timer_action', 'complete');
-                                                }}
-                                                className={styles.timerCompletionButton}
-                                                size="sm"
-                                                title="Complete activity"
-                                            />
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Button
-                                                unstyled
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    autoCompletedRef.current = false;
-                                                    setTargetDurationInput('');
-                                                    setTargetDurationError('');
-                                                    onUpdate('timer_action', 'reset');
-                                                }}
-                                                className={styles.resetButton}
-                                                title="Reset timer"
-                                            >
-                                                ↺ Reset
-                                            </Button>
-                                            <ActivityCompletionButton
-                                                completed
-                                                asStatus
-                                                className={styles.timerCompletionButton}
-                                                size="sm"
-                                                title={exercise.time_stop
-                                                    ? `Completed at ${formatForInput(exercise.time_stop, timezone)}`
-                                                    : 'Completed'}
-                                            />
-                                        </>
-                                    )}
-                                </SessionItemTimerActions>
-                            </SessionItemTimerControls>
-                            {!exercise.time_start && (
-                                <TimerConflictAction
-                                    conflict={timerConflictExtras}
-                                    onUpdate={onUpdate}
-                                    onResolved={() => setTimerConflictExtras(null)}
-                                />
-                            )}
-                        </div>
+                        <SessionActivityTimer
+                            exercise={exercise}
+                            isSelected={isSelected}
+                            timezone={timezone}
+                            onUpdate={onUpdate}
+                            sessionDay={sessionDay}
+                            averageDuration={averageDuration}
+                            localStartTime={localStartTime}
+                            setStartTimeDraft={setStartTimeDraft}
+                            localStopTime={localStopTime}
+                            setStopTimeDraft={setStopTimeDraft}
+                            targetDurationInput={targetDurationInput}
+                            setTargetDurationInput={setTargetDurationInput}
+                            setTargetDurationError={setTargetDurationError}
+                            targetDurationError={targetDurationError}
+                            countdownPreview={countdownPreview}
+                            isCountingDown={isCountingDown}
+                            countdownRemaining={countdownRemaining}
+                            displayedDuration={displayedDuration}
+                            isRunning={isRunning}
+                            autoCompletedRef={autoCompletedRef}
+                            hasTargetDurationInput={hasTargetDurationInput}
+                            parsedTargetDuration={parsedTargetDuration}
+                        />
                     )}
                 </SessionItemHeaderRight>
 
@@ -725,9 +493,8 @@ function SessionActivityItemView({
                                         </div>
                                     )}
 
-                                    <Button unstyled onClick={() => handleRemoveSet(setIdx)} className={styles.removeSetButton} aria-label="Remove set">
-                                        <CloseIcon size={14} />
-                                    </Button>
+                                    {/* On a phone it sits in the chosen set's corner, so a scrolling thumb can't remove others. */}
+                                    {(!isMobile || selectedSetIndex === setIdx) && renderRemoveSet(setIdx)}
                                 </div>
                             ))}
                         </div>
@@ -797,9 +564,9 @@ function SessionActivityItemView({
                                 ))}
                             </div>
                         )
-                    ) : (
+                    ) : quickMode && (
                         <div className={styles.noMetricsMessage}>
-                            {quickMode ? 'This activity is completed when you complete the quick session.' : 'Track activity based on completion checkbox above.'}
+                            This activity is completed when you complete the quick session.
                         </div>
                     )
                 )}
@@ -833,7 +600,7 @@ function SessionActivityItemView({
                             onSubmit={handleAddNote}
                             placeholder={selectedSetIndex !== null
                                 ? `Note for Set #${selectedSetIndex + 1}...`
-                                : "Add a note about this activity..."
+                                : "Add a note..."
                             }
                         />
                     </div>

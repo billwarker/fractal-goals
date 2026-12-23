@@ -5009,6 +5009,12 @@ public enum WebIcons {
         LineIcon.Stroke("M5 12h14"),
     ])
 
+    /// atoms/AppIcons#ResetIcon
+    public static let reset = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
+        LineIcon.Stroke("M4 4v6h6"),
+        LineIcon.Stroke("M4.5 10a8 8 0 1 1-.5 4"),
+    ])
+
     /// atoms/AppIcons#SparkleIcon
     public static let sparkle = LineIcon(size: 16, strokeWidth: 2, round: true, paths: [
         LineIcon.Stroke("M12 3.5 13.8 9 19 10.8 13.8 12.6 12 18l-1.8-5.4L5 10.8 10.2 9 12 3.5Z"),

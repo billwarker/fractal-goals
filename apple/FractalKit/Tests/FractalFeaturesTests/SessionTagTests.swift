@@ -101,7 +101,7 @@ struct CircuitSelectionTests {
 
         let defaultTarget = model.circuitNoteTarget(for: run)
         #expect(defaultTarget.kind == "circuit")
-        #expect(defaultTarget.placeholder == "Add a note about this activity circuit...")
+        #expect(defaultTarget.placeholder == "Add a note...")
         #expect(defaultTarget.fields["context_type"] == "circuit_run")
         #expect(defaultTarget.fields["context_id"] == "run-1")
 
