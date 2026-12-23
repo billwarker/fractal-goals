@@ -30,8 +30,8 @@ struct CircuitRunCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-            header.padding(.horizontal, Metric.spacing("sm"))
-            timer.padding(.horizontal, Metric.spacing("sm"))
+            header.padding(.horizontal, Metric.spacing("md"))
+            timer.padding(.horizontal, Metric.spacing("md"))
             VStack(spacing: Metric.spacing("sm")) {
                 ForEach(Array(rounds.enumerated()), id: \.offset) { _, round in roundCard(round) }
             }
@@ -44,13 +44,13 @@ struct CircuitRunCard: View {
                         .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
                 }
                 .buttonStyle(.plain)
-                .padding(.horizontal, Metric.spacing("sm"))
+                .padding(.horizontal, Metric.spacing("md"))
             }
         }
         .padding(.vertical, Metric.spacing("md"))
         .frame(maxWidth: .infinity, alignment: .leading)
         // SessionItemCard .activityCardSelected on a phone: success at 10% over the card, and a 1pt success line all round.
-        .background(isRunSelected ? AnyShapeStyle(ColorMix("color-brand-success", 10, "color-bg-card-alt")) : AnyShapeStyle(Palette.cardAlt))
+        .background(isRunSelected ? AnyShapeStyle(ColorMix("color-brand-success", 10, "color-bg-card-alt")) : AnyShapeStyle(Palette.cardAlt), in: Rectangle())
         .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
         .overlay { if isRunSelected { Rectangle().strokeBorder(Palette.success, lineWidth: 1).allowsHitTesting(false) } }
@@ -130,81 +130,24 @@ struct CircuitRunCard: View {
         .accessibilityLabel(up ? "Move up" : "Move down")
     }
 
-    /// CircuitRunTimerControls: Start, Stop and Duration (read only; Start and Complete set them).
+    /// CircuitRunTimerControls: the activities' timer row, read only (Start and Complete set the times).
     private var timer: some View {
-        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-            HStack(spacing: Metric.spacing("sm")) {
-                field("Start", time(run["time_start"]?.string))
-                field("Stop", time(run["time_stop"]?.string))
-            }
-            VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                label("Duration")
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    Text(SessionTime.clock(model.seconds(run: run, at: context.date)))
-                        .font(.system(size: 11, design: .monospaced)).monospacedDigit()
-                        .foregroundStyle(status == "active" ? Palette.success : Palette.textMuted)
-                        .frame(maxWidth: .infinity, minHeight: 36)
-                        .background(Palette.input, in: RoundedRectangle(cornerRadius: 3))
-                        .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.border, lineWidth: 1))
-                }
-            }
-            if !disabled {
-                HStack(spacing: Metric.spacing("sm")) {
-                    if status == "planned" {
-                        Button { run_ { try await model.circuit(id, .start); Haptics.action() } } label: {
-                            HStack(spacing: Metric.spacing("xs")) { Image(systemName: "play.fill").font(.system(size: 11)); Text("Start") }
-                                .font(Metric.font("md")).foregroundStyle(.white)
-                                .frame(maxWidth: .infinity, minHeight: 36).background(Palette.brand, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                        }
-                        .buttonStyle(.plain)
-                    } else {
-                        Button { run_ { try await model.circuit(id, .reset); Haptics.action() } } label: {
-                            FGText("↺ Reset", size: .sm, tone: .muted)
-                                .frame(maxWidth: .infinity, minHeight: 36)
-                                .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.textMuted, lineWidth: 1))
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    if status == "completed" {
-                        FGText("Completed", size: .sm, tone: .success, weight: .medium)
-                            .frame(maxWidth: .infinity, minHeight: 36)
-                            .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.success, lineWidth: 1))
-                    } else {
-                        Button { run_ { try await model.circuit(id, .complete); Haptics.add() } } label: {
-                            Text("✓ Complete").font(Metric.font("sm", weight: .medium)).foregroundStyle(.white)
-                                .frame(maxWidth: .infinity, minHeight: 36).background(Palette.success, in: RoundedRectangle(cornerRadius: 3))
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Complete circuit")
-                    }
-                }
-            }
+        let phase: SessionTimerPhase = switch status {
+        case "planned": .idle
+        case "active": .running
+        case "paused": .paused
+        default: .done
         }
-    }
-
-    private func label(_ text: String) -> some View {
-        Text(text.uppercased()).font(Metric.font(size: 9)).foregroundStyle(Palette.textMuted)
-    }
-
-    private func field(_ title: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-            label(title)
-            Text(value.isEmpty ? "—" : value).font(.system(size: 12, design: .monospaced)).foregroundStyle(Palette.textPrimary)
-                .lineLimit(1).minimumScaleFactor(0.8)
-                .padding(.horizontal, 7).frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
-                .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 3))
-                .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.border, lineWidth: 1))
+        return SessionTimerRow(phase: phase, start: run["time_start"]?.string.flatMap(SessionCardContent.parseDate),
+                               stop: run["time_stop"]?.string.flatMap(SessionCardContent.parseDate),
+                               reference: model.sessionStart, timeZone: model.timeZone,
+                               duration: { (SessionTime.clock(model.seconds(run: run, at: $0)), false) },
+                               entity: "circuit", disabled: disabled,
+                               onStart: { run_ { try await model.circuit(id, .start); Haptics.action() } },
+                               onReset: { run_ { try await model.circuit(id, .reset); Haptics.action() } },
+                               onComplete: { run_ { try await model.circuit(id, .complete); Haptics.add() } }) {
+            FGText("Not started", size: .md, tone: .muted).timerField()
         }
-    }
-
-    private func time(_ text: String?) -> String {
-        guard let date = text.flatMap(SessionCardContent.parseDate) else { return "" }
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = model.timeZone
-        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
-        return formatter.string(from: date)
     }
 
     private func roundCard(_ round: JSONValue) -> some View {
@@ -228,7 +171,9 @@ struct CircuitRunCard: View {
                     .accessibilityLabel(rounds.count <= 1 ? "A circuit must keep at least one round" : "Remove round \(number)")
                 }
             }
+            .padding(.horizontal, Metric.spacing("md"))
             CircuitTagRow(model: model, runId: id, roundId: round["id"]?.string, tags: round["tags"]?.array ?? [], editable: !disabled, run: run_)
+                .padding(.horizontal, Metric.spacing("md"))
             ForEach(Array((round["members"]?.array ?? []).enumerated()), id: \.offset) { index, member in
                 let slot = slots.first { $0["id"] == member["circuit_run_slot_id"] }
                 let metrics = model.slotMetrics(slot)
@@ -260,13 +205,13 @@ struct CircuitRunCard: View {
                     ForEach(metrics, id: \.self) { metric in
                         let metricId = metric["id"]?.string ?? ""
                         let value = MetricValues.value(member["metrics"]?.array ?? [], metricId: metricId, splitId: nil)
-                        HStack(spacing: Metric.spacing("sm")) {
+                        MetricRowLayout {
                             Text(metric["name"]?.string ?? "").font(Metric.font("sm")).foregroundStyle(Palette.textSecondary)
-                                .frame(width: 80, alignment: .leading)
+                                .fixedSize(horizontal: false, vertical: true)
                             MetricField(definition: metric, value: value, commit: { typed in
                                 run_ { try await model.setMemberMetric(id, member: member, metric: metric, split: nil, typed: typed) }
                             }, focus: {})
-                            Text(metric["unit"]?.string ?? "").font(Metric.font("sm")).foregroundStyle(Palette.textMuted).fixedSize()
+                            Text(metric["unit"]?.string ?? "").font(Metric.font("sm")).foregroundStyle(Palette.textMuted).fixedSize(horizontal: false, vertical: true)
                         }
                         if let value, !MetricValues.isEmpty(value), !disabled, !laterRounds.isEmpty {
                             Button {
@@ -284,13 +229,12 @@ struct CircuitRunCard: View {
                         Text("Done when the circuit is.").font(Metric.font("xs")).italic().foregroundStyle(Palette.textMuted)
                     }
                 }
-                .padding(Metric.spacing("sm"))
+                .padding(.vertical, Metric.spacing("sm")).padding(.horizontal, Metric.spacing("md"))
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(isMemberSelected ? AnyShapeStyle(ColorMix("color-brand-success", 10, "color-bg-card-alt")) : AnyShapeStyle(Palette.card),
-                            in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
-                    .strokeBorder(isMemberSelected ? Palette.success : Palette.border, lineWidth: 1)
-                    .allowsHitTesting(false))
+                .background(isMemberSelected ? AnyShapeStyle(ColorMix("color-brand-success", 10, "color-bg-card-alt")) : AnyShapeStyle(Palette.cardAlt), in: Rectangle())
+                .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
+                .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: 1) }
+                .overlay { if isMemberSelected { Rectangle().strokeBorder(Palette.success, lineWidth: 1).allowsHitTesting(false) } }
                 .contentShape(Rectangle())
                 .onTapGesture {
                     model.selectCircuitMember(runId: id, memberId: memberId, instanceId: memberInstanceId, setIndex: memberSetIndex)
@@ -300,8 +244,8 @@ struct CircuitRunCard: View {
                 .accessibilityAddTraits(isMemberSelected ? .isSelected : [])
             }
         }
-        .padding(Metric.spacing("sm"))
-        .background(isRoundSelected ? AnyShapeStyle(ColorMix("color-brand-success", 10, "color-bg-card-alt")) : AnyShapeStyle(Palette.input))
+        .padding(.vertical, Metric.spacing("sm"))
+        .background(isRoundSelected ? AnyShapeStyle(ColorMix("color-brand-success", 10, "color-bg-card-alt")) : AnyShapeStyle(Palette.input), in: Rectangle())
         .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
         .overlay { if isRoundSelected { Rectangle().strokeBorder(Palette.success, lineWidth: 1).allowsHitTesting(false) } }
         .contentShape(Rectangle())
@@ -323,7 +267,7 @@ struct CircuitRunCard: View {
                         SessionNoteRow(model: model, note: item.note, contextBadge: item.annotation, run: run_)
                     }
                 }
-                .padding(.horizontal, Metric.spacing("sm"))
+                .padding(.horizontal, Metric.spacing("md"))
             }
             SessionNoteComposer(model: model, placeholder: target.placeholder, edge: true) { content, attachments in
                 run_ { try await model.addCircuitNote(content, target: target, attachments: attachments) }

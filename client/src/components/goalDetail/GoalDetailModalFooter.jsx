@@ -95,7 +95,7 @@ function GoalDetailModalFooter({
         />
     ) : showCreateFooter ? (
         <div className={styles.completionFooter} style={footerShellStyle}>
-            <FooterActions data-create-row={isLastCreateStep ? 'last' : 'true'}>
+            <FooterActions data-compact-row>
                 <Button
                     unstyled
                     type="button"
@@ -113,8 +113,14 @@ function GoalDetailModalFooter({
                             disabled={isCreating}
                             onClick={() => onCreateStepChange?.(createStep + 1)}
                             className={`${styles.completionFooterButton} ${styles.editFooterSaveButton}`}
+                            aria-label={nextStepLabel}
                         >
-                            {nextStepLabel}
+                            {nextStepLabel === 'Skip →' ? nextStepLabel : (
+                                <>
+                                    <span className={styles.nextLabelFull}>{nextStepLabel}</span>
+                                    <span className={styles.nextLabelCompact}>Next →</span>
+                                </>
+                            )}
                         </Button>
                         <Button
                             unstyled
@@ -186,7 +192,7 @@ function GoalDetailModalFooter({
     ) : showActivitiesFooter ? (
         <div className={styles.completionFooter} style={footerShellStyle}>
             {isAssociationFlowActive && activityPickerFooterActions ? (
-                <FooterActions>
+                <FooterActions data-compact-row>
                     <Button
                         unstyled
                         type="button"

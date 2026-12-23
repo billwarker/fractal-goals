@@ -20,7 +20,8 @@ build/
 !.env.testing
 
 # Virtual Environments
-fractal-goals-venv/
+# No trailing slash: a worktree links to the main checkout's environment.
+fractal-goals-venv
 venv/
 env/
 ENV/
@@ -72,6 +73,7 @@ test_db.py
 .coverage
 htmlcov/
 client/coverage/
+.claude/settings.local.json
 client/errors.txt
 client/lint-errors.txt
 

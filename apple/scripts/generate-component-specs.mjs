@@ -134,7 +134,7 @@ ${iconDeclarations.join('\n\n')}
 const file = path.join(root, target);
 if (process.argv.includes('--check')) {
     if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== text) {
-        console.error(`${target} is stale: run node apple/scripts/generate-component-specs.mjs`);
+        console.error(`${target} is stale: run ./run-tests.sh sync-generated`);
         process.exit(1);
     }
     console.log(`ComponentSpecs.swift is current (${ids.length} specimens).`);

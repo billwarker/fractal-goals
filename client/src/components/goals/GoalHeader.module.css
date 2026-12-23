@@ -209,8 +209,6 @@
 
     .metadataRail {
         flex-wrap: nowrap;
-        justify-content: center;
-        justify-content: safe center;
         gap: var(--spacing-sm);
         overflow-x: auto;
         overflow-y: hidden;

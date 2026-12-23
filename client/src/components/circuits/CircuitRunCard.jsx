@@ -35,6 +35,7 @@ const INITIAL_VISIBLE_ROUNDS = 10;
 export default function CircuitRunCard({
     rootId,
     sessionId,
+    sessionDay = '',
     run,
     itemNumber,
     activityInstances,
@@ -254,6 +255,7 @@ export default function CircuitRunCard({
                         disabled={disabled}
                         pending={action.isPending}
                         isSelected={isRunSelected}
+                        sessionDay={sessionDay}
                         onAction={perform}
                     />
                 </SessionItemHeaderRight>

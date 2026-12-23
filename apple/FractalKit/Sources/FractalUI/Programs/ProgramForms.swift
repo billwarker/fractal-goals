@@ -462,7 +462,7 @@ struct BlockFormSheet: View {
                     }
                 }
                 if let overlap {
-                    FGText(overlap, size: .xs, tone: .danger)
+                    FGText(overlap, size: .sm, tone: .danger)
                         .padding(.vertical, Metric.spacing("xs"))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }

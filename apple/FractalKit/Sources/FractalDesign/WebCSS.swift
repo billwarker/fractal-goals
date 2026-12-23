@@ -21,25 +21,25 @@ public enum WebCSS {
         public enum timeAdjustmentApplyButton {
             public static let borderRadius: CGFloat = 4
             public static let borderWidth: CGFloat = 1
-            public static let fontSize: CGFloat = 11
-            public static let paddingHorizontal: CGFloat = 8
+            public static let fontSize: CGFloat = 14
+            public static let paddingHorizontal: CGFloat = 12
         }
         public enum timeAdjustmentControls {
-            public static let gap: CGFloat = 6
+            public static let gap: CGFloat = 8
         }
         public enum timeAdjustmentInput {
             public static let borderRadius: CGFloat = 4
             public static let borderWidth: CGFloat = 1
-            public static let fontSize: CGFloat = 11
-            public static let paddingHorizontal: CGFloat = 6
+            public static let fontSize: CGFloat = 16
+            public static let paddingHorizontal: CGFloat = 8
         }
         public enum timeAdjustmentPanel {
-            public static let borderRadius: CGFloat = 4
+            public static let borderRadius: CGFloat = 8
             public static let borderWidth: CGFloat = 1
-            public static let paddingBottom: CGFloat = 8
-            public static let paddingHorizontal: CGFloat = 6
-            public static let paddingTop: CGFloat = 6
-            public static let width: CGFloat = 176
+            public static let paddingBottom: CGFloat = 12
+            public static let paddingHorizontal: CGFloat = 12
+            public static let paddingTop: CGFloat = 12
+            public static let width: CGFloat = 264
         }
         public enum timeAdjustmentToggle {
             public static let borderRadius: CGFloat = 4
@@ -131,6 +131,37 @@ public enum WebCSS {
         }
         public enum optionHeader {
             public static let gap: CGFloat = 8
+        }
+    }
+    /// client/src/components/sessionDetail/SessionTimerRow.module.css
+    public enum SessionTimerRow {
+        public enum button {
+            public static let borderRadius: CGFloat = 4
+            public static let borderWidth: CGFloat = 1
+            public static let gap: CGFloat = 4
+            public static let height: CGFloat = 44
+            public static let minWidth: CGFloat = 44
+            public static let paddingHorizontal: CGFloat = 12
+        }
+        public enum check {
+            public static let width: CGFloat = 16
+        }
+        public enum exact {
+            public static let marginBottom: CGFloat = 8
+        }
+        public enum field {
+            public static let borderRadius: CGFloat = 4
+            public static let borderWidth: CGFloat = 1
+            public static let fontSize: CGFloat = 14
+            public static let height: CGFloat = 44
+            public static let minWidth: CGFloat = 0
+            public static let paddingHorizontal: CGFloat = 8
+        }
+        public enum input {
+            public static let fontSize: CGFloat = 16
+        }
+        public enum time {
+            public static let minHeight: CGFloat = 42
         }
     }
     /// client/src/components/settings/SettingsControls.module.css

@@ -230,7 +230,7 @@ function ActivityPicker({
             clearLabel,
             cancelLabel,
             confirmLabel: selectionMode === 'multiple'
-                ? `${confirmLabel} (${selectedSummary})`
+                ? `${confirmLabel} (${totalSelected})`
                 : confirmLabel,
             canClear: totalSelected > 0,
             canConfirm: totalSelected > 0,

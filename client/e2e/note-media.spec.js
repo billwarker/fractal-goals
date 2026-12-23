@@ -133,7 +133,7 @@ test('activity and session notes attach pictures from the same paperclip menu', 
     await page.goto(`/browser-root-${suffix}/session/browser-session-${suffix}`);
     await expect(page.getByText('Focused Practice').first()).toBeVisible();
 
-    const textbox = page.getByPlaceholder('Add a note about this activity...');
+    const textbox = page.getByPlaceholder('Add a note...');
     await expect(textbox).toBeVisible();
     const bar = page.locator('form').filter({ has: textbox });
     await bar.getByRole('button', { name: 'Attach pictures, video or audio', exact: true }).click();

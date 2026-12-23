@@ -855,6 +855,38 @@
       "surface": "dropdown"
     },
     {
+      "id": "session.time-edit",
+      "component": "sessionDetail/SessionActivityItemView",
+      "covers": [
+        "sessionDetail/SessionActivityTimer",
+        "sessionDetail/SessionTimerRow",
+        "sessionDetail/useRelativeTimeAdjustment"
+      ],
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "text": "Scale practice"
+          }
+        },
+        {
+          "tap": {
+            "button": "Edit start time"
+          }
+        }
+      ],
+      "surface": "dropdown",
+      "states": [
+        "sessionDetail/*#css:.time[aria-expanded=\"true\"]*",
+        "circuits/*#css:.time[aria-expanded=\"true\"]*",
+        "sessionDetail/SessionTimerRow#attr:aria-expanded=*",
+        "sessionDetail/SessionTimerRow#shows:const { day, minutes, seconds }*",
+        "sessionDetail/SessionTimerRow#shows:done",
+        "sessionDetail/SessionTimerRow#message:role=status",
+        "sessionDetail/SessionActivityTimer#css::global([data-session-detail-content])*"
+      ]
+    },
+    {
       "id": "session.time-adjust",
       "component": "sessionDetail/SessionInfoPanel",
       "open": "session/sweep-session-0",
@@ -929,7 +961,7 @@
       "surface": "modal",
       "states": [
         "*#css:.completionFooterButton.footerDangerButton:disabled",
-        "goals/GoalDeleteConfirmSubView#shows:needsTyping",
+        "goals/GoalDeleteConfirmSubView#shows:preview",
         "goals/GoalDeleteConfirmSubView#shows:impactItems.length > 0",
         "goalDetail/GoalDetailModalFooter#shows:optionsFooterAction"
       ]
@@ -1063,7 +1095,7 @@
         {
           "checkpoint": "details",
           "states": [
-            "*#css:.completionFooterActionRow[data-create-row]*",
+            "*#css:.completionFooterActionRow[data-compact-row]*",
             "*#motion:@keyframes createStepReveal",
             "goals/GoalHeader#shows:mode === 'create' && parentGoal",
             "goals/GoalHeader#shows:parentGoalIcon",
@@ -1094,7 +1126,8 @@
             "activityPicker/ActivityPicker*#css:.confirmButton:disabled",
             "activityPicker/ActivityPickerHeader#shows:displayTitle",
             "activityPicker/ActivityPickerHeader#shows:(displayTitle || subtitle || isCopyMode)",
-            "activityPicker/ActivityPickerHeader#shows:collapsible && onToggleMinimized"
+            "activityPicker/ActivityPickerHeader#shows:collapsible && onToggleMinimized",
+            "activityPicker/ActivityPickerHeader#shows:headerActions"
           ]
         },
         {

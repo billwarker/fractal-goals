@@ -198,7 +198,7 @@ vi.mock('../goalDetail/ActivityAssociator', async () => {
                 selectedSummary: '2 activities',
                 clearLabel: 'Clear',
                 cancelLabel: 'Cancel',
-                confirmLabel: 'Add Selected (2 activities)',
+                confirmLabel: 'Add Selected (2)',
                 canClear: true,
                 canConfirm: true,
                 onClear: vi.fn(),
@@ -695,7 +695,7 @@ describe('GoalDetailModal smoke coverage', () => {
             expect(screen.getByRole('button', { name: '+ Create New Group' })).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Clear' })).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Add Selected (2 activities)' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Add Selected (2)' })).toBeInTheDocument();
             expect(screen.queryByRole('button', { name: '+ Associate Activities' })).not.toBeInTheDocument();
         }, { timeout: 5000 });
 

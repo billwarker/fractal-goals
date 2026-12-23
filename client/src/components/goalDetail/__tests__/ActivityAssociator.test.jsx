@@ -31,10 +31,6 @@ vi.mock('../../../utils/api', () => ({
     },
 }));
 
-vi.mock('../../common/ActivitySearchWidget', () => ({
-    default: () => <div data-testid="activity-search-widget" />,
-}));
-
 function ActivityAssociatorHarness({
     initialActivities,
     initialGroups = [],

@@ -314,6 +314,6 @@ struct GoalCreateModelTests {
                                    "Its activity completion threshold", "Its place in a sequence (step 2)"])
         #expect(preview.nextStep == "Next up")
         #expect(preview.confirms(" Delete ") && !preview.confirms("") && !preview.confirms("delet"))
-        #expect(GoalDeletePreview(["descendant_count": 0, "next_step": .null]).confirms(""))
+        #expect(GoalDeletePreview(["descendant_count": 0, "next_step": .null]).confirms("") == false)
     }
 }

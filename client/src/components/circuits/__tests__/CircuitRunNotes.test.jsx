@@ -84,7 +84,7 @@ describe('CircuitRunCard notes', () => {
         const onAddNote = vi.fn().mockResolvedValue({});
         render(<CircuitRunCard {...commonProps} onAddNote={onAddNote} />);
 
-        const input = screen.getByPlaceholderText('Add a note about this activity circuit...');
+        const input = screen.getByPlaceholderText('Add a note...');
         const addRound = screen.getByRole('button', { name: '+ Add Round' });
         expect(input.compareDocumentPosition(addRound) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         fireEvent.change(input, { target: { value: 'Whole circuit cue' } });

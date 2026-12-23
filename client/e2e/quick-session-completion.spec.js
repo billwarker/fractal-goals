@@ -27,7 +27,7 @@ test('a quick session is logged on Create Session, completed in one step, and re
     await section.getByRole('button', { name: '+ Add activity' }).click();
     await page.getByRole('button', { name: /Quick Completion Practice/ }).first().click();
     await expect(section.getByText('Quick Completion Practice')).toBeVisible();
-    await expect(section.getByRole('button', { name: '✓ Complete', exact: true })).toHaveCount(0);
+    await expect(section.getByRole('button', { name: 'Complete', exact: true })).toHaveCount(0);
     await expect(section.getByTitle('Start timer')).toHaveCount(0);
     await section.getByRole('textbox', { name: 'logged Weight' }).fill('195');
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)).toBe(false);

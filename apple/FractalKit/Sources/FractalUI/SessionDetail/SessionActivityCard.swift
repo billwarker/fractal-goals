@@ -8,7 +8,7 @@ import UIKit
 #endif
 
 /// SessionActivityItem.module.css and MetricValueEditor.module.css one-off measurements.
-private enum SessionCardWeb {
+enum SessionCardWeb {
     static let none: CGFloat = 0
     static let hairline: CGFloat = 1
     static let goalLinkIconSize: CGFloat = 14 // web: client/src/components/sessionDetail/InstanceGoalLinkControl.jsx GoalIcon size
@@ -16,7 +16,6 @@ private enum SessionCardWeb {
     static let optionsMenuMargin: CGFloat = 8 // web: client/src/hooks/useAnchoredPortalPosition.js margin
     static let closeGlyphSize: CGFloat = 14
     static let touchTarget: CGFloat = 44
-    static let removeSetTarget: CGFloat = 40
     static let closeTopOffset: CGFloat = 9
     static let headerTrailingClearance: CGFloat = 30
     static let sectionGap: CGFloat = 10
@@ -34,35 +33,15 @@ private enum SessionCardWeb {
     static let headerActionGap: CGFloat = 6 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .activityHeaderActions
     static let notesBottomGap: CGFloat = 10 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .notesTimelineContainer
     static let inputPadH: CGFloat = 7
-    static let fieldHeight: CGFloat = 36
-    static let fieldLabelSize: CGFloat = 9
-    static let monoClockSize: CGFloat = 11
-    static let playIconSize: CGFloat = 11
-    static let checkIconSize: CGFloat = 7
     static let planLabelSize: CGFloat = 10
     static let addSetPadH: CGFloat = 15
-    static let notesTopGap: CGFloat = 20
     static let setIndexTopPad: CGFloat = 6
     static let setIndexHeight: CGFloat = 25 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .setNumber
     static let setRowPadV: CGFloat = 10.5 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .setRow
-    static let unitMinWidth: CGFloat = 36 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .metricUnit
-    static let cascadeMinHeight: CGFloat = 28
-    static let metricLabelWidth: CGFloat = 112
-    static let selectWidth: CGFloat = 112
-    static let metricInputWidth: CGFloat = 96
     static let metricFieldHeight: CGFloat = 35
-    /// .metricInputContainer at phone width: label 1fr, value 1.2fr (at least 88), unit a fixed column, so every
-    /// set's fields line up; 8 between them.
-    static let metricValueMin: CGFloat = 88 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .metricInputContainer
-    static let metricValueShare: CGFloat = 1.2 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .metricInputContainer
-    static let metricUnitColumn: CGFloat = 48 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .metricInputContainer
-    static let metricColumnGap: CGFloat = 8 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .metricInputContainer
     static let setNumberColumn: CGFloat = 28 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .setNumber
     static let cascadePadV: CGFloat = 2 // web: client/src/components/common/MetricCascadeButton.module.css .button
     static let cascadePadH: CGFloat = 6 // web: client/src/components/common/MetricCascadeButton.module.css .button
-    static let chevronSize: CGFloat = 10
-    static let adjustRowHeight: CGFloat = 14
-    static let timeFieldFontSize: CGFloat = 16
 }
 
 /// SessionActivityItem(View).jsx at phone width: the order rail and name, the start/stop/duration
@@ -108,13 +87,13 @@ struct SessionActivityCard: View {
                 header
                 if !model.isQuick { timer }
             }
-            .padding(.horizontal, Metric.spacing("sm"))
+            .padding(.horizontal, Metric.spacing("md"))
             content.padding(.top, Metric.spacing("md"))
         }
         .padding(.vertical, Metric.spacing("md"))
         .frame(maxWidth: .infinity, alignment: .leading)
         // .activityCardSelected on a phone: success at 10% over the card, and a success line all round (::after).
-        .background(selected ? AnyShapeStyle(ColorMix("color-brand-success", 10, "color-bg-card-alt")) : AnyShapeStyle(Palette.cardAlt))
+        .background(selected ? AnyShapeStyle(ColorMix("color-brand-success", 10, "color-bg-card-alt")) : AnyShapeStyle(Palette.cardAlt), in: Rectangle())
         .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: SessionCardWeb.hairline) }
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.border).frame(height: SessionCardWeb.hairline) }
         .overlay { if selected { Rectangle().strokeBorder(Palette.success, lineWidth: SessionCardWeb.hairline).allowsHitTesting(false) } }
@@ -131,11 +110,12 @@ struct SessionActivityCard: View {
                 } label: {
                     CloseGlyph().stroke(Palette.textSecondary, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                         .frame(width: SessionCardWeb.closeGlyphSize, height: SessionCardWeb.closeGlyphSize)
-                        .frame(width: SessionCardWeb.touchTarget, height: SessionCardWeb.touchTarget).contentShape(Rectangle())
+                        .padding(.trailing, Metric.spacing("sm"))
+                        .frame(width: SessionCardWeb.touchTarget, height: SessionCardWeb.touchTarget, alignment: .trailing).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Delete activity")
-                .padding(.top, SessionCardWeb.closeTopOffset).padding(.trailing, Metric.spacing("sm"))
+                .padding(.top, SessionCardWeb.closeTopOffset)
             }
         }
         .paritySurface(selected ? "card" : nil)
@@ -225,18 +205,15 @@ struct SessionActivityCard: View {
         .accessibilityLabel(up ? "Move up" : "Move down")
     }
 
-    /// The group, "Avg 11m" and the goals it counts toward.
+    /// The group and the goals it counts toward.
     @ViewBuilder private var meta: some View {
         let group = definition?["group_id"]?.string.map { ActivityCardContent.breadcrumb($0, groups: model.groups) }.flatMap { $0.isEmpty ? nil : $0 }
             ?? instance["group_name"]?.string
-        let average = model.average(for: instance)
         let goals = model.lowestGoals(for: instance)
-        if group != nil || average != nil || !goals.isEmpty {
+        if group != nil || !goals.isEmpty {
             HStack(spacing: SessionCardWeb.metaGap) {
                 if let group { Text(group) }
-                if group != nil && average != nil { Text("•") }
-                if let average { Text("Avg \(average)") }
-                if !goals.isEmpty && (group != nil || average != nil) { Text("•") }
+                if group != nil && !goals.isEmpty { Text("•") }
                 ForEach(goals, id: \.self) { goal in
                     let dark = scheme == .dark
                     GoalIcon(shape: model.levels.icon(for: goal), color: Color(hex: model.levels.color(for: goal, dark: dark)),
@@ -337,116 +314,55 @@ struct SessionActivityCard: View {
     // MARK: Timer
 
     private var timer: some View {
-        VStack(alignment: .leading, spacing: SessionCardWeb.sectionGap) {
-            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-                SessionTimeField(label: "Start", value: instance["time_start"]?.string, counterpart: instance["time_stop"]?.string,
-                                 timeZone: model.timeZone, enabled: true, adjustable: selected) { date in
-                    run { try await model.setTime(id, field: "time_start", to: date) }
-                }
-                SessionTimeField(label: "Stop", value: instance["time_stop"]?.string, counterpart: instance["time_start"]?.string,
-                                 timeZone: model.timeZone, enabled: started, adjustable: selected) { date in
-                    run { try await model.setTime(id, field: "time_stop", to: date) }
-                }
-                durationField
-            }
-            HStack(spacing: Metric.spacing("sm")) { timerActions }
-        }
-    }
-
-    @ViewBuilder private var durationField: some View {
-        VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-            if !started {
-                fieldLabel("Duration")
-                TextField("30m", text: $target)
-                    .inputFont(11)
-                    .padding(.horizontal, SessionCardWeb.inputPadH).frame(height: SessionCardWeb.fieldHeight)
-                    .background(Palette.input, in: RoundedRectangle(cornerRadius: SessionCardWeb.tightRadius))
-                    .overlay(RoundedRectangle(cornerRadius: SessionCardWeb.tightRadius).strokeBorder(targetError == nil ? Palette.border : Palette.danger, lineWidth: SessionCardWeb.hairline))
+        let start = instance["time_start"]?.string.flatMap(SessionCardContent.parseDate)
+        let stop = instance["time_stop"]?.string.flatMap(SessionCardContent.parseDate)
+        return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+            SessionTimerRow(phase: done ? .done : started ? .running : .idle, start: start, stop: stop,
+                            reference: model.sessionStart, timeZone: model.timeZone,
+                            duration: { now in
+                                let elapsed = model.seconds(instance, at: now)
+                                guard running, let target = instance["target_duration_seconds"]?.number else {
+                                    return (MetricValues.clock(elapsed), false)
+                                }
+                                let remaining = max(0, target - elapsed)
+                                return (MetricValues.clock(remaining), remaining <= Self.countdownAlert)
+                            },
+                            saveTime: { which, date in
+                                run { try await model.setTime(id, field: which == .start ? "time_start" : "time_stop", to: date) }
+                            },
+                            onStart: begin, onReset: reset,
+                            onComplete: { run { try await model.complete(id); Haptics.add() } }) {
+                // What the activity usually takes; with no history, an example of what to type.
+                TextField(model.average(for: instance).map { "Avg \($0)" } ?? "Target 30m", text: $target)
+                    .font(Metric.font(size: WebCSS.SessionTimerRow.input.fontSize))
+                    .timerField(invalid: targetError != nil)
                     .onChange(of: target) { targetError = nil }
                     .accessibilityLabel("Target duration")
+            }
+            if !started {
                 if let targetError {
-                    Text(targetError).font(Metric.font("2xs")).foregroundStyle(Palette.danger)
+                    Text(targetError).font(Metric.font("xs")).foregroundStyle(Palette.danger)
                 } else if let seconds = MetricValues.targetDuration(target) {
-                    Text("Countdown \(MetricValues.clock(seconds))").font(Metric.font("2xs")).foregroundStyle(Palette.textMuted)
-                }
-            } else {
-                let countdown = running ? instance["target_duration_seconds"]?.number : nil
-                fieldLabel(countdown != nil ? "Remaining" : "Duration")
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    let elapsed = model.seconds(instance, at: context.date)
-                    let remaining = countdown.map { max(0, $0 - elapsed) }
-                    Text(MetricValues.clock(remaining ?? elapsed))
-                        .font(.system(size: SessionCardWeb.monoClockSize, design: .monospaced)).monospacedDigit()
-                        .foregroundStyle(remaining.map { $0 <= 10 } == true ? AnyShapeStyle(Palette.danger)
-                                         : running ? AnyShapeStyle(Palette.success) : AnyShapeStyle(Palette.textMuted))
-                        .frame(maxWidth: .infinity, minHeight: SessionCardWeb.fieldHeight)
-                        .background(Palette.input, in: RoundedRectangle(cornerRadius: SessionCardWeb.tightRadius))
-                        .overlay(RoundedRectangle(cornerRadius: SessionCardWeb.tightRadius).strokeBorder(Palette.border, lineWidth: SessionCardWeb.hairline))
+                    Text("Countdown \(MetricValues.clock(seconds))").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                 }
             }
         }
     }
 
-    private func fieldLabel(_ text: String) -> some View {
-        Text(text.uppercased()).font(Metric.font(size: SessionCardWeb.fieldLabelSize)).foregroundStyle(Palette.textMuted).lineHeight(9, 10.8)
+    private static let countdownAlert = 10.0
+
+    private func begin() {
+        let trimmed = target.trimmingCharacters(in: .whitespaces)
+        let seconds = trimmed.isEmpty ? nil : MetricValues.targetDuration(trimmed)
+        if !trimmed.isEmpty && seconds == nil { targetError = TimeExpression.durationHint; return }
+        autoCompleted = false
+        startTimer(id, seconds)
     }
 
-    @ViewBuilder private var timerActions: some View {
-        if !started {
-            Button {
-                let trimmed = target.trimmingCharacters(in: .whitespaces)
-                let seconds = trimmed.isEmpty ? nil : MetricValues.targetDuration(trimmed)
-                if !trimmed.isEmpty && seconds == nil { targetError = TimeExpression.durationHint; return }
-                autoCompleted = false
-                startTimer(id, seconds)
-            } label: {
-                HStack(spacing: Metric.spacing("xs")) {
-                    Image(systemName: "play.fill").font(.system(size: SessionCardWeb.playIconSize))
-                    Text("Start")
-                }
-                .font(Metric.font("sm", weight: .medium)).foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: SessionCardWeb.fieldHeight)
-                .background(Palette.brand, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-            }
-            .buttonStyle(.plain)
-            completeButton
-        } else {
-            Button {
-                autoCompleted = false
-                target = ""
-                run { try await model.resetTimer(id); Haptics.action() }
-            } label: {
-                FGText("↺ Reset", size: .sm, tone: .muted)
-                    .frame(maxWidth: .infinity, minHeight: SessionCardWeb.fieldHeight)
-                    .overlay(RoundedRectangle(cornerRadius: SessionCardWeb.tightRadius).strokeBorder(Palette.textMuted, lineWidth: SessionCardWeb.hairline))
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            if done { completedStatus } else { completeButton }
-        }
-    }
-
-    private var completeButton: some View {
-        Button { run { try await model.complete(id); Haptics.add() } } label: {
-            Text("✓ Complete").font(Metric.font("sm", weight: .medium)).foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: SessionCardWeb.fieldHeight)
-                .background(Palette.success, in: RoundedRectangle(cornerRadius: SessionCardWeb.tightRadius))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(started ? "Complete activity" : "Instant complete")
-    }
-
-    private var completedStatus: some View {
-        HStack(spacing: Metric.spacing("xs")) {
-            Circle().fill(ColorMix("color-brand-success", 16, "transparent"))
-                .overlay(Circle().strokeBorder(ColorMix("color-brand-success", 55, "transparent"), lineWidth: SessionCardWeb.hairline))
-                .overlay(Image(systemName: "checkmark").font(.system(size: SessionCardWeb.checkIconSize, weight: .bold)).foregroundStyle(Palette.success))
-                .frame(width: SessionCardWeb.closeGlyphSize, height: SessionCardWeb.closeGlyphSize)
-            FGText("Completed", size: .sm, tone: .success, weight: .medium)
-        }
-        .frame(maxWidth: .infinity, minHeight: SessionCardWeb.fieldHeight)
-        .overlay(RoundedRectangle(cornerRadius: SessionCardWeb.tightRadius).strokeBorder(Palette.success, lineWidth: SessionCardWeb.hairline))
-        .accessibilityElement(children: .combine)
+    private func reset() {
+        autoCompleted = false
+        target = ""
+        run { try await model.resetTimer(id); Haptics.action() }
     }
 
     // MARK: Content
@@ -462,7 +378,7 @@ struct SessionActivityCard: View {
                 .padding(Metric.spacing("sm"))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(ColorMix("color-brand-primary", 8, "color-bg-card"), in: RoundedRectangle(cornerRadius: SessionCardWeb.planRadius))
-                .padding(.horizontal, Metric.spacing("sm")).padding(.bottom, SessionCardWeb.sectionGap)
+                .padding(.horizontal, Metric.spacing("md")).padding(.bottom, SessionCardWeb.sectionGap)
             }
             if hasSets {
                 VStack(spacing: Metric.spacing("sm")) {
@@ -475,8 +391,8 @@ struct SessionActivityCard: View {
                         .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: SessionCardWeb.hairline, dash: [3, 3])))
                 }
                 .buttonStyle(.plain)
-                .padding(.top, SessionCardWeb.sectionGap)
-                summary.padding(.top, Metric.spacing("sm"))
+                .padding(.top, SessionCardWeb.sectionGap).padding(.horizontal, Metric.spacing("md"))
+                summary.padding(.top, Metric.spacing("sm")).padding(.horizontal, Metric.spacing("md"))
             } else if hasMetrics {
                 VStack(alignment: .leading, spacing: Metric.spacing("md")) {
                     if splits.isEmpty {
@@ -490,14 +406,14 @@ struct SessionActivityCard: View {
                         }
                     }
                 }
-                .padding(.horizontal, Metric.spacing("sm"))
-            } else {
-                Text(model.isQuick ? "This activity is completed when you complete the quick session." : "Track activity based on completion checkbox above.")
+                .padding(.horizontal, Metric.spacing("md"))
+            } else if model.isQuick {
+                Text("This activity is completed when you complete the quick session.")
                     .font(Metric.font("sm")).italic().foregroundStyle(Palette.textMuted).lineHeight(13, 20.15)
-                    .padding(.horizontal, Metric.spacing("sm"))
+                    .padding(.horizontal, Metric.spacing("md"))
             }
             if !model.isQuick {
-                SessionActivityNotes(model: model, instance: instance, run: run).padding(.top, SessionCardWeb.notesTopGap)
+                SessionActivityNotes(model: model, instance: instance, run: run).padding(.top, Metric.spacing("lg"))
             }
         }
     }
@@ -561,39 +477,77 @@ struct SessionActivityCard: View {
                 if let note = instance["prescription"]?["sets"]?.array.flatMap({ $0.indices.contains(index) ? $0[index]["notes"]?.string : nil }) {
                     Text(note).font(Metric.font("xs")).italic().foregroundStyle(Palette.textSecondary)
                 }
-                if let yield = yields[index] {
-                    HStack(spacing: SessionCardWeb.none) {
-                        Text("Yield: \(ProgressAggregations.format(yield))").font(Metric.font("sm", weight: .semibold))
-                            .foregroundStyle(Palette.textSecondary)
-                        if comparison?["is_first_instance"]?.bool != true, let previous = previousYields[index],
-                           let delta = ProgressHint.total(current: yield, previous: previous, mode: deltaMode) {
-                            Text(" \(delta.label)").font(Metric.font("2xs", weight: .semibold))
-                                .foregroundStyle(delta.improved ? Palette.success : Palette.danger)
-                        }
-                    }
-                }
                 if index < model.sets(instance).count - 1 { cascadeButtons(set, index: index) }
-                let setTags = set["tags"]?.array ?? []
-                if let setId = set["id"]?.string, !model.isQuick, definition != nil, setSelected || !setTags.isEmpty {
-                    SessionTagEditor(model: model, instance: instance, setId: setId, tags: setTags,
-                                     inherited: set["inherited_tags"]?.array ?? instance["tags"]?.array ?? [], editable: setSelected, run: run)
-                }
+                setFooter(set, index: index, chosen: setSelected, yield: yields[index])
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Button { run { try await model.removeSet(instance, at: index); Haptics.remove() } } label: {
-                CloseGlyph().stroke(Palette.textMuted, style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                    .frame(width: SessionCardWeb.closeGlyphSize, height: SessionCardWeb.closeGlyphSize)
-                    .frame(width: SessionCardWeb.removeSetTarget, height: SessionCardWeb.removeSetTarget).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Remove set")
         }
-        .padding(.vertical, SessionCardWeb.setRowPadV).padding(.horizontal, Metric.spacing("sm"))
+        .padding(.vertical, SessionCardWeb.setRowPadV).padding(.horizontal, Metric.spacing("md"))
         // .setRow on a phone: square, and when chosen .setRowSelected's success tint and line all round.
-        .background(setSelected ? AnyShapeStyle(ColorMix("color-brand-success", 10, "color-bg-card-alt")) : AnyShapeStyle(Palette.input))
+        .background(setSelected ? AnyShapeStyle(ColorMix("color-brand-success", 10, "color-bg-card-alt")) : AnyShapeStyle(Palette.input), in: Rectangle())
         .overlay { if setSelected { Rectangle().strokeBorder(Palette.success, lineWidth: SessionCardWeb.hairline).allowsHitTesting(false) } }
         .contentShape(Rectangle())
         .onTapGesture { select(model.selectedSetIndex == index && selected ? nil : index) }
+        .overlay(alignment: .topTrailing) { if setSelected { removeSetButton(index) } }
+    }
+
+    /// .setTrailingControls: the yield, then the tags; on two lines when they don't fit one.
+    @ViewBuilder private func setFooter(_ set: JSONValue, index: Int, chosen: Bool, yield: Double?) -> some View {
+        let tags = set["tags"]?.array ?? []
+        let tagged = set["id"]?.string != nil && !model.isQuick && definition != nil && (chosen || !tags.isEmpty)
+        if tagged {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Metric.spacing("sm")) {
+                    if let yield { yieldLabel(yield, index: index).fixedSize() }
+                    Spacer(minLength: SessionCardWeb.none)
+                    setTags(set, editable: chosen)
+                }
+                VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                    if let yield { yieldLabel(yield, index: index) }
+                    HStack(spacing: Metric.spacing("sm")) {
+                        Spacer(minLength: SessionCardWeb.none)
+                        setTags(set, editable: chosen)
+                    }
+                }
+            }
+        } else if let yield {
+            yieldLabel(yield, index: index)
+        }
+    }
+
+    private func yieldLabel(_ yield: Double, index: Int) -> some View {
+        HStack(spacing: SessionCardWeb.none) {
+            Text("Yield: \(ProgressAggregations.format(yield))").font(Metric.font("sm", weight: .semibold))
+                .foregroundStyle(Palette.textSecondary)
+            if comparison?["is_first_instance"]?.bool != true, let previous = previousYields[index],
+               let delta = ProgressHint.total(current: yield, previous: previous, mode: deltaMode) {
+                Text(" \(delta.label)").font(Metric.font("2xs", weight: .semibold))
+                    .foregroundStyle(delta.improved ? Palette.success : Palette.danger)
+            }
+        }
+    }
+
+    @ViewBuilder private func setTags(_ set: JSONValue, editable: Bool) -> some View {
+        if let setId = set["id"]?.string {
+            SessionTagEditor(model: model, instance: instance, setId: setId, tags: set["tags"]?.array ?? [],
+                             inherited: set["inherited_tags"]?.array ?? instance["tags"]?.array ?? [], editable: editable, run: run)
+        }
+    }
+
+    /// .removeSetButton: the chosen set's top right corner, above the unit.
+    private func removeSetButton(_ index: Int) -> some View {
+        Button {
+            // Its number now belongs to the next set, which must not inherit the choice (or the ×).
+            select(nil)
+            run { try await model.removeSet(instance, at: index); Haptics.remove() }
+        } label: {
+            CloseGlyph().stroke(Palette.textMuted, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                .frame(width: SessionCardWeb.closeGlyphSize, height: SessionCardWeb.closeGlyphSize)
+                .padding(.top, Metric.spacing("xs")).padding(.trailing, Metric.spacing("sm"))
+                .frame(width: SessionCardWeb.touchTarget, height: SessionCardWeb.touchTarget, alignment: .topTrailing).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Remove set")
     }
 
     /// MetricCascadeButton: "↓ 162 bpm" fills the following empty sets with this one's value.
@@ -640,8 +594,7 @@ struct SessionActivityCard: View {
         let small = split != nil
         let textSize: FGText.Size = small ? .xxs : .sm
         return VStack(alignment: .leading, spacing: SessionCardWeb.metaGap) {
-            MetricRowLayout(gap: SessionCardWeb.metricColumnGap, unit: SessionCardWeb.metricUnitColumn,
-                            valueMin: SessionCardWeb.metricValueMin, valueShare: SessionCardWeb.metricValueShare) {
+            MetricRowLayout {
                 FGText(metric["name"]?.string ?? "", size: textSize, tone: small ? .muted : .secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 MetricField(definition: metric, value: value, commit: commit) { select(model.selectedSetIndex, endEditing: false) }
@@ -805,7 +758,7 @@ struct MetricField: View {
                              draft = value
                              commit(value)
                          }), size: .sm)
-                    .frame(width: SessionCardWeb.selectWidth)
+                    .frame(maxWidth: .infinity)
                     .accessibilityLabel(definition["name"]?.string ?? "Metric")
             } else {
                 TextField("", text: $draft)
@@ -878,79 +831,6 @@ extension UIResponder {
 }
 #endif
 
-/// An activity's start or stop: "YYYY-MM-DD HH:MM:SS" in the user's time zone, saved when left; once
-/// it's set and the card is chosen, "±" opens useRelativeTimeAdjustment's field ("+10m", "-1h30m",
-/// "now", "now - 30m"). Either way a start can't pass its stop (validateTimerRange).
-struct SessionTimeField: View {
-    let label: String
-    let value: String?
-    let counterpart: String?
-    let timeZone: TimeZone
-    let enabled: Bool
-    var adjustable = false
-    let save: (Date?) -> Void
-    @State private var draft = ""
-    @State private var error: String?
-    @State private var adjusting = false
-    @FocusState private var focused: Bool
-
-    private var formatter: DateFormatter {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = timeZone
-        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
-        return formatter
-    }
-
-    private var current: Date? { value.flatMap(SessionCardContent.parseDate) }
-    private var shown: String { current.map(formatter.string(from:)) ?? "" }
-    private var isStart: Bool { label == "Start" }
-
-    /// validateTimerRange.
-    private func rangeError(_ date: Date) -> String? {
-        guard let other = counterpart.flatMap(SessionCardContent.parseDate) else { return nil }
-        if isStart && date > other { return "Start must be before stop" }
-        if !isStart && date < other { return "Stop must be after start" }
-        return nil
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-            HStack(spacing: SessionCardWeb.metaGap) {
-                Text(label.uppercased()).font(Metric.font(size: SessionCardWeb.fieldLabelSize)).foregroundStyle(Palette.textMuted).lineHeight(9, 10.8)
-                if adjustable && current != nil {
-                    // useRelativeTimeAdjustment: the panel under the ± itself, at its left edge.
-                    TimeAdjustmentToggle(target: isStart ? "start" : "stop", open: $adjusting)
-                        .timeAdjustment(isPresented: $adjusting, target: isStart ? "start" : "stop", current: current,
-                                        validate: rangeError, apply: { save($0) })
-                }
-            }
-            .frame(height: SessionCardWeb.adjustRowHeight, alignment: .leading)
-            TextField("YYYY-MM-DD HH:MM:SS", text: $draft)
-                .font(.system(size: SessionCardWeb.timeFieldFontSize, design: .monospaced))
-                .focused($focused)
-                .disabled(!enabled)
-                .padding(.horizontal, SessionCardWeb.inputPadH).frame(height: SessionCardWeb.fieldHeight)
-                .background(enabled ? AnyShapeStyle(Palette.input) : AnyShapeStyle(Palette.cardAlt), in: RoundedRectangle(cornerRadius: SessionCardWeb.tightRadius))
-                .overlay(RoundedRectangle(cornerRadius: SessionCardWeb.tightRadius).strokeBorder(error == nil ? Palette.border : Palette.danger, lineWidth: SessionCardWeb.hairline))
-                .onSubmit { focused = false }
-                .accessibilityLabel("Activity \(label.lowercased()) time")
-            if let error { Text(error).font(Metric.font("2xs")).foregroundStyle(Palette.danger) }
-        }
-        .onAppear { draft = shown }
-        .onChange(of: shown) { _, next in if !focused { draft = next } }
-        .onChange(of: focused) { _, now in
-            guard !now, draft != shown else { return }
-            let trimmed = draft.trimmingCharacters(in: .whitespaces)
-            if trimmed.isEmpty { error = nil; save(nil); return }
-            guard let date = formatter.date(from: trimmed) else { error = "Use YYYY-MM-DD HH:MM:SS"; return }
-            if let range = rangeError(date) { error = range; return }
-            error = nil
-            save(date)
-        }
-    }
-}
-
 /// The activity's notes: those carried in from earlier sessions first, then its own (newest first),
 /// then NoteQuickAdd with attachments.
 struct SessionActivityNotes: View {
@@ -970,10 +850,10 @@ struct SessionActivityNotes: View {
                     ForEach(carried, id: \.self) { note in SessionNoteRow(model: model, note: note, carried: true, run: run) }
                     ForEach(own, id: \.self) { note in SessionNoteRow(model: model, note: note, run: run) }
                 }
-                .padding(.horizontal, Metric.spacing("sm"))
+                .padding(.horizontal, Metric.spacing("md"))
                 .padding(.bottom, SessionCardWeb.notesBottomGap)
             }
-            SessionNoteComposer(model: model, placeholder: setIndex.map { "Note for Set #\($0 + 1)..." } ?? "Add a note about this activity...",
+            SessionNoteComposer(model: model, placeholder: setIndex.map { "Note for Set #\($0 + 1)..." } ?? "Add a note...",
                                 edge: true) {
                 content, attachments in
                 let set = model.selectedInstanceId == id ? model.selectedSetIndex : nil
@@ -984,35 +864,29 @@ struct SessionActivityNotes: View {
 }
 
 
-/// .metricInputContainer's grid at phone width: [name 1fr] [value 1.2fr, at least `valueMin`] [unit, fixed]. A fixed
-/// unit column keeps the values of every row and set in line.
+/// .metricInputContainer's grid at phone width: [name 1fr] [value] [unit]. Fixed value and unit columns keep the fields
+/// of every activity, set, split and circuit round the same size and in line.
 struct MetricRowLayout: Layout {
-    let gap: CGFloat
-    let unit: CGFloat
-    let valueMin: CGFloat
-    let valueShare: CGFloat
+    static let gap: CGFloat = 8 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .metricInputContainer
+    static let value: CGFloat = 104 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .metricInputContainer
+    static let unit: CGFloat = 76 // web: client/src/components/sessionDetail/SessionActivityItem.module.css .metricInputContainer
 
-    private func widths(_ total: CGFloat) -> (label: CGFloat, value: CGFloat) {
-        let free = max(0, total - unit - 2 * gap)
-        let value = max(valueMin, free * valueShare / (1 + valueShare))
-        return (max(0, free - value), value)
+    private func columns(_ total: CGFloat) -> [CGFloat] {
+        [max(0, total - Self.value - Self.unit - 2 * Self.gap), Self.value, Self.unit]
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let total = proposal.width ?? 320
-        let (label, value) = widths(total)
-        let columns = [label, value, unit]
-        let height = zip(subviews, columns).map { $0.sizeThatFits(ProposedViewSize(width: $1, height: nil)).height }.max() ?? 0
+        let height = zip(subviews, columns(total)).map { $0.sizeThatFits(ProposedViewSize(width: $1, height: nil)).height }.max() ?? 0
         return CGSize(width: total, height: height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let (label, value) = widths(bounds.width)
         var x = bounds.minX
-        for (subview, width) in zip(subviews, [label, value, unit]) {
+        for (subview, width) in zip(subviews, columns(bounds.width)) {
             let size = subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
             subview.place(at: CGPoint(x: x, y: bounds.midY - size.height / 2), proposal: ProposedViewSize(width: width, height: size.height))
-            x += width + gap
+            x += width + Self.gap
         }
     }
 }

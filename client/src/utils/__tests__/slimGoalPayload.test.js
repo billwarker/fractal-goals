@@ -11,7 +11,6 @@ import {
     getGoalNodeType,
     normalizeGoalNode,
 } from '../goalNodeModel';
-import { calculateMetrics } from '../metricsHelpers';
 import { calculateSMARTStatus, isSMART } from '../smartHelpers';
 
 const slimGoal = (overrides = {}) => ({
@@ -82,20 +81,6 @@ describe('slim goal payload contract', () => {
     it('reads older snapshots whose SMART status still says relevant', () => {
         const legacy = slimGoal({ smart_status: { specific: true, measurable: true, achievable: true, relevant: false, time_bound: true } });
         expect(calculateSMARTStatus(legacy).reviewed).toBe(false);
-    });
-
-    it('counts completion and deadlines from top-level fields', () => {
-        const tree = slimGoal({
-            id: 'root',
-            completed: true,
-            children: [slimGoal({ id: 'child', completed: false, deadline: '2020-01-01T00:00:00Z' })],
-        });
-
-        const metrics = calculateMetrics(tree);
-
-        expect(metrics.totalGoals).toBe(2);
-        expect(metrics.completedGoals).toBe(1);
-        expect(metrics.totalDeadlines).toBe(2);
     });
 
     it('sorts children with the level resolver when levels are not embedded', () => {

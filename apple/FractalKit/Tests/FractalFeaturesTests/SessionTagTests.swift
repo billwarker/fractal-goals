@@ -101,7 +101,7 @@ struct CircuitSelectionTests {
 
         let defaultTarget = model.circuitNoteTarget(for: run)
         #expect(defaultTarget.kind == "circuit")
-        #expect(defaultTarget.placeholder == "Add a note about this activity circuit...")
+        #expect(defaultTarget.placeholder == "Add a note...")
         #expect(defaultTarget.fields["context_type"] == "circuit_run")
         #expect(defaultTarget.fields["context_id"] == "run-1")
 
@@ -118,5 +118,31 @@ struct CircuitSelectionTests {
         #expect(memberTarget.placeholder == "Note for Push-ups · Set #1...")
         #expect(memberTarget.fields["context_type"] == "activity_instance")
         #expect(memberTarget.fields["activity_set_id"] == "set-1")
+    }
+}
+
+/// The target duration field's "Avg 11m".
+@Suite("An activity's average duration in a session")
+struct ActivityAverageTests {
+    let summary: JSONValue = ["summary_by_activity": [
+        "scales": ["duration_sample_count": 4, "average_duration_seconds": 690],
+        "once": ["duration_sample_count": 1, "average_duration_seconds": 300],
+    ]]
+
+    @Test func aSessionTheServerHasNotSeenUsesTheFractalsAverages() {
+        let unsent: JSONValue = ["template": [:], "activity_durations": [:]]
+        #expect(SessionDetailModel.average(activity: "scales", stats: unsent, summary: summary) == "12m")
+        #expect(SessionDetailModel.average(activity: "scales", stats: nil, summary: summary) == "12m")
+    }
+
+    @Test func anActivityAddedSinceTheSessionWasReadHasOneToo() {
+        let stats: JSONValue = ["activity_durations": ["chords": ["sample_count": 3, "average_duration_seconds": 120]]]
+        #expect(SessionDetailModel.average(activity: "chords", stats: stats, summary: summary) == "2m")
+        #expect(SessionDetailModel.average(activity: "scales", stats: stats, summary: summary) == "12m")
+    }
+
+    @Test func oneCompletionIsNotAnAverage() {
+        #expect(SessionDetailModel.average(activity: "once", stats: nil, summary: summary) == nil)
+        #expect(SessionDetailModel.average(activity: "new", stats: nil, summary: nil) == nil)
     }
 }

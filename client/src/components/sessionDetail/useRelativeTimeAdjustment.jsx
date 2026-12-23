@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import useAnchoredPortalPosition from '../../hooks/useAnchoredPortalPosition';
+import useIsMobile from '../../hooks/useIsMobile';
 import { isTextEditingElement } from '../../hooks/useModalBackdropDismiss';
 import { applyRelativeTimeAdjustment } from '../../utils/dateUtils';
 import { TIME_ADJUSTMENT_HINT } from '../../utils/timeExpressions';
@@ -12,8 +13,10 @@ import styles from './SessionActivityItem.module.css';
 /**
  * A ± button beside a start or stop time that opens a small field for "+10m", "-1h30m", "now" or
  * "now - 30m". `align: 'end'` opens the field toward the left, for a time at a row's right edge.
+ * SessionTimerRow's times open the same panel through `toggle`; `renderPanel` puts `exactField` above it.
  */
 export default function useRelativeTimeAdjustment({ timezone, validate, onApply, align = 'start' }) {
+    const isMobile = useIsMobile();
     const [activeTarget, setActiveTarget] = useState(null);
     const [drafts, setDrafts] = useState({ start: '', stop: '' });
     const [errors, setErrors] = useState({ start: '', stop: '' });
@@ -29,8 +32,9 @@ export default function useRelativeTimeAdjustment({ timezone, validate, onApply,
         align: align === 'end' ? 'right' : 'left',
         gap: 5,
         margin: 8,
-        maxWidth: 176,
-        estimatedHeight: 59,
+        // As .timeAdjustmentPanel: a phone fits a full date and time at its 16px input size.
+        maxWidth: isMobile ? 264 : 176,
+        estimatedHeight: isMobile ? 122 : 59,
     });
 
     useEffect(() => {
@@ -56,6 +60,8 @@ export default function useRelativeTimeAdjustment({ timezone, validate, onApply,
 
     const toggle = (event, target) => {
         event.stopPropagation();
+        // Leaving the panel saves a time being typed in it.
+        if (panelRef.current?.contains(document.activeElement)) document.activeElement.blur();
         activeAnchorRef.current = event.currentTarget || anchorRefs.current[target] || null;
         setActiveTarget((current) => (current === target ? null : target));
         setErrors((current) => ({ ...current, [target]: '' }));
@@ -105,7 +111,7 @@ export default function useRelativeTimeAdjustment({ timezone, validate, onApply,
         </Button>
     );
 
-    const renderPanel = (target, currentValue) => {
+    const renderPanel = (target, currentValue, exactField = null) => {
         if (activeTarget !== target) return null;
         const panel = (
             <div
@@ -115,6 +121,7 @@ export default function useRelativeTimeAdjustment({ timezone, validate, onApply,
                 onPointerDown={(event) => event.stopPropagation()}
                 onClick={(event) => event.stopPropagation()}
             >
+                {exactField}
                 <div className={styles.timeAdjustmentControls}>
                     <Input
                         unstyled
@@ -154,5 +161,5 @@ export default function useRelativeTimeAdjustment({ timezone, validate, onApply,
         return typeof document !== 'undefined' ? createPortal(panel, document.body) : panel;
     };
 
-    return { activeTarget, renderToggle, renderPanel };
+    return { activeTarget, toggle, close: () => setActiveTarget(null), renderToggle, renderPanel };
 }

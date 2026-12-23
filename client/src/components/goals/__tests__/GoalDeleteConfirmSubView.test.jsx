@@ -17,15 +17,20 @@ const show = (data, props = {}) => {
     return onConfirm;
 };
 const button = () => screen.getByRole('button', { name: /^Delet/ });
+const typeDelete = (value = 'delete') => fireEvent.change(screen.getByLabelText('Type delete to confirm'), { target: { value } });
 
 describe('GoalDeleteConfirmSubView', () => {
-    it('confirms a goal with nothing under it in one step', async () => {
+    it('needs "delete" typed even for a goal with nothing under it', async () => {
         const onConfirm = show(preview());
+        expect(button()).toBeDisabled();
+        typeDelete('delet');
+        expect(button()).toBeDisabled();
+        typeDelete();
         fireEvent.click(button());
         await waitFor(() => expect(onConfirm).toHaveBeenCalledWith({}));
     });
 
-    it('lists the server\'s totals once each, and needs "delete" typed when goals go too', async () => {
+    it('lists the server\'s totals once each, and forgives the case and spaces of what is typed', async () => {
         const onConfirm = show(preview({
             descendant_count: 5, note_count: 3, activity_names: ['Scales'], activity_group_names: ['Warm-ups'], has_activity_threshold: true, sequence_position: 2,
         }));
@@ -34,7 +39,7 @@ describe('GoalDeleteConfirmSubView', () => {
             'Its activity completion threshold', 'Its place in a sequence (step 2)',
         ]);
         expect(button()).toBeDisabled();
-        fireEvent.change(screen.getByLabelText('Type delete to confirm'), { target: { value: 'Delete ' } });
+        typeDelete('Delete ');
         fireEvent.click(button());
         await waitFor(() => expect(onConfirm).toHaveBeenCalledWith({}));
     });
@@ -58,6 +63,7 @@ describe('GoalDeleteConfirmSubView', () => {
         const checkbox = screen.getByRole('checkbox', { name: /Begin next goal in sequence: Next up/ });
         expect(checkbox).toBeChecked();
         fireEvent.click(checkbox);
+        typeDelete();
         fireEvent.click(button());
         await waitFor(() => expect(onConfirm).toHaveBeenCalledWith({ beginNext: false }));
     });
@@ -65,6 +71,7 @@ describe('GoalDeleteConfirmSubView', () => {
     it('deletes once however fast it is tapped, and can be tried again if refused', async () => {
         let finish;
         const onConfirm = show(preview(), { onConfirm: vi.fn(() => new Promise((resolve) => { finish = resolve; })) });
+        typeDelete();
         fireEvent.click(button());
         fireEvent.click(button());
         expect(onConfirm).toHaveBeenCalledTimes(1);

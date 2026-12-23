@@ -36,7 +36,6 @@ export default function ActivityPickerHeader({
                 </div>
             )}
             <div className={styles.headerActions}>
-                {headerActions}
                 {showBackButton && (
                     <Button type="button" size="sm" variant="secondary" onClick={onBack}>
                         ← Back
@@ -59,6 +58,8 @@ export default function ActivityPickerHeader({
                     <CloseButton onClick={onClose} aria-label="Close activity picker" />
                 )}
             </div>
+            {/* Its own row, so what it holds never pushes the chevron out of the corner. */}
+            {headerActions && <div className={styles.headerFilters}>{headerActions}</div>}
         </div>
     );
 }
