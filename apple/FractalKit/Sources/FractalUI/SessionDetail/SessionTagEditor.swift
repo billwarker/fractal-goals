@@ -80,6 +80,8 @@ enum TagPickerWeb {
     static let closeSide: CGFloat = 24 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .pickerClose
     static let closeGlyph: CGFloat = 10 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .pickerClose
     static let optionsMaxHeight: CGFloat = 190 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .pickerOptions
+    /// Four rows of it, so a tag being edited under them fits over the keyboard (the web's whole picker scrolls instead).
+    static let optionsTypingHeight: CGFloat = 120 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .pickerOption
     static let optionMinHeight: CGFloat = 30 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .pickerOption
     static let fieldMinHeight: CGFloat = 35 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .pickerSearch
     static let emptyPadV: CGFloat = 9.5 // web: client/src/components/sessionDetail/ActivityTagEditor.module.css .pickerEmpty
@@ -200,7 +202,8 @@ struct TagPicker: View {
                 }
                 .padding(.top, Metric.spacing("2xs")).padding(.bottom, Metric.spacing("sm"))
             }
-            .frame(maxHeight: TagPickerWeb.optionsMaxHeight)
+            .frame(maxHeight: KeyboardAssist.shared.visible && (editing != nil || deleting != nil)
+                   ? TagPickerWeb.optionsTypingHeight : TagPickerWeb.optionsMaxHeight)
             .fixedSize(horizontal: false, vertical: true)
             creator
             managers

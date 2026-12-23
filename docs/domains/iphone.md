@@ -26,7 +26,7 @@ A new overlay or screen must also be named by a visual-sweep surface (`component
 The iPhone keyboard is handled app-wide by `FractalUI/Primitives/KeyboardAssist.swift` (installed by
 RootView). It publishes `visible`, which Session Detail uses to hide its Details/Progress dock. A tap
 outside a text field ends editing. A focused field that would sit low is scrolled to 40% of the space
-the keyboard leaves. Metric fields use the decimal pad with the operator rail above it
+the keyboard leaves. An anchored pop-up (`fgDropdown`) moves up to stay over it. Metric fields use the decimal pad with the operator rail above it
 (`metricKeyboard`'s MathKeys), so they have no separate ± button. Mobile web matches this on touch
 screens: `client/src/hooks/useKeyboardAssist.js` is installed by AuthenticatedRoot and does the dock,
 tap-to-dismiss and field position. MathKeyBar opens under a focused number field, with no toggle.

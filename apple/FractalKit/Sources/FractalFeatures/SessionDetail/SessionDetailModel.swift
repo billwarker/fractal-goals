@@ -54,6 +54,9 @@ public final class SessionDetailModel {
     /// GET /sessions/{id}: what the synced record leaves out (the template's and activities' averages,
     /// each activity's comparison with its past), kept by this phone.
     public private(set) var served: JSONValue?
+    /// GET …/activity-instantiation-summary: every activity's average, for a session just started on this phone or an
+    /// activity just added, which `served` doesn't have yet. The Activities page keeps the same read.
+    private var activitySummary: JSONValue?
     /// GET …/goals-view: the goals each activity counts toward.
     public private(set) var goalsView: JSONValue?
     public private(set) var goalsViewStale = false
@@ -137,7 +140,8 @@ public final class SessionDetailModel {
         async let b: Void = view.load()
         async let c: Void = carried.load()
         async let d: Void = prevNotes.load()
-        _ = await (a, b, c, d)
+        async let e: Void = loadActivitySummary()
+        _ = await (a, b, c, d, e)
         carriedNotes = carried.value
         previousSessionNotes = Self.flattenPreviousSessionNotes(prevNotes.value)
         self.served = served.value
@@ -145,6 +149,14 @@ public final class SessionDetailModel {
             goalsView = value
             goalsViewStale = view.stale
         }
+    }
+
+    /// The kept averages show at once, then the server's.
+    private func loadActivitySummary() async {
+        let read = CachedRead(app: app, path: "\(rootId)/sessions/activity-instantiation-summary")
+        if activitySummary == nil { activitySummary = (try? app.account?.mirror.cached(read.key)) ?? nil }
+        await read.load()
+        activitySummary = read.value ?? activitySummary
     }
 
     /// Re-fetches GET /fractal/{root}/sessions/{id}/goals-view without clearing a valid view on transient error.
@@ -430,7 +442,15 @@ public final class SessionDetailModel {
     }
 
     public func average(for instance: JSONValue) -> String? {
-        instance["activity_definition_id"]?.string.flatMap { ActivityCardContent.average(stats?["activity_durations"]?[$0]) }
+        instance["activity_definition_id"]?.string.flatMap { Self.average(activity: $0, stats: stats, summary: activitySummary) }
+    }
+
+    /// The session's own figure, else the fractal's: they are the same stored averages.
+    nonisolated static func average(activity id: String, stats: JSONValue?, summary: JSONValue?) -> String? {
+        let usage = summary?["summary_by_activity"]?[id]
+        return ActivityCardContent.average(stats?["activity_durations"]?[id])
+            ?? ActivityCardContent.average(["sample_count": usage?["duration_sample_count"] ?? .null,
+                                            "average_duration_seconds": usage?["average_duration_seconds"] ?? .null])
     }
 
     public var anyRunning: Bool { instances.contains(where: SessionOps.isRunning) || circuitRuns.contains { $0["status"]?.string == "active" } }

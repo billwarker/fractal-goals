@@ -54,6 +54,14 @@ private struct Cover<Layer: View>: ViewModifier {
     }
 }
 
+/// Where a panel's top goes: under its trigger, else above it. With the keyboard up the screen ends at the keyboard's
+/// top (the web's visualViewport), and the panel moves up just enough for the field being typed in to clear it.
+func dropdownTop(anchor: CGRect, height: CGFloat, screen: CGFloat, keyboardTop: CGFloat?, margin: CGFloat, offset: CGFloat) -> CGFloat {
+    let below = anchor.maxY + offset
+    if let keyboardTop, keyboardTop < screen { return max(margin, min(below, keyboardTop - height - margin)) }
+    return screen - anchor.maxY - margin >= height ? below : max(margin, anchor.minY - height - offset)
+}
+
 private struct DropdownLayer<Panel: View>: View {
     let anchor: CGRect
     let width: CGFloat?
@@ -68,6 +76,7 @@ private struct DropdownLayer<Panel: View>: View {
     var body: some View {
         GeometryReader { screen in
             let full = screen.size
+            let keyboard = KeyboardAssist.shared.keyboardTop
             let panelWidth = min(width ?? (hug ? size.width : .infinity), full.width - 2 * margin)
             let preferred = switch align {
             case .left: anchor.minX
@@ -75,8 +84,7 @@ private struct DropdownLayer<Panel: View>: View {
             case .center: anchor.midX - panelWidth / 2
             }
             let x = min(max(preferred, margin), full.width - panelWidth - margin)
-            let fitsBelow = full.height - anchor.maxY - margin >= size.height
-            let y = fitsBelow ? anchor.maxY + offset : max(margin, anchor.minY - size.height - offset)
+            let y = dropdownTop(anchor: anchor, height: size.height, screen: full.height, keyboardTop: keyboard, margin: margin, offset: offset)
             ZStack(alignment: .topLeading) {
                 Color.clear.contentShape(Rectangle()).onTapGesture(perform: close).accessibilityHidden(true)
                 panel()
@@ -87,6 +95,7 @@ private struct DropdownLayer<Panel: View>: View {
                     // Placed by padding, not offset, so its frame is where it's drawn.
                     .padding(.leading, x)
                     .padding(.top, y)
+                    .animation(.easeOut(duration: 0.25), value: keyboard)
             }
         }
         .ignoresSafeArea()
