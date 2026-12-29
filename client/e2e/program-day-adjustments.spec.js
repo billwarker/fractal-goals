@@ -110,6 +110,8 @@ test('move and remove recurring program days from the day sidebar', async ({ pag
     const interval = editor.getByLabel('Repeat every (weeks)');
     await expect(interval).toHaveValue('1');
     const occupiedWeekday = editor.getByRole('button', { name: /taken by Tooltip practice/ });
+    // The editor focuses its first control just after opening, which would close the tooltip.
+    await expect(editor.getByRole('button', { name: 'Close', exact: true })).toBeFocused();
     await occupiedWeekday.focus();
     await expect(page.getByRole('tooltip')).toContainText('Tooltip practice');
     await occupiedWeekday.hover();
@@ -135,8 +137,10 @@ test('move and remove recurring program days from the day sidebar', async ({ pag
     await page.setViewportSize({ width: page.viewportSize().width, height: 520 });
     const updatedEditor = page.getByRole('dialog', { name: 'Updated practice day', exact: true });
     const save = updatedEditor.getByRole('button', { name: 'Save Changes', exact: true });
+    const saveBottom = async () => { const box = await save.boundingBox(); return box.y + box.height; };
+    // The editor resizes a moment after the screen does.
+    await expect.poll(saveBottom).toBeLessThanOrEqual(520);
     const before = await save.boundingBox();
-    expect(before.y + before.height).toBeLessThanOrEqual(520);
     const scrolled = await updatedEditor.getByLabel('Day Name *').evaluate((input) => {
         let parent = input.parentElement;
         while (parent && getComputedStyle(parent).overflowY !== 'auto') parent = parent.parentElement;
