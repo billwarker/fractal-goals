@@ -2,6 +2,7 @@ import { useTimezone } from '../../contexts/TimezoneContext';
 import useIsMobile from '../../hooks/useIsMobile';
 import useSecondTicker from '../../hooks/useSecondTicker';
 import { formatForInput, validateTimerRange } from '../../utils/dateUtils';
+import { formatPlannedDuration } from '../../utils/prescriptionModel';
 import { formatClockDuration, liveCircuitSeconds } from '../../utils/sessionTime';
 import { PlayIcon, ResetIcon } from '../atoms/AppIcons';
 import Button from '../atoms/Button';
@@ -13,6 +14,7 @@ import {
     SessionItemTimerControls,
     SessionItemTimerMeta,
 } from '../sessionDetail/SessionItemCardPrimitives';
+import PlannedValueChip from '../sessionDetail/PlannedValueChip';
 import SessionTimerRow from '../sessionDetail/SessionTimerRow';
 import rowStyles from '../sessionDetail/SessionTimerRow.module.css';
 import useRelativeTimeAdjustment from '../sessionDetail/useRelativeTimeAdjustment';
@@ -32,6 +34,8 @@ export default function CircuitRunTimerControls({
     const nowMs = useSecondTicker(run.status === 'active');
 
     const isMobile = useIsMobile();
+    const planned = formatPlannedDuration(run.prescription?.duration_seconds);
+    const planChip = planned && run.time_start ? <PlannedValueChip label={planned} /> : null;
     const actionsDisabled = disabled || pending;
     const canAdjust = !actionsDisabled && !run.is_paused && !run.total_paused_seconds;
     const localStartTime = formatForInput(run.time_start, timezone);
@@ -76,8 +80,9 @@ export default function CircuitRunTimerControls({
                 disabled={actionsDisabled}
                 entityName="circuit"
                 completedTitle={`Completed at ${localStopTime}`}
-                idleField={<div className={`${rowStyles.field} ${rowStyles.idle}`}>Not started</div>}
+                idleField={<div className={`${rowStyles.field} ${rowStyles.idle}`}>{planned ? `Plan ${planned}` : 'Not started'}</div>}
             >
+                {planChip}
                 {editable.start && relativeTimeAdjustment.renderPanel('start', localStartTime)}
                 {editable.stop && relativeTimeAdjustment.renderPanel('stop', localStopTime)}
             </SessionTimerRow>
@@ -126,14 +131,14 @@ export default function CircuitRunTimerControls({
                     {relativeTimeAdjustment.renderPanel('stop', localStopTime)}
                 </div>
                 <div className={activityStyles.timerFieldContainer}>
-                    <label className={activityStyles.timerLabel}>Duration</label>
+                    <label className={activityStyles.timerLabel}>Duration {planChip}</label>
                     {!run.time_start ? (
                         <Input
                             unstyled
                             type="text"
                             className={activityStyles.timerInput}
                             aria-label="Circuit duration"
-                            placeholder="MM:SS"
+                            placeholder={planned ? `Plan ${planned}` : 'MM:SS'}
                             value=""
                             readOnly
                             onClick={(event) => event.stopPropagation()}

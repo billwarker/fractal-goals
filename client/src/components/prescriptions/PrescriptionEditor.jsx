@@ -10,6 +10,7 @@ import {
     getPrescriptionColumns,
     withAddedSet,
     withFlatValue,
+    withPlannedDuration,
     withPrescriptionNotes,
     withPrescriptionTags,
     withRemovedSet,
@@ -23,6 +24,7 @@ import { planRowAlignKey } from '../../utils/programDaysView';
 import { normalizeMetricValueForStorage } from '../../utils/sessionActivityMetrics';
 import { formatPlannedValue } from '../../utils/sessionPrescription';
 import PlanActivitySummary from './PlanActivitySummary';
+import PlanDurationField from './PlanDurationField';
 import PlanDeltaChip from './PlanDeltaChip';
 import PlanNoteComposer from './PlanNoteComposer';
 import PlanTagEditor from './PlanTagEditor';
@@ -73,6 +75,8 @@ export default function PrescriptionEditor({
     allowTags = true,
     // False hides the note composer and notes (a quick session logs no notes).
     allowNotes = true,
+    // False hides the duration (a quick session has no timers).
+    allowDuration = true,
     readOnly = false,
     valueKind = 'planned',
     emptyText = null,
@@ -155,7 +159,7 @@ export default function PrescriptionEditor({
     const showActivityNote = allowNotes && Boolean(value?.notes) && !(active && !readOnly && selectedIndex == null);
     const groupLabel = `${valueKind === 'logged' ? 'Logged' : 'Planned'} ${hasSets ? 'sets' : 'values'}`;
 
-    const hasContent = Boolean(value?.metrics?.length || sets.length || value?.notes || activityTagIds.length);
+    const hasContent = Boolean(value?.metrics?.length || sets.length || value?.duration_seconds || value?.notes || activityTagIds.length);
     if (readOnly && emptyText && !hasContent) {
         return <p className={styles.plannedNote}>{emptyText}</p>;
     }
@@ -170,6 +174,20 @@ export default function PrescriptionEditor({
                     {activityTagsControl}
                     {showActivityNote ? <p className={styles.plannedNote}>{value.notes}</p> : null}
                 </div>
+            ) : null}
+            {allowDuration ? (
+                <PlanDurationField
+                    name={name}
+                    seconds={value?.duration_seconds}
+                    previousSeconds={previous?.duration_seconds}
+                    onChange={(seconds) => onChange(withPlannedDuration(value, seconds))}
+                    idPrefix={idPrefix}
+                    valueKind={valueKind}
+                    disabled={disabled}
+                    readOnly={readOnly}
+                    compared={comparison}
+                    alignKey={planRowAlignKey(alignKey, 'duration')}
+                />
             ) : null}
             {columns.length > 0 && hasSets && (
                 <div

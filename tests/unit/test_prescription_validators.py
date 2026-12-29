@@ -6,6 +6,7 @@ from validators import validate_session_template_data
 from validators.prescriptions import (
     MAX_PRESCRIPTION_NOTE_LENGTH,
     MAX_PRESCRIPTION_SETS,
+    validate_circuit_prescription,
     validate_prescription,
 )
 
@@ -175,3 +176,17 @@ def test_circuit_plans_carry_run_round_and_member_tags():
         validate_circuit_prescription({'rounds': [{'slots': [{'slot_id': 's', 'tags': [3]}]}]})
     with pytest.raises(ValueError, match=r'rounds\[0\]\.tags must be a list'):
         validate_circuit_prescription({'rounds': [{'tags': 'x'}]})
+
+
+@pytest.mark.parametrize('validate', [validate_prescription, validate_circuit_prescription])
+def test_a_planned_duration_is_a_plan_by_itself(validate):
+    assert validate({'duration_seconds': 1800}) == {'schema': 1, 'duration_seconds': 1800}
+    assert validate({'duration_seconds': 1800.0}) == {'schema': 1, 'duration_seconds': 1800}
+    assert validate({'duration_seconds': None}) is None
+
+
+@pytest.mark.parametrize('validate', [validate_prescription, validate_circuit_prescription])
+@pytest.mark.parametrize('duration', [0, -1, 86401, 1.5, True, '30m', float('inf'), float('nan')])
+def test_impossible_planned_durations_are_refused(validate, duration):
+    with pytest.raises(ValueError, match='duration_seconds'):
+        validate({'duration_seconds': duration})

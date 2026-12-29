@@ -113,6 +113,9 @@ public enum WebCSS {
         public enum content {
             public static let gap: CGFloat = 8
         }
+        public enum includePlan {
+            public static let gap: CGFloat = 4
+        }
         public enum inlineActions {
             public static let gap: CGFloat = 8
         }
@@ -130,6 +133,9 @@ public enum WebCSS {
             public static let gap: CGFloat = 4
         }
         public enum optionHeader {
+            public static let gap: CGFloat = 8
+        }
+        public enum optionTitleRow {
             public static let gap: CGFloat = 8
         }
     }

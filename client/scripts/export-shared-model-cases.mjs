@@ -25,11 +25,18 @@ import { checking, writeFixture } from './lib/fixtureWriter.mjs';
 
 import { evaluatePlannedMetric, getPlannedValue } from '../src/utils/sessionPrescription.js';
 import {
+    formatPlannedDuration,
+    normalizeCircuitPrescription,
     normalizePrescription,
     summarizePrescription,
+    withAddedRound,
     withAddedSet,
+    withCircuitDuration,
+    withCircuitRoundValue,
     withFlatValue,
+    withPlannedDuration,
     withPrescriptionNotes,
+    withRemovedRound,
     withRemovedSet,
     withSetValue,
 } from '../src/utils/prescriptionModel.js';
@@ -63,11 +70,30 @@ step('withAddedSet:repeats the last', { schema: 1, sets: [{ metrics: [{ metric_i
 step('withRemovedSet:first', { schema: 1, sets: [{ metrics: [], notes: 'a' }, { metrics: [{ metric_id: 'm', split_id: null, value: 1 }], notes: null }] },
     (input) => withRemovedSet(input, 0));
 step('withNotes:notes', null, (input) => withPrescriptionNotes(input, 'Keep it light'));
+step('normalize:a duration alone is a plan', { schema: 1, duration_seconds: 1800 }, normalizePrescription);
+step('normalize:drops a duration out of range', { schema: 1, notes: 'n', duration_seconds: 0 }, normalizePrescription);
+step('withDuration:keeps the sets', { schema: 1, sets: [{ metrics: [], notes: null }] }, (input) => withPlannedDuration(input, 5400));
+// A circuit's rounds hold `slots`: what the server stores and every platform reads.
+const plannedRound = {
+    slots: [{ slot_id: 's', metrics: [{ metric_id: 'm', split_id: null, value: 3 }], tags: ['t'] }], notes: 'x', tags: ['r'],
+};
+step('normalizeCircuit:drops empty slots', { schema: 1, rounds: [{ slots: [{ slot_id: 's', metrics: [] }], notes: ' ' }] }, normalizeCircuitPrescription);
+step('withCircuitRoundValue:first value', { schema: 1, rounds: [{ slots: [], notes: null }] },
+    (input) => withCircuitRoundValue(input, 0, 's', 'm', null, 8));
+step('withCircuitRoundValue:keeps the slot tags', { schema: 1, rounds: [plannedRound] },
+    (input) => withCircuitRoundValue(input, 0, 's', 'm', null, 8));
+step('withAddedRound:repeats values, not tags or notes', { schema: 1, rounds: [plannedRound] }, withAddedRound);
+step('withAddedRound:first', null, withAddedRound);
+step('withRemovedRound:first', { schema: 1, duration_seconds: 600, rounds: [plannedRound] }, (input) => withRemovedRound(input, 0));
+step('withCircuitDuration:keeps the rounds', { schema: 1, rounds: [plannedRound] }, (input) => withCircuitDuration(input, 5400));
+const durations = [0, 45, 60, 1800, 1847, 5400, 86400].map((seconds) => ({ seconds, output: formatPlannedDuration(seconds) }));
 const summaries = [
     null,
     { schema: 1, sets: [{ metrics: [] }, { metrics: [] }, { metrics: [] }] },
     { schema: 1, metrics: [{ metric_id: 'm', split_id: null, value: 1 }, { metric_id: 'n', split_id: null, value: 2 }], notes: 'n' },
     { schema: 1, sets: [{ metrics: [], notes: 'one' }], tags: ['t'] },
+    { schema: 1, duration_seconds: 1800, sets: [{ metrics: [] }] },
+    { schema: 1, duration_seconds: 5400, rounds: [plannedRound, plannedRound] },
 ].map((input) => ({ input, output: summarizePrescription(input) }));
 const plan = { schema: 1, sets: [{ metrics: [{ metric_id: 'm', split_id: null, value: 10 }] }], metrics: [{ metric_id: 'f', split_id: null, value: 4 }] };
 const planned = [
@@ -81,7 +107,7 @@ const evaluations = [
     planned: plannedValue, actual, higher_is_better: higherIsBetter,
     output: evaluatePlannedMetric({ planned: plannedValue, actual, higherIsBetter }),
 }));
-write('prescription_cases.json', { steps: prescription, summaries, planned, evaluations });
+write('prescription_cases.json', { steps: prescription, durations, summaries, planned, evaluations });
 
 // Goal condition series.
 const set = (values, extra = {}) => ({

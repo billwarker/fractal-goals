@@ -169,6 +169,7 @@ from .telemetry import (
 from .templates import (
     SessionTemplateCreateSchema,
     SessionTemplateFromSessionSchema,
+    SessionTemplateOverwriteSchema,
     SessionTemplateUpdateSchema,
 )
 from .circuits import (
@@ -289,6 +290,7 @@ __all__ = [
     "SessionGoalScopePreviewSchema",
     "SessionTemplateCreateSchema",
     "SessionTemplateFromSessionSchema",
+    "SessionTemplateOverwriteSchema",
     "SessionTemplateUpdateSchema",
     "SessionUpdateSchema",
     "SessionUpdateRequestSchema",

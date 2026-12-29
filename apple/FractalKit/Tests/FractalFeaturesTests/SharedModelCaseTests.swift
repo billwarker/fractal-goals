@@ -144,6 +144,11 @@ struct SharedModelCaseTests {
             case "withAddedSet": Prescription.withAddedSet(input)
             case "withRemovedSet": Prescription.withRemovedSet(input, at: 0)
             case "withNotes": Prescription.withNotes(input, "Keep it light")
+            case "normalizeCircuit": Prescription.normalize(input)
+            case "withDuration", "withCircuitDuration": Prescription.withDuration(input, 5400)
+            case "withCircuitRoundValue": Prescription.withCircuitRoundValue(input, round: 0, slotId: "s", metricId: "m", splitId: nil, to: 8)
+            case "withAddedRound": Prescription.withAddedRound(input)
+            case "withRemovedRound": Prescription.withRemovedRound(input, at: 0)
             default: nil
             }
             var expected = Self.optional(step["output"])
@@ -153,6 +158,9 @@ struct SharedModelCaseTests {
                 expected = .object(object)
             }
             #expect(output == expected, "\(step["name"]?.string ?? "")")
+        }
+        for item in cases["durations"]?.array ?? [] {
+            #expect(Prescription.durationText(item["seconds"]?.number) == item["output"]?.string)
         }
         for item in cases["summaries"]?.array ?? [] {
             #expect(Prescription.summary(Self.optional(item["input"])) == item["output"]?.string)

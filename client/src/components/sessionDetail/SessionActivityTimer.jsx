@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import useIsMobile from '../../hooks/useIsMobile';
 import { formatForInput, localToISO, validateTimerRange } from '../../utils/dateUtils';
+import { formatPlannedDuration } from '../../utils/prescriptionModel';
 import { formatDuration } from '../../utils/sessionActivityMetrics';
 import { PlayIcon, ResetIcon } from '../atoms/AppIcons';
 import Button from '../atoms/Button';
@@ -13,6 +14,7 @@ import {
     SessionItemTimerControls,
     SessionItemTimerMeta,
 } from './SessionItemCardPrimitives';
+import PlannedValueChip from './PlannedValueChip';
 import SessionTimerRow from './SessionTimerRow';
 import TimerConflictAction, { startTimerWithConflict } from './TimerConflictAction';
 import useRelativeTimeAdjustment from './useRelativeTimeAdjustment';
@@ -160,8 +162,10 @@ export default function SessionActivityTimer({
             onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }}
         />,
     );
-    // What the activity usually takes; with no history, an example of what to type.
-    const averageHint = averageDuration ? `Avg ${averageDuration.label}` : '';
+    // What the plan says it should take, else what it usually takes; with neither, an example of what to type.
+    const planned = formatPlannedDuration(exercise.prescription?.duration_seconds);
+    const durationHint = planned ? `Plan ${planned}` : averageDuration ? `Avg ${averageDuration.label}` : '';
+    const planChip = planned && exercise.time_start ? <PlannedValueChip label={planned} /> : null;
     const completeLabel = <><CompletionCheckIcon checked size={12} /><span>Complete</span></>;
     const timeError = timeInputErrors.start || timeInputErrors.stop;
 
@@ -186,7 +190,7 @@ export default function SessionActivityTimer({
                         <Input
                             unstyled
                             type="text"
-                            placeholder={averageHint || 'Target 30m'}
+                            placeholder={durationHint || 'Target 30m'}
                             aria-label="Target duration"
                             value={targetDurationInput}
                             onChange={handleTargetDurationChange}
@@ -199,6 +203,7 @@ export default function SessionActivityTimer({
                         <div className={rowStyles.error} role="alert">{targetDurationError}</div>
                     )}
                     {countdownPreview && <div className={rowStyles.hint}>{countdownPreview}</div>}
+                    {planChip}
                     {timeError && <div className={rowStyles.error} role="alert">{timeError}</div>}
                     {renderTimePanel('start')}
                     {isDone && renderTimePanel('stop')}
@@ -265,7 +270,7 @@ export default function SessionActivityTimer({
                                     <Input
                                         unstyled
                                         type="text"
-                                        placeholder={averageHint || '30m'}
+                                        placeholder={durationHint || '30m'}
                                         aria-label="Target duration"
                                         value={targetDurationInput}
                                         onChange={handleTargetDurationChange}
@@ -282,7 +287,7 @@ export default function SessionActivityTimer({
                                 </>
                             ) : (
                                 <>
-                                    <label className={styles.timerLabel}>{isCountingDown ? 'Remaining' : 'Duration'}</label>
+                                    <label className={styles.timerLabel}>{isCountingDown ? 'Remaining' : 'Duration'} {planChip}</label>
                                     <div
                                         className={[
                                             styles.durationDisplay,

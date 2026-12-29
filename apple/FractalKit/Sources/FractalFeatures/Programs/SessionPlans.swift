@@ -2,10 +2,12 @@ import FractalAPI
 import Foundation
 
 /// client/src/utils/prescriptionModel.js: planned values on a plan item, as
-/// `{ schema: 1, notes?, tags?, metrics?: Entry[], sets?: { metrics: Entry[], notes?, tags? }[] }`
-/// with `Entry = { metric_id, split_id, value }`. Empty parts drop away; nothing planned is nil.
+/// `{ schema: 1, notes?, tags?, duration_seconds?, metrics?: Entry[], sets?: { metrics: Entry[], notes?, tags? }[] }`
+/// with `Entry = { metric_id, split_id, value }`; a circuit has `rounds?: { slots: { slot_id, metrics, tags? }[], notes?, tags? }[]`. Empty parts drop away; nothing planned is nil.
 public enum Prescription {
     public static let maxSets = 50
+    public static let maxRounds = 100
+    public static let maxDurationSeconds: Double = 24 * 60 * 60
 
     static func clean(_ note: JSONValue?) -> JSONValue? {
         guard let text = note?.string?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
@@ -28,12 +30,27 @@ public enum Prescription {
             if !setTags.isEmpty { row["tags"] = .array(setTags) }
             return .object(row)
         }
-        let rounds = value["rounds"]?.array ?? []
+        let rounds: [JSONValue] = (value["rounds"]?.array ?? []).map { round in
+            var row: [String: JSONValue] = ["notes": clean(round["notes"]) ?? .null]
+            row["slots"] = .array((round["slots"]?.array ?? []).compactMap { slot in
+                let slotTags = cleanTags(slot["tags"])
+                let metrics = slot["metrics"]?.array ?? []
+                if metrics.isEmpty && slotTags.isEmpty { return nil }
+                var object: [String: JSONValue] = ["slot_id": slot["slot_id"] ?? .null, "metrics": .array(metrics)]
+                if !slotTags.isEmpty { object["tags"] = .array(slotTags) }
+                return .object(object)
+            })
+            let roundTags = cleanTags(round["tags"])
+            if !roundTags.isEmpty { row["tags"] = .array(roundTags) }
+            return .object(row)
+        }
+        let duration = value["duration_seconds"]?.number.map { $0.rounded() }.flatMap { (1...maxDurationSeconds).contains($0) ? $0 : nil }
         let metrics = value["metrics"]?.array ?? []
-        if notes == nil && tags.isEmpty && sets.isEmpty && rounds.isEmpty && metrics.isEmpty { return nil }
+        if notes == nil && tags.isEmpty && duration == nil && sets.isEmpty && rounds.isEmpty && metrics.isEmpty { return nil }
         var result: [String: JSONValue] = ["schema": 1]
         if let notes { result["notes"] = notes }
         if !tags.isEmpty { result["tags"] = .array(tags) }
+        if let duration { result["duration_seconds"] = .number(duration) }
         if !rounds.isEmpty { result["rounds"] = .array(rounds) }
         if !sets.isEmpty { result["sets"] = .array(sets) } else if !metrics.isEmpty { result["metrics"] = .array(metrics) }
         return .object(result)
@@ -48,11 +65,28 @@ public enum Prescription {
         return found["value"]?.number ?? found["value"]?.string.flatMap { Double($0.trimmingCharacters(in: .whitespaces)) }
     }
 
+    /// withAddedRound: a new round repeating the last one's values, not its tags or notes.
     public static func withAddedRound(_ value: JSONValue?) -> JSONValue? {
         var rounds = value?["rounds"]?.array ?? []
-        guard rounds.count < 20 else { return value }
-        rounds.append(rounds.last ?? ["activities": [], "notes": .null])
+        guard rounds.count < maxRounds else { return value }
+        let slots = (rounds.last?["slots"]?.array ?? []).map { slot -> JSONValue in
+            ["slot_id": slot["slot_id"] ?? .null, "metrics": slot["metrics"] ?? []]
+        }
+        rounds.append(["slots": .array(slots), "notes": .null])
         return with(value, "rounds", .array(rounds))
+    }
+
+    /// withPlannedDuration and withCircuitDuration: how long it should take, in seconds; nil clears it.
+    public static func withDuration(_ value: JSONValue?, _ seconds: Double?) -> JSONValue? {
+        with(value, "duration_seconds", seconds.map(JSONValue.number) ?? .null)
+    }
+
+    /// formatPlannedDuration: as it is typed ("30m", "1h30m", "45s"), or "" without one.
+    public static func durationText(_ seconds: Double?) -> String {
+        guard let seconds, seconds.rounded() > 0 else { return "" }
+        let total = Int(seconds.rounded())
+        return [(total / 3600, "h"), (total % 3600 / 60, "m"), (total % 60, "s")]
+            .filter { $0.0 > 0 }.map { "\($0.0)\($0.1)" }.joined()
     }
 
     public static func withRemovedRound(_ value: JSONValue?, at index: Int) -> JSONValue? {
@@ -61,21 +95,15 @@ public enum Prescription {
 
     public static func withCircuitRoundValue(_ value: JSONValue?, round index: Int, slotId: String, metricId: String, splitId: String?, to number: Double?) -> JSONValue? {
         var rounds = value?["rounds"]?.array ?? []
-        while rounds.count <= index { rounds.append(["activities": []]) }
-        var roundObj = rounds[index].object ?? ["activities": []]
-        var activities = roundObj["activities"]?.array ?? []
-        if let actIdx = activities.firstIndex(where: { $0["slot_id"]?.string == slotId }) {
-            var actObj = activities[actIdx].object ?? ["slot_id": .string(slotId)]
-            actObj["metrics"] = .array(setting(actObj["metrics"]?.array ?? [], metricId: metricId, splitId: splitId, value: number))
-            activities[actIdx] = .object(actObj)
-        } else if number != nil {
-            activities.append([
-                "slot_id": .string(slotId),
-                "metrics": .array(setting([], metricId: metricId, splitId: splitId, value: number)),
-            ])
-        }
-        roundObj["activities"] = .array(activities)
-        rounds[index] = .object(roundObj)
+        while rounds.count <= index { rounds.append(["slots": []]) }
+        var round = rounds[index].object ?? [:]
+        var slots = round["slots"]?.array ?? []
+        let place = slots.firstIndex { $0["slot_id"]?.string == slotId }
+        var slot = place.flatMap { slots[$0].object } ?? ["slot_id": .string(slotId)]
+        slot["metrics"] = .array(setting(slot["metrics"]?.array ?? [], metricId: metricId, splitId: splitId, value: number))
+        if let place { slots[place] = .object(slot) } else { slots.append(.object(slot)) }
+        round["slots"] = .array(slots)
+        rounds[index] = .object(round)
         return with(value, "rounds", .array(rounds))
     }
 
@@ -165,15 +193,19 @@ public enum Prescription {
         return rounded.rounded() == rounded ? String(Int(rounded)) : String(rounded)
     }
 
-    /// summarizePrescription: "3 sets", "2 values · notes".
+    /// summarizePrescription: "3 sets · 30m", "2 values · notes".
     public static func summary(_ value: JSONValue?) -> String {
         guard let value else { return "" }
         var parts: [String] = []
         if let rounds = value["rounds"]?.array, !rounds.isEmpty { parts.append("\(rounds.count) round\(rounds.count == 1 ? "" : "s")") }
         else if let sets = value["sets"]?.array, !sets.isEmpty { parts.append("\(sets.count) set\(sets.count == 1 ? "" : "s")") }
         else if let metrics = value["metrics"]?.array, !metrics.isEmpty { parts.append("\(metrics.count) value\(metrics.count == 1 ? "" : "s")") }
-        if value["notes"].present != nil || (value["sets"]?.array ?? []).contains(where: { $0["notes"]?.string != nil }) { parts.append("notes") }
-        if !(value["tags"]?.array ?? []).isEmpty { parts.append("tags") }
+        let duration = durationText(value["duration_seconds"]?.number)
+        if !duration.isEmpty { parts.append(duration) }
+        let rows = (value["sets"]?.array ?? []) + (value["rounds"]?.array ?? [])
+        if value["notes"].present != nil || rows.contains(where: { $0["notes"]?.string != nil }) { parts.append("notes") }
+        let tagged = rows.flatMap { [$0] + ($0["slots"]?.array ?? []) }
+        if ([value] + tagged).contains(where: { !($0["tags"]?.array ?? []).isEmpty }) { parts.append("tags") }
         return parts.joined(separator: " · ")
     }
 }

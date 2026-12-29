@@ -138,15 +138,19 @@ struct CircuitRunCard: View {
         case "paused": .paused
         default: .done
         }
-        return SessionTimerRow(phase: phase, start: run["time_start"]?.string.flatMap(SessionCardContent.parseDate),
-                               stop: run["time_stop"]?.string.flatMap(SessionCardContent.parseDate),
-                               reference: model.sessionStart, timeZone: model.timeZone,
-                               duration: { (SessionTime.clock(model.seconds(run: run, at: $0)), false) },
-                               entity: "circuit", disabled: disabled,
-                               onStart: { run_ { try await model.circuit(id, .start); Haptics.action() } },
-                               onReset: { run_ { try await model.circuit(id, .reset); Haptics.action() } },
-                               onComplete: { run_ { try await model.circuit(id, .complete); Haptics.add() } }) {
-            FGText("Not started", size: .md, tone: .muted).timerField()
+        let planned = Prescription.durationText(run["prescription"]?["duration_seconds"]?.number)
+        return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+            SessionTimerRow(phase: phase, start: run["time_start"]?.string.flatMap(SessionCardContent.parseDate),
+                            stop: run["time_stop"]?.string.flatMap(SessionCardContent.parseDate),
+                            reference: model.sessionStart, timeZone: model.timeZone,
+                            duration: { (SessionTime.clock(model.seconds(run: run, at: $0)), false) },
+                            entity: "circuit", disabled: disabled,
+                            onStart: { run_ { try await model.circuit(id, .start); Haptics.action() } },
+                            onReset: { run_ { try await model.circuit(id, .reset); Haptics.action() } },
+                            onComplete: { run_ { try await model.circuit(id, .complete); Haptics.add() } }) {
+                FGText(planned.isEmpty ? "Not started" : "Plan \(planned)", size: .md, tone: .muted).timerField()
+            }
+            if phase != .idle && !planned.isEmpty { PlannedDurationHint(planned: planned) }
         }
     }
 

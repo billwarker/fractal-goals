@@ -12,6 +12,7 @@ import {
     getEntryValue,
     getPrescriptionColumns,
     withAddedRound,
+    withCircuitDuration,
     withCircuitNotes,
     withCircuitRoundValue,
     withCircuitSlotTags,
@@ -25,6 +26,7 @@ import { compareCircuitSlot } from '../../utils/planComparison';
 import { planRowAlignKey } from '../../utils/programDaysView';
 import { normalizeMetricValueForStorage } from '../../utils/sessionActivityMetrics';
 import { formatPlannedValue } from '../../utils/sessionPrescription';
+import PlanDurationField from './PlanDurationField';
 import PlanDeltaChip from './PlanDeltaChip';
 import PlanNoteComposer from './PlanNoteComposer';
 import PlanTagEditor from './PlanTagEditor';
@@ -133,6 +135,18 @@ export default function CircuitPrescriptionEditor({
                     className={styles.itemMeta}
                 />
             ) : null}
+            <PlanDurationField
+                name={name}
+                seconds={value?.duration_seconds}
+                previousSeconds={previous?.duration_seconds}
+                onChange={(seconds) => onChange(withCircuitDuration(value, seconds))}
+                idPrefix={idPrefix}
+                valueKind={valueKind}
+                disabled={disabled}
+                readOnly={readOnly}
+                compared={comparison}
+                alignKey={planRowAlignKey(alignKey, 'duration')}
+            />
             <div
                 className={styles.rounds}
                 role="group"

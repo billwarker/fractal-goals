@@ -296,6 +296,11 @@
     line-height: 1.2;
 }
 
+/* "(plan 30m)" beside a label reads as it does beside a metric. */
+.timerLabel > * {
+    text-transform: none;
+}
+
 .timerLabelRow {
     display: flex;
     align-items: center;

@@ -331,11 +331,8 @@ struct TemplateBuilderSheet: View {
                             FGIcon(WebIcons.editPencil, size: TemplateWeb.sectionActionIcon)
                         }
                         .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: TemplateWeb.sectionActionSize)).accessibilityLabel("Edit section \(section.name)")
-                        // The web's ↑ and ↓: DM Sans has no arrows, so the browser draws them in the system font.
-                        Button { draft.moveSection(index, up: true); Haptics.tick() } label: { Text("↑").font(.system(size: TemplateWeb.sectionActionArrow, weight: .medium)) }
-                            .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: TemplateWeb.sectionActionSize)).disabled(index == 0).accessibilityLabel("Move section \(section.name) up")
-                        Button { draft.moveSection(index, up: false); Haptics.tick() } label: { Text("↓").font(.system(size: TemplateWeb.sectionActionArrow, weight: .medium)) }
-                            .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: TemplateWeb.sectionActionSize)).disabled(index == draft.sections.count - 1).accessibilityLabel("Move section \(section.name) down")
+                        FGReorderButtons(labels: ("Move section \(section.name) up", "Move section \(section.name) down"), isFirst: index == 0,
+                                         isLast: index == draft.sections.count - 1, dimension: TemplateWeb.sectionActionSize) { draft.moveSection(index, up: $0 < 0) }
                         Button { draft.sections.remove(at: index); Haptics.remove() } label: { FGIcon(WebIcons.trash, size: TemplateWeb.sectionActionIcon) }
                             .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: TemplateWeb.sectionActionSize)).accessibilityLabel("Remove section")
                     }
@@ -425,26 +422,8 @@ struct TemplateBuilderSheet: View {
                             .buttonStyle(BareButtonStyle())
                             .fixedSize(horizontal: true, vertical: false)
                         }
-                        Button { draft.moveItem(section: index, item: itemIndex, up: true); Haptics.tick() } label: {
-                            FGText("↑", size: .xs, tone: .secondary)
-                                .frame(width: TemplateWeb.sectionActionSize, height: TemplateWeb.sectionActionSize)
-                                .background(upDisabled ? AnyShapeStyle(Color.clear) : AnyShapeStyle(ThemeColor("color-bg-surface")),
-                                            in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
-                                    .strokeBorder(upDisabled ? AnyShapeStyle(Color.clear) : AnyShapeStyle(Palette.border), lineWidth: TemplateWeb.hairline))
-                                .opacity(upDisabled ? TemplateWeb.miniMoveDisabledOpacity : 1)
-                        }
-                        .buttonStyle(BareButtonStyle()).disabled(upDisabled).accessibilityLabel("Move \(name) up")
-                        Button { draft.moveItem(section: index, item: itemIndex, up: false); Haptics.tick() } label: {
-                            FGText("↓", size: .xs, tone: .secondary)
-                                .frame(width: TemplateWeb.sectionActionSize, height: TemplateWeb.sectionActionSize)
-                                .background(downDisabled ? AnyShapeStyle(Color.clear) : AnyShapeStyle(ThemeColor("color-bg-surface")),
-                                            in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                                .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
-                                    .strokeBorder(downDisabled ? AnyShapeStyle(Color.clear) : AnyShapeStyle(Palette.border), lineWidth: TemplateWeb.hairline))
-                                .opacity(downDisabled ? TemplateWeb.miniMoveDisabledOpacity : 1)
-                        }
-                        .buttonStyle(BareButtonStyle()).disabled(downDisabled).accessibilityLabel("Move \(name) down")
+                        FGReorderButtons(labels: ("Move \(name) up", "Move \(name) down"), isFirst: upDisabled, isLast: downDisabled,
+                                         dimension: TemplateWeb.sectionActionSize) { draft.moveItem(section: index, item: itemIndex, up: $0 < 0) }
                         Button { draft.sections[index].items.remove(at: itemIndex); Haptics.remove() } label: {
                             FGIcon(WebIcons.close, size: TemplateWeb.itemRemoveIcon)
                         }
@@ -574,11 +553,9 @@ private enum TemplateWeb {
     static let sectionRadius: CGFloat = 6 // web: client/src/components/modals/TemplateBuilderModal.module.css .sectionCard
     static let activitiesListTop: CGFloat = 6 // web: client/src/components/modals/TemplateBuilderModal.module.css .activitiesList
     static let activityItemPadY: CGFloat = 10 // web: client/src/components/modals/TemplateBuilderModal.module.css .activityItem
-    static let miniMoveDisabledOpacity: Double = 0.3 // web: client/src/components/modals/TemplateBuilderModal.module.css .miniMoveBtn:disabled
     static let itemRemoveIcon: CGFloat = 12 // web: client/src/components/modals/TemplateBuilderModal.jsx CloseIcon
     static let sectionActionSize: CGFloat = 28 // web: client/src/components/modals/TemplateBuilderModal.module.css .sectionActionButton
     static let sectionActionIcon: CGFloat = 13 // web: client/src/components/modals/TemplateBuilderModal.jsx EditPencilIcon/TrashIcon
-    static let sectionActionArrow: CGFloat = 12 // web: client/src/components/modals/TemplateBuilderModal.module.css .sectionActionButton (--font-size-xs)
     static let addPromptPadX: CGFloat = 10 // web: client/src/components/modals/TemplateBuilderModal.module.css .addActivityPrompt
     static let planActiveTint: Double = 12 // web: client/src/components/atoms/Button.module.css .secondary[aria-expanded=true]
 }

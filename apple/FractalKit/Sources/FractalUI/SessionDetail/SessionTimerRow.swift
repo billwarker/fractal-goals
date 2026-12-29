@@ -155,3 +155,14 @@ extension View {
             .contentShape(shape)
     }
 }
+
+/// PlannedValueChip under a started timer: "(plan 30m)". A reference only; nothing ends by itself.
+/// @web sessionDetail/PlannedValueChip
+struct PlannedDurationHint: View {
+    let planned: String
+
+    var body: some View {
+        FGText("(plan \(planned))", size: .sm, tone: .muted, weight: .semibold)
+            .accessibilityLabel("Planned \(planned)")
+    }
+}

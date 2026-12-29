@@ -316,6 +316,7 @@ struct SessionActivityCard: View {
     private var timer: some View {
         let start = instance["time_start"]?.string.flatMap(SessionCardContent.parseDate)
         let stop = instance["time_stop"]?.string.flatMap(SessionCardContent.parseDate)
+        let planned = Prescription.durationText(instance["prescription"]?["duration_seconds"]?.number)
         return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             SessionTimerRow(phase: done ? .done : started ? .running : .idle, start: start, stop: stop,
                             reference: model.sessionStart, timeZone: model.timeZone,
@@ -332,13 +333,14 @@ struct SessionActivityCard: View {
                             },
                             onStart: begin, onReset: reset,
                             onComplete: { run { try await model.complete(id); Haptics.add() } }) {
-                // What the activity usually takes; with no history, an example of what to type.
-                TextField(model.average(for: instance).map { "Avg \($0)" } ?? "Target 30m", text: $target)
+                // What the plan says it should take, else what it usually takes; with neither, an example of what to type.
+                TextField(planned.isEmpty ? model.average(for: instance).map { "Avg \($0)" } ?? "Target 30m" : "Plan \(planned)", text: $target)
                     .font(Metric.font(size: WebCSS.SessionTimerRow.input.fontSize))
                     .timerField(invalid: targetError != nil)
                     .onChange(of: target) { targetError = nil }
                     .accessibilityLabel("Target duration")
             }
+            if started && !planned.isEmpty { PlannedDurationHint(planned: planned) }
             if !started {
                 if let targetError {
                     Text(targetError).font(Metric.font("xs")).foregroundStyle(Palette.danger)

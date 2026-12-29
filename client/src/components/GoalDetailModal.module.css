@@ -1060,9 +1060,10 @@
     gap: var(--spacing-2xs);
 }
 
-.sequenceStepActions button {
-    min-width: 26px;
-    min-height: 26px;
+.sequenceStepActions > button {
+    width: 28px;
+    height: 28px;
+    padding: 0;
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     background: transparent;
@@ -1070,9 +1071,16 @@
     cursor: pointer;
 }
 
-.sequenceStepActions button:disabled {
-    opacity: 0.4;
+.sequenceStepActions > button:disabled {
+    opacity: 0.5;
     cursor: default;
+}
+
+@media (pointer: coarse) {
+    .sequenceStepActions > button {
+        width: 36px;
+        height: 36px;
+    }
 }
 
 .sequenceAdd {

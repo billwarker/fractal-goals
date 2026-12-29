@@ -1185,9 +1185,32 @@ extension SessionDetailModel {
 
 extension SessionDetailModel {
     /// Save as Template (POST …/create-template), a direct request on the web too.
-    public func saveAsTemplate(_ name: String) async throws {
-        _ = try await OnlineAction.send(app, "POST", "\(rootId)/sessions/\(sessionId)/create-template",
-                                        body: ["name": .string(name.trimmingCharacters(in: .whitespaces))])
+    public func saveAsTemplate(_ name: String, includePlan: Bool) async throws {
+        try await sendUnsavedEdits()
+        _ = try await OnlineAction.send(app, "POST", "\(rootId)/sessions/\(sessionId)/create-template", body: [
+            "name": .string(name.trimmingCharacters(in: .whitespaces)), "include_plan": .bool(includePlan),
+        ])
+    }
+
+    /// The fractal's templates, to find the one this session was made from.
+    public func makeTemplates() -> TemplatesModel { TemplatesModel(app: app, rootId: rootId) }
+
+    /// Update the session's template (POST …/overwrite-from-session): this session's activities replace the template's.
+    public func updateTemplate(_ template: JSONValue, includePlan: Bool) async throws {
+        guard let id = template["id"]?.string else { return }
+        try await sendUnsavedEdits()
+        _ = try await OnlineAction.send(app, "POST", "\(rootId)/session-templates/\(id)/overwrite-from-session", body: [
+            "session_id": .string(sessionId), "include_plan": .bool(includePlan),
+            "expected_revision": template["revision"] ?? 1,
+        ])
+    }
+
+    /// The server builds the template from its copy of the session, so that copy must be current.
+    private func sendUnsavedEdits() async throws {
+        await app.syncNow()
+        if try await app.account?.log.hasPending(scope: sessionId) == true {
+            throw OnlineAction.Failure(message: "This session’s latest changes are still syncing. Try again in a moment.", offline: false)
+        }
     }
 
     /// Duplicate (POST …/duplicate): only for a completed session while no other is in progress.

@@ -4,10 +4,11 @@ import models
 from sqlalchemy.exc import SQLAlchemyError
 from validators import (
     validate_request,
-    SessionTemplateCreateSchema, SessionTemplateUpdateSchema, SessionTemplateFromSessionSchema
+    SessionTemplateCreateSchema, SessionTemplateUpdateSchema, SessionTemplateFromSessionSchema,
+    SessionTemplateOverwriteSchema,
 )
 from blueprints.auth_api import token_required
-from blueprints.api_utils import error_body, get_db_session, parse_optional_pagination, internal_error
+from blueprints.api_utils import error_body, get_db_session, parse_optional_pagination, internal_error, service_call
 from services.serializers import serialize_session_template
 from services.template_service import TemplateService
 from blueprints.client_ids import accepts_client_id
@@ -96,6 +97,7 @@ def create_template_from_session(current_user, root_id, session_id, validated_da
             session_id,
             validated_data['name'],
             current_user.id,
+            include_plan=bool(validated_data.get('include_plan')),
         )
         if error:
             return jsonify({"error": error}), status
@@ -107,6 +109,25 @@ def create_template_from_session(current_user, root_id, session_id, validated_da
         return internal_error(logger, "Template API request failed")
     finally:
         session.close()
+
+
+@templates_bp.route('/<root_id>/session-templates/<template_id>/overwrite-from-session', methods=['POST'])
+@token_required
+@validate_request(SessionTemplateOverwriteSchema)
+def overwrite_template_from_session(current_user, root_id, template_id, validated_data):
+    """Replace a template's sections and activities with a session's."""
+    def overwrite(session):
+        template, error, status = TemplateService(session).overwrite_template_from_session(
+            root_id,
+            template_id,
+            current_user.id,
+            session_id=validated_data['session_id'],
+            include_plan=bool(validated_data.get('include_plan')),
+            expected_revision=validated_data['expected_revision'],
+        )
+        return (None if error else serialize_session_template(template)), error, status
+
+    return service_call(overwrite, "Template API request failed")
 
 
 @templates_bp.route('/<root_id>/session-templates/<template_id>', methods=['PUT'])

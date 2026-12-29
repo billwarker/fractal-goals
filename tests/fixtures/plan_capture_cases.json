@@ -1,0 +1,98 @@
+{
+  "description": "Logged work and the plan it becomes: services/session_plan_capture.py and the web's Copy (loggedSessionPlan.js with planCopy.js). Hand-written; both suites run every case.",
+  "active_tags": ["heavy", "top", "amrap", "fast"],
+  "activities": [
+    {
+      "name": "sets with values, tags and recorded time; notes are left out",
+      "definition": {"id": "bench", "has_sets": true, "metrics": ["weight", "reps"], "splits": []},
+      "logged": {
+        "tags": [{"id": "heavy"}], "notes": "felt good", "duration_seconds": 1800, "metrics": [],
+        "sets": [
+          {"metrics": [{"metric_id": "weight", "split_id": null, "value": 100}, {"metric_id": "reps", "split_id": null, "value": 5}], "notes": "easy", "tags": [{"id": "top"}]},
+          {"metrics": [{"metric_id": "weight", "split_id": null, "value": 0}], "notes": null, "tags": []}
+        ]
+      },
+      "expected": {
+        "schema": 1, "tags": ["heavy"], "duration_seconds": 1800,
+        "sets": [
+          {"metrics": [{"metric_id": "weight", "split_id": null, "value": 100}, {"metric_id": "reps", "split_id": null, "value": 5}], "notes": null, "tags": ["top"]},
+          {"metrics": [{"metric_id": "weight", "split_id": null, "value": 0}], "notes": null}
+        ]
+      }
+    },
+    {
+      "name": "deleted metrics and archived tags are left out",
+      "definition": {"id": "bench", "has_sets": true, "metrics": ["weight"], "splits": []},
+      "logged": {
+        "tags": [{"id": "archived"}, {"id": "heavy"}], "notes": null, "duration_seconds": null, "metrics": [],
+        "sets": [{"metrics": [{"metric_id": "gone", "split_id": null, "value": 9}, {"metric_id": "weight", "split_id": null, "value": 80}], "notes": null, "tags": [{"id": "archived"}]}]
+      },
+      "expected": {
+        "schema": 1, "tags": ["heavy"],
+        "sets": [{"metrics": [{"metric_id": "weight", "split_id": null, "value": 80}], "notes": null}]
+      }
+    },
+    {
+      "name": "split values keep their side, and a value without one is left out",
+      "definition": {"id": "curl", "has_sets": true, "metrics": ["weight"], "splits": ["left", "right"]},
+      "logged": {
+        "tags": [], "notes": null, "duration_seconds": null, "metrics": [],
+        "sets": [{"metrics": [{"metric_id": "weight", "split_id": "left", "value": 12}, {"metric_id": "weight", "split_id": "right", "value": 10}, {"metric_id": "weight", "split_id": null, "value": 1}], "notes": null, "tags": []}]
+      },
+      "expected": {
+        "schema": 1,
+        "sets": [{"metrics": [{"metric_id": "weight", "split_id": "left", "value": 12}, {"metric_id": "weight", "split_id": "right", "value": 10}], "notes": null}]
+      }
+    },
+    {
+      "name": "an activity without sets",
+      "definition": {"id": "run", "has_sets": false, "metrics": ["distance"], "splits": []},
+      "logged": {"tags": [], "notes": null, "duration_seconds": 1500, "metrics": [{"metric_id": "distance", "split_id": null, "value": 5.2}], "sets": []},
+      "expected": {"schema": 1, "duration_seconds": 1500, "metrics": [{"metric_id": "distance", "split_id": null, "value": 5.2}]}
+    },
+    {
+      "name": "nothing recorded plans nothing",
+      "definition": {"id": "stretch", "has_sets": false, "metrics": [], "splits": []},
+      "logged": {"tags": [], "notes": "tight", "duration_seconds": 0, "metrics": [], "sets": []},
+      "expected": null
+    }
+  ],
+  "circuits": [
+    {
+      "name": "rounds by the circuit's own slots, without the ones it no longer has",
+      "slots": [
+        {"id": "slot-a", "definition": {"id": "a", "has_sets": true, "metrics": ["reps"], "splits": []}},
+        {"id": "slot-b", "definition": {"id": "b", "has_sets": false, "metrics": ["secs"], "splits": []}}
+      ],
+      "logged": {
+        "id": "run", "circuit_definition_id": "circ", "duration_seconds": 900,
+        "tags": [{"id": "scope-1", "definition_id": "amrap"}],
+        "slots": [
+          {"id": "run-a", "sort_order": 0, "source_slot_id": "slot-a", "activity_definition_id": "a"},
+          {"id": "run-b", "sort_order": 1, "source_slot_id": "slot-b", "activity_definition_id": "b"},
+          {"id": "run-c", "sort_order": 2, "source_slot_id": "removed", "activity_definition_id": "c"},
+          {"id": "run-d", "sort_order": 3, "source_slot_id": null, "activity_definition_id": "d"}
+        ],
+        "rounds": [
+          {"round_number": 1, "tags": [{"id": "scope-2", "definition_id": "fast"}, {"id": "scope-3", "definition_id": "archived"}], "members": [
+            {"circuit_run_slot_id": "run-a", "metrics": [{"metric_id": "reps", "split_id": null, "value": 12}]},
+            {"circuit_run_slot_id": "run-b", "metrics": [{"metric_id": "secs", "split_id": null, "value": 40}]},
+            {"circuit_run_slot_id": "run-c", "metrics": [{"metric_id": "reps", "split_id": null, "value": 3}]},
+            {"circuit_run_slot_id": "run-d", "metrics": [{"metric_id": "reps", "split_id": null, "value": 4}]}
+          ]},
+          {"round_number": 2, "tags": [], "members": []}
+        ]
+      },
+      "expected": {
+        "schema": 1, "tags": ["amrap"], "duration_seconds": 900,
+        "rounds": [
+          {"slots": [
+            {"slot_id": "slot-a", "metrics": [{"metric_id": "reps", "split_id": null, "value": 12}]},
+            {"slot_id": "slot-b", "metrics": [{"metric_id": "secs", "split_id": null, "value": 40}]}
+          ], "notes": null, "tags": ["fast"]},
+          {"slots": [], "notes": null}
+        ]
+      }
+    }
+  ]
+}

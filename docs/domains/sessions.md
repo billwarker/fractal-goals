@@ -20,7 +20,12 @@ in one transaction (1–20 activities matched by position, `session_data.session
 plan's components (`prescriptions/PlanItemRow`, `PrescriptionEditor` with `valueKind="logged"`,
 `PlanItemPicker`); repeating a recent one shows last time's values as the inputs' placeholders.
 See [Quick sessions rework](../../planning/quick-sessions-create-session-rework-2026-11.md). Session Detail offers duplication only for completed sessions after
-the shared active-session query confirms none is ongoing. The Sessions sidebar has no completion
+the shared active-session query confirms none is ongoing. Its options also save the session as a new
+template or over the template it was made from (`…/session-templates/<id>/overwrite-from-session`: `expected_revision`
+required; name, colour, section ids and matching `item_key`s stay). With `include_plan`,
+`services/session_plan_capture.py` turns what was recorded into planned values; anything not recorded
+keeps what it was planned with, and notes are never captured. Without it, an overwrite keeps the plans of
+items already there. Clients send the session's queued edits first, so both need a connection. The Sessions sidebar has no completion
 filter; legacy completion URL parameters do not constrain its list or heatmap.
 
 ## Activities, metrics and tags
@@ -53,7 +58,8 @@ circuit activities are instantiated; circuits added later attach their member go
 ## Prescriptions
 
 Template section items carry a stable `item_key` (never `id`, a legacy activity-id alias) and an
-optional `prescription`: planned values per set or per metric, activity and set notes, and planned
+optional `prescription`: planned values per set or per metric, a duration for the whole activity or
+circuit (`duration_seconds`), activity and set notes, and planned
 tags (`tags`: catalog tag ids on the activity and on each set) (`validators/prescriptions.py`
 owns shape; `services/prescriptions.py` checks that metrics and splits belong to the item's activity
 and respect metric bounds, and that tags are active tags of the fractal). Planned tags are
@@ -64,7 +70,8 @@ Circuit items may plan rounds and per-round slot values; the run starts with the
 snapshots the plan on `circuit_runs.prescription`.
 Planned set activities start with one empty `planned` set per planned set and are reference-only
 (no metric defaults). Plan editors live in `components/prescriptions/`, plan section helpers in
-`services/plan_sections.py`, and the session card's "(plan …)" hint in `utils/sessionPrescription.js`.
+`services/plan_sections.py`, and the session card's "(plan …)" hint in `utils/sessionPrescription.js`. A planned duration is a
+reference in the session's timer ("Plan 30m"): it never starts a countdown or completes anything.
 Plans never feed completion conditions.
 
 ## Timers and durations

@@ -44,11 +44,21 @@ class SessionTemplateFromSessionSchema(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     name: str = Field(..., min_length=1, max_length=MAX_NAME_LENGTH)
+    # Off by default so clients that predate plans keep saving the activity list only.
+    include_plan: bool = False
 
     @field_validator('name')
     @classmethod
     def sanitize_name(cls, v: str) -> str:
         return sanitize_string(v)
+
+
+class SessionTemplateOverwriteSchema(BaseModel):
+    """Schema for replacing a template's sections and activities with a session's."""
+    session_id: str = Field(..., min_length=1)
+    include_plan: bool = False
+    # The revision the user saw; a newer one is refused rather than overwritten.
+    expected_revision: int = Field(..., ge=1)
 
 
 class SessionTemplateUpdateSchema(BaseModel):

@@ -120,9 +120,9 @@
     outline-offset: 2px;
 }
 
-@media (max-width: 768px) {
+@media (pointer: coarse) {
     .planItemActions > button {
-        min-width: 44px;
-        min-height: 44px;
+        width: 36px;
+        height: 36px;
     }
 }

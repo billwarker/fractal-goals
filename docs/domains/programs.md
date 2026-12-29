@@ -66,7 +66,7 @@ coverage and streak evaluation.
 
 **Dated session plans.** `program_session_plans` (`services/program_session_plans.py`) holds one plan per
 program day, template, and date. Plans are virtual until saved (an unplanned occurrence *is* the
-template), save with `row_version` (409 on conflict), never get rewritten by template edits, and are
+template), save with `row_version` (409 on conflict), never get rewritten by template edits (including a template overwritten from a session), and are
 materialized into a session's transaction when chosen in Create Session
 (`sessions.program_session_plan_id`). Create Session also lists previous days and plans; a session started
 from one happens today and never credits the past date.

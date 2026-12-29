@@ -79,24 +79,24 @@
     },
     {
       "component": "goalDetail/InlineActivityBuilderModal",
-      "webHash": "acc9c900e01961ed",
+      "webHash": "b7fb69a466181912",
       "kind": "no-visible-change",
-      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, which holds the create flow and footer styles.",
-      "addedOn": "2026-12-21"
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
+      "addedOn": "2026-12-29"
     },
     {
       "component": "goals/GoalConvertSubView",
-      "webHash": "4d3b6e7d7d323a00",
+      "webHash": "2b8c9413f652d3d9",
       "kind": "no-visible-change",
-      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, which holds the create flow and footer styles.",
-      "addedOn": "2026-12-21"
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
+      "addedOn": "2026-12-29"
     },
     {
       "component": "goals/GoalViewMode",
-      "webHash": "16ace9a333ebcb41",
+      "webHash": "cf6f848f7120271a",
       "kind": "no-visible-change",
-      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, which holds the create flow and footer styles.",
-      "addedOn": "2026-12-21"
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
+      "addedOn": "2026-12-29"
     },
     {
       "component": "goalDetail/InlineGroupCreator",
@@ -149,7 +149,7 @@
     },
     {
       "component": "circuits/CircuitRunCard",
-      "webHash": "d951ce81a8db505d",
+      "webHash": "015700bb53d11a09",
       "kind": "pending",
       "reason": "This branch's change (one timer row, 104pt metric boxes, 12pt inset) is on the iPhone and was compared side by side. Older differences in the circuit card remain, so it isn't stamped: its options menu for the delete button, + Tag, + Add Round, and the round and member headings.",
       "issue": "planning/compact-activity-cards-2026-12-22.md",
@@ -157,7 +157,7 @@
     },
     {
       "component": "circuits/CircuitMemberMetrics",
-      "webHash": "a3dcfa26dd2bf2b3",
+      "webHash": "12b1cf0f6d1c99ca",
       "kind": "pending",
       "reason": "This branch's change (one timer row, 104pt metric boxes, 12pt inset) is on the iPhone and was compared side by side. Older differences in the circuit card remain, so it isn't stamped: its options menu for the delete button, + Tag, + Add Round, and the round and member headings.",
       "issue": "planning/compact-activity-cards-2026-12-22.md",
@@ -165,10 +165,10 @@
     },
     {
       "component": "circuits/CircuitMemberHeader",
-      "webHash": "559226b6389d3227",
+      "webHash": "338a7519f3d2d4d8",
       "kind": "no-visible-change",
-      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which holds the card's inset, metric columns and timer rules.",
-      "addedOn": "2026-12-22"
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which gained only the spacing of the plan text beside a duration label.",
+      "addedOn": "2026-12-29"
     },
     {
       "component": "circuits/CircuitRunNotes",
@@ -187,17 +187,17 @@
     },
     {
       "component": "sessionDetail/InstanceGoalLinkControl",
-      "webHash": "eda4f687e010f667",
+      "webHash": "1aadc5e778ce904f",
       "kind": "no-visible-change",
-      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which holds the card's inset, metric columns and timer rules.",
-      "addedOn": "2026-12-22"
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which gained only the spacing of the plan text beside a duration label.",
+      "addedOn": "2026-12-29"
     },
     {
       "component": "sessionDetail/MetricValueEditor",
-      "webHash": "dfbd6242a89bead2",
+      "webHash": "d536f0e3ee882415",
       "kind": "no-visible-change",
-      "reason": "The value box is 104px wide in every row, as the iPhone's MetricRowLayout draws it; compared side by side in single, set, split and circuit rows.",
-      "addedOn": "2026-12-22"
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which gained only the spacing of the plan text beside a duration label.",
+      "addedOn": "2026-12-29"
     },
     {
       "component": "sessionDetail/NoteQuickAdd",
@@ -208,24 +208,24 @@
     },
     {
       "component": "sessionDetail/PlannedValueChip",
-      "webHash": "618b3656e408c86a",
+      "webHash": "d3bfc6a3f17044f5",
       "kind": "no-visible-change",
-      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which holds the card's inset, metric columns and timer rules.",
-      "addedOn": "2026-12-22"
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which gained only the spacing of the plan text beside a duration label.",
+      "addedOn": "2026-12-29"
     },
     {
       "component": "sessionDetail/SessionActivityProgressSummary",
-      "webHash": "0604619ae189995f",
+      "webHash": "45b0f3e736b6f602",
       "kind": "no-visible-change",
-      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which holds the card's inset, metric columns and timer rules.",
-      "addedOn": "2026-12-22"
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which gained only the spacing of the plan text beside a duration label.",
+      "addedOn": "2026-12-29"
     },
     {
       "component": "sessionDetail/SessionItemCardPrimitives",
-      "webHash": "df2a7d528dfb4b4b",
+      "webHash": "36202bd10d58b975",
       "kind": "no-visible-change",
-      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which holds the card's inset, metric columns and timer rules.",
-      "addedOn": "2026-12-22"
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which gained only the spacing of the plan text beside a duration label.",
+      "addedOn": "2026-12-29"
     },
     {
       "component": "sessionDetail/SessionSection",
@@ -236,10 +236,10 @@
     },
     {
       "component": "sessionDetail/TimerConflictAction",
-      "webHash": "1b5e66e0bc8b04f9",
+      "webHash": "dd6c922b986f8a3a",
       "kind": "no-visible-change",
-      "reason": "On a phone the message now sits in the card under the timer row instead of floating over the next card. The iPhone asks with its own dialog, as before.",
-      "addedOn": "2026-12-22"
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which gained only the spacing of the plan text beside a duration label.",
+      "addedOn": "2026-12-29"
     },
     {
       "component": "atoms/AppIcons",
@@ -247,6 +247,168 @@
       "kind": "no-visible-change",
       "reason": "Adds ResetIcon, generated into WebIcons for the iPhone; the other icons are unchanged.",
       "addedOn": "2026-12-22"
+    },
+    {
+      "component": "goalDetail/GoalDetailModalFooter",
+      "webHash": "42a4b6f3d740ed2a",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "goalDetail/GoalDetailModalRenderSurface",
+      "webHash": "51beaf3a568c2444",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "goals/GoalCreateFlow",
+      "webHash": "4244da447391dfdd",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "goals/GoalCreateStepper",
+      "webHash": "c6a13e0deed7401e",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "goals/GoalDeleteConfirmSubView",
+      "webHash": "001b878ee61eaeb0",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "goals/GoalEditForm",
+      "webHash": "b65ace936c57e489",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "goals/GoalOptionsView",
+      "webHash": "21962738dc573c9f",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "sessionDetail/useRelativeTimeAdjustment",
+      "webHash": "ad4ebd21d0b3992d",
+      "kind": "no-visible-change",
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which gained only the spacing of the plan text beside a duration label.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "prescriptions/PlanItemPicker",
+      "webHash": "770843078d0e9116",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares PlanItem.module.css, where only the arrow buttons' touch size changed, on the iPhone through FGReorderButtons.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "prescriptions/PlanItemRow",
+      "webHash": "b2b798e8afe92dc9",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares PlanItem.module.css, where only the arrow buttons' touch size changed, on the iPhone through FGReorderButtons.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "prescriptions/PlanNoteComposer",
+      "webHash": "29af46c75deb1141",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares PlanItem.module.css, where only the arrow buttons' touch size changed, on the iPhone through FGReorderButtons.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "prescriptions/PlanSection",
+      "webHash": "982fe16bd4ce9837",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares PlanItem.module.css, where only the arrow buttons' touch size changed, on the iPhone through FGReorderButtons.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "goals/GoalSequenceSubView",
+      "webHash": "7429087f301fcd64",
+      "kind": "no-visible-change",
+      "reason": "The shared arrow buttons are on the iPhone and were compared side by side. Older layout differences remain, so it isn't stamped: a completed sibling has a solid outline on the web and a dashed one on the iPhone.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "circuits/CircuitBuilderModal",
+      "webHash": "dd62e45b68a96bc2",
+      "kind": "no-visible-change",
+      "reason": "The shared arrow buttons are on the iPhone and were compared side by side. Older layout differences remain, so it isn't stamped: the shape of an activity row and the space above the form.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "createSession/QuickSessionSection",
+      "webHash": "f0c437b660d346ed",
+      "kind": "no-visible-change",
+      "reason": "The shared arrow buttons are on the iPhone and were compared side by side. Older layout differences remain, so it isn't stamped: the set rows, the activity count and the note field.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "modals/TemplateBuilderModal",
+      "webHash": "76296de1cec02a14",
+      "kind": "no-visible-change",
+      "reason": "The shared arrow buttons are on the iPhone and were compared side by side. Older layout differences remain, so it isn't stamped: the description field's height and the colour picker.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "pages/ManageActivities",
+      "webHash": "be2fced4447097a6",
+      "kind": "no-visible-change",
+      "reason": "The shared arrow buttons are on the iPhone and were compared side by side with two groups. Older layout differences remain, so it isn't stamped: the ungrouped heading and the card inset.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "prescriptions/PrescriptionEditor",
+      "webHash": "50122938d0879e7a",
+      "kind": "no-visible-change",
+      "reason": "The planned duration field is on the iPhone and was compared side by side. Older layout differences remain, so it isn't stamped: the width of the metric fields and the totals line.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "prescriptions/CircuitPrescriptionEditor",
+      "webHash": "7f41400a6e13a2eb",
+      "kind": "no-visible-change",
+      "reason": "The planned duration field is on the iPhone, and circuit rounds now use the web's shape there. Older layout differences remain, so it isn't stamped: the width of the metric fields.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "programs/days/SessionPlanCard",
+      "webHash": "26c99667f48c3c0a",
+      "kind": "no-visible-change",
+      "reason": "The arrows and planned durations are on the iPhone and were compared side by side. Older layout differences remain, so it isn't stamped: the metric fields inside the plan.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "sessionDetail/SessionDetailModals",
+      "webHash": "17a36187ff7869b3",
+      "kind": "no-visible-change",
+      "reason": "Only passes the new template update to Session Options, which was compared side by side.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "pages/SessionDetail",
+      "webHash": "e9206df8c37579a7",
+      "kind": "no-visible-change",
+      "reason": "Only passes the new template update to Session Options, which was compared side by side.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "programs/days/CompletedSessionCard",
+      "webHash": "a7044b747d158f0f",
+      "kind": "pending",
+      "reason": "A logged session now shows its actual time in the plan summary, built on the iPhone in this branch (CompletedSessionCard.swift). The side-by-side capture of a logged, timed session is still to run before stamping.",
+      "addedOn": "2026-12-29",
+      "issue": "planning/session-plan-capture-and-durations-2026-12-29.md"
     }
   ]
 }

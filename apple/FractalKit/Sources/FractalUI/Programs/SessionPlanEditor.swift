@@ -249,16 +249,11 @@ struct SessionPlanCard: View {
                 Spacer(minLength: 4)
                 if !readOnly && loaded {
                     HStack(spacing: Metric.spacing("2xs")) {
-                        Button { edit { PlanDraft.move($0, section: section, item: index, by: -1) } } label: {
-                            Image(systemName: "arrow.up").font(.system(size: 11)).frame(width: 28, height: 28)
+                        FGReorderButtons(labels: ("Move \(name) up", "Move \(name) down"), isFirst: index == 0, isLast: index == count - 1) { offset in
+                            edit { PlanDraft.move($0, section: section, item: index, by: offset) }
                         }
-                        .disabled(index == 0).accessibilityLabel("Move \(name) up")
-                        Button { edit { PlanDraft.move($0, section: section, item: index, by: 1) } } label: {
-                            Image(systemName: "arrow.down").font(.system(size: 11)).frame(width: 28, height: 28)
-                        }
-                        .disabled(index == count - 1).accessibilityLabel("Move \(name) down")
                         Button { edit { PlanDraft.remove($0, section: section, item: index) } } label: {
-                            Image(systemName: "xmark").font(.system(size: 11, weight: .medium)).frame(width: 28, height: 28)
+                            Image(systemName: "xmark").font(.system(size: 11, weight: .medium)).frame(width: ReorderWeb.touchSize, height: ReorderWeb.touchSize)
                         }
                         .accessibilityLabel("Remove \(name) from this plan")
                     }
@@ -324,6 +319,11 @@ struct PrescriptionInlineEditor: View {
         let activityTagIds = (prescription?["tags"]?.array ?? []).compactMap(\.string)
 
         VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+            if isCircuit ? circuit != nil : definition != nil {
+                PlanDurationField(name: (circuit ?? definition)?["name"]?.string ?? "Activity", seconds: prescription?["duration_seconds"]?.number,
+                                  readOnly: readOnly) { onChange(Prescription.withDuration(prescription, $0)) }
+                    .padding(.horizontal, Metric.spacing("xs"))
+            }
             if isCircuit {
                 circuitPlanBody.padding(.horizontal, Metric.spacing("xs"))
             } else if definition != nil, !metrics.isEmpty {
@@ -414,9 +414,6 @@ struct PrescriptionInlineEditor: View {
                     }
                     .padding(.horizontal, Metric.spacing("xs"))
                 }
-            } else if !Prescription.summary(prescription).isEmpty {
-                FGText(Prescription.summary(prescription), size: .xs, tone: .muted)
-                    .padding(.horizontal, Metric.spacing("xs"))
             }
             if !readOnly && showNoteField {
                 let placeholder = activeSetIndex.map { "Add a programming note for set \($0 + 1)…" }
@@ -450,7 +447,7 @@ struct PrescriptionInlineEditor: View {
 
     @ViewBuilder private var circuitPlanBody: some View {
         let rounds = prescription?["rounds"]?.array ?? []
-        let slots = circuit?["slots"]?.array ?? []
+        let slots = (circuit?["slots"]?.array ?? []).sorted { ($0["sort_order"]?.number ?? 0) < ($1["sort_order"]?.number ?? 0) }
         VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             ForEach(Array(rounds.enumerated()), id: \.offset) { rIdx, round in
                 VStack(alignment: .leading, spacing: 6) {
@@ -467,7 +464,7 @@ struct PrescriptionInlineEditor: View {
                             .buttonStyle(.plain)
                         }
                     }
-                    let roundActs = round["activities"]?.array ?? []
+                    let roundActs = round["slots"]?.array ?? []
                     ForEach(Array(slots.enumerated()), id: \.offset) { _, slot in
                         let slotId = slot["id"]?.string ?? ""
                         let actDef = slot["activity_definition_id"]?.string.flatMap { id in activities.first { $0["id"]?.string == id } }
@@ -538,6 +535,58 @@ struct PrescriptionInlineEditor: View {
                     .foregroundStyle(Palette.textMuted)
             }
         }
+    }
+}
+
+/// How long an activity or circuit should take, typed as the timer's target is ("30m", "1h30m", "2:30").
+/// Empty clears it; read-only shows nothing without one.
+/// @web prescriptions/PlanDurationField
+struct PlanDurationField: View {
+    let name: String
+    let seconds: Double?
+    let readOnly: Bool
+    var kind = "planned"
+    let commit: (Double?) -> Void
+    @State private var draft = ""
+    @State private var failure: String?
+    @FocusState private var focused: Bool
+
+    private var shown: String { Prescription.durationText(seconds) }
+
+    var body: some View {
+        if !readOnly || !shown.isEmpty {
+            VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                HStack(spacing: Metric.spacing("sm")) {
+                    FGText("Duration", size: .xxs, tone: .muted)
+                    TextField("30m", text: $draft)
+                        .inputFont(PlanEditorWeb.durationFont)
+                        .focused($focused)
+                        .disabled(readOnly)
+                        .submitLabel(.done)
+                        .padding(.horizontal, PlanEditorWeb.durationPadX)
+                        .frame(width: PlanEditorWeb.durationWidth, height: PlanEditorWeb.durationHeight)
+                        .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                        .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm"))
+                            .strokeBorder(failure == nil ? Palette.border : Palette.danger, lineWidth: PlanEditorWeb.hairline))
+                        .accessibilityLabel("\(name) \(kind) duration")
+                }
+                if let failure { FGText(failure, size: .xs, tone: .danger) }
+            }
+            .onAppear { draft = shown }
+            .onChange(of: shown) { _, next in if !focused { draft = next } }
+            .onChange(of: draft) { failure = nil }
+            .onChange(of: focused) { _, now in if !now { save() } }
+        }
+    }
+
+    private func save() {
+        let text = draft.trimmingCharacters(in: .whitespaces)
+        guard text != shown else { return }
+        if text.isEmpty { commit(nil); return }
+        guard let parsed = MetricValues.targetDuration(text) else { failure = TimeExpression.durationHint; return }
+        guard parsed <= Prescription.maxDurationSeconds else { failure = "Use 24h or less"; return }
+        commit(parsed)
+        draft = Prescription.durationText(parsed)
     }
 }
 
@@ -761,6 +810,10 @@ private enum PlanEditorWeb {
     static let selectedTintPct: Double = 10 // web: client/src/components/prescriptions/PrescriptionEditor.module.css .setBlockSelected
     static let removeButtonSize: CGFloat = 28 // web: client/src/components/prescriptions/PrescriptionEditor.module.css .rowActionSpacer
     static let removeIconSize: CGFloat = 12 // web: client/src/components/prescriptions/PrescriptionEditor.jsx CloseIcon
+    static let durationFont: CGFloat = 13 // web: client/src/components/prescriptions/PrescriptionEditor.module.css .valueInput (--font-size-sm)
+    static let durationPadX: CGFloat = 6 // web: client/src/components/prescriptions/PrescriptionEditor.module.css .valueInput
+    static let durationWidth: CGFloat = 96 // web: client/src/components/prescriptions/PrescriptionEditor.module.css .durationField .valueInput
+    static let durationHeight: CGFloat = 32 // web: client/src/components/prescriptions/PrescriptionEditor.module.css .valueInput
     static let noteFont: CGFloat = 12 // web: client/src/components/prescriptions/PrescriptionEditor.module.css .composerInput (--font-size-xs)
     static let noteHeight: CGFloat = 32 // web: client/src/components/prescriptions/PrescriptionEditor.module.css .composerInput
     static let searchThreshold = 5 // web: client/src/components/sessionDetail/ActivityTagEditor.jsx picker search threshold

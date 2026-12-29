@@ -19,6 +19,7 @@ import ActivitySelectorPanel from '../common/ActivitySelectorPanel';
 import CircuitBuilderModal from '../circuits/CircuitBuilderModal';
 
 import EmptyState from '../common/EmptyState';
+import ReorderButtons from '../common/ReorderButtons';
 import SectionHeader from '../common/SectionHeader';
 import SessionTemplateNameBadge from '../common/SessionTemplateNameBadge';
 import PlanTagEditor from '../prescriptions/PlanTagEditor';
@@ -397,30 +398,14 @@ function TemplateBuilderModalContent({
                                                                         <EditPencilIcon size={13} />
                                                                     </IconButton>
                                                                 </Tooltip>
-                                                                <Tooltip label="Move section up" portal>
-                                                                    <IconButton
-                                                                        size="sm"
-                                                                        variant="subtle"
-                                                                        className={styles.sectionActionButton}
-                                                                        onClick={() => handleMoveSection(sectionIndex, 'up')}
-                                                                        disabled={sectionIndex === 0}
-                                                                        aria-label={`Move section ${section.name} up`}
-                                                                    >
-                                                                        ↑
-                                                                    </IconButton>
-                                                                </Tooltip>
-                                                                <Tooltip label="Move section down" portal>
-                                                                    <IconButton
-                                                                        size="sm"
-                                                                        variant="subtle"
-                                                                        className={styles.sectionActionButton}
-                                                                        onClick={() => handleMoveSection(sectionIndex, 'down')}
-                                                                        disabled={sectionIndex === currentTemplate.sections.length - 1}
-                                                                        aria-label={`Move section ${section.name} down`}
-                                                                    >
-                                                                        ↓
-                                                                    </IconButton>
-                                                                </Tooltip>
+                                                                <ReorderButtons
+                                                                    labels={[`Move section ${section.name} up`, `Move section ${section.name} down`]}
+                                                                    tooltips={['Move section up', 'Move section down']}
+                                                                    buttonClassName={styles.sectionActionButton}
+                                                                    isFirst={sectionIndex === 0}
+                                                                    isLast={sectionIndex === currentTemplate.sections.length - 1}
+                                                                    onMove={(direction) => handleMoveSection(sectionIndex, direction < 0 ? 'up' : 'down')}
+                                                                />
                                                                 <Tooltip label="Delete section" portal>
                                                                     <IconButton
                                                                         size="sm"
@@ -501,36 +486,14 @@ function TemplateBuilderModalContent({
                                                                             {summarizePrescription(activity.prescription) || 'Plan'}
                                                                         </Button>
                                                                     )}
-                                                                    <div className={styles.miniMoveGroup}>
-                                                                        <Tooltip label="Move activity up" portal>
-                                                                            <Button unstyled
-                                                                                type="button"
-                                                                                className={styles.miniMoveBtn}
-                                                                                onClick={(event) => {
-                                                                                    event.stopPropagation();
-                                                                                    handleMoveActivity(sectionIndex, activityIndex, 'up');
-                                                                                }}
-                                                                                disabled={activityIndex === 0}
-                                                                                aria-label={`Move ${activity.name} up`}
-                                                                            >
-                                                                                ↑
-                                                                            </Button>
-                                                                        </Tooltip>
-                                                                        <Tooltip label="Move activity down" portal>
-                                                                            <Button unstyled
-                                                                                type="button"
-                                                                                className={styles.miniMoveBtn}
-                                                                                onClick={(event) => {
-                                                                                    event.stopPropagation();
-                                                                                    handleMoveActivity(sectionIndex, activityIndex, 'down');
-                                                                                }}
-                                                                                disabled={activityIndex === (section.activities || []).length - 1}
-                                                                                aria-label={`Move ${activity.name} down`}
-                                                                            >
-                                                                                ↓
-                                                                            </Button>
-                                                                        </Tooltip>
-                                                                    </div>
+                                                                    <ReorderButtons
+                                                                        labels={[`Move ${activity.name} up`, `Move ${activity.name} down`]}
+                                                                        tooltips={['Move activity up', 'Move activity down']}
+                                                                        buttonClassName={styles.sectionActionButton}
+                                                                        isFirst={activityIndex === 0}
+                                                                        isLast={activityIndex === (section.activities || []).length - 1}
+                                                                        onMove={(direction) => handleMoveActivity(sectionIndex, activityIndex, direction < 0 ? 'up' : 'down')}
+                                                                    />
                                                                     <Button unstyled
                                                                         type="button"
                                                                         onClick={() => handleRemoveActivity(sectionIndex, activityIndex)}

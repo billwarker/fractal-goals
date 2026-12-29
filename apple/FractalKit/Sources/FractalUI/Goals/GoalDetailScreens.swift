@@ -454,10 +454,10 @@ enum SequenceWeb {
     static let number: CGFloat = 20 // web: client/src/components/GoalDetailModal.module.css .sequenceStepNumber
     static let numberTint: Double = 0.22 // web: client/src/components/GoalDetailModal.module.css .sequenceStepNumber (22% accent)
     static let icon: CGFloat = 20 // web: client/src/components/goals/GoalSequenceSubView.jsx SequenceGoalIcon size
-    static let action: CGFloat = 26 // web: client/src/components/GoalDetailModal.module.css .sequenceStepActions button
+    static let action: CGFloat = 36 // web: client/src/components/GoalDetailModal.module.css .sequenceStepActions > button (pointer: coarse)
     static let doneOpacity: Double = 0.5 // web: client/src/components/GoalDetailModal.module.css .sequenceStep[data-completed]
     static let addDoneOpacity: Double = 0.75 // web: client/src/components/GoalDetailModal.module.css .sequenceAddCard[data-completed]
-    static let disabledOpacity: Double = 0.4 // web: client/src/components/GoalDetailModal.module.css .sequenceStepActions button:disabled
+    static let disabledOpacity: Double = 0.5 // web: client/src/components/GoalDetailModal.module.css .sequenceStepActions button:disabled
     static let dash: [CGFloat] = [4, 3] // web: client/src/components/GoalDetailModal.module.css .sequenceAddCard (dashed)
 }
 
@@ -514,8 +514,9 @@ struct SequenceStepRow: View {
             FGText(status, size: .xxs, tone: .muted).accessibilityHidden(true)
             if let move {
                 HStack(spacing: Metric.spacing("2xs")) {
-                    action("↑", label: "Move \(name) earlier", disabled: index == 0) { move(index, index - 1); Haptics.tick() }
-                    action("↓", label: "Move \(name) later", disabled: index == count - 1) { move(index, index + 1); Haptics.tick() }
+                    FGReorderButtons(labels: ("Move \(name) earlier", "Move \(name) later"), isFirst: index == 0, isLast: index == count - 1) {
+                        move(index, index + $0)
+                    }
                     action("×", label: "Remove \(name) from the sequence", disabled: !removable) { remove(); Haptics.remove() }
                 }
             }

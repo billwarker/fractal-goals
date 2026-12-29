@@ -166,7 +166,6 @@
         "modals/TemplateBuilderModal#shows:!(showActivityModal && selectedSectionIndex === sectionIndex)",
         "modals/TemplateBuilderModal#attr:aria-expanded=isPlanOpen",
         "modals/TemplateBuilderModal#css:.controlButton:disabled",
-        "modals/TemplateBuilderModal#css:.miniMoveBtn:disabled",
         "common/ActivitySummaryRail#shows:*",
         "prescriptions/PrescriptionEditor#shows:*",
         "prescriptions/CircuitPrescriptionEditor#shows:*"
@@ -389,6 +388,9 @@
     {
       "id": "activities.manage-tags",
       "component": "modals/ManageActivityTagsModal",
+      "covers": [
+        "common/ReorderButtons"
+      ],
       "open": "manage-activities",
       "steps": [
         {
@@ -833,6 +835,37 @@
       "surface": "modal"
     },
     {
+      "id": "session.update-template",
+      "component": "sessionDetail/SessionTemplateUpdateForm",
+      "covers": [
+        "sessionDetail/SessionOptionsModal",
+        "sessionDetail/IncludePlanCheckbox"
+      ],
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "button": "Details"
+          }
+        },
+        {
+          "tap": {
+            "button": "Options"
+          }
+        },
+        {
+          "tap": {
+            "button": "Update"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "sessionDetail/SessionOptionsModal#shows:showTemplateUpdate",
+        "sessionDetail/SessionOptionsModal#shows:currentTemplate"
+      ]
+    },
+    {
       "id": "session.activity-menu",
       "component": "sessionDetail/SessionActivityItemView",
       "covers": [
@@ -1245,7 +1278,7 @@
       "states": [
         "*#css:.sequenceStep[data-current='true']",
         "*#css:.sequenceStep[data-reorder-item]",
-        "*#css:.sequenceStepActions button:disabled"
+        "*#css:.sequenceStepActions > button:disabled"
       ]
     },
     {

@@ -8,11 +8,12 @@ vi.mock('../../../hooks/useIsMobile', () => ({ default: vi.fn() }));
 
 const START = '2026-12-21 19:12:06';
 
-function Timer({ started = false, onUpdate = vi.fn(), ...props }) {
+function Timer({ started = false, onUpdate = vi.fn(), plannedSeconds = null, ...props }) {
     const [draft, setDraft] = useState(null);
+    const prescription = plannedSeconds ? { schema: 1, duration_seconds: plannedSeconds } : null;
     return (
         <SessionActivityTimer
-            exercise={started ? { id: 'a', time_start: '2026-12-21T19:12:06Z' } : { id: 'a' }}
+            exercise={started ? { id: 'a', prescription, time_start: '2026-12-21T19:12:06Z' } : { id: 'a', prescription }}
             timezone="UTC"
             onUpdate={onUpdate}
             localStartTime={draft ?? (started ? START : '')}
@@ -36,6 +37,18 @@ describe.each([['phone', true, 'Target 30m'], ['desktop', false, '30m']])('the t
         expect(screen.getByLabelText('Target duration')).toHaveAttribute('placeholder', 'Avg 11m');
         rerender(<Timer averageDuration={null} />);
         expect(screen.getByLabelText('Target duration')).toHaveAttribute('placeholder', example);
+    });
+
+    it('shows the planned duration instead, and beside the time once started', () => {
+        const { unmount } = render(<Timer plannedSeconds={1800} averageDuration={{ label: '11m', sampleCount: 3 }} />);
+        const target = screen.getByLabelText('Target duration');
+        expect(target).toHaveAttribute('placeholder', 'Plan 30m');
+        // A reference only: it is never filled in as a countdown.
+        expect(target).toHaveValue('');
+        expect(screen.queryByText('(plan 30m)')).not.toBeInTheDocument();
+        unmount();
+        render(<Timer started plannedSeconds={1800} />);
+        expect(screen.getByText('(plan 30m)')).toBeInTheDocument();
     });
 });
 

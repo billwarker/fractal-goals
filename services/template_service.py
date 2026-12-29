@@ -12,7 +12,9 @@ from services.owned_entity_queries import get_owned_session_template
 from services.prescriptions import check_section_prescriptions
 from services.quota_service import QuotaService
 from services.session_runtime import is_quick_session
-from services.session_structure import build_template_data_from_session
+from services.plan_sections import typed_template_sections
+from services.session_plan_capture import SessionPlanCapture
+from services.session_structure import build_template_data_from_session, replace_template_sections
 from services.session_template_stats_service import SessionTemplateStatsService
 from services.service_types import JsonList, ServiceResult
 from validators import validate_session_template_data
@@ -210,16 +212,8 @@ class TemplateService:
             pending_events.append(event)
         return new_template, None, 201
 
-    def create_template_from_session(self, root_id, session_id, name, current_user_id) -> ServiceResult[SessionTemplate]:
-        _, error = self._validate_owned_root(root_id, current_user_id)
-        if error:
-            return None, *error
-
-        _, quota_error, quota_status = QuotaService(self.db_session).check_available(current_user_id, "session_templates")
-        if quota_error:
-            return None, quota_error, quota_status
-
-        session = self.db_session.query(Session).options(
+    def _session_for_template(self, root_id, session_id):
+        return self.db_session.query(Session).options(
             selectinload(Session.template),
             selectinload(Session.activity_instances).selectinload(models.ActivityInstance.definition),
             with_loader_criteria(models.ActivityInstance, models.ActivityInstance.deleted_at == None, include_aliases=True),
@@ -228,10 +222,31 @@ class TemplateService:
             Session.root_id == root_id,
             Session.deleted_at.is_(None),
         ).first()
+
+    def _capture_plan(self, root_id, session):
+        return SessionPlanCapture(self.db_session, root_id, session.activity_instances, session.circuit_runs)
+
+    def create_template_from_session(
+        self, root_id, session_id, name, current_user_id, *, include_plan=False,
+    ) -> ServiceResult[SessionTemplate]:
+        """Save a session's activities as a new template, with what it recorded when the plan is included."""
+        _, error = self._validate_owned_root(root_id, current_user_id)
+        if error:
+            return None, *error
+
+        _, quota_error, quota_status = QuotaService(self.db_session).check_available(current_user_id, "session_templates")
+        if quota_error:
+            return None, quota_error, quota_status
+
+        session = self._session_for_template(root_id, session_id)
         if not session:
             return None, "Session not found", 404
 
-        template_data = build_template_data_from_session(session)
+        template_data = build_template_data_from_session(
+            session,
+            typed=include_plan,
+            capture=self._capture_plan(root_id, session) if include_plan else None,
+        )
         if is_quick_session(session) and not template_data.get('sections'):
             return None, "Quick sessions must include at least one activity", 400
 
@@ -239,6 +254,38 @@ class TemplateService:
             'name': name,
             'description': session.description or '',
             'template_data': template_data,
+        })
+
+    def overwrite_template_from_session(
+        self, root_id, template_id, current_user_id, *, session_id, include_plan, expected_revision,
+    ) -> ServiceResult[SessionTemplate]:
+        """Replace a template's sections and activities with a session's; its name, colour and history stay."""
+        template, error, status = self.get_template(root_id, template_id, current_user_id)
+        if error or template is None:
+            return None, error, status
+        session = self._session_for_template(root_id, session_id)
+        if not session:
+            return None, "Session not found", 404
+
+        session_data = build_template_data_from_session(
+            session,
+            typed=True,
+            capture=self._capture_plan(root_id, session) if include_plan else None,
+        )
+        if not any(section.get('items') for section in session_data['sections']):
+            return None, "Add an activity to the session before updating a template from it", 400
+        try:
+            template_data = validate_session_template_data(replace_template_sections(
+                _load_template_data(template.template_data) or {},
+                typed_template_sections(template),
+                session_data,
+                keep_plans=not include_plan,
+            ))
+        except ValueError as exc:
+            return None, str(exc), 400
+        return self.update_template(root_id, template_id, current_user_id, {
+            'template_data': template_data,
+            'expected_revision': expected_revision,
         })
 
     def update_template(self, root_id, template_id, current_user_id, data) -> ServiceResult[SessionTemplate]:

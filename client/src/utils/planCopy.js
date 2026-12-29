@@ -58,7 +58,7 @@ function keepEntries(entries, allowed) {
 const keepTags = (tags, keepTag) => (tags || []).filter((tagId) => !keepTag || keepTag(tagId));
 
 /**
- * An activity's values and planned tags: its sets (or flat values for activities without sets).
+ * An activity's values, duration and planned tags: its sets (or flat values for activities without sets).
  * A set is kept when it has values or tags. `keepTag(tagId)` filters tags a plan can't hold.
  */
 export function copyActivityValues(prescription, definition, keepTag = null) {
@@ -66,6 +66,7 @@ export function copyActivityValues(prescription, definition, keepTag = null) {
     const allowed = new Set(getPrescriptionColumns(definition)
         .map((column) => `${column.metric.id}:${column.split?.id ?? ''}`));
     const tags = keepTags(prescription.tags, keepTag);
+    const { duration_seconds } = prescription;
     if (definition.has_sets) {
         const sets = (prescription.sets || [])
             .map((plannedSet) => ({
@@ -74,12 +75,12 @@ export function copyActivityValues(prescription, definition, keepTag = null) {
             }))
             .filter((plannedSet) => plannedSet.metrics.length > 0 || plannedSet.tags.length > 0)
             .slice(0, MAX_PRESCRIPTION_SETS);
-        return normalizePrescription({ tags, sets });
+        return normalizePrescription({ tags, duration_seconds, sets });
     }
-    return normalizePrescription({ tags, metrics: keepEntries(prescription.metrics, allowed) });
+    return normalizePrescription({ tags, duration_seconds, metrics: keepEntries(prescription.metrics, allowed) });
 }
 
-/** A circuit's rounds, values and planned tags, for the circuit's current slots. */
+/** A circuit's rounds, values, duration and planned tags, for the circuit's current slots. */
 export function copyCircuitValues(prescription, circuit, activityById = new Map(), keepTag = null) {
     if (!prescription || !circuit) return null;
     const allowedBySlot = new Map((circuit.slots || []).map((slot) => {
@@ -96,7 +97,11 @@ export function copyCircuitValues(prescription, circuit, activityById = new Map(
         notes: null,
         tags: keepTags(round?.tags, keepTag),
     }));
-    return normalizeCircuitPrescription({ tags: keepTags(prescription.tags, keepTag), rounds });
+    return normalizeCircuitPrescription({
+        tags: keepTags(prescription.tags, keepTag),
+        duration_seconds: prescription.duration_seconds,
+        rounds,
+    });
 }
 
 /** Every tag id a copied item's plan names: its own, its sets', its rounds' and their members'. */

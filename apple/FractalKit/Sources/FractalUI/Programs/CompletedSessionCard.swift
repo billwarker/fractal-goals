@@ -32,11 +32,13 @@ struct CompletedSessionCard: View {
                             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                                 let itemName = item["name"]?.string ?? item["activity_name"]?.string ?? "Activity"
                                 let setsCount = item["sets"]?.array?.count ?? 0
+                                let logged = [setsCount > 0 ? "\(setsCount) \(setsCount == 1 ? "set" : "sets")" : "",
+                                              Prescription.durationText(item["duration_seconds"]?.number)].filter { !$0.isEmpty }
                                 HStack(spacing: Metric.spacing("sm")) {
                                     FGText(itemName, size: .sm, weight: .medium)
                                     Spacer(minLength: ProgramsWeb.none)
-                                    if setsCount > 0 {
-                                        FGText("\(setsCount) \(setsCount == 1 ? "set" : "sets")", size: .xs, tone: .muted)
+                                    if !logged.isEmpty {
+                                        FGText(logged.joined(separator: " · "), size: .xs, tone: .muted)
                                     }
                                 }
                                 .padding(.vertical, Metric.spacing("xs"))
