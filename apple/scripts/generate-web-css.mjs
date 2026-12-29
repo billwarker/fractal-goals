@@ -188,7 +188,7 @@ if (problems.length) {
 if (process.argv.includes('--check')) {
     const current = fs.existsSync(OUTPUT) ? fs.readFileSync(OUTPUT, 'utf8') : '';
     if (current !== swift) {
-        console.error('✗ WebCSS.swift is stale: run node apple/scripts/generate-web-css.mjs');
+        console.error('✗ WebCSS.swift is stale: run ./run-tests.sh sync-generated');
         process.exit(1);
     }
     console.log('WebCSS.swift is current.');

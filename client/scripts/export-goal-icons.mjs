@@ -30,7 +30,7 @@ const text = `${JSON.stringify(icons)}\n`;
 
 if (process.argv.includes('--check')) {
     if ((fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '') !== text) {
-        console.error('apple/FractalKit/Sources/FractalDesign/GoalIcons.json is stale: run npm run export:tokens');
+        console.error('apple/FractalKit/Sources/FractalDesign/GoalIcons.json is stale: run ./run-tests.sh sync-generated');
         process.exit(1);
     }
     console.log('Goal icons for the iPhone app are current.');

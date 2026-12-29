@@ -115,7 +115,39 @@ struct FGActionToast: View {
     }
 }
 
-/// The app's one toast, along the foot of whatever page is open and clear of its footer (AppToaster, bottom-center).
+/// The footers on screen, which the toast sits above. A page or panel without one leaves it at the screen's foot.
+@MainActor @Observable
+final class ToastFoot {
+    static let shared = ToastFoot()
+    private var footers: [UUID: CGFloat] = [:]
+    var height: CGFloat { footers.values.max() ?? 0 }
+
+    func set(_ height: CGFloat?, for id: UUID) {
+        if footers[id] != height { footers[id] = height }
+    }
+}
+
+private struct RaisesToast: ViewModifier {
+    let active: Bool
+    @Environment(\.mainPageShown) private var pageShown
+    @State private var id = UUID()
+    @State private var height: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height = $0 }
+            .onChange(of: active && pageShown ? height : nil, initial: true) { _, next in ToastFoot.shared.set(next, for: id) }
+            .onDisappear { ToastFoot.shared.set(nil, for: id) }
+    }
+}
+
+extension View {
+    /// Marks a footer the toast must sit above while it is on screen.
+    func raisesToast(_ active: Bool = true) -> some View { modifier(RaisesToast(active: active)) }
+}
+
+/// The app's one toast, along the foot of the screen, or just above the footer showing there, whose buttons stay in
+/// reach (AppToaster, bottom-center).
 /// @web common/AppToaster
 struct ToastHost: ViewModifier {
     @Environment(AppModel.self) private var app
@@ -134,14 +166,14 @@ struct ToastHost: ViewModifier {
                               dismiss: { app.dismiss(toast.id) })
                     .frame(maxWidth: Web.maxWidth)
                     .padding(.horizontal, Web.margin)
-                    // Above the page's footer, whose buttons stay in reach.
-                    .padding(.bottom, ComponentSpecs.buttonPrimaryMd.root.height + Web.margin * 2)
+                    .padding(.bottom, ToastFoot.shared.height + Web.margin)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
                     .id(toast.id)
                     .onAppear { AccessibilityNotification.Announcement(toast.message).post() }
             }
         }
         .animation(.easeOut(duration: Web.fade), value: app.toast?.id)
+        .animation(reduceMotion ? nil : .easeOut(duration: Web.fade), value: ToastFoot.shared.height)
     }
 }
 

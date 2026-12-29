@@ -2,8 +2,8 @@ import React, { useMemo, useState } from 'react';
 
 import { MAX_QUICK_SESSION_ACTIVITIES, canAddQuickActivity } from '../../utils/createSessionQuickDraft';
 import Button from '../atoms/Button';
-import Tooltip from '../atoms/Tooltip';
 import CloseIcon from '../atoms/CloseIcon';
+import ReorderButtons from '../common/ReorderButtons';
 import PlanItemPicker from '../prescriptions/PlanItemPicker';
 import PlanItemRow from '../prescriptions/PlanItemRow';
 import PrescriptionEditor from '../prescriptions/PrescriptionEditor';
@@ -72,24 +72,12 @@ function QuickSessionSection({
                                 onFocus={(event) => { if (shouldScopeOnFocus(event)) scopeItem(item.key); }}
                                 actions={(
                                     <>
-                                        <Tooltip label="Move up" portal>
-                                            <Button
-                                                unstyled
-                                                type="button"
-                                                onClick={() => onMoveActivity(index, -1)}
-                                                disabled={index === 0}
-                                                aria-label={`Move ${item.name} up`}
-                                            >↑</Button>
-                                        </Tooltip>
-                                        <Tooltip label="Move down" portal>
-                                            <Button
-                                                unstyled
-                                                type="button"
-                                                onClick={() => onMoveActivity(index, 1)}
-                                                disabled={index === items.length - 1}
-                                                aria-label={`Move ${item.name} down`}
-                                            >↓</Button>
-                                        </Tooltip>
+                                        <ReorderButtons
+                                            labels={[`Move ${item.name} up`, `Move ${item.name} down`]}
+                                            isFirst={index === 0}
+                                            isLast={index === items.length - 1}
+                                            onMove={(direction) => onMoveActivity(index, direction)}
+                                        />
                                         <Button
                                             unstyled
                                             type="button"
@@ -118,6 +106,7 @@ function QuickSessionSection({
                                         valueKind="logged"
                                         allowTags={false}
                                         allowNotes={false}
+                                        allowDuration={false}
                                     />
                                 ) : (
                                     <p className={styles.empty}>This activity was deleted and will be left out.</p>

@@ -265,7 +265,7 @@ if (failures.length) {
 if (args.includes('--check')) {
     const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
     if (current !== text) {
-        console.error('tests/fixtures/component_specs.json is stale: run node scripts/extract-component-specs.mjs');
+        console.error('tests/fixtures/component_specs.json is stale: run ./run-tests.sh sync-generated');
         process.exit(1);
     }
     console.log(`Component specs are current (${Object.keys(specimens).length} specimens).`);

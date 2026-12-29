@@ -249,7 +249,7 @@ struct ProgramMonthGrid: View {
         let chips = model.sessionChips(on: day.date)
         let labels = model.labels(on: day.date)
         let picked = model.selecting && model.selectedDates.contains(day.date)
-        let hasDeadline = model.goals.contains { String(($0["deadline"]?.string ?? "").prefix(10)) == day.date }
+        let hasDeadline = model.hasGoalDue(on: day.date)
         let periodName = (model.feed?["periods"]?.array ?? model.feed?["calendar_periods"]?.array ?? []).first { period in
             let s = String((period["start_date"]?.string ?? "").prefix(10))
             let e = String((period["end_date"]?.string ?? "").prefix(10))
@@ -541,8 +541,7 @@ struct ProgramSidebarSheet: View {
         return VStack(alignment: .leading, spacing: ProgramsWeb.sectionGap) {
             VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
                 HStack(spacing: Metric.spacing("sm")) {
-                    // The header folds the block on a tap; to VoiceOver its name is a heading and the chevron the
-                    // control, as BlockHeader.jsx reads.
+                    // To VoiceOver the block's name is a heading and the chevron the control, as BlockHeader.jsx reads.
                     HStack(spacing: Metric.spacing("sm")) {
                         Text(name)
                             .font(Metric.font("md", weight: .semibold))
@@ -552,8 +551,6 @@ struct ProgramSidebarSheet: View {
                         ProgramStatusBadge(status: status)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-                    .onTapGesture(perform: toggle)
                     HStack(spacing: Metric.spacing("xs")) {
                         Button(action: toggle) {
                             Image(systemName: expanded ? "chevron.up" : "chevron.down")
@@ -596,6 +593,9 @@ struct ProgramSidebarSheet: View {
         .padding(.vertical, expanded ? Metric.spacing("md") : Metric.spacing("sm"))
         .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
         .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: ProgramsWeb.hairline))
+        // Any empty space opens a collapsed block; only the chevron closes it (its buttons take their own taps).
+        .contentShape(Rectangle())
+        .onTapGesture { if !expanded { toggle() } }
     }
 
     @ViewBuilder private var goalsTab: some View {

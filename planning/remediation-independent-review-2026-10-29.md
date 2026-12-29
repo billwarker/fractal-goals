@@ -206,7 +206,7 @@ Suggested review commit: `docs: independently review audit remediation and updat
 
 ## Round 2 remediation — October 29, 2026
 
-Implemented from [the round 2 plan](remediation-round-2-plan-2026-10-29.md). Each review
+Implemented from [the round 2 plan](archive/remediation-round-2-plan-2026-10-29.md). Each review
 reproduction is now a regression that passes on the fixed code. Where a test was checked
 against the previous code, it failed there.
 

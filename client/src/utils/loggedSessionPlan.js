@@ -25,7 +25,7 @@ const tagIds = (tags) => (tags || []).map((tag) => tag?.id).filter(Boolean);
 /** A circuit scope's catalog tag ids (scope tags are rows naming a catalog tag). */
 const scopeTagIds = (tags) => (tags || []).map((tag) => tag?.definition_id).filter(Boolean);
 
-/** An activity instance's logged values as a prescription value (sets, flat metrics, notes, tags). */
+/** An activity instance's logged values as a prescription value (sets, flat metrics, duration, notes, tags). */
 export function loggedActivityValue(activity) {
     return {
         tags: tagIds(activity.tags),
@@ -36,6 +36,7 @@ export function loggedActivityValue(activity) {
         })),
         metrics: activity.metrics || [],
         notes: activity.notes || null,
+        duration_seconds: activity.duration_seconds || null,
     };
 }
 
@@ -89,7 +90,7 @@ export function loggedSessionPlanSections(session) {
                     type: 'circuit',
                     circuit_definition_id: run.circuit_definition_id,
                     name: run.name,
-                    prescription: { tags: scopeTagIds(run.tags), rounds },
+                    prescription: { tags: scopeTagIds(run.tags), duration_seconds: run.duration_seconds || null, rounds },
                 };
             }
             const { activity } = item;

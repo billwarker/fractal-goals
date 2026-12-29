@@ -106,7 +106,7 @@
 /* Success - Green */
 .success {
     background-color: var(--color-brand-success);
-    color: white;
+    color: var(--color-text-inverse);
     border-color: transparent;
 }
 
@@ -117,7 +117,7 @@
 /* Danger - Red */
 .danger {
     background-color: var(--color-brand-danger);
-    color: white;
+    color: var(--color-text-inverse);
     border-color: transparent;
 }
 

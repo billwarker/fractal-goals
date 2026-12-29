@@ -433,7 +433,7 @@ def main():
             ))
             # Desktop/mobile specs create independent programs under the fixture account.
             # Keep production quota enforcement active without exhausting its free-tier default.
-            db.add(AppSetting(key="tier_default_limits", value={"free": {"programs": 50, "sessions": 1000, "goals": 1000, "activities": 1000, "metrics": 1000}}))
+            db.add(AppSetting(key="tier_default_limits", value={"free": {"programs": 50, "sessions": 1000, "goals": 1000, "activities": 1000, "metrics": 1000, "session_templates": 1000}}))
             # desktop-late reruns the program specs at a late-evening clock (playwright.config.js).
             for suffix in ("desktop", "mobile", "desktop-late", "webkit"):
                 root_id = f"browser-root-{suffix}"
@@ -581,7 +581,9 @@ def main():
                 for slug, label in (
                     ("offline", "Offline"),
                     ("circuit-tags", "Circuit Tags"),
+                    ("circuit-single-select", "Circuit Single Select"),
                     ("session-tags", "Session Tags"),
+                    ("template-plan", "Template Plan"),
                     ("circuit-tag-width", "Circuit Tag Width"),
                     ("session-width", "Session Width"),
                     ("associations", "Associations"),

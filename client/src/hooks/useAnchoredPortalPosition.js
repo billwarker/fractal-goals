@@ -7,7 +7,9 @@ import { useLayoutEffect } from 'react';
  */
 export default function useAnchoredPortalPosition({
     open,
-    anchorRef,
+    anchorRef = null,
+    // A spot on the screen ({ x, y }) to open at, instead of an element.
+    anchorPoint = null,
     anchorSelector = null,
     overlayRef,
     align = 'right',
@@ -17,17 +19,24 @@ export default function useAnchoredPortalPosition({
     estimatedHeight = 190,
     // Size to the content, up to maxWidth, instead of always taking maxWidth.
     fitContent = false,
+    minWidth = 0,
+    maxHeight = Infinity,
 }) {
+    const pointX = anchorPoint?.x;
+    const pointY = anchorPoint?.y;
     useLayoutEffect(() => {
         if (!open) return undefined;
 
         const positionOverlay = () => {
-            const anchorRoot = anchorRef.current;
+            const anchorRoot = anchorRef?.current;
             const anchor = anchorSelector ? anchorRoot?.querySelector(anchorSelector) : anchorRoot;
             const overlay = overlayRef.current;
-            if (!anchor || !overlay) return;
+            const atPoint = pointX !== undefined;
+            if (!overlay || (!anchor && !atPoint)) return;
 
-            const rect = anchor.getBoundingClientRect();
+            const rect = atPoint
+                ? { left: pointX, right: pointX, top: pointY, bottom: pointY, width: 0 }
+                : anchor.getBoundingClientRect();
             const visualViewport = window.visualViewport;
             const viewportLeft = visualViewport?.offsetLeft || 0;
             const viewportTop = visualViewport?.offsetTop || 0;
@@ -43,7 +52,7 @@ export default function useAnchoredPortalPosition({
                 overlay.style.setProperty('width', 'max-content');
                 overlay.style.setProperty('min-width', '0');
             }
-            const widestAllowed = fitContent ? Math.min(maxWidth, overlay.getBoundingClientRect().width) : maxWidth;
+            const widestAllowed = fitContent ? Math.min(maxWidth, Math.max(minWidth, overlay.getBoundingClientRect().width)) : maxWidth;
             const width = Math.min(widestAllowed, Math.max(0, viewportWidth - (margin * 2)));
             const preferredLeft = align === 'left'
                 ? rect.left
@@ -52,7 +61,7 @@ export default function useAnchoredPortalPosition({
                 viewportLeft + margin,
                 Math.min(preferredLeft, viewportRight - width - margin),
             );
-            const availableHeight = Math.max(0, viewportHeight - (margin * 2));
+            const availableHeight = Math.min(maxHeight, Math.max(0, viewportHeight - (margin * 2)));
             const measuredHeight = Math.min(
                 overlay.offsetHeight || estimatedHeight,
                 availableHeight,
@@ -76,15 +85,19 @@ export default function useAnchoredPortalPosition({
         };
 
         positionOverlay();
+        // Content that loads after it opens can make it too tall for where it was put.
+        const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(positionOverlay);
+        if (overlayRef.current) resized?.observe(overlayRef.current);
         window.addEventListener('resize', positionOverlay);
         window.addEventListener('scroll', positionOverlay, true);
         window.visualViewport?.addEventListener('resize', positionOverlay);
         window.visualViewport?.addEventListener('scroll', positionOverlay);
         return () => {
+            resized?.disconnect();
             window.removeEventListener('resize', positionOverlay);
             window.removeEventListener('scroll', positionOverlay, true);
             window.visualViewport?.removeEventListener('resize', positionOverlay);
             window.visualViewport?.removeEventListener('scroll', positionOverlay);
         };
-    }, [align, anchorRef, anchorSelector, estimatedHeight, fitContent, gap, margin, maxWidth, open, overlayRef]);
+    }, [align, anchorRef, anchorSelector, estimatedHeight, fitContent, gap, margin, maxHeight, maxWidth, minWidth, open, overlayRef, pointX, pointY]);
 }

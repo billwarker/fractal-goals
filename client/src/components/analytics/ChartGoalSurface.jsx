@@ -151,22 +151,7 @@ export default function ChartGoalSurface({ Chart, context, rootId, annotating = 
         return () => window.removeEventListener('keydown', leave);
     }, [escapeLeaves, stopAnnotating]);
 
-    useEffect(() => {
-        if (!menu) return undefined;
-        const close = (event) => {
-            if (event.type === 'keydown' && event.key !== 'Escape') return;
-            if (event.type === 'pointerdown' && event.target.closest?.('[data-chart-goal-menu]')) return;
-            setMenu(null);
-        };
-        window.addEventListener('pointerdown', close);
-        window.addEventListener('keydown', close);
-        window.addEventListener('scroll', close, true);
-        return () => {
-            window.removeEventListener('pointerdown', close);
-            window.removeEventListener('keydown', close);
-            window.removeEventListener('scroll', close, true);
-        };
-    }, [menu]);
+    const closeMenu = useCallback(() => setMenu(null), []);
 
     const cancelPress = () => {
         clearTimeout(pressRef.current?.timer);
@@ -357,20 +342,18 @@ export default function ChartGoalSurface({ Chart, context, rootId, annotating = 
                 />
             ) : null}
             {menu ? (
-                <div className={styles.menuAnchor} style={{ left: menu.x, top: menu.y }} data-chart-goal-menu>
-                    <DropdownMenu align="left" className={styles.menu} aria-label="Chart goal actions">
-                        {menu.target.unsupported ? (
-                            <DropdownMenuItem disabled>{menu.target.unsupported}</DropdownMenuItem>
-                        ) : (
-                            <DropdownMenuItem onClick={() => { setDraftGoal(menu.target); setMenu(null); }}>
-                                <span className={styles.itemText}>
-                                    <strong>Set goal here…</strong>
-                                    <span>{menu.target.summary}</span>
-                                </span>
-                            </DropdownMenuItem>
-                        )}
-                    </DropdownMenu>
-                </div>
+                <DropdownMenu open onClose={closeMenu} anchorPoint={menu} align="left" gap={4} minWidth={220} aria-label="Chart goal actions">
+                    {menu.target.unsupported ? (
+                        <DropdownMenuItem disabled>{menu.target.unsupported}</DropdownMenuItem>
+                    ) : (
+                        <DropdownMenuItem onClick={() => { setDraftGoal(menu.target); setMenu(null); }}>
+                            <span className={styles.itemText}>
+                                <strong>Set goal here…</strong>
+                                <span>{menu.target.summary}</span>
+                            </span>
+                        </DropdownMenuItem>
+                    )}
+                </DropdownMenu>
             ) : null}
             {openGoal ? (
                 <Suspense fallback={null}>

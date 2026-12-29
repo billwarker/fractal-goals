@@ -15,7 +15,7 @@ score of 98 missed two production defects, a red `main`, and some maintainabilit
   38 broad exception catches.
 
 These were remediated in
-[Production S-Rank Hardening](production-s-rank-hardening-2026-09.md) (branch
+[Production S-Rank Hardening](archive/production-s-rank-hardening-2026-09.md) (branch
 `production-s-rank-hardening`):
 
 | Area | Before | After |

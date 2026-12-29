@@ -135,15 +135,37 @@ def deferred_review_date(goal: Any, level: Any, last_review_at: Any, today: date
     return add_interval(start, state['cadence']['value'], state['cadence']['unit'])
 
 
+def _touch_reviewed_goal(db_session, root_id, goal_id, note_kind):
+    """The reviewed goal, marked changed: its payload carries review dates, so devices must be sent it again."""
+    if note_kind != NOTE_KIND_GOAL_REVIEW:
+        return None
+    from models import Goal, utc_now
+
+    goal = db_session.query(Goal).filter_by(id=goal_id, root_id=root_id, deleted_at=None).first()
+    if goal is not None:
+        goal.updated_at = utc_now()
+    return goal
+
+
 def restart_review_cadence(db_session, root_id, goal_id, note_kind) -> None:
     """A written review restarts the cadence from today, so any deferral is spent."""
-    if note_kind != NOTE_KIND_GOAL_REVIEW:
-        return
-    from models import Goal
-
-    goal = db_session.query(Goal).filter_by(id=goal_id, root_id=root_id).first()
-    if goal is not None and goal.review_deferred_until is not None:
+    goal = _touch_reviewed_goal(db_session, root_id, goal_id, note_kind)
+    if goal is not None:
         goal.review_deferred_until = None
+
+
+def review_removed(db_session, root_id, goal_id, note_kind) -> None:
+    """A deleted review no longer counts: the goal goes back to the review before it."""
+    _touch_reviewed_goal(db_session, root_id, goal_id, note_kind)
+
+
+def last_reviewed_at(goal: Any) -> Any:
+    """When the goal was last reviewed, at any level, as a loader attached it; None when never or not loaded."""
+    return getattr(goal, LAST_REVIEW_ATTR, None)
+
+
+def review_date_loaded(goal: Any) -> bool:
+    return hasattr(goal, LAST_REVIEW_ATTR)
 
 
 def last_review_dates(db_session, goal_ids) -> dict:

@@ -633,16 +633,17 @@ struct CircuitBuilderSheet: View {
                         Text("\(index + 1).").font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
                         Text(activity?["name"]?.string ?? "Activity").font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)
                         Spacer()
-                        Button("↑") { slots.swapAt(index, index - 1); Haptics.tick() }.buttonStyle(.fg(.secondary, size: .sm)).disabled(index == 0)
-                            .accessibilityLabel("Move activity up")
-                        Button("↓") { slots.swapAt(index, index + 1); Haptics.tick() }.buttonStyle(.fg(.secondary, size: .sm)).disabled(index == slots.count - 1)
-                            .accessibilityLabel("Move activity down")
-                        Button { slots.remove(at: index); Haptics.remove() } label: {
-                            FGIcon(WebIcons.close, size: 12).foregroundStyle(Palette.textSecondary)
-                                .frame(width: Web.removeWidth, height: Web.removeHeight)
+                        HStack(spacing: Metric.spacing("xs")) { // web: CircuitBuilderModal.module.css .slotActions
+                            FGReorderButtons(labels: ("Move activity up", "Move activity down"), isFirst: index == 0, isLast: index == slots.count - 1) {
+                                slots.swapAt(index, index + $0)
+                            }
+                            Button { slots.remove(at: index); Haptics.remove() } label: {
+                                FGIcon(WebIcons.close, size: 12).foregroundStyle(Palette.textSecondary)
+                                    .frame(width: Web.removeWidth, height: Web.removeHeight)
+                            }
+                            .buttonStyle(BareButtonStyle())
+                            .accessibilityLabel("Remove \(activity?["name"]?.string ?? "activity \(index + 1)")")
                         }
-                        .buttonStyle(BareButtonStyle())
-                        .accessibilityLabel("Remove \(activity?["name"]?.string ?? "activity \(index + 1)")")
                     }
                     .padding(Web.slotPadding)
                     .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
@@ -1025,7 +1026,6 @@ struct ManageTagsSheet: View {
         static let trashSize: CGFloat = 28 // web: client/src/components/modals/ManageActivityTagsModal.module.css .trashBtn
         static let trashIcon: CGFloat = 13 // web: client/src/components/modals/ManageActivityTagsActions.jsx TrashIcon
         static let actionIcon: CGFloat = 14 // web: client/src/components/modals/ManageActivityTagsActions.jsx MergeIcon / ArchiveIcon
-        static let arrowFont: CGFloat = 13 // web: client/src/components/modals/ManageActivityTagsModal.module.css .iconActionBtn
         static let hairline: CGFloat = 1 // web: client/src/components/modals/ManageActivityTagsModal.module.css .groupCard border
     }
 
@@ -1278,8 +1278,8 @@ struct ManageTagsSheet: View {
                                         }
                                         .buttonStyle(BareButtonStyle())
                                         .accessibilityLabel("Edit tag group \(familyName)")
-                                        reorderButton("↑", label: "Move \(familyName) earlier", disabled: groupIndex == 0) { reorderFamily(family, by: -1) }
-                                        reorderButton("↓", label: "Move \(familyName) later", disabled: groupIndex >= families.count - 1) { reorderFamily(family, by: 1) }
+                                        FGReorderButtons(labels: ("Move \(familyName) earlier", "Move \(familyName) later"), isFirst: groupIndex == 0,
+                                                         isLast: groupIndex >= families.count - 1, dimension: Web.trashSize) { reorderFamily(family, by: $0) }
                                         Button { deletingFamily = family } label: {
                                             FGIcon(WebIcons.trash, size: Web.trashIcon)
                                         }
@@ -1365,8 +1365,8 @@ struct ManageTagsSheet: View {
                            tone: isSource || isTarget ? .brand : .muted, weight: isSource || isTarget ? .semibold : .normal)
                 } else {
                     HStack(spacing: Web.actionGap) {
-                        reorderButton("↑", label: "Move \(name) earlier", disabled: place == 0) { reorder(tag, in: family, by: -1) }
-                        reorderButton("↓", label: "Move \(name) later", disabled: place == family.count - 1) { reorder(tag, in: family, by: 1) }
+                        FGReorderButtons(labels: ("Move \(name) earlier", "Move \(name) later"), isFirst: place == 0,
+                                         isLast: place == family.count - 1, dimension: Web.trashSize) { reorder(tag, in: family, by: $0) }
                         Button { prepareDelete(tag) } label: {
                             FGIcon(WebIcons.trash, size: Web.trashIcon)
                         }
@@ -1407,27 +1407,18 @@ struct ManageTagsSheet: View {
             .accessibilityLabel(label)
     }
 
-    private func reorderButton(_ symbol: String, label: String, disabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(symbol).font(.system(size: Web.arrowFont, weight: .medium))
-        }
-        .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: Web.trashSize))
-        .disabled(disabled)
-        .accessibilityLabel(label)
-    }
-
     private func reorderFamily(_ family: JSONValue, by offset: Int) {
         var ids = families.compactMap { $0["id"]?.string }
         guard let from = ids.firstIndex(of: family["id"]?.string ?? ""), ids.indices.contains(from + offset) else { return }
         ids.swapAt(from, from + offset)
-        run { try await model.reorderFamilies(ids: ids); Haptics.tick() }
+        run { try await model.reorderFamilies(ids: ids) }
     }
 
     private func reorder(_ tag: JSONValue, in family: [JSONValue], by offset: Int) {
         var ids = family.compactMap { $0["id"]?.string }
         guard let from = ids.firstIndex(of: tag["id"]?.string ?? ""), ids.indices.contains(from + offset) else { return }
         ids.swapAt(from, from + offset)
-        run { try await model.reorderTags(familyId: tag["family_id"]?.string, ids: ids); Haptics.tick() }
+        run { try await model.reorderTags(familyId: tag["family_id"]?.string, ids: ids) }
     }
 
     private func prepareDelete(_ tag: JSONValue) {

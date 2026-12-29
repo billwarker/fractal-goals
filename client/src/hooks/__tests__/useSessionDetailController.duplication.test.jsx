@@ -12,6 +12,7 @@ vi.mock('../useSessionQueries', () => ({ useActiveSession: () => state.activeQue
 vi.mock('../useGoalQueries', () => ({ useGoalActivities: () => ({}), useGoalInstanceLinkedActivities: () => ({}) }));
 vi.mock('../useActivityTagCatalog', () => ({ useActivityTagCatalog: () => ({}) }));
 vi.mock('../useSessionOptionsMutations', () => ({ default: () => ({ duplicateSession: state.duplicate }) }));
+vi.mock('../useSessionTemplateQueries', () => ({ useSessionTemplates: () => ({ sessionTemplates: [] }) }));
 vi.mock('../useSessionDetailUiState', () => ({ default: () => ({ setShowOptionsModal: vi.fn() }) }));
 vi.mock('../useSessionDetailGoalAssociations', () => ({ useSessionDetailGoalAssociations: () => ({}) }));
 vi.mock('../useSessionDetailNotes', () => ({ default: () => ({}) }));

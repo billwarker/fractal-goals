@@ -91,6 +91,61 @@ describe('GoalReviewForm', () => {
         ));
     });
 
+    describe('after a missed deadline', () => {
+        const missed = { ...goal, deadline: '2026-10-15' };
+        const answer = () => fireEvent.click(screen.getByRole('button', { name: 'At risk' }));
+        const save = () => screen.getByRole('button', { name: 'Save review' });
+
+        it('asks what’s next only then, and only of a new review', () => {
+            const { rerender } = render(<GoalReviewForm key="a" rootId="r" goal={goal} goalId="g" onSubmit={vi.fn()} />);
+            expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+            rerender(<GoalReviewForm key="b" rootId="r" goal={missed} goalId="g" onSubmit={vi.fn()} editingNote={data.notes[1]} />);
+            expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+            rerender(<GoalReviewForm key="c" rootId="r" goal={missed} goalId="g" onSubmit={vi.fn()} />);
+            expect(screen.getByRole('radio', { name: 'Keep the deadline' })).toBeChecked();
+            expect(screen.queryByRole('radio', { name: /Break into child goals/ })).not.toBeInTheDocument();
+        });
+
+        it('moves the deadline to today or later, with the usual warnings', async () => {
+            const onSubmit = vi.fn().mockResolvedValue(true);
+            render(<GoalReviewForm rootId="r" goal={missed} goalId="g" onSubmit={onSubmit} deadlineContext={{ parent_deadline: '2026-11-01' }} />);
+            answer();
+            fireEvent.click(screen.getByRole('radio', { name: 'Move the deadline' }));
+            expect(save()).toBeDisabled();
+            const date = screen.getByLabelText('New deadline');
+            fireEvent.change(date, { target: { value: '2026-10-18' } });
+            expect(save()).toBeDisabled();
+            expect(screen.getByRole('alert')).toHaveTextContent('Choose today or a later date.');
+            fireEvent.change(date, { target: { value: '2026-11-20' } });
+            expect(screen.getByText(/After the parent goal’s due date/)).toBeInTheDocument();
+            fireEvent.click(save());
+            await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ status: 'at_risk' }), [], { deadline: '2026-11-20' }));
+        });
+
+        it('can go on to child goals', async () => {
+            const onSubmit = vi.fn().mockResolvedValue(true);
+            render(<GoalReviewForm rootId="r" goal={missed} goalId="g" onSubmit={onSubmit} canAddChild />);
+            answer();
+            fireEvent.click(screen.getByRole('radio', { name: /Break into child goals/ }));
+            fireEvent.click(save());
+            await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.anything(), [], { addChild: true }));
+        });
+
+        it('keeps the question and its answer for a retry once the new deadline has saved', async () => {
+            const onSubmit = vi.fn().mockResolvedValueOnce(false).mockResolvedValue(true);
+            const { rerender } = render(<GoalReviewForm rootId="r" goal={missed} goalId="g" onSubmit={onSubmit} />);
+            answer();
+            fireEvent.click(screen.getByRole('radio', { name: 'Move the deadline' }));
+            fireEvent.change(screen.getByLabelText('New deadline'), { target: { value: '2026-11-20' } });
+            fireEvent.click(save());
+            await screen.findByRole('alert');
+            rerender(<GoalReviewForm rootId="r" goal={{ ...goal, deadline: '2026-11-20' }} goalId="g" onSubmit={onSubmit} />);
+            expect(screen.getByLabelText('New deadline')).toHaveValue('2026-11-20');
+            fireEvent.click(save());
+            await waitFor(() => expect(onSubmit).toHaveBeenLastCalledWith(expect.anything(), [], { deadline: '2026-11-20' }));
+        });
+    });
+
     it('keeps the answers when saving fails', async () => {
         render(<GoalReviewForm rootId="r" goal={goal} goalId="g" onSubmit={vi.fn().mockResolvedValue(false)} />);
         fireEvent.change(screen.getByLabelText('What would you change?'), { target: { value: 'Rehearse more' } });

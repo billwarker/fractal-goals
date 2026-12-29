@@ -2,22 +2,23 @@
   "source": "client/scripts/catalog-components.mjs (planning/iphone-component-parity-system-2026-11-30.md)",
   "summary": {
     "feature": {
-      "partial": 40,
-      "covered": 178,
-      "missing": 54,
+      "partial": 45,
+      "covered": 173,
+      "missing": 47,
       "web-only": 20
     },
     "overlay": {
-      "partial": 35,
+      "partial": 36,
       "missing": 16,
       "web-only": 2,
-      "covered": 12
+      "covered": 13
     },
     "composite": {
       "web-only": 2,
       "missing": 34,
       "partial": 7,
-      "matched": 2
+      "matched": 2,
+      "covered": 1
     },
     "primitive": {
       "matched": 63,
@@ -431,47 +432,6 @@
       "deviations": [],
       "webDebt": []
     },
-    "SessionNotesPreview": {
-      "web": "client/src/components/SessionNotesPreview.jsx",
-      "layer": "feature",
-      "usedBy": 0,
-      "imports": [
-        "common/LoadingState",
-        "contexts/TimezoneContext",
-        "notes/MarkdownNoteContent"
-      ],
-      "webHash": "6f996b8148d2c6c8",
-      "native": null,
-      "status": "missing",
-      "verified": null,
-      "stateSummary": {
-        "total": 0,
-        "uncovered": 0
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
-    "Sidebar": {
-      "web": "client/src/components/Sidebar.jsx",
-      "layer": "feature",
-      "usedBy": 0,
-      "imports": [
-        "atoms/Button",
-        "common/LoadingState"
-      ],
-      "webHash": "e0ad004f515f8d0f",
-      "native": null,
-      "status": "missing",
-      "verified": null,
-      "stateSummary": {
-        "total": 1,
-        "uncovered": 1
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
     "TemplateCard": {
       "web": "client/src/components/TemplateCard.jsx",
       "layer": "feature",
@@ -547,7 +507,7 @@
         "atoms/DropdownMenu",
         "layout/HeaderButton"
       ],
-      "webHash": "559c4e4b4c7d5856",
+      "webHash": "7b89e11b1c07b30e",
       "native": "FractalUI/Activities/ActivitiesView.swift#ActivitiesView",
       "status": "partial",
       "recipes": [
@@ -711,7 +671,7 @@
         "atoms/Input",
         "atoms/PanelFooter"
       ],
-      "webHash": "66b3187137afc0c7",
+      "webHash": "6c70ae96e36b463a",
       "native": "FractalUI/Components/ActivitySelector.swift#FGActivitySelector",
       "coveredBy": "common/FilterPickerModals",
       "status": "partial",
@@ -720,8 +680,8 @@
         "goals.create.linked-activity"
       ],
       "verified": {
-        "webHash": "66b3187137afc0c7",
-        "commit": "371420e8bb81",
+        "webHash": "6c70ae96e36b463a",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -742,18 +702,18 @@
         "atoms/ChevronIcon",
         "atoms/CloseButton"
       ],
-      "webHash": "1e41dbe759678a0d",
+      "webHash": "37e05f96f6db2c48",
       "native": null,
       "coveredBy": "common/FilterPickerModals",
       "status": "partial",
       "verified": {
-        "webHash": "1e41dbe759678a0d",
-        "commit": "371420e8bb81",
+        "webHash": "37e05f96f6db2c48",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
       "stateSummary": {
-        "total": 16,
+        "total": 17,
         "uncovered": 6
       },
       "enhancements": [],
@@ -793,13 +753,13 @@
       "imports": [
         "atoms/Button"
       ],
-      "webHash": "98ac93e5066dbbd1",
+      "webHash": "d93ccd480b04311c",
       "native": null,
       "coveredBy": "common/FilterPickerModals",
       "status": "partial",
       "verified": {
-        "webHash": "98ac93e5066dbbd1",
-        "commit": "371420e8bb81",
+        "webHash": "d93ccd480b04311c",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -1403,27 +1363,6 @@
       "deviations": [],
       "webDebt": []
     },
-    "analytics/ActivityGraphSelector": {
-      "web": "client/src/components/analytics/ActivityGraphSelector.jsx",
-      "layer": "feature",
-      "usedBy": 0,
-      "imports": [
-        "atoms/Button",
-        "common/ActivityFilterModal"
-      ],
-      "webHash": "608e95b222169813",
-      "native": null,
-      "coveredBy": "pages/Analytics",
-      "status": "partial",
-      "verified": null,
-      "stateSummary": {
-        "total": 1,
-        "uncovered": 1
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
     "analytics/AddViewToGoalsModal": {
       "web": "client/src/components/analytics/AddViewToGoalsModal.jsx",
       "layer": "overlay",
@@ -1572,29 +1511,6 @@
       "stateSummary": {
         "total": 5,
         "uncovered": 3
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
-    "analytics/AnalyticsGlobalFilterControl": {
-      "web": "client/src/components/analytics/AnalyticsGlobalFilterControl.jsx",
-      "layer": "feature",
-      "usedBy": 0,
-      "imports": [
-        "atoms/Button",
-        "atoms/Input",
-        "common/ActivityFilterModal",
-        "goals/GoalPicker"
-      ],
-      "webHash": "1383b01b8a27c122",
-      "native": null,
-      "coveredBy": "pages/Analytics",
-      "status": "partial",
-      "verified": null,
-      "stateSummary": {
-        "total": 7,
-        "uncovered": 5
       },
       "enhancements": [],
       "deviations": [],
@@ -1855,7 +1771,7 @@
         "analytics/annotate/AxisExtendButtons",
         "atoms/DropdownMenu"
       ],
-      "webHash": "5554313bebf6209b",
+      "webHash": "4d4ebaca3a9e6446",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -1870,7 +1786,7 @@
     "analytics/ChartJSWrapper": {
       "web": "client/src/components/analytics/ChartJSWrapper.jsx",
       "layer": "composite",
-      "usedBy": 18,
+      "usedBy": 17,
       "imports": [],
       "webHash": "3db3091b7cd0065c",
       "native": "FractalUI/Analytics/ChartScrubbing.swift#ChartTooltip",
@@ -2100,7 +2016,8 @@
     },
     "analytics/ProfileWindow": {
       "web": "client/src/components/analytics/ProfileWindow.jsx",
-      "layer": "feature",
+      "layer": "overlay",
+      "overlay": true,
       "usedBy": 0,
       "imports": [
         "analytics/AnalyticsIcons",
@@ -2113,10 +2030,11 @@
         "analytics/annotate/SetGoalButton",
         "atoms/Button",
         "atoms/CloseButton",
+        "atoms/DropdownMenu",
         "atoms/IconButton",
         "contexts/GoalLevelsContext"
       ],
-      "webHash": "d575250c60de26fb",
+      "webHash": "3d1623663c53bbb9",
       "native": null,
       "status": "missing",
       "recipes": [
@@ -2124,8 +2042,8 @@
       ],
       "verified": null,
       "stateSummary": {
-        "total": 23,
-        "uncovered": 16
+        "total": 21,
+        "uncovered": 15
       },
       "enhancements": [],
       "deviations": [],
@@ -2377,48 +2295,6 @@
       "deviations": [],
       "webDebt": []
     },
-    "analytics/graphs/GoalDurationGraph": {
-      "web": "client/src/components/analytics/graphs/GoalDurationGraph.jsx",
-      "layer": "feature",
-      "usedBy": 0,
-      "imports": [
-        "analytics/ChartJSWrapper",
-        "common/EmptyState"
-      ],
-      "webHash": "4616a3da45ab3629",
-      "native": null,
-      "coveredBy": "pages/Analytics",
-      "status": "partial",
-      "verified": null,
-      "stateSummary": {
-        "total": 0,
-        "uncovered": 0
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
-    "analytics/graphs/GraphProfileModal": {
-      "web": "client/src/components/analytics/graphs/GraphProfileModal.jsx",
-      "layer": "feature",
-      "usedBy": 0,
-      "imports": [
-        "atoms/CloseButton",
-        "atoms/ModalBackdrop",
-        "common/LoadingState"
-      ],
-      "webHash": "2e68b32bbcace843",
-      "native": null,
-      "status": "missing",
-      "verified": null,
-      "stateSummary": {
-        "total": 2,
-        "uncovered": 2
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
     "analytics/lazyChart": {
       "web": "client/src/components/analytics/lazyChart.jsx",
       "layer": "composite",
@@ -2575,13 +2451,13 @@
         "analytics/visualizations/activities/ActivityTotals/ActivityTotalsControls",
         "analytics/visualizations/shared/GroupByControl"
       ],
-      "webHash": "28ff988193109a8a",
+      "webHash": "6c88e1865c76d8df",
       "native": null,
       "coveredBy": "pages/Analytics",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 11,
+        "total": 10,
         "uncovered": 5
       },
       "enhancements": [],
@@ -2676,13 +2552,13 @@
         "analytics/visualizations/shared/EmptyControls",
         "analytics/visualizations/shared/GroupByControl"
       ],
-      "webHash": "2a9becb754f7002c",
+      "webHash": "9a3ccce526e587ba",
       "native": null,
       "coveredBy": "pages/Analytics",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 11,
+        "total": 10,
         "uncovered": 5
       },
       "enhancements": [],
@@ -2702,13 +2578,13 @@
         "atoms/Select",
         "atoms/Typography"
       ],
-      "webHash": "b0a5abf81fced7a3",
+      "webHash": "ea8a250160b06314",
       "native": null,
       "coveredBy": "pages/Analytics",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 11,
+        "total": 10,
         "uncovered": 5
       },
       "enhancements": [],
@@ -2752,13 +2628,13 @@
         "atoms/Button",
         "atoms/Typography"
       ],
-      "webHash": "d73f87c2e29dfa92",
+      "webHash": "f7f505879ca31530",
       "native": null,
       "coveredBy": "pages/Analytics",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 11,
+        "total": 10,
         "uncovered": 5
       },
       "enhancements": [],
@@ -2887,13 +2763,13 @@
       "layer": "feature",
       "usedBy": 2,
       "imports": [],
-      "webHash": "00e09d0f8a34e956",
+      "webHash": "ac3a5d0d023ea1e1",
       "native": null,
       "coveredBy": "pages/Analytics",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 12,
+        "total": 11,
         "uncovered": 6
       },
       "enhancements": [],
@@ -2985,9 +2861,9 @@
     "atoms/AppIcons": {
       "web": "client/src/components/atoms/AppIcons.jsx",
       "layer": "primitive",
-      "usedBy": 35,
+      "usedBy": 36,
       "imports": [],
-      "webHash": "f7f244125bb94d57",
+      "webHash": "8169fc018eff9bcb",
       "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
       "status": "matched",
       "gallery": [
@@ -3069,11 +2945,11 @@
     "atoms/Button": {
       "web": "client/src/components/atoms/Button.jsx",
       "layer": "primitive",
-      "usedBy": 219,
+      "usedBy": 216,
       "imports": [
         "atoms/Spinner"
       ],
-      "webHash": "14f399351fe9b1a2",
+      "webHash": "69dce78bbf4ee1b1",
       "native": "FractalUI/Primitives/FGButton.swift#FGButtonStyle",
       "status": "matched",
       "gallery": [
@@ -3101,11 +2977,10 @@
         "button.success.sm"
       ],
       "verified": {
-        "webHash": "8631722eef72978c",
-        "commit": "68039c64",
-        "method": "diff",
-        "date": "2026-11-30",
-        "score": 0.986
+        "webHash": "69dce78bbf4ee1b1",
+        "commit": "fcdd3fedc242",
+        "method": "side-by-side",
+        "date": "2026-12-29"
       },
       "stateSummary": {
         "total": 17,
@@ -3172,7 +3047,7 @@
     "atoms/Checkbox": {
       "web": "client/src/components/atoms/Checkbox.jsx",
       "layer": "primitive",
-      "usedBy": 8,
+      "usedBy": 9,
       "imports": [],
       "webHash": "1a690efa762b3505",
       "native": "FractalUI/Primitives/FGControls.swift#FGCheckboxStyle",
@@ -3226,7 +3101,7 @@
     "atoms/CloseButton": {
       "web": "client/src/components/atoms/CloseButton.jsx",
       "layer": "primitive",
-      "usedBy": 12,
+      "usedBy": 11,
       "imports": [
         "atoms/CloseIcon",
         "atoms/IconButton"
@@ -3281,7 +3156,7 @@
     "atoms/CompletionCheckIcon": {
       "web": "client/src/components/atoms/CompletionCheckIcon.jsx",
       "layer": "primitive",
-      "usedBy": 1,
+      "usedBy": 4,
       "imports": [],
       "webHash": "1a21dcf925876472",
       "native": "FractalUI/Primitives/SpecStyle.swift#FGIcon",
@@ -3437,9 +3312,9 @@
     "atoms/DropdownMenu": {
       "web": "client/src/components/atoms/DropdownMenu.jsx",
       "layer": "primitive",
-      "usedBy": 6,
+      "usedBy": 12,
       "imports": [],
-      "webHash": "a12ad95e7a6f8c18",
+      "webHash": "b2d717a1793fc66c",
       "native": "FractalUI/Primitives/FGModal.swift#FGDropdownMenu",
       "status": "matched",
       "gallery": [
@@ -3453,8 +3328,8 @@
         "score": 0.99
       },
       "stateSummary": {
-        "total": 6,
-        "uncovered": 3
+        "total": 5,
+        "uncovered": 2
       },
       "enhancements": [],
       "deviations": [],
@@ -3515,7 +3390,7 @@
     "atoms/GoalIcon": {
       "web": "client/src/components/atoms/GoalIcon.jsx",
       "layer": "primitive",
-      "usedBy": 36,
+      "usedBy": 35,
       "imports": [
         "atoms/goalIcons/IllusionIconBody"
       ],
@@ -3551,7 +3426,7 @@
     "atoms/IconButton": {
       "web": "client/src/components/atoms/IconButton.jsx",
       "layer": "primitive",
-      "usedBy": 23,
+      "usedBy": 24,
       "imports": [],
       "webHash": "91d33d12a275e462",
       "native": "FractalUI/Primitives/FGButton.swift#FGIconButtonStyle",
@@ -3691,7 +3566,7 @@
     "atoms/Modal": {
       "web": "client/src/components/atoms/Modal.jsx",
       "layer": "primitive",
-      "usedBy": 33,
+      "usedBy": 31,
       "imports": [
         "atoms/Card",
         "atoms/CloseButton",
@@ -3725,7 +3600,7 @@
     "atoms/ModalBackdrop": {
       "web": "client/src/components/atoms/ModalBackdrop.jsx",
       "layer": "primitive",
-      "usedBy": 15,
+      "usedBy": 14,
       "imports": [],
       "webHash": "72dfca5ec7a851ef",
       "native": "FractalUI/Primitives/FGModal.swift#FGModalBackdrop",
@@ -3751,7 +3626,7 @@
     "atoms/ModalBody": {
       "web": "client/src/components/atoms/ModalBody.jsx",
       "layer": "primitive",
-      "usedBy": 27,
+      "usedBy": 25,
       "imports": [],
       "webHash": "c6434aec1e3edc4b",
       "native": "FractalUI/Primitives/FGLayout.swift#FGModalBody",
@@ -3777,7 +3652,7 @@
     "atoms/ModalFooter": {
       "web": "client/src/components/atoms/ModalFooter.jsx",
       "layer": "primitive",
-      "usedBy": 23,
+      "usedBy": 21,
       "imports": [],
       "webHash": "e38bb41f713913bb",
       "native": "FractalUI/Primitives/FGLayout.swift#FGModalFooter",
@@ -4049,7 +3924,7 @@
     "atoms/StorageProviderIcon": {
       "web": "client/src/components/atoms/StorageProviderIcon.jsx",
       "layer": "primitive",
-      "usedBy": 1,
+      "usedBy": 2,
       "imports": [],
       "webHash": "db27d35a4911dfed",
       "native": "FractalUI/Primitives/FGStorageProviderIcon.swift#FGStorageProviderIcon",
@@ -4128,7 +4003,7 @@
     "atoms/Tooltip": {
       "web": "client/src/components/atoms/Tooltip.jsx",
       "layer": "primitive",
-      "usedBy": 25,
+      "usedBy": 21,
       "imports": [],
       "webHash": "4a6079ec43720a71",
       "native": null,
@@ -4171,7 +4046,7 @@
     "atoms/Typography": {
       "web": "client/src/components/atoms/Typography.jsx",
       "layer": "primitive",
-      "usedBy": 13,
+      "usedBy": 15,
       "imports": [],
       "webHash": "3b3ad105c5e57cf3",
       "native": "FractalUI/Primitives/FGContainers.swift#FGText",
@@ -4271,11 +4146,11 @@
         "atoms/ModalFooter",
         "atoms/RemoveButton",
         "atoms/Select",
-        "atoms/Tooltip",
         "circuits/CircuitActivityCard",
-        "common/ActivitySelectorPanel"
+        "common/ActivitySelectorPanel",
+        "common/ReorderButtons"
       ],
-      "webHash": "0a7ccd96b5a91351",
+      "webHash": "dd62e45b68a96bc2",
       "native": "FractalUI/Activities/ActivitySheets.swift#CircuitBuilderSheet",
       "status": "partial",
       "recipes": [
@@ -4331,13 +4206,13 @@
         "sessionDetail/InstanceGoalLinkControl",
         "sessionDetail/SessionItemCardPrimitives"
       ],
-      "webHash": "3819cefc8eb27802",
+      "webHash": "acee0cb4040f0a48",
       "native": null,
       "coveredBy": "circuits/CircuitRunCard",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 71,
+        "total": 73,
         "uncovered": 8
       },
       "enhancements": [],
@@ -4354,13 +4229,13 @@
         "sessionDetail/MetricValueEditor",
         "sessionDetail/PlannedValueChip"
       ],
-      "webHash": "5bdc37051146e279",
+      "webHash": "bf5fb2ca911a67ea",
       "native": null,
       "coveredBy": "circuits/CircuitRunCard",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 69,
+        "total": 71,
         "uncovered": 6
       },
       "enhancements": [],
@@ -4386,7 +4261,7 @@
         "circuits/CircuitTagControls",
         "sessionDetail/SessionItemCardPrimitives"
       ],
-      "webHash": "983d41ab8a24fef6",
+      "webHash": "49a62faf5d5ddc36",
       "native": "FractalUI/SessionDetail/CircuitRunCard.swift#CircuitRunCard",
       "status": "partial",
       "verified": {
@@ -4396,7 +4271,7 @@
         "date": "2026-11-30"
       },
       "stateSummary": {
-        "total": 83,
+        "total": 85,
         "uncovered": 20
       },
       "enhancements": [],
@@ -4411,13 +4286,13 @@
         "sessionDetail/NoteQuickAdd",
         "sessionDetail/NoteTimeline"
       ],
-      "webHash": "ff08deaac8bc17d1",
+      "webHash": "1188c07d83da9c98",
       "native": null,
       "coveredBy": "circuits/CircuitRunCard",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 12,
+        "total": 13,
         "uncovered": 2
       },
       "enhancements": [],
@@ -4431,20 +4306,50 @@
       "imports": [
         "atoms/AppIcons",
         "atoms/Button",
+        "atoms/CompletionCheckIcon",
         "atoms/Input",
         "common/CompletionButton",
         "contexts/TimezoneContext",
+        "sessionDetail/PlannedValueChip",
         "sessionDetail/SessionItemCardPrimitives",
+        "sessionDetail/SessionTimerRow",
         "sessionDetail/useRelativeTimeAdjustment"
       ],
-      "webHash": "9b8c615f7b94ccb2",
+      "webHash": "4655573bea320e73",
       "native": null,
       "coveredBy": "circuits/CircuitRunCard",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "c726dcaa13323d5a",
+        "commit": "09d6b40fa91b",
+        "method": "side-by-side",
+        "date": "2026-12-29"
+      },
       "stateSummary": {
-        "total": 61,
-        "uncovered": 8
+        "total": 66,
+        "uncovered": 4
+      },
+      "stateDecisions": {
+        "shows:!run.time_start": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "shows:run.status === 'planned'": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "shows:run.status === 'paused'": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "shows:run.status !== 'planned'": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "shows:run.status === 'completed'": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -4460,11 +4365,16 @@
         "atoms/CloseButton",
         "atoms/Input"
       ],
-      "webHash": "27835393426c563a",
+      "webHash": "561829221d4c2d02",
       "native": null,
       "coveredBy": "circuits/CircuitRunCard",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "561829221d4c2d02",
+        "commit": "3d779e9610e9",
+        "method": "side-by-side",
+        "date": "2026-12-29"
+      },
       "stateSummary": {
         "total": 20,
         "uncovered": 15
@@ -4481,11 +4391,16 @@
         "circuits/CircuitScopeTagEditor",
         "sessionDetail/ActivityTagEditor"
       ],
-      "webHash": "5911b7e5c1c4d7f8",
+      "webHash": "797cb5dbcdf43171",
       "native": null,
       "coveredBy": "circuits/CircuitRunCard",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "797cb5dbcdf43171",
+        "commit": "3d779e9610e9",
+        "method": "side-by-side",
+        "date": "2026-12-29"
+      },
       "stateSummary": {
         "total": 0,
         "uncovered": 0
@@ -4517,7 +4432,7 @@
     "common/ActivityFilterModal": {
       "web": "client/src/components/common/ActivityFilterModal.jsx",
       "layer": "composite",
-      "usedBy": 5,
+      "usedBy": 3,
       "imports": [],
       "webHash": "276044dca36a51ca",
       "native": "FractalUI/Components/ActivitySelector.swift#FGActivityPickerModal",
@@ -4531,25 +4446,6 @@
       "stateSummary": {
         "total": 0,
         "uncovered": 0
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
-    "common/ActivitySearchWidget": {
-      "web": "client/src/components/common/ActivitySearchWidget.jsx",
-      "layer": "feature",
-      "usedBy": 0,
-      "imports": [
-        "atoms/Button"
-      ],
-      "webHash": "0a5b0adc4f6321ac",
-      "native": null,
-      "status": "missing",
-      "verified": null,
-      "stateSummary": {
-        "total": 18,
-        "uncovered": 11
       },
       "enhancements": [],
       "deviations": [],
@@ -4749,7 +4645,7 @@
         "atoms/Button",
         "common/CompletionCheckBadge"
       ],
-      "webHash": "a1f7a6e49f5870c0",
+      "webHash": "13043ae2e9f2eed9",
       "native": null,
       "status": "missing",
       "gallery": [
@@ -4768,7 +4664,7 @@
     "common/CompletionCheckBadge": {
       "web": "client/src/components/common/CompletionCheckBadge.jsx",
       "layer": "primitive",
-      "usedBy": 10,
+      "usedBy": 11,
       "imports": [
         "atoms/CompletionCheckIcon",
         "atoms/CompletionInProgressIcon",
@@ -4822,7 +4718,7 @@
     "common/EmptyState": {
       "web": "client/src/components/common/EmptyState.jsx",
       "layer": "primitive",
-      "usedBy": 18,
+      "usedBy": 17,
       "imports": [
         "atoms/Button"
       ],
@@ -4981,7 +4877,7 @@
     "common/LoadingState": {
       "web": "client/src/components/common/LoadingState.jsx",
       "layer": "primitive",
-      "usedBy": 59,
+      "usedBy": 57,
       "imports": [
         "atoms/Button",
         "atoms/Spinner"
@@ -5152,6 +5048,35 @@
       "deviations": [],
       "webDebt": []
     },
+    "common/ReorderButtons": {
+      "web": "client/src/components/common/ReorderButtons.jsx",
+      "layer": "overlay",
+      "overlay": true,
+      "usedBy": 8,
+      "imports": [
+        "atoms/IconButton",
+        "atoms/Tooltip"
+      ],
+      "webHash": "c9614f9399b6525c",
+      "native": "FractalUI/Primitives/FGReorderButtons.swift#FGReorderButtons",
+      "status": "partial",
+      "recipes": [
+        "activities.manage-tags"
+      ],
+      "verified": {
+        "webHash": "c9614f9399b6525c",
+        "commit": "09d6b40fa91b",
+        "method": "side-by-side",
+        "date": "2026-12-29"
+      },
+      "stateSummary": {
+        "total": 0,
+        "uncovered": 0
+      },
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
     "common/RouteFallback": {
       "web": "client/src/components/common/RouteFallback.jsx",
       "layer": "feature",
@@ -5249,7 +5174,7 @@
     "common/SessionTemplateNameBadge": {
       "web": "client/src/components/common/SessionTemplateNameBadge.jsx",
       "layer": "primitive",
-      "usedBy": 20,
+      "usedBy": 21,
       "imports": [],
       "webHash": "44c0357758e480a6",
       "native": "FractalUI/Components/WebComponents.swift#TemplateNameBadge",
@@ -5672,18 +5597,17 @@
       "web": "client/src/components/createSession/QuickSessionSection.jsx",
       "layer": "feature",
       "layerOverride": "feature",
-      "overlay": true,
       "usedBy": 0,
       "imports": [
         "atoms/Button",
         "atoms/CloseIcon",
-        "atoms/Tooltip",
+        "common/ReorderButtons",
         "createSession/StepHeader",
         "prescriptions/PlanItemPicker",
         "prescriptions/PlanItemRow",
         "prescriptions/PrescriptionEditor"
       ],
-      "webHash": "8f1249b565479548",
+      "webHash": "f0c437b660d346ed",
       "native": null,
       "coveredBy": "pages/CreateSession",
       "status": "partial",
@@ -6040,7 +5964,7 @@
         "atoms/DropdownMenu",
         "common/LoadingState"
       ],
-      "webHash": "115a5a0e224a28f7",
+      "webHash": "a7a3e2f1f6c359e5",
       "native": null,
       "status": "missing",
       "recipes": [
@@ -6067,7 +5991,7 @@
         "goalCharts/GoalChartControls",
         "goalCharts/GoalChartView"
       ],
-      "webHash": "b834b7edb770bd69",
+      "webHash": "1546a1a0e8b34de7",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -6089,7 +6013,7 @@
         "atoms/IconButton",
         "goalCharts/AddGoalChartMenu"
       ],
-      "webHash": "dda2aeba791be3c1",
+      "webHash": "a7b37211288cf0a8",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -6114,7 +6038,7 @@
         "common/LoadingState",
         "goalDetail/ConditionProgressChart"
       ],
-      "webHash": "e6c2457d73644d13",
+      "webHash": "8f13500803f5c7cc",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -6138,7 +6062,7 @@
         "goalCharts/GoalChartControls",
         "goalCharts/GoalChartView"
       ],
-      "webHash": "7eee80c6bb5ff41a",
+      "webHash": "86810e37c7bc2e44",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -6186,7 +6110,7 @@
         "goalDetail/InlineGroupCreator",
         "goalDetail/OneOffActivitiesSection"
       ],
-      "webHash": "63d2cb0c5eaa7549",
+      "webHash": "0a44a3c6c202d2af",
       "native": "FractalUI/Goals/GoalActivitiesView.swift#GoalActivitiesView",
       "status": "partial",
       "recipes": [
@@ -6194,8 +6118,8 @@
         "goals.detail.activities.one-off"
       ],
       "verified": {
-        "webHash": "63d2cb0c5eaa7549",
-        "commit": "371420e8bb81",
+        "webHash": "0a44a3c6c202d2af",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -6215,13 +6139,13 @@
         "atoms/Button",
         "atoms/Switch"
       ],
-      "webHash": "109a823e44d6539e",
+      "webHash": "2b423de2dec9b682",
       "native": null,
       "coveredBy": "goalDetail/ActivityAssociator",
       "status": "partial",
       "verified": {
-        "webHash": "109a823e44d6539e",
-        "commit": "371420e8bb81",
+        "webHash": "2b423de2dec9b682",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -6242,13 +6166,13 @@
         "atoms/CloseIcon",
         "atoms/InheritanceArrowIcon"
       ],
-      "webHash": "1f55f794c8d0fccc",
+      "webHash": "815d792183fd7df2",
       "native": null,
       "coveredBy": "goalDetail/ActivityAssociator",
       "status": "partial",
       "verified": {
-        "webHash": "1f55f794c8d0fccc",
-        "commit": "371420e8bb81",
+        "webHash": "815d792183fd7df2",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -6488,13 +6412,13 @@
         "atoms/Button",
         "common/SidePaneNotePanel"
       ],
-      "webHash": "f757f5702b646941",
+      "webHash": "42a4b6f3d740ed2a",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
       "verified": {
-        "webHash": "f757f5702b646941",
-        "commit": "371420e8bb81",
+        "webHash": "2f357a056900a0fd",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -6544,7 +6468,7 @@
         "goals/GoalUncompletionModal",
         "goals/GoalViewMode"
       ],
-      "webHash": "e3d1eecb0a467594",
+      "webHash": "7274fe99474cc9c5",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -6552,14 +6476,41 @@
         "goals.create.steps"
       ],
       "verified": {
-        "webHash": "e3d1eecb0a467594",
-        "commit": "371420e8bb81",
-        "method": "recipe",
-        "date": "2026-12-22"
+        "webHash": "7274fe99474cc9c5",
+        "commit": "c2ef22e9701a",
+        "method": "side-by-side",
+        "date": "2026-12-29"
       },
       "stateSummary": {
-        "total": 42,
+        "total": 43,
         "uncovered": 18
+      },
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
+    "goalDetail/GoalMissedDeadlineChoice": {
+      "web": "client/src/components/goalDetail/GoalMissedDeadlineChoice.jsx",
+      "layer": "feature",
+      "usedBy": 1,
+      "imports": [
+        "atoms/Input"
+      ],
+      "webHash": "715761643f3dcd0b",
+      "native": "FractalUI/Goals/GoalMissedDeadlineChoice.swift#GoalMissedDeadlineChoice",
+      "status": "partial",
+      "recipes": [
+        "goals.detail.missed-deadline"
+      ],
+      "verified": {
+        "webHash": "715761643f3dcd0b",
+        "commit": "c2ef22e9701a",
+        "method": "side-by-side",
+        "date": "2026-12-29"
+      },
+      "stateSummary": {
+        "total": 3,
+        "uncovered": 3
       },
       "enhancements": [],
       "deviations": [],
@@ -6594,11 +6545,19 @@
       "imports": [
         "atoms/Button"
       ],
-      "webHash": "e7c7f8a9344e63ef",
+      "webHash": "4aabf01c88329c9e",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
-      "verified": null,
+      "recipes": [
+        "goals.detail.missed-deadline"
+      ],
+      "verified": {
+        "webHash": "4aabf01c88329c9e",
+        "commit": "c2ef22e9701a",
+        "method": "side-by-side",
+        "date": "2026-12-29"
+      },
       "stateSummary": {
         "total": 0,
         "uncovered": 0
@@ -6639,18 +6598,22 @@
       "imports": [
         "atoms/Button",
         "contexts/TimezoneContext",
+        "goalDetail/GoalMissedDeadlineChoice",
         "notes/AttachMenuButton",
         "notes/MarkdownNoteContent",
         "notes/NoteAttachmentsEditor",
         "notes/ReviewNoteBody"
       ],
-      "webHash": "afb34b023fb399cd",
+      "webHash": "65249467a49a8521",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
+      "recipes": [
+        "goals.detail.missed-deadline"
+      ],
       "verified": null,
       "stateSummary": {
-        "total": 16,
+        "total": 17,
         "uncovered": 14
       },
       "enhancements": [],
@@ -6667,33 +6630,19 @@
         "goalDetail/GoalReviewBanner",
         "goalDetail/GoalReviewForm"
       ],
-      "webHash": "b4e707bc333ae74d",
+      "webHash": "312110d2b7d9fe54",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "312110d2b7d9fe54",
+        "commit": "c2ef22e9701a",
+        "method": "side-by-side",
+        "date": "2026-12-29"
+      },
       "stateSummary": {
         "total": 0,
         "uncovered": 0
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
-    "goalDetail/GoalSessionList": {
-      "web": "client/src/components/goalDetail/GoalSessionList.jsx",
-      "layer": "feature",
-      "usedBy": 0,
-      "imports": [
-        "contexts/TimezoneContext"
-      ],
-      "webHash": "b67024935524afa5",
-      "native": null,
-      "status": "missing",
-      "verified": null,
-      "stateSummary": {
-        "total": 2,
-        "uncovered": 2
       },
       "enhancements": [],
       "deviations": [],
@@ -6755,7 +6704,7 @@
         "contexts/ActivitiesContext",
         "contexts/GoalLevelsContext"
       ],
-      "webHash": "14ded8d14173d914",
+      "webHash": "b7fb69a466181912",
       "native": null,
       "coveredBy": "goalDetail/ActivityAssociator",
       "status": "partial",
@@ -6778,7 +6727,7 @@
         "atoms/ModalBackdrop",
         "atoms/Select"
       ],
-      "webHash": "57478e49544f469e",
+      "webHash": "0b7b1ca958c866df",
       "native": null,
       "coveredBy": "goalDetail/ActivityAssociator",
       "status": "partial",
@@ -6815,7 +6764,7 @@
       "layer": "feature",
       "usedBy": 1,
       "imports": [],
-      "webHash": "910fabd0cfbd63ea",
+      "webHash": "b3f9f8d2d62ecafe",
       "native": null,
       "coveredBy": "goalDetail/ActivityAssociator",
       "status": "partial",
@@ -6823,8 +6772,8 @@
         "goals.detail.activities.one-off"
       ],
       "verified": {
-        "webHash": "910fabd0cfbd63ea",
-        "commit": "371420e8bb81",
+        "webHash": "b3f9f8d2d62ecafe",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -6876,27 +6825,6 @@
       "deviations": [],
       "webDebt": []
     },
-    "goals/GoalChildrenList": {
-      "web": "client/src/components/goals/GoalChildrenList.jsx",
-      "layer": "feature",
-      "usedBy": 0,
-      "imports": [
-        "atoms/GoalIcon",
-        "contexts/GoalLevelsContext"
-      ],
-      "webHash": "6405b2010cfa14ca",
-      "native": null,
-      "coveredBy": "GoalDetailModal",
-      "status": "partial",
-      "verified": null,
-      "stateSummary": {
-        "total": 3,
-        "uncovered": 2
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
     "goals/GoalCompletionModal": {
       "web": "client/src/components/goals/GoalCompletionModal.jsx",
       "layer": "feature",
@@ -6930,7 +6858,7 @@
         "atoms/Button",
         "atoms/GoalIcon"
       ],
-      "webHash": "624e6322d62eca39",
+      "webHash": "2b8c9413f652d3d9",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -6956,15 +6884,15 @@
         "goalDetail/CompletionConditionEditor",
         "goals/GoalCreateSequenceSection"
       ],
-      "webHash": "e3f2e5cb139c8e3c",
+      "webHash": "4244da447391dfdd",
       "native": "FractalUI/Goals/GoalCreateFlowView.swift#GoalCreateFlowView",
       "status": "partial",
       "recipes": [
         "goals.create.steps"
       ],
       "verified": {
-        "webHash": "e3f2e5cb139c8e3c",
-        "commit": "371420e8bb81",
+        "webHash": "af2a9e76bf510ac8",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -6978,27 +6906,26 @@
     },
     "goals/GoalCreateSequenceSection": {
       "web": "client/src/components/goals/GoalCreateSequenceSection.jsx",
-      "layer": "overlay",
-      "overlay": true,
+      "layer": "feature",
       "usedBy": 2,
       "imports": [
         "atoms/Badge",
         "atoms/Button",
         "atoms/GoalIcon",
-        "atoms/Tooltip",
+        "common/ReorderButtons",
         "contexts/GoalLevelsContext"
       ],
-      "webHash": "4ba87ba86de23346",
+      "webHash": "af485532a1265227",
       "native": "FractalUI/Goals/GoalCreateFlowView.swift#GoalCreateSequenceView",
       "status": "partial",
       "recipes": [
         "goals.create.sequence"
       ],
       "verified": {
-        "webHash": "4ba87ba86de23346",
-        "commit": "371420e8bb81",
-        "method": "recipe",
-        "date": "2026-12-22"
+        "webHash": "af485532a1265227",
+        "commit": "09d6b40fa91b",
+        "method": "side-by-side",
+        "date": "2026-12-29"
       },
       "stateSummary": {
         "total": 44,
@@ -7015,15 +6942,15 @@
       "imports": [
         "atoms/Button"
       ],
-      "webHash": "7746e55acafbfe28",
+      "webHash": "c6a13e0deed7401e",
       "native": "FractalUI/Goals/GoalCreateFlowView.swift#GoalCreateStepper",
       "status": "partial",
       "recipes": [
         "goals.create.error"
       ],
       "verified": {
-        "webHash": "7746e55acafbfe28",
-        "commit": "371420e8bb81",
+        "webHash": "c0d92afbe6b4be06",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -7044,7 +6971,7 @@
         "atoms/Input",
         "common/LoadingState"
       ],
-      "webHash": "8d40844f98586816",
+      "webHash": "001b878ee61eaeb0",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -7054,8 +6981,8 @@
         "goals.detail.delete-error"
       ],
       "verified": {
-        "webHash": "8d40844f98586816",
-        "commit": "371420e8bb81",
+        "webHash": "aac22dff5b2c1d68",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -7125,12 +7052,12 @@
         "goals/GoalDescriptionMedia",
         "notes/AttachableField"
       ],
-      "webHash": "ba17d23ac3525f44",
+      "webHash": "b65ace936c57e489",
       "native": "FractalUI/Goals/GoalFormView.swift#GoalFormView",
       "status": "partial",
       "verified": {
-        "webHash": "ba17d23ac3525f44",
-        "commit": "371420e8bb81",
+        "webHash": "dd4ee8e9419fb331",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -7155,13 +7082,13 @@
         "contexts/TimezoneContext",
         "goals/GoalHeaderTitle"
       ],
-      "webHash": "a6b9c406cbe3bcf0",
+      "webHash": "0c6b165108ffe30a",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
       "verified": {
-        "webHash": "a6b9c406cbe3bcf0",
-        "commit": "371420e8bb81",
+        "webHash": "0c6b165108ffe30a",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -7180,13 +7107,13 @@
       "imports": [
         "atoms/PanningText"
       ],
-      "webHash": "2fd3ea79d209ed8b",
+      "webHash": "72b7213134f1802f",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
       "verified": {
-        "webHash": "2fd3ea79d209ed8b",
-        "commit": "371420e8bb81",
+        "webHash": "72b7213134f1802f",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -7259,7 +7186,7 @@
         "goals/GoalHierarchyList",
         "goals/GoalSequenceSubView"
       ],
-      "webHash": "0c21a8cb8fafeb90",
+      "webHash": "21962738dc573c9f",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -7267,8 +7194,8 @@
         "goals.detail.move"
       ],
       "verified": {
-        "webHash": "0c21a8cb8fafeb90",
-        "commit": "371420e8bb81",
+        "webHash": "0d0259ac25658df5",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -7284,7 +7211,7 @@
       "web": "client/src/components/goals/GoalPicker.jsx",
       "layer": "overlay",
       "overlay": true,
-      "usedBy": 12,
+      "usedBy": 11,
       "imports": [
         "atoms/Button",
         "atoms/Modal",
@@ -7365,19 +7292,18 @@
     },
     "goals/GoalSequenceSubView": {
       "web": "client/src/components/goals/GoalSequenceSubView.jsx",
-      "layer": "overlay",
-      "overlay": true,
+      "layer": "feature",
       "usedBy": 1,
       "imports": [
         "atoms/Badge",
         "atoms/Button",
         "atoms/DeleteButton",
         "atoms/GoalIcon",
-        "atoms/Tooltip",
         "common/LoadingState",
+        "common/ReorderButtons",
         "contexts/GoalLevelsContext"
       ],
-      "webHash": "e1046d2e498e8a47",
+      "webHash": "7429087f301fcd64",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -7385,8 +7311,8 @@
         "goals.detail.sequence"
       ],
       "verified": {
-        "webHash": "e1046d2e498e8a47",
-        "commit": "371420e8bb81",
+        "webHash": "9182e9a74e11b0fe",
+        "commit": "ac46ff5c8906",
         "method": "recipe",
         "date": "2026-12-22"
       },
@@ -7451,7 +7377,7 @@
         "goals/GoalSmartSection",
         "notes/NoteCard"
       ],
-      "webHash": "376605e840a74c72",
+      "webHash": "cf6f848f7120271a",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -7509,7 +7435,7 @@
     "layout/BodyPortal": {
       "web": "client/src/components/layout/BodyPortal.jsx",
       "layer": "composite",
-      "usedBy": 4,
+      "usedBy": 3,
       "imports": [],
       "webHash": "a3afbaf070488467",
       "native": null,
@@ -7584,10 +7510,12 @@
     },
     "layout/NavigationHeader": {
       "web": "client/src/components/layout/NavigationHeader.jsx",
-      "layer": "feature",
+      "layer": "overlay",
+      "overlay": true,
       "usedBy": 0,
       "imports": [
         "atoms/Button",
+        "atoms/DropdownMenu",
         "atoms/GoalIcon",
         "common/LoadingState",
         "contexts/AuthContext",
@@ -7595,7 +7523,7 @@
         "contexts/HeaderContext",
         "layout/NavigationSessionAction"
       ],
-      "webHash": "53438637b1108443",
+      "webHash": "605054b8a4abc4a9",
       "native": "FractalUI/Root/AppHeader.swift#AppHeader",
       "status": "partial",
       "recipes": [
@@ -7622,7 +7550,7 @@
       "imports": [
         "common/CompletionCheckBadge"
       ],
-      "webHash": "4f57ead504441cbf",
+      "webHash": "29ea74138fe6e4dc",
       "native": null,
       "coveredBy": "layout/NavigationHeader",
       "status": "partial",
@@ -7990,7 +7918,7 @@
       "web": "client/src/components/modals/GoalModal.jsx",
       "layer": "overlay",
       "overlay": true,
-      "usedBy": 1,
+      "usedBy": 0,
       "imports": [
         "atoms/AnimatedGoalIcon",
         "atoms/Button",
@@ -8269,13 +8197,19 @@
         "atoms/AppIcons",
         "atoms/IconButton",
         "atoms/Tooltip",
-        "atoms/TrashIcon"
+        "atoms/TrashIcon",
+        "common/ReorderButtons"
       ],
-      "webHash": "e10224102376b358",
+      "webHash": "80b3c0346334b48a",
       "native": null,
       "coveredBy": "modals/ManageActivityTagsModal",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "80b3c0346334b48a",
+        "commit": "09d6b40fa91b",
+        "method": "side-by-side",
+        "date": "2026-12-29"
+      },
       "stateSummary": {
         "total": 7,
         "uncovered": 3
@@ -8615,54 +8549,6 @@
       "deviations": [],
       "webDebt": []
     },
-    "modals/SelectActivitiesModal": {
-      "web": "client/src/components/modals/SelectActivitiesModal.jsx",
-      "layer": "overlay",
-      "overlay": true,
-      "usedBy": 0,
-      "imports": [
-        "atoms/Button",
-        "atoms/Modal",
-        "atoms/ModalBody",
-        "atoms/ModalFooter"
-      ],
-      "webHash": "8ba3c5249b050607",
-      "native": null,
-      "status": "missing",
-      "verified": null,
-      "stateSummary": {
-        "total": 10,
-        "uncovered": 10
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
-    "modals/SessionModal": {
-      "web": "client/src/components/modals/SessionModal.jsx",
-      "layer": "overlay",
-      "overlay": true,
-      "usedBy": 0,
-      "imports": [
-        "atoms/AppIcons",
-        "atoms/Button",
-        "atoms/Input",
-        "atoms/Modal",
-        "atoms/ModalBody",
-        "atoms/ModalFooter"
-      ],
-      "webHash": "2f70b6aded58b92c",
-      "native": null,
-      "status": "missing",
-      "verified": null,
-      "stateSummary": {
-        "total": 3,
-        "uncovered": 3
-      },
-      "enhancements": [],
-      "deviations": [],
-      "webDebt": []
-    },
     "modals/SettingsModal": {
       "web": "client/src/components/modals/SettingsModal.jsx",
       "layer": "overlay",
@@ -8795,12 +8681,13 @@
         "common/ActivitySelectorPanel",
         "common/EmptyState",
         "common/MobileSelectorSheet",
+        "common/ReorderButtons",
         "common/SectionHeader",
         "common/SessionTemplateNameBadge",
         "modals/TemplateItemPlanEditor",
         "prescriptions/PlanTagEditor"
       ],
-      "webHash": "55b4de4b94f632cd",
+      "webHash": "76296de1cec02a14",
       "native": "FractalUI/Activities/TemplatesView.swift#TemplateBuilderSheet",
       "status": "partial",
       "recipes": [
@@ -8809,7 +8696,7 @@
       ],
       "verified": null,
       "stateSummary": {
-        "total": 22,
+        "total": 20,
         "uncovered": 3
       },
       "enhancements": [],
@@ -8857,13 +8744,13 @@
         "atoms/DropdownMenu",
         "notes/NoteAttachmentsEditor"
       ],
-      "webHash": "c84046a3a23336ee",
+      "webHash": "bf5940961b8b9c64",
       "native": null,
       "status": "missing",
       "verified": null,
       "stateSummary": {
-        "total": 8,
-        "uncovered": 6
+        "total": 6,
+        "uncovered": 4
       },
       "enhancements": [],
       "deviations": [],
@@ -8877,7 +8764,7 @@
         "notes/AttachMenuButton",
         "notes/NoteAttachmentsEditor"
       ],
-      "webHash": "70e50e610a8903d6",
+      "webHash": "951d129b237fc7c4",
       "native": null,
       "coveredBy": "pages/Notes",
       "status": "partial",
@@ -8919,9 +8806,10 @@
       "imports": [
         "atoms/Button",
         "atoms/Modal",
+        "atoms/StorageProviderIcon",
         "common/LoadingState"
       ],
-      "webHash": "5fe20c34b3195492",
+      "webHash": "88e98e5a2979fa35",
       "native": "FractalUI/Components/CloudMediaPicker.swift#CloudMediaPicker",
       "status": "missing",
       "verified": {
@@ -8959,7 +8847,7 @@
     "notes/MarkdownNoteContent": {
       "web": "client/src/components/notes/MarkdownNoteContent.jsx",
       "layer": "composite",
-      "usedBy": 6,
+      "usedBy": 5,
       "imports": [
         "notes/markdownComponents"
       ],
@@ -9038,7 +8926,7 @@
         "notes/PinBadge",
         "notes/ReviewNoteBody"
       ],
-      "webHash": "826274c1eb9db657",
+      "webHash": "5b331f0b463dfcc2",
       "native": "FractalUI/Notes/NoteCardView.swift#NoteCardView",
       "status": "partial",
       "verified": {
@@ -9065,7 +8953,7 @@
         "contexts/GoalLevelsContext",
         "notes/ReviewNoteBody"
       ],
-      "webHash": "ffb9e84059a1edde",
+      "webHash": "1e9c8543b6adaeb5",
       "native": null,
       "coveredBy": "notes/NoteCard",
       "status": "partial",
@@ -9144,13 +9032,14 @@
     },
     "notes/NoteOptionsMenu": {
       "web": "client/src/components/notes/NoteOptionsMenu.jsx",
-      "layer": "feature",
+      "layer": "overlay",
+      "overlay": true,
       "usedBy": 2,
       "imports": [
         "atoms/Button",
-        "layout/BodyPortal"
+        "atoms/DropdownMenu"
       ],
-      "webHash": "6cb8faebfdf5ce6b",
+      "webHash": "5652542724d569d7",
       "native": null,
       "coveredBy": "notes/NoteCard",
       "status": "partial",
@@ -9537,11 +9426,12 @@
         "atoms/CloseIcon",
         "atoms/IconButton",
         "prescriptions/PlanDeltaChip",
+        "prescriptions/PlanDurationField",
         "prescriptions/PlanNoteComposer",
         "prescriptions/PlanTagEditor",
         "sessionDetail/MetricValueEditor"
       ],
-      "webHash": "0ae98fba30c95788",
+      "webHash": "7f41400a6e13a2eb",
       "native": "FractalUI/Programs/SessionPlanEditor.swift#PrescriptionInlineEditor",
       "status": "missing",
       "verified": {
@@ -9599,6 +9489,30 @@
       "deviations": [],
       "webDebt": []
     },
+    "prescriptions/PlanDurationField": {
+      "web": "client/src/components/prescriptions/PlanDurationField.jsx",
+      "layer": "feature",
+      "usedBy": 2,
+      "imports": [
+        "atoms/Input"
+      ],
+      "webHash": "c6dd417bc3c54769",
+      "native": "FractalUI/Programs/SessionPlanEditor.swift#PlanDurationField",
+      "status": "partial",
+      "verified": {
+        "webHash": "c6dd417bc3c54769",
+        "commit": "09d6b40fa91b",
+        "method": "side-by-side",
+        "date": "2026-12-29"
+      },
+      "stateSummary": {
+        "total": 13,
+        "uncovered": 7
+      },
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
     "prescriptions/PlanItemPicker": {
       "web": "client/src/components/prescriptions/PlanItemPicker.jsx",
       "layer": "feature",
@@ -9608,7 +9522,7 @@
         "circuits/CircuitBuilderModal",
         "common/ActivitySelectorPanel"
       ],
-      "webHash": "5a89944a793dde11",
+      "webHash": "770843078d0e9116",
       "native": null,
       "coveredBy": "pages/ProgramCalendarPage",
       "status": "partial",
@@ -9626,8 +9540,8 @@
       "layer": "composite",
       "usedBy": 3,
       "imports": [],
-      "webHash": "aacc00efeea42250",
-      "native": null,
+      "webHash": "b2b798e8afe92dc9",
+      "native": "FractalUI/Programs/SessionPlanEditor.swift#PlanItemHeading",
       "status": "missing",
       "verified": null,
       "stateSummary": {
@@ -9643,7 +9557,7 @@
       "layer": "feature",
       "usedBy": 2,
       "imports": [],
-      "webHash": "e20034e4c2ad450b",
+      "webHash": "29af46c75deb1141",
       "native": null,
       "coveredBy": "pages/ProgramCalendarPage",
       "status": "partial",
@@ -9661,8 +9575,8 @@
       "layer": "feature",
       "usedBy": 2,
       "imports": [],
-      "webHash": "4db7c0b01f27ef86",
-      "native": null,
+      "webHash": "982fe16bd4ce9837",
+      "native": "FractalUI/Programs/SessionPlanEditor.swift#PlanSectionTitle",
       "coveredBy": "pages/ProgramCalendarPage",
       "status": "partial",
       "verified": null,
@@ -9708,11 +9622,12 @@
         "atoms/IconButton",
         "prescriptions/PlanActivitySummary",
         "prescriptions/PlanDeltaChip",
+        "prescriptions/PlanDurationField",
         "prescriptions/PlanNoteComposer",
         "prescriptions/PlanTagEditor",
         "sessionDetail/MetricValueEditor"
       ],
-      "webHash": "870554fc7a6ea12b",
+      "webHash": "50122938d0879e7a",
       "native": "FractalUI/Programs/SessionPlanEditor.swift#PrescriptionInlineEditor",
       "status": "missing",
       "verified": {
@@ -9722,7 +9637,7 @@
         "date": "2026-12-12"
       },
       "stateSummary": {
-        "total": 23,
+        "total": 24,
         "uncovered": 6
       },
       "enhancements": [],
@@ -9883,18 +9798,23 @@
         "programs/ProgramStatusBadge",
         "programs/blocks/BlockHeaderStats"
       ],
-      "webHash": "b48d75c2ec5367ef",
+      "webHash": "00983bac2dc8964d",
       "native": "FractalUI/Programs/ProgramsView.swift#ProgramSidebarSheet",
       "status": "partial",
       "recipes": [
         "programs.sidebar"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "00983bac2dc8964d",
+        "commit": "c2ef22e9701a",
+        "method": "side-by-side",
+        "date": "2026-12-29"
+      },
       "states": [
         {
           "id": "shows:card.status",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramBlocksPanel.jsx:34",
+          "source": "client/src/components/programs/ProgramBlocksPanel.jsx:47",
           "coveredBy": [
             "programs.sidebar"
           ]
@@ -9902,12 +9822,12 @@
         {
           "id": "shows:readOnly",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramBlocksPanel.jsx:43"
+          "source": "client/src/components/programs/ProgramBlocksPanel.jsx:56"
         },
         {
           "id": "message:role=alert",
           "kind": "message",
-          "source": "client/src/components/programs/ProgramBlocksPanel.jsx:84",
+          "source": "client/src/components/programs/ProgramBlocksPanel.jsx:97",
           "coveredBy": [
             "programs.overview-error"
           ]
@@ -9922,6 +9842,12 @@
           "id": "css:.iconButtonDanger:hover",
           "kind": "css",
           "source": "client/src/components/programs/ProgramBlocksPanel.module.css:66",
+          "decision": "n/a-touch"
+        },
+        {
+          "id": "css:.collapsed:hover",
+          "kind": "css",
+          "source": "client/src/components/programs/ProgramBlocksPanel.module.css:89",
           "decision": "n/a-touch"
         }
       ],
@@ -10888,7 +10814,7 @@
       "imports": [
         "common/SidePaneNotePanel"
       ],
-      "webHash": "99bc70d43395b3b8",
+      "webHash": "99675c1b933c3a6d",
       "native": null,
       "coveredBy": "pages/ProgramCalendarPage",
       "status": "partial",
@@ -11018,50 +10944,50 @@
           "decision": "n/a-touch"
         },
         {
-          "id": "css:.dueGoal:hover",
+          "id": "css:.dayGoal:hover",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:99",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:101",
           "decision": "n/a-touch"
         },
         {
-          "id": "css:.dueGoal:focus-visible",
+          "id": "css:.dayGoal:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:100",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:102",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenuTrigger:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:107"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:109"
         },
         {
           "id": "css:.creditMenuTrigger:hover:not(:disabled)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:110",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:112",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenuTrigger:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:111",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:113",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:111",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:113",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:hover:not(:disabled)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:114",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:116",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:115"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:117"
         }
       ],
       "enhancements": [],
@@ -11086,7 +11012,7 @@
         "programs/ProgramDayStatusMark",
         "programs/ProgramDayStatusMenu"
       ],
-      "webHash": "6a2ab10c66119c93",
+      "webHash": "0bed37b6141dbe3c",
       "native": "FractalUI/Programs/ProgramDayPane.swift#ProgramDayPane",
       "status": "partial",
       "recipes": [
@@ -11100,59 +11026,54 @@
       },
       "states": [
         {
-          "id": "shows:completed",
-          "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayPane.jsx:60"
-        },
-        {
           "id": "shows:date === today && pending.length",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayPane.jsx:129"
+          "source": "client/src/components/programs/ProgramDayPane.jsx:170"
         },
         {
           "id": "shows:occurrence.block",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayPane.jsx:209"
+          "source": "client/src/components/programs/ProgramDayPane.jsx:250"
         },
         {
           "id": "shows:index === 0 && detail.scheduled",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayPane.jsx:216"
+          "source": "client/src/components/programs/ProgramDayPane.jsx:257"
         },
         {
           "id": "shows:index === 0 && dayRequirements",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayPane.jsx:243"
+          "source": "client/src/components/programs/ProgramDayPane.jsx:284"
         },
         {
           "id": "shows:!requirements.requirements_met && date === today",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayPane.jsx:250"
+          "source": "client/src/components/programs/ProgramDayPane.jsx:291"
         },
         {
           "id": "shows:observed && occurrenceSessions.length",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayPane.jsx:259"
+          "source": "client/src/components/programs/ProgramDayPane.jsx:300"
         },
         {
           "id": "shows:index === 0 && observed && uncreditedSessions.length",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayPane.jsx:264"
+          "source": "client/src/components/programs/ProgramDayPane.jsx:305"
         },
         {
           "id": "shows:onEditPlan && occurrence.templates.length",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayPane.jsx:273"
+          "source": "client/src/components/programs/ProgramDayPane.jsx:314"
         },
         {
           "id": "shows:occurrence.definition_note",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayPane.jsx:281"
+          "source": "client/src/components/programs/ProgramDayPane.jsx:322"
         },
         {
           "id": "shows:occurrenceGoals.length",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayPane.jsx:292",
+          "source": "client/src/components/programs/ProgramDayPane.jsx:333",
           "coveredBy": [
             "programs.day-pane#pane"
           ]
@@ -11160,12 +11081,12 @@
         {
           "id": "shows:observed && !detail.occurrences.length && uncreditedSessions.length",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayPane.jsx:313"
+          "source": "client/src/components/programs/ProgramDayPane.jsx:354"
         },
         {
           "id": "shows:date >= today && !detail.occurrences.length",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayPane.jsx:323",
+          "source": "client/src/components/programs/ProgramDayPane.jsx:364",
           "coveredBy": [
             "programs.day-pane#pane"
           ]
@@ -11173,7 +11094,7 @@
         {
           "id": "class:activityDone when done",
           "kind": "class",
-          "source": "client/src/components/programs/ProgramDayPane.jsx:118",
+          "source": "client/src/components/programs/ProgramDayPane.jsx:159",
           "coveredBy": [
             "programs.day-pane#pane"
           ]
@@ -11181,7 +11102,7 @@
         {
           "id": "message:role=alert",
           "kind": "message",
-          "source": "client/src/components/programs/ProgramDayPane.jsx:159"
+          "source": "client/src/components/programs/ProgramDayPane.jsx:200"
         },
         {
           "id": "css:.createButton:hover",
@@ -11307,50 +11228,50 @@
           "decision": "n/a-touch"
         },
         {
-          "id": "css:.dueGoal:hover",
+          "id": "css:.dayGoal:hover",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:99",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:101",
           "decision": "n/a-touch"
         },
         {
-          "id": "css:.dueGoal:focus-visible",
+          "id": "css:.dayGoal:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:100",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:102",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenuTrigger:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:107"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:109"
         },
         {
           "id": "css:.creditMenuTrigger:hover:not(:disabled)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:110",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:112",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenuTrigger:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:111",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:113",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:111",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:113",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:hover:not(:disabled)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:114",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:116",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:115"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:117"
         }
       ],
       "enhancements": [],
@@ -11364,7 +11285,7 @@
       "imports": [
         "atoms/Button"
       ],
-      "webHash": "f8fafd717bcba85a",
+      "webHash": "f9032dfb42875256",
       "native": null,
       "coveredBy": "pages/ProgramCalendarPage",
       "status": "partial",
@@ -11502,50 +11423,50 @@
           "decision": "n/a-touch"
         },
         {
-          "id": "css:.dueGoal:hover",
+          "id": "css:.dayGoal:hover",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:99",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:101",
           "decision": "n/a-touch"
         },
         {
-          "id": "css:.dueGoal:focus-visible",
+          "id": "css:.dayGoal:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:100",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:102",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenuTrigger:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:107"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:109"
         },
         {
           "id": "css:.creditMenuTrigger:hover:not(:disabled)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:110",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:112",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenuTrigger:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:111",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:113",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:111",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:113",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:hover:not(:disabled)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:114",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:116",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:115"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:117"
         }
       ],
       "enhancements": [],
@@ -11645,15 +11566,17 @@
     },
     "programs/ProgramDaySessionRow": {
       "web": "client/src/components/programs/ProgramDaySessionRow.jsx",
-      "layer": "feature",
+      "layer": "overlay",
+      "overlay": true,
       "usedBy": 1,
       "imports": [
         "atoms/Button",
+        "atoms/DropdownMenu",
         "common/CompletionCheckBadge",
         "common/SessionTemplateNameBadge",
         "sessions/QuickSessionModal"
       ],
-      "webHash": "438d8a057cc1a217",
+      "webHash": "3083cbb2e1f9dbb2",
       "native": "FractalUI/Programs/ProgramDaySessionRow.swift#ProgramDaySessionRow",
       "status": "partial",
       "recipes": [
@@ -11669,7 +11592,7 @@
         {
           "id": "shows:session.template",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDaySessionRow.jsx:68",
+          "source": "client/src/components/programs/ProgramDaySessionRow.jsx:66",
           "coveredBy": [
             "programs.day-pane#pane"
           ]
@@ -11677,12 +11600,12 @@
         {
           "id": "shows:isQuickSession(session)",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDaySessionRow.jsx:84"
+          "source": "client/src/components/programs/ProgramDaySessionRow.jsx:82"
         },
         {
           "id": "shows:actions.length",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDaySessionRow.jsx:99",
+          "source": "client/src/components/programs/ProgramDaySessionRow.jsx:97",
           "coveredBy": [
             "programs.day-pane#pane"
           ]
@@ -11690,7 +11613,7 @@
         {
           "id": "shows:quickSessionOpen",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDaySessionRow.jsx:108"
+          "source": "client/src/components/programs/ProgramDaySessionRow.jsx:106"
         },
         {
           "id": "attr:aria-expanded=open",
@@ -11824,50 +11747,50 @@
           "decision": "n/a-touch"
         },
         {
-          "id": "css:.dueGoal:hover",
+          "id": "css:.dayGoal:hover",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:99",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:101",
           "decision": "n/a-touch"
         },
         {
-          "id": "css:.dueGoal:focus-visible",
+          "id": "css:.dayGoal:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:100",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:102",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenuTrigger:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:107"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:109"
         },
         {
           "id": "css:.creditMenuTrigger:hover:not(:disabled)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:110",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:112",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenuTrigger:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:111",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:113",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:111",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:113",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:hover:not(:disabled)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:114",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:116",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:115"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:117"
         }
       ],
       "enhancements": [],
@@ -11986,13 +11909,15 @@
     },
     "programs/ProgramDayStatusMenu": {
       "web": "client/src/components/programs/ProgramDayStatusMenu.jsx",
-      "layer": "feature",
+      "layer": "overlay",
+      "overlay": true,
       "usedBy": 1,
       "imports": [
         "atoms/Button",
+        "atoms/DropdownMenu",
         "programs/ProgramDayStatusMark"
       ],
-      "webHash": "90ef17c995dbff57",
+      "webHash": "bd84c391296617d5",
       "native": null,
       "coveredBy": "pages/ProgramCalendarPage",
       "status": "partial",
@@ -12004,17 +11929,17 @@
         {
           "id": "shows:periodName && !manualStatus",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:88"
+          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:43"
         },
         {
           "id": "shows:occurrenceCount > 1",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:91"
+          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:46"
         },
         {
           "id": "shows:manualStatus",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:109",
+          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:64",
           "coveredBy": [
             "programs.day-pane#pane"
           ]
@@ -12022,7 +11947,7 @@
         {
           "id": "attr:aria-expanded=open",
           "kind": "attr",
-          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:80",
+          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:35",
           "coveredBy": [
             "programs.day-status",
             "programs.day-pane#pane"
@@ -12031,7 +11956,7 @@
         {
           "id": "attr:aria-pressed=manualStatus === 'complete'",
           "kind": "attr",
-          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:98",
+          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:53",
           "coveredBy": [
             "programs.day-status"
           ]
@@ -12039,7 +11964,7 @@
         {
           "id": "attr:aria-pressed=manualStatus === 'rest'",
           "kind": "attr",
-          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:106",
+          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:61",
           "coveredBy": [
             "programs.day-status"
           ]
@@ -12047,7 +11972,7 @@
         {
           "id": "message:role=status",
           "kind": "message",
-          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:87",
+          "source": "client/src/components/programs/ProgramDayStatusMenu.jsx:42",
           "coveredBy": [
             "programs.day-pane#pane"
           ]
@@ -12176,50 +12101,50 @@
           "decision": "n/a-touch"
         },
         {
-          "id": "css:.dueGoal:hover",
+          "id": "css:.dayGoal:hover",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:99",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:101",
           "decision": "n/a-touch"
         },
         {
-          "id": "css:.dueGoal:focus-visible",
+          "id": "css:.dayGoal:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:100",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:102",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenuTrigger:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:107"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:109"
         },
         {
           "id": "css:.creditMenuTrigger:hover:not(:disabled)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:110",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:112",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenuTrigger:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:111",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:113",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:111",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:113",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:hover:not(:disabled)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:114",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:116",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:115"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:117"
         }
       ],
       "enhancements": [],
@@ -12234,7 +12159,7 @@
         "atoms/ModalBackdrop",
         "layout/SheetHandle"
       ],
-      "webHash": "ba444cc6f6205634",
+      "webHash": "9cb97daca71c787f",
       "native": null,
       "coveredBy": "pages/ProgramCalendarPage",
       "status": "partial",
@@ -12364,50 +12289,50 @@
           "decision": "n/a-touch"
         },
         {
-          "id": "css:.dueGoal:hover",
+          "id": "css:.dayGoal:hover",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:99",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:101",
           "decision": "n/a-touch"
         },
         {
-          "id": "css:.dueGoal:focus-visible",
+          "id": "css:.dayGoal:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:100",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:102",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenuTrigger:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:107"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:109"
         },
         {
           "id": "css:.creditMenuTrigger:hover:not(:disabled)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:110",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:112",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenuTrigger:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:111",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:113",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:111",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:113",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:hover:not(:disabled)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:114",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:116",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:115"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:117"
         }
       ],
       "enhancements": [],
@@ -12653,7 +12578,7 @@
         "programs/ProgramSidebar",
         "programs/ProgramSvgIcons"
       ],
-      "webHash": "7811f894c08e1a70",
+      "webHash": "ca1a1c8c5aecb8ef",
       "native": null,
       "coveredBy": "pages/ProgramCalendarPage",
       "status": "partial",
@@ -12662,7 +12587,7 @@
         {
           "id": "shows:showDaysGoals",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:111",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:112",
           "coveredBy": [
             "programs.days-view#navigator"
           ]
@@ -12670,7 +12595,7 @@
         {
           "id": "shows:scope === 'day'",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:119",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:120",
           "coveredBy": [
             "programs.day-pane#pane"
           ]
@@ -12678,7 +12603,7 @@
         {
           "id": "shows:dayBlockLabel",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:124",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:125",
           "coveredBy": [
             "programs.day-pane#pane"
           ]
@@ -12686,7 +12611,7 @@
         {
           "id": "shows:program && scope === 'day'",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:146",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:147",
           "coveredBy": [
             "programs.day-pane#pane"
           ]
@@ -12694,7 +12619,7 @@
         {
           "id": "shows:program && scope === 'day' (2)",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:174",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:176",
           "coveredBy": [
             "programs.day-pane#pane"
           ]
@@ -12702,7 +12627,7 @@
         {
           "id": "shows:program && scope !== 'day' && activeView === 'details'",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:178",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:180",
           "coveredBy": [
             "programs.sidebar"
           ]
@@ -12710,7 +12635,7 @@
         {
           "id": "shows:program && scope !== 'day' && activeView === 'details' && (onCreateBloc…",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:191",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:193",
           "coveredBy": [
             "programs.sidebar"
           ]
@@ -12718,7 +12643,7 @@
         {
           "id": "shows:onCreateBlock",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:193",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:195",
           "coveredBy": [
             "programs.sidebar"
           ]
@@ -12726,7 +12651,7 @@
         {
           "id": "shows:onCreateEvent",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:199",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:201",
           "coveredBy": [
             "programs.sidebar"
           ]
@@ -12734,7 +12659,7 @@
         {
           "id": "shows:program && activeView === 'goals'",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:208",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:210",
           "coveredBy": [
             "programs.goals",
             "programs.sidebar-goals"
@@ -12743,12 +12668,12 @@
         {
           "id": "shows:!program",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:227"
+          "source": "client/src/components/programs/ProgramSidePane.jsx:229"
         },
         {
           "id": "shows:(!contextDate || contextDate >= today)",
           "kind": "shows",
-          "source": "client/src/components/programs/ProgramSidePane.jsx:231",
+          "source": "client/src/components/programs/ProgramSidePane.jsx:233",
           "coveredBy": [
             "programs.sidebar"
           ]
@@ -12877,50 +12802,50 @@
           "decision": "n/a-touch"
         },
         {
-          "id": "css:.dueGoal:hover",
+          "id": "css:.dayGoal:hover",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:99",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:101",
           "decision": "n/a-touch"
         },
         {
-          "id": "css:.dueGoal:focus-visible",
+          "id": "css:.dayGoal:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:100",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:102",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenuTrigger:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:107"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:109"
         },
         {
           "id": "css:.creditMenuTrigger:hover:not(:disabled)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:110",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:112",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenuTrigger:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:111",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:113",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:focus-visible",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:111",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:113",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:hover:not(:disabled)",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:114",
+          "source": "client/src/components/programs/ProgramSidePane.module.css:116",
           "decision": "n/a-touch"
         },
         {
           "id": "css:.creditMenu button:disabled",
           "kind": "css",
-          "source": "client/src/components/programs/ProgramSidePane.module.css:115"
+          "source": "client/src/components/programs/ProgramSidePane.module.css:117"
         }
       ],
       "enhancements": [],
@@ -13210,14 +13135,14 @@
         "prescriptions/PrescriptionEditor",
         "programs/days/CompletedSessionHeader"
       ],
-      "webHash": "1c439eb16e0640ae",
+      "webHash": "a7044b747d158f0f",
       "native": "FractalUI/Programs/CompletedSessionCard.swift#CompletedSessionCard",
       "status": "partial",
       "verified": {
-        "webHash": "1c439eb16e0640ae",
-        "commit": "2f871e895ef5",
-        "method": "mapped",
-        "date": "2026-12-08"
+        "webHash": "a7044b747d158f0f",
+        "commit": "e8e3ef00cb82",
+        "method": "side-by-side",
+        "date": "2026-12-29"
       },
       "states": [
         {
@@ -14426,14 +14351,13 @@
     },
     "programs/days/SessionPlanCard": {
       "web": "client/src/components/programs/days/SessionPlanCard.jsx",
-      "layer": "overlay",
-      "overlay": true,
+      "layer": "feature",
       "usedBy": 1,
       "imports": [
         "atoms/Badge",
         "atoms/Button",
         "atoms/CloseIcon",
-        "atoms/Tooltip",
+        "common/ReorderButtons",
         "common/SessionTemplateNameBadge",
         "prescriptions/CircuitPrescriptionEditor",
         "prescriptions/PlanItemPicker",
@@ -14444,7 +14368,7 @@
         "programs/days/ExecutedPlanSessions",
         "programs/days/PlanCopyControls"
       ],
-      "webHash": "3f01d0fed3713d9f",
+      "webHash": "26c99667f48c3c0a",
       "native": "FractalUI/Programs/SessionPlanEditor.swift#SessionPlanCard",
       "status": "partial",
       "recipes": [
@@ -14667,13 +14591,13 @@
       "layer": "feature",
       "usedBy": 1,
       "imports": [],
-      "webHash": "c5b4688d6ec055ab",
+      "webHash": "0d2f124b0a18164d",
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 0,
+        "total": 1,
         "uncovered": 0
       },
       "enhancements": [],
@@ -14757,6 +14681,34 @@
       "deviations": [],
       "webDebt": []
     },
+    "sessionDetail/IncludePlanCheckbox": {
+      "web": "client/src/components/sessionDetail/IncludePlanCheckbox.jsx",
+      "layer": "feature",
+      "usedBy": 2,
+      "imports": [
+        "atoms/Checkbox",
+        "atoms/Typography"
+      ],
+      "webHash": "730f267edd8c536d",
+      "native": "FractalUI/SessionDetail/SessionOptionsSheet.swift#IncludePlanCheckbox",
+      "status": "partial",
+      "recipes": [
+        "session.update-template"
+      ],
+      "verified": {
+        "webHash": "730f267edd8c536d",
+        "commit": "09d6b40fa91b",
+        "method": "side-by-side",
+        "date": "2026-12-29"
+      },
+      "stateSummary": {
+        "total": 0,
+        "uncovered": 0
+      },
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
     "sessionDetail/InstanceGoalIcons": {
       "web": "client/src/components/sessionDetail/InstanceGoalIcons.jsx",
       "layer": "overlay",
@@ -14793,12 +14745,12 @@
         "atoms/IconButton",
         "atoms/Tooltip"
       ],
-      "webHash": "efa9f233a8fcb9b7",
+      "webHash": "a2d1b4445e8d54f1",
       "native": null,
       "status": "missing",
       "verified": null,
       "stateSummary": {
-        "total": 66,
+        "total": 67,
         "uncovered": 7
       },
       "enhancements": [],
@@ -14814,12 +14766,12 @@
         "atoms/Select",
         "common/MathKeyBar"
       ],
-      "webHash": "3865aae72a5ab579",
+      "webHash": "bec8479c8540e744",
       "native": null,
       "status": "missing",
       "verified": null,
       "stateSummary": {
-        "total": 60,
+        "total": 61,
         "uncovered": 4
       },
       "enhancements": [],
@@ -14856,7 +14808,7 @@
         "notes/AttachMenuButton",
         "notes/NoteAttachmentsEditor"
       ],
-      "webHash": "eefd57c7731121a8",
+      "webHash": "deb83a51724c3eb5",
       "native": null,
       "status": "missing",
       "recipes": [
@@ -14896,16 +14848,16 @@
     },
     "sessionDetail/PlannedValueChip": {
       "web": "client/src/components/sessionDetail/PlannedValueChip.jsx",
-      "layer": "feature",
-      "usedBy": 2,
+      "layer": "composite",
+      "usedBy": 4,
       "imports": [],
-      "webHash": "1e357c6980f9e43d",
-      "native": null,
+      "webHash": "d9057840bab5994d",
+      "native": "FractalUI/SessionDetail/SessionTimerRow.swift#PlannedDurationHint",
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 59,
+        "total": 60,
         "uncovered": 4
       },
       "enhancements": [],
@@ -15091,15 +15043,20 @@
         "sessionDetail/SessionActivityProgressSummary",
         "sessionDetail/usePlannedValues"
       ],
-      "webHash": "23522aedb18bbe45",
+      "webHash": "0a034ad4b10d59e5",
       "native": "FractalUI/SessionDetail/SessionActivityCard.swift#SessionActivityCard",
       "status": "partial",
       "recipes": [
         "session.activity-menu"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "c12156e56b9b8681",
+        "commit": "09d6b40fa91b",
+        "method": "side-by-side",
+        "date": "2026-12-29"
+      },
       "stateSummary": {
-        "total": 59,
+        "total": 60,
         "uncovered": 3
       },
       "enhancements": [],
@@ -15116,11 +15073,9 @@
         "atoms/Button",
         "atoms/CloseIcon",
         "atoms/DropdownMenu",
-        "atoms/Input",
         "atoms/Linkify",
         "atoms/RemoveButton",
         "atoms/Tooltip",
-        "common/ActivityCompletionButton",
         "common/MetricCascadeButton",
         "sessionDetail/ActivityPlanNote",
         "sessionDetail/ActivityTagEditor",
@@ -15128,21 +15083,26 @@
         "sessionDetail/NoteQuickAdd",
         "sessionDetail/NoteTimeline",
         "sessionDetail/SessionActivityProgressSummary",
+        "sessionDetail/SessionActivityTimer",
         "sessionDetail/SessionItemCardPrimitives",
-        "sessionDetail/TimerConflictAction",
-        "sessionDetail/useRelativeTimeAdjustment",
         "ui/DeletedEntityFallback"
       ],
-      "webHash": "7ecc028e4672d53f",
+      "webHash": "15a7e3cea300324a",
       "native": "FractalUI/SessionDetail/SessionActivityCard.swift#SessionActivityCard",
       "status": "partial",
       "recipes": [
         "session.activity-menu",
+        "session.time-edit",
         "session.card"
       ],
-      "verified": null,
+      "verified": {
+        "webHash": "aa58284b45f8dba0",
+        "commit": "09d6b40fa91b",
+        "method": "side-by-side",
+        "date": "2026-12-29"
+      },
       "stateSummary": {
-        "total": 98,
+        "total": 85,
         "uncovered": 5
       },
       "enhancements": [],
@@ -15157,14 +15117,101 @@
         "common/ActivitySummaryRail",
         "common/activitySummaryMetrics"
       ],
-      "webHash": "e180c9092b401f06",
+      "webHash": "a19ce3438b720862",
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
       "verified": null,
       "stateSummary": {
-        "total": 58,
+        "total": 59,
         "uncovered": 4
+      },
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
+    "sessionDetail/SessionActivityTimer": {
+      "web": "client/src/components/sessionDetail/SessionActivityTimer.jsx",
+      "layer": "feature",
+      "usedBy": 1,
+      "imports": [
+        "atoms/AppIcons",
+        "atoms/Button",
+        "atoms/CompletionCheckIcon",
+        "atoms/Input",
+        "common/ActivityCompletionButton",
+        "sessionDetail/PlannedValueChip",
+        "sessionDetail/SessionItemCardPrimitives",
+        "sessionDetail/SessionTimerRow",
+        "sessionDetail/TimerConflictAction",
+        "sessionDetail/useRelativeTimeAdjustment"
+      ],
+      "webHash": "4c2e3c3395843f53",
+      "native": null,
+      "coveredBy": "sessionDetail/SessionActivityItemView",
+      "status": "partial",
+      "recipes": [
+        "session.time-edit"
+      ],
+      "verified": {
+        "webHash": "77dad0396d99ba05",
+        "commit": "09d6b40fa91b",
+        "method": "side-by-side",
+        "date": "2026-12-29"
+      },
+      "stateSummary": {
+        "total": 79,
+        "uncovered": 9
+      },
+      "stateDecisions": {
+        "shows:timeInputErrors.start": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "shows:timeInputErrors.stop": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "shows:targetDurationError": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "shows:countdownPreview (2)": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "shows:!exercise.time_start": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "shows:!exercise.time_start (2)": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "class:timerInputError when timeInputErrors.start": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "class:timerInputDisabled when !exercise.time_start": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "class:timerInputError when timeInputErrors.stop": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "class:timerInputError when targetDurationError": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "class:durationActive when isRunning": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        },
+        "class:durationCountdownAlert when = 10": {
+          "decision": "n/a-phone",
+          "reason": "Desktop fields only: a phone shows SessionTimerRow instead."
+        }
       },
       "enhancements": [],
       "deviations": [],
@@ -15239,7 +15286,7 @@
         "sessionDetail/SessionOptionsModal",
         "sessions/DeleteSessionModal"
       ],
-      "webHash": "c8e45cbdb9fb54e5",
+      "webHash": "17a36187ff7869b3",
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
@@ -15343,12 +15390,12 @@
     "sessionDetail/SessionItemCardPrimitives": {
       "web": "client/src/components/sessionDetail/SessionItemCardPrimitives.jsx",
       "layer": "composite",
-      "usedBy": 4,
+      "usedBy": 5,
       "imports": [
         "atoms/AppIcons",
         "atoms/Button"
       ],
-      "webHash": "8df782d5d4aefef2",
+      "webHash": "dd7964897d749eae",
       "native": null,
       "status": "missing",
       "recipes": [
@@ -15356,7 +15403,7 @@
       ],
       "verified": null,
       "stateSummary": {
-        "total": 62,
+        "total": 63,
         "uncovered": 6
       },
       "enhancements": [],
@@ -15397,22 +15444,26 @@
         "atoms/Input",
         "atoms/Modal",
         "atoms/ModalBody",
-        "atoms/Typography"
+        "atoms/Typography",
+        "common/SessionTemplateNameBadge",
+        "sessionDetail/IncludePlanCheckbox",
+        "sessionDetail/SessionTemplateUpdateForm"
       ],
-      "webHash": "0eb18930636bfa47",
+      "webHash": "149a5e79fc2da8b4",
       "native": "FractalUI/SessionDetail/SessionOptionsSheet.swift#SessionOptionsSheet",
       "status": "partial",
       "recipes": [
-        "session.options"
+        "session.options",
+        "session.update-template"
       ],
       "verified": {
-        "webHash": "0eb18930636bfa47",
-        "commit": "118b3c9809b3",
-        "method": "mapped",
-        "date": "2026-12-02"
+        "webHash": "149a5e79fc2da8b4",
+        "commit": "09d6b40fa91b",
+        "method": "side-by-side",
+        "date": "2026-12-29"
       },
       "stateSummary": {
-        "total": 2,
+        "total": 4,
         "uncovered": 2
       },
       "enhancements": [],
@@ -15431,6 +15482,7 @@
         "common/MobileSelectorSheet",
         "common/SectionHeader",
         "contexts/ActiveSessionContext",
+        "contexts/TimezoneContext",
         "sessionDetail/InstanceGoalLinkControl",
         "sessionDetail/SessionActivityDragCard",
         "sessionDetail/SessionActivityItem",
@@ -15438,7 +15490,7 @@
         "sessionDetail/SessionCircuitDefinitionBuilderModal",
         "sessionDetail/SessionSectionActivitySelector"
       ],
-      "webHash": "4d8d707dfa7e77e1",
+      "webHash": "bf5a7c5a0f05b3aa",
       "native": null,
       "coveredBy": "pages/SessionDetail",
       "status": "partial",
@@ -15520,6 +15572,66 @@
       "deviations": [],
       "webDebt": []
     },
+    "sessionDetail/SessionTemplateUpdateForm": {
+      "web": "client/src/components/sessionDetail/SessionTemplateUpdateForm.jsx",
+      "layer": "feature",
+      "usedBy": 1,
+      "imports": [
+        "atoms/Button",
+        "atoms/Typography",
+        "common/LoadingState",
+        "sessionDetail/IncludePlanCheckbox"
+      ],
+      "webHash": "b4ee8c86cbddf81c",
+      "native": "FractalUI/SessionDetail/SessionOptionsSheet.swift#SessionTemplateUpdateForm",
+      "status": "partial",
+      "recipes": [
+        "session.update-template"
+      ],
+      "verified": {
+        "webHash": "b4ee8c86cbddf81c",
+        "commit": "09d6b40fa91b",
+        "method": "side-by-side",
+        "date": "2026-12-29"
+      },
+      "stateSummary": {
+        "total": 2,
+        "uncovered": 2
+      },
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
+    "sessionDetail/SessionTimerRow": {
+      "web": "client/src/components/sessionDetail/SessionTimerRow.jsx",
+      "layer": "feature",
+      "usedBy": 2,
+      "imports": [
+        "atoms/AppIcons",
+        "atoms/Button",
+        "atoms/CompletionCheckIcon",
+        "common/CompletionCheckBadge"
+      ],
+      "webHash": "47bdb27ae3a8321e",
+      "native": "FractalUI/SessionDetail/SessionTimerRow.swift#SessionTimerRow",
+      "status": "partial",
+      "recipes": [
+        "session.time-edit"
+      ],
+      "verified": {
+        "webHash": "47bdb27ae3a8321e",
+        "commit": "fc64e6cf3d7e",
+        "method": "side-by-side",
+        "date": "2026-12-23"
+      },
+      "stateSummary": {
+        "total": 16,
+        "uncovered": 9
+      },
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
     "sessionDetail/TagCreator": {
       "web": "client/src/components/sessionDetail/TagCreator.jsx",
       "layer": "feature",
@@ -15549,12 +15661,12 @@
         "atoms/Button",
         "atoms/CloseIcon"
       ],
-      "webHash": "a4bf2e8259b6360e",
+      "webHash": "c0a86a3069297b60",
       "native": null,
       "status": "missing",
       "verified": null,
       "stateSummary": {
-        "total": 59,
+        "total": 60,
         "uncovered": 5
       },
       "enhancements": [],
@@ -15588,14 +15700,17 @@
         "atoms/Button",
         "atoms/Input"
       ],
-      "webHash": "a8e0ef5d376c8f4d",
+      "webHash": "ba4c83342654e4ff",
       "native": "FractalUI/SessionDetail/TimeAdjustmentPanel.swift#TimeAdjustmentToggle",
       "status": "missing",
+      "recipes": [
+        "session.time-edit"
+      ],
       "verified": {
-        "webHash": "7e7ce07ea3e8a4cb",
-        "commit": "118b3c9809b3",
-        "method": "mapped",
-        "date": "2026-12-02"
+        "webHash": "9d4644168ed9cb41",
+        "commit": "fc64e6cf3d7e",
+        "method": "side-by-side",
+        "date": "2026-12-23"
       },
       "stateSummary": {
         "total": 61,
@@ -15642,18 +15757,18 @@
         "common/CompletionCheckBadge",
         "common/ProgressHint"
       ],
-      "webHash": "412f72926cf29719",
+      "webHash": "064aa1d4771dd6cb",
       "native": "FractalUI/Sessions/ActivityCardView.swift#CircuitCardView",
       "status": "partial",
       "verified": {
-        "webHash": "9ae4ee66b25d7010",
-        "commit": "8c3e4b69ad6d",
-        "method": "mapped",
-        "date": "2026-11-30"
+        "webHash": "064aa1d4771dd6cb",
+        "commit": "3d779e9610e9",
+        "method": "side-by-side",
+        "date": "2026-12-29"
       },
       "stateSummary": {
-        "total": 4,
-        "uncovered": 4
+        "total": 3,
+        "uncovered": 3
       },
       "enhancements": [],
       "deviations": [],
@@ -16427,12 +16542,14 @@
     },
     "surface/AddWidgetMenu": {
       "web": "client/src/components/surface/AddWidgetMenu.jsx",
-      "layer": "feature",
+      "layer": "overlay",
+      "overlay": true,
       "usedBy": 1,
       "imports": [
-        "atoms/Button"
+        "atoms/Button",
+        "atoms/DropdownMenu"
       ],
-      "webHash": "273a23ac1791aa81",
+      "webHash": "f23027bdd49f78df",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -16915,6 +17032,7 @@
         "circuits/CircuitDefinitionCard",
         "common/EmptyState",
         "common/LoadingState",
+        "common/ReorderButtons",
         "common/ViewToggleTabs",
         "contexts/ActivitiesContext",
         "layout/HeaderButton",
@@ -16924,7 +17042,7 @@
         "modals/ManageActivityTagsModal",
         "modals/ManageMetricsModal"
       ],
-      "webHash": "3dc8ce126ca74d9d",
+      "webHash": "be2fced4447097a6",
       "native": "FractalUI/Activities/ActivitiesView.swift#ActivitiesView",
       "status": "partial",
       "recipes": [
@@ -17027,7 +17145,7 @@
         "programs/ProgramStatusBadge",
         "programs/ResponsiveProgramSidePane"
       ],
-      "webHash": "95fb8eaa7c5cc22f",
+      "webHash": "71c759ccd3696404",
       "native": "FractalUI/Programs/ProgramsView.swift#ProgramsView",
       "status": "partial",
       "recipes": [
@@ -17208,10 +17326,9 @@
         "contexts/ThemeContext",
         "modals/AuthModal",
         "modals/DeleteConfirmModal",
-        "modals/GoalModal",
         "offline/OutboxContext"
       ],
-      "webHash": "6e681cd10fdde10c",
+      "webHash": "c39018c78f62a94c",
       "native": "FractalUI/Selection/SelectionView.swift#SelectionView",
       "status": "partial",
       "recipes": [
@@ -17228,12 +17345,12 @@
         {
           "id": "shows:isAuthenticated && user?.is_admin",
           "kind": "shows",
-          "source": "client/src/pages/Selection.jsx:239"
+          "source": "client/src/pages/Selection.jsx:242"
         },
         {
           "id": "shows:isAuthenticated",
           "kind": "shows",
-          "source": "client/src/pages/Selection.jsx:276",
+          "source": "client/src/pages/Selection.jsx:279",
           "coveredBy": [
             "page.selection"
           ]
@@ -17241,7 +17358,7 @@
         {
           "id": "shows:onOpenSettings",
           "kind": "shows",
-          "source": "client/src/pages/Selection.jsx:282",
+          "source": "client/src/pages/Selection.jsx:285",
           "coveredBy": [
             "page.selection"
           ]
@@ -17249,12 +17366,12 @@
         {
           "id": "shows:!isAuthenticated",
           "kind": "shows",
-          "source": "client/src/pages/Selection.jsx:295"
+          "source": "client/src/pages/Selection.jsx:298"
         },
         {
           "id": "shows:isAuthenticated (2)",
           "kind": "shows",
-          "source": "client/src/pages/Selection.jsx:358",
+          "source": "client/src/pages/Selection.jsx:361",
           "coveredBy": [
             "page.selection"
           ]
@@ -17352,7 +17469,7 @@
         "sessionDetail/SessionSection",
         "sessionDetail/SessionSyncIndicator"
       ],
-      "webHash": "ebf097566d0bb9be",
+      "webHash": "e9206df8c37579a7",
       "native": "FractalUI/SessionDetail/SessionDetailView.swift#SessionDetailView",
       "status": "partial",
       "verified": {

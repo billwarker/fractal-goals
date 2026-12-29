@@ -38,6 +38,8 @@ export const fractalSessionsApi = {
     createSessionTemplate: (rootId, data) => axios.post(`${API_BASE}/${rootId}/session-templates`, data),
     createTemplateFromSession: (rootId, sessionId, data) =>
         axios.post(`${API_BASE}/${rootId}/sessions/${sessionId}/create-template`, data),
+    overwriteTemplateFromSession: (rootId, templateId, data) =>
+        axios.post(`${API_BASE}/${rootId}/session-templates/${templateId}/overwrite-from-session`, data),
     updateSessionTemplate: (rootId, templateId, data) =>
         axios.put(`${API_BASE}/${rootId}/session-templates/${templateId}`, data),
     deleteSessionTemplate: (rootId, templateId) =>

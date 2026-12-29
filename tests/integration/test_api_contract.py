@@ -26,7 +26,7 @@ def document(real_app):
 
 
 def test_the_published_document_is_current(document):
-    assert json.loads(PUBLISHED.read_text()) == document, 'run python scripts/generate_openapi.py'
+    assert json.loads(PUBLISHED.read_text()) == document, 'run ./run-tests.sh sync-generated'
 
 
 def test_every_api_route_is_published(real_app, document):

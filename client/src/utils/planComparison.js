@@ -2,7 +2,7 @@
 // right column: per-set changes and per-activity totals against the left column's card.
 
 import { planAlignmentKeys } from './programDaysView';
-import { getEntryValue, getPrescriptionColumns } from './prescriptionModel';
+import { formatPlannedDuration, getEntryValue, getPrescriptionColumns } from './prescriptionModel';
 import {
     canComputeYield,
     computeAutoAggregations,
@@ -31,6 +31,13 @@ export function relativeDelta(current, previous, {
     const signed = `${delta > 0 ? '+' : ''}${formatAggValue(delta)}`;
     const label = mode === 'absolute' || pct == null ? signed : `${improved ? '▲' : '▼'}${formatAggValue(pct)}%`;
     return { delta, pct, improved, label };
+}
+
+/** The change between two durations ("+5m", "−30s", "0" when equal), or null when either is missing. */
+export function compareDurations(current, previous) {
+    if (!current || !previous) return null;
+    const delta = current - previous;
+    return delta === 0 ? '0' : `${delta > 0 ? '+' : '−'}${formatPlannedDuration(Math.abs(delta))}`;
 }
 
 /** alignment key -> item of a plan's sections, so two columns' items pair as they line up. */

@@ -153,13 +153,42 @@ extension GoalDetailModel {
     /// isReviewDue: its next review date has come.
     public var reviewDue: Bool { GoalReview.isDue(nextReviewOn: review?["next_review_on"]?.string, today: reviewToday) }
 
+    /// The day the goal was last reviewed, in the user's timezone; on every level, unlike `review`.
+    var lastReviewedOn: String? {
+        Self.field(goal, "last_reviewed_at")?.string.flatMap(SessionCardContent.parseDate)
+            .map { ProgramCalendarModel.dayFormatter(timeZone).string(from: $0) }
+    }
+
+    /// goalMissedDeadline: past its deadline with no review since.
+    public var deadlineMissed: Bool {
+        GoalReview.isDeadlineMissed(deadline: deadline, completed: completed, paused: paused, lastReviewedOn: lastReviewedOn,
+                                    today: reviewToday)
+    }
+
+    /// describeMissedDeadline: "Due Dec 19 (4 days overdue)", or nil when it isn't missed.
+    public var missedDeadline: String? {
+        deadlineMissed ? GoalTiming.due(deadline: deadline, today: reviewToday)?.description : nil
+    }
+
+    /// The soft guidance for a date the deadline could move to.
+    public func deadlineWarnings(movingTo day: String) -> [String] {
+        guard let goal else { return [] }
+        var values = GoalFormValues(goal: goal)
+        values.deadline = day
+        return deadlineWarnings(values)
+    }
+
     public var reviewCadence: String {
         guard let value = review?["cadence"]?["value"]?.number, let unit = review?["cadence"]?["unit"]?.string else { return "" }
         return GoalReview.describe(GoalReview.Cadence(value: Int(value), unit: unit))
     }
 
-    /// Saves a review; the server writes the note's text from the answers and restarts the cadence.
-    public func writeReview(status: String?, answers: [String: String]) async throws {
+    /// Saves a review; the server writes the note's text from the answers and restarts the cadence. A missed deadline
+    /// moves first when given a new date: saving a date twice is harmless, so a retry never repeats the note.
+    public func writeReview(status: String?, answers: [String: String], deadline: String? = nil) async throws {
+        if let deadline {
+            _ = try await OnlineAction.send(app, "PUT", "\(rootId)/goals/\(goalId)", body: ["deadline": .string(deadline)])
+        }
         var data: [String: JSONValue] = ["schema": 1, "status": status.map(JSONValue.string) ?? .null]
         for (key, value) in answers { data[key] = .string(value.trimmingCharacters(in: .whitespacesAndNewlines)) }
         _ = try await OnlineAction.send(app, "POST", "\(rootId)/notes",

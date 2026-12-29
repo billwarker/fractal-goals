@@ -27,6 +27,8 @@ struct GoalDetailView: View {
     var createReturnsToGoal = false
     /// Opens directly into editing a past review note (from `/goals?goal=…&review=…`).
     var initialReviewNoteId: String?
+    /// Opens directly into a new review (from a program day's "Review").
+    var startReviewing = false
     @State private var didStartCreating = false
     @State private var didOpenInitialReview = false
     @State private var editingReviewNoteId: String?
@@ -48,6 +50,8 @@ struct GoalDetailView: View {
     @State private var askingDiscard = false
     @State private var reviewStatus: String?
     @State private var reviewAnswers: [String: String] = [:]
+    /// Set when the review opens, so moving the deadline doesn't take the question away before a retry.
+    @State private var reviewNext: GoalMissedDeadlineChoice.Value?
     @State private var activities: GoalActivitiesModel?
     @State private var pickingActivities = false
     @State private var pickedActivities = ActivityPickerSelection()
@@ -59,7 +63,7 @@ struct GoalDetailView: View {
     private var dark: Bool { scheme == .dark }
     private static let closeSize: CGFloat = 24 // web: client/src/components/goals/GoalHeader.module.css .closeButton
     private static let parentIconSize: CGFloat = 14 // web: client/src/components/goals/GoalHeader.jsx .parentGoalIcon
-    private static let createButtonPad: CGFloat = 10 // web: client/src/components/GoalDetailModal.module.css .completionFooterActionRow[data-create-row] (phones)
+    private static let createButtonPad: CGFloat = 4 // web: client/src/components/GoalDetailModal.module.css .completionFooterActionRow[data-compact-row] (phones)
     private static let footerButtonHeight: CGFloat = 44 // web: client/src/components/GoalDetailModal.module.css .completionFooterButton
     private static let waitingOpacity: Double = 0.45 // web: client/src/components/GoalDetailModal.module.css .createFooterSubmitButton:disabled
 
@@ -88,7 +92,7 @@ struct GoalDetailView: View {
                         case .sequence:
                             GoalSequenceScreen(model: model, back: { screen = .goal }, run: run, primary: $sequencePrimary)
                         case .review:
-                            GoalReviewScreen(model: model, status: $reviewStatus, answers: $reviewAnswers)
+                            GoalReviewScreen(model: model, status: $reviewStatus, answers: $reviewAnswers, next: $reviewNext)
                         case .edit:
                             GoalFormView(model: model, creating: nil, values: $formValues, errors: $formErrors)
                         case .create:
@@ -107,7 +111,8 @@ struct GoalDetailView: View {
                 // The footer steps aside while the keyboard is up (the field being typed in has the room), except
                 // the Notes tab's composer, which is that field.
                 if !KeyboardAssist.shared.visible || (screen == .goal && model.tab == .notes) {
-                    footerFor(color: color)
+                    // Deleting closes the panel, so its toast doesn't wait above a footer on its way out.
+                    footerFor(color: color).raisesToast(screen != .delete)
                 }
             }
         }
@@ -151,7 +156,13 @@ struct GoalDetailView: View {
         .alert(failure ?? "", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
             Button("OK", role: .cancel) {}
         }
-        .onChange(of: model.goal != nil, initial: true) { _, loaded in handleInitialCreate(loaded) }
+        .onChange(of: model.goal != nil, initial: true) { _, loaded in
+            handleInitialCreate(loaded)
+            if loaded, startReviewing, !didOpenInitialReview {
+                didOpenInitialReview = true
+                startReview()
+            }
+        }
         .onChange(of: model.notes.total, initial: true) { _, _ in handleInitialReview() }
     }
 
@@ -173,29 +184,41 @@ struct GoalDetailView: View {
 
     private func reviewFooter(color: String) -> some View {
         let answered = reviewStatus != nil || reviewAnswers.values.contains { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        let ready = answered && reviewNext?.needsDate(today: model.reviewToday) != true
         return footerRow {
             footerButton("Cancel", color: color, filled: false) {
                 editingReviewNoteId = nil
                 screen = .goal
             }
             footerButton(editingReviewNoteId == nil ? "Save review" : "Update review", color: color, filled: true) {
-                let status = reviewStatus, answers = reviewAnswers, editId = editingReviewNoteId
+                let status = reviewStatus, answers = reviewAnswers, editId = editingReviewNoteId, next = reviewNext
                 run {
                     if let editId {
                         try await model.updateReview(noteId: editId, status: status, answers: answers)
                     } else {
-                        try await model.writeReview(status: status, answers: answers)
+                        try await model.writeReview(status: status, answers: answers,
+                                                    deadline: next?.choice == .move ? next?.deadline : nil)
                         Haptics.add()
                     }
                     editingReviewNoteId = nil
                     screen = .goal
+                    if next?.choice == .children { startAddChild() }
                 }
             }
-            .disabled(!answered).opacity(answered ? 1 : 0.55)
+            .disabled(!ready).opacity(ready ? 1 : 0.55)
         }
     }
 
+    private func startReview() {
+        editingReviewNoteId = nil
+        reviewStatus = nil
+        reviewAnswers = [:]
+        reviewNext = model.deadlineMissed ? .init() : nil
+        screen = .review
+    }
+
     private func startEditReview(_ note: JSONValue) {
+        reviewNext = nil
         editingReviewNoteId = note["id"]?.string
         let data = note["review_data"]
         reviewStatus = data?["status"]?.string
@@ -214,6 +237,11 @@ struct GoalDetailView: View {
         formValues = formStart
         formErrors = [:]
         screen = .edit
+    }
+
+    private func startAddChild() {
+        createLeadsToGoal = true
+        if let first = model.childTypes.first { startCreate(first) }
     }
 
     private func startCreate(_ type: String) {
@@ -273,8 +301,8 @@ struct GoalDetailView: View {
         }
     }
 
-    /// The create form's row: back, then on to the next step or create now. Its buttons are as wide as their words
-    /// (grid auto / 1fr / auto), so none is cut short.
+    /// The create form's row: back, then on to the next step or create now, in equal shares. The stepper names the
+    /// next step, so the button only says "Next →".
     private func createFooter(_ flow: GoalCreateModel, color: String) -> some View {
         let step = flow.step
         let next: String = switch step {
@@ -284,55 +312,39 @@ struct GoalDetailView: View {
         }
         let create = flow.isCreating ? "Creating…" : step != .sequence ? "Create"
             : flow.nextAction == .sibling ? "Create & Add Sibling" : flow.nextAction == .child ? "Create & Add Child" : "Create"
-        return VStack(spacing: 0) {
-            if step == .activities && !flow.pickerMinimized { pickerFooter(flow) }
-            footerRow {
-                createRow(flow, next: next, create: create, color: color)
-            }
-        }
+        return footerRow { createRow(flow, next: next, create: create, color: color) }
         .opacity(flow.isCreating ? Self.waitingOpacity : 1)
-    }
-
-    /// The Activities step's picker buttons, over the form's own so they stay in reach as the web's sticky footer does.
-    private func pickerFooter(_ flow: GoalCreateModel) -> some View {
-        let nothing = pickedActivities.count == 0
-        let fold = { pickedActivities = .init(); flow.pickerMinimized = true }
-        return ActivityPickerFooter(
-            summary: pickedActivities.summary, clearTitle: "Clear", clearDisabled: nothing, clear: { pickedActivities = .init() },
-            cancel: fold, confirmTitle: "Add Selected (\(pickedActivities.count))", confirmDisabled: nothing,
-            confirm: { GoalActivitiesPicker.add($pickedActivities, to: flow.links, run: run) { flow.pickerMinimized = true } })
-            .background(Palette.card)
-            .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: SidePaneWeb.hairline) }
     }
 
     @ViewBuilder
     private func createRow(_ flow: GoalCreateModel, next: String, create: String, color: String) -> some View {
         let step = flow.step
-        createButton(step == .details ? "Cancel" : "← Back", color: color, grows: false) {
+        createButton(step == .details ? "Cancel" : "← Back", color: color) {
             if let back = GoalCreateModel.Step(rawValue: step.rawValue - 1) { flow.go(to: back) } else { leaveCreate() }
         }
         if let following = GoalCreateModel.Step(rawValue: step.rawValue + 1) {
-            createButton(next, color: color, filled: true) { flow.go(to: following) }
-            createButton(create, color: color, grows: false) { submitCreate() }
+            createButton(next.hasPrefix("Next") ? "Next →" : next, color: color, filled: true) { flow.go(to: following) }
+                .accessibilityLabel(next)
+            createButton(create, color: color) { submitCreate() }
         } else {
             createButton(create, color: color, filled: true) { submitCreate() }
         }
     }
 
-    private func createButton(_ title: String, color: String, filled: Bool = false, grows: Bool = true,
+    private func createButton(_ title: String, color: String, filled: Bool = false, enabled: Bool = true,
                               action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).font(Metric.font("xs", weight: .heavy))
-                .foregroundStyle(filled ? AnyShapeStyle(Color(hex: ThemeColors.textColor(on: color))) : AnyShapeStyle(Palette.textPrimary))
-                .lineLimit(1)
-                .fixedSize(horizontal: !grows, vertical: false)
+                .foregroundStyle(filled ? AnyShapeStyle(Color(hex: ThemeColors.textColor(on: color))) : AnyShapeStyle(enabled ? Palette.textPrimary : Palette.textSecondary))
+                .lineLimit(2).multilineTextAlignment(.center)
                 .padding(.horizontal, Self.createButtonPad)
-                .frame(maxWidth: grows ? .infinity : nil, minHeight: Self.footerButtonHeight)
+                .frame(maxWidth: .infinity, minHeight: Self.footerButtonHeight)
                 .background(filled ? AnyShapeStyle(Color(hex: color)) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
                 .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Color(hex: color), lineWidth: SidePaneWeb.hairline))
                 .contentShape(Rectangle())
         }
         .buttonStyle(BareButtonStyle())
+        .disabled(!enabled)
     }
 
     /// Runs an online action, showing its failure.
@@ -386,7 +398,7 @@ struct GoalDetailView: View {
                             .lineLimit(1).truncationMode(.tail)
                     }
                 }
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 GoalCreateStepper(flow: flow, accentColor: color).padding(.top, Metric.spacing("xs"))
                 if flow.step == .activities {
                     GoalActivitiesCounts(model: flow.links, hasParent: true, inherits: flow.values.inheritParentActivities, color: text) { on in
@@ -433,7 +445,6 @@ struct GoalDetailView: View {
                     }
                 }
             }
-            .frame(minWidth: 358)
         }
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .fixedSize(horizontal: false, vertical: true)
@@ -516,11 +527,7 @@ struct GoalDetailView: View {
     /// GoalViewMode: the description, programs, analytics and how the goal completes.
     private func details(color: String) -> some View {
         VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-            GoalReviewPrompt(model: model, run: run) {
-                reviewStatus = nil
-                reviewAnswers = [:]
-                screen = .review
-            }
+            GoalReviewPrompt(model: model, run: run, review: startReview)
             // The note written when the goal was completed leads its details.
             if let note = model.completionNote {
                 VStack(alignment: .leading, spacing: 6) {
@@ -646,10 +653,7 @@ struct GoalDetailView: View {
                 footerButton("Edit", color: color) { startEdit() }
                 footerButton("Options", color: color) { screen = .options }
                 if model.canAddChild {
-                    footerButton("+ Add Child Goal", color: color) {
-                        createLeadsToGoal = true
-                        if let first = model.childTypes.first { startCreate(first) }
-                    }
+                    footerButton("+ Add Child Goal", color: color, action: startAddChild)
                 }
                 completionButton(color: color)
             }
@@ -667,16 +671,14 @@ struct GoalDetailView: View {
         footerRow {
             if pickingActivities, let activities {
                 let nothing = pickedActivities.count == 0
-                createButton("Cancel", color: color, grows: false) {
+                createButton("Cancel", color: color) {
                     pickedActivities = .init()
                     pickingActivities = false
                 }
-                createButton("Clear", color: color, grows: false) { pickedActivities = .init() }
-                    .disabled(nothing).opacity(nothing ? Self.waitingOpacity : 1)
-                createButton(nothing ? "Add Selected" : "Add Selected (\(pickedActivities.summary))", color: color, filled: !nothing) {
+                createButton("Clear", color: color, enabled: !nothing) { pickedActivities = .init() }
+                createButton("Add Selected (\(pickedActivities.count))", color: color, filled: !nothing, enabled: !nothing) {
                     GoalActivitiesPicker.add($pickedActivities, to: activities, run: run) { pickingActivities = false }
                 }
-                .disabled(nothing)
             } else {
                 footerButton("+ Associate Activities", color: color, filled: false) {
                     pickedActivities = .init()

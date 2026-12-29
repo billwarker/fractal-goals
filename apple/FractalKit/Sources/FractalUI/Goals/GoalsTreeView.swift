@@ -3,7 +3,7 @@ import FractalDesign
 import FractalFeatures
 import SwiftUI
 
-/// FlowTree.jsx in tree layout: goals where dagre places them (TreeLayout), each parent joined to its
+/// FlowTree.jsx in tree layout: goals where TreeLayout places them, each parent joined to its
 /// children by straight lines between icon centres, active branches glowing with a dashed flow running
 /// to the root. The view starts fitted to the layout's bounds (React Flow's `getViewportForBounds`,
 /// 8% padding on phones), then pinch zooms (0.06 to 1.6) and drag pans.

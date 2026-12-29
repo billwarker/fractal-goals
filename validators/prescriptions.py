@@ -21,6 +21,7 @@ MAX_PRESCRIPTION_SETS = 50
 MAX_PRESCRIPTION_METRICS = 50
 MAX_PRESCRIPTION_NOTE_LENGTH = 1000
 MAX_PRESCRIPTION_TAGS = 50
+MAX_PRESCRIPTION_DURATION_SECONDS = 24 * 60 * 60
 
 
 def _validate_note(value: Any, path: str) -> Optional[str]:
@@ -32,6 +33,17 @@ def _validate_note(value: Any, path: str) -> Optional[str]:
     if len(note) > MAX_PRESCRIPTION_NOTE_LENGTH:
         raise ValueError(f'{path} must be at most {MAX_PRESCRIPTION_NOTE_LENGTH} characters')
     return note or None
+
+
+def _validate_duration(value: Any, path: str) -> Optional[int]:
+    """How long the activity or circuit should take, in whole seconds."""
+    if value in (None, ''):
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value != value or value % 1:
+        raise ValueError(f'{path} must be a whole number of seconds')
+    if not 1 <= value <= MAX_PRESCRIPTION_DURATION_SECONDS:
+        raise ValueError(f'{path} must be between 1 and {MAX_PRESCRIPTION_DURATION_SECONDS} seconds')
+    return int(value)
 
 
 def _validate_tag_ids(value: Any, path: str) -> List[str]:
@@ -99,6 +111,7 @@ def validate_prescription(prescription: Any, path: str = 'prescription') -> Opti
 
     notes = _validate_note(prescription.get('notes'), f'{path}.notes')
     tags = _validate_tag_ids(prescription.get('tags'), f'{path}.tags')
+    duration = _validate_duration(prescription.get('duration_seconds'), f'{path}.duration_seconds')
     metrics = _validate_metric_entries(prescription.get('metrics'), f'{path}.metrics')
 
     raw_sets = prescription.get('sets')
@@ -123,7 +136,7 @@ def validate_prescription(prescription: Any, path: str = 'prescription') -> Opti
 
     if metrics and sets:
         raise ValueError(f'{path} cannot define both metrics and sets')
-    if not notes and not tags and not metrics and not sets:
+    if not notes and not tags and not duration and not metrics and not sets:
         return None
 
     normalized: Dict[str, Any] = {'schema': PRESCRIPTION_SCHEMA_VERSION}
@@ -131,6 +144,8 @@ def validate_prescription(prescription: Any, path: str = 'prescription') -> Opti
         normalized['notes'] = notes
     if tags:
         normalized['tags'] = tags
+    if duration:
+        normalized['duration_seconds'] = duration
     if sets:
         normalized['sets'] = sets
     elif metrics:
@@ -142,7 +157,7 @@ def validate_prescription(prescription: Any, path: str = 'prescription') -> Opti
 def validate_circuit_prescription(prescription: Any, path: str = 'prescription') -> Optional[Dict[str, Any]]:
     """Return a normalized circuit prescription, or None when it plans nothing.
 
-    Shape: ``{schema, notes?, tags?, rounds: [{notes?, tags?, slots: [{slot_id, metrics: [...],
+    Shape: ``{schema, notes?, tags?, duration_seconds?, rounds: [{notes?, tags?, slots: [{slot_id, metrics: [...],
     tags?}]}]}`` where ``slot_id`` is a circuit definition slot. Tags are catalog tag ids for the
     run, a round, or one member of a round. A round with no values still counts: it plans how
     many rounds the session starts with.
@@ -156,6 +171,7 @@ def validate_circuit_prescription(prescription: Any, path: str = 'prescription')
         raise ValueError(f'{path}.schema must be {PRESCRIPTION_SCHEMA_VERSION}')
     notes = _validate_note(prescription.get('notes'), f'{path}.notes')
     tags = _validate_tag_ids(prescription.get('tags'), f'{path}.tags')
+    duration = _validate_duration(prescription.get('duration_seconds'), f'{path}.duration_seconds')
     raw_rounds = prescription.get('rounds')
     rounds: List[Dict[str, Any]] = []
     if raw_rounds is not None:
@@ -197,13 +213,15 @@ def validate_circuit_prescription(prescription: Any, path: str = 'prescription')
             if round_tags:
                 planned_round['tags'] = round_tags
             rounds.append(planned_round)
-    if not notes and not tags and not rounds:
+    if not notes and not tags and not duration and not rounds:
         return None
     normalized: Dict[str, Any] = {'schema': PRESCRIPTION_SCHEMA_VERSION}
     if notes:
         normalized['notes'] = notes
     if tags:
         normalized['tags'] = tags
+    if duration:
+        normalized['duration_seconds'] = duration
     if rounds:
         normalized['rounds'] = rounds
     return normalized

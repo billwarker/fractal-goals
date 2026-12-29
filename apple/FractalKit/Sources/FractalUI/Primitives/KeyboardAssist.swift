@@ -11,6 +11,8 @@ import UIKit
 public final class KeyboardAssist {
     public static let shared = KeyboardAssist()
     public private(set) var visible = false
+    /// The top edge of the keyboard and its bar on the screen, while it's up.
+    private(set) var keyboardTop: CGFloat?
 
     /// Where a field lands, as a share of the visible height from its top, and how low it may sit before
     /// it's moved: a field already in the upper part stays where the user scrolled it.
@@ -22,7 +24,6 @@ public final class KeyboardAssist {
 
     #if os(iOS)
     private var installed = false
-    private var keyboardTop: CGFloat?
     private let dismisser = OutsideTapDismisser()
 
     /// Once, at launch.

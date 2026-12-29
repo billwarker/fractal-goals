@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Writes tests/fixtures/flow_tree_layout_cases.json: goal trees laid out by the web's own tree layout
- * (src/components/flowTree/flowTreeLayout.js, dagre), so the iPhone app's port is checked against the
+ * (src/components/flowTree/flowTreeLayout.js), so the iPhone app's port is checked against the
  * same positions. Run after changing the layout: `node scripts/export-flow-tree-layout.mjs` (`--check` in CI).
  */
 import { dirname, resolve } from 'node:path';
@@ -60,14 +60,21 @@ const trees = {
     showcase,
     seeded12: seeded(7, 12, 3),
     seeded30: seeded(42, 30, 4),
+    sparseRow: ['r', [['wide', [['w1'], ['w2'], ['w3'], ['w4'], ['w5']]], ['mid', [['m1', [['deep1'], ['deep2']]], ['m2']]], ['leaf']]],
 };
 
-const cases = Object.entries(trees).flatMap(([name, spec]) => [false, true].map((compact) => {
-    const { nodes, edges } = flatten(spec);
+// Damaged data must still draw: every node gets a place, once.
+const damaged = {
+    loopsBack: { nodes: ['r', 'a', 'b', 'c'], edges: [['r', 'a'], ['a', 'b'], ['b', 'a'], ['r', 'c'], ['c', 'c']] },
+    detachedLoop: { nodes: ['r', 'a', 'x', 'y'], edges: [['r', 'a'], ['x', 'y'], ['y', 'x']] },
+    twoParents: { nodes: ['r', 'a', 'b', 'shared'], edges: [['r', 'a'], ['r', 'b'], ['a', 'shared'], ['b', 'shared']] },
+};
+const graphs = { ...Object.fromEntries(Object.entries(trees).map(([name, spec]) => [name, flatten(spec)])), ...damaged };
+
+const cases = Object.entries(graphs).flatMap(([name, { nodes, edges }]) => [false, true].map((compact) => {
     const laid = getLayoutedElements(
         nodes.map((id) => ({ id, data: {} })),
         edges.map(([source, target]) => ({ id: `${source}-${target}`, source, target })),
-        'TB',
         compact,
     );
     return {
@@ -80,7 +87,7 @@ const cases = Object.entries(trees).flatMap(([name, spec]) => [false, true].map(
 }));
 
 writeFixture(root, 'flow_tree_layout_cases.json', `${JSON.stringify({
-    description: 'Goal trees laid out by client/src/components/flowTree/flowTreeLayout.js (dagre, top to bottom). '
+    description: 'Goal trees laid out by client/src/components/flowTree/flowTreeLayout.js (tree layout). '
         + 'Positions are each node\'s top-left icon corner. Regenerate with client/scripts/export-flow-tree-layout.mjs.',
     cases,
 }, null, 2)}\n`);

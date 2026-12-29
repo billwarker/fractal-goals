@@ -45,5 +45,16 @@ export default defineConfig([
       'no-prototype-builtins': 'warn',
       'react-refresh/only-export-components': 'off'
     },
-  }
+  },
+  {
+    // Menus drawn inside a pane get clipped by it. Remove this if menus move to the browser's own popover element.
+    files: ['src/**/*.jsx'],
+    ignores: ['src/components/atoms/DropdownMenu.jsx', '**/__tests__/**'],
+    rules: {
+      'no-restricted-syntax': ['error', {
+        selector: 'JSXAttribute[name.name="role"][value.value="menu"]',
+        message: 'Use components/atoms/DropdownMenu, which nothing can clip.',
+      }],
+    },
+  },
 ])

@@ -179,6 +179,7 @@ function SessionActivityItem({
         }
     };
 
+    const sessionStart = session?.session_start || session?.attributes?.session_start;
     const localStartTime = startTimeDraft ?? (exercise.time_start ? formatForInput(exercise.time_start, timezone) : '');
     const localStopTime = stopTimeDraft ?? (exercise.time_stop ? formatForInput(exercise.time_stop, timezone) : '');
     // If we don't have definition, we can't render much (maybe just name)
@@ -657,6 +658,7 @@ function SessionActivityItem({
             goalAssociationControl={goalAssociationControl}
             rootId={rootId}
             handleActivityCardClick={handleActivityCardClick}
+            sessionDay={sessionStart ? formatForInput(sessionStart, timezone).slice(0, 10) : ''}
             isSelected={isSelected}
             isDragging={isDragging}
             showReorderButtons={showReorderButtons}

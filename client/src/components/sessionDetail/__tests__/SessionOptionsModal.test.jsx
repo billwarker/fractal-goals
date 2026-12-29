@@ -28,8 +28,65 @@ describe('SessionOptionsModal', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Create Template' }));
 
         await waitFor(() => {
-            expect(onCreateTemplate).toHaveBeenCalledWith('Morning Template');
+            expect(onCreateTemplate).toHaveBeenCalledWith('Morning Template', true);
         });
+    });
+
+    it('saves only the activities when the plan is unticked', async () => {
+        const onCreateTemplate = vi.fn().mockResolvedValue({});
+        render(<SessionOptionsModal isOpen onClose={vi.fn()} sessionName="Morning" onCreateTemplate={onCreateTemplate} />);
+        fireEvent.click(screen.getByRole('button', { name: 'Save as Template' }));
+        fireEvent.click(screen.getByLabelText('Include the plan'));
+        fireEvent.click(screen.getByRole('button', { name: 'Create Template' }));
+        await waitFor(() => expect(onCreateTemplate).toHaveBeenCalledWith('Morning', false));
+    });
+
+    it('names the session’s template from the start, and offers no update without one', () => {
+        const props = {
+            isOpen: true, onClose: vi.fn(), sessionName: 'Morning', sessionTemplateId: 'b',
+            sessionTemplate: { name: 'Push day', template_color: '#4A90E2' },
+        };
+        const { rerender } = render(<SessionOptionsModal {...props} templatesLoading />);
+        expect(screen.getByText('Push day')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Update' })).toBeInTheDocument();
+        rerender(<SessionOptionsModal {...props} templates={[{ id: 'b', name: 'Push day 2' }]} />);
+        expect(screen.getByText('Push day 2')).toBeInTheDocument();
+        rerender(<SessionOptionsModal {...props} templates={[{ id: 'a', name: 'Pull day' }]} />);
+        expect(screen.queryByRole('button', { name: 'Update' })).not.toBeInTheDocument();
+        rerender(<SessionOptionsModal {...props} sessionTemplateId={null} sessionTemplate={null} />);
+        expect(screen.queryByRole('button', { name: 'Update' })).not.toBeInTheDocument();
+    });
+
+    it('updates only the session’s own template, once confirmed', () => {
+        const onUpdateTemplate = vi.fn();
+        const templates = [
+            { id: 'a', name: 'Pull day', revision: 1 },
+            { id: 'b', name: 'Push day', revision: 4, is_used_in_active_program: true },
+        ];
+        render(
+            <SessionOptionsModal
+                isOpen onClose={vi.fn()} sessionName="Morning" onUpdateTemplate={onUpdateTemplate}
+                templates={templates} sessionTemplateId="b"
+            />
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'Update' }));
+        expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+        expect(onUpdateTemplate).not.toHaveBeenCalled();
+        expect(screen.getByText(/activities in “Push day”/)).toBeInTheDocument();
+        expect(screen.getByText(/An active program uses this template/)).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Replace Template' }));
+        expect(onUpdateTemplate).toHaveBeenCalledWith(templates[1], true);
+    });
+
+    it('says so when the template can’t be loaded', () => {
+        render(
+            <SessionOptionsModal
+                isOpen onClose={vi.fn()} sessionName="Morning" sessionTemplateId="b"
+                sessionTemplate={{ name: 'Push day' }} templatesError={new Error('offline')}
+            />
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'Update' }));
+        expect(screen.getByText(/couldn’t be loaded/)).toBeInTheDocument();
     });
 
     it('runs the duplicate action', () => {

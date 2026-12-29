@@ -1,0 +1,10 @@
+# Written by ./run-tests.sh sync-generated: GitHub collapses these in reviews.
+docs/api/openapi.json linguist-generated=true
+agent_adapter/agent_proposal_schema_v1.json linguist-generated=true
+apple/FractalKit/Sources/FractalAPI/Generated/** linguist-generated=true
+apple/FractalKit/Sources/FractalDesign/ComponentSpecs.swift linguist-generated=true
+apple/FractalKit/Sources/FractalDesign/WebCSS.swift linguist-generated=true
+apple/FractalKit/Sources/FractalDesign/Tokens.json linguist-generated=true
+apple/FractalKit/Sources/FractalDesign/GoalIcons.json linguist-generated=true
+tests/fixtures/component_specs.json linguist-generated=true
+client/package-lock.json linguist-generated=true

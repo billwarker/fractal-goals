@@ -397,17 +397,15 @@ struct GoalDeleteScreen: View {
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(beginNext ? [.isToggle, .isSelected] : .isToggle)
                 }
-                if preview.descendantCount > 0 {
-                    VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                        (Text("Type ") + Text("delete").bold() + Text(" to confirm"))
-                            .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
-                            .accessibilityHidden(true)
-                        FGTextField("Type delete to confirm", text: $typed, placeholder: "delete", labelHidden: true)
-                            .autocorrectionDisabled()
-                            #if os(iOS)
-                            .textInputAutocapitalization(.never)
-                            #endif
-                    }
+                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                    (Text("Type ") + Text("delete").bold() + Text(" to confirm"))
+                        .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
+                        .accessibilityHidden(true)
+                    FGTextField("Type delete to confirm", text: $typed, placeholder: "delete", labelHidden: true)
+                        .autocorrectionDisabled()
+                        #if os(iOS)
+                        .textInputAutocapitalization(.never)
+                        #endif
                 }
             }
         }
@@ -456,10 +454,10 @@ enum SequenceWeb {
     static let number: CGFloat = 20 // web: client/src/components/GoalDetailModal.module.css .sequenceStepNumber
     static let numberTint: Double = 0.22 // web: client/src/components/GoalDetailModal.module.css .sequenceStepNumber (22% accent)
     static let icon: CGFloat = 20 // web: client/src/components/goals/GoalSequenceSubView.jsx SequenceGoalIcon size
-    static let action: CGFloat = 26 // web: client/src/components/GoalDetailModal.module.css .sequenceStepActions button
+    static let action: CGFloat = 36 // web: client/src/components/GoalDetailModal.module.css .sequenceStepActions > button (pointer: coarse)
     static let doneOpacity: Double = 0.5 // web: client/src/components/GoalDetailModal.module.css .sequenceStep[data-completed]
     static let addDoneOpacity: Double = 0.75 // web: client/src/components/GoalDetailModal.module.css .sequenceAddCard[data-completed]
-    static let disabledOpacity: Double = 0.4 // web: client/src/components/GoalDetailModal.module.css .sequenceStepActions button:disabled
+    static let disabledOpacity: Double = 0.5 // web: client/src/components/GoalDetailModal.module.css .sequenceStepActions button:disabled
     static let dash: [CGFloat] = [4, 3] // web: client/src/components/GoalDetailModal.module.css .sequenceAddCard (dashed)
 }
 
@@ -516,8 +514,9 @@ struct SequenceStepRow: View {
             FGText(status, size: .xxs, tone: .muted).accessibilityHidden(true)
             if let move {
                 HStack(spacing: Metric.spacing("2xs")) {
-                    action("↑", label: "Move \(name) earlier", disabled: index == 0) { move(index, index - 1); Haptics.tick() }
-                    action("↓", label: "Move \(name) later", disabled: index == count - 1) { move(index, index + 1); Haptics.tick() }
+                    FGReorderButtons(labels: ("Move \(name) earlier", "Move \(name) later"), isFirst: index == 0, isLast: index == count - 1) {
+                        move(index, index + $0)
+                    }
                     action("×", label: "Remove \(name) from the sequence", disabled: !removable) { remove(); Haptics.remove() }
                 }
             }
@@ -811,7 +810,9 @@ struct GoalReviewPrompt: View {
     let review: () -> Void
 
     var body: some View {
-        if model.reviewsOff {
+        if let missed = model.missedDeadline {
+            banner("Deadline missed", "\(missed). Review the goal and decide what’s next.")
+        } else if model.reviewsOff {
             HStack(spacing: Metric.spacing("sm")) {
                 Text("Reviews are off for this goal.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                 Button("Turn on") { run { try await model.setReviewsOn(true) } }
@@ -819,26 +820,27 @@ struct GoalReviewPrompt: View {
                     .frame(minHeight: 44)
             }
         } else if model.reviewDue {
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                    Text("Review due").font(Metric.font("sm", weight: .bold)).foregroundStyle(Palette.textPrimary)
-                    Text("Reviewed \(model.reviewCadence). Look back at the goal and what’s changed.")
-                        .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
-                }
-                Spacer(minLength: 0)
-                Button(action: review) {
-                    Text("Review").font(Metric.font("sm", weight: .semibold)).foregroundStyle(ThemeColor("color-text-inverse"))
-                        .padding(.horizontal, Metric.spacing("md")).frame(minHeight: 36)
-                        .background(Palette.brand, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(.vertical, 10).padding(.horizontal, Metric.spacing("md"))
-            .background(ColorMix("color-brand-warning", 10, "color-bg-card"), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
-            .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(ColorMix("color-brand-warning", 45, "color-border"), lineWidth: 1))
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("Review due")
+            banner("Review due", "Reviewed \(model.reviewCadence). Look back at the goal and what’s changed.")
         }
+    }
+
+    /// GoalReviewBanner.
+    private func banner(_ title: String, _ text: String) -> some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                FGText(title, size: .sm, weight: .bold)
+                FGText(text, size: .xs, tone: .secondary)
+            }
+            Spacer(minLength: 0)
+            Button("Review", action: review)
+                .buttonStyle(.fg(.primary, size: .sm, minHeight: ProgramsWeb.touchTarget))
+                .fixedSize()
+        }
+        .padding(.vertical, 10).padding(.horizontal, Metric.spacing("md"))
+        .background(ColorMix("color-brand-warning", 10, "color-bg-card"), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(ColorMix("color-brand-warning", 45, "color-border"), lineWidth: 1))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(title)
     }
 }
 
@@ -847,12 +849,17 @@ struct GoalReviewScreen: View {
     let model: GoalDetailModel
     @Binding var status: String?
     @Binding var answers: [String: String]
+    /// Asked by a new review of a missed deadline only.
+    @Binding var next: GoalMissedDeadlineChoice.Value?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(model.description.isEmpty ? "No description yet." : model.description)
                     .font(Metric.font("sm")).foregroundStyle(model.description.isEmpty ? Palette.textMuted : Palette.textSecondary)
+            }
+            if let value = next {
+                GoalMissedDeadlineChoice(model: model, value: Binding(get: { next ?? value }, set: { next = $0 }))
             }
             VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                 Text("How is this goal going?").font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)

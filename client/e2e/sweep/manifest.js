@@ -37,6 +37,23 @@ export const SURFACES = [
         ready: (page) => page.getByRole('dialog', { name: /^Quick session:/ }).waitFor(),
     },
     { id: 'session-detail', path: r('/session/sweep-session-0') },
+    {
+        id: 'session-options-update-template',
+        path: r('/session/sweep-session-0'),
+        open: async (page) => {
+            // The options button is on show on a desktop; a phone opens the details sheet first.
+            const options = page.getByRole('button', { name: 'Options', exact: true });
+            const details = page.getByRole('button', { name: 'Details', exact: true }).first();
+            await options.or(details).first().waitFor();
+            if (!(await options.isVisible())) await details.click();
+            await options.click();
+            await page.getByRole('button', { name: 'Update', exact: true }).click();
+            await page.getByRole('button', { name: 'Replace Template' }).waitFor();
+        },
+        components: [
+            'sessionDetail/SessionOptionsModal', 'sessionDetail/SessionTemplateUpdateForm', 'sessionDetail/IncludePlanCheckbox',
+        ],
+    },
     { id: 'create-session', path: r('/create-session') },
     { id: 'create-session-quick', path: `${r('/create-session')}?source=quick` },
     {
@@ -51,6 +68,15 @@ export const SURFACES = [
     { id: 'logs', path: r('/logs') },
     { id: 'manage-activities', path: r('/manage-activities') },
     { id: 'manage-templates', path: r('/manage-session-templates') },
+    {
+        id: 'template-builder',
+        path: r('/manage-session-templates'),
+        open: async (page) => {
+            await page.getByText('Daily practice', { exact: true }).first().click();
+            await page.getByRole('dialog').getByRole('button', { name: /^Move .* down$/ }).first().waitFor();
+        },
+        components: ['common/ReorderButtons', 'prescriptions/PlanDurationField'],
+    },
     {
         // The FlowTree's edge details, pinned by tapping a share label (planning/inheritance-and-flowtree-time-2026-12.md).
         id: 'flowtree-edge-stats',

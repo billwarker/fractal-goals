@@ -3,21 +3,25 @@ import React from 'react';
 import { useTimezone } from '../../contexts/TimezoneContext';
 import useGoalReviewActions from '../../hooks/useGoalReviewActions';
 import { getISOYMDInTimezone } from '../../utils/dateUtils';
-import { getGoalReview, isReviewDue } from '../../utils/goalReview';
+import { describeMissedDeadline, getGoalReview, isReviewDue } from '../../utils/goalReview';
 import Button from '../atoms/Button';
 import GoalReviewBanner from './GoalReviewBanner';
 import GoalReviewForm from './GoalReviewForm';
 import styles from './GoalReviewBanner.module.css';
 
 /**
- * The top of a goal's details for review levels: "Review due" with its actions, or a way back
- * on when reviews are off. Renders nothing otherwise.
+ * The top of a goal's details: "Deadline missed" on any level, "Review due" on review levels, or a way back on
+ * when reviews are off. A missed deadline comes first: its one review settles both. Renders nothing otherwise.
  */
 export function GoalReviewPrompt({ rootId, goal, goalId, onReview }) {
     const { timezone } = useTimezone();
     const today = getISOYMDInTimezone(new Date(), timezone || 'UTC');
     const review = getGoalReview(goal);
     const { isSaving, setReviewsOn } = useGoalReviewActions(rootId, goalId);
+    const missedDeadline = describeMissedDeadline(goal, timezone);
+    if (missedDeadline) {
+        return <GoalReviewBanner missedDeadline={missedDeadline} isSaving={isSaving} onReview={onReview} />;
+    }
     if (review?.status === 'off') {
         return (
             <div className={styles.offRow}>
@@ -34,8 +38,13 @@ export function GoalReviewPrompt({ rootId, goal, goalId, onReview }) {
     );
 }
 
-/** Writing a review, or editing `editingNote`'s answers; calls `onDone` once saved. */
-export function GoalReviewComposer({ rootId, goal, goalId, onDone, registerFooterAction, editingNote = null }) {
+/**
+ * Writing a review, or editing `editingNote`'s answers; calls `onDone` once saved, with what a review of a missed
+ * deadline decided: `{ deadline }` moved to, or `{ addChild: true }`.
+ */
+export function GoalReviewComposer({
+    rootId, goal, goalId, onDone, onCancel = onDone, registerFooterAction, editingNote = null, deadlineContext, canAddChild = false,
+}) {
     const { isSaving, writeReview, editReview } = useGoalReviewActions(rootId, goalId);
     return (
         <GoalReviewForm
@@ -43,14 +52,16 @@ export function GoalReviewComposer({ rootId, goal, goalId, onDone, registerFoote
             goal={goal}
             goalId={goalId}
             isSaving={isSaving}
-            onCancel={onDone}
+            onCancel={onCancel}
             registerFooterAction={registerFooterAction}
             editingNote={editingNote}
-            onSubmit={async (reviewData, attachments) => {
+            deadlineContext={deadlineContext}
+            canAddChild={canAddChild}
+            onSubmit={async (reviewData, attachments, outcome = {}) => {
                 const saved = editingNote
                     ? await editReview(editingNote.id, reviewData)
-                    : await writeReview(reviewData, attachments);
-                if (saved) onDone();
+                    : await writeReview(reviewData, attachments, outcome.deadline);
+                if (saved) onDone(outcome);
                 return saved;
             }}
         />

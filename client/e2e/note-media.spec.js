@@ -133,7 +133,7 @@ test('activity and session notes attach pictures from the same paperclip menu', 
     await page.goto(`/browser-root-${suffix}/session/browser-session-${suffix}`);
     await expect(page.getByText('Focused Practice').first()).toBeVisible();
 
-    const textbox = page.getByPlaceholder('Add a note about this activity...');
+    const textbox = page.getByPlaceholder('Add a note...');
     await expect(textbox).toBeVisible();
     const bar = page.locator('form').filter({ has: textbox });
     await bar.getByRole('button', { name: 'Attach pictures, video or audio', exact: true }).click();
@@ -283,4 +283,30 @@ test('the goal notes timeline starts its rail on the modal\'s content padding', 
     } finally {
         await page.request.delete(`/api/${root}/notes/${created.id}`, { headers: { Authorization: `Bearer ${created.token}` } });
     }
+});
+
+test('choosing from cloud storage keeps to the dialog, and an account that lost access offers to reconnect', async ({ page }, testInfo) => {
+    await mockConnectedStorage(page, []);
+    await page.route('**/api/storage/google_drive/picker*', (route) => route.fulfill({
+        status: 409, json: { error: 'Reconnect your storage account', code: 'storage_reconnect' },
+    }));
+    await page.route('**/api/storage/dropbox/files*', (route) => route.fulfill({ json: { cursor: 'more', files: [
+        { file_id: 'a', name: 'Morning practice.mp3', mime_type: 'audio/mpeg' }, { file_id: 'b', name: 'Recital.mp4', mime_type: 'video/mp4' },
+    ] } }));
+    await openGoalNotes(page, testInfo.project.name);
+    await page.getByRole('button', { name: 'Attach pictures, video or audio', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'From cloud storage' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Choose from cloud storage' });
+    const [drive, dropbox] = [dialog.getByRole('listitem').filter({ hasText: 'Google Drive' }), dialog.getByRole('listitem').filter({ hasText: 'me@dropbox.test' })];
+    await expect(drive).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('cloud-storage.png') });
+    const [title, row] = [await dialog.getByRole('heading').boundingBox(), await drive.boundingBox()];
+    expect(Math.abs(title.x - row.x)).toBeLessThan(2);  // The rows line up with the title, not the dialog's edge.
+
+    await drive.getByRole('button', { name: 'Choose file' }).click();
+    await expect(drive.getByRole('button', { name: 'Reconnect Google Drive' })).toBeVisible();
+    await dropbox.getByRole('button', { name: 'Choose file' }).click();
+    await expect(dropbox.getByRole('button', { name: 'Recital.mp4' })).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('cloud-storage-files.png') });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)).toBe(false);
 });

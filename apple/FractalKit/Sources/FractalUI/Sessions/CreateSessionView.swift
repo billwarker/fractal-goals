@@ -400,14 +400,14 @@ struct CreateSessionView: View {
             HStack {
                 Text(item.name).font(Metric.font("lg", weight: .semibold)).foregroundStyle(Palette.success)
                 Spacer()
-                Button("↑") { model.quick.move(index, by: -1); Haptics.tick() }.buttonStyle(SmallButtonStyle()).disabled(index == 0)
-                    .accessibilityLabel("Move \(item.name) up")
-                Button("↓") { model.quick.move(index, by: 1); Haptics.tick() }.buttonStyle(SmallButtonStyle()).disabled(index == model.quick.items.count - 1)
-                    .accessibilityLabel("Move \(item.name) down")
-                Button { model.quick.items.removeAll { $0.id == item.id }; Haptics.remove() } label: {
-                    Image(systemName: "xmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.textSecondary).frame(width: 32, height: 32)
+                HStack(spacing: Metric.spacing("2xs")) { // web: PlanItem.module.css .planItemActions
+                    FGReorderButtons(labels: ("Move \(item.name) up", "Move \(item.name) down"), isFirst: index == 0,
+                                     isLast: index == model.quick.items.count - 1) { model.quick.move(index, by: $0) }
+                    Button { model.quick.items.removeAll { $0.id == item.id }; Haptics.remove() } label: {
+                        Image(systemName: "xmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.textSecondary).frame(width: 32, height: 32)
+                    }
+                    .buttonStyle(.plain).accessibilityLabel("Remove \(item.name)")
                 }
-                .buttonStyle(.plain).accessibilityLabel("Remove \(item.name)")
             }
             if item.hasSets {
                 let sets = binding.wrappedValue["sets"]?.array ?? []

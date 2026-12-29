@@ -7,10 +7,10 @@ import { findGoalNodeById, getGoalNodeChildren, getGoalNodeId, getGoalNodeType, 
 import { isSMART } from '../../utils/smartHelpers';
 import Badge from '../atoms/Badge';
 import Button from '../atoms/Button';
-import Tooltip from '../atoms/Tooltip';
 import DeleteButton from '../atoms/DeleteButton';
 import GoalIcon from '../atoms/GoalIcon';
 import LoadingState from '../common/LoadingState';
+import ReorderButtons from '../common/ReorderButtons';
 import styles from '../GoalDetailModal.module.css';
 
 const toId = (value) => (value == null ? null : String(value));
@@ -188,12 +188,14 @@ export default function GoalSequenceSubView({ rootId, goal, goalId, treeData, on
                         </span>
                         <span className={styles.sequenceStepStatus}>{stepStatus(step, activeId)}</span>
                         <span className={styles.sequenceStepActions}>
-                            <Tooltip label="Move step up" portal>
-                                <Button unstyled type="button" aria-label={`Move ${step.name} earlier`} disabled={index === 0 || isSaving} onClick={() => move(index, -1)}>↑</Button>
-                            </Tooltip>
-                            <Tooltip label="Move step down" portal>
-                                <Button unstyled type="button" aria-label={`Move ${step.name} later`} disabled={index === steps.length - 1 || isSaving} onClick={() => move(index, 1)}>↓</Button>
-                            </Tooltip>
+                            <ReorderButtons
+                                labels={[`Move ${step.name} earlier`, `Move ${step.name} later`]}
+                                tooltips={['Move step up', 'Move step down']}
+                                isFirst={index === 0}
+                                isLast={index === steps.length - 1}
+                                disabled={isSaving}
+                                onMove={(direction) => move(index, direction)}
+                            />
                             <Button
                                 unstyled
                                 type="button"

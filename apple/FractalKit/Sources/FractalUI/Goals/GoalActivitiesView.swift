@@ -282,8 +282,8 @@ struct ActivityPickerSelection: Equatable {
 }
 
 /// ActivityAssociator's discovery area: "Available Activities & Groups", starting from the parent goal's, with
-/// search, folders, and making or copying an activity. Its buttons stay in reach in the panel's footer (GoalDetailView);
-/// creating a goal, it folds away.
+/// search, folders, and making or copying an activity. On a goal its buttons are the panel's footer (GoalDetailView);
+/// creating one, they close its card and it folds away.
 /// @web goalDetail/ActivityAssociator
 struct GoalActivitiesPicker: View {
     let model: GoalActivitiesModel
@@ -291,6 +291,8 @@ struct GoalActivitiesPicker: View {
     @Binding var selection: ActivityPickerSelection
     /// Folded to its heading; nil when it can't be.
     var minimized: Binding<Bool>?
+    /// Whether its buttons close its card; otherwise they are the panel's footer.
+    var ownFooter = false
     let run: (@escaping () async throws -> Void) -> Void
     @Environment(AppModel.self) private var app
     @State private var building: Building?
@@ -305,6 +307,9 @@ struct GoalActivitiesPicker: View {
 
     private enum Layout {
         static let hairline: CGFloat = 1 // web: client/src/components/activityPicker/ActivityPicker.module.css .panel
+        static let card = "activity-picker-card"
+        static let chevronBox: CGFloat = 28 // web: client/src/components/activityPicker/ActivityPicker.module.css .collapseButton
+        static let rowGap: CGFloat = 14 // web: client/src/components/activityPicker/ActivityPicker.module.css .stickyHeader
         static let chevronSize: CGFloat = 16 // web: client/src/components/activityPicker/ActivityPickerHeader.jsx
     }
 
@@ -326,7 +331,7 @@ struct GoalActivitiesPicker: View {
         let open = minimized?.wrappedValue != true
 
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+            VStack(alignment: .leading, spacing: Layout.rowGap) {
                 heading(offered: offers ? offered : nil, filtered: filtered, open: open)
                 if open, creatingGroup { groupCreator }
                 FGActivitySelector(
@@ -342,7 +347,10 @@ struct GoalActivitiesPicker: View {
                 )
             }
             .padding(Metric.spacing("lg"))
+            if open, ownFooter { footer }
         }
+        .coordinateSpace(.named(Layout.card))
+        .clipShape(RoundedRectangle(cornerRadius: Metric.radius("md")))
         .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("md")))
         .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: Layout.hairline))
         .fgModal(item: $building) { build in
@@ -370,24 +378,35 @@ struct GoalActivitiesPicker: View {
         }
     }
 
+    /// The title with the chevron in the corner, and the filter on a row of its own.
     private func heading(offered: Int?, filtered: Bool, open: Bool) -> some View {
-        // The filter drops under the title when the two don't fit on one line, as .header wraps.
-        ViewThatFits(in: .horizontal) {
+        VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             HStack(spacing: Metric.spacing("sm")) {
                 title
-                Spacer(minLength: Metric.spacing("xs"))
-                if let offered { filterToggle(offered, filtered) }
+                Spacer(minLength: 0)
                 chevron(open)
             }
-            VStack(alignment: .leading, spacing: 0) {
-                title
-                HStack(spacing: Metric.spacing("sm")) {
-                    Spacer(minLength: 0)
-                    if let offered { filterToggle(offered, filtered) }
-                    chevron(open)
-                }
-            }
+            if let offered { filterToggle(offered, filtered) }
         }
+    }
+
+    /// The picker's own buttons, closing its card. They stay in reach at the bottom of the scroller while the list
+    /// runs on below it, as the web's sticky footer does.
+    private var footer: some View {
+        let nothing = selection.count == 0
+        let fold = { selection = .init(); minimized?.wrappedValue = true }
+        return ActivityPickerFooter(
+            summary: selection.summary, clearTitle: "Clear", clearDisabled: nothing, clear: { selection = .init() },
+            cancel: fold, confirmTitle: "Add Selected (\(selection.count))", confirmDisabled: nothing,
+            confirm: { Self.add($selection, to: model, run: run) { minimized?.wrappedValue = true } })
+            .background(Palette.card)
+            .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: Layout.hairline) }
+            .visualEffect { content, proxy in
+                let overrun = (proxy.bounds(of: .scrollView)?.maxY ?? proxy.size.height) - proxy.size.height
+                // No higher than the card's own top.
+                let highest = -proxy.frame(in: .named(Layout.card)).minY
+                return content.offset(y: min(0, max(overrun, highest)))
+            }
     }
 
     private var title: some View {
@@ -396,7 +415,7 @@ struct GoalActivitiesPicker: View {
 
     private func filterToggle(_ offered: Int, _ filtered: Bool) -> some View {
         Button { showAll = filtered } label: {
-            HStack(spacing: Metric.spacing("xs")) {
+            HStack(spacing: Metric.spacing("sm")) {
                 PickerCheck(checked: filtered)
                 FGText("Parent activities (\(offered))", size: .xs, tone: .secondary).fixedSize()
             }
@@ -412,8 +431,8 @@ struct GoalActivitiesPicker: View {
                 Image(systemName: open ? "chevron.up" : "chevron.down")
                     .font(.system(size: Layout.chevronSize, weight: .medium))
                     .foregroundStyle(Palette.textSecondary)
-                    .frame(width: ComponentSpecs.closeButtonMd.root.width, height: ComponentSpecs.closeButtonMd.root.height)
-                    .contentShape(Rectangle())
+                    .frame(width: Layout.chevronBox, height: Layout.chevronBox)
+                    .contentShape(Rectangle().inset(by: -Metric.spacing("sm"))) // a 44pt target
             }
             .buttonStyle(.plain)
             .accessibilityLabel(open ? "Minimize activity selector" : "Expand activity selector")

@@ -322,41 +322,6 @@
 }
 
 /* Split Menu */
-.splitMenu {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    margin-top: var(--spacing-xs);
-    background: var(--color-bg-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md);
-    box-shadow: var(--shadow-md);
-    z-index: 100;
-    min-width: 160px;
-}
-
-.splitMenuItem {
-    width: 100%;
-    padding: 10px 14px;
-    background: transparent;
-    border: none;
-    color: var(--color-text-primary);
-    font-size: var(--font-size-sm);
-    cursor: pointer;
-    text-align: left;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.splitMenuItem:hover {
-    background: var(--color-bg-hover);
-}
-
-.splitMenuItem:not(:first-child) {
-    border-top: 1px solid var(--color-border);
-}
-
 /* Level 1 Renderer */
 .levelLabel {
     color: var(--color-text-secondary);

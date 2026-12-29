@@ -8,6 +8,9 @@
 }
 
 .round {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
     padding-bottom: var(--spacing-sm);
     border-bottom: 1px dashed var(--color-border);
 }
@@ -18,7 +21,6 @@
 }
 
 .roundLabel {
-    margin-bottom: var(--spacing-xs);
     color: var(--color-text-muted);
     font-size: var(--font-size-2xs);
     font-weight: 600;

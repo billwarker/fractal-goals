@@ -64,10 +64,12 @@ struct ProgramDayPane: View {
                 VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
                     if let programId {
                         dayContent(programId: programId, info: info, status: status, manual: manual)
+                        ProgramDayGoalCards(model: model, date: date, path: $path)
                         existingNotes(info: info)
                     } else {
                         FGText("No program runs on this day.", size: .sm, tone: .muted)
                         completedFromFeed
+                        ProgramDayGoalCards(model: model, date: date, path: $path)
                     }
                 }
                 .padding(EdgeInsets(

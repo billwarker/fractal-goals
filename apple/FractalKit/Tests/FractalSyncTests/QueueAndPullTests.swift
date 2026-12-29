@@ -209,6 +209,30 @@ struct PullerTests {
         #expect(try mirror.cursor == "c2")
     }
 
+    /// Deleting a goal while the app is refreshing: the refresh under way has already read past it.
+    @Test func aPullAskedForDuringAnotherSeesWhatChangedSince() async throws {
+        try mirror.apply([.init(type: "goal", id: "a", rootId: "r", deleted: false, data: goal("a", "A"))], cursor: "c1")
+        let reading = DispatchSemaphore(value: 0), release = DispatchSemaphore(value: 0)
+        let server = FakeServer { sent in
+            guard sent.query["cursor"] == "c1" else {
+                return (200, ["changes": [["type": "goal", "id": "a", "root_id": "r", "deleted": true, "data": nil]],
+                              "cursor": "c3", "has_more": false])
+            }
+            reading.signal()
+            _ = release.wait(timeout: .now() + 5)
+            return (200, ["changes": [], "cursor": "c2", "has_more": false])
+        }
+        let puller = Puller(mirror: mirror, api: client(server), clock: ServerClock())
+        let first = Task { try await puller.pull() }
+        await withCheckedContinuation { done in DispatchQueue.global().async { reading.wait(); done.resume() } }
+        let after = [Task { try await puller.pull() }, Task { try await puller.pull() }]
+        try await Task.sleep(for: .milliseconds(100))
+        release.signal()
+        for pull in after { try await pull.value }
+        #expect(try mirror.entity("goal", id: "a") == nil)
+        try await first.value
+    }
+
     @Test func aCursorTooOldStartsAgainFromASnapshotAndKeepsTheQueue() async throws {
         try mirror.apply([.init(type: "goal", id: "stale", rootId: "r", deleted: false, data: goal("stale", "Stale"))],
                          cursor: "expired")

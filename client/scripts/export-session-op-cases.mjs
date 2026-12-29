@@ -172,6 +172,9 @@ const circuitCases = {
         { data: { definition_id: 'd2', name: 'Heavy', color: '#ff0000', assigned: true } }),
     tagRunRemove: applyTagChange({ ...circuitRun, tags: [{ id: 't1', definition_id: 'd1', name: 'Warm up', color: null, sort_order: 0 }] },
         { data: { name: ' warm  UP ', assigned: false } }),
+    tagRunReplace: applyTagChange({ ...circuitRun, tags: [
+        { id: 't1', definition_id: 'd1', name: 'Easy', color: null, sort_order: 0 }, { id: 't2', definition_id: 'd2', name: 'Outdoor', color: null, sort_order: 1 },
+    ] }, { data: { definition_id: 'd3', name: 'Hard', assigned: true }, replaces: ['d1'] }),
     tagRoundAdd: applyTagChange(circuitRun, { roundId: 'round-2', data: { name: 'Fast', assigned: true } }),
     createdRunId: '44444444-4444-4444-8444-444444444444',
     created: await buildPlaceholderRun(circuitDefinition, { runId: '44444444-4444-4444-8444-444444444444', sessionId: 'session-1', rootId, now: at }),

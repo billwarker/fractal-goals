@@ -294,6 +294,8 @@ struct FGDateField: View {
                         .datePickerStyle(.graphical)
                         .labelsHidden()
                         .environment(\.timeZone, TimeZone(identifier: "UTC")!)
+                        // The system calendar has no width of its own, so a panel sized by its content squeezes it.
+                        .frame(width: FGDateField.calendarWidth)
                     if date != nil {
                         Button("Clear") { day = ""; open = false }.buttonStyle(.fg(.link, size: .sm))
                     }
@@ -306,6 +308,8 @@ struct FGDateField: View {
     }
 
     static let margin: CGFloat = 8 // web: client/src/hooks/useAnchoredPortalPosition.js margin
+    /// The narrowest the system lays its month out without clipping; fits a 360pt screen.
+    static let calendarWidth: CGFloat = 320
 }
 
 /// The older name for a bare FGDateField, kept so every date field takes the web's look at once; new code uses

@@ -37,6 +37,21 @@ struct SharedModelCaseTests {
         }
     }
 
+    /// client/src/utils/circuitSummaryTags.js over tests/fixtures/circuit_summary_tags_cases.json.
+    @Test func circuitTagsShowAtTheirOwnLevel() {
+        let cases = Self.load("circuit_summary_tags_cases.json")["cases"]?.array ?? []
+        #expect(!cases.isEmpty)
+        let ids = { (tags: [JSONValue]) in JSONValue.array(tags.map { $0["id"] ?? .null }) }
+        for testCase in cases {
+            let tags = CircuitSummaryTags(circuit: testCase["circuit"]!, instances: testCase["instances"]?.array ?? [])
+            let rounds = tags.rounds.map { round -> JSONValue in
+                ["tags": ids(round.tags),
+                 "members": .array(round.members.map { ["activity": ids($0.activity), "set": ids($0.set)] })]
+            }
+            #expect(["circuit": ids(tags.circuit), "rounds": .array(rounds)] == testCase["expected"], "\(testCase["name"]?.string ?? "")")
+        }
+    }
+
     /// components/flowTree/flowTreeTimeStats.js over tests/fixtures/flow_tree_time_stats_cases.json.
     @Test func flowTreeTimeSplitMatchesTheWeb() {
         let cases = Self.load("flow_tree_time_stats_cases.json")
@@ -129,6 +144,11 @@ struct SharedModelCaseTests {
             case "withAddedSet": Prescription.withAddedSet(input)
             case "withRemovedSet": Prescription.withRemovedSet(input, at: 0)
             case "withNotes": Prescription.withNotes(input, "Keep it light")
+            case "normalizeCircuit": Prescription.normalize(input)
+            case "withDuration", "withCircuitDuration": Prescription.withDuration(input, 5400)
+            case "withCircuitRoundValue": Prescription.withCircuitRoundValue(input, round: 0, slotId: "s", metricId: "m", splitId: nil, to: 8)
+            case "withAddedRound": Prescription.withAddedRound(input)
+            case "withRemovedRound": Prescription.withRemovedRound(input, at: 0)
             default: nil
             }
             var expected = Self.optional(step["output"])
@@ -138,6 +158,9 @@ struct SharedModelCaseTests {
                 expected = .object(object)
             }
             #expect(output == expected, "\(step["name"]?.string ?? "")")
+        }
+        for item in cases["durations"]?.array ?? [] {
+            #expect(Prescription.durationText(item["seconds"]?.number) == item["output"]?.string)
         }
         for item in cases["summaries"]?.array ?? [] {
             #expect(Prescription.summary(Self.optional(item["input"])) == item["output"]?.string)
@@ -154,6 +177,36 @@ struct SharedModelCaseTests {
             let name = switch state { case .pending: "pending"; case .met: "met"; case .under: "under" }
             #expect(name == item["output"]?.string, "\(item)")
         }
+    }
+
+    @Test func planColumnsMatchPrescriptionModel() {
+        let cases = Self.load("prescription_cases.json")["columns"]?.array ?? []
+        #expect(!cases.isEmpty)
+        for item in cases {
+            let columns = Prescription.columns(item["definition"]).map { column -> JSONValue in
+                ["metric_id": .string(column.metricId), "split_id": column.splitId.map(JSONValue.string) ?? .null, "label": .string(column.label)]
+            }
+            #expect(JSONValue.array(columns) == item["output"])
+        }
+    }
+
+    @Test func loggedSessionsMatchLoggedSessionPlan() {
+        let cases = Self.load("logged_session_plan_cases.json")
+        let sections = LoggedSessionPlan.sections(cases["session"]).map { section -> JSONValue in
+            // The recorded definition a slot falls back to is the phone's own field.
+            ["name": section["name"] ?? .null, "items": .array((section["items"]?.array ?? []).map { item in
+                guard var object = item.object, let slots = object["slots"]?.array else { return item }
+                object["slots"] = .array(slots.map { slot in
+                    var row = slot.object ?? [:]
+                    row.removeValue(forKey: "definition")
+                    return .object(row)
+                })
+                return .object(object)
+            })]
+        }
+        #expect(!sections.isEmpty)
+        #expect(JSONValue.array(sections) == cases["sections"])
+        #expect(LoggedSessionPlan.sections(nil).isEmpty)
     }
 
     @Test func conditionSeriesMatchGoalConditionSeries() {

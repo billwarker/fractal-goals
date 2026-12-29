@@ -6,7 +6,11 @@
  * server's; both are checked against tests/fixtures/goal_review_cases.json.
  */
 import { addInterval, toIsoDate } from './goalDeadlineRules';
-import { formatDueDate } from './goalDueFormat';
+import { getISOYMDInTimezone } from './dateUtils';
+import { describeGoalDue, formatDueDate } from './goalDueFormat';
+import {
+    getGoalNodeDeadline, getGoalNodeLastReviewedAt, getGoalNodeReview, isGoalNodeCompleted, isGoalNodePaused,
+} from './goalNodeModel';
 
 export const REVIEW_CADENCE_UNITS = ['days', 'weeks', 'months', 'years'];
 
@@ -22,7 +26,7 @@ export function describeCadence(cadence) {
 
 /** @param {any} goal */
 export function getGoalReview(goal) {
-    return goal?.review ?? goal?.attributes?.review ?? null;
+    return getGoalNodeReview(goal);
 }
 
 /**
@@ -32,6 +36,48 @@ export function getGoalReview(goal) {
  */
 export function isReviewDue(review, today) {
     return Boolean(review?.next_review_on && today && review.next_review_on.slice(0, 10) <= today);
+}
+
+/**
+ * A deadline is missed from the day after it, until the goal is completed, its deadline moves, or a review is
+ * written after it. A paused goal waits. Mirrored in GoalReview.swift; both are checked against
+ * tests/fixtures/goal_missed_deadline_cases.json.
+ * @param {{ deadline: unknown, completed?: boolean, paused?: boolean, lastReviewedOn?: unknown, today: string }} input
+ * dates in the user's timezone
+ * @returns {boolean}
+ */
+export function isDeadlineMissed({ deadline, completed = false, paused = false, lastReviewedOn = null, today }) {
+    const due = toIsoDate(deadline);
+    if (!due || !today || completed || paused || due >= today) return false;
+    const reviewed = toIsoDate(lastReviewedOn);
+    return !(reviewed && reviewed > due);
+}
+
+/**
+ * `isDeadlineMissed` for a goal record.
+ * @param {any} goal
+ * @param {string} timezone the user's
+ * @param {Date} [now]
+ */
+export function goalMissedDeadline(goal, timezone, now = new Date()) {
+    return isDeadlineMissed({
+        deadline: getGoalNodeDeadline(goal),
+        completed: isGoalNodeCompleted(goal),
+        paused: isGoalNodePaused(goal),
+        lastReviewedOn: getISOYMDInTimezone(getGoalNodeLastReviewedAt(goal), timezone || 'UTC'),
+        today: getISOYMDInTimezone(now, timezone || 'UTC') || '',
+    });
+}
+
+/**
+ * "Due Dec 19 (4 days overdue)" for a goal whose missed deadline no review has settled, else null.
+ * @param {any} goal
+ * @param {string} timezone the user's
+ */
+export function describeMissedDeadline(goal, timezone) {
+    if (!goalMissedDeadline(goal, timezone)) return null;
+    const today = getISOYMDInTimezone(new Date(), timezone || 'UTC');
+    return describeGoalDue(getGoalNodeDeadline(goal), today)?.description ?? null;
 }
 
 /** @param {string} later ISO date @param {string} earlier ISO date */

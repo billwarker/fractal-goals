@@ -157,10 +157,10 @@ describe('NavigationHeader', () => {
 
         fireEvent.click(screen.getByRole('button', { name: /switch fractal.*first root/i }));
         const menu = await screen.findByRole('menu', { name: /available fractals/i });
-        fireEvent.mouseDown(menu);
+        fireEvent.pointerDown(menu);
         expect(menu).toBeInTheDocument();
 
-        fireEvent.mouseDown(document.body);
+        fireEvent.pointerDown(document.body);
         expect(screen.queryByRole('menu', { name: /available fractals/i })).not.toBeInTheDocument();
     });
 

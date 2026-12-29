@@ -109,7 +109,7 @@ export function getCircuitNoteTarget(run, selectedCircuitItem, sessionId) {
     return {
         kind: 'circuit',
         label: run.name || 'Activity circuit',
-        placeholder: 'Add a note about this activity circuit...',
+        placeholder: 'Add a note...',
         payload: {
             context_type: 'circuit_run',
             context_id: run.id,

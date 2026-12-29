@@ -41,6 +41,7 @@ describe('circuit scope tag controls', () => {
         await waitFor(() => expect(onPerform).toHaveBeenCalledWith({
             action: 'updateRunTag',
             value: { name: 'Competition', color: null, assigned: true, definition_id: 'tag-a' },
+            replaces: [],
             inlineError: true,
         }));
     });
@@ -62,12 +63,27 @@ describe('circuit scope tag controls', () => {
         const dialog = screen.getByRole('dialog');
         const intensity = within(dialog).getByRole('region', { name: 'Intensity' });
         expect(intensity).toHaveTextContent('Single select');
-        const options = within(intensity).getAllByRole('checkbox');
+        const options = within(intensity).getAllByRole('radio');
         expect(options.map((option) => option.closest('label').textContent)).toEqual(['Easy', 'Hard']);
         expect(options[0]).toBeChecked();
         expect(within(within(dialog).getByRole('region', { name: 'Other tags' })).getByText('Outdoor')).toBeInTheDocument();
         fireEvent.click(options[1]);
-        await waitFor(() => expect(onPerform).toHaveBeenCalledWith({ action: 'updateRunTag', value: { name: 'Hard', color: null, assigned: true, definition_id: 'hard' }, inlineError: true }));
+        await waitFor(() => expect(onPerform).toHaveBeenCalledWith({ action: 'updateRunTag', value: { name: 'Hard', color: null, assigned: true, definition_id: 'hard' }, replaces: ['easy'], inlineError: true }));
+    });
+
+    it('clears a single-select tag by picking it again', async () => {
+        const onPerform = vi.fn().mockResolvedValue(true);
+        render(
+            <CircuitRoundTagControl
+                round={{ id: 'round-1', round_number: 1, tags: [{ id: 'scope', definition_id: 'easy', name: 'Easy' }] }}
+                availableTags={catalog([{ id: 'easy', name: 'Easy', family_id: 'intensity' }], [{ id: 'intensity', name: 'Intensity', single_select: true }])}
+                onPerform={onPerform}
+            />,
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'Add round 1 tags' }));
+        fireEvent.click(within(screen.getByRole('dialog')).getByRole('radio'));
+        await waitFor(() => expect(onPerform).toHaveBeenCalledTimes(1));
+        expect(onPerform.mock.calls[0][0].value).toEqual({ name: 'Easy', color: null, assigned: false, definition_id: 'easy' });
     });
 
     it('adds the existing tag instead of creating a same-name copy', async () => {
@@ -81,6 +97,7 @@ describe('circuit scope tag controls', () => {
         await waitFor(() => expect(onPerform).toHaveBeenCalledWith({
             action: 'updateRunTag',
             value: { name: 'competition', color: '#64748B', assigned: true, definition_id: 'tag-a' },
+            replaces: [],
             inlineError: true,
         }));
     });
@@ -106,6 +123,7 @@ describe('circuit scope tag controls', () => {
             action: 'updateRoundTag',
             roundId: 'round-1',
             value: { name: 'Sprint', color: '#64748B', assigned: true },
+            replaces: [],
             inlineError: true,
         }));
     });
@@ -133,6 +151,7 @@ describe('circuit scope tag controls', () => {
         await waitFor(() => expect(onPerform).toHaveBeenCalledWith({
             action: 'updateRunTag',
             value: { name: 'Competition', color: '#FF0000', assigned: true },
+            replaces: [],
             inlineError: true,
         }));
     });

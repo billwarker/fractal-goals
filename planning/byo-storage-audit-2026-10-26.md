@@ -376,5 +376,5 @@ A re-audit found the connection lifecycle unfinished: revoked grants surfaced as
 Google disconnects often left the grant active, the OAuth return showed raw JSON or a dead
 `?storage=connected` page, and accounts could only be managed inside the attach dialog. These are
 fixed, together with a Settings → Cloud Storage page, in
-[storage-settings-page-2026-10-26.md](storage-settings-page-2026-10-26.md).
+[storage-settings-page-2026-10-26.md](archive/storage-settings-page-2026-10-26.md).
 

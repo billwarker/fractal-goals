@@ -216,6 +216,24 @@
     gap: var(--spacing-sm);
 }
 
+/* How long the item should take: its name beside a short input. */
+.durationField {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-xs) var(--spacing-sm);
+}
+
+.durationField .valueInput {
+    flex: 0 1 96px;
+}
+
+.durationError {
+    flex-basis: 100%;
+    font-size: var(--font-size-xs);
+    color: var(--color-brand-danger);
+}
+
 /* A flat value's name sits beside its input, on one line. */
 .flatField {
     display: flex;

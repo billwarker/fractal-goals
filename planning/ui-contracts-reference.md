@@ -264,21 +264,29 @@ be removed), then attached views in order. The last chart shown is remembered pe
 At viewport widths up to 768px, Session Detail's main workspace has one 12px page gutter.
 Sections retain their outer surface. Activity/circuit, round, member, set, and split containers
 use shared horizontal edges, background bands, and horizontal separators rather than cumulative
-padding or nested rounded boxes. Only leaf headings, timers, notes, and metric/set rows have an
-8px inset; adding a structural level must not reduce descendants' usable width.
+padding or nested rounded boxes. Only leaf headings, timers, notes, the note box, and metric/set rows
+have an inset, always 12px; adding a structural level must not reduce descendants' usable width.
 
 Mobile metric rows use three columns: name, value field, and unit. All three align vertically
 on the same row; long names/units wrap within their columns. Inputs retain accessible metric
-names and units and a minimum 96px width. Progress and planned values occupy a wrapping
+names and units. The value field is 104px and the unit 76px wide in every row
+(single, set, split and circuit), so common units stay on one line and clear of a chosen set's ×, against the right-hand inset; the name takes the rest. Progress and planned values occupy a wrapping
 full-width supporting row underneath; empty hint rows do not take space.
 On mobile, cascade actions sit below the hint row without moving the name/value/unit alignment.
 Desktop keeps its existing action grouping. Circuit member identity blocks stay
 left-aligned whether or not right-side tag/goal controls are present.
-Delete-button space is reserved only beside the item title;
-timers below it use the full content width. Start, Stop, and Duration occupy one mobile row,
-with equal timestamp columns and a narrower duration column (minimum 64px). Controls are 36px
-high and actions remain on the row below. Timestamp inputs preserve their full values and scroll
-horizontally while editing; their titles expose the full timestamps. Selection uses a pointer-transparent perimeter
+Delete-button space is reserved only beside the item title; a set's × sits in the top right
+corner of the chosen set only, without moving its fields, in one column with the activity's ×.
+
+The timer is one 44px row in every state, for activities and circuits: not started (target duration, whose
+placeholder is the activity's average, Start, instant complete), running (start time, live or remaining duration, Reset, Complete), paused, and
+completed (check, start → stop, duration, Reset). A time on another day than the session's start shows its
+day above it, and a missing one shows `--:--`. Below 390px the row drops seconds and Complete shows only
+its check. Desktop's timer buttons use the same icons and colours.
+Tapping an activity's time opens the relative adjustment panel, a popover with the full date-time
+above the "+10m or now" field; it closes on a tap outside, on the time again, or once an adjustment saves.
+Errors, the countdown hint and timer conflicts
+sit under the row (the iPhone asks about a conflict in a dialog). Selection uses a pointer-transparent perimeter
 overlay painted above child backgrounds, so full-width metrics cannot obscure its side edges.
 
 The contract is scoped by `data-session-detail-content` on the main workspace. Desktop and
@@ -343,7 +351,7 @@ background/border styling and expose their association through the ring and acce
 `useActivityInstanceGoalAssociation` owns
 cache updates and evidence invalidation. Duplication starts with no one-off links.
 
-The card's meta line after "Group • Avg" always shows, read-only, a 12px icon for the lowest goal on each
+The card's meta line after the group always shows, read-only, a 12px icon for the lowest goal on each
 branch the instance counts toward (`InstanceGoalIcons`: definition and group goals plus one-off links,
 without paused goals, resolved like the Goal Hierarchy pane), whatever the selection or scope. One-off links
 read "Linked to <goal> (this instance only)", others just the goal's name, with `+N` past four. Adding an

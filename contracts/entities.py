@@ -262,6 +262,7 @@ class Goal(Payload):
     review_cadence_unit: Optional[str] = None
     review_disabled: Optional[bool] = None
     review_deferred_until: Optional[str] = None
+    last_reviewed_at: Optional[str] = None
 
 
 class SavedGoal(Goal):

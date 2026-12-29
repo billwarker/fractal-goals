@@ -34,6 +34,20 @@ describe('GoalReviewPrompt', () => {
         expect(onReview).toHaveBeenCalled();
     });
 
+    it('puts a missed deadline first, on a goal of any level', () => {
+        const missed = { ...goalWith(undefined), deadline: '2026-10-15T00:00:00Z' };
+        const { rerender, container } = render(<GoalReviewPrompt rootId="r" goalId="g" goal={missed} />);
+        expect(screen.getByRole('region', { name: 'Deadline missed' })).toHaveTextContent('Due Oct 15, 2026 (4 days overdue). Review the goal');
+
+        rerender(<GoalReviewPrompt rootId="r" goalId="g" goal={{ ...missed, review: { status: 'due', next_review_on: '2026-10-01' } }} />);
+        expect(screen.getAllByRole('region')).toHaveLength(1);
+        rerender(<GoalReviewPrompt rootId="r" goalId="g" goal={{ ...missed, review: { status: 'off' } }} />);
+        expect(screen.getByRole('region', { name: 'Deadline missed' })).toBeInTheDocument();
+
+        rerender(<GoalReviewPrompt rootId="r" goalId="g" goal={{ ...missed, last_reviewed_at: '2026-10-16T09:00:00Z' }} />);
+        expect(container).toBeEmptyDOMElement();
+    });
+
     it('offers a way back when reviews are off, and stays quiet otherwise', () => {
         const { rerender, container } = render(<GoalReviewPrompt rootId="r" goalId="g" goal={goalWith({ status: 'off' })} />);
         fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));

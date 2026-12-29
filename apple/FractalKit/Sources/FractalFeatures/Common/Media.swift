@@ -12,6 +12,9 @@ public enum Media {
         public var errorDescription: String? { message }
     }
 
+    /// The server's code for an account whose access is gone, which can still be listed as connected.
+    public static let reconnectCode = "storage_reconnect"
+
     /// GET /storage/connections: the providers, which one uploads go to, and the limits.
     public static func connections(_ app: AppModel) -> CachedRead { CachedRead(app: app, path: "storage/connections") }
 
@@ -59,8 +62,10 @@ public enum Media {
         var request = URLRequest(url: url)
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         let (data, response) = try await URLSession.shared.data(for: request)
-        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
-            throw Failure(message: "Google Drive could not list files. Reconnect it in Settings and try again.")
+        let status = (response as? HTTPURLResponse)?.statusCode
+        if status == 401 { throw OnlineAction.Failure(message: "Reconnect your storage account", offline: false, code: reconnectCode) }
+        guard status == 200 else {
+            throw Failure(message: "Google Drive could not list files. Try again.")
         }
         return (try JSONDecoder().decode(JSONValue.self, from: data))["files"]?.array?.map { file in
             ["file_id": file["id"] ?? .null, "name": file["name"] ?? .null, "mime_type": file["mimeType"] ?? .null,

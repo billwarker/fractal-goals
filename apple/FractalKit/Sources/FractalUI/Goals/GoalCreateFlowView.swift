@@ -96,7 +96,7 @@ struct CreateErrorBanner<Action: View>: View {
 struct GoalCreateFlowView: View {
     @Bindable var flow: GoalCreateModel
     let accentColor: String
-    /// What's ticked in the Activities step, which the panel's footer adds.
+    /// What's ticked in the Activities step, until it is added.
     @Binding var selection: ActivityPickerSelection
     let run: (@escaping () async throws -> Void) -> Void
 
@@ -232,7 +232,8 @@ struct GoalCreateFlowView: View {
 
     private var activitiesStep: some View {
         VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-            GoalActivitiesPicker(model: flow.links, goalModel: model, selection: $selection, minimized: $flow.pickerMinimized, run: run)
+            GoalActivitiesPicker(model: flow.links, goalModel: model, selection: $selection, minimized: $flow.pickerMinimized,
+                                 ownFooter: true, run: run)
             GoalActivitiesView(model: flow.links, goalModel: model, color: accentColor, run: run)
         }
     }

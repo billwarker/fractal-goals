@@ -1,0 +1,199 @@
+/* One line in every state, so a card keeps its height as its timer starts and completes. */
+.timer {
+    display: grid;
+    gap: var(--spacing-sm);
+    min-width: 0;
+    width: 100%;
+}
+
+.row {
+    display: flex;
+    gap: var(--spacing-sm);
+    min-width: 0;
+}
+
+.field {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: var(--spacing-sm);
+    box-sizing: border-box;
+    min-width: 0;
+    height: 44px;
+    padding: 0 var(--spacing-sm);
+    background: var(--color-bg-input);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
+    color: var(--color-text-primary);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-md);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.idle {
+    color: var(--color-text-muted);
+    font-family: var(--font-family);
+}
+
+.time {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 42px;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    line-height: 1.2;
+}
+
+button.time {
+    cursor: pointer;
+}
+
+.time[aria-expanded="true"] > span:last-child {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.time:focus-visible,
+.button:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+}
+
+.day {
+    color: var(--color-text-muted);
+    font-family: var(--font-family);
+    font-size: var(--font-size-2xs);
+}
+
+.arrow,
+.paused {
+    color: var(--color-text-muted);
+}
+
+.status {
+    position: relative;
+    display: inline-flex;
+}
+
+.duration {
+    margin-left: auto;
+    font-weight: var(--font-weight-semibold);
+}
+
+.durationRunning {
+    color: var(--color-brand-success);
+}
+
+.durationAlert {
+    color: var(--color-brand-danger);
+}
+
+.button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-xs);
+    box-sizing: border-box;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 var(--spacing-md);
+    background: var(--color-bg-input);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-medium);
+}
+
+.button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.start {
+    background: var(--color-brand-primary);
+    border-color: var(--color-brand-primary);
+    color: white;
+}
+
+.complete {
+    background: var(--color-brand-success);
+    border-color: var(--color-brand-success);
+    color: white;
+}
+
+.instantComplete {
+    color: var(--color-brand-success);
+}
+
+.check {
+    width: 16px;
+    height: 16px;
+}
+
+.input {
+    flex: 1 1 0;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 var(--spacing-sm);
+    background: var(--color-bg-input);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-lg);
+}
+
+.inputError {
+    border-color: var(--color-brand-danger);
+}
+
+/* The full date and time, above the relative field in the panel a time opens. */
+.exact {
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: var(--spacing-sm);
+}
+
+.error,
+.hint {
+    font-size: var(--font-size-xs);
+}
+
+.error {
+    color: var(--color-brand-danger);
+}
+
+.hint {
+    color: var(--color-text-muted);
+}
+
+.visuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+/* Narrower phones: hours and minutes only, and Complete is its check alone. */
+@media (max-width: 389px) {
+    .seconds,
+    .completeLabel {
+        display: none;
+    }
+
+    .field {
+        gap: var(--spacing-xs);
+    }
+}

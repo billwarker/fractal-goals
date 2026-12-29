@@ -29,12 +29,21 @@ export function useProgramDetailController({ goals = [] }) {
         goalCreateContext?.onCreated?.(goal);
     }, [goalCreateContext, markGoalCreated]);
 
+    const [goalModalView, setGoalModalView] = useState('goal');
+
     const openGoalModal = useCallback((goal, mode = 'view', parentGoal = null) => {
+        setGoalModalView('goal');
         setSelectedGoal(goal);
         setModalMode(mode);
         setSelectedParent(parentGoal);
         setShowGoalModal(true);
     }, []);
+
+    /** Opens the goal on a new review. */
+    const openGoalReview = useCallback((goal) => {
+        openGoalModal(goal);
+        setGoalModalView('goal-review');
+    }, [openGoalModal]);
 
     const closeGoalModal = useCallback(() => {
         setShowGoalModal(false);
@@ -149,6 +158,8 @@ export function useProgramDetailController({ goals = [] }) {
         justCreatedGoalId,
         handleGoalCreated,
         openGoalModal,
+        openGoalReview,
+        goalModalView,
         closeGoalModal,
         handleAddBlockClick,
         handleEditBlockClick,

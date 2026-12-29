@@ -34,11 +34,15 @@ struct GoalsView: View {
     var initialGoalId: String?
     /// An optional review note to edit natively when opening the goal.
     var initialReviewNoteId: String?
+    /// Opens that goal on a new review.
+    var startReviewing = false
     /// The goal open in its detail panel.
     @State private var openGoalId: String?
     @State private var openGoalCreating = false
     @State private var createReturnsToGoal = false
     @State private var openedInitial = false
+    /// Another goal opened since, so coming back to the linked one doesn't start its review again.
+    @State private var leftInitial = false
     /// Mirrors FlowTree.jsx's fade-out -> re-fit -> fade-in transition when scope/mode changes.
     @State private var treeVisible = true
     @State private var scopeTransitionTask: Task<Void, Never>?
@@ -82,11 +86,12 @@ struct GoalsView: View {
                     GeometryReader { box in
                         GoalDetailView(model: GoalDetailModel(app: app, rootId: model.rootId, goalId: goalId, goals: model.goals),
                                        activeLineage: model.activeLineage, path: $path,
-                                       close: { openGoalId = nil; openGoalCreating = false },
-                                       openGoal: { openGoalCreating = false; openGoalId = $0 },
-                                       openCreateChild: { openGoalCreating = true; createReturnsToGoal = true; openGoalId = $0 },
+                                       close: { leftInitial = true; openGoalId = nil; openGoalCreating = false },
+                                       openGoal: { leftInitial = true; openGoalCreating = false; openGoalId = $0 },
+                                       openCreateChild: { leftInitial = true; openGoalCreating = true; createReturnsToGoal = true; openGoalId = $0 },
                                        startCreating: openGoalCreating, createReturnsToGoal: createReturnsToGoal,
-                                       initialReviewNoteId: goalId == initialGoalId ? initialReviewNoteId : nil)
+                                       initialReviewNoteId: goalId == initialGoalId && !leftInitial ? initialReviewNoteId : nil,
+                                       startReviewing: startReviewing && goalId == initialGoalId && !leftInitial)
                             // The page ignores the bottom safe area (the tree runs under the home indicator), so here the
                             // box already reaches the screen's foot and its inset reads zero: the window's keeps the
                             // footer above the indicator, where the web's modal ends.

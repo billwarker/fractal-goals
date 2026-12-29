@@ -6,7 +6,9 @@ import GoalIcon from '../atoms/GoalIcon';
 import GoalDueText from '../goals/GoalDueText';
 import ActivityTagBadges from '../common/ActivityTagBadges';
 import SessionTemplateNameBadge from '../common/SessionTemplateNameBadge';
+import { useCanEdit } from '../../support/supportSession';
 import { formatLiteralDate } from '../../utils/dateUtils';
+import { formatDueDate } from '../../utils/goalDueFormat';
 import { quickSessionWithActivitiesPath } from '../../utils/programDayRules';
 import { sortProgramDays } from '../../utils/programViewModel';
 import LoadingState from '../common/LoadingState';
@@ -17,6 +19,8 @@ import ProgramDayStatusMark from './ProgramDayStatusMark';
 import ProgramDaySessionRow from './ProgramDaySessionRow';
 import ProgramDayStatusMenu from './ProgramDayStatusMenu';
 import styles from './ProgramSidePane.module.css';
+
+const NO_DAY_GOALS = { due: [], completed: [], reviews: [] };
 
 function ProgramDayPlanCard({ date, program, onScheduleDay, onCreateDay }) {
     const days = sortProgramDays(program?.days || []);
@@ -38,15 +42,16 @@ function ProgramDayPlanCard({ date, program, onScheduleDay, onCreateDay }) {
     );
 }
 
-function DueGoalsCard({ dueGoals, today, onGoalClick }) {
+/** One kind of goal badge on this date; `meta` is a row's second line, `action` what follows it. */
+function DayGoalsCard({ title, label, rows, onGoalClick, meta, action }) {
+    if (!rows.length) return null;
     return (
-        <section className={styles.card} aria-label="Goals due on this date">
-            <div className={styles.cardTitle}><h3>Goals due</h3></div>
-            <div className={styles.dueGoalList}>
-                {dueGoals.map(({ goal, icon, completed }) => {
-                    const deadline = goal.deadline ?? goal.attributes?.deadline;
-                    return (
-                        <Button unstyled key={goal.id} type="button" className={styles.dueGoal} onClick={() => onGoalClick?.(goal)}>
+        <section className={styles.card} aria-label={label}>
+            <div className={styles.cardTitle}><h3>{title}</h3></div>
+            <div className={styles.dayGoalList}>
+                {rows.map(({ goal, icon }) => (
+                    <div key={goal.id} className={styles.dayGoalRow}>
+                        <Button unstyled type="button" className={styles.dayGoal} onClick={() => onGoalClick?.(goal)}>
                             <GoalIcon
                                 shape={icon?.shape || 'circle'}
                                 color={icon?.color || 'var(--color-brand-primary)'}
@@ -54,19 +59,55 @@ function DueGoalsCard({ dueGoals, today, onGoalClick }) {
                                 isSmart={icon?.isSmart}
                                 size={16}
                             />
-                            <span className={styles.dueGoalText}>
-                                <span className={styles.dueGoalName}>{goal.name || goal.attributes?.name}</span>
-                                <span className={styles.dueGoalMeta}>
-                                    {completed
-                                        ? <span className={styles.dueGoalCompleted}>Completed</span>
-                                        : <GoalDueText deadline={deadline} today={today} />}
-                                </span>
+                            <span className={styles.dayGoalText}>
+                                <span className={styles.dayGoalName}>{goal.name || goal.attributes?.name}</span>
+                                <span className={styles.dayGoalMeta}>{meta(goal)}</span>
                             </span>
                         </Button>
-                    );
-                })}
+                        {action?.(goal)}
+                    </div>
+                ))}
             </div>
         </section>
+    );
+}
+
+/** A card for each kind of goal badge the calendar shows on this date: due, completed, and up for review. */
+function DayGoalCards({ dayGoals, date, today, onGoalClick, onReviewGoal }) {
+    const canEdit = useCanEdit();
+    const reviewable = canEdit && Boolean(onReviewGoal) && date <= today;
+    return (
+        <>
+            <DayGoalsCard
+                title="Goals due"
+                label="Goals due on this date"
+                rows={dayGoals.due}
+                onGoalClick={onGoalClick}
+                meta={(goal) => <GoalDueText deadline={goal.deadline ?? goal.attributes?.deadline} today={today} />}
+            />
+            <DayGoalsCard
+                title="Goals completed"
+                label="Goals completed on this date"
+                rows={dayGoals.completed}
+                onGoalClick={onGoalClick}
+                meta={() => <span className={styles.dayGoalCompleted}>Completed</span>}
+            />
+            <DayGoalsCard
+                title="Goal reviews"
+                label="Goal reviews on this date"
+                rows={dayGoals.reviews}
+                onGoalClick={onGoalClick}
+                meta={() => (date <= today ? 'Review due' : `Review on ${formatDueDate(date, today)}`)}
+                action={reviewable ? (goal) => (
+                    <Button
+                        size="sm"
+                        className={styles.dayGoalReview}
+                        aria-label={`Review ${goal.name || goal.attributes?.name}`}
+                        onClick={() => onReviewGoal(goal)}
+                    >Review</Button>
+                ) : undefined}
+            />
+        </>
     );
 }
 
@@ -137,7 +178,7 @@ function DayActivities({ rootId, occurrence, date, today }) {
 }
 
 export default function ProgramDayPane({
-    rootId, date, today, query, program, dueGoals = [],
+    rootId, date, today, query, program, dayGoals = NO_DAY_GOALS, onReviewGoal,
     onScheduleDay, onUnscheduleDay, onMoveDay, onCreateDay,
     moveDraft, onMoveDraftChange,
     goals = [], onGoalClick, getGoalIcon, getGoalColor, getGoalSecondaryColor,
@@ -150,14 +191,14 @@ export default function ProgramDayPane({
     onEditPlan,
 }) {
     const detail = query.data?.detail;
-    // A goal can fall due on any date, so its card never waits on the day's own details.
-    const dueGoalsCard = dueGoals.length
-        ? <DueGoalsCard dueGoals={dueGoals} today={today} onGoalClick={onGoalClick} />
-        : null;
-    const withDueGoals = (content) => (dueGoalsCard ? <div className={styles.scopedContent}>{content}{dueGoalsCard}</div> : content);
-    if (query.isLoading && !detail) return withDueGoals(<LoadingState label="Loading day details…" />);
-    if (query.error) return withDueGoals(<div className={styles.state} role="alert">Day details could not be loaded. <Button unstyled type="button" onClick={() => query.refetch()}>Retry</Button></div>);
-    if (!detail) return withDueGoals(<div className={styles.state}>No program schedule on {formatLiteralDate(date)}.</div>);
+    // Goal badges can fall on any date, so their cards never wait on the day's own details.
+    const goalCards = Object.values(dayGoals).some((rows) => rows.length) ? (
+        <DayGoalCards dayGoals={dayGoals} date={date} today={today} onGoalClick={onGoalClick} onReviewGoal={onReviewGoal} />
+    ) : null;
+    const withGoalCards = (content) => (goalCards ? <div className={styles.scopedContent}>{content}{goalCards}</div> : content);
+    if (query.isLoading && !detail) return withGoalCards(<LoadingState label="Loading day details…" />);
+    if (query.error) return withGoalCards(<div className={styles.state} role="alert">Day details could not be loaded. <Button unstyled type="button" onClick={() => query.refetch()}>Retry</Button></div>);
+    if (!detail) return withGoalCards(<div className={styles.state}>No program schedule on {formatLiteralDate(date)}.</div>);
 
     const observed = date <= today;
     const sessions = detail.sessions || [];
@@ -338,7 +379,7 @@ export default function ProgramDayPane({
                     {query.isFetchingNextPage ? 'Loading…' : 'Load more sessions'}
                 </Button>
             ) : null}
-            {dueGoalsCard}
+            {goalCards}
             <ProgramDateNotes rootId={rootId} programId={program.id} notes={detail.notes} />
         </div>
     );

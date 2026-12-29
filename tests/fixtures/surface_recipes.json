@@ -166,7 +166,6 @@
         "modals/TemplateBuilderModal#shows:!(showActivityModal && selectedSectionIndex === sectionIndex)",
         "modals/TemplateBuilderModal#attr:aria-expanded=isPlanOpen",
         "modals/TemplateBuilderModal#css:.controlButton:disabled",
-        "modals/TemplateBuilderModal#css:.miniMoveBtn:disabled",
         "common/ActivitySummaryRail#shows:*",
         "prescriptions/PrescriptionEditor#shows:*",
         "prescriptions/CircuitPrescriptionEditor#shows:*"
@@ -389,6 +388,9 @@
     {
       "id": "activities.manage-tags",
       "component": "modals/ManageActivityTagsModal",
+      "covers": [
+        "common/ReorderButtons"
+      ],
       "open": "manage-activities",
       "steps": [
         {
@@ -833,6 +835,37 @@
       "surface": "modal"
     },
     {
+      "id": "session.update-template",
+      "component": "sessionDetail/SessionTemplateUpdateForm",
+      "covers": [
+        "sessionDetail/SessionOptionsModal",
+        "sessionDetail/IncludePlanCheckbox"
+      ],
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "button": "Details"
+          }
+        },
+        {
+          "tap": {
+            "button": "Options"
+          }
+        },
+        {
+          "tap": {
+            "button": "Update"
+          }
+        }
+      ],
+      "surface": "modal",
+      "states": [
+        "sessionDetail/SessionOptionsModal#shows:showTemplateUpdate",
+        "sessionDetail/SessionOptionsModal#shows:currentTemplate"
+      ]
+    },
+    {
       "id": "session.activity-menu",
       "component": "sessionDetail/SessionActivityItemView",
       "covers": [
@@ -853,6 +886,38 @@
         }
       ],
       "surface": "dropdown"
+    },
+    {
+      "id": "session.time-edit",
+      "component": "sessionDetail/SessionActivityItemView",
+      "covers": [
+        "sessionDetail/SessionActivityTimer",
+        "sessionDetail/SessionTimerRow",
+        "sessionDetail/useRelativeTimeAdjustment"
+      ],
+      "open": "session/sweep-session-0",
+      "steps": [
+        {
+          "tap": {
+            "text": "Scale practice"
+          }
+        },
+        {
+          "tap": {
+            "button": "Edit start time"
+          }
+        }
+      ],
+      "surface": "dropdown",
+      "states": [
+        "sessionDetail/*#css:.time[aria-expanded=\"true\"]*",
+        "circuits/*#css:.time[aria-expanded=\"true\"]*",
+        "sessionDetail/SessionTimerRow#attr:aria-expanded=*",
+        "sessionDetail/SessionTimerRow#shows:const { day, minutes, seconds }*",
+        "sessionDetail/SessionTimerRow#shows:done",
+        "sessionDetail/SessionTimerRow#message:role=status",
+        "sessionDetail/SessionActivityTimer#css::global([data-session-detail-content])*"
+      ]
     },
     {
       "id": "session.time-adjust",
@@ -906,6 +971,45 @@
       "surface": "modal"
     },
     {
+      "id": "goals.detail.missed-deadline",
+      "component": "goalDetail/GoalMissedDeadlineChoice",
+      "covers": [
+        "goalDetail/GoalReviewBanner",
+        "goalDetail/GoalReviewForm"
+      ],
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Drop-2 inversions in the remaining keys"
+          }
+        },
+        {
+          "checkpoint": "banner",
+          "states": [
+            "goalDetail/GoalDetailModalRenderSurface#shows:!editLocked && goalId && reviewedGoalId !== goalId"
+          ]
+        },
+        {
+          "tap": {
+            "button": "Review"
+          }
+        },
+        {
+          "toggle": {
+            "name": "Move the deadline"
+          }
+        },
+        {
+          "checkpoint": "move",
+          "states": [
+            "goalDetail/GoalReviewForm#shows:asksWhatsNext"
+          ]
+        }
+      ],
+      "surface": "modal"
+    },
+    {
       "id": "goals.detail.delete",
       "component": "goals/GoalDeleteConfirmSubView",
       "open": "goals",
@@ -929,7 +1033,7 @@
       "surface": "modal",
       "states": [
         "*#css:.completionFooterButton.footerDangerButton:disabled",
-        "goals/GoalDeleteConfirmSubView#shows:needsTyping",
+        "goals/GoalDeleteConfirmSubView#shows:preview",
         "goals/GoalDeleteConfirmSubView#shows:impactItems.length > 0",
         "goalDetail/GoalDetailModalFooter#shows:optionsFooterAction"
       ]
@@ -1063,7 +1167,7 @@
         {
           "checkpoint": "details",
           "states": [
-            "*#css:.completionFooterActionRow[data-create-row]*",
+            "*#css:.completionFooterActionRow[data-compact-row]*",
             "*#motion:@keyframes createStepReveal",
             "goals/GoalHeader#shows:mode === 'create' && parentGoal",
             "goals/GoalHeader#shows:parentGoalIcon",
@@ -1094,7 +1198,8 @@
             "activityPicker/ActivityPicker*#css:.confirmButton:disabled",
             "activityPicker/ActivityPickerHeader#shows:displayTitle",
             "activityPicker/ActivityPickerHeader#shows:(displayTitle || subtitle || isCopyMode)",
-            "activityPicker/ActivityPickerHeader#shows:collapsible && onToggleMinimized"
+            "activityPicker/ActivityPickerHeader#shows:collapsible && onToggleMinimized",
+            "activityPicker/ActivityPickerHeader#shows:headerActions"
           ]
         },
         {
@@ -1212,7 +1317,7 @@
       "states": [
         "*#css:.sequenceStep[data-current='true']",
         "*#css:.sequenceStep[data-reorder-item]",
-        "*#css:.sequenceStepActions button:disabled"
+        "*#css:.sequenceStepActions > button:disabled"
       ]
     },
     {

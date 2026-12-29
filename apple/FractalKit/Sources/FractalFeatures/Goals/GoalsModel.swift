@@ -239,7 +239,7 @@ public final class GoalsModel {
         return included
     }
 
-    /// The tree layout's positions (dagre's), worked out once per tree and size, not on every redraw.
+    /// The tree layout's positions, worked out once per tree and size, not on every redraw.
     @ObservationIgnored private var treePositionsCache: (dimensions: TreeLayout.Dimensions, positions: [String: CGPoint])?
 
     public func treePositions(_ dimensions: TreeLayout.Dimensions) -> [String: CGPoint] {

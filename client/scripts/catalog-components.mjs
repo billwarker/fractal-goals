@@ -337,7 +337,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     } else if (process.argv.includes('--check')) {
         const current = existsSync(CATALOG) ? read(CATALOG) : '';
         if (comparable(current) !== comparable(text)) {
-            console.error('apple/components.catalog.json is out of date: run `node client/scripts/catalog-components.mjs` and review the new entries.');
+            console.error('apple/components.catalog.json is out of date: run `./run-tests.sh sync-generated` and review the new entries.');
             process.exit(1);
         }
         console.log(`Component catalogue current: ${Object.keys(catalog.components).length} components.`);

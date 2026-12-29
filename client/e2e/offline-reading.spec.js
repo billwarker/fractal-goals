@@ -63,6 +63,7 @@ test('a delete tried offline fails at once and is never sent later', async ({ pa
     await page.goto(`/${root}/goals?goal=${goal.id}`);
     await page.getByRole('button', { name: 'Options', exact: true }).click();
     await page.getByRole('button', { name: /Delete Goal/ }).click();
+    await page.getByRole('textbox', { name: 'Type delete to confirm' }).fill('delete');
     await context.setOffline(true);
     await expect(page.getByRole('status').filter({ hasText: 'Offline' })).toBeVisible();
     await page.getByRole('button', { name: /Delete Goal/ }).click();

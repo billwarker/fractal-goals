@@ -278,6 +278,8 @@ struct SessionSectionView: View {
             }
         }
         .padding(.vertical, Metric.spacing("lg"))
+        // Inside the section's border, so it doesn't cover a chosen activity's own lines.
+        .padding(.horizontal, SessionCardWeb.hairline)
         .background(Palette.card, in: RoundedRectangle(cornerRadius: Metric.radius("lg")))
         .overlay(RoundedRectangle(cornerRadius: Metric.radius("lg")).strokeBorder(ThemeColor("color-border-card"), lineWidth: 1))
     }

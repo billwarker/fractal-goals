@@ -58,9 +58,9 @@
     },
     {
       "component": "analytics/ChartGoalSurface",
-      "webHash": "5554313bebf6209b",
+      "webHash": "4d4ebaca3a9e6446",
       "kind": "no-visible-change",
-      "reason": "Only how the goal is sent (one retry-safe request) and when lists refresh; nothing it draws changed.",
+      "reason": "Only how the goal is sent (one retry-safe request) and when lists refresh; nothing it draws changed. Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
       "addedOn": "2026-12-21"
     },
     {
@@ -79,44 +79,44 @@
     },
     {
       "component": "goalDetail/InlineActivityBuilderModal",
-      "webHash": "14ded8d14173d914",
+      "webHash": "b7fb69a466181912",
       "kind": "no-visible-change",
-      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, which gained the create-flow styles.",
-      "addedOn": "2026-12-21"
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
+      "addedOn": "2026-12-29"
     },
     {
       "component": "goals/GoalConvertSubView",
-      "webHash": "624e6322d62eca39",
+      "webHash": "2b8c9413f652d3d9",
       "kind": "no-visible-change",
-      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, which gained the create-flow styles.",
-      "addedOn": "2026-12-21"
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
+      "addedOn": "2026-12-29"
     },
     {
       "component": "goals/GoalViewMode",
-      "webHash": "376605e840a74c72",
+      "webHash": "cf6f848f7120271a",
       "kind": "no-visible-change",
-      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, which gained the create-flow styles.",
-      "addedOn": "2026-12-21"
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
+      "addedOn": "2026-12-29"
     },
     {
       "component": "goalDetail/InlineGroupCreator",
-      "webHash": "57478e49544f469e",
+      "webHash": "0b7b1ca958c866df",
       "kind": "no-visible-change",
-      "reason": "Escape on a hardware keyboard cancels the group and leaves the goal form open; it looks the same.",
+      "reason": "Escape on a hardware keyboard cancels the group and leaves the goal form open; it looks the same. Shares ActivityAssociator.module.css, where the parent filter's spacing changed.",
       "addedOn": "2026-12-21"
     },
     {
       "component": "layout/NavigationHeader",
-      "webHash": "53438637b1108443",
+      "webHash": "605054b8a4abc4a9",
       "kind": "no-visible-change",
-      "reason": "Its own markup is unchanged; it shares AppRouter.module.css, where the desktop sync badge moved to the bottom left. Mobile web keeps its place.",
+      "reason": "Its own markup is unchanged; it shares AppRouter.module.css, where the desktop sync badge moved to the bottom left. Mobile web keeps its place. Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
       "addedOn": "2026-12-21"
     },
     {
       "component": "layout/NavigationSessionAction",
-      "webHash": "4f57ead504441cbf",
+      "webHash": "29ea74138fe6e4dc",
       "kind": "no-visible-change",
-      "reason": "Its own markup is unchanged; it shares AppRouter.module.css, where the desktop sync badge moved to the bottom left. Mobile web keeps its place.",
+      "reason": "Its own markup is unchanged; it shares AppRouter.module.css, where the desktop sync badge moved to the bottom left. Mobile web keeps its place. Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
       "addedOn": "2026-12-21"
     },
     {
@@ -142,10 +142,503 @@
     },
     {
       "component": "logic:client/src/components/flowTree/flowTreeGraphUtils.js",
-      "webHash": "1833f052b88a72e1",
+      "webHash": "15e46c2ce57ae97c",
       "kind": "no-visible-change",
-      "reason": "Moves the sequence arrows to flowTreeSequenceEdges.js unchanged, and draws the desktop tree's draft goal and delete highlight. On a phone the goal pane covers the tree. The rules GoalEdges.swift, GoalTimeStats.swift and GoalTree.swift mirror are the same.",
+      "reason": "Moves the sequence arrows to flowTreeSequenceEdges.js unchanged, and draws the desktop tree's draft goal and delete highlight. On a phone the goal pane covers the tree. The rules GoalEdges.swift, GoalTimeStats.swift and GoalTree.swift mirror are the same. The new tree layout it calls is ported in TreeLayout.swift.",
       "addedOn": "2026-12-22"
+    },
+    {
+      "component": "circuits/CircuitRunCard",
+      "webHash": "49a62faf5d5ddc36",
+      "kind": "pending",
+      "reason": "This branch's change (one timer row, 104pt metric boxes, 12pt inset) is on the iPhone and was compared side by side. Older differences in the circuit card remain, so it isn't stamped: its options menu for the delete button, + Tag, + Add Round, and the round and member headings. Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "issue": "planning/compact-activity-cards-2026-12-22.md",
+      "addedOn": "2026-12-22"
+    },
+    {
+      "component": "circuits/CircuitMemberMetrics",
+      "webHash": "bf5fb2ca911a67ea",
+      "kind": "pending",
+      "reason": "This branch's change (one timer row, 104pt metric boxes, 12pt inset) is on the iPhone and was compared side by side. Older differences in the circuit card remain, so it isn't stamped: its options menu for the delete button, + Tag, + Add Round, and the round and member headings. Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "issue": "planning/compact-activity-cards-2026-12-22.md",
+      "addedOn": "2026-12-22"
+    },
+    {
+      "component": "circuits/CircuitMemberHeader",
+      "webHash": "acee0cb4040f0a48",
+      "kind": "no-visible-change",
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which gained only the spacing of the plan text beside a duration label. Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "circuits/CircuitRunNotes",
+      "webHash": "1188c07d83da9c98",
+      "kind": "no-visible-change",
+      "reason": "Only the shorter note placeholder and the shared 12px inset, both on the iPhone (SessionNotes.swift, SessionDetailModel.swift) and compared side by side.",
+      "addedOn": "2026-12-22"
+    },
+    {
+      "component": "sessionDetail/ActivityPlanNote",
+      "webHash": "0d2f124b0a18164d",
+      "kind": "pending",
+      "reason": "The note's inset is now 12px, as on the iPhone. No seeded session has a plan note, so the side-by-side capture is still to run.",
+      "issue": "planning/compact-activity-cards-2026-12-22.md",
+      "addedOn": "2026-12-22"
+    },
+    {
+      "component": "sessionDetail/InstanceGoalLinkControl",
+      "webHash": "a2d1b4445e8d54f1",
+      "kind": "no-visible-change",
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which gained only the spacing of the plan text beside a duration label. Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "sessionDetail/MetricValueEditor",
+      "webHash": "bec8479c8540e744",
+      "kind": "no-visible-change",
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which gained only the spacing of the plan text beside a duration label. Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "sessionDetail/NoteQuickAdd",
+      "webHash": "deb83a51724c3eb5",
+      "kind": "no-visible-change",
+      "reason": "The note box lost its band and its buttons are 44px in a session, as in the iPhone's SessionNotes.swift; compared side by side.",
+      "addedOn": "2026-12-22"
+    },
+    {
+      "component": "sessionDetail/PlannedValueChip",
+      "webHash": "d9057840bab5994d",
+      "kind": "no-visible-change",
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which gained only the spacing of the plan text beside a duration label. Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "sessionDetail/SessionActivityProgressSummary",
+      "webHash": "a19ce3438b720862",
+      "kind": "no-visible-change",
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which gained only the spacing of the plan text beside a duration label. Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "sessionDetail/SessionItemCardPrimitives",
+      "webHash": "dd7964897d749eae",
+      "kind": "no-visible-change",
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which gained only the spacing of the plan text beside a duration label. Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "sessionDetail/SessionSection",
+      "webHash": "bf5a7c5a0f05b3aa",
+      "kind": "no-visible-change",
+      "reason": "Only passes the session's start day to its cards; it draws the same.",
+      "addedOn": "2026-12-22"
+    },
+    {
+      "component": "sessionDetail/TimerConflictAction",
+      "webHash": "c0a86a3069297b60",
+      "kind": "no-visible-change",
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which gained only the spacing of the plan text beside a duration label. Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "atoms/AppIcons",
+      "webHash": "8169fc018eff9bcb",
+      "kind": "no-visible-change",
+      "reason": "Adds ResetIcon, generated into WebIcons for the iPhone; the other icons are unchanged.",
+      "addedOn": "2026-12-22"
+    },
+    {
+      "component": "goalDetail/GoalDetailModalFooter",
+      "webHash": "42a4b6f3d740ed2a",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "goals/GoalCreateFlow",
+      "webHash": "4244da447391dfdd",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "goals/GoalCreateStepper",
+      "webHash": "c6a13e0deed7401e",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "goals/GoalDeleteConfirmSubView",
+      "webHash": "001b878ee61eaeb0",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "goals/GoalEditForm",
+      "webHash": "b65ace936c57e489",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "goals/GoalOptionsView",
+      "webHash": "21962738dc573c9f",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "sessionDetail/useRelativeTimeAdjustment",
+      "webHash": "ba4c83342654e4ff",
+      "kind": "no-visible-change",
+      "reason": "Its own markup and look are unchanged; it shares SessionActivityItem.module.css, which gained only the spacing of the plan text beside a duration label. Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "prescriptions/PlanItemPicker",
+      "webHash": "770843078d0e9116",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares PlanItem.module.css, where only the arrow buttons' touch size changed, on the iPhone through FGReorderButtons.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "prescriptions/PlanItemRow",
+      "webHash": "b2b798e8afe92dc9",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares PlanItem.module.css, where only the arrow buttons' touch size changed, on the iPhone through FGReorderButtons.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "prescriptions/PlanNoteComposer",
+      "webHash": "29af46c75deb1141",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares PlanItem.module.css, where only the arrow buttons' touch size changed, on the iPhone through FGReorderButtons.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "prescriptions/PlanSection",
+      "webHash": "982fe16bd4ce9837",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares PlanItem.module.css, where only the arrow buttons' touch size changed, on the iPhone through FGReorderButtons.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "goals/GoalSequenceSubView",
+      "webHash": "7429087f301fcd64",
+      "kind": "no-visible-change",
+      "reason": "The shared arrow buttons are on the iPhone and were compared side by side. Older layout differences remain, so it isn't stamped: a completed sibling has a solid outline on the web and a dashed one on the iPhone.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "circuits/CircuitBuilderModal",
+      "webHash": "dd62e45b68a96bc2",
+      "kind": "no-visible-change",
+      "reason": "The shared arrow buttons are on the iPhone and were compared side by side. Older layout differences remain, so it isn't stamped: the shape of an activity row and the space above the form.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "createSession/QuickSessionSection",
+      "webHash": "f0c437b660d346ed",
+      "kind": "no-visible-change",
+      "reason": "The shared arrow buttons are on the iPhone and were compared side by side. Older layout differences remain, so it isn't stamped: the set rows, the activity count and the note field.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "modals/TemplateBuilderModal",
+      "webHash": "76296de1cec02a14",
+      "kind": "no-visible-change",
+      "reason": "The shared arrow buttons are on the iPhone and were compared side by side. Older layout differences remain, so it isn't stamped: the description field's height and the colour picker.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "pages/ManageActivities",
+      "webHash": "be2fced4447097a6",
+      "kind": "no-visible-change",
+      "reason": "The shared arrow buttons are on the iPhone and were compared side by side with two groups. Older layout differences remain, so it isn't stamped: the ungrouped heading and the card inset.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "prescriptions/PrescriptionEditor",
+      "webHash": "50122938d0879e7a",
+      "kind": "no-visible-change",
+      "reason": "The planned duration field is on the iPhone and was compared side by side. Older layout differences remain, so it isn't stamped: the width of the metric fields, values without the web's two decimals, and the totals line.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "prescriptions/CircuitPrescriptionEditor",
+      "webHash": "7f41400a6e13a2eb",
+      "kind": "no-visible-change",
+      "reason": "The planned duration field is on the iPhone, and circuit rounds now use the web's shape there. Older layout differences remain, so it isn't stamped: the width of the metric fields.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "programs/days/SessionPlanCard",
+      "webHash": "26c99667f48c3c0a",
+      "kind": "no-visible-change",
+      "reason": "The arrows and planned durations are on the iPhone and were compared side by side. Older layout differences remain, so it isn't stamped: the metric fields inside the plan.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "sessionDetail/SessionDetailModals",
+      "webHash": "17a36187ff7869b3",
+      "kind": "no-visible-change",
+      "reason": "Only passes the new template update to Session Options, which was compared side by side.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "pages/SessionDetail",
+      "webHash": "e9206df8c37579a7",
+      "kind": "no-visible-change",
+      "reason": "Only passes the new template update to Session Options, which was compared side by side.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "programs/ProgramDateNotes",
+      "webHash": "99675c1b933c3a6d",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares ProgramSidePane.module.css, where only the day pane's goal cards changed (on the iPhone: ProgramDayGoalCards.swift). Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "programs/ProgramDayPeriodBanner",
+      "webHash": "f9032dfb42875256",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares ProgramSidePane.module.css, where only the day pane's goal cards changed (on the iPhone: ProgramDayGoalCards.swift). Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "programs/ProgramDaySessionRow",
+      "webHash": "3083cbb2e1f9dbb2",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares ProgramSidePane.module.css, where only the day pane's goal cards changed (on the iPhone: ProgramDayGoalCards.swift). Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "programs/ProgramDayStatusMenu",
+      "webHash": "bd84c391296617d5",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares ProgramSidePane.module.css, where only the day pane's goal cards changed (on the iPhone: ProgramDayGoalCards.swift). Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "programs/ProgramMobileSidePane",
+      "webHash": "9cb97daca71c787f",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares ProgramSidePane.module.css, where only the day pane's goal cards changed (on the iPhone: ProgramDayGoalCards.swift). Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "programs/ProgramSidePane",
+      "webHash": "ca1a1c8c5aecb8ef",
+      "kind": "no-visible-change",
+      "reason": "Only passes the day's goals on; the cards are on the iPhone (ProgramDayGoalCards.swift). Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "pages/ProgramCalendarPage",
+      "webHash": "71c759ccd3696404",
+      "kind": "no-visible-change",
+      "reason": "Only opens a goal on its review, which the iPhone does too (Route.goal startReview).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "programs/ProgramDayPane",
+      "webHash": "0bed37b6141dbe3c",
+      "kind": "no-visible-change",
+      "reason": "The goals due, completed and review cards are on the iPhone (ProgramDayGoalCards.swift) and were compared side by side. The rest of the pane was not compared again, so it isn't stamped. Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "goalDetail/GoalReviewForm",
+      "webHash": "65249467a49a8521",
+      "kind": "no-visible-change",
+      "reason": "The missed-deadline question is on the iPhone and was compared side by side. Older differences remain, so it isn't stamped: the \"So far\" summary, attachments and the pill-shaped status buttons. Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "activities/ManageActivitiesCreateMenu",
+      "webHash": "7b89e11b1c07b30e",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "analytics/ProfileWindow",
+      "webHash": "3d1623663c53bbb9",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "analytics/visualizations/activities/ActivityTotals/index",
+      "webHash": "6c88e1865c76d8df",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "analytics/visualizations/activities/index",
+      "webHash": "9a3ccce526e587ba",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "analytics/visualizations/goals/index",
+      "webHash": "ea8a250160b06314",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "analytics/visualizations/sessions/index",
+      "webHash": "f7f505879ca31530",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "analytics/visualizations/shared/StatCard",
+      "webHash": "ac3a5d0d023ea1e1",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "atoms/DropdownMenu",
+      "webHash": "b2d717a1793fc66c",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "circuits/CircuitRunTimerControls",
+      "webHash": "4655573bea320e73",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "goalCharts/AddGoalChartMenu",
+      "webHash": "a7a3e2f1f6c359e5",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "goalCharts/ExpandedGoalChart",
+      "webHash": "1546a1a0e8b34de7",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "goalCharts/GoalChartControls",
+      "webHash": "a7b37211288cf0a8",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "goalCharts/GoalChartView",
+      "webHash": "8f13500803f5c7cc",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "goalCharts/GoalChartsCarousel",
+      "webHash": "86810e37c7bc2e44",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "notes/AttachMenuButton",
+      "webHash": "bf5940961b8b9c64",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "notes/AttachableField",
+      "webHash": "951d129b237fc7c4",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "notes/NoteCard",
+      "webHash": "5b331f0b463dfcc2",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "notes/NoteCardHeadings",
+      "webHash": "1e9c8543b6adaeb5",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "notes/NoteOptionsMenu",
+      "webHash": "5652542724d569d7",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "sessionDetail/SessionActivityItem",
+      "webHash": "0a034ad4b10d59e5",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "sessionDetail/SessionActivityItemView",
+      "webHash": "15a7e3cea300324a",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "sessionDetail/SessionActivityTimer",
+      "webHash": "4c2e3c3395843f53",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "surface/AddWidgetMenu",
+      "webHash": "f23027bdd49f78df",
+      "kind": "no-visible-change",
+      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "notes/CloudMediaDialog",
+      "webHash": "88e98e5a2979fa35",
+      "kind": "no-visible-change",
+      "reason": "The cloud storage dialog was redone on both; the iPhone's rows were checked against the web's, not in the running app.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "common/CompletionButton",
+      "webHash": "13043ae2e9f2eed9",
+      "kind": "no-visible-change",
+      "reason": "The label's dark colour comes from the shared Success button, whose measurements the iPhone already draws from.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "pages/Selection",
+      "webHash": "c39018c78f62a94c",
+      "kind": "no-visible-change",
+      "reason": "The web fetches its New Fractal form separately from the first load; it looks and works the same.",
+      "addedOn": "2026-12-29"
     }
   ]
 }

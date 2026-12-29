@@ -42,6 +42,12 @@ final class GoalCreateDeleteTests: XCTestCase {
         tap(app.buttons["Done"])
     }
 
+    /// Buttons in a row share it equally.
+    private func assertEven(_ buttons: [XCUIElement], line: UInt = #line) {
+        let widths = buttons.map { $0.firstMatch.frame.width }
+        XCTAssertLessThanOrEqual((widths.max() ?? 0) - (widths.min() ?? 0), 1, "\(widths)", line: line)
+    }
+
     func testCreateSequenceDeleteAndUndo() {
         let app = openParent()
         let name = "Journey goal \(UUID().uuidString.prefix(6))"
@@ -84,6 +90,10 @@ final class GoalCreateDeleteTests: XCTestCase {
         shot("11-delete", app)
         let delete = panel(app).buttons["Delete Goal"].firstMatch
         XCTAssertTrue(delete.waitForExistence(timeout: 10))
+        let confirm = app.textFields["Type delete to confirm"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10))
+        XCTAssertFalse(delete.isEnabled)
+        type("delete", in: confirm, app)
         let ready = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: delete)
         wait(for: [ready], timeout: 10)
         tap(delete)
@@ -101,6 +111,7 @@ final class GoalCreateDeleteTests: XCTestCase {
         shot("20-goal-activities", app)
         tap(panel(app).buttons["+ Associate Activities"])
         shot("21-goal-associate", app)
+        assertEven([panel(app).buttons["Cancel"], panel(app).buttons["Clear"], starting("Add Selected", in: panel(app).buttons)])
         tap(panel(app).buttons["Cancel"])
         tap(panel(app).buttons["Details"])
 
@@ -119,6 +130,20 @@ final class GoalCreateDeleteTests: XCTestCase {
         shot("24-sequence-dark", app)
         tap(panel(app).buttons["Activities"])
         shot("25-activities-dark", app)
+        let buttons = panel(app).buttons
+        assertEven([buttons["← Back"], starting("Skip", in: buttons), buttons["Create"]])
+
+        // The picker's buttons are part of its card, in reach before the list is scrolled, and work there.
+        let add = starting("Add Selected", in: buttons), chevron = buttons["Minimize activity selector"]
+        XCTAssertLessThanOrEqual(add.frame.maxY, buttons["Create"].frame.minY)
+        XCTAssertLessThan(chevron.frame.minY, app.staticTexts["Available Activities & Groups"].firstMatch.frame.maxY)
+        tap(starting("Select ", in: buttons))
+        XCTAssertTrue(add.isEnabled)
+        shot("26-activities-picked", app)
+        tap(starting("Clear", in: buttons))
+        XCTAssertFalse(add.isEnabled)
+        tap(chevron)
+        XCTAssertTrue(add.waitForNonExistence(timeout: 5))
     }
 
     func testTheFractalsOwnGoalPointsToDeletingTheFractal() {

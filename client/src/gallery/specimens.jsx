@@ -89,6 +89,7 @@ import ResponsiveSidePane from '../components/layout/ResponsiveSidePane';
 import SheetHandle from '../components/layout/SheetHandle';
 
 const noop = () => {};
+const GALLERY_CORNER = { x: 8, y: 8 };
 const cross = (left, right) => left.flatMap((a) => right.map((b) => [a, b]));
 const FIELD = { label: 'label', field: 'input, select, textarea', error: '[role="alert"]' };
 const TABS = [{ value: 'goals', label: 'Goals' }, { value: 'sessions', label: 'Sessions' }, { value: 'notes', label: 'Notes' }];
@@ -275,15 +276,13 @@ export const SPECIMENS = [
         render: () => null,
     },
     {
-        id: 'dropdownMenu', component: 'atoms/DropdownMenu', target: '[data-gallery-id="dropdownMenu"] [role="menu"]', parts: { item: '[role="menuitem"]', danger: '[role="menuitem"]:last-child' },
+        id: 'dropdownMenu', component: 'atoms/DropdownMenu', target: '[role="menu"][aria-label="Options"]', parts: { item: '[role="menuitem"]', danger: '[role="menuitem"]:last-child' },
         render: () => (
-            <div style={{ position: 'relative', height: 140 }}>
-                <DropdownMenu align="left" aria-label="Options">
-                    <DropdownMenuItem>Edit</DropdownMenuItem>
-                    <DropdownMenuItem>Duplicate</DropdownMenuItem>
-                    <DropdownMenuItem danger>Delete</DropdownMenuItem>
-                </DropdownMenu>
-            </div>
+            <DropdownMenu open onClose={noop} anchorPoint={GALLERY_CORNER} align="left" aria-label="Options">
+                <DropdownMenuItem>Edit</DropdownMenuItem>
+                <DropdownMenuItem>Duplicate</DropdownMenuItem>
+                <DropdownMenuItem danger>Delete</DropdownMenuItem>
+            </DropdownMenu>
         ),
     },
     {

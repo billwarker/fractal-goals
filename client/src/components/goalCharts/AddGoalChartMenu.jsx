@@ -1,9 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useRef, useState } from 'react';
 
 import Button from '../atoms/Button';
 import DropdownMenu, { DropdownMenuItem } from '../atoms/DropdownMenu';
-import useAnchoredPortalPosition from '../../hooks/useAnchoredPortalPosition';
 import { useAnalyticsViews } from '../../hooks/useDashboardQueries';
 import { useGoalChartMutations, viewAttachProblem } from '../../hooks/useGoalCharts';
 import LoadingState from '../common/LoadingState';
@@ -16,40 +14,19 @@ import styles from './GoalCharts.module.css';
  */
 export default function AddGoalChartMenu({ rootId, goalId, attachedIds, onAdded, label = 'Add chart', portalTarget = null }) {
     const [isOpen, setIsOpen] = useState(false);
-    const containerRef = useRef(null);
-    const menuRef = useRef(null);
+    const triggerRef = useRef(null);
     const { analyticsViewItems, isLoading } = useAnalyticsViews(isOpen ? rootId : null);
     const { attach, isSaving } = useGoalChartMutations(rootId, goalId);
     const candidates = analyticsViewItems.filter((view) => !attachedIds.has(view.id));
-
-    useAnchoredPortalPosition({ open: isOpen, anchorRef: containerRef, anchorSelector: 'button', overlayRef: menuRef });
-
-    useEffect(() => {
-        if (!isOpen) return undefined;
-        const closeOnOutsidePointer = (event) => {
-            if (!containerRef.current?.contains(event.target) && !menuRef.current?.contains(event.target)) setIsOpen(false);
-        };
-        const closeOnEscape = (event) => {
-            if (event.key !== 'Escape') return;
-            event.stopPropagation();
-            setIsOpen(false);
-            containerRef.current?.querySelector('button')?.focus();
-        };
-        document.addEventListener('pointerdown', closeOnOutsidePointer);
-        document.addEventListener('keydown', closeOnEscape, true);
-        return () => {
-            document.removeEventListener('pointerdown', closeOnOutsidePointer);
-            document.removeEventListener('keydown', closeOnEscape, true);
-        };
-    }, [isOpen]);
 
     const add = async (view) => {
         setIsOpen(false);
         if (await attach(view.id)) onAdded?.(viewChartKey(view.id));
     };
 
-    const menu = isOpen ? createPortal(
-        <DropdownMenu ref={menuRef} className={styles.menu} align="left" aria-label="Saved views">
+    const menu = (
+        <DropdownMenu open={isOpen} onClose={() => setIsOpen(false)} anchorRef={triggerRef} width={280}
+            portalTarget={portalTarget} aria-label="Saved views">
             {isLoading ? <LoadingState variant="inline" label="Loading saved views…" /> : null}
             {!isLoading && candidates.length === 0 ? (
                 <p className={styles.menuNote}>No saved views to add. Save a view in Analytics first.</p>
@@ -65,13 +42,12 @@ export default function AddGoalChartMenu({ rootId, goalId, attachedIds, onAdded,
                     </DropdownMenuItem>
                 );
             })}
-        </DropdownMenu>,
-        portalTarget || document.body,
-    ) : null;
+        </DropdownMenu>
+    );
 
     return (
-        <div className={styles.menuAnchor} ref={containerRef}>
-            <Button variant="ghost" size="sm"
+        <div className={styles.menuAnchor}>
+            <Button ref={triggerRef} variant="ghost" size="sm"
                 onClick={() => setIsOpen((open) => !open)}
                 aria-haspopup="menu"
                 aria-expanded={isOpen}

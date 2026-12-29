@@ -5,6 +5,9 @@ import ModalBody from '../atoms/ModalBody';
 import Button from '../atoms/Button';
 import Input from '../atoms/Input';
 import { Heading, Text } from '../atoms/Typography';
+import SessionTemplateNameBadge from '../common/SessionTemplateNameBadge';
+import IncludePlanCheckbox from './IncludePlanCheckbox';
+import SessionTemplateUpdateForm from './SessionTemplateUpdateForm';
 import styles from './SessionOptionsModal.module.css';
 
 function SessionOptionsModal({
@@ -12,6 +15,12 @@ function SessionOptionsModal({
     onClose,
     sessionName,
     onCreateTemplate,
+    onUpdateTemplate,
+    templates = [],
+    templatesLoading = false,
+    templatesError = null,
+    sessionTemplateId = null,
+    sessionTemplate = null,
     onDuplicateSession,
     canDuplicateSession = false,
     onPauseResume,
@@ -19,15 +28,24 @@ function SessionOptionsModal({
     isPaused = false,
     isCompleted = false,
     isSavingTemplate = false,
+    isUpdatingTemplate = false,
     isDuplicatingSession = false,
 }) {
     const [showTemplateInput, setShowTemplateInput] = useState(false);
     const [templateName, setTemplateName] = useState(sessionName || '');
+    const [includePlan, setIncludePlan] = useState(true);
+    const [showTemplateUpdate, setShowTemplateUpdate] = useState(false);
+    const liveTemplate = templates.find((template) => template.id === sessionTemplateId);
+    // The session's own copy of its template's name shows until the list loads, so the card doesn't pop in.
+    const currentTemplate = liveTemplate || (templatesLoading || templatesError ? sessionTemplate : null);
+    const isBusy = isSavingTemplate || isUpdatingTemplate || isDuplicatingSession;
 
     /* eslint-disable react-hooks/set-state-in-effect -- Modal visibility defines the lifecycle of its disposable form draft. */
     useEffect(() => {
         if (!isOpen) {
             setShowTemplateInput(false);
+            setIncludePlan(true);
+            setShowTemplateUpdate(false);
             return;
         }
         setTemplateName(sessionName || '');
@@ -37,7 +55,7 @@ function SessionOptionsModal({
     const handleTemplateSave = async () => {
         const trimmed = templateName.trim();
         if (!trimmed) return;
-        await onCreateTemplate(trimmed);
+        await onCreateTemplate(trimmed, includePlan);
     };
 
     return (
@@ -55,7 +73,7 @@ function SessionOptionsModal({
                             <Button
                                 variant="secondary"
                                 onClick={() => setShowTemplateInput((current) => !current)}
-                                disabled={isSavingTemplate || isDuplicatingSession}
+                                disabled={isBusy}
                             >
                                 {showTemplateInput ? 'Hide' : 'Save as Template'}
                             </Button>
@@ -71,6 +89,7 @@ function SessionOptionsModal({
                                     fullWidth
                                     autoFocus
                                 />
+                                <IncludePlanCheckbox checked={includePlan} onChange={setIncludePlan} disabled={isSavingTemplate} />
                                 <div className={styles.inlineActions}>
                                     <Button
                                         variant="ghost"
@@ -85,7 +104,7 @@ function SessionOptionsModal({
                                     <Button
                                         onClick={handleTemplateSave}
                                         isLoading={isSavingTemplate}
-                                        disabled={!templateName.trim() || isDuplicatingSession}
+                                        disabled={!templateName.trim() || isUpdatingTemplate || isDuplicatingSession}
                                     >
                                         Create Template
                                     </Button>
@@ -93,6 +112,39 @@ function SessionOptionsModal({
                             </div>
                         )}
                     </div>
+
+                    {currentTemplate && (
+                        <div className={styles.optionCard}>
+                            <div className={styles.optionHeader}>
+                                <div className={styles.optionCopy}>
+                                    <div className={styles.optionTitleRow}>
+                                        <Heading level={4} className={styles.optionTitle}>Update</Heading>
+                                        <SessionTemplateNameBadge entity={currentTemplate} size="md" wrap />
+                                    </div>
+                                    <Text as="p" size="sm" className={styles.optionDescription}>
+                                        Overwrite the template&apos;s existing activities with this session&apos;s.
+                                    </Text>
+                                </div>
+                                <Button
+                                    variant="secondary"
+                                    onClick={() => setShowTemplateUpdate((current) => !current)}
+                                    disabled={isBusy}
+                                >
+                                    {showTemplateUpdate ? 'Hide' : 'Update'}
+                                </Button>
+                            </div>
+
+                            {showTemplateUpdate && (
+                                <SessionTemplateUpdateForm
+                                    template={liveTemplate}
+                                    isLoading={templatesLoading}
+                                    isSaving={isUpdatingTemplate}
+                                    onUpdate={onUpdateTemplate}
+                                    onCancel={() => setShowTemplateUpdate(false)}
+                                />
+                            )}
+                        </div>
+                    )}
 
                     {isCompleted && canDuplicateSession && (
                         <div className={styles.optionCard}>
@@ -106,7 +158,7 @@ function SessionOptionsModal({
                                 <Button
                                     onClick={onDuplicateSession}
                                     isLoading={isDuplicatingSession}
-                                    disabled={isSavingTemplate}
+                                    disabled={isSavingTemplate || isUpdatingTemplate}
                                 >
                                     Duplicate Session
                                 </Button>
@@ -129,7 +181,7 @@ function SessionOptionsModal({
                             <Button
                                 variant="secondary"
                                 onClick={onPauseResume}
-                                disabled={isCompleted || isSavingTemplate || isDuplicatingSession}
+                                disabled={isCompleted || isBusy}
                             >
                                 {isPaused ? 'Resume Session' : 'Pause Session'}
                             </Button>
@@ -147,7 +199,7 @@ function SessionOptionsModal({
                             <Button
                                 variant="danger"
                                 onClick={onDelete}
-                                disabled={isSavingTemplate || isDuplicatingSession}
+                                disabled={isBusy}
                             >
                                 Delete Session
                             </Button>

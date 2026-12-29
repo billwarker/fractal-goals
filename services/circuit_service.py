@@ -68,7 +68,7 @@ class CircuitService:
         )
 
     @staticmethod
-    def _run_options():
+    def run_options():
         return (
             selectinload(CircuitRun.scope_tags),
             selectinload(CircuitRun.slots)
@@ -119,7 +119,7 @@ class CircuitService:
         return query.first()
 
     def _run(self, root_id, run_id, *, session_id=None, for_update=False):
-        query = self.db_session.query(CircuitRun).options(*self._run_options()).filter(
+        query = self.db_session.query(CircuitRun).options(*self.run_options()).filter(
             CircuitRun.id == run_id,
             CircuitRun.root_id == root_id,
         )
@@ -435,7 +435,7 @@ class CircuitService:
             return None, "Fractal not found or access denied", 404
         if not get_owned_session(self.db_session, root_id, session_id):
             return None, "Session not found", 404
-        rows = self.db_session.query(CircuitRun).options(*self._run_options()).filter(
+        rows = self.db_session.query(CircuitRun).options(*self.run_options()).filter(
             CircuitRun.root_id == root_id,
             CircuitRun.session_id == session_id,
         ).order_by(CircuitRun.created_at).all()

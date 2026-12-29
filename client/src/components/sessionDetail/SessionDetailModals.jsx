@@ -36,6 +36,8 @@ function SessionDetailModals({
     onCloseOptionsModal,
     sessionName,
     onCreateTemplate,
+    onUpdateTemplate,
+    templateOptions,
     onDuplicateSession,
     canDuplicateSession,
     onPauseResume,
@@ -108,6 +110,8 @@ function SessionDetailModals({
                 onClose={onCloseOptionsModal}
                 sessionName={sessionName}
                 onCreateTemplate={onCreateTemplate}
+                onUpdateTemplate={onUpdateTemplate}
+                {...templateOptions}
                 onDuplicateSession={onDuplicateSession}
                 canDuplicateSession={canDuplicateSession}
                 onPauseResume={onPauseResume}

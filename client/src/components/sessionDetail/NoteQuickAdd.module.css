@@ -81,10 +81,12 @@
 }
 
 @media (max-width: 768px) {
+    /* On the card itself, level with its other rows. */
     :global([data-session-detail-content]) .noteQuickAdd {
-        padding: var(--spacing-sm);
-        border-width: 1px 0;
-        border-radius: 0;
+        margin-bottom: 0;
+        padding: 0 var(--spacing-md);
+        background: none;
+        border: 0;
     }
 
     :global([data-session-detail-content]) .quickAddTextarea {
@@ -93,5 +95,7 @@
 
     :global([data-session-detail-content]) .noteSubmitBtn {
         flex-shrink: 0;
+        width: 44px;
+        height: 44px;
     }
 }

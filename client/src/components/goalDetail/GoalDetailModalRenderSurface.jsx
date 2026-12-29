@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 
 import { prepareActivityDefinitionCopy, prepareActivityDefinitionDraft } from '../../utils/activityBuilder';
 import { getProgramsAffectedByGoalCompletion } from '../../utils/goalCompletionPrograms';
+import { deadlineContextForGoal } from '../../utils/goalDeadlineRules';
 import { findGoalNodeById } from '../../utils/goalNodeModel';
 import { getGoalCompletionCondition, getGoalCondition } from '../../utils/goalConditions';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
@@ -182,6 +183,14 @@ function GoalDetailModalRenderSurface({
         if (closeAfterReview) handleClose();
         else setViewState(reviewNote ? 'goal-notes' : 'goal');
     };
+    // The host may hold the goal as it was when opened, so the banner a new review settles is put away here.
+    const [reviewedGoalId, setReviewedGoalId] = useState(null);
+    const handleReviewSaved = ({ deadline: movedTo, addChild } = {}) => {
+        if (!reviewNote) setReviewedGoalId(goalId);
+        if (movedTo) setDeadline(movedTo);
+        finishReview();
+        if (addChild) handleAddChildGoal();
+    };
     // An Options sub-view (e.g. Sequence) may put its primary action in the footer beside Cancel.
     // The Options and Review sub-views put their primary action in the modal footer.
     const [subViewFooterAction, setSubViewFooterAction] = useState(null);
@@ -328,7 +337,7 @@ function GoalDetailModalRenderSurface({
                             <GoalCompletionNotePrompt rootId={rootId} goalId={goalId} onWrite={() => setViewState('completion-note')} />
                         </Suspense>
                     ) : null}
-                    {!editLocked && mode !== 'create' && goalId && levelConfig?.uses_reviews ? (
+                    {!editLocked && goalId && reviewedGoalId !== goalId ? (
                         <Suspense fallback={<div aria-busy="true" />}>
                             <GoalReviewPrompt rootId={rootId} goal={goal} goalId={goalId} onReview={() => openReview(null)} />
                         </Suspense>
@@ -554,7 +563,12 @@ function GoalDetailModalRenderSurface({
                     goal={goal}
                     goalId={goalId}
                     editingNote={reviewNote}
-                    onDone={finishReview}
+                    onDone={handleReviewSaved}
+                    onCancel={finishReview}
+                    canAddChild={canAddChildGoal}
+                    deadlineContext={deadlineContextForGoal(goal, {
+                        parent: deadlineParentGoal, children: goal?.children || [], level: levelConfig,
+                    })}
                     registerFooterAction={editLocked ? undefined : setSubViewFooterAction}
                 />
             </Suspense>

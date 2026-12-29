@@ -14,6 +14,7 @@ from services.events import event_bus, Event, Events
 from services.goal_activity_group_links import reconcile_group_link_conditions
 from services.goal_domain_rules import should_inherit_parent_activities
 from services.goal_loading import goal_serializer_load_options
+from services.goal_review_rules import attach_last_review_dates
 from services.goal_sequence_service import GoalSequenceService
 from services.media_service import MediaService
 from services.payload_normalizers import normalize_goal_payload, normalize_id_list
@@ -399,6 +400,7 @@ class _GoalCrudMixin:
         ).first()
         if not goal or goal.root_id != root_id:
             return None, "Goal not found", 404
+        attach_last_review_dates(self.db_session, [goal])
         return goal, None, 200
 
     def get_global_goal(self, goal_id, current_user_id) -> ServiceResult[Goal]:
