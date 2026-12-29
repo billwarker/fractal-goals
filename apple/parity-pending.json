@@ -457,6 +457,13 @@
       "kind": "no-visible-change",
       "reason": "The missed-deadline question is on the iPhone and was compared side by side. Older differences remain, so it isn't stamped: the \"So far\" summary, attachments and the pill-shaped status buttons.",
       "addedOn": "2026-12-29"
+    },
+    {
+      "component": "notes/CloudMediaDialog",
+      "webHash": "9dea07b77854c845",
+      "kind": "no-visible-change",
+      "reason": "The cloud storage dialog was redone on both; the iPhone's rows were checked against the web's, not in the running app.",
+      "addedOn": "2026-12-29"
     }
   ]
 }

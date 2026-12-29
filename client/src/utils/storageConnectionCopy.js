@@ -28,7 +28,7 @@ const RESULTS = {
 
 export function connectionResult(provider, result) {
     const known = Object.hasOwn(RESULTS, result) ? result : 'failed';
-    return { ok: known === 'connected', result: known, message: RESULTS[known](providerLabel(provider)) };
+    return { provider, ok: known === 'connected', result: known, message: RESULTS[known](providerLabel(provider)) };
 }
 
 export const STORAGE_CHANNEL = 'fractal-storage';

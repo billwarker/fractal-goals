@@ -3925,7 +3925,7 @@
     "atoms/StorageProviderIcon": {
       "web": "client/src/components/atoms/StorageProviderIcon.jsx",
       "layer": "primitive",
-      "usedBy": 1,
+      "usedBy": 2,
       "imports": [],
       "webHash": "db27d35a4911dfed",
       "native": "FractalUI/Primitives/FGStorageProviderIcon.swift#FGStorageProviderIcon",
@@ -8807,9 +8807,10 @@
       "imports": [
         "atoms/Button",
         "atoms/Modal",
+        "atoms/StorageProviderIcon",
         "common/LoadingState"
       ],
-      "webHash": "5fe20c34b3195492",
+      "webHash": "9dea07b77854c845",
       "native": "FractalUI/Components/CloudMediaPicker.swift#CloudMediaPicker",
       "status": "missing",
       "verified": {

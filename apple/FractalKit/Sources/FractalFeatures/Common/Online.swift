@@ -63,6 +63,8 @@ public enum OnlineAction {
     public struct Failure: Error, Equatable, Sendable {
         public let message: String
         public let offline: Bool
+        /// The server's name for the problem, when it gives one ("storage_reconnect").
+        public var code: String?
     }
 
     /// Sends `method path` with a JSON body; the server's JSON answer, if any.
@@ -78,7 +80,7 @@ public enum OnlineAction {
             await app.syncNow()
             return try? JSONDecoder().decode(JSONValue.self, from: response.data)
         } catch let error as APIError {
-            throw Failure(message: error.status == nil ? offlineMessage : error.message, offline: error.status == nil)
+            throw Failure(message: error.status == nil ? offlineMessage : error.message, offline: error.status == nil, code: error.code)
         }
     }
 
