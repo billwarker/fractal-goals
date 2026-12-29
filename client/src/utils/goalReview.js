@@ -8,6 +8,9 @@
 import { addInterval, toIsoDate } from './goalDeadlineRules';
 import { getISOYMDInTimezone } from './dateUtils';
 import { describeGoalDue, formatDueDate } from './goalDueFormat';
+import {
+    getGoalNodeDeadline, getGoalNodeLastReviewedAt, getGoalNodeReview, isGoalNodeCompleted, isGoalNodePaused,
+} from './goalNodeModel';
 
 export const REVIEW_CADENCE_UNITS = ['days', 'weeks', 'months', 'years'];
 
@@ -23,7 +26,7 @@ export function describeCadence(cadence) {
 
 /** @param {any} goal */
 export function getGoalReview(goal) {
-    return goal?.review ?? goal?.attributes?.review ?? null;
+    return getGoalNodeReview(goal);
 }
 
 /**
@@ -57,12 +60,11 @@ export function isDeadlineMissed({ deadline, completed = false, paused = false, 
  * @param {Date} [now]
  */
 export function goalMissedDeadline(goal, timezone, now = new Date()) {
-    const read = (/** @type {string} */ key) => goal?.[key] ?? goal?.attributes?.[key] ?? null;
     return isDeadlineMissed({
-        deadline: read('deadline'),
-        completed: Boolean(read('completed')),
-        paused: Boolean(read('paused')),
-        lastReviewedOn: getISOYMDInTimezone(read('last_reviewed_at'), timezone || 'UTC'),
+        deadline: getGoalNodeDeadline(goal),
+        completed: isGoalNodeCompleted(goal),
+        paused: isGoalNodePaused(goal),
+        lastReviewedOn: getISOYMDInTimezone(getGoalNodeLastReviewedAt(goal), timezone || 'UTC'),
         today: getISOYMDInTimezone(now, timezone || 'UTC') || '',
     });
 }
@@ -75,7 +77,7 @@ export function goalMissedDeadline(goal, timezone, now = new Date()) {
 export function describeMissedDeadline(goal, timezone) {
     if (!goalMissedDeadline(goal, timezone)) return null;
     const today = getISOYMDInTimezone(new Date(), timezone || 'UTC');
-    return describeGoalDue(goal?.deadline ?? goal?.attributes?.deadline, today)?.description ?? null;
+    return describeGoalDue(getGoalNodeDeadline(goal), today)?.description ?? null;
 }
 
 /** @param {string} later ISO date @param {string} earlier ISO date */

@@ -32,8 +32,22 @@ public enum TreeLayout {
             children[source, default: []].append(target)
             childIds.insert(target)
         }
-        let roots = nodes.filter { !childIds.contains($0) }
-        var placer = Placer(children: children, columnStep: dimensions.width + dimensions.nodeSep)
+        // Every node is placed once, under the first parent that reaches it, so an edge that loops back is left out.
+        // A loop that nothing leads to starts at its first node.
+        var roots: [String] = []
+        var branches: [String: [String]] = [:]
+        func claim(_ id: String) {
+            branches[id] = []
+            for child in children[id] ?? [] where branches[child] == nil {
+                branches[id]?.append(child)
+                claim(child)
+            }
+        }
+        for id in nodes.filter({ !childIds.contains($0) }) + nodes where branches[id] == nil {
+            roots.append(id)
+            claim(id)
+        }
+        var placer = Placer(children: branches, columnStep: dimensions.width + dimensions.nodeSep)
         let outline = placer.placeSiblings(roots)
         let originX = dimensions.marginX + dimensions.width / 2 - (outline.map(\.left).min() ?? 0)
 
@@ -42,7 +56,7 @@ public enum TreeLayout {
             let x = parentX + (placer.offsets[id] ?? 0)
             let y = dimensions.marginY + Double(depth) * (dimensions.height + dimensions.rankSep) + dimensions.height / 2
             result[id] = CGPoint(x: x - dimensions.icon / 2, y: y - dimensions.icon / 2)
-            for child in children[id] ?? [] { position(child, parentX: x, depth: depth + 1) }
+            for child in branches[id] ?? [] { position(child, parentX: x, depth: depth + 1) }
         }
         for root in roots { position(root, parentX: originX, depth: 0) }
         return result

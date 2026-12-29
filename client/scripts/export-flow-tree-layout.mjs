@@ -63,8 +63,15 @@ const trees = {
     sparseRow: ['r', [['wide', [['w1'], ['w2'], ['w3'], ['w4'], ['w5']]], ['mid', [['m1', [['deep1'], ['deep2']]], ['m2']]], ['leaf']]],
 };
 
-const cases = Object.entries(trees).flatMap(([name, spec]) => [false, true].map((compact) => {
-    const { nodes, edges } = flatten(spec);
+// Damaged data must still draw: every node gets a place, once.
+const damaged = {
+    loopsBack: { nodes: ['r', 'a', 'b', 'c'], edges: [['r', 'a'], ['a', 'b'], ['b', 'a'], ['r', 'c'], ['c', 'c']] },
+    detachedLoop: { nodes: ['r', 'a', 'x', 'y'], edges: [['r', 'a'], ['x', 'y'], ['y', 'x']] },
+    twoParents: { nodes: ['r', 'a', 'b', 'shared'], edges: [['r', 'a'], ['r', 'b'], ['a', 'shared'], ['b', 'shared']] },
+};
+const graphs = { ...Object.fromEntries(Object.entries(trees).map(([name, spec]) => [name, flatten(spec)])), ...damaged };
+
+const cases = Object.entries(graphs).flatMap(([name, { nodes, edges }]) => [false, true].map((compact) => {
     const laid = getLayoutedElements(
         nodes.map((id) => ({ id, data: {} })),
         edges.map(([source, target]) => ({ id: `${source}-${target}`, source, target })),

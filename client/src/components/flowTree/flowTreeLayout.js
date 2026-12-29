@@ -26,6 +26,26 @@ export const getLayoutedElements = (nodes, edges, compact = false) => {
         childIds.add(target);
     });
 
+    // Every node is placed once, under the first parent that reaches it, so an edge that loops back is left out.
+    // A loop that nothing leads to starts at its first node.
+    const roots = [];
+    const branches = new Map();
+    const claim = (id) => {
+        branches.set(id, []);
+        childrenById.get(id).forEach((childId) => {
+            if (branches.has(childId)) return;
+            branches.get(id).push(childId);
+            claim(childId);
+        });
+    };
+    const claimRoot = (id) => {
+        if (branches.has(id)) return;
+        roots.push(id);
+        claim(id);
+    };
+    nodes.filter((node) => !childIds.has(node.id)).forEach((node) => claimRoot(node.id));
+    nodes.forEach((node) => claimRoot(node.id));
+
     // Each node's x relative to its parent.
     const offsets = new Map();
 
@@ -73,13 +93,12 @@ export const getLayoutedElements = (nodes, edges, compact = false) => {
     };
 
     const measure = (id) => {
-        const children = childrenById.get(id);
+        const children = branches.get(id);
         return [{ left: 0, right: 0 }, ...(children.length ? placeSiblings(children) : [])];
     };
 
-    const roots = nodes.map((node) => node.id).filter((id) => !childIds.has(id));
     const outline = roots.length ? placeSiblings(roots) : [];
-    const originX = marginX + (width / 2) - Math.min(...outline.map((row) => row.left));
+    const originX = marginX + (width / 2) - (outline.length ? Math.min(...outline.map((row) => row.left)) : 0);
 
     const positions = new Map();
     const position = (id, parentX, depth) => {
@@ -88,7 +107,7 @@ export const getLayoutedElements = (nodes, edges, compact = false) => {
             x: x - (iconSize / 2),
             y: marginY + (depth * rowStep) + (height / 2) - (iconSize / 2),
         });
-        childrenById.get(id).forEach((childId) => position(childId, x, depth + 1));
+        branches.get(id).forEach((childId) => position(childId, x, depth + 1));
     };
     roots.forEach((id) => position(id, originX, 0));
 
