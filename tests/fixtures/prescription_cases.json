@@ -742,5 +742,113 @@
       "higher_is_better": null,
       "output": "pending"
     }
+  ],
+  "columns": [
+    {
+      "definition": {
+        "metric_definitions": [
+          {
+            "id": "weight",
+            "name": "Weight"
+          },
+          {
+            "id": "reps",
+            "name": "Reps"
+          },
+          {
+            "id": "old",
+            "name": "Old",
+            "is_active": false
+          }
+        ],
+        "split_definitions": []
+      },
+      "output": [
+        {
+          "metric_id": "weight",
+          "split_id": null,
+          "label": "Weight"
+        },
+        {
+          "metric_id": "reps",
+          "split_id": null,
+          "label": "Reps"
+        }
+      ]
+    },
+    {
+      "definition": {
+        "has_splits": true,
+        "metric_definitions": [
+          {
+            "id": "weight",
+            "name": "Weight"
+          },
+          {
+            "id": "reps",
+            "name": "Reps"
+          }
+        ],
+        "split_definitions": [
+          {
+            "id": "r",
+            "name": "Right",
+            "order": 1
+          },
+          {
+            "id": "l",
+            "name": "Left",
+            "order": 0
+          }
+        ]
+      },
+      "output": [
+        {
+          "metric_id": "weight",
+          "split_id": "l",
+          "label": "Left Weight"
+        },
+        {
+          "metric_id": "reps",
+          "split_id": "l",
+          "label": "Left Reps"
+        },
+        {
+          "metric_id": "weight",
+          "split_id": "r",
+          "label": "Right Weight"
+        },
+        {
+          "metric_id": "reps",
+          "split_id": "r",
+          "label": "Right Reps"
+        }
+      ]
+    },
+    {
+      "definition": {
+        "has_splits": false,
+        "metric_definitions": [
+          {
+            "id": "weight",
+            "name": "Weight"
+          }
+        ],
+        "split_definitions": [
+          {
+            "id": "l",
+            "name": "Left",
+            "order": 0
+          }
+        ]
+      },
+      "output": [
+        {
+          "metric_id": "weight",
+          "split_id": null,
+          "label": "Weight"
+        }
+      ]
+    }
   ]
 }

@@ -9492,7 +9492,7 @@
       "usedBy": 3,
       "imports": [],
       "webHash": "b2b798e8afe92dc9",
-      "native": null,
+      "native": "FractalUI/Programs/SessionPlanEditor.swift#PlanItemHeading",
       "status": "missing",
       "verified": null,
       "stateSummary": {
@@ -9527,7 +9527,7 @@
       "usedBy": 2,
       "imports": [],
       "webHash": "982fe16bd4ce9837",
-      "native": null,
+      "native": "FractalUI/Programs/SessionPlanEditor.swift#PlanSectionTitle",
       "coveredBy": "pages/ProgramCalendarPage",
       "status": "partial",
       "verified": null,
@@ -13080,10 +13080,10 @@
       "native": "FractalUI/Programs/CompletedSessionCard.swift#CompletedSessionCard",
       "status": "partial",
       "verified": {
-        "webHash": "1c439eb16e0640ae",
-        "commit": "2f871e895ef5",
-        "method": "mapped",
-        "date": "2026-12-08"
+        "webHash": "a7044b747d158f0f",
+        "commit": "e8e3ef00cb82",
+        "method": "side-by-side",
+        "date": "2026-12-29"
       },
       "states": [
         {

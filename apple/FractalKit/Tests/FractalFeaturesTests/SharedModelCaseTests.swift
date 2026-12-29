@@ -179,6 +179,36 @@ struct SharedModelCaseTests {
         }
     }
 
+    @Test func planColumnsMatchPrescriptionModel() {
+        let cases = Self.load("prescription_cases.json")["columns"]?.array ?? []
+        #expect(!cases.isEmpty)
+        for item in cases {
+            let columns = Prescription.columns(item["definition"]).map { column -> JSONValue in
+                ["metric_id": .string(column.metricId), "split_id": column.splitId.map(JSONValue.string) ?? .null, "label": .string(column.label)]
+            }
+            #expect(JSONValue.array(columns) == item["output"])
+        }
+    }
+
+    @Test func loggedSessionsMatchLoggedSessionPlan() {
+        let cases = Self.load("logged_session_plan_cases.json")
+        let sections = LoggedSessionPlan.sections(cases["session"]).map { section -> JSONValue in
+            // The recorded definition a slot falls back to is the phone's own field.
+            ["name": section["name"] ?? .null, "items": .array((section["items"]?.array ?? []).map { item in
+                guard var object = item.object, let slots = object["slots"]?.array else { return item }
+                object["slots"] = .array(slots.map { slot in
+                    var row = slot.object ?? [:]
+                    row.removeValue(forKey: "definition")
+                    return .object(row)
+                })
+                return .object(object)
+            })]
+        }
+        #expect(!sections.isEmpty)
+        #expect(JSONValue.array(sections) == cases["sections"])
+        #expect(LoggedSessionPlan.sections(nil).isEmpty)
+    }
+
     @Test func conditionSeriesMatchGoalConditionSeries() {
         let cases = Self.load("goal_condition_series_cases.json")
         let instances = cases["instances"]?.array ?? []

@@ -30,8 +30,12 @@ struct ProgramDayPlans: View {
                     .font(Metric.font("sm")).foregroundStyle(Palette.textMuted)
             }
             ForEach(Array(loadedPlans.enumerated()), id: \.offset) { _, entry in
-                if let completedSession = entry["completed_session"], completedSession != .null, let template = entry["template"] {
-                    CompletedSessionCard(rootId: model.rootId, session: completedSession, template: template, path: $path)
+                // A completed template shows its session in the plan card's layout.
+                let logged = (entry["logged_sessions"]?.array ?? []).compactMap { $0["id"]?.string }
+                if !logged.isEmpty {
+                    ForEach(logged, id: \.self) { sessionId in
+                        CompletedSessionCard(model: model, sessionId: sessionId, template: entry["template"] ?? .null, path: $path)
+                    }
                 } else {
                     SessionPlanCard(model: model, programId: programId, dayId: dayId, date: date, entry: entry,
                                     compareFromDate: compareFromDate, path: $path, run: run, reload: { await reload() })
@@ -123,10 +127,6 @@ struct SessionPlanCard: View {
                 .padding(Metric.spacing("sm"))
                 .background(ColorMix("color-brand-warning", 10, "color-bg-card"), in: RoundedRectangle(cornerRadius: 6))
             }
-            ForEach(entry["executed_sessions"]?.array ?? [], id: \.self) { session in
-                Label("Logged: \(session["name"]?.string ?? "Session")", systemImage: "checkmark.circle.fill")
-                    .font(Metric.font("xs")).foregroundStyle(Palette.success)
-            }
             ForEach(Array(sections.enumerated()), id: \.offset) { sectionIndex, section in sectionView(section, index: sectionIndex) }
             if !readOnly && loaded {
                 HStack(spacing: Metric.spacing("sm")) {
@@ -181,12 +181,7 @@ struct SessionPlanCard: View {
     @ViewBuilder private func sectionView(_ section: JSONValue, index: Int) -> some View {
         let items = section["items"]?.array ?? []
         VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
-            Text((section["name"]?.string ?? "Section \(index + 1)").uppercased())
-                .font(Metric.font("2xs", weight: .semibold)).tracking(0.6)
-                .foregroundStyle(Palette.textMuted)
-                // PlanSection's title is a heading, read as written (CSS upper-cases it).
-                .accessibilityLabel(section["name"]?.string ?? "Section \(index + 1)")
-                .accessibilityAddTraits(.isHeader)
+            PlanSectionTitle(name: section["name"]?.string ?? "Section \(index + 1)")
             if items.isEmpty { Text("No activities in this section.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted) }
             ForEach(Array(items.enumerated()), id: \.offset) { itemIndex, item in
                 itemView(item, section: index, index: itemIndex, count: items.count)
@@ -225,26 +220,8 @@ struct SessionPlanCard: View {
 
         return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             HStack(alignment: .top, spacing: 6) {
-                VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                    Text(name)
-                        .font(Metric.font("md", weight: .semibold))
-                        .foregroundStyle(Palette.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        // VoiceOver selects the item by its name; its buttons keep their own actions.
-                        // Read as the activity's name, as the web's is; choosing the activity the Goals pane follows
-                        // (usePlanRowSelection's row click) is one of its actions, which doesn't make it a button.
-                        .accessibilityAddTraits(isSelected ? .isSelected : [])
-                        .accessibilityAction(named: isSelected ? "Stop following in Goals" : "Follow in Goals") {
-                            selectedItemKey = isSelected ? nil : itemKey
-                        }
-                    if isCircuit {
-                        Text("Circuit")
-                            .font(Metric.font("2xs", weight: .medium))
-                            .foregroundStyle(Palette.textSecondary)
-                            .padding(.horizontal, 7).padding(.vertical, Metric.spacing("2xs"))
-                            .background(Palette.card, in: Capsule())
-                            .overlay(Capsule().strokeBorder(Palette.border, lineWidth: 1))
-                    }
+                PlanItemHeading(name: name, isCircuit: isCircuit, isSelected: isSelected) {
+                    selectedItemKey = isSelected ? nil : itemKey
                 }
                 Spacer(minLength: 4)
                 if !readOnly && loaded {
@@ -285,11 +262,67 @@ struct SessionPlanCard: View {
                 edit { PlanDraft.setPrescription($0, section: section, item: index, to: updated) }
             }
         }
-        .padding(10)
-        .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(isSelected ? Palette.brand : Palette.border, lineWidth: 1))
+        .planItemBox(selected: isSelected)
         .contentShape(Rectangle())
         .onTapGesture { selectedItemKey = isSelected ? nil : itemKey }
+    }
+}
+
+/// A plan section's title: a heading, read as written (CSS upper-cases it).
+/// @web prescriptions/PlanSection
+struct PlanSectionTitle: View {
+    let name: String
+
+    var body: some View {
+        Text(name.uppercased())
+            .font(Metric.font("2xs", weight: .semibold)).tracking(0.6)
+            .foregroundStyle(Palette.textMuted)
+            .accessibilityLabel(name)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// A plan item's name, and its badge when it is a circuit.
+/// @web prescriptions/PlanItemRow
+struct PlanItemHeading: View {
+    let name: String
+    let isCircuit: Bool
+    var isSelected = false
+    /// Chooses the item the Goals pane follows. The name is read as a name, with this as one of its actions,
+    /// which doesn't make it a button.
+    var follow: (() -> Void)?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+            let title = Text(name)
+                .font(Metric.font("md", weight: .semibold))
+                .foregroundStyle(Palette.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            if let follow {
+                title.accessibilityAddTraits(isSelected ? .isSelected : [])
+                    .accessibilityAction(named: isSelected ? "Stop following in Goals" : "Follow in Goals", follow)
+            } else {
+                title
+            }
+            if isCircuit {
+                Text("Circuit")
+                    .font(Metric.font("2xs", weight: .medium))
+                    .foregroundStyle(Palette.textSecondary)
+                    .padding(.horizontal, 7).padding(.vertical, Metric.spacing("2xs"))
+                    .background(Palette.card, in: Capsule())
+                    .overlay(Capsule().strokeBorder(Palette.border, lineWidth: 1))
+            }
+        }
+    }
+}
+
+extension View {
+    /// PlanItem.module.css .planItem.
+    func planItemBox(selected: Bool = false) -> some View {
+        padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: 6))
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(selected ? Palette.brand : Palette.border, lineWidth: 1))
     }
 }
 
@@ -308,11 +341,13 @@ struct PrescriptionInlineEditor: View {
     var readOnly = false
     var showNoteField = true
     var notePlaceholder = "Add a programming note for this activity…"
+    /// "logged" when it shows what a session recorded.
+    var valueKind = "planned"
     let onChange: (JSONValue?) -> Void
     @State private var selectedSetIndex: Int?
 
     var body: some View {
-        let metrics = (definition?["metric_definitions"]?.array ?? []).filter { $0["is_active"]?.bool != false }
+        let columns = Prescription.columns(definition)
         let usesSets = definition?["has_sets"]?.bool == true
         let sets = prescription?["sets"]?.array ?? []
         let activeSetIndex = selectedSetIndex.flatMap { sets.indices.contains($0) ? $0 : nil }
@@ -321,19 +356,19 @@ struct PrescriptionInlineEditor: View {
         VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
             if isCircuit ? circuit != nil : definition != nil {
                 PlanDurationField(name: (circuit ?? definition)?["name"]?.string ?? "Activity", seconds: prescription?["duration_seconds"]?.number,
-                                  readOnly: readOnly) { onChange(Prescription.withDuration(prescription, $0)) }
+                                  readOnly: readOnly, kind: valueKind) { onChange(Prescription.withDuration(prescription, $0)) }
                     .padding(.horizontal, Metric.spacing("xs"))
             }
             if isCircuit {
                 circuitPlanBody.padding(.horizontal, Metric.spacing("xs"))
-            } else if definition != nil, !metrics.isEmpty {
+            } else if definition != nil, !columns.isEmpty {
                 if usesSets {
                     ForEach(Array(sets.enumerated()), id: \.offset) { setIndex, set in
                         let isSelected = activeSetIndex == setIndex
                         let setTagIds = (set["tags"]?.array ?? []).compactMap(\.string)
                         let setNote = set["notes"]?.string ?? ""
                         VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                            if metrics.count > 1 {
+                            if columns.count > 1 {
                                 HStack(spacing: Metric.spacing("xs")) {
                                     FGText("S\(setIndex + 1)", size: .xs, tone: .secondary, weight: .semibold)
                                     Spacer(minLength: 0)
@@ -349,20 +384,20 @@ struct PrescriptionInlineEditor: View {
                                     }
                                     if !readOnly { removeSetButton(at: setIndex) }
                                 }
-                                ForEach(metrics, id: \.self) { metric in
-                                    inlineMetricField(metric, value: Prescription.entry(set["metrics"]?.array ?? [], metricId: metric["id"]?.string ?? "", splitId: nil),
+                                ForEach(columns) { column in
+                                    inlineMetricField(column, value: Prescription.entry(set["metrics"]?.array ?? [], metricId: column.metricId, splitId: column.splitId),
                                                       setIndex: setIndex) { number in
-                                        onChange(Prescription.withSetValue(prescription, set: setIndex, metricId: metric["id"]?.string ?? "", splitId: nil, to: number))
+                                        onChange(Prescription.withSetValue(prescription, set: setIndex, metricId: column.metricId, splitId: column.splitId, to: number))
                                     }
                                 }
                             } else {
                                 HStack(spacing: Metric.spacing("xs")) {
                                     FGText("S\(setIndex + 1)", size: .xs, tone: .secondary, weight: .semibold)
                                         .frame(width: PlanEditorWeb.setLabelWidth, alignment: .leading)
-                                    ForEach(metrics, id: \.self) { metric in
-                                        inlineMetricField(metric, value: Prescription.entry(set["metrics"]?.array ?? [], metricId: metric["id"]?.string ?? "", splitId: nil),
+                                    ForEach(columns) { column in
+                                        inlineMetricField(column, value: Prescription.entry(set["metrics"]?.array ?? [], metricId: column.metricId, splitId: column.splitId),
                                                           setIndex: setIndex) { number in
-                                            onChange(Prescription.withSetValue(prescription, set: setIndex, metricId: metric["id"]?.string ?? "", splitId: nil, to: number))
+                                            onChange(Prescription.withSetValue(prescription, set: setIndex, metricId: column.metricId, splitId: column.splitId, to: number))
                                         }
                                     }
                                     Spacer(minLength: 0)
@@ -406,9 +441,9 @@ struct PrescriptionInlineEditor: View {
                     }
                 } else {
                     VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                        ForEach(metrics, id: \.self) { metric in
-                            inlineMetricField(metric, value: Prescription.entry(prescription?["metrics"]?.array ?? [], metricId: metric["id"]?.string ?? "", splitId: nil)) { number in
-                                onChange(Prescription.withFlatValue(prescription, metricId: metric["id"]?.string ?? "", splitId: nil, to: number))
+                        ForEach(columns) { column in
+                            inlineMetricField(column, value: Prescription.entry(prescription?["metrics"]?.array ?? [], metricId: column.metricId, splitId: column.splitId)) { number in
+                                onChange(Prescription.withFlatValue(prescription, metricId: column.metricId, splitId: column.splitId, to: number))
                             }
                         }
                     }
@@ -464,21 +499,25 @@ struct PrescriptionInlineEditor: View {
                             .buttonStyle(.plain)
                         }
                     }
+                    let roundTagIds = (round["tags"]?.array ?? []).compactMap(\.string)
+                    if !roundTagIds.isEmpty {
+                        PlanTagEditor(catalog: tagCatalog, selectedTagIds: roundTagIds, editable: false) { _ in }
+                    }
                     let roundActs = round["slots"]?.array ?? []
                     ForEach(Array(slots.enumerated()), id: \.offset) { _, slot in
                         let slotId = slot["id"]?.string ?? ""
                         let actDef = slot["activity_definition_id"]?.string.flatMap { id in activities.first { $0["id"]?.string == id } }
-                        let slotMetrics = (actDef?["metric_definitions"]?.array ?? []).filter { $0["is_active"]?.bool != false }
+                        let slotColumns = Prescription.columns(actDef)
                         let entries = roundActs.first { $0["slot_id"]?.string == slotId }?["metrics"]?.array ?? []
                         VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                             Text(actDef?["name"]?.string ?? slot["name"]?.string ?? "Activity")
                                 .font(Metric.font("xs", weight: .medium)).foregroundStyle(Palette.textPrimary)
-                            if !slotMetrics.isEmpty {
+                            if !slotColumns.isEmpty {
                                 VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
-                                    ForEach(slotMetrics, id: \.self) { metric in
-                                        inlineMetricField(metric, value: Prescription.entry(entries, metricId: metric["id"]?.string ?? "", splitId: nil)) { number in
+                                    ForEach(slotColumns) { column in
+                                        inlineMetricField(column, value: Prescription.entry(entries, metricId: column.metricId, splitId: column.splitId)) { number in
                                             onChange(Prescription.withCircuitRoundValue(prescription, round: rIdx, slotId: slotId,
-                                                                                        metricId: metric["id"]?.string ?? "", splitId: nil, to: number))
+                                                                                        metricId: column.metricId, splitId: column.splitId, to: number))
                                         }
                                     }
                                 }
@@ -520,16 +559,16 @@ struct PrescriptionInlineEditor: View {
     }
 
     /// Inline metric row matching mobile web: `Form [ 9 v ] Rating` or `Reps [ 10 ] Count`.
-    private func inlineMetricField(_ metric: JSONValue, value: Double?, setIndex: Int? = nil,
+    private func inlineMetricField(_ column: Prescription.Column, value: Double?, setIndex: Int? = nil,
                                    set: @escaping (Double?) -> Void) -> some View {
         HStack(spacing: 6) {
-            Text(metric["name"]?.string ?? "")
+            Text(column.label)
                 .font(Metric.font("xs"))
                 .foregroundStyle(Palette.textSecondary)
             // PrescriptionEditor's field name: "Set 2 planned Reps", "planned Bars".
-            PlanValueField(metric: metric, value: value, readOnly: readOnly, commit: set,
-                           spokenName: "\(setIndex.map { "Set \($0 + 1) " } ?? "")planned \(metric["name"]?.string ?? "")")
-            if let unit = metric["unit"]?.string, !unit.isEmpty {
+            PlanValueField(metric: column.metric, value: value, readOnly: readOnly, commit: set,
+                           spokenName: "\(setIndex.map { "Set \($0 + 1) " } ?? "")\(valueKind) \(column.label)")
+            if let unit = column.metric["unit"]?.string, !unit.isEmpty {
                 Text(unit)
                     .font(Metric.font("xs"))
                     .foregroundStyle(Palette.textMuted)
@@ -633,7 +672,7 @@ struct PlanValueField: View {
             .disabled(readOnly)
             .accessibilityLabel(spokenName ?? metric["name"]?.string ?? "")
         } else {
-            TextField("—", text: $draft)
+            TextField(readOnly ? "" : "—", text: $draft)
                 .accessibilityLabel(spokenName ?? metric["name"]?.string ?? "")
                 .inputFont(13)
                 .focused($focused)

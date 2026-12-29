@@ -371,7 +371,7 @@
       "component": "prescriptions/PrescriptionEditor",
       "webHash": "50122938d0879e7a",
       "kind": "no-visible-change",
-      "reason": "The planned duration field is on the iPhone and was compared side by side. Older layout differences remain, so it isn't stamped: the width of the metric fields and the totals line.",
+      "reason": "The planned duration field is on the iPhone and was compared side by side. Older layout differences remain, so it isn't stamped: the width of the metric fields, values without the web's two decimals, and the totals line.",
       "addedOn": "2026-12-29"
     },
     {
@@ -401,14 +401,6 @@
       "kind": "no-visible-change",
       "reason": "Only passes the new template update to Session Options, which was compared side by side.",
       "addedOn": "2026-12-29"
-    },
-    {
-      "component": "programs/days/CompletedSessionCard",
-      "webHash": "a7044b747d158f0f",
-      "kind": "pending",
-      "reason": "A logged session now shows its actual time in the plan summary, built on the iPhone in this branch (CompletedSessionCard.swift). The side-by-side capture of a logged, timed session is still to run before stamping.",
-      "addedOn": "2026-12-29",
-      "issue": "planning/session-plan-capture-and-durations-2026-12-29.md"
     }
   ]
 }

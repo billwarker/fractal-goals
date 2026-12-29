@@ -9,6 +9,28 @@ public enum Prescription {
     public static let maxRounds = 100
     public static let maxDurationSeconds: Double = 24 * 60 * 60
 
+    /// A value to plan or show: a metric, for one split when the activity has them.
+    public struct Column: Identifiable, Sendable {
+        public let metric: JSONValue
+        public let splitId: String?
+        public let label: String
+        public var metricId: String { metric["id"]?.string ?? "" }
+        public var id: String { splitId.map { "\($0):\(metricId)" } ?? metricId }
+    }
+
+    /// getPrescriptionColumns: one column per metric, or per split × metric for split activities.
+    public static func columns(_ definition: JSONValue?) -> [Column] {
+        let metrics = (definition?["metric_definitions"]?.array ?? []).filter { $0["is_active"]?.bool != false }
+        let hasSplits = definition?["has_splits"]?.bool == true
+        let splits = (hasSplits ? definition?["split_definitions"]?.array ?? [] : []).enumerated()
+            .sorted { ($0.element["order"]?.number ?? 0, $0.offset) < ($1.element["order"]?.number ?? 0, $1.offset) }.map(\.element)
+        func name(_ value: JSONValue) -> String { value["name"]?.string ?? "" }
+        guard !splits.isEmpty else { return metrics.map { Column(metric: $0, splitId: nil, label: name($0)) } }
+        return splits.flatMap { split in
+            metrics.map { Column(metric: $0, splitId: split["id"]?.string, label: "\(name(split)) \(name($0))") }
+        }
+    }
+
     static func clean(_ note: JSONValue?) -> JSONValue? {
         guard let text = note?.string?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
         return .string(text)

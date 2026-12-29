@@ -3,6 +3,7 @@
  * Writes the cases the iPhone app's ports are checked against, worked out by the web's own helpers:
  *
  *   tests/fixtures/prescription_cases.json          (src/utils/prescriptionModel.js)
+ *   tests/fixtures/logged_session_plan_cases.json   (src/utils/loggedSessionPlan.js)
  *   tests/fixtures/goal_condition_series_cases.json (src/utils/goalConditionSeries.js)
  *   tests/fixtures/goal_timeline_entry_cases.json   (normalizeTimelineEntry in goalTimelineViewModel.js)
  *   tests/fixtures/program_duplication_cases.json   (src/utils/programDuplication.js)
@@ -26,6 +27,7 @@ import { checking, writeFixture } from './lib/fixtureWriter.mjs';
 import { evaluatePlannedMetric, getPlannedValue } from '../src/utils/sessionPrescription.js';
 import {
     formatPlannedDuration,
+    getPrescriptionColumns,
     normalizeCircuitPrescription,
     normalizePrescription,
     summarizePrescription,
@@ -40,6 +42,9 @@ import {
     withRemovedSet,
     withSetValue,
 } from '../src/utils/prescriptionModel.js';
+import {
+    activityIdOf, loggedActivityValue, loggedCircuitRounds, loggedCircuitSlots, sessionSectionItems,
+} from '../src/utils/loggedSessionPlan.js';
 import { buildConditionSeries } from '../src/utils/goalConditionSeries.js';
 import { normalizeTimelineEntry } from '../src/components/goalDetail/goalTimelineViewModel.js';
 import { fractalApi } from '../src/utils/api.js';
@@ -107,7 +112,67 @@ const evaluations = [
     planned: plannedValue, actual, higher_is_better: higherIsBetter,
     output: evaluatePlannedMetric({ planned: plannedValue, actual, higherIsBetter }),
 }));
-write('prescription_cases.json', { steps: prescription, durations, summaries, planned, evaluations });
+const reps = { id: 'reps', name: 'Reps' };
+const weight = { id: 'weight', name: 'Weight' };
+const columns = [
+    { metric_definitions: [weight, reps, { id: 'old', name: 'Old', is_active: false }], split_definitions: [] },
+    { has_splits: true, metric_definitions: [weight, reps], split_definitions: [{ id: 'r', name: 'Right', order: 1 }, { id: 'l', name: 'Left', order: 0 }] },
+    { has_splits: false, metric_definitions: [weight], split_definitions: [{ id: 'l', name: 'Left', order: 0 }] },
+].map((definition) => ({
+    definition,
+    output: getPrescriptionColumns(definition).map(({ metric, split }) => ({
+        metric_id: metric.id, split_id: split?.id ?? null, label: split ? `${split.name} ${metric.name}` : metric.name,
+    })),
+}));
+write('prescription_cases.json', { steps: prescription, durations, summaries, planned, evaluations, columns });
+
+// A logged session as the Days tab's completed-session card shows it.
+const loggedSections = [
+    { name: 'Main', items: [
+        { type: 'activity', activity: {
+            activity_definition_id: 'press', name: 'Press', tags: [{ id: 'heavy' }], notes: 'felt good', duration_seconds: 1500, metrics: [],
+            sets: [{ metrics: [{ metric_id: 'weight', split_id: 'l', value: 100 }], notes: 'top', tags: [{ id: 'top' }], inherited_tags: [{ id: 'heavy' }] },
+                { metrics: [], notes: null }],
+        } },
+        { type: 'activity', activity: { activity_id: 'run', name: 'Run', metrics: [{ metric_id: 'km', split_id: null, value: 5 }], sets: [] } },
+        { type: 'activity', activity: { activity_id: 'rest', name: 'Rest', duration_seconds: 0 } },
+        { type: 'circuit', circuit: {
+            id: 'c', name: 'Finisher', duration_seconds: 900,
+            slots: [{ id: 'b', sort_order: 1, activity_definition_id: 'pull', activity_name: 'Pull' },
+                { id: 'a', sort_order: 0, activity_definition_id: 'press', activity_name: 'Press' }],
+            rounds: [
+                { round_number: 2, members: [{ circuit_run_slot_id: 'b', metrics: [{ metric_id: 'reps', split_id: null, value: 9 }] }] },
+                { round_number: 1, tags: [{ id: 'row', definition_id: 'fast' }],
+                    members: [{ circuit_run_slot_id: 'a', metrics: [{ metric_id: 'reps', split_id: null, value: 8 }] }] },
+            ],
+        } },
+        { type: 'circuit', circuit: { id: 'd', name: 'Skipped', slots: [], rounds: [] } },
+    ] },
+    { name: 'Older', exercises: [{ activity_id: 'run', name: 'Run', duration_seconds: 600 }] },
+    { name: 'Empty' },
+];
+write('logged_session_plan_cases.json', {
+    session: { attributes: { session_data: { sections: loggedSections } } },
+    sections: loggedSections.map((section) => ({
+        name: section.name,
+        items: sessionSectionItems(section).map((item) => {
+            if (item.type === 'activity') {
+                return {
+                    type: 'activity', activity_definition_id: activityIdOf(item.activity), name: item.activity.name,
+                    prescription: normalizePrescription(loggedActivityValue(item.activity)) ?? null,
+                };
+            }
+            const slots = loggedCircuitSlots(item.circuit);
+            return {
+                type: 'circuit', name: item.circuit.name,
+                slots: slots.map(({ id, activity_definition_id: activityId, definition }) => ({ id, activity_definition_id: activityId, name: definition.name })),
+                prescription: normalizeCircuitPrescription({
+                    rounds: loggedCircuitRounds(item.circuit, slots), duration_seconds: item.circuit.duration_seconds,
+                }) ?? null,
+            };
+        }),
+    })),
+});
 
 // Goal condition series.
 const set = (values, extra = {}) => ({
