@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Chart as ChartJS } from 'chart.js';
 import { useGoalLevels } from '../../contexts/GoalLevelsContext';
 import Button from '../atoms/Button';
+import DropdownMenu, { DropdownMenuItem } from '../atoms/DropdownMenu';
 import CloseButton from '../atoms/CloseButton';
 import IconButton from '../atoms/IconButton';
 import {
@@ -95,7 +96,7 @@ function ProfileWindow({
     const { goalAnalytics, rootId } = data;
     const chartRef = useRef(null);
     const containerRef = useRef(null);
-    const splitMenuRef = useRef(null);
+    const splitTriggerRef = useRef(null);
 
     const [showSplitMenu, setShowSplitMenu] = useState(false);
     const [isAnnotating, setIsAnnotating] = useState(false);
@@ -105,21 +106,6 @@ function ProfileWindow({
     const reportShownGrain = React.useCallback((grain) => onShownGrainChange?.(windowId, grain), [onShownGrainChange, windowId]);
 
     const [isNarrow, setIsNarrow] = useState(false);
-
-    // The split menu closes on a press anywhere else, or on Esc.
-    React.useEffect(() => {
-        if (!showSplitMenu) return undefined;
-        const close = (event) => {
-            if (event.type === 'keydown' ? event.key !== 'Escape' : splitMenuRef.current?.contains(event.target)) return;
-            setShowSplitMenu(false);
-        };
-        window.addEventListener('pointerdown', close);
-        window.addEventListener('keydown', close);
-        return () => {
-            window.removeEventListener('pointerdown', close);
-            window.removeEventListener('keydown', close);
-        };
-    }, [showSplitMenu]);
 
     // Use ResizeObserver to detect width changes
     React.useEffect(() => {
@@ -355,8 +341,9 @@ function ProfileWindow({
                         </Button>
                     )}
                     {canSplit && (
-                        <div ref={splitMenuRef} className={styles.inlineBlock1}>
+                        <div className={styles.inlineBlock1}>
                             <Button
+                                ref={splitTriggerRef}
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     setShowSplitMenu(!showSplitMenu);
@@ -372,18 +359,14 @@ function ProfileWindow({
                                 <SplitIcon size={15} />
                                 {!isNarrow && <span>Split</span>}
                             </Button>
-                            {showSplitMenu && (
-                                <div className={styles.splitMenu}>
-                                    <Button unstyled onClick={(e) => { e.stopPropagation(); onSplit('vertical'); setShowSplitMenu(false); }}
-                                        className={styles.splitMenuItem}>
-                                        <span className={styles.menuIcon}><SplitVerticalIcon size={15} /></span> Split Vertical
-                                    </Button>
-                                    <Button unstyled onClick={(e) => { e.stopPropagation(); onSplit('horizontal'); setShowSplitMenu(false); }}
-                                        className={styles.splitMenuItem}>
-                                        <span className={styles.menuIcon}><SplitHorizontalIcon size={15} /></span> Split Horizontal
-                                    </Button>
-                                </div>
-                            )}
+                            <DropdownMenu open={showSplitMenu} onClose={() => setShowSplitMenu(false)} anchorRef={splitTriggerRef} aria-label="Split panel">
+                                <DropdownMenuItem onClick={() => { onSplit('vertical'); setShowSplitMenu(false); }}>
+                                    <SplitVerticalIcon size={15} /> Split Vertical
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => { onSplit('horizontal'); setShowSplitMenu(false); }}>
+                                    <SplitHorizontalIcon size={15} /> Split Horizontal
+                                </DropdownMenuItem>
+                            </DropdownMenu>
                         </div>
                     )}
                     <Button

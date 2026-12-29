@@ -215,12 +215,6 @@
     display: inline-flex;
 }
 
-.instanceOptionsMenu {
-    z-index: var(--z-dropdown);
-    min-width: min(180px, calc(100vw - 16px));
-    max-width: calc(100vw - 16px);
-}
-
 .actionStack {
     position: relative;
     display: flex;

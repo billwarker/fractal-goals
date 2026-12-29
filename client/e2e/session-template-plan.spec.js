@@ -5,7 +5,7 @@ test('a planned duration shows in the session, and the session can replace its t
     await openOrigin(page);
     const token = apiToken();
     const suffix = testInfo.project.name;
-    const root = `browser-session-tags-root-${suffix}`;
+    const root = `browser-template-plan-root-${suffix}`;
     const api = (path, body, method = 'POST') => page.evaluate(async ({ url, body, method, token }) => {
         const response = await fetch(url, {
             method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },

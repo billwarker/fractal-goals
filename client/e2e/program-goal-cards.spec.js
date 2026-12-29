@@ -36,6 +36,12 @@ test('a day shows its due, completed and review goals, and a missed deadline is 
         headers, data: { uses_reviews: true, review_cadence_value: 1, review_cadence_unit: 'years' },
     });
     expect(level.ok(), await level.text()).toBeTruthy();
+    // Editing a shared level edits the account's own copy of it, which the goal has to be on.
+    const { id: ownLevelId } = await level.json();
+    if (ownLevelId !== levelId) {
+        const converted = await page.request.patch(`/api/${root}/goals/${reviewed}/convert-level`, { headers, data: { level_id: ownLevelId } });
+        expect(converted.ok(), await converted.text()).toBeTruthy();
+    }
     await update(reviewed, { started_at: iso(-7), review_cadence_value: 1, review_cadence_unit: 'weeks' });
     const completed = await page.request.patch(`/api/${root}/goals/${done}/complete`, { headers, data: { completed: true } });
     expect(completed.ok(), await completed.text()).toBeTruthy();
@@ -62,6 +68,21 @@ test('a day shows its due, completed and review goals, and a missed deadline is 
         const reviewing = page.getByRole('dialog', { name: 'Play in a band' });
         await expect(reviewing.getByRole('form', { name: 'Review Play in a band' })).toBeVisible();
         await expect(reviewing.getByRole('radio')).toHaveCount(0);
+        // The attach menu shows whole: the modal's edge once cut it off.
+        await reviewing.getByRole('button', { name: 'Attach pictures, video or audio' }).click();
+        const attachMenu = page.getByRole('menu', { name: 'Attach from' });
+        await expect(attachMenu.getByRole('menuitem')).toHaveCount(2);
+        await shoot(page, `${suffix}-attach`);
+        expect(await attachMenu.evaluate((menu) => {
+            const { left, right, top, bottom } = menu.getBoundingClientRect();
+            return [[left, top], [right, top], [left, bottom], [right, bottom]].every(([x, y]) => menu.contains(
+                document.elementFromPoint(x === left ? x + 8 : x - 8, y === top ? y + 8 : y - 8),
+            ));
+        })).toBe(true);
+        const chooser = page.waitForEvent('filechooser');
+        await attachMenu.getByRole('menuitem', { name: /From this device/ }).click();
+        await chooser;
+        await expect(attachMenu).toHaveCount(0);
 
         // Move the deadline.
         await page.goto(`/${root}/programs`);

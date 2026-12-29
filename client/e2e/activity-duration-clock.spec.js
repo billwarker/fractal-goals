@@ -42,7 +42,7 @@ test('the session Activity clock runs with an activity timer and follows resets'
     await expect.poll(async () => toSeconds(await activityClock.textContent()), { timeout: 5000 }).toBeGreaterThan(first);
     if (suffix === 'desktop') {
         // Card and total read the shared clock: with one activity they match on every tick.
-        const card = page.locator('label', { hasText: /^Duration$/ }).locator('xpath=following-sibling::div[1]').first();
+        const card = page.locator('label', { hasText: /^Duration\s*$/ }).locator('xpath=following-sibling::div[1]').first();
         const [cardHandle, totalHandle] = [await card.elementHandle(), await activityClock.elementHandle()];
         for (let sample = 0; sample < 8; sample += 1) {
             const [cardText, totalText] = await page.evaluate(

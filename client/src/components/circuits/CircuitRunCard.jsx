@@ -1,7 +1,5 @@
-import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useRef, useState } from 'react';
 import { useCircuitRunActions } from '../../hooks/useCircuitQueries';
-import useAnchoredMenuController from '../../hooks/useAnchoredMenuController';
 import { getGroupBreadcrumb } from '../../utils/manageActivities';
 import { EditPencilIcon } from '../atoms/AppIcons';
 import AddItemButton from '../atoms/AddItemButton';
@@ -72,12 +70,7 @@ export default function CircuitRunCard({
         allNotes,
     });
 
-    const { anchorRef: optionsRef, menuRef: optionsMenuRef } = useAnchoredMenuController({
-        open: isOptionsOpen,
-        setOpen: setIsOptionsOpen,
-        maxWidth: 240,
-        estimatedHeight: 100,
-    });
+    const optionsTriggerRef = useRef(null);
 
     const perform = async (payload) => {
         setError('');
@@ -186,8 +179,9 @@ export default function CircuitRunCard({
                                         </Tooltip>
                                     )}
                                     {isRunSelected && hasInstanceOptions && (
-                                        <div className={activityStyles.instanceOptionsWrapper} ref={optionsRef}>
+                                        <div className={activityStyles.instanceOptionsWrapper}>
                                             <IconButton
+                                                ref={optionsTriggerRef}
                                                 size="sm"
                                                 variant="subtle"
                                                 className={activityStyles.editDefinitionButton}
@@ -202,33 +196,32 @@ export default function CircuitRunCard({
                                             >
                                                 ···
                                             </IconButton>
-                                            {isOptionsOpen && createPortal(
-                                                <DropdownMenu
-                                                    ref={optionsMenuRef}
-                                                    className={activityStyles.instanceOptionsMenu}
-                                                    aria-label={`${run.name} circuit options`}
-                                                >
-                                                    {onDuplicate && (
-                                                        <DropdownMenuItem
-                                                            onClick={(event) => handleOptionAction(event, onDuplicate)}
-                                                        >
-                                                            Duplicate instance
-                                                        </DropdownMenuItem>
-                                                    )}
-                                                    {!disabled && (
-                                                        <DropdownMenuItem
-                                                            danger
-                                                            onClick={(event) => handleOptionAction(
-                                                                event,
-                                                                () => perform({ action: 'deleteRun' }),
-                                                            )}
-                                                        >
-                                                            Delete from session
-                                                        </DropdownMenuItem>
-                                                    )}
-                                                </DropdownMenu>,
-                                                document.body,
-                                            )}
+                                            <DropdownMenu
+                                                open={isOptionsOpen}
+                                                onClose={() => setIsOptionsOpen(false)}
+                                                anchorRef={optionsTriggerRef}
+                                                width={240}
+                                                aria-label={`${run.name} circuit options`}
+                                            >
+                                                {onDuplicate && (
+                                                    <DropdownMenuItem
+                                                        onClick={(event) => handleOptionAction(event, onDuplicate)}
+                                                    >
+                                                        Duplicate instance
+                                                    </DropdownMenuItem>
+                                                )}
+                                                {!disabled && (
+                                                    <DropdownMenuItem
+                                                        danger
+                                                        onClick={(event) => handleOptionAction(
+                                                            event,
+                                                            () => perform({ action: 'deleteRun' }),
+                                                        )}
+                                                    >
+                                                        Delete from session
+                                                    </DropdownMenuItem>
+                                                )}
+                                            </DropdownMenu>
                                         </div>
                                     )}
                                     <CircuitRunTagControl

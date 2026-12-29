@@ -1,6 +1,4 @@
-import { useState } from 'react';
-import { createPortal } from 'react-dom';
-import useAnchoredMenuController from '../../hooks/useAnchoredMenuController';
+import { useRef, useState } from 'react';
 import useIsMobile from '../../hooks/useIsMobile';
 import { formatAggValue } from '../../utils/progressAggregations';
 import { isMetricValueEmpty } from '../../utils/sessionActivityMetrics';
@@ -114,12 +112,7 @@ function SessionActivityItemView({
     const [isOptionsOpen, setIsOptionsOpen] = useState(false);
     const isMobile = useIsMobile();
     const hasInstanceOptions = Boolean(onDuplicate || showCopyPreviousValuesOption || onClearValues || onDelete);
-    const { anchorRef: optionsRef, menuRef: optionsMenuRef } = useAnchoredMenuController({
-        open: isOptionsOpen,
-        setOpen: setIsOptionsOpen,
-        maxWidth: 240,
-        estimatedHeight: 190,
-    });
+    const optionsTriggerRef = useRef(null);
 
     const handleOptionAction = (event, action) => {
         event.stopPropagation();
@@ -231,8 +224,9 @@ function SessionActivityItemView({
                                                 </Tooltip>
                                             )}
                                             {isSelected && hasInstanceOptions && (
-                                                <div className={styles.instanceOptionsWrapper} ref={optionsRef}>
+                                                <div className={styles.instanceOptionsWrapper}>
                                                     <Button
+                                                        ref={optionsTriggerRef}
                                                         unstyled
                                                         type="button"
                                                         className={styles.editDefinitionButton}
@@ -247,45 +241,44 @@ function SessionActivityItemView({
                                                     >
                                                         ···
                                                     </Button>
-                                                    {isOptionsOpen && createPortal(
-                                                        <DropdownMenu
-                                                            ref={optionsMenuRef}
-                                                            className={styles.instanceOptionsMenu}
-                                                            aria-label={`${def.name} activity options`}
-                                                        >
-                                                            {onDuplicate && (
-                                                                <DropdownMenuItem
-                                                                    onClick={(event) => handleOptionAction(event, onDuplicate)}
-                                                                >
-                                                                    Duplicate instance
-                                                                </DropdownMenuItem>
-                                                            )}
-                                                            {showCopyPreviousValuesOption && (
-                                                                <DropdownMenuItem
-                                                                    disabled={copyPreviousValuesDisabled}
-                                                                    onClick={(event) => handleOptionAction(event, onCopyPreviousValues)}
-                                                                >
-                                                                    {copyPreviousValuesLabel}
-                                                                </DropdownMenuItem>
-                                                            )}
-                                                            {onClearValues && (
-                                                                <DropdownMenuItem
-                                                                    onClick={(event) => handleOptionAction(event, onClearValues)}
-                                                                >
-                                                                    Clear logged values
-                                                                </DropdownMenuItem>
-                                                            )}
-                                                            {onDelete && !quickMode && (
-                                                                <DropdownMenuItem
-                                                                    danger
-                                                                    onClick={(event) => handleOptionAction(event, onDelete)}
-                                                                >
-                                                                    Delete from session
-                                                                </DropdownMenuItem>
-                                                            )}
-                                                        </DropdownMenu>,
-                                                        document.body,
-                                                    )}
+                                                    <DropdownMenu
+                                                        open={isOptionsOpen}
+                                                        onClose={() => setIsOptionsOpen(false)}
+                                                        anchorRef={optionsTriggerRef}
+                                                        width={240}
+                                                        aria-label={`${def.name} activity options`}
+                                                    >
+                                                        {onDuplicate && (
+                                                            <DropdownMenuItem
+                                                                onClick={(event) => handleOptionAction(event, onDuplicate)}
+                                                            >
+                                                                Duplicate instance
+                                                            </DropdownMenuItem>
+                                                        )}
+                                                        {showCopyPreviousValuesOption && (
+                                                            <DropdownMenuItem
+                                                                disabled={copyPreviousValuesDisabled}
+                                                                onClick={(event) => handleOptionAction(event, onCopyPreviousValues)}
+                                                            >
+                                                                {copyPreviousValuesLabel}
+                                                            </DropdownMenuItem>
+                                                        )}
+                                                        {onClearValues && (
+                                                            <DropdownMenuItem
+                                                                onClick={(event) => handleOptionAction(event, onClearValues)}
+                                                            >
+                                                                Clear logged values
+                                                            </DropdownMenuItem>
+                                                        )}
+                                                        {onDelete && !quickMode && (
+                                                            <DropdownMenuItem
+                                                                danger
+                                                                onClick={(event) => handleOptionAction(event, onDelete)}
+                                                            >
+                                                                Delete from session
+                                                            </DropdownMenuItem>
+                                                        )}
+                                                    </DropdownMenu>
                                                 </div>
                                             )}
                                             {goalAssociationControl}

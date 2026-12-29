@@ -583,6 +583,7 @@ def main():
                     ("circuit-tags", "Circuit Tags"),
                     ("circuit-single-select", "Circuit Single Select"),
                     ("session-tags", "Session Tags"),
+                    ("template-plan", "Template Plan"),
                     ("circuit-tag-width", "Circuit Tag Width"),
                     ("session-width", "Session Width"),
                     ("associations", "Associations"),

@@ -7,7 +7,7 @@ import SwiftUI
 /// components/circuits/CircuitRunCard.jsx at phone width: the run's name and round count, its timer,
 /// then each round's members and their metrics, + Add Round, and removing a round or the circuit.
 struct CircuitRunCard: View {
-    static let optionsMenuWidth: CGFloat = 240 // web: client/src/hooks/useAnchoredMenuController.js maxWidth
+    static let optionsMenuWidth: CGFloat = 240 // web: client/src/components/circuits/CircuitRunCard.jsx DropdownMenu width
     static let optionsMenuMargin: CGFloat = 8 // web: client/src/hooks/useAnchoredPortalPosition.js margin
 
     let model: SessionDetailModel

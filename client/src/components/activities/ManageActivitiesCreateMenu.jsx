@@ -1,7 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useRef, useState } from 'react';
 
-import useAnchoredPortalPosition from '../../hooks/useAnchoredPortalPosition';
 import DropdownMenu, { DropdownMenuItem } from '../atoms/DropdownMenu';
 import HeaderButton from '../layout/HeaderButton';
 import styles from './ManageActivitiesCreateMenu.module.css';
@@ -32,41 +30,7 @@ export default function ManageActivitiesCreateMenu({
     triggerClassName = '',
 }) {
     const [isOpen, setIsOpen] = useState(false);
-    const containerRef = useRef(null);
-    const menuRef = useRef(null);
-
-    useAnchoredPortalPosition({
-        open: isOpen,
-        anchorRef: containerRef,
-        anchorSelector: 'button',
-        overlayRef: menuRef,
-    });
-
-    useEffect(() => {
-        if (isOpen) menuRef.current?.querySelector('[role="menuitem"]')?.focus();
-    }, [isOpen]);
-
-    useEffect(() => {
-        if (!isOpen) return undefined;
-
-        const closeOnOutsidePointer = (event) => {
-            if (!containerRef.current?.contains(event.target) && !menuRef.current?.contains(event.target)) {
-                setIsOpen(false);
-            }
-        };
-        const closeOnEscape = (event) => {
-            if (event.key !== 'Escape') return;
-            setIsOpen(false);
-            containerRef.current?.querySelector('button')?.focus();
-        };
-
-        document.addEventListener('pointerdown', closeOnOutsidePointer);
-        document.addEventListener('keydown', closeOnEscape);
-        return () => {
-            document.removeEventListener('pointerdown', closeOnOutsidePointer);
-            document.removeEventListener('keydown', closeOnEscape);
-        };
-    }, [isOpen]);
+    const triggerRef = useRef(null);
 
     const handlers = {
         activity: onCreateActivity,
@@ -81,11 +45,12 @@ export default function ManageActivitiesCreateMenu({
 
     const toggleMenu = () => setIsOpen((open) => !open);
 
-    const menu = isOpen ? createPortal(
+    const menu = (
         <DropdownMenu
-            ref={menuRef}
-            className={styles.menu}
-            align="left"
+            open={isOpen}
+            onClose={() => setIsOpen(false)}
+            anchorRef={triggerRef}
+            width={280}
             aria-label="Create"
         >
             {CREATE_OPTIONS.map((option) => (
@@ -100,13 +65,13 @@ export default function ManageActivitiesCreateMenu({
                     </span>
                 </DropdownMenuItem>
             ))}
-        </DropdownMenu>,
-        document.body,
-    ) : null;
+        </DropdownMenu>
+    );
 
     return (
-        <div className={styles.container} ref={containerRef}>
+        <div className={styles.container}>
             <HeaderButton
+                ref={triggerRef}
                 variant="primary"
                 className={triggerClassName}
                 onClick={toggleMenu}

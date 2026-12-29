@@ -168,7 +168,7 @@ export default function GoalReviewForm({
                         {saveLabel}
                     </Button>
                 ) : null}
-                {!editingNote ? <AttachMenuButton draft={draft} disabled={isSaving} placement="up" /> : null}
+                {!editingNote ? <AttachMenuButton draft={draft} disabled={isSaving} align="left" /> : null}
                 {onCancel && !registerFooterAction
                     ? <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>
                     : null}

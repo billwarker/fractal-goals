@@ -4,6 +4,7 @@
 - Styles are CSS modules using `src/design-tokens.css` values, for light and dark. Raw colours are capped by an audit.
 - Use what exists first: `components/atoms/`, `components/common/`, `components/layout/`.
 - Loading states are always `components/common/LoadingState`.
+- Menus are always `components/atoms/DropdownMenu`: it draws over the page, so nothing clips it.
 - Ask `src/platform/` for anything that differs between a browser and a native shell.
 - Check phone (768px and below) and desktop widths. Add each new page, modal or sheet to `e2e/sweep/manifest.js`.
 - Pure-logic tests start with `// @vitest-environment node`.

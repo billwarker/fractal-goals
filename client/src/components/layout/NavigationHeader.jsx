@@ -1,5 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useHeader } from '../../contexts/HeaderContext';
@@ -16,6 +15,7 @@ import { dismissGoalDetailsForNavigation } from '../../utils/navigationEvents';
 import GoalIcon from '../atoms/GoalIcon';
 import LoadingState from '../common/LoadingState';
 import Button from '../atoms/Button';
+import DropdownMenu from '../atoms/DropdownMenu';
 import { useSupportSession } from '../../support/supportSession';
 import NavigationSessionAction from './NavigationSessionAction';
 import styles from '../../AppRouter.module.css';
@@ -32,9 +32,7 @@ function FractalSwitcher({
     const { user, isAuthenticated } = useAuth();
     const goalLevels = useGoalLevels();
     const [openPath, setOpenPath] = useState(null);
-    const [menuPosition, setMenuPosition] = useState(null);
-    const switcherRef = useRef(null);
-    const menuRef = useRef(null);
+    const triggerRef = useRef(null);
     const userId = user?.id || null;
     const isOpen = openPath === location.pathname;
 
@@ -56,54 +54,6 @@ function FractalSwitcher({
     const currentFractal = fractals.find((fractal) => fractal.id === rootId) || null;
     const currentDisplay = getFractalDisplay(currentFractal, rootGoal, goalLevels);
     const menuId = `fractal-switcher-menu-${rootId}`;
-    const updateMenuPosition = useCallback(() => {
-        const trigger = switcherRef.current?.querySelector('button');
-        if (!trigger) return;
-
-        const rect = trigger.getBoundingClientRect();
-        const viewportWidth = window.visualViewport?.width || window.innerWidth;
-        const edge = isMobile ? 12 : 16;
-        const width = Math.min(420, Math.max(0, viewportWidth - (edge * 2)));
-        const left = Math.min(Math.max(rect.left, edge), Math.max(edge, viewportWidth - width - edge));
-        setMenuPosition({ left, top: rect.bottom + 8, width });
-    }, [isMobile]);
-
-    useEffect(() => {
-        if (!isOpen) return undefined;
-
-        const handlePointerDown = (event) => {
-            if (!switcherRef.current?.contains(event.target) && !menuRef.current?.contains(event.target)) {
-                setOpenPath(null);
-            }
-        };
-        const handleKeyDown = (event) => {
-            if (event.key === 'Escape') {
-                setOpenPath(null);
-            }
-        };
-
-        document.addEventListener('mousedown', handlePointerDown);
-        document.addEventListener('keydown', handleKeyDown);
-        return () => {
-            document.removeEventListener('mousedown', handlePointerDown);
-            document.removeEventListener('keydown', handleKeyDown);
-        };
-    }, [isOpen]);
-
-    useEffect(() => {
-        if (!isOpen) return undefined;
-        const viewport = window.visualViewport;
-        window.addEventListener('resize', updateMenuPosition);
-        window.addEventListener('scroll', updateMenuPosition, true);
-        viewport?.addEventListener('resize', updateMenuPosition);
-        viewport?.addEventListener('scroll', updateMenuPosition);
-        return () => {
-            window.removeEventListener('resize', updateMenuPosition);
-            window.removeEventListener('scroll', updateMenuPosition, true);
-            viewport?.removeEventListener('resize', updateMenuPosition);
-            viewport?.removeEventListener('scroll', updateMenuPosition);
-        };
-    }, [isOpen, updateMenuPosition]);
 
     const handleSelectFractal = (nextRootId) => {
         if (!nextRootId || nextRootId === rootId) {
@@ -116,8 +66,9 @@ function FractalSwitcher({
     };
 
     return (
-        <div className={`${styles.fractalSwitcher} ${isMobile ? styles.fractalSwitcherMobile : ''}`} ref={switcherRef}>
+        <div className={`${styles.fractalSwitcher} ${isMobile ? styles.fractalSwitcherMobile : ''}`}>
             <Button unstyled
+                ref={triggerRef}
                 type="button"
                 className={styles.fractalSwitcherButton}
                 aria-haspopup="menu"
@@ -126,7 +77,6 @@ function FractalSwitcher({
                 aria-label={`Switch fractal. Current fractal: ${currentDisplay.name}`}
                 onClick={() => setOpenPath((value) => {
                     if (value !== location.pathname) {
-                        updateMenuPosition();
                         onSwitch();
                         return location.pathname;
                     }
@@ -149,49 +99,51 @@ function FractalSwitcher({
                 <span className={styles.fractalSwitcherChevron} aria-hidden="true">▾</span>
             </Button>
 
-            {isOpen && menuPosition && createPortal(
-                <div
-                    className={`${styles.fractalSwitcherMenu} ${styles.fractalSwitcherMenuPortal}`}
-                    id={menuId}
-                    ref={menuRef}
-                    role="menu"
-                    data-parity-surface="dropdown"
-                    aria-label="Available fractals"
-                    style={menuPosition}
-                >
-                    {fractalsQuery.isLoading && (
-                        <LoadingState variant="inline" className={styles.fractalSwitcherStatus} label="Loading fractals…" />
-                    )}
-                    {!fractalsQuery.isLoading && switchableFractals.length === 0 && (
-                        <div className={styles.fractalSwitcherStatus}>No other fractals available</div>
-                    )}
-                    {!fractalsQuery.isLoading && switchableFractals.map((fractal) => {
-                        const display = getFractalDisplay(fractal, null, goalLevels);
-                        return (
-                            <Button unstyled
-                                key={fractal.id}
-                                type="button"
-                                role="menuitem"
-                                className={styles.fractalSwitcherItem}
-                                onClick={() => handleSelectFractal(fractal.id)}
-                            >
-                                <GoalIcon
-                                    shape={display.shape}
-                                    color={display.color}
-                                    secondaryColor={display.secondaryColor}
-                                    isSmart={display.isSmart}
-                                    size={22}
-                                    className={styles.fractalSwitcherItemIcon}
-                                />
-                                <span className={`fractal-title ${styles.fractalTitle} ${styles.fractalSwitcherItemName}`}>
-                                    {display.name}
-                                </span>
-                            </Button>
-                        );
-                    })}
-                </div>,
-                document.body,
-            )}
+            <DropdownMenu
+                open={isOpen}
+                onClose={() => setOpenPath(null)}
+                anchorRef={triggerRef}
+                align="left"
+                width={420}
+                maxHeight={420}
+                gap={8}
+                margin={isMobile ? 12 : 16}
+                unstyled
+                className={styles.fractalSwitcherMenu}
+                id={menuId}
+                aria-label="Available fractals"
+            >
+                {fractalsQuery.isLoading && (
+                    <LoadingState variant="inline" className={styles.fractalSwitcherStatus} label="Loading fractals…" />
+                )}
+                {!fractalsQuery.isLoading && switchableFractals.length === 0 && (
+                    <div className={styles.fractalSwitcherStatus}>No other fractals available</div>
+                )}
+                {!fractalsQuery.isLoading && switchableFractals.map((fractal) => {
+                    const display = getFractalDisplay(fractal, null, goalLevels);
+                    return (
+                        <Button unstyled
+                            key={fractal.id}
+                            type="button"
+                            role="menuitem"
+                            className={styles.fractalSwitcherItem}
+                            onClick={() => handleSelectFractal(fractal.id)}
+                        >
+                            <GoalIcon
+                                shape={display.shape}
+                                color={display.color}
+                                secondaryColor={display.secondaryColor}
+                                isSmart={display.isSmart}
+                                size={22}
+                                className={styles.fractalSwitcherItemIcon}
+                            />
+                            <span className={`fractal-title ${styles.fractalTitle} ${styles.fractalSwitcherItemName}`}>
+                                {display.name}
+                            </span>
+                        </Button>
+                    );
+                })}
+            </DropdownMenu>
         </div>
     );
 }

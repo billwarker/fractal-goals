@@ -12,7 +12,7 @@ enum SessionCardWeb {
     static let none: CGFloat = 0
     static let hairline: CGFloat = 1
     static let goalLinkIconSize: CGFloat = 14 // web: client/src/components/sessionDetail/InstanceGoalLinkControl.jsx GoalIcon size
-    static let optionsMenuWidth: CGFloat = 240 // web: client/src/components/sessionDetail/SessionActivityItemView.jsx useAnchoredMenuController maxWidth
+    static let optionsMenuWidth: CGFloat = 240 // web: client/src/components/sessionDetail/SessionActivityItemView.jsx DropdownMenu width
     static let optionsMenuMargin: CGFloat = 8 // web: client/src/hooks/useAnchoredPortalPosition.js margin
     static let closeGlyphSize: CGFloat = 14
     static let touchTarget: CGFloat = 44
@@ -236,7 +236,7 @@ struct SessionActivityCard: View {
     }
 
     /// "···": the web's DropdownMenu (SessionActivityItemView .instanceOptionsMenu), 240pt at the button's
-    /// right edge (useAnchoredMenuController).
+    /// right edge (DropdownMenu).
     /// .editDefinitionButton: the activity's definition, in the activity builder.
     private var editDefinitionButton: some View {
         Button { editingDefinition = true } label: {
