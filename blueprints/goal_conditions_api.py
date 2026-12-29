@@ -7,6 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from blueprints.api_utils import get_db_session, internal_error
 from blueprints.auth_api import token_required
+from blueprints.write_conflicts import retries_write_conflicts
 from services.goal_condition_reads import GoalConditionReadService
 from services.goal_deadline_rules import warnings_for_goal
 from services.goal_service import GoalService
@@ -104,6 +105,7 @@ def register_goal_condition_routes(blueprint):
 
     @blueprint.route('/<root_id>/goals/<goal_id>/condition', methods=['PUT'])
     @token_required
+    @retries_write_conflicts
     @validate_request(GoalConditionUpdateSchema)
     def put_goal_condition(current_user, root_id, goal_id, validated_data):
         """Set how a goal completes: an activity threshold, its children, or manually."""

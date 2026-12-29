@@ -39,6 +39,7 @@ from services.goal_analytics_service import GoalAnalyticsService
 from services.goal_deadline_rules import warnings_for_goal
 from blueprints.client_ids import accepts_client_id, client_id_taken_response
 from blueprints.sync_merge import merges
+from blueprints.write_conflicts import retries_write_conflicts
 from services.goal_service import (
     GoalService,
 )
@@ -122,6 +123,7 @@ def get_session_goals_view(current_user, root_id, session_id):
 
 @goals_bp.route('/goals/<goal_id>', methods=['DELETE'])
 @token_required
+@retries_write_conflicts
 def delete_goal_endpoint(current_user, goal_id: str):
     """Soft-delete a goal and all its children."""
     logger.debug(f"Attempting to delete goal with ID: {goal_id}")
@@ -163,6 +165,7 @@ def get_goal_endpoint(current_user, goal_id: str):
 
 @goals_bp.route('/goals/<goal_id>', methods=['PUT'])
 @token_required
+@retries_write_conflicts
 @validate_request(GoalUpdateSchema)
 def update_goal_endpoint(current_user, goal_id: str, validated_data):
     """Update goal details."""
@@ -231,6 +234,7 @@ def get_goal_daily_durations(current_user, goal_id: str):
 @goals_bp.route('/goals/<goal_id>/complete', methods=['PATCH'])
 @goals_bp.route('/<root_id>/goals/<goal_id>/complete', methods=['PATCH'])
 @token_required
+@retries_write_conflicts
 @validate_request(GoalCompletionUpdateSchema, allow_empty_json=True)
 def update_goal_completion_endpoint(current_user, goal_id: str, root_id=None, validated_data=None):
     """Update goal completion status."""
@@ -426,6 +430,7 @@ def get_fractal_goal(current_user, root_id, goal_id):
 
 @goals_bp.route('/<root_id>/goals/<goal_id>', methods=['DELETE'])
 @token_required
+@retries_write_conflicts
 def delete_fractal_goal(current_user, root_id, goal_id):
     """Delete a goal within a fractal."""
     db_session = get_db_session()
@@ -448,6 +453,7 @@ def delete_fractal_goal(current_user, root_id, goal_id):
 
 @goals_bp.route('/<root_id>/goals/<goal_id>', methods=['PUT'])
 @token_required
+@retries_write_conflicts
 @merges('goal', 'goal_id')
 @validate_request(GoalUpdateSchema)
 def update_fractal_goal(current_user, root_id, goal_id, validated_data):
@@ -561,6 +567,7 @@ def copy_goal_endpoint(current_user, root_id: str, goal_id: str):
 
 @goals_bp.route('/<root_id>/goals/<goal_id>/pause', methods=['PATCH'])
 @token_required
+@retries_write_conflicts
 @validate_request(GoalPauseSchema, allow_empty_json=True)
 def pause_goal_endpoint(current_user, root_id: str, goal_id: str, validated_data):
     """Toggle paused state on a goal."""
@@ -604,6 +611,7 @@ def get_eligible_move_parents(current_user, root_id: str, goal_id: str):
 
 @goals_bp.route('/<root_id>/goals/<goal_id>/move', methods=['PATCH'])
 @token_required
+@retries_write_conflicts
 @validate_request(GoalMoveSchema)
 def move_goal_endpoint(current_user, root_id: str, goal_id: str, validated_data):
     """Move a goal to a new parent."""
@@ -658,6 +666,7 @@ def move_goal_endpoint(current_user, root_id: str, goal_id: str, validated_data)
 
 @goals_bp.route('/<root_id>/goals/<goal_id>/convert-level', methods=['PATCH'])
 @token_required
+@retries_write_conflicts
 @validate_request(GoalConvertLevelSchema)
 def convert_goal_level_endpoint(current_user, root_id: str, goal_id: str, validated_data):
     """Convert a goal to a different level."""

@@ -133,18 +133,30 @@ def _purge_globally_if_due(db, now):
 
 def _mark_committed_with_write(business_db, user_id, key):
     """Mark the claim committed inside the handler's first commit. Returns the remover."""
+    saved = False
+
     def mark(session):
+        if saved:
+            return
         session.execute(
             update(IdempotencyRecord)
             .where(IdempotencyRecord.user_id == user_id, IdempotencyRecord.key == key)
             .values(status=COMMITTED)
         )
 
-    event.listen(business_db, 'before_commit', mark, once=True)
+    def note_saved(session):
+        # Only now: a commit the database refuses undoes the mark, and the handler may try again.
+        # Releasing a savepoint also lands here, but saves nothing yet.
+        nonlocal saved
+        if not session.in_nested_transaction():
+            saved = True
+
+    event.listen(business_db, 'before_commit', mark)
+    event.listen(business_db, 'after_commit', note_saved)
 
     def remove():
-        if event.contains(business_db, 'before_commit', mark):
-            event.remove(business_db, 'before_commit', mark)
+        event.remove(business_db, 'before_commit', mark)
+        event.remove(business_db, 'after_commit', note_saved)
 
     return remove
 

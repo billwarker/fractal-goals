@@ -1,4 +1,5 @@
 import logging
+import sys
 
 from flask import g, jsonify, request
 from sqlalchemy.exc import SQLAlchemyError
@@ -22,7 +23,15 @@ def get_goal_in_root(db_session, root_id: str, goal_id: str):
     ).first()
 
 
+class WriteConflict(Exception):
+    """Another request changed the same rows first, and this one is to run again (write_conflicts.py)."""
+
+
 def internal_error(logger, message: str = "Internal server error"):
+    error = sys.exc_info()[1]
+    is_conflict = getattr(g, "write_conflict_check", None)
+    if is_conflict is not None and is_conflict(error):
+        raise WriteConflict from error
     logger.exception(message)
     return jsonify({"error": "Internal server error"}), 500
 

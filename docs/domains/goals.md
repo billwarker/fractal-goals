@@ -10,6 +10,10 @@ Primary code: `services/goal_service.py` and `_goal_*` modules, `services/goal_c
 `blueprints/goals_api.py`, `blueprints/goal_conditions_api.py`, `client/src/components/goals/`,
 and `client/src/pages/Goals.jsx`.
 
+Goals are versioned (`row_version`), so two writes to one goal at the same moment can't overwrite each other: the
+later one is refused and `@retries_write_conflicts` (`blueprints/write_conflicts.py`) runs it again on the current
+rows. Put it on any new route that changes an existing goal.
+
 ## Completion conditions
 
 Each goal completes in exactly one way (`goals.completion_condition`): an **activity threshold**
