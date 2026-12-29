@@ -3,16 +3,18 @@ import { useRef, useState } from 'react';
 
 import DropdownMenu, { DropdownMenuItem } from '../DropdownMenu';
 
-function Host({ onHostClick, ...props }) {
+function Host({ onHostClick, children, ...props }) {
     const [open, setOpen] = useState(false);
     const trigger = useRef(null);
     return (
         <div data-testid="pane" style={{ overflow: 'hidden' }} onClick={onHostClick}>
             <button ref={trigger} type="button" onClick={(event) => { event.stopPropagation(); setOpen(!open); }}>Options</button>
             <DropdownMenu open={open} onClose={() => setOpen(false)} anchorRef={trigger} aria-label="Options" {...props}>
-                <DropdownMenuItem disabled>Locked</DropdownMenuItem>
-                <DropdownMenuItem>Edit</DropdownMenuItem>
-                <DropdownMenuItem>Delete</DropdownMenuItem>
+                {children || <>
+                    <DropdownMenuItem disabled>Locked</DropdownMenuItem>
+                    <DropdownMenuItem>Edit</DropdownMenuItem>
+                    <DropdownMenuItem>Delete</DropdownMenuItem>
+                </>}
             </DropdownMenu>
         </div>
     );
@@ -55,6 +57,28 @@ describe('DropdownMenu', () => {
         expect(item('Delete')).toHaveFocus();
         fireEvent.keyDown(document.activeElement, { key: 'ArrowDown' });
         expect(item('Edit')).toHaveFocus();
+    });
+
+    it('jumps to the ends with Home and End, past choices that only say they are unavailable', () => {
+        openMenu({ children: [
+            <DropdownMenuItem key="a" aria-disabled="true">Not yet</DropdownMenuItem>,
+            <DropdownMenuItem key="b">First</DropdownMenuItem>,
+            <DropdownMenuItem key="c" role="menuitemradio" aria-checked="false">Middle</DropdownMenuItem>,
+            <DropdownMenuItem key="d">Last</DropdownMenuItem>,
+        ] });
+        expect(item('First')).toHaveFocus();
+        fireEvent.keyDown(document.activeElement, { key: 'End' });
+        expect(item('Last')).toHaveFocus();
+        fireEvent.keyDown(document.activeElement, { key: 'ArrowUp' });
+        expect(screen.getByRole('menuitemradio', { name: 'Middle' })).toHaveFocus();
+        fireEvent.keyDown(document.activeElement, { key: 'Home' });
+        expect(item('First')).toHaveFocus();
+    });
+
+    it('takes the arrow keys calmly with nothing to choose', () => {
+        const menu = openMenu({ children: <DropdownMenuItem disabled>Locked</DropdownMenuItem> });
+        for (const key of ['ArrowDown', 'ArrowUp', 'Home', 'End']) fireEvent.keyDown(menu, { key });
+        expect(menu).toHaveFocus();
     });
 
     it('closes alone on Escape and returns focus to its trigger', () => {

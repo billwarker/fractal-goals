@@ -72,8 +72,9 @@ function DropboxFiles({ listing, busy, onPick, onMore }) {
 export default function CloudMediaDialog({ rootId, onAdd, onClose }) {
     const { providers, refetch, connect: openConsent, isLoading, isError, lastResult, clearLastResult } = useStorageConnections();
     const [failure, setFailure] = useState(null); // { provider, message }
-    // An account whose access turned out to be gone while still listed as connected; reconnecting clears it.
-    const [expired, setExpired] = useState(null);
+    // Accounts whose access turned out to be gone while still listed as connected; reconnecting one clears it.
+    const [expired, setExpired] = useState(() => new Set());
+    const reconnected = lastResult?.ok ? lastResult.provider : null;
     const [busy, setBusy] = useState(null); // The provider being waited on.
     const [picking, setPicking] = useState(false);
     const [dropbox, setDropbox] = useState(null);
@@ -88,12 +89,12 @@ export default function CloudMediaDialog({ rootId, onAdd, onClose }) {
     async function run(provider, action) {
         const generation = ++operation.current;
         const current = () => mounted.current && generation === operation.current;
-        if (lastResult?.ok) setExpired(null);
+        if (reconnected) setExpired((held) => new Set([...held].filter((item) => item !== reconnected)));
         setFailure(null); clearLastResult?.(); setBusy(provider);
         try { await action(); } catch (error) {
             if (!current()) return;
             if (needsReconnect(error)) {
-                setExpired(provider);
+                setExpired((held) => new Set(held).add(provider));
                 if (provider === 'dropbox') setDropbox(null);
             } else {
                 setFailure({ provider, message: errorText(error) });
@@ -152,7 +153,7 @@ export default function CloudMediaDialog({ rootId, onAdd, onClose }) {
                                 key={item.provider}
                                 item={item}
                                 busy={busy}
-                                expired={expired === item.provider && !lastResult?.ok}
+                                expired={expired.has(item.provider) && reconnected !== item.provider}
                                 error={problem?.provider === item.provider ? problem.message : ''}
                                 onChoose={() => (item.provider === 'google_drive' ? selectDrive() : void listDropbox())}
                                 onConnect={() => connect(item.provider)}

@@ -16,8 +16,8 @@ struct CloudMediaPicker: View {
     @State private var listing: CloudFileListing?
     /// The provider being waited on.
     @State private var busy: String?
-    /// An account whose access turned out to be gone while still listed as connected; reconnecting clears it.
-    @State private var expired: String?
+    /// Accounts whose access turned out to be gone while still listed as connected; reconnecting one clears it.
+    @State private var expired: Set<String> = []
     @State private var failure: (provider: String, message: String)?
 
     private var providers: [JSONValue] { (connections?.value?["providers"]?.array ?? []).filter { $0["configured"]?.bool == true } }
@@ -55,7 +55,7 @@ struct CloudMediaPicker: View {
     private func row(_ provider: JSONValue) -> some View {
         let id = provider["provider"]?.string ?? ""
         return CloudProviderRow(
-            provider: provider, expired: expired == id, busy: busy, error: failure?.provider == id ? failure?.message : nil,
+            provider: provider, expired: expired.contains(id), busy: busy, error: failure?.provider == id ? failure?.message : nil,
             listing: listing?.provider == id ? listing : nil,
             choose: { run(id) { try await list(id, cursor: nil) } },
             connect: { connect(id) },
@@ -81,7 +81,7 @@ struct CloudMediaPicker: View {
             let ended = try await webAuthenticationSession.authenticate(using: url, callbackURLScheme: "fractalgoals")
             let result = StorageSettingsPage.result(provider, try await settings.finishConnecting(provider, callback: ended))
             await connections?.load()
-            if result.ok { expired = nil } else { failure = (provider, result.message) }
+            if result.ok { expired.remove(provider) } else { failure = (provider, result.message) }
         }
     }
 
@@ -93,8 +93,8 @@ struct CloudMediaPicker: View {
             do { try await action() } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
                 // Closing the sign-in window changes nothing.
             } catch let error as OnlineAction.Failure where error.code == Media.reconnectCode {
-                expired = provider
-                listing = nil
+                expired.insert(provider)
+                if listing?.provider == provider { listing = nil }
             } catch {
                 failure = (provider, (error as? any LocalizedError)?.errorDescription ?? (error as? OnlineAction.Failure)?.message
                     ?? "The file could not be attached. Try again.")

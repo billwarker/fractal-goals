@@ -90,6 +90,31 @@ describe('CloudMediaDialog', () => {
         expect(screen.getByRole('button', { name: 'Connect Dropbox' })).toBeInTheDocument();
     });
 
+    it('keeps asking to reconnect each expired account until that one is reconnected', async () => {
+        const gone = { response: { data: { code: 'storage_reconnect' } } };
+        mocks.state.providers = [connected('google_drive'), connected('dropbox')];
+        mocks.picker.mockRejectedValue(gone);
+        mocks.dropboxFiles.mockRejectedValue(gone);
+        mocks.connect.mockResolvedValue(undefined);
+        const dialog = <CloudMediaDialog rootId="root" onAdd={vi.fn()} onClose={vi.fn()} />;
+        const { rerender } = render(dialog);
+        fireEvent.click(screen.getAllByRole('button', { name: 'Choose file' })[0]);
+        await screen.findByRole('button', { name: 'Reconnect Google Drive' });
+        fireEvent.click(screen.getByRole('button', { name: 'Choose file' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Reconnect Dropbox' }));
+        expect(await screen.findByRole('button', { name: 'Reconnect Google Drive' })).toBeEnabled();
+
+        mocks.state = { ...mocks.state, lastResult: { provider: 'dropbox', ok: true } };
+        rerender(<CloudMediaDialog rootId="root" onAdd={vi.fn()} onClose={vi.fn()} />);
+        expect(screen.queryByRole('button', { name: 'Reconnect Dropbox' })).not.toBeInTheDocument();
+        // Trying Drive again settles Dropbox for good and still leaves Drive to reconnect.
+        fireEvent.click(screen.getByRole('button', { name: 'Reconnect Google Drive' }));
+        mocks.state = { ...mocks.state, lastResult: null };
+        rerender(dialog);
+        expect(await screen.findByRole('button', { name: 'Reconnect Google Drive' })).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'Choose file' })).toBeEnabled();
+    });
+
     it('lists the Dropbox folder and attaches the file picked', async () => {
         mocks.state.providers = [connected('dropbox')];
         mocks.dropboxFiles.mockResolvedValue({ data: { files: [

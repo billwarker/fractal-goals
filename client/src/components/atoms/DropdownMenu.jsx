@@ -5,6 +5,9 @@ import useAnchoredPortalPosition from '../../hooks/useAnchoredPortalPosition';
 import styles from './DropdownMenu.module.css';
 
 const FIT_WIDTH = 280;
+// Every kind of choice (plain, checkbox, radio), without the ones that can't be chosen.
+const CHOICES = 'button:not(:disabled):not([aria-disabled="true"])';
+const KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 
 /**
  * The one menu. It draws over the page rather than inside its parent, so no pane, card or modal can clip it, and it
@@ -43,7 +46,7 @@ export default function DropdownMenu({
     useEffect(() => {
         if (!open) return;
         // A menu opened by pointing at a spot highlights nothing until an arrow key is pressed.
-        const target = atPoint ? menuRef.current : menuRef.current?.querySelector('button:not(:disabled)');
+        const target = atPoint ? menuRef.current : menuRef.current?.querySelector(CHOICES);
         (target || menuRef.current)?.focus({ preventScroll: true });
     }, [atPoint, open]);
 
@@ -64,13 +67,16 @@ export default function DropdownMenu({
                 // Focus moves on from the trigger, not from the end of the page.
                 trigger()?.focus();
                 onClose();
-            } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                const items = Array.from(menuRef.current?.querySelectorAll('button:not(:disabled)') || []);
-                const index = items.indexOf(document.activeElement);
+            } else if (KEYS.includes(event.key)) {
+                const items = Array.from(menuRef.current?.querySelectorAll(CHOICES) || []);
                 event.preventDefault();
                 event.stopPropagation();
-                const next = event.key === 'ArrowDown' ? index + 1 : Math.max(index, 0) - 1;
-                items.at(next % items.length)?.focus();
+                if (!items.length) return;
+                const index = items.indexOf(document.activeElement);
+                const next = {
+                    ArrowDown: (index + 1) % items.length, ArrowUp: Math.max(index, 0) - 1, Home: 0, End: -1,
+                }[event.key];
+                items.at(next).focus();
             }
         };
         // Nothing moves a spot along with the page, so scrolling closes a menu opened at one.
