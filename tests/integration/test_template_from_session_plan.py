@@ -7,6 +7,8 @@ import pytest
 import models
 from config import config
 from models import ActivityInstance, ActivitySet, MetricValue, Session, SessionTemplate
+from services.session_plan_capture import SessionPlanCapture
+from services.template_service import TemplateService
 from tests.conftest import session_headers_for
 
 
@@ -209,6 +211,65 @@ def test_circuits_are_captured_with_their_rounds_and_time(
         [entry["value"] for slot in planned["slots"] for entry in slot["metrics"]]
         for planned in item["prescription"]["rounds"]
     ] == [[40], [45]]
+
+
+def test_a_deleted_circuits_plan_is_not_captured(
+    authed_client, db_session, sample_ultimate_goal, planned_template, sample_activity_definition,
+):
+    circuit = authed_client.post(f"/api/{sample_ultimate_goal.id}/circuits", json={
+        "name": "Finisher", "slots": [{"activity_definition_id": sample_activity_definition.id}],
+    }).get_json()
+    planned_template.template_data = {"sections": [{"name": "Main", "items": [{
+        "type": "circuit", "circuit_definition_id": circuit["id"], "item_key": "circ",
+        "prescription": {"schema": 1, "rounds": [{"slots": [], "notes": None}]},
+    }]}]}
+    db_session.commit()
+    session_id = authed_client.post(f"/api/{sample_ultimate_goal.id}/sessions", json={
+        "name": "Circuit", "template_id": planned_template.id,
+    }).get_json()["id"]
+    session = db_session.get(Session, session_id)
+    assert SessionPlanCapture(db_session, sample_ultimate_goal.id, [], session.circuit_runs).circuits
+    db_session.get(models.CircuitDefinition, circuit["id"]).deleted_at = models.utc_now()
+    db_session.commit()
+    assert SessionPlanCapture(db_session, sample_ultimate_goal.id, [], session.circuit_runs).circuits == {}
+
+
+def test_a_longer_session_takes_no_more_queries(
+    db_session, sample_ultimate_goal, planned_template, logged_session, sample_activity_definition,
+    test_user, query_counter,
+):
+    def capture():
+        db_session.commit()
+        db_session.expire_all()
+        user_id, root_id, session_id = test_user.id, sample_ultimate_goal.id, logged_session.id
+        service = TemplateService(db_session)
+        assert user_id
+        before = query_counter["total"]
+        session = service._session_for_template(root_id, session_id, include_plan=True)
+        assert service._capture_plan(root_id, session).activities
+        return query_counter["total"] - before
+
+    short = capture()
+    tag = models.ActivityTagDefinition(
+        id=str(uuid.uuid4()), root_id=sample_ultimate_goal.id, name="Heavy",
+    )
+    db_session.add(tag)
+    for index in range(4):
+        instance = ActivityInstance(
+            id=str(uuid.uuid4()), session_id=logged_session.id, root_id=sample_ultimate_goal.id,
+            activity_definition_id=sample_activity_definition.id, tags=[tag],
+        )
+        db_session.add(instance)
+        for order in range(3):
+            row = ActivitySet(id=str(uuid.uuid4()), activity_instance_id=instance.id, sort_order=order, tags=[tag])
+            db_session.add(row)
+            db_session.flush()
+            db_session.add(MetricValue(
+                activity_instance_id=instance.id, activity_set_id=row.id,
+                metric_definition_id=planned_template.weight_id, value=50 + index,
+            ))
+    # One more for the tags the first session had none of.
+    assert capture() <= short + 1
 
 
 def test_a_dated_plan_keeps_its_duration_and_values_after_overwrite_and_pull(

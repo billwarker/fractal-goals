@@ -6,11 +6,12 @@ rules of the web's Copy (``client/src/utils/loggedSessionPlan.js`` and ``planCop
 module's own: a set, a round's activity or a duration with nothing recorded keeps what it was
 planned with, so saving halfway through a session loses nothing. Notes are never captured.
 """
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import joinedload, selectinload
 
-from models import CircuitDefinition
+from models import ActivityInstance, ActivitySet, CircuitDefinition, MetricValue, Session
 from services._serialize_activities import serialize_activity_set, serialize_circuit_run, serialize_metric_value
 from services.circuit_rules import MAX_CIRCUIT_ROUNDS
+from services.circuit_service import CircuitService
 from services.prescriptions import (
     active_tag_ids,
     circuit_prescription_tag_ids,
@@ -157,6 +158,22 @@ def _run_tag_ids(payload):
     })
 
 
+def plan_capture_load_options():
+    """Everything a capture reads from a session, so its size doesn't add queries."""
+    values = (joinedload(MetricValue.definition), joinedload(MetricValue.split))
+    return (
+        selectinload(Session.activity_instances).options(
+            selectinload(ActivityInstance.tags),
+            selectinload(ActivityInstance.metric_values).options(*values),
+            selectinload(ActivityInstance.sets).options(
+                selectinload(ActivitySet.tags),
+                selectinload(ActivitySet.metric_values).options(*values),
+            ),
+        ),
+        selectinload(Session.circuit_runs).options(*CircuitService.run_options()),
+    )
+
+
 class SessionPlanCapture:
     """Captured prescriptions of one session's activities and circuit runs, by their ids."""
 
@@ -207,5 +224,6 @@ class SessionPlanCapture:
         circuits = db_session.query(CircuitDefinition).options(selectinload(CircuitDefinition.slots)).filter(
             CircuitDefinition.root_id == root_id,
             CircuitDefinition.id.in_(circuit_ids),
+            CircuitDefinition.deleted_at.is_(None),
         ).all()
         return {circuit.id: circuit.slots for circuit in circuits}

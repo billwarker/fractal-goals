@@ -126,3 +126,12 @@ def test_replacing_sections_keeps_identity_and_optionally_planned_values():
 
     without = replace_template_sections(data, existing, session, keep_plans=False)
     assert without['sections'][1]['items'][0] == _item('a', item_key='a1')
+
+
+def test_replacing_sections_replaces_the_total_duration():
+    data = {'total_duration_minutes': 60, 'sections': []}
+    timed = {'sections': [{'name': 'Main', 'duration_minutes': 25, 'items': [_item('a')]}]}
+    untimed = {'sections': [{'name': 'Main', 'items': [_item('a')]}]}
+    assert replace_template_sections(data, [], timed, keep_plans=True)['total_duration_minutes'] == 25
+    assert 'total_duration_minutes' not in replace_template_sections(data, [], untimed, keep_plans=True)
+    assert data['total_duration_minutes'] == 60

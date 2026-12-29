@@ -13,7 +13,7 @@ from services.prescriptions import check_section_prescriptions
 from services.quota_service import QuotaService
 from services.session_runtime import is_quick_session
 from services.plan_sections import typed_template_sections
-from services.session_plan_capture import SessionPlanCapture
+from services.session_plan_capture import SessionPlanCapture, plan_capture_load_options
 from services.session_structure import build_template_data_from_session, replace_template_sections
 from services.session_template_stats_service import SessionTemplateStatsService
 from services.service_types import JsonList, ServiceResult
@@ -212,10 +212,11 @@ class TemplateService:
             pending_events.append(event)
         return new_template, None, 201
 
-    def _session_for_template(self, root_id, session_id):
+    def _session_for_template(self, root_id, session_id, *, include_plan):
         return self.db_session.query(Session).options(
             selectinload(Session.template),
             selectinload(Session.activity_instances).selectinload(models.ActivityInstance.definition),
+            *(plan_capture_load_options() if include_plan else ()),
             with_loader_criteria(models.ActivityInstance, models.ActivityInstance.deleted_at == None, include_aliases=True),
         ).filter(
             Session.id == session_id,
@@ -238,7 +239,7 @@ class TemplateService:
         if quota_error:
             return None, quota_error, quota_status
 
-        session = self._session_for_template(root_id, session_id)
+        session = self._session_for_template(root_id, session_id, include_plan=include_plan)
         if not session:
             return None, "Session not found", 404
 
@@ -263,7 +264,7 @@ class TemplateService:
         template, error, status = self.get_template(root_id, template_id, current_user_id)
         if error or template is None:
             return None, error, status
-        session = self._session_for_template(root_id, session_id)
+        session = self._session_for_template(root_id, session_id, include_plan=include_plan)
         if not session:
             return None, "Session not found", 404
 
@@ -283,7 +284,7 @@ class TemplateService:
             ))
         except ValueError as exc:
             return None, str(exc), 400
-        return self.update_template(root_id, template_id, current_user_id, {
+        return self._update_loaded_template(root_id, template, {
             'template_data': template_data,
             'expected_revision': expected_revision,
         })
@@ -292,7 +293,9 @@ class TemplateService:
         template, error, status = self.get_template(root_id, template_id, current_user_id)
         if error or template is None:
             return None, error, status
+        return self._update_loaded_template(root_id, template, data)
 
+    def _update_loaded_template(self, root_id, template, data) -> ServiceResult[SessionTemplate]:
         expected = data.pop('expected_revision', None)
         if expected is not None and 'template_data' in data:
             self.db_session.refresh(template, with_for_update=True)

@@ -457,6 +457,8 @@ def replace_template_sections(template_data, existing_sections, session_data, *,
     for key in SECTION_STRUCTURE_KEYS:
         result.pop(key, None)
     total = sum(_normalize_duration(section.get('duration_minutes')) or 0 for section in sections)
+    # The old total described the replaced sections.
+    result.pop('total_duration_minutes', None)
     if total:
         result['total_duration_minutes'] = total
     return result
