@@ -37,6 +37,21 @@ struct SharedModelCaseTests {
         }
     }
 
+    /// client/src/utils/circuitSummaryTags.js over tests/fixtures/circuit_summary_tags_cases.json.
+    @Test func circuitTagsShowAtTheirOwnLevel() {
+        let cases = Self.load("circuit_summary_tags_cases.json")["cases"]?.array ?? []
+        #expect(!cases.isEmpty)
+        let ids = { (tags: [JSONValue]) in JSONValue.array(tags.map { $0["id"] ?? .null }) }
+        for testCase in cases {
+            let tags = CircuitSummaryTags(circuit: testCase["circuit"]!, instances: testCase["instances"]?.array ?? [])
+            let rounds = tags.rounds.map { round -> JSONValue in
+                ["tags": ids(round.tags),
+                 "members": .array(round.members.map { ["activity": ids($0.activity), "set": ids($0.set)] })]
+            }
+            #expect(["circuit": ids(tags.circuit), "rounds": .array(rounds)] == testCase["expected"], "\(testCase["name"]?.string ?? "")")
+        }
+    }
+
     /// components/flowTree/flowTreeTimeStats.js over tests/fixtures/flow_tree_time_stats_cases.json.
     @Test func flowTreeTimeSplitMatchesTheWeb() {
         let cases = Self.load("flow_tree_time_stats_cases.json")

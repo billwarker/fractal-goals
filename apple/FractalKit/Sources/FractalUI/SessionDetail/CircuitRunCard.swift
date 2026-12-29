@@ -289,14 +289,6 @@ struct CircuitTagRow: View {
     let run: (@escaping () async throws -> Void) -> Void
     @State private var picking = false
 
-    private var normalizedTags: [JSONValue] {
-        tags.map { tag in
-            var obj = tag.object ?? [:]
-            if obj["id"] == nil, let defId = obj["definition_id"] { obj["id"] = defId }
-            return .object(obj)
-        }
-    }
-
     var body: some View {
         if editable || !tags.isEmpty {
             FlowLayout(spacing: TagPickerWeb.rowGap, lineSpacing: TagPickerWeb.rowGap) {
@@ -308,9 +300,9 @@ struct CircuitTagRow: View {
             .fgDropdown(isPresented: $picking, width: TagPickerWeb.width, margin: TagPickerWeb.margin) {
                 TagPicker(
                     model: model,
-                    assigned: normalizedTags,
+                    assigned: CircuitSummaryTags.scopeTags(.array(tags)),
                     run: run,
-                    onCircuitToggle: { tag, assigned in
+                    onCircuitToggle: { tag, assigned, replaces in
                         run {
                             try await model.setCircuitTag(
                                 runId,
@@ -318,7 +310,8 @@ struct CircuitTagRow: View {
                                 name: tag["name"]?.string ?? "",
                                 color: tag["color"]?.string,
                                 definitionId: tag["id"]?.string,
-                                assigned: assigned
+                                assigned: assigned,
+                                replaces: replaces
                             )
                         }
                     },

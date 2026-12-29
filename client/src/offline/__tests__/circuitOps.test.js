@@ -113,6 +113,9 @@ describe('round and result patches', () => {
         expect(tagged.tags).toEqual([expect.objectContaining({ definition_id: 'tag-1', name: 'Strength' })]);
         expect(applyTagChange(tagged, { data: { name: 'Strength', definition_id: 'tag-1', assigned: false } }).tags).toEqual([]);
 
+        const swapped = applyTagChange(tagged, { data: { name: 'Endurance', definition_id: 'tag-2' }, replaces: ['tag-1'] });
+        expect(swapped.tags.map((tag) => tag.definition_id)).toEqual(['tag-2']);
+
         const roundTagged = applyTagChange(baseRun, { roundId: 'r2', data: { name: 'Heavy  Day' } });
         expect(roundTagged.rounds[1].tags).toEqual([expect.objectContaining({ name: 'Heavy  Day' })]);
         expect(applyTagChange(roundTagged, { roundId: 'r2', data: { name: 'heavy day', assigned: false } }).rounds[1].tags).toEqual([]);

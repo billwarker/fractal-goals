@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 import uuid
 
 import pytest
@@ -176,6 +177,113 @@ def test_run_scope_replaces_and_restores_pick_one_family_siblings(
     assert removed.status_code == 200, removed.get_json()
     db_session.expire_all()
     assert {tag.name for tag in db_session.get(ActivityInstance, setless_id).tags} == {"Easy", "Outdoor"}
+
+
+@pytest.fixture
+def pick_one_circuit(authed_client, db_session, test_user, sample_ultimate_goal, sample_activity_definition):
+    """A run with a set-based and a setless member, and a "pick one" family of three tags."""
+    root_id = sample_ultimate_goal.id
+    session = _session(db_session, sample_ultimate_goal, test_user)
+    non_set = _non_set_activity(db_session, sample_ultimate_goal)
+    family = authed_client.post(f"/api/{root_id}/activity-tag-families", json={
+        "name": "Intensity", "single_select": True,
+    }).get_json()
+    tags = {
+        name: authed_client.post(
+            f"/api/{root_id}/activity-tags", json={"name": name, "family_id": family["id"]},
+        ).get_json()
+        for name in ("Easy", "Medium", "Hard")
+    }
+    tags["Outdoor"] = authed_client.post(f"/api/{root_id}/activity-tags", json={"name": "Outdoor"}).get_json()
+    definition = _create_definition(authed_client, sample_ultimate_goal, sample_activity_definition, non_set)
+    run = authed_client.post(
+        f"/api/{root_id}/sessions/{session.id}/circuit-runs",
+        json={"circuit_definition_id": definition["id"], "section_index": 0},
+    ).get_json()
+    members = run["rounds"][0]["members"]
+    base = f"/api/{root_id}/circuit-runs/{run['id']}"
+
+    def set_tag(name, *, assigned=True, round_id=None):
+        url = f"{base}/rounds/{round_id}/tags" if round_id else f"{base}/tags"
+        response = authed_client.patch(url, json={"definition_id": tags[name]["id"], "name": name, "assigned": assigned})
+        assert response.status_code == 200, response.get_json()
+        db_session.expire_all()
+        return response.get_json()
+
+    return SimpleNamespace(
+        root_id=root_id, family=family, tags=tags, run=run, set_tag=set_tag,
+        round_id=run["rounds"][0]["id"],
+        setless_id=next(row["activity_instance_id"] for row in members if not row["activity_set_id"]),
+        set_id=next(row["activity_set_id"] for row in members if row["activity_set_id"]),
+        parent_id=next(slot["activity_instance_id"] for slot in run["slots"] if slot["has_sets"]),
+        names=lambda model, row_id: {tag.name for tag in db_session.get(model, row_id).tags},
+    )
+
+
+def _tag_names(scope):
+    return [tag["name"] for tag in scope["tags"]]
+
+
+def test_a_circuit_keeps_one_tag_of_a_pick_one_family(authed_client, pick_one_circuit):
+    circuit = pick_one_circuit
+    own = authed_client.put(
+        f"/api/{circuit.root_id}/activity-instances/{circuit.setless_id}/tags",
+        json={"tag_ids": [circuit.tags["Easy"]["id"]]},
+    )
+    assert own.status_code == 200, own.get_json()
+
+    circuit.set_tag("Outdoor")
+    circuit.set_tag("Medium")
+    assert _tag_names(circuit.set_tag("Hard")) == ["Outdoor", "Hard"]
+    assert circuit.names(ActivityInstance, circuit.setless_id) == {"Outdoor", "Hard"}
+    assert circuit.names(ActivityInstance, circuit.parent_id) == {"Outdoor", "Hard"}
+
+    # The member's own tag comes back, not the one the circuit no longer has.
+    assert _tag_names(circuit.set_tag("Hard", assigned=False)) == ["Outdoor"]
+    assert circuit.names(ActivityInstance, circuit.setless_id) == {"Outdoor", "Easy"}
+    assert circuit.names(ActivityInstance, circuit.parent_id) == {"Outdoor"}
+
+
+def test_a_round_keeps_one_tag_of_a_pick_one_family_apart_from_its_circuit(pick_one_circuit):
+    circuit = pick_one_circuit
+    circuit.set_tag("Easy")
+    circuit.set_tag("Medium", round_id=circuit.round_id)
+    run = circuit.set_tag("Hard", round_id=circuit.round_id)
+    assert _tag_names(run) == ["Easy"]
+    assert _tag_names(run["rounds"][0]) == ["Hard"]
+    assert circuit.names(ActivitySet, circuit.set_id) == {"Hard"}
+    assert circuit.names(ActivityInstance, circuit.setless_id) == {"Hard"}
+
+    circuit.set_tag("Hard", round_id=circuit.round_id, assigned=False)
+    assert circuit.names(ActivitySet, circuit.set_id) == set()
+    assert circuit.names(ActivityInstance, circuit.setless_id) == {"Easy"}
+
+
+def test_a_round_does_not_restore_a_circuit_tag_removed_after_it(pick_one_circuit):
+    circuit = pick_one_circuit
+    circuit.set_tag("Easy")
+    circuit.set_tag("Hard", round_id=circuit.round_id)
+    circuit.set_tag("Easy", assigned=False)
+    assert circuit.names(ActivityInstance, circuit.setless_id) == {"Hard"}
+    circuit.set_tag("Hard", round_id=circuit.round_id, assigned=False)
+    assert circuit.names(ActivityInstance, circuit.setless_id) == set()
+
+
+def test_a_circuit_left_with_several_pick_one_tags_settles_on_the_next_pick(authed_client, pick_one_circuit):
+    """Families can turn "pick one" after a circuit already has several of their tags."""
+    circuit = pick_one_circuit
+    family_url = f"/api/{circuit.root_id}/activity-tag-families/{circuit.family['id']}"
+    family = authed_client.put(family_url, json={"version": circuit.family["version"], "single_select": False})
+    assert family.status_code == 200, family.get_json()
+    circuit.set_tag("Easy")
+    circuit.set_tag("Medium")
+    family = authed_client.put(family_url, json={"version": family.get_json()["version"], "single_select": True})
+    assert family.status_code == 200, family.get_json()
+
+    assert _tag_names(circuit.set_tag("Hard")) == ["Hard"]
+    assert circuit.names(ActivityInstance, circuit.setless_id) == {"Hard"}
+    assert _tag_names(circuit.set_tag("Hard", assigned=False)) == []
+    assert circuit.names(ActivityInstance, circuit.setless_id) == set()
 
 
 def test_circuit_and_round_tags_materialize_hierarchically_and_survive_new_rounds(

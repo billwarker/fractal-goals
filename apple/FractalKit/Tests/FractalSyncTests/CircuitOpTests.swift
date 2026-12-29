@@ -78,6 +78,12 @@ extension CircuitOpTests {
         #expect(added?["tags"] == Self.fixture["tagRunAdd"]?["tags"])
         let removed = try Self.patched(CircuitOps.tag(rootId: "r", session: session, runId: "run-1", data: ["name": " warm  UP ", "assigned": false]), session)
         #expect(removed?["tags"] == Self.fixture["tagRunRemove"]?["tags"])
+        run["tags"] = [["id": "t1", "definition_id": "d1", "name": "Easy", "color": .null, "sort_order": 0],
+                       ["id": "t2", "definition_id": "d2", "name": "Outdoor", "color": .null, "sort_order": 1]]
+        let tagged = Self.session(.object(run))
+        let replaced = try Self.patched(CircuitOps.tag(rootId: "r", session: tagged, runId: "run-1",
+                                                       data: ["definition_id": "d3", "name": "Hard", "assigned": true], replaces: ["d1"]), tagged)
+        #expect(replaced?["tags"] == Self.fixture["tagRunReplace"]?["tags"])
         let plain = Self.session(Self.fixture["run"]!)
         let round = try Self.patched(CircuitOps.tag(rootId: "r", session: plain, runId: "run-1", roundId: "round-2",
                                                     data: ["name": "Fast", "assigned": true]), plain)

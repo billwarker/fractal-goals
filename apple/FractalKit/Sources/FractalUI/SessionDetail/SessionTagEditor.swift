@@ -107,7 +107,8 @@ struct TagPicker: View {
     let assigned: [JSONValue]
     var inherited: [JSONValue] = []
     let run: (@escaping () async throws -> Void) -> Void
-    var onCircuitToggle: ((JSONValue, Bool) -> Void)? = nil
+    /// The tag, whether it's now assigned, and the single-select siblings it replaced.
+    var onCircuitToggle: ((JSONValue, Bool, [String]) -> Void)? = nil
     var onCircuitCreate: ((String) -> Void)? = nil
     let close: () -> Void
     @State private var catalog: CachedRead?
@@ -127,7 +128,8 @@ struct TagPicker: View {
     private var families: [JSONValue] { catalog?.value?["families"]?.array ?? [] }
     private var allTags: [JSONValue] {
         var seen = Set<String>()
-        return (assigned + created + (catalog?.value?["tags"]?.array ?? [])).filter { seen.insert($0["id"]?.string ?? "").inserted }
+        // The catalog's copy first: a circuit's assigned tags don't say which family they're in.
+        return ((catalog?.value?["tags"]?.array ?? []) + created + assigned).filter { seen.insert($0["id"]?.string ?? "").inserted }
     }
 
     /// groupTagsForPicker: families in order, then "Other tags" ("Tags" with no families); archived tags only
@@ -392,11 +394,12 @@ struct TagPicker: View {
     }
 
     private func toggle(_ tag: JSONValue) {
-        let wasSelected = selected.contains(tag["id"]?.string ?? "")
+        let id = tag["id"]?.string ?? ""
+        let before = selected
         selected = SessionDetailModel.toggle(selected, tag: tag, families: families, catalog: allTags)
         Haptics.tick()
         if let onCircuitToggle {
-            onCircuitToggle(tag, !wasSelected)
+            onCircuitToggle(tag, selected.contains(id), before.filter { $0 != id && !selected.contains($0) })
         } else {
             save()
         }
@@ -408,6 +411,11 @@ struct TagPicker: View {
         let match = TagNames.find(allTags, named: typed) { $0["name"]?.string }
         name = ""
         if let onCircuitCreate {
+            // A name already in the catalog picks that tag, so a single-select sibling gives way at once.
+            if let match, match["archived"]?.bool != true {
+                if !selected.contains(match["id"]?.string ?? "") { toggle(match) }
+                return
+            }
             Haptics.add()
             onCircuitCreate(typed)
             return

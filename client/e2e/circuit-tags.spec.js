@@ -115,3 +115,57 @@ test('circuit tags show by name beside a long name, and a many-tag badge lines u
     await page.screenshot({ path: testInfo.outputPath('circuit-tags-phone.png') });
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)).toBe(false);
 });
+
+test('a circuit keeps one tag of a single-select family, shown on the circuit in the sessions list', async ({ page }, testInfo) => {
+    await openOrigin(page);
+    const token = apiToken();
+    const root = `browser-circuit-single-select-root-${testInfo.project.name}`;
+    const session = await page.evaluate(async ({ root, token, stamp }) => {
+        const post = async (path, body) => {
+            const response = await fetch(`/api/${root}/${path}`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                body: JSON.stringify(body),
+            });
+            if (!response.ok) throw new Error(`${path}: ${response.status} ${await response.text()}`);
+            return response.json();
+        };
+        const family = await post('activity-tag-families', { name: `Spectrum ${stamp}`, single_select: true });
+        for (const [name, color] of [['endurance', '#4CAF50'], ['hypertrophy', '#5B8DEF'], ['strength', '#C2622D']]) {
+            await post('activity-tags', { name: `${name} ${stamp}`, color, family_id: family.id });
+        }
+        const member = await post('activities', { name: `Tuck holds ${stamp}` });
+        const circuit = await post('circuits', { name: `Superset ${stamp}`, slots: [{ activity_definition_id: member.id }] });
+        const session = await post('sessions', { name: `Single select ${stamp}`, goal_ids: [root], session_data: { sections: [{ name: 'Main', items: [] }] } });
+        await post(`sessions/${session.id}/circuit-runs`, { circuit_definition_id: circuit.id, section_index: 0 });
+        return { ...session, stamp };
+    }, { root, token, stamp: Date.now() });
+    const { stamp } = session;
+    await page.goto(`/${root}/session/${session.id}`);
+    await page.getByText(`Superset ${stamp}`, { exact: true }).click();
+    const circuitTags = page.getByRole('group', { name: 'Circuit tags', exact: true });
+    await circuitTags.getByRole('button', { name: 'Add circuit tags' }).click();
+    const picker = page.getByRole('dialog', { name: 'Choose circuit tags' });
+    for (const name of ['endurance', 'hypertrophy', 'strength']) {
+        const option = picker.getByRole('radio', { name: `${name} ${stamp}` });
+        await expect(option).toBeEnabled();
+        await option.click();
+        await expect(option).toBeChecked();
+        await expect(circuitTags.getByRole('checkbox')).toHaveCount(1);
+        await expect(circuitTags.getByTitle(`${name} ${stamp}`, { exact: true })).toBeVisible();
+    }
+    // Saved edits mark the sessions list stale once the session goes quiet, along with this refetch.
+    await page.waitForResponse((response) => (
+        response.request().method() === 'GET' && response.url().includes(`/sessions/${session.id}/circuit-runs`)
+    ));
+    await page.screenshot({ path: testInfo.outputPath('circuit-single-select.png') });
+    await page.getByRole('button', { name: 'Close tag picker' }).click();
+    await page.reload();
+    await expect(circuitTags.getByTitle(`strength ${stamp}`, { exact: true })).toBeVisible();
+    await expect(circuitTags.getByRole('checkbox')).toHaveCount(1);
+
+    await page.goto(`/${root}/sessions`);
+    const card = page.locator('article').filter({ hasText: `Superset ${stamp}` });
+    await expect(card.getByLabel('Circuit tags')).toHaveText(`strength ${stamp}`);
+    await expect(card.getByText(`strength ${stamp}`, { exact: true })).toHaveCount(1);
+    await card.screenshot({ path: testInfo.outputPath('sessions-circuit-tags.png') });
+});

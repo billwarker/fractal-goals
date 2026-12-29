@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import useAnchoredPortalPosition from '../../hooks/useAnchoredPortalPosition';
 import { formatError } from '../../utils/mutationNotify';
 import notify from '../../utils/notify';
 import { canonicalTagName, findTagByName } from '../../utils/tagNames';
-import { groupTagsForPicker } from '../../utils/tagPickerOptions';
+import { familiesWithMembers, groupTagsForPicker, toggleTagSelection } from '../../utils/tagPickerOptions';
 import Badge from '../atoms/Badge';
 import Button from '../atoms/Button';
 import CloseButton from '../atoms/CloseButton';
@@ -30,6 +30,7 @@ function CircuitScopeTagEditor({
 }) {
     const editorRef = useRef(null);
     const pickerRef = useRef(null);
+    const pickerId = useId();
     const [isOpen, setIsOpen] = useState(false);
     const [name, setName] = useState('');
     const [color, setColor] = useState(DEFAULT_TAG_COLOR);
@@ -107,7 +108,13 @@ function CircuitScopeTagEditor({
     const persist = async (tagName, assigned, tagColor = null, definitionId = null) => {
         setIsSaving(true);
         try {
-            const result = await onChange({ name: tagName, color: tagColor, assigned, ...(definitionId ? { definition_id: definitionId } : {}) });
+            // Siblings a single-select family gives up for this tag, so the chips change at once.
+            const tag = assigned && catalogTags.find((candidate) => candidate.id === definitionId);
+            const next = tag && toggleTagSelection([...selectedIds].filter((id) => id !== tag.id), tag, familiesWithMembers({
+                families: availableTags?.families, tags: catalogTags,
+            }));
+            const replaces = next ? [...selectedIds].filter((id) => !next.includes(id)) : [];
+            const result = await onChange({ name: tagName, color: tagColor, assigned, ...(definitionId ? { definition_id: definitionId } : {}) }, replaces);
             if (result?.error) throw new Error(result.error);
             setName('');
             setColor(DEFAULT_TAG_COLOR);
@@ -215,7 +222,7 @@ function CircuitScopeTagEditor({
                             <section key={group.key} className={styles.pickerGroup} aria-label={group.label}>
                                 <h4>
                                     {group.label}
-                                    {group.singleSelect ? <span className={styles.pickOne}>Single select · replaces its sibling</span> : null}
+                                    {group.singleSelect ? <span className={styles.pickOne}>Single select</span> : null}
                                 </h4>
                                 {group.tags.map((tag) => {
                                     const selected = selectedIds.has(tag.id);
@@ -227,9 +234,12 @@ function CircuitScopeTagEditor({
                                         >
                                             <Input
                                                 unstyled
-                                                type="checkbox"
+                                                type={group.singleSelect ? 'radio' : 'checkbox'}
+                                                name={group.singleSelect ? `${pickerId}-${group.key}` : undefined}
                                                 checked={selected}
                                                 disabled={disabled || isSaving}
+                                                onClick={group.singleSelect && selected
+                                                    ? () => void persist(tag.name, false, tag.color, tag.id) : undefined}
                                                 onChange={() => void persist(tag.name, !selected, tag.color, tag.id)}
                                             />
                                             <span className={styles.pickerOptionDot} aria-hidden="true" />

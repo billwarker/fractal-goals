@@ -37,7 +37,9 @@ Create and rename return 409 `tag_name_taken` with the existing tag, so pickers 
 "Restore" and the manager offers "Merge into…" instead of ever creating a copy. Tag families
 (`ActivityTagFamily`) order tags in every picker (families by `sort_order`, then "Other tags"); a
 single-select family allows one of its tags directly on an instance or set (422
-`tag_family_single_select`; circuit scopes replace the sibling and restore it on removal). Merge and
+`tag_family_single_select`), and one on each circuit or round scope: a new scope tag replaces the
+scope's sibling and any on its members, whose own tag returns on removal. The sessions page shows each
+circuit tag once, at the level it was set (`utils/circuitSummaryTags.js`). Merge and
 hard delete rewrite planned tags in stored plans (`services/tag_reference_rewrites.py`). Database
 triggers keep each link inside its fractal and maintain `tag_signature` on instances and sets. All
 pickers group options with `client/src/utils/tagPickerOptions.js`.

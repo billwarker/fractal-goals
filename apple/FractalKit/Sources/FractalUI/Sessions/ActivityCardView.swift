@@ -206,6 +206,7 @@ struct CircuitCardView: View {
 
     var body: some View {
         let rounds = circuit["rounds"]?.array ?? []
+        let tags = CircuitSummaryTags(circuit: circuit, instances: instances)
         let roundCount = circuit["round_count"]?.number.map(Int.init) ?? rounds.count
         let completed = circuit["status"]?.string == "completed" || !(circuit["completed_at"]?.isNull ?? true)
         let paused = circuit["is_paused"]?.bool ?? false
@@ -222,10 +223,11 @@ struct CircuitCardView: View {
                     .font(Metric.font("2xs")).foregroundStyle(Palette.textMuted).padding(.bottom, Metric.spacing("2xs"))
                 WorkTitleRow(name: circuit["name"]?.string ?? "Activity Circuit",
                              duration: circuit["duration_seconds"]?.number.map(SessionCardContent.short))
+                if !tags.circuit.isEmpty { TagBadges(tags: tags.circuit).padding(.top, Metric.spacing("2xs")) }
                 if !rounds.isEmpty {
                     VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                         ForEach(Array(rounds.enumerated()), id: \.offset) { index, round in
-                            roundView(round, index: index, last: index == rounds.count - 1)
+                            roundView(round, tags: tags.rounds[index], index: index, last: index == rounds.count - 1)
                         }
                     }
                     .setsRail()
@@ -235,13 +237,14 @@ struct CircuitCardView: View {
         }
     }
 
-    private func roundView(_ round: JSONValue, index: Int, last: Bool) -> some View {
+    private func roundView(_ round: JSONValue, tags: CircuitSummaryTags.Round, index: Int, last: Bool) -> some View {
         let number = round["round_number"]?.number.map(Int.init) ?? index + 1
         let slots = Dictionary((circuit["slots"]?.array ?? []).compactMap { slot in slot["id"]?.string.map { ($0, slot) } },
                                uniquingKeysWith: { first, _ in first })
         let members = round["members"]?.array ?? []
         return VStack(alignment: .leading, spacing: 5) {
             Text("ROUND \(number)").font(Metric.font("2xs", weight: .semibold)).foregroundStyle(Palette.textMuted)
+            if !tags.tags.isEmpty { TagBadges(tags: tags.tags) }
             ForEach(Array(members.enumerated()), id: \.offset) { memberIndex, member in
                 let slot = member["circuit_run_slot_id"]?.string.flatMap { slots[$0] }
                 let definition = slot?["activity_definition_id"]?.string.flatMap { activities[$0] }
@@ -252,6 +255,8 @@ struct CircuitCardView: View {
                         .frame(width: 36, alignment: .leading)
                     VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
                         Text(name).font(Metric.font("sm", weight: .medium)).foregroundStyle(Palette.textPrimary)
+                        let own = tags.members[memberIndex]
+                        if !own.activity.isEmpty { TagBadges(tags: own.activity) }
                         let metrics = memberMetrics(member, slot: slot, definition: definition)
                         if !metrics.isEmpty {
                             FlowLayout(spacing: Metric.spacing("lg"), lineSpacing: 4, alignment: .bottom) {
@@ -262,6 +267,7 @@ struct CircuitCardView: View {
                                 }
                             }
                         }
+                        if !own.set.isEmpty { TagBadges(tags: own.set) }
                     }
                 }
             }

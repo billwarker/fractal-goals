@@ -188,8 +188,8 @@ public enum CircuitOps {
     }
 
     /// applyTagChange: a run- or round-scope tag added (as a pending chip) or removed, matched by its
-    /// catalog id or else its name.
-    static func applyTag(_ tags: [JSONValue], data: JSONValue) -> [JSONValue] {
+    /// catalog id or else its name. `replaces`: catalog ids of the single-select siblings the server drops for it.
+    static func applyTag(_ tags: [JSONValue], data: JSONValue, replaces: [String] = []) -> [JSONValue] {
         let matches = { (tag: JSONValue) -> Bool in
             if let id = data["definition_id"]?.string { return tag["definition_id"]?.string == id }
             return normalized(tag["name"]?.string) == normalized(data["name"]?.string)
@@ -197,22 +197,24 @@ public enum CircuitOps {
         if data["assigned"]?.bool == false { return tags.filter { !matches($0) } }
         if tags.contains(where: matches) { return tags }
         let key = data["definition_id"]?.string ?? normalized(data["name"]?.string)
-        return tags + [["id": .string("pending-\(key)"), "definition_id": data["definition_id"] ?? .null, "name": data["name"] ?? "",
-                        "color": data["color"].nonNull ?? .null, "sort_order": .number(Double(tags.count))]]
+        let kept = tags.filter { !replaces.contains($0["definition_id"]?.string ?? "") }
+        return kept + [["id": .string("pending-\(key)"), "definition_id": data["definition_id"] ?? .null, "name": data["name"] ?? "",
+                        "color": data["color"].nonNull ?? .null, "sort_order": .number(Double(kept.count))]]
     }
 
     /// Tags a whole run, or one round.
-    public static func tag(rootId: String, session: JSONValue, runId: String, roundId: String? = nil, data: JSONValue) -> OpDraft? {
+    public static func tag(rootId: String, session: JSONValue, runId: String, roundId: String? = nil, data: JSONValue,
+                           replaces: [String] = []) -> OpDraft? {
         guard var run = run(session, runId)?.object else { return nil }
         if let roundId {
             run["rounds"] = .array((run["rounds"]?.array ?? []).map { round in
                 guard round["id"]?.string == roundId else { return round }
                 var row = round.object ?? [:]
-                row["tags"] = .array(applyTag(round["tags"]?.array ?? [], data: data))
+                row["tags"] = .array(applyTag(round["tags"]?.array ?? [], data: data, replaces: replaces))
                 return .object(row)
             })
         } else {
-            run["tags"] = .array(applyTag(run["tags"]?.array ?? [], data: data))
+            run["tags"] = .array(applyTag(run["tags"]?.array ?? [], data: data, replaces: replaces))
         }
         let base = "\(rootId)/circuit-runs/\(runId)"
         return draft(session, kind: "session.circuit.tag", method: "PATCH", path: roundId.map { "\(base)/rounds/\($0)/tags" } ?? "\(base)/tags",

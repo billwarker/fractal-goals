@@ -4362,11 +4362,16 @@
         "atoms/CloseButton",
         "atoms/Input"
       ],
-      "webHash": "27835393426c563a",
+      "webHash": "561829221d4c2d02",
       "native": null,
       "coveredBy": "circuits/CircuitRunCard",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "561829221d4c2d02",
+        "commit": "3d779e9610e9",
+        "method": "side-by-side",
+        "date": "2026-12-29"
+      },
       "stateSummary": {
         "total": 20,
         "uncovered": 15
@@ -4383,11 +4388,16 @@
         "circuits/CircuitScopeTagEditor",
         "sessionDetail/ActivityTagEditor"
       ],
-      "webHash": "5911b7e5c1c4d7f8",
+      "webHash": "797cb5dbcdf43171",
       "native": null,
       "coveredBy": "circuits/CircuitRunCard",
       "status": "partial",
-      "verified": null,
+      "verified": {
+        "webHash": "797cb5dbcdf43171",
+        "commit": "3d779e9610e9",
+        "method": "side-by-side",
+        "date": "2026-12-29"
+      },
       "stateSummary": {
         "total": 0,
         "uncovered": 0
@@ -15565,18 +15575,18 @@
         "common/CompletionCheckBadge",
         "common/ProgressHint"
       ],
-      "webHash": "412f72926cf29719",
+      "webHash": "064aa1d4771dd6cb",
       "native": "FractalUI/Sessions/ActivityCardView.swift#CircuitCardView",
       "status": "partial",
       "verified": {
-        "webHash": "9ae4ee66b25d7010",
-        "commit": "8c3e4b69ad6d",
-        "method": "mapped",
-        "date": "2026-11-30"
+        "webHash": "064aa1d4771dd6cb",
+        "commit": "3d779e9610e9",
+        "method": "side-by-side",
+        "date": "2026-12-29"
       },
       "stateSummary": {
-        "total": 4,
-        "uncovered": 4
+        "total": 3,
+        "uncovered": 3
       },
       "enhancements": [],
       "deviations": [],

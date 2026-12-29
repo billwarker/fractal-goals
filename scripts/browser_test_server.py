@@ -581,6 +581,7 @@ def main():
                 for slug, label in (
                     ("offline", "Offline"),
                     ("circuit-tags", "Circuit Tags"),
+                    ("circuit-single-select", "Circuit Single Select"),
                     ("session-tags", "Session Tags"),
                     ("circuit-tag-width", "Circuit Tag Width"),
                     ("session-width", "Session Width"),

@@ -13,7 +13,7 @@ export function CircuitRunTagControl({ className = '', run, availableTags, disab
             editable={editable}
             triggerFirst
             maxTagRows={2}
-            onChange={(value) => onPerform({ action: 'updateRunTag', value, inlineError: true })}
+            onChange={(value, replaces) => onPerform({ action: 'updateRunTag', value, replaces, inlineError: true })}
         />
     );
 }
@@ -26,10 +26,11 @@ export function CircuitRoundTagControl({ round, availableTags, disabled, editabl
             availableTags={availableTags}
             disabled={disabled}
             editable={editable}
-            onChange={(value) => onPerform({
+            onChange={(value, replaces) => onPerform({
                 action: 'updateRoundTag',
                 roundId: round.id,
                 value,
+                replaces,
                 inlineError: true,
             })}
         />

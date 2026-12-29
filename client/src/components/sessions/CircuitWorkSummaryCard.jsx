@@ -1,5 +1,6 @@
 import React, { memo, useMemo } from 'react';
 
+import { circuitSummaryTags } from '../../utils/circuitSummaryTags';
 import { formatShortDuration } from '../../hooks/useSessionDuration';
 import CompletionCheckBadge from '../common/CompletionCheckBadge';
 import ActivityTagBadges from '../common/ActivityTagBadges';
@@ -73,7 +74,7 @@ const CircuitWorkSummaryCard = memo(function CircuitWorkSummaryCard({
     if (isPaused) statusLabel = 'Paused circuit';
     else if (isCompleted) statusLabel = 'Completed circuit';
     else if (isInProgress) statusLabel = 'In-progress circuit';
-    const renderedInstanceTags = new Set();
+    const summaryTags = circuitSummaryTags(circuit, activityInstancesById);
 
     return (
         <article className={`${activityStyles.activityCard} ${activityStyles.activityCardInstance}`}>
@@ -101,6 +102,7 @@ const CircuitWorkSummaryCard = memo(function CircuitWorkSummaryCard({
                             </span>
                         )}
                     </div>
+                    <ActivityTagBadges tags={summaryTags.circuit} className={activityStyles.activityTags} ariaLabel="Circuit tags" />
 
                     {rounds.length > 0 && (
                         <div className={activityStyles.activityData}>
@@ -119,6 +121,10 @@ const CircuitWorkSummaryCard = memo(function CircuitWorkSummaryCard({
                                             >
                                                 Round {roundNumber}
                                             </div>
+                                            <ActivityTagBadges
+                                                tags={summaryTags.rounds[roundIndex].tags}
+                                                ariaLabel={`Round ${roundNumber} tags`}
+                                            />
                                             <ol className={styles.members}>
                                                 {(round.members || []).map((member, memberIndex) => {
                                                     const slot = slotsById.get(member.circuit_run_slot_id);
@@ -139,11 +145,7 @@ const CircuitWorkSummaryCard = memo(function CircuitWorkSummaryCard({
                                                     const setIndex = member.activity_set_id
                                                         ? activityInstance?.sets?.findIndex((set) => set.id === member.activity_set_id)
                                                         : null;
-                                                    const directSetTags = setIndex != null && setIndex >= 0
-                                                        ? activityInstance?.sets?.[setIndex]?.tags || []
-                                                        : [];
-                                                    const showInstanceTags = activityInstance && !renderedInstanceTags.has(activityInstance.id);
-                                                    if (showInstanceTags) renderedInstanceTags.add(activityInstance.id);
+                                                    const memberTags = summaryTags.rounds[roundIndex].members[memberIndex];
 
                                                     return (
                                                         <li
@@ -158,7 +160,7 @@ const CircuitWorkSummaryCard = memo(function CircuitWorkSummaryCard({
                                                                     {memberName}
                                                                     
                                                                 </span>
-                                                                {showInstanceTags ? <ActivityTagBadges tags={activityInstance.tags} ariaLabel={`${memberName} activity tags`} /> : null}
+                                                                <ActivityTagBadges tags={memberTags.activity} ariaLabel={`${memberName} activity tags`} />
                                                                 {metrics.length > 0 && (
                                                                     <span
                                                                         className={styles.metrics}
@@ -185,7 +187,7 @@ const CircuitWorkSummaryCard = memo(function CircuitWorkSummaryCard({
                                                                         ))}
                                                                     </span>
                                                                 )}
-                                                                <ActivityTagBadges tags={directSetTags} ariaLabel={`${memberName} set tags`} />
+                                                                <ActivityTagBadges tags={memberTags.set} ariaLabel={`${memberName} set tags`} />
                                                             </span>
                                                         </li>
                                                     );

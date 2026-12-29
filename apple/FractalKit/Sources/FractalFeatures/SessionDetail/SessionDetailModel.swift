@@ -1282,11 +1282,14 @@ extension SessionDetailModel {
 
 extension SessionDetailModel {
     /// Adds or removes a run- or round-scope tag (a catalog tag by id, or a new one by name).
-    public func setCircuitTag(_ runId: String, roundId: String? = nil, name: String, color: String?, definitionId: String?, assigned: Bool) async throws {
+    /// `replaces`: the single-select siblings it takes over from.
+    public func setCircuitTag(_ runId: String, roundId: String? = nil, name: String, color: String?, definitionId: String?, assigned: Bool,
+                              replaces: [String] = []) async throws {
         guard let session else { return }
         var data: [String: JSONValue] = ["name": .string(name), "color": color.map(JSONValue.string) ?? .null, "assigned": .bool(assigned)]
         if let definitionId { data["definition_id"] = .string(definitionId) }
-        guard let draft = CircuitOps.tag(rootId: rootId, session: session, runId: runId, roundId: roundId, data: .object(data)) else { return }
+        guard let draft = CircuitOps.tag(rootId: rootId, session: session, runId: runId, roundId: roundId, data: .object(data),
+                                         replaces: replaces) else { return }
         try await app.submit(draft)
     }
 }

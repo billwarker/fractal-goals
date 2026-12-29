@@ -202,6 +202,53 @@ class CircuitTagOperations:
                 protected.update(target.id for target in self._round_targets(circuit_round))
         return protected
 
+    @staticmethod
+    def _family_sibling_scopes(run, definition, round_id):
+        """The scope's other tags from ``definition``'s "pick one" family, which it replaces."""
+        family = definition.family
+        if family is None or not family.single_select:
+            return []
+        return [
+            scope for scope in run.scope_tags
+            if scope.circuit_round_id == round_id
+            and scope.activity_tag_definition_id != definition.id
+            and scope.activity_tag_definition.family_id == family.id
+        ]
+
+    @staticmethod
+    def _scope_data(scope):
+        return {
+            "id": scope.id,
+            "definition_id": scope.activity_tag_definition_id,
+            "name": scope.name,
+            "circuit_round_id": scope.circuit_round_id,
+        }
+
+    def _delete_scope(self, run, scope, targets):
+        """Remove a scope and its materialized tag. Returns the targets it changed.
+
+        Another scope may have replaced this one's tag on a target and would restore it
+        later, when nothing owns it any more. That scope takes over what this one replaced.
+        """
+        replaced = [key for key in (scope.preserved_target_keys or []) if key.startswith(REPLACED_PREFIX)]
+        protected = self._protected_targets(run, scope)
+        changed = self._remove(targets, scope.activity_tag_definition, protected, replaced)
+        inherited = {}
+        for target in targets:
+            if target.id not in protected:
+                prefix = f"{REPLACED_PREFIX}{self._target_key(target)}:"
+                inherited[f"{prefix}{scope.activity_tag_definition_id}"] = [
+                    key for key in replaced if key.startswith(prefix)
+                ]
+        run.scope_tags.remove(scope)
+        for other in run.scope_tags:
+            keys = other.preserved_target_keys or []
+            if any(key in inherited for key in keys):
+                other.preserved_target_keys = list(dict.fromkeys(
+                    kept for key in keys for kept in inherited.get(key, [key])
+                ))
+        return changed
+
     def _emit_changes(self, root_id, run, changed, created_definition, scope_data, assigned):
         if created_definition is not None:
             event_bus.emit(Event(Events.ACTIVITY_TAG_CREATED, {
@@ -259,7 +306,11 @@ class CircuitTagOperations:
             ):
                 return serialize_circuit_run(run), None, 200
             targets = self._locked_targets(raw_targets)
-            changed, preserved = self._assign(targets, definition)
+            siblings = self._family_sibling_scopes(run, definition, round_id)
+            replaced_scopes = [self._scope_data(sibling) for sibling in siblings]
+            released = [target for sibling in siblings for target in self._delete_scope(run, sibling, targets)]
+            assigned, preserved = self._assign(targets, definition)
+            changed = list({target.id: target for target in [*released, *assigned]}.values())
             scope = CircuitScopeTag(
                 root_id=root_id,
                 circuit_run_id=run.id,
@@ -277,12 +328,11 @@ class CircuitTagOperations:
             except IntegrityError:
                 self.db.rollback()
                 return None, "This tag is already assigned to the circuit scope", 409
-            self._emit_changes(root_id, run, changed, definition if created else None, {
-                "id": scope.id,
-                "definition_id": definition.id,
-                "name": definition.name,
-                "circuit_round_id": scope.circuit_round_id,
-            }, True)
+            for scope_data in replaced_scopes:
+                self._emit_changes(root_id, run, [], None, scope_data, False)
+            self._emit_changes(
+                root_id, run, changed, definition if created else None, self._scope_data(scope), True,
+            )
         else:
             definition_id = data.get("definition_id")
             if not definition_id:
@@ -297,17 +347,8 @@ class CircuitTagOperations:
             ), None)
             if not scope:
                 return serialize_circuit_run(run), None, 200
-            definition = scope.activity_tag_definition
-            targets = self._locked_targets(raw_targets)
-            replaced = [key for key in (scope.preserved_target_keys or []) if key.startswith(REPLACED_PREFIX)]
-            changed = self._remove(targets, definition, self._protected_targets(run, scope), replaced)
-            scope_data = {
-                "id": scope.id,
-                "definition_id": definition.id,
-                "name": definition.name,
-                "circuit_round_id": round_id,
-            }
-            self.db.delete(scope)
+            scope_data = self._scope_data(scope)
+            changed = self._delete_scope(run, scope, self._locked_targets(raw_targets))
             self.db.commit()
             self._emit_changes(root_id, run, changed, None, scope_data, False)
 
@@ -360,7 +401,16 @@ class CircuitTagOperations:
         tags_by_id = {tag.id: tag for tag in load_planned_tags(self.db, run.root_id, tag_ids)}
 
         def planned(ids):
-            return [tags_by_id[tag_id] for tag_id in ids or [] if tag_id in tags_by_id]
+            """The planned tags in order, keeping the last of each "pick one" family."""
+            definitions = {}
+            for tag_id in ids or []:
+                tag = tags_by_id.get(tag_id)
+                if tag is not None:
+                    family = tag.family
+                    key = family.id if family is not None and family.single_select else tag.id
+                    definitions.pop(key, None)
+                    definitions[key] = tag
+            return list(definitions.values())
 
         rounds = sorted(run.rounds, key=lambda row: row.round_number)
         planned_rounds = list(zip(rounds, prescription.get("rounds") or []))

@@ -1,0 +1,725 @@
+{
+  "about": "Where a circuit's tags show on the sessions page: client/src/utils/circuitSummaryTags.js and the iPhone's CircuitSummaryTags.",
+  "cases": [
+    {
+      "name": "a circuit's tag shows on the circuit, not on its members",
+      "circuit": {
+        "id": "run",
+        "tags": [
+          {
+            "id": "scope-strength",
+            "definition_id": "strength",
+            "name": "strength"
+          }
+        ],
+        "slots": [
+          {
+            "id": "slot-sets",
+            "activity_instance_id": "holds"
+          },
+          {
+            "id": "slot-plain",
+            "activity_instance_id": null
+          }
+        ],
+        "rounds": [
+          {
+            "id": "r1",
+            "round_number": 1,
+            "tags": [],
+            "members": [
+              {
+                "id": "m1a",
+                "circuit_run_slot_id": "slot-sets",
+                "activity_instance_id": null,
+                "activity_set_id": "set-1"
+              },
+              {
+                "id": "m1b",
+                "circuit_run_slot_id": "slot-plain",
+                "activity_instance_id": "push-1",
+                "activity_set_id": null
+              }
+            ]
+          },
+          {
+            "id": "r2",
+            "round_number": 2,
+            "tags": [],
+            "members": [
+              {
+                "id": "m2a",
+                "circuit_run_slot_id": "slot-sets",
+                "activity_instance_id": null,
+                "activity_set_id": "set-2"
+              },
+              {
+                "id": "m2b",
+                "circuit_run_slot_id": "slot-plain",
+                "activity_instance_id": "push-2",
+                "activity_set_id": null
+              }
+            ]
+          }
+        ]
+      },
+      "instances": [
+        {
+          "id": "holds",
+          "tags": [
+            {
+              "id": "strength",
+              "name": "strength"
+            }
+          ],
+          "sets": [
+            {
+              "id": "set-1",
+              "tags": []
+            },
+            {
+              "id": "set-2",
+              "tags": []
+            }
+          ]
+        },
+        {
+          "id": "push-1",
+          "tags": [
+            {
+              "id": "strength",
+              "name": "strength"
+            }
+          ]
+        },
+        {
+          "id": "push-2",
+          "tags": [
+            {
+              "id": "strength",
+              "name": "strength"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "circuit": [
+          "strength"
+        ],
+        "rounds": [
+          {
+            "tags": [],
+            "members": [
+              {
+                "activity": [],
+                "set": []
+              },
+              {
+                "activity": [],
+                "set": []
+              }
+            ]
+          },
+          {
+            "tags": [],
+            "members": [
+              {
+                "activity": [],
+                "set": []
+              },
+              {
+                "activity": [],
+                "set": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a round's tag shows on its round, not on its members",
+      "circuit": {
+        "id": "run",
+        "tags": [],
+        "slots": [
+          {
+            "id": "slot-sets",
+            "activity_instance_id": "holds"
+          },
+          {
+            "id": "slot-plain",
+            "activity_instance_id": null
+          }
+        ],
+        "rounds": [
+          {
+            "id": "r1",
+            "round_number": 1,
+            "tags": [],
+            "members": [
+              {
+                "id": "m1a",
+                "circuit_run_slot_id": "slot-sets",
+                "activity_instance_id": null,
+                "activity_set_id": "set-1"
+              },
+              {
+                "id": "m1b",
+                "circuit_run_slot_id": "slot-plain",
+                "activity_instance_id": "push-1",
+                "activity_set_id": null
+              }
+            ]
+          },
+          {
+            "id": "r2",
+            "round_number": 2,
+            "tags": [
+              {
+                "id": "scope-heavy",
+                "definition_id": "heavy",
+                "name": "heavy"
+              }
+            ],
+            "members": [
+              {
+                "id": "m2a",
+                "circuit_run_slot_id": "slot-sets",
+                "activity_instance_id": null,
+                "activity_set_id": "set-2"
+              },
+              {
+                "id": "m2b",
+                "circuit_run_slot_id": "slot-plain",
+                "activity_instance_id": "push-2",
+                "activity_set_id": null
+              }
+            ]
+          }
+        ]
+      },
+      "instances": [
+        {
+          "id": "holds",
+          "tags": [],
+          "sets": [
+            {
+              "id": "set-1",
+              "tags": []
+            },
+            {
+              "id": "set-2",
+              "tags": [
+                {
+                  "id": "heavy",
+                  "name": "heavy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "push-1",
+          "tags": []
+        },
+        {
+          "id": "push-2",
+          "tags": [
+            {
+              "id": "heavy",
+              "name": "heavy"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "circuit": [],
+        "rounds": [
+          {
+            "tags": [],
+            "members": [
+              {
+                "activity": [],
+                "set": []
+              },
+              {
+                "activity": [],
+                "set": []
+              }
+            ]
+          },
+          {
+            "tags": [
+              "heavy"
+            ],
+            "members": [
+              {
+                "activity": [],
+                "set": []
+              },
+              {
+                "activity": [],
+                "set": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "members keep their own tags beside the circuit's and round's",
+      "circuit": {
+        "id": "run",
+        "tags": [
+          {
+            "id": "scope-strength",
+            "definition_id": "strength",
+            "name": "strength"
+          }
+        ],
+        "slots": [
+          {
+            "id": "slot-sets",
+            "activity_instance_id": "holds"
+          },
+          {
+            "id": "slot-plain",
+            "activity_instance_id": null
+          }
+        ],
+        "rounds": [
+          {
+            "id": "r1",
+            "round_number": 1,
+            "tags": [
+              {
+                "id": "scope-heavy",
+                "definition_id": "heavy",
+                "name": "heavy"
+              }
+            ],
+            "members": [
+              {
+                "id": "m1a",
+                "circuit_run_slot_id": "slot-sets",
+                "activity_instance_id": null,
+                "activity_set_id": "set-1"
+              },
+              {
+                "id": "m1b",
+                "circuit_run_slot_id": "slot-plain",
+                "activity_instance_id": "push-1",
+                "activity_set_id": null
+              }
+            ]
+          },
+          {
+            "id": "r2",
+            "round_number": 2,
+            "tags": [],
+            "members": [
+              {
+                "id": "m2a",
+                "circuit_run_slot_id": "slot-sets",
+                "activity_instance_id": null,
+                "activity_set_id": "set-2"
+              },
+              {
+                "id": "m2b",
+                "circuit_run_slot_id": "slot-plain",
+                "activity_instance_id": "push-2",
+                "activity_set_id": null
+              }
+            ]
+          }
+        ]
+      },
+      "instances": [
+        {
+          "id": "holds",
+          "tags": [
+            {
+              "id": "strength",
+              "name": "strength"
+            },
+            {
+              "id": "form",
+              "name": "form"
+            }
+          ],
+          "sets": [
+            {
+              "id": "set-1",
+              "tags": [
+                {
+                  "id": "heavy",
+                  "name": "heavy"
+                },
+                {
+                  "id": "pause",
+                  "name": "pause"
+                }
+              ]
+            },
+            {
+              "id": "set-2",
+              "tags": [
+                {
+                  "id": "form",
+                  "name": "form"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "push-1",
+          "tags": [
+            {
+              "id": "strength",
+              "name": "strength"
+            },
+            {
+              "id": "heavy",
+              "name": "heavy"
+            },
+            {
+              "id": "fast",
+              "name": "fast"
+            }
+          ]
+        },
+        {
+          "id": "push-2",
+          "tags": [
+            {
+              "id": "strength",
+              "name": "strength"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "circuit": [
+          "strength"
+        ],
+        "rounds": [
+          {
+            "tags": [
+              "heavy"
+            ],
+            "members": [
+              {
+                "activity": [
+                  "form"
+                ],
+                "set": [
+                  "pause"
+                ]
+              },
+              {
+                "activity": [
+                  "fast"
+                ],
+                "set": []
+              }
+            ]
+          },
+          {
+            "tags": [],
+            "members": [
+              {
+                "activity": [],
+                "set": []
+              },
+              {
+                "activity": [],
+                "set": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an activity's tag that matches one round's still shows, as it covers every round",
+      "circuit": {
+        "id": "run",
+        "tags": [],
+        "slots": [
+          {
+            "id": "slot-sets",
+            "activity_instance_id": "holds"
+          },
+          {
+            "id": "slot-plain",
+            "activity_instance_id": null
+          }
+        ],
+        "rounds": [
+          {
+            "id": "r1",
+            "round_number": 1,
+            "tags": [
+              {
+                "id": "scope-heavy",
+                "definition_id": "heavy",
+                "name": "heavy"
+              }
+            ],
+            "members": [
+              {
+                "id": "m1a",
+                "circuit_run_slot_id": "slot-sets",
+                "activity_instance_id": null,
+                "activity_set_id": "set-1"
+              },
+              {
+                "id": "m1b",
+                "circuit_run_slot_id": "slot-plain",
+                "activity_instance_id": "push-1",
+                "activity_set_id": null
+              }
+            ]
+          },
+          {
+            "id": "r2",
+            "round_number": 2,
+            "tags": [],
+            "members": [
+              {
+                "id": "m2a",
+                "circuit_run_slot_id": "slot-sets",
+                "activity_instance_id": null,
+                "activity_set_id": "set-2"
+              },
+              {
+                "id": "m2b",
+                "circuit_run_slot_id": "slot-plain",
+                "activity_instance_id": "push-2",
+                "activity_set_id": null
+              }
+            ]
+          }
+        ]
+      },
+      "instances": [
+        {
+          "id": "holds",
+          "tags": [
+            {
+              "id": "heavy",
+              "name": "heavy"
+            }
+          ],
+          "sets": [
+            {
+              "id": "set-1",
+              "tags": [
+                {
+                  "id": "heavy",
+                  "name": "heavy"
+                }
+              ]
+            },
+            {
+              "id": "set-2",
+              "tags": []
+            }
+          ]
+        },
+        {
+          "id": "push-1",
+          "tags": [
+            {
+              "id": "heavy",
+              "name": "heavy"
+            }
+          ]
+        },
+        {
+          "id": "push-2",
+          "tags": [
+            {
+              "id": "heavy",
+              "name": "heavy"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "circuit": [],
+        "rounds": [
+          {
+            "tags": [
+              "heavy"
+            ],
+            "members": [
+              {
+                "activity": [
+                  "heavy"
+                ],
+                "set": []
+              },
+              {
+                "activity": [],
+                "set": []
+              }
+            ]
+          },
+          {
+            "tags": [],
+            "members": [
+              {
+                "activity": [],
+                "set": []
+              },
+              {
+                "activity": [
+                  "heavy"
+                ],
+                "set": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a round's tag that replaced the circuit's leaves nothing on its members",
+      "circuit": {
+        "id": "run",
+        "tags": [
+          {
+            "id": "scope-easy",
+            "definition_id": "easy",
+            "name": "easy"
+          }
+        ],
+        "slots": [
+          {
+            "id": "slot-sets",
+            "activity_instance_id": "holds"
+          },
+          {
+            "id": "slot-plain",
+            "activity_instance_id": null
+          }
+        ],
+        "rounds": [
+          {
+            "id": "r1",
+            "round_number": 1,
+            "tags": [
+              {
+                "id": "scope-hard",
+                "definition_id": "hard",
+                "name": "hard"
+              }
+            ],
+            "members": [
+              {
+                "id": "m1a",
+                "circuit_run_slot_id": "slot-sets",
+                "activity_instance_id": null,
+                "activity_set_id": "set-1"
+              },
+              {
+                "id": "m1b",
+                "circuit_run_slot_id": "slot-plain",
+                "activity_instance_id": "push-1",
+                "activity_set_id": null
+              }
+            ]
+          }
+        ]
+      },
+      "instances": [
+        {
+          "id": "holds",
+          "tags": [
+            {
+              "id": "easy",
+              "name": "easy"
+            }
+          ],
+          "sets": [
+            {
+              "id": "set-1",
+              "tags": [
+                {
+                  "id": "hard",
+                  "name": "hard"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "push-1",
+          "tags": [
+            {
+              "id": "hard",
+              "name": "hard"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "circuit": [
+          "easy"
+        ],
+        "rounds": [
+          {
+            "tags": [
+              "hard"
+            ],
+            "members": [
+              {
+                "activity": [],
+                "set": []
+              },
+              {
+                "activity": [],
+                "set": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "members without a loaded activity have no tags",
+      "circuit": {
+        "id": "run",
+        "slots": [],
+        "rounds": [
+          {
+            "id": "r1",
+            "members": [
+              {
+                "id": "m1",
+                "circuit_run_slot_id": "gone"
+              }
+            ]
+          }
+        ]
+      },
+      "instances": [],
+      "expected": {
+        "circuit": [],
+        "rounds": [
+          {
+            "tags": [],
+            "members": [
+              {
+                "activity": [],
+                "set": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
