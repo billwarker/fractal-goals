@@ -625,6 +625,20 @@
       "kind": "no-visible-change",
       "reason": "The cloud storage dialog was redone on both; the iPhone's rows were checked against the web's, not in the running app.",
       "addedOn": "2026-12-29"
+    },
+    {
+      "component": "common/CompletionButton",
+      "webHash": "13043ae2e9f2eed9",
+      "kind": "no-visible-change",
+      "reason": "The label's dark colour comes from the shared Success button, whose measurements the iPhone already draws from.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "pages/Selection",
+      "webHash": "c39018c78f62a94c",
+      "kind": "no-visible-change",
+      "reason": "The web fetches its New Fractal form separately from the first load; it looks and works the same.",
+      "addedOn": "2026-12-29"
     }
   ]
 }

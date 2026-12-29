@@ -2949,7 +2949,7 @@
       "imports": [
         "atoms/Spinner"
       ],
-      "webHash": "14f399351fe9b1a2",
+      "webHash": "69dce78bbf4ee1b1",
       "native": "FractalUI/Primitives/FGButton.swift#FGButtonStyle",
       "status": "matched",
       "gallery": [
@@ -2977,11 +2977,10 @@
         "button.success.sm"
       ],
       "verified": {
-        "webHash": "8631722eef72978c",
-        "commit": "68039c64",
-        "method": "diff",
-        "date": "2026-11-30",
-        "score": 0.986
+        "webHash": "69dce78bbf4ee1b1",
+        "commit": "fcdd3fedc242",
+        "method": "side-by-side",
+        "date": "2026-12-29"
       },
       "stateSummary": {
         "total": 17,
@@ -4646,7 +4645,7 @@
         "atoms/Button",
         "common/CompletionCheckBadge"
       ],
-      "webHash": "a1f7a6e49f5870c0",
+      "webHash": "13043ae2e9f2eed9",
       "native": null,
       "status": "missing",
       "gallery": [
@@ -7919,7 +7918,7 @@
       "web": "client/src/components/modals/GoalModal.jsx",
       "layer": "overlay",
       "overlay": true,
-      "usedBy": 1,
+      "usedBy": 0,
       "imports": [
         "atoms/AnimatedGoalIcon",
         "atoms/Button",
@@ -17327,10 +17326,9 @@
         "contexts/ThemeContext",
         "modals/AuthModal",
         "modals/DeleteConfirmModal",
-        "modals/GoalModal",
         "offline/OutboxContext"
       ],
-      "webHash": "6e681cd10fdde10c",
+      "webHash": "c39018c78f62a94c",
       "native": "FractalUI/Selection/SelectionView.swift#SelectionView",
       "status": "partial",
       "recipes": [
@@ -17347,12 +17345,12 @@
         {
           "id": "shows:isAuthenticated && user?.is_admin",
           "kind": "shows",
-          "source": "client/src/pages/Selection.jsx:239"
+          "source": "client/src/pages/Selection.jsx:242"
         },
         {
           "id": "shows:isAuthenticated",
           "kind": "shows",
-          "source": "client/src/pages/Selection.jsx:276",
+          "source": "client/src/pages/Selection.jsx:279",
           "coveredBy": [
             "page.selection"
           ]
@@ -17360,7 +17358,7 @@
         {
           "id": "shows:onOpenSettings",
           "kind": "shows",
-          "source": "client/src/pages/Selection.jsx:282",
+          "source": "client/src/pages/Selection.jsx:285",
           "coveredBy": [
             "page.selection"
           ]
@@ -17368,12 +17366,12 @@
         {
           "id": "shows:!isAuthenticated",
           "kind": "shows",
-          "source": "client/src/pages/Selection.jsx:295"
+          "source": "client/src/pages/Selection.jsx:298"
         },
         {
           "id": "shows:isAuthenticated (2)",
           "kind": "shows",
-          "source": "client/src/pages/Selection.jsx:358",
+          "source": "client/src/pages/Selection.jsx:361",
           "coveredBy": [
             "page.selection"
           ]

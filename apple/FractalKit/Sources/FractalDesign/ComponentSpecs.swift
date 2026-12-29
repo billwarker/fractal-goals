@@ -579,10 +579,10 @@ public enum ComponentSpecs {
             padding: EdgeInsets(top: 12, leading: 24, bottom: 12, trailing: 24),
             borderWidth: 1, radius: 8, minHeight: 0, gap: nil, opacity: 1,
             background: SpecColor(token: "color-brand-danger", light: 0xC5060BFF, dark: 0xEF6A6AFF),
-            foreground: SpecColor(token: nil, light: 0xFFFFFFFF, dark: 0xFFFFFFFF),
+            foreground: SpecColor(token: "color-text-inverse", light: 0xFFFFFFFF, dark: 0x101820FF),
             border: .clear
         ),
-        specHash: "10ea67f421e3"
+        specHash: "09cf18290189"
     )
 
     /// atoms/Button
@@ -595,10 +595,10 @@ public enum ComponentSpecs {
             padding: EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16),
             borderWidth: 1, radius: 8, minHeight: 0, gap: nil, opacity: 1,
             background: SpecColor(token: "color-brand-danger", light: 0xC5060BFF, dark: 0xEF6A6AFF),
-            foreground: SpecColor(token: nil, light: 0xFFFFFFFF, dark: 0xFFFFFFFF),
+            foreground: SpecColor(token: "color-text-inverse", light: 0xFFFFFFFF, dark: 0x101820FF),
             border: .clear
         ),
-        specHash: "15a74c3124e6"
+        specHash: "71ea648315a8"
     )
 
     /// atoms/Button
@@ -611,10 +611,10 @@ public enum ComponentSpecs {
             padding: EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12),
             borderWidth: 1, radius: 8, minHeight: 44, gap: nil, opacity: 1,
             background: SpecColor(token: "color-brand-danger", light: 0xC5060BFF, dark: 0xEF6A6AFF),
-            foreground: SpecColor(token: nil, light: 0xFFFFFFFF, dark: 0xFFFFFFFF),
+            foreground: SpecColor(token: "color-text-inverse", light: 0xFFFFFFFF, dark: 0x101820FF),
             border: .clear
         ),
-        specHash: "bd33ebf7611f"
+        specHash: "5dd9f6f08b1a"
     )
 
     /// atoms/Button
@@ -851,10 +851,10 @@ public enum ComponentSpecs {
             padding: EdgeInsets(top: 12, leading: 24, bottom: 12, trailing: 24),
             borderWidth: 1, radius: 8, minHeight: 0, gap: nil, opacity: 1,
             background: SpecColor(token: "color-brand-success", light: 0x13802BFF, dark: 0x3BC57CFF),
-            foreground: SpecColor(token: nil, light: 0xFFFFFFFF, dark: 0xFFFFFFFF),
+            foreground: SpecColor(token: "color-text-inverse", light: 0xFFFFFFFF, dark: 0x101820FF),
             border: .clear
         ),
-        specHash: "d4b53b42a258"
+        specHash: "626e871609be"
     )
 
     /// atoms/Button
@@ -867,10 +867,10 @@ public enum ComponentSpecs {
             padding: EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16),
             borderWidth: 1, radius: 8, minHeight: 0, gap: nil, opacity: 1,
             background: SpecColor(token: "color-brand-success", light: 0x13802BFF, dark: 0x3BC57CFF),
-            foreground: SpecColor(token: nil, light: 0xFFFFFFFF, dark: 0xFFFFFFFF),
+            foreground: SpecColor(token: "color-text-inverse", light: 0xFFFFFFFF, dark: 0x101820FF),
             border: .clear
         ),
-        specHash: "929ec6d77612"
+        specHash: "c6d55296b149"
     )
 
     /// atoms/Button
@@ -883,10 +883,10 @@ public enum ComponentSpecs {
             padding: EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12),
             borderWidth: 1, radius: 8, minHeight: 44, gap: nil, opacity: 1,
             background: SpecColor(token: "color-brand-success", light: 0x13802BFF, dark: 0x3BC57CFF),
-            foreground: SpecColor(token: nil, light: 0xFFFFFFFF, dark: 0xFFFFFFFF),
+            foreground: SpecColor(token: "color-text-inverse", light: 0xFFFFFFFF, dark: 0x101820FF),
             border: .clear
         ),
-        specHash: "94c51341ba14"
+        specHash: "d27d197c583f"
     )
 
     /// atoms/Card
@@ -1184,10 +1184,10 @@ public enum ComponentSpecs {
             padding: EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16),
             borderWidth: 1, radius: 8, minHeight: 0, gap: nil, opacity: 1,
             background: SpecColor(token: "color-brand-success", light: 0x13802BFF, dark: 0x3BC57CFF),
-            foreground: SpecColor(token: nil, light: 0xFFFFFFFF, dark: 0xFFFFFFFF),
+            foreground: SpecColor(token: "color-text-inverse", light: 0xFFFFFFFF, dark: 0x101820FF),
             border: .clear
         ),
-        specHash: "ba83db6a9180"
+        specHash: "9d65e7f2b8aa"
     )
 
     /// common/CompletionCheckBadge
