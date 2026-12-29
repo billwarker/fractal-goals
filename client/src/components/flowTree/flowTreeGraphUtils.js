@@ -217,7 +217,7 @@ export const buildGraphPresentation = ({
 
     const layout = geometry || (layoutMode === 'hierarchy'
         ? getHierarchyLayoutedElements(rawNodes, rawEdges, isMobile)
-        : getLayoutedElements(rawNodes, rawEdges, 'TB', isMobile));
+        : getLayoutedElements(rawNodes, rawEdges, isMobile));
     const positions = new Map(layout.nodes.map((node) => [node.id, node.position]));
     const edgeGeometry = new Map(layout.edges.map((edge) => [edge.id, edge]));
     const layoutedNodes = rawNodes.map((node) => ({ ...node, position: positions.get(node.id) }));

@@ -261,7 +261,7 @@ const checks = [
   {
     file: 'src/components/flowTree/flowTreeGraphUtils.js',
     patterns: [
-      /getLayoutedElements\([^,]+,\s*[^,]+,\s*'TB',\s*isMobile\)/,
+      /getLayoutedElements\([^,]+,\s*[^,]+,\s*isMobile\)/,
     ],
   },
 ];

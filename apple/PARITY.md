@@ -218,7 +218,7 @@ From `pages/FractalGoals.jsx`, `FlowTree.jsx` and `components/flowTree/` at phon
 - [x] "Age" and the due date, coloured soon and overdue, in the user's timezone
 - [x] The mobile header as the web's: the fractal switcher, the session action (+ ADD SESSION, or the session in progress or paused), the five sections with the current one underlined, Settings and Exit
 - [x] Works offline from the phone's copy
-- [x] Tree mode: dagre's layout ported (`TreeLayout`, pinned to the web's positions by `tests/fixtures/flow_tree_layout_cases.json`), straight edges between icons, active branches glowing with the dashed flow to the root, fitted to the screen, pinch and pan
+- [x] Tree mode: the web's layout ported (`TreeLayout`, pinned to the web's positions by `tests/fixtures/flow_tree_layout_cases.json`), straight edges between icons, active branches glowing with the dashed flow to the root, fitted to the screen, pinch and pan
 - [x] Switching between hierarchy and tree, kept per device as the web keeps it
 - [x] The view options (hide completed, hide or fade inactive goals) and saved surface layouts
 - [x] Goal Detail natively (pass 1): the panel edged in the goal's colour, its header (icon, name, SMART letters, Active / Inactive / Paused by practice, created, due or completed, age), the tabs

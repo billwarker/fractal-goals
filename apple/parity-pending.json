@@ -142,9 +142,9 @@
     },
     {
       "component": "logic:client/src/components/flowTree/flowTreeGraphUtils.js",
-      "webHash": "1833f052b88a72e1",
+      "webHash": "15e46c2ce57ae97c",
       "kind": "no-visible-change",
-      "reason": "Moves the sequence arrows to flowTreeSequenceEdges.js unchanged, and draws the desktop tree's draft goal and delete highlight. On a phone the goal pane covers the tree. The rules GoalEdges.swift, GoalTimeStats.swift and GoalTree.swift mirror are the same.",
+      "reason": "Moves the sequence arrows to flowTreeSequenceEdges.js unchanged, and draws the desktop tree's draft goal and delete highlight. On a phone the goal pane covers the tree. The rules GoalEdges.swift, GoalTimeStats.swift and GoalTree.swift mirror are the same. The new tree layout it calls is ported in TreeLayout.swift.",
       "addedOn": "2026-12-22"
     },
     {

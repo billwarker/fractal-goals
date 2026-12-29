@@ -51,7 +51,7 @@ export default function useFlowTreeGraph({
         const { nodes, edges } = JSON.parse(topology);
         return layoutMode === 'hierarchy'
             ? getHierarchyLayoutedElements(nodes, edges, isMobile)
-            : getLayoutedElements(nodes, edges, 'TB', isMobile);
+            : getLayoutedElements(nodes, edges, isMobile);
     }, [topology, isMobile, layoutMode]);
 
     return useMemo(() => buildGraphPresentation({
