@@ -41,8 +41,12 @@ export const SURFACES = [
         id: 'session-options-update-template',
         path: r('/session/sweep-session-0'),
         open: async (page) => {
-            await page.getByRole('button', { name: 'Details', exact: true }).first().click();
-            await page.getByRole('button', { name: 'Options', exact: true }).click();
+            // The options button is on show on a desktop; a phone opens the details sheet first.
+            const options = page.getByRole('button', { name: 'Options', exact: true });
+            const details = page.getByRole('button', { name: 'Details', exact: true }).first();
+            await options.or(details).first().waitFor();
+            if (!(await options.isVisible())) await details.click();
+            await options.click();
             await page.getByRole('button', { name: 'Update', exact: true }).click();
             await page.getByRole('button', { name: 'Replace Template' }).waitFor();
         },
