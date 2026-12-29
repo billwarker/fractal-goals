@@ -31,6 +31,7 @@ export default function ProgramSidePane({
     programMetrics,
     programGoalSeeds,
     onGoalClick,
+    onReviewGoal,
     onStartSubGoalCreation = null,
     justCreatedGoalId = null,
     dueDragEnabled = false,
@@ -68,8 +69,8 @@ export default function ProgramSidePane({
     view = 'details',
     onViewChange = () => {},
 }) {
-    const dueGoals = useMemo(
-        () => (scope === 'day' ? goalsBadgedOnDate(goalCalendarEvents, contextDate, goals) : []),
+    const dayGoals = useMemo(
+        () => (scope === 'day' ? goalsBadgedOnDate(goalCalendarEvents, contextDate, goals) : undefined),
         [contextDate, goalCalendarEvents, goals, scope],
     );
     const getGoalDetails = (goalId) => goals.find((goal) => String(goal.id) === String(goalId)) || null;
@@ -148,7 +149,8 @@ export default function ProgramSidePane({
                     rootId={rootId}
                     date={contextDate}
                     today={today}
-                    dueGoals={dueGoals}
+                    dayGoals={dayGoals}
+                    onReviewGoal={onReviewGoal}
                     query={dayDetailQuery}
                     program={program}
                     onScheduleDay={onScheduleDay}

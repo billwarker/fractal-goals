@@ -4200,6 +4200,18 @@
       "title": "Is Smart",
       "type": "boolean"
      },
+     "last_reviewed_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Last Reviewed At"
+     },
      "level_id": {
       "anyOf": [
        {
@@ -10587,6 +10599,18 @@
      "is_smart": {
       "title": "Is Smart",
       "type": "boolean"
+     },
+     "last_reviewed_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Last Reviewed At"
      },
      "level_id": {
       "anyOf": [

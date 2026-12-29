@@ -64,16 +64,21 @@ export function buildGoalDeadlineCalendarEvent({
 }
 
 /**
- * What the calendar badges on `date` (a due date, or a completed goal's completion date). `goal` is
- * the goal record itself: an event's props overwrite its level `type`, so they can't stand in for it.
+ * What the calendar badges on `date`: open goals due then, goals completed then, and goals whose next review
+ * falls then. `goal` is the goal record itself: an event's props overwrite its level `type`, so they can't stand
+ * in for it.
  */
 export function goalsBadgedOnDate(events = [], date, goals = []) {
-    return events.flatMap((event) => {
+    const groups = { due: [], completed: [], reviews: [] };
+    events.forEach((event) => {
         const props = event.extendedProps;
-        if (event.start !== date || props?.type !== 'goal' || props.badgeLabel) return [];
+        if (event.start !== date || props?.type !== 'goal') return;
         const goal = goals.find((candidate) => String(candidate.id) === String(props.goalId));
-        return goal ? [{ goal, icon: props.goalIcon, completed: Boolean(props.goalCompleted) }] : [];
+        if (!goal) return;
+        const group = props.isReview ? groups.reviews : (props.goalCompleted ? groups.completed : groups.due);
+        group.push({ goal, icon: props.goalIcon });
     });
+    return groups;
 }
 
 const readGoal = (goal, key) => goal?.[key] ?? goal?.attributes?.[key];
@@ -119,6 +124,7 @@ export function buildGoalReviewCalendarEvents({ goals = [], lineageGoalIds, ...h
                 goalIcon: presentation.goalIcon,
                 goalCompleted: false,
                 badgeLabel: 'Review:',
+                isReview: true,
                 sortOrder: 4,
             },
             classNames: ['clickable-goal-event', 'goal-review-event'],

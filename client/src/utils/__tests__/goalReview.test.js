@@ -1,6 +1,7 @@
 // @vitest-environment node
 import cases from '../../../../tests/fixtures/goal_review_cases.json';
-import { describeCadence, describeNextReview, isReviewDue, nextReviewDate, reviewContext } from '../goalReview';
+import missedCases from '../../../../tests/fixtures/goal_missed_deadline_cases.json';
+import { describeCadence, describeNextReview, goalMissedDeadline, isDeadlineMissed, isReviewDue, nextReviewDate, reviewContext } from '../goalReview';
 
 const TODAY = '2026-10-19';
 const review = (fields) => ({ cadence: { value: 3, unit: 'months', source: 'level' }, status: 'upcoming', next_review_on: '2026-11-12', ...fields });
@@ -21,6 +22,21 @@ describe('goal review wording', () => {
         expect(nextReviewDate(testCase.anchor, testCase.cadence, testCase.pauses, testCase.today)).toEqual({
             nextReviewOn: testCase.expected.next_review_on, pausedDays: testCase.expected.paused_days,
         });
+    });
+
+    it.each(missedCases.map((testCase) => [testCase.name, testCase]))('missed deadline: %s', (_name, testCase) => {
+        expect(isDeadlineMissed({
+            deadline: testCase.deadline, completed: testCase.completed, paused: testCase.paused,
+            lastReviewedOn: testCase.last_reviewed_on, today: testCase.today,
+        })).toBe(testCase.expected);
+    });
+
+    it('counts a review on the user’s own date, not UTC’s', () => {
+        // 02:00 UTC on the 23rd is still the evening of the 22nd, the deadline day, in New York.
+        const goal = { attributes: { deadline: '2026-12-22T00:00:00Z' }, last_reviewed_at: '2026-12-23T02:00:00Z' };
+        const now = new Date('2026-12-24T17:00:00Z');
+        expect(goalMissedDeadline(goal, 'America/New_York', now)).toBe(true);
+        expect(goalMissedDeadline(goal, 'UTC', now)).toBe(false);
     });
 
     it('previews the next review under the cadence being edited', () => {

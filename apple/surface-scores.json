@@ -438,6 +438,36 @@
           "painted": 3
         }
       },
+      "goals.detail.missed-deadline": {
+        "light": {
+          "score": 0.876,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.885,
+          "painted": 1
+        }
+      },
+      "goals.detail.missed-deadline#banner": {
+        "light": {
+          "score": 0.916,
+          "painted": 0
+        },
+        "dark": {
+          "score": 0.92,
+          "painted": 0
+        }
+      },
+      "goals.detail.missed-deadline#move": {
+        "light": {
+          "score": 0.876,
+          "painted": 1
+        },
+        "dark": {
+          "score": 0.886,
+          "painted": 1
+        }
+      },
       "goals.detail.move": {
         "light": {
           "score": 0.912,

@@ -79,6 +79,10 @@ FullCalendar, `programCalendarCellDecorations.js` owns imperative day-cell decor
 owns multi-day gestures; `utils/programCalendarContinuous.js` and `utils/programCalendarStreaks.js`
 own continuous-mode windows and streak drawing.
 
+The day pane has a card for each kind of goal badge on its date (`goalsBadgedOnDate`; `ProgramDayGoals.swift`): goals
+due (open), goals completed, and goal reviews in the program's lineage, with a Review button once the date has come.
+A collapsed block card opens from any empty space; only its chevron closes it.
+
 **ORM note.** `ProgramDay.template_links` is the only writable path to `program_day_templates`;
 `ProgramDay.templates` is `viewonly`, so ORM cascades delete each link once.
 

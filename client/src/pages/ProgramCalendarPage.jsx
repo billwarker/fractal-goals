@@ -223,7 +223,7 @@ function ProgramCalendarPage() {
         handleGoalCreated,
         blockCreationMode,
         setBlockCreationMode,
-        openGoalModal,
+        openGoalModal, openGoalReview, goalModalView,
         closeGoalModal,
         handleAddBlockClick,
         handleEditBlockClick,
@@ -854,7 +854,7 @@ function ProgramCalendarPage() {
                         />
                     ) : null}
                     programGoalSeeds={hierarchyGoalSeeds}
-                    onGoalClick={openGoalModal}
+                    onGoalClick={openGoalModal} onReviewGoal={openGoalReview}
                     onStartSubGoalCreation={handleAddChildGoal}
                     justCreatedGoalId={justCreatedGoalId}
                     dueDragEnabled={dueDateDrop.dueDragEnabled}
@@ -988,7 +988,7 @@ function ProgramCalendarPage() {
                         activityDefinitions={activities}
                         activityGroups={activityGroups}
                         displayMode="modal"
-                        mode={modalMode}
+                        mode={modalMode} initialView={goalModalView}
                         onCreate={createGoal}
                         parentGoal={selectedParent}
                         initialActivities={goalCreateContext?.initialActivities || []}

@@ -85,6 +85,11 @@
 /* A collapsed block keeps only its header and dates. */
 .collapsed {
     padding-block: var(--spacing-sm);
+    cursor: pointer;
+}
+
+.collapsed:hover {
+    background: var(--color-bg-card-hover);
 }
 
 .collapsed article > [hidden] {

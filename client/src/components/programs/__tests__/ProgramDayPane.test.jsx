@@ -342,46 +342,62 @@ describe('ProgramDayPane', () => {
         expect(screen.queryByRole('button', { name: 'New program day' })).not.toBeInTheDocument();
     });
 
-    describe('goals due on the date', () => {
+    describe('goal cards for the date', () => {
         const goal = { id: 'goal-9', name: 'Tuck Planche', type: 'ImmediateGoal', deadline: '2026-09-02' };
-        const due = {
-            goal,
-            icon: { shape: 'circle', color: '#3399cc', secondaryColor: '#111111', isSmart: false },
-            completed: false,
-        };
+        const row = { goal, icon: { shape: 'circle', color: '#3399cc', secondaryColor: '#111111', isSmart: false } };
+        const dayGoals = (groups) => ({ due: [], completed: [], reviews: [], ...groups });
+        const card = (kind) => screen.queryByRole('region', { name: `${kind} on this date` });
 
         it('leaves the date to the pane header and opens the goal', () => {
             const onGoalClick = vi.fn();
-            renderPane({ dueGoals: [due], onGoalClick });
-            const card = screen.getByRole('region', { name: 'Goals due on this date' });
-            expect(within(card).getByText('Tuck Planche')).toBeInTheDocument();
-            expect(within(card).queryByText('Wed, Sep 2, 2026')).not.toBeInTheDocument();
-            fireEvent.click(within(card).getByRole('button', { name: /Tuck Planche/ }));
+            renderPane({ dayGoals: dayGoals({ due: [row] }), onGoalClick });
+            const due = card('Goals due');
+            expect(within(due).queryByText('Wed, Sep 2, 2026')).not.toBeInTheDocument();
+            fireEvent.click(within(due).getByRole('button', { name: /Tuck Planche/ }));
             expect(onGoalClick).toHaveBeenCalledWith(goal);
         });
 
         it('sits beneath the program day card', () => {
-            renderPane({ dueGoals: [due] });
-            const card = screen.getByRole('region', { name: 'Goals due on this date' });
-            const lastCard = screen.getAllByRole('heading', { level: 3 }).at(-1);
-            expect(card).toContainElement(lastCard);
-            expect(screen.getAllByRole('heading', { level: 3 }).length).toBeGreaterThan(1);
+            renderPane({ dayGoals: dayGoals({ due: [row] }) });
+            const headings = screen.getAllByRole('heading', { level: 3 });
+            expect(card('Goals due')).toContainElement(headings.at(-1));
+            expect(headings.length).toBeGreaterThan(1);
         });
 
-        it('says when a goal is already completed', () => {
-            renderPane({ dueGoals: [{ ...due, completed: true }] });
-            expect(screen.getByText('Completed')).toBeInTheDocument();
+        it('heads completed goals "Goals completed", never "Goals due"', () => {
+            renderPane({ dayGoals: dayGoals({ completed: [row] }) });
+            expect(within(card('Goals completed')).getByRole('heading', { name: 'Goals completed' })).toBeInTheDocument();
+            expect(card('Goals due')).not.toBeInTheDocument();
+        });
+
+        it('offers Review once the review day has come', () => {
+            const onReviewGoal = vi.fn();
+            const onGoalClick = vi.fn();
+            renderPane({ dayGoals: dayGoals({ reviews: [row] }), onReviewGoal, onGoalClick });
+            fireEvent.click(within(card('Goal reviews')).getByRole('button', { name: 'Review Tuck Planche' }));
+            expect(onReviewGoal).toHaveBeenCalledWith(goal);
+            expect(onGoalClick).not.toHaveBeenCalled();
+        });
+
+        it('only says when, before the review day', () => {
+            const onGoalClick = vi.fn();
+            renderPane({ dayGoals: dayGoals({ reviews: [row] }), today: '2026-09-01', onReviewGoal: vi.fn(), onGoalClick });
+            const reviews = card('Goal reviews');
+            expect(within(reviews).getByText('Review on Sep 2')).toBeInTheDocument();
+            expect(within(reviews).queryByRole('button', { name: 'Review Tuck Planche' })).not.toBeInTheDocument();
+            fireEvent.click(within(reviews).getByRole('button', { name: /Tuck Planche/ }));
+            expect(onGoalClick).toHaveBeenCalledWith(goal);
         });
 
         it('still shows on a date with no program schedule', () => {
-            renderPane({ dueGoals: [due], query: { data: { detail: null } } });
-            expect(screen.getByRole('region', { name: 'Goals due on this date' })).toBeInTheDocument();
+            renderPane({ dayGoals: dayGoals({ due: [row] }), query: { data: { detail: null } } });
+            expect(card('Goals due')).toBeInTheDocument();
             expect(screen.getByText(/No program schedule/)).toBeInTheDocument();
         });
 
-        it('stays out of the way with nothing due', () => {
-            renderPane({ dueGoals: [] });
-            expect(screen.queryByRole('region', { name: 'Goals due on this date' })).not.toBeInTheDocument();
+        it('stays out of the way with no goals', () => {
+            renderPane();
+            ['Goals due', 'Goals completed', 'Goal reviews'].forEach((kind) => expect(card(kind)).not.toBeInTheDocument());
         });
     });
 });

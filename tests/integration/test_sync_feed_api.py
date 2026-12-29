@@ -221,6 +221,21 @@ def test_a_child_write_marks_its_session_once(client, db_session, root, headers)
     assert _changes(client, headers, cursor)[0] == {}
 
 
+def test_a_review_written_or_deleted_sends_its_goal_again(client, db_session, root, headers):
+    """The goal's payload carries its review dates; without this a device would keep saying a review is due."""
+    _, cursor = _snapshot(client, headers)
+    response = client.post(f'/api/{root.id}/notes', headers=headers, json={
+        'content': 'Looked back', 'context_type': 'goal', 'context_id': root.id, 'goal_id': root.id, 'note_kind': 'goal_review',
+    })
+    assert response.status_code == 201, response.get_json()
+    changes, cursor = _changes(client, headers, cursor)
+    assert changes[('goal', root.id)]['data']['last_reviewed_at']
+
+    client.delete(f"/api/{root.id}/notes/{response.get_json()['id']}", headers=headers)
+    changes, _ = _changes(client, headers, cursor)
+    assert changes[('goal', root.id)]['data']['last_reviewed_at'] is None
+
+
 def test_a_transaction_that_commits_late_is_not_skipped(client, db_session, root, headers):
     """The change that a sequence-numbered feed would lose."""
     _, cursor = _snapshot(client, headers)

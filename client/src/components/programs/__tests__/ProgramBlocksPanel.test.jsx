@@ -77,6 +77,22 @@ describe('ProgramBlocksPanel', () => {
         expect(screen.getByRole('button', { name: 'Collapse Base' })).toBeInTheDocument();
     });
 
+    it('opens from any empty space, and closes only from the chevron', () => {
+        renderPanel();
+        const card = screen.getByRole('article', { name: 'Base' });
+        const toggle = () => within(card).getByRole('button', { name: /(Collapse|Expand) Base/ });
+
+        fireEvent.click(within(card).getByRole('heading', { name: 'Base' }));
+        expect(toggle()).toHaveAttribute('aria-expanded', 'true');
+        fireEvent.click(toggle());
+        expect(toggle()).toHaveAttribute('aria-expanded', 'false');
+
+        fireEvent.click(within(card).getByRole('button', { name: 'Edit Base' }));
+        expect(toggle()).toHaveAttribute('aria-expanded', 'false');
+        fireEvent.click(within(card).getByText(/Week 1 of 2/));
+        expect(toggle()).toHaveAttribute('aria-expanded', 'true');
+    });
+
     it('collapses completed and upcoming blocks to their name and dates, and toggles them', () => {
         const blocks = [
             { ...block, id: 'past', name: 'Past', start_date: '2026-02-01', end_date: '2026-02-28' },

@@ -16,6 +16,43 @@ public enum WebCSS {
             public static let padding: CGFloat = 10
         }
     }
+    /// client/src/components/goalDetail/GoalMissedDeadlineChoice.module.css
+    public enum GoalMissedDeadlineChoice {
+        public enum choice {
+            public static let gap: CGFloat = 4
+        }
+        public enum date {
+            public static let gap: CGFloat = 4
+            public static let marginBottom: CGFloat = 4
+            public static let marginLeft: CGFloat = 24
+        }
+        public enum legend {
+            public static let marginBottom: CGFloat = 4
+        }
+        public enum option {
+            public static let minHeight: CGFloat = 44
+        }
+    }
+    /// client/src/components/programs/ProgramSidePane.module.css
+    public enum ProgramSidePane {
+        public enum card {
+            public static let gap: CGFloat = 14
+            public static let padding: CGFloat = 16
+        }
+        public enum dayGoal {
+            public static let gap: CGFloat = 10
+            public static let padding: CGFloat = 6
+        }
+        public enum dayGoalList {
+            public static let gap: CGFloat = 4
+        }
+        public enum dayGoalRow {
+            public static let gap: CGFloat = 8
+        }
+        public enum dayGoalText {
+            public static let gap: CGFloat = 3
+        }
+    }
     /// client/src/components/sessionDetail/SessionActivityItem.module.css
     public enum SessionActivityItem {
         public enum timeAdjustmentApplyButton {

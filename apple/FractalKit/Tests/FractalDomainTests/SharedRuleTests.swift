@@ -110,6 +110,15 @@ struct ReviewAndMediaTests {
         }
     }
 
+    @Test func missedDeadlinesMatchTheWeb() throws {
+        for entry in try cases("goal_missed_deadline_cases.json") {
+            let missed = GoalReview.isDeadlineMissed(deadline: entry["deadline"] as? String, completed: entry["completed"] as! Bool,
+                                                     paused: entry["paused"] as! Bool, lastReviewedOn: entry["last_reviewed_on"] as? String,
+                                                     today: entry["today"] as! String)
+            #expect(missed == entry["expected"] as! Bool, "\(entry["name"]!)")
+        }
+    }
+
     @Test func mediaTypesMatchTheServer() throws {
         let table = try fixture("media_types.json") as! [String: [String: Any]]
         #expect(Set(table.keys) == Set(MediaTypes.all.map(\.type)))

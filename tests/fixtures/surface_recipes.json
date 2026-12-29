@@ -971,6 +971,45 @@
       "surface": "modal"
     },
     {
+      "id": "goals.detail.missed-deadline",
+      "component": "goalDetail/GoalMissedDeadlineChoice",
+      "covers": [
+        "goalDetail/GoalReviewBanner",
+        "goalDetail/GoalReviewForm"
+      ],
+      "open": "goals",
+      "steps": [
+        {
+          "tap": {
+            "text": "Drop-2 inversions in the remaining keys"
+          }
+        },
+        {
+          "checkpoint": "banner",
+          "states": [
+            "goalDetail/GoalDetailModalRenderSurface#shows:!editLocked && goalId && reviewedGoalId !== goalId"
+          ]
+        },
+        {
+          "tap": {
+            "button": "Review"
+          }
+        },
+        {
+          "toggle": {
+            "name": "Move the deadline"
+          }
+        },
+        {
+          "checkpoint": "move",
+          "states": [
+            "goalDetail/GoalReviewForm#shows:asksWhatsNext"
+          ]
+        }
+      ],
+      "surface": "modal"
+    },
+    {
       "id": "goals.detail.delete",
       "component": "goals/GoalDeleteConfirmSubView",
       "open": "goals",

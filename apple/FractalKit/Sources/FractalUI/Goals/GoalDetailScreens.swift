@@ -810,7 +810,9 @@ struct GoalReviewPrompt: View {
     let review: () -> Void
 
     var body: some View {
-        if model.reviewsOff {
+        if let missed = model.missedDeadline {
+            banner("Deadline missed", "\(missed). Review the goal and decide what’s next.")
+        } else if model.reviewsOff {
             HStack(spacing: Metric.spacing("sm")) {
                 Text("Reviews are off for this goal.").font(Metric.font("xs")).foregroundStyle(Palette.textMuted)
                 Button("Turn on") { run { try await model.setReviewsOn(true) } }
@@ -818,26 +820,27 @@ struct GoalReviewPrompt: View {
                     .frame(minHeight: 44)
             }
         } else if model.reviewDue {
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
-                    Text("Review due").font(Metric.font("sm", weight: .bold)).foregroundStyle(Palette.textPrimary)
-                    Text("Reviewed \(model.reviewCadence). Look back at the goal and what’s changed.")
-                        .font(Metric.font("xs")).foregroundStyle(Palette.textSecondary)
-                }
-                Spacer(minLength: 0)
-                Button(action: review) {
-                    Text("Review").font(Metric.font("sm", weight: .semibold)).foregroundStyle(ThemeColor("color-text-inverse"))
-                        .padding(.horizontal, Metric.spacing("md")).frame(minHeight: 36)
-                        .background(Palette.brand, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(.vertical, 10).padding(.horizontal, Metric.spacing("md"))
-            .background(ColorMix("color-brand-warning", 10, "color-bg-card"), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
-            .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(ColorMix("color-brand-warning", 45, "color-border"), lineWidth: 1))
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("Review due")
+            banner("Review due", "Reviewed \(model.reviewCadence). Look back at the goal and what’s changed.")
         }
+    }
+
+    /// GoalReviewBanner.
+    private func banner(_ title: String, _ text: String) -> some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: Metric.spacing("2xs")) {
+                FGText(title, size: .sm, weight: .bold)
+                FGText(text, size: .xs, tone: .secondary)
+            }
+            Spacer(minLength: 0)
+            Button("Review", action: review)
+                .buttonStyle(.fg(.primary, size: .sm, minHeight: ProgramsWeb.touchTarget))
+                .fixedSize()
+        }
+        .padding(.vertical, 10).padding(.horizontal, Metric.spacing("md"))
+        .background(ColorMix("color-brand-warning", 10, "color-bg-card"), in: RoundedRectangle(cornerRadius: Metric.radius("md")))
+        .overlay(RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(ColorMix("color-brand-warning", 45, "color-border"), lineWidth: 1))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(title)
     }
 }
 
@@ -846,12 +849,17 @@ struct GoalReviewScreen: View {
     let model: GoalDetailModel
     @Binding var status: String?
     @Binding var answers: [String: String]
+    /// Asked by a new review of a missed deadline only.
+    @Binding var next: GoalMissedDeadlineChoice.Value?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metric.spacing("lg")) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(model.description.isEmpty ? "No description yet." : model.description)
                     .font(Metric.font("sm")).foregroundStyle(model.description.isEmpty ? Palette.textMuted : Palette.textSecondary)
+            }
+            if let value = next {
+                GoalMissedDeadlineChoice(model: model, value: Binding(get: { next ?? value }, set: { next = $0 }))
             }
             VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
                 Text("How is this goal going?").font(Metric.font("sm", weight: .semibold)).foregroundStyle(Palette.textPrimary)

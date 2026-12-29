@@ -203,16 +203,8 @@ if (!periodsArr.some((p) => p.name === 'Travel week')) {
         notes: 'Fixture event for period banner and overview list',
     }).catch(() => {});
 }
-const existingGoals = await call('GET', `${ROOT}/goals`).catch(() => []);
-const goalsArr = Array.isArray(existingGoals) ? existingGoals : existingGoals.goals || [];
-if (!goalsArr.some((g) => g.name === 'Overdue sight-reading check')) {
-    await call('POST', `${ROOT}/goals`, {
-        name: 'Overdue sight-reading check',
-        parent_id: 'sweep-goal-ii-v-i',
-        type: 'Short Term Goal',
-        deadline: addDaysISO(today, -5),
-    }).catch(() => {});
-}
+// A goal past its deadline: "Deadline missed" and its review (recipe goals.detail.missed-deadline).
+await call('PUT', `${ROOT}/goals/sweep-goal-drop2-all`, { deadline: addDaysISO(today, -5) });
 // --- End Programs fixtures (Agent B) ---
 
 // A tag used on a session's activity, so Manage Activity Tags shows usage ("Used on …", "1 instance").

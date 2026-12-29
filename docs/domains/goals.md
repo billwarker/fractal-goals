@@ -55,7 +55,15 @@ schedules the next review one cadence after the latest `goal_review` note (or th
 takes R away until one is written. Goals on those levels serialize a `review` object, with review dates
 batch-loaded by `load_fractal_goals_for_serialization`. Notes carry an explicit
 `note_kind` (`goal_completion | goal_review`, CHECK-constrained); guided reviews keep their answers in
-`review_data`. New goals start their due date at the
+`review_data`.
+
+**Missed deadlines** (every level): from the day after its deadline, an open, unpaused goal shows "Deadline missed"
+until it's completed, its deadline moves, or a review is written after the deadline (`isDeadlineMissed` in
+`goalReview.js` and `GoalReview.swift`, both checked against `tests/fixtures/goal_missed_deadline_cases.json`). It takes
+the place of "Review due"; one review settles both, and asks whether to keep the deadline, move it or add child goals.
+Goals serialize `last_reviewed_at` for this. Writing or deleting a review touches its goal, so the sync feed re-sends it.
+
+New goals start their due date at the
 level's default horizon.
 
 ## Creating, due dates and sequences

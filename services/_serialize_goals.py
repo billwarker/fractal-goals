@@ -5,6 +5,7 @@ from sqlalchemy import inspect as sa_inspect
 
 from .goal_type_utils import get_canonical_goal_type
 from services._serialize_common import calculate_smart_status, format_utc
+from services.goal_review_rules import last_reviewed_at, review_date_loaded
 from services.media_service import serialize_attachment
 from services.activity_tags import serialize_tags
 
@@ -153,6 +154,10 @@ def serialize_goal(goal, include_children=True):
             "review_disabled": bool(goal.review_disabled),
             "review_deferred_until": format_utc(goal.review_deferred_until),
         })
+    if review_date_loaded(goal):
+        # Any level: a review written after a missed deadline settles it. Left out, rather than queried goal by
+        # goal, where the reader didn't load it.
+        result["last_reviewed_at"] = format_utc(last_reviewed_at(goal))
     if include_children:
         result["children"] = [serialize_goal(child) for child in goal.children if child.deleted_at is None]
 

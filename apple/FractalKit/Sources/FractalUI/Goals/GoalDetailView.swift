@@ -27,6 +27,8 @@ struct GoalDetailView: View {
     var createReturnsToGoal = false
     /// Opens directly into editing a past review note (from `/goals?goal=…&review=…`).
     var initialReviewNoteId: String?
+    /// Opens directly into a new review (from a program day's "Review").
+    var startReviewing = false
     @State private var didStartCreating = false
     @State private var didOpenInitialReview = false
     @State private var editingReviewNoteId: String?
@@ -48,6 +50,8 @@ struct GoalDetailView: View {
     @State private var askingDiscard = false
     @State private var reviewStatus: String?
     @State private var reviewAnswers: [String: String] = [:]
+    /// Set when the review opens, so moving the deadline doesn't take the question away before a retry.
+    @State private var reviewNext: GoalMissedDeadlineChoice.Value?
     @State private var activities: GoalActivitiesModel?
     @State private var pickingActivities = false
     @State private var pickedActivities = ActivityPickerSelection()
@@ -88,7 +92,7 @@ struct GoalDetailView: View {
                         case .sequence:
                             GoalSequenceScreen(model: model, back: { screen = .goal }, run: run, primary: $sequencePrimary)
                         case .review:
-                            GoalReviewScreen(model: model, status: $reviewStatus, answers: $reviewAnswers)
+                            GoalReviewScreen(model: model, status: $reviewStatus, answers: $reviewAnswers, next: $reviewNext)
                         case .edit:
                             GoalFormView(model: model, creating: nil, values: $formValues, errors: $formErrors)
                         case .create:
@@ -152,7 +156,13 @@ struct GoalDetailView: View {
         .alert(failure ?? "", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
             Button("OK", role: .cancel) {}
         }
-        .onChange(of: model.goal != nil, initial: true) { _, loaded in handleInitialCreate(loaded) }
+        .onChange(of: model.goal != nil, initial: true) { _, loaded in
+            handleInitialCreate(loaded)
+            if loaded, startReviewing, !didOpenInitialReview {
+                didOpenInitialReview = true
+                startReview()
+            }
+        }
         .onChange(of: model.notes.total, initial: true) { _, _ in handleInitialReview() }
     }
 
@@ -174,29 +184,41 @@ struct GoalDetailView: View {
 
     private func reviewFooter(color: String) -> some View {
         let answered = reviewStatus != nil || reviewAnswers.values.contains { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        let ready = answered && reviewNext?.needsDate(today: model.reviewToday) != true
         return footerRow {
             footerButton("Cancel", color: color, filled: false) {
                 editingReviewNoteId = nil
                 screen = .goal
             }
             footerButton(editingReviewNoteId == nil ? "Save review" : "Update review", color: color, filled: true) {
-                let status = reviewStatus, answers = reviewAnswers, editId = editingReviewNoteId
+                let status = reviewStatus, answers = reviewAnswers, editId = editingReviewNoteId, next = reviewNext
                 run {
                     if let editId {
                         try await model.updateReview(noteId: editId, status: status, answers: answers)
                     } else {
-                        try await model.writeReview(status: status, answers: answers)
+                        try await model.writeReview(status: status, answers: answers,
+                                                    deadline: next?.choice == .move ? next?.deadline : nil)
                         Haptics.add()
                     }
                     editingReviewNoteId = nil
                     screen = .goal
+                    if next?.choice == .children { startAddChild() }
                 }
             }
-            .disabled(!answered).opacity(answered ? 1 : 0.55)
+            .disabled(!ready).opacity(ready ? 1 : 0.55)
         }
     }
 
+    private func startReview() {
+        editingReviewNoteId = nil
+        reviewStatus = nil
+        reviewAnswers = [:]
+        reviewNext = model.deadlineMissed ? .init() : nil
+        screen = .review
+    }
+
     private func startEditReview(_ note: JSONValue) {
+        reviewNext = nil
         editingReviewNoteId = note["id"]?.string
         let data = note["review_data"]
         reviewStatus = data?["status"]?.string
@@ -215,6 +237,11 @@ struct GoalDetailView: View {
         formValues = formStart
         formErrors = [:]
         screen = .edit
+    }
+
+    private func startAddChild() {
+        createLeadsToGoal = true
+        if let first = model.childTypes.first { startCreate(first) }
     }
 
     private func startCreate(_ type: String) {
@@ -500,11 +527,7 @@ struct GoalDetailView: View {
     /// GoalViewMode: the description, programs, analytics and how the goal completes.
     private func details(color: String) -> some View {
         VStack(alignment: .leading, spacing: Metric.spacing("md")) {
-            GoalReviewPrompt(model: model, run: run) {
-                reviewStatus = nil
-                reviewAnswers = [:]
-                screen = .review
-            }
+            GoalReviewPrompt(model: model, run: run, review: startReview)
             // The note written when the goal was completed leads its details.
             if let note = model.completionNote {
                 VStack(alignment: .leading, spacing: 6) {
@@ -630,10 +653,7 @@ struct GoalDetailView: View {
                 footerButton("Edit", color: color) { startEdit() }
                 footerButton("Options", color: color) { screen = .options }
                 if model.canAddChild {
-                    footerButton("+ Add Child Goal", color: color) {
-                        createLeadsToGoal = true
-                        if let first = model.childTypes.first { startCreate(first) }
-                    }
+                    footerButton("+ Add Child Goal", color: color, action: startAddChild)
                 }
                 completionButton(color: color)
             }

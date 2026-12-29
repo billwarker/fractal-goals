@@ -256,13 +256,6 @@
       "addedOn": "2026-12-29"
     },
     {
-      "component": "goalDetail/GoalDetailModalRenderSurface",
-      "webHash": "51beaf3a568c2444",
-      "kind": "no-visible-change",
-      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
-      "addedOn": "2026-12-29"
-    },
-    {
       "component": "goals/GoalCreateFlow",
       "webHash": "4244da447391dfdd",
       "kind": "no-visible-change",
@@ -400,6 +393,69 @@
       "webHash": "e9206df8c37579a7",
       "kind": "no-visible-change",
       "reason": "Only passes the new template update to Session Options, which was compared side by side.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "programs/ProgramDateNotes",
+      "webHash": "e7f60f5c7b169079",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares ProgramSidePane.module.css, where only the day pane's goal cards changed (on the iPhone: ProgramDayGoalCards.swift).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "programs/ProgramDayPeriodBanner",
+      "webHash": "1792ca6b87418acc",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares ProgramSidePane.module.css, where only the day pane's goal cards changed (on the iPhone: ProgramDayGoalCards.swift).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "programs/ProgramDaySessionRow",
+      "webHash": "1f59e9bd947f2ea1",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares ProgramSidePane.module.css, where only the day pane's goal cards changed (on the iPhone: ProgramDayGoalCards.swift).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "programs/ProgramDayStatusMenu",
+      "webHash": "ac125dd1fa5d3ab9",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares ProgramSidePane.module.css, where only the day pane's goal cards changed (on the iPhone: ProgramDayGoalCards.swift).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "programs/ProgramMobileSidePane",
+      "webHash": "2f0afddf01815141",
+      "kind": "no-visible-change",
+      "reason": "Its own markup is unchanged; it shares ProgramSidePane.module.css, where only the day pane's goal cards changed (on the iPhone: ProgramDayGoalCards.swift).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "programs/ProgramSidePane",
+      "webHash": "5faad8d68f67409b",
+      "kind": "no-visible-change",
+      "reason": "Only passes the day's goals on; the cards are on the iPhone (ProgramDayGoalCards.swift).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "pages/ProgramCalendarPage",
+      "webHash": "71c759ccd3696404",
+      "kind": "no-visible-change",
+      "reason": "Only opens a goal on its review, which the iPhone does too (Route.goal startReview).",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "programs/ProgramDayPane",
+      "webHash": "ad6c86fed13f32bd",
+      "kind": "no-visible-change",
+      "reason": "The goals due, completed and review cards are on the iPhone (ProgramDayGoalCards.swift) and were compared side by side. The rest of the pane was not compared again, so it isn't stamped.",
+      "addedOn": "2026-12-29"
+    },
+    {
+      "component": "goalDetail/GoalReviewForm",
+      "webHash": "7631094d0e3c5420",
+      "kind": "no-visible-change",
+      "reason": "The missed-deadline question is on the iPhone and was compared side by side. Older differences remain, so it isn't stamped: the \"So far\" summary, attachments and the pill-shaped status buttons.",
       "addedOn": "2026-12-29"
     }
   ]

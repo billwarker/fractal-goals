@@ -9,7 +9,7 @@ from sqlalchemy.orm import selectinload
 from models import ActivityDefinition, ActivityInstance, Goal, Note, Program, Session, activity_goal_associations, activity_instance_goal_associations, goal_activity_group_associations, validate_root_goal
 from services.events import Event, Events, event_bus
 from services.goal_review_content import normalize_review_data, review_content
-from services.goal_review_rules import restart_review_cadence
+from services.goal_review_rules import restart_review_cadence, review_removed
 from services.note_carry_forward import CarryForwardError, carried_notes_for_session, set_carry_forward
 from services.note_contexts import validate_note_context
 from services.note_ownership import count_owned_notes
@@ -668,6 +668,7 @@ class NoteService:
         session_id = note.session_id
         activity_instance_id = note.activity_instance_id
         note.deleted_at = datetime.now(timezone.utc)
+        review_removed(self.db_session, root_id, context_id, note.note_kind)
         self.db_session.commit()
         logger.info("Deleted note %s", note_id)
         event_bus.emit(Event(
