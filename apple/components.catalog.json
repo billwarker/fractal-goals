@@ -9,7 +9,7 @@
     },
     "feature": {
       "covered": 178,
-      "missing": 54,
+      "missing": 55,
       "partial": 36,
       "web-only": 20
     },
@@ -5777,7 +5777,7 @@
         "contexts/TimezoneContext",
         "goals/GoalDueText"
       ],
-      "webHash": "63c5b38f86ab0f4e",
+      "webHash": "f886c78e3e5f6ff8",
       "native": "FractalUI/Goals/GoalsTreeView.swift#FlowTreeNode",
       "status": "partial",
       "verified": {
@@ -5787,8 +5787,8 @@
         "date": "2026-11-30"
       },
       "stateSummary": {
-        "total": 11,
-        "uncovered": 11
+        "total": 39,
+        "uncovered": 34
       },
       "enhancements": [],
       "deviations": [],
@@ -5809,7 +5809,7 @@
         "atoms/Typography",
         "common/ViewToggleTabs"
       ],
-      "webHash": "33324d48b52ad823",
+      "webHash": "e1b27123ceaf10eb",
       "native": "FractalUI/Goals/GoalsView.swift#GoalsOptionsBar",
       "status": "partial",
       "recipes": [
@@ -5822,8 +5822,8 @@
         "date": "2026-11-30"
       },
       "stateSummary": {
-        "total": 18,
-        "uncovered": 1
+        "total": 19,
+        "uncovered": 2
       },
       "stateDecisions": {
         "shows:includeMetricsOverlay": {
@@ -5891,12 +5891,31 @@
       "deviations": [],
       "webDebt": []
     },
+    "flowTree/RadialOrbitsOverlay": {
+      "web": "client/src/components/flowTree/RadialOrbitsOverlay.jsx",
+      "layer": "feature",
+      "usedBy": 0,
+      "imports": [
+        "contexts/GoalLevelsContext"
+      ],
+      "webHash": "719866a50cb15ffe",
+      "native": null,
+      "status": "missing",
+      "verified": null,
+      "stateSummary": {
+        "total": 0,
+        "uncovered": 0
+      },
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
     "flowTree/flowTreeEdges": {
       "web": "client/src/components/flowTree/flowTreeEdges.jsx",
       "layer": "feature",
       "usedBy": 0,
       "imports": [],
-      "webHash": "78d9264883ce464d",
+      "webHash": "72d8ad7f133c827e",
       "native": null,
       "coveredBy": "pages/FractalGoals",
       "status": "partial",

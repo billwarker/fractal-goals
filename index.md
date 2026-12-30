@@ -500,8 +500,8 @@ and focused cards stay rendered. No observer-driven unmounting or placeholder bu
 in scrolling. Background
 session refreshes retain the loaded list instead of replacing it with a loading screen.
 
-`flowTreeLayout.js` owns geometry. `useFlowTreeGraph` memoizes it by ordered topology,
-layout mode and viewport class, separately from callbacks, colors and evidence presentation.
+`flowTreeLayout.js` owns geometry (tree, hierarchy, and goal-level radial orbits with curved radial edges and circular sequence arcs). `useFlowTreeGraph` memoizes it by ordered topology,
+layout mode and viewport class, separately from callbacks, colors and evidence presentation; `FlowTree` layers optional semantic zoom, hover lineage spotlight, and `RadialOrbitsOverlay` over all view modes via `useFlowTreePreferences`.
 Optional surface widgets and the quick-session workspace load at their use boundaries.
 
 ### Notes and analytics

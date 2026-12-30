@@ -97,3 +97,55 @@
     stroke: var(--color-connection-line) !important;
     stroke-width: 1px !important;
 }
+
+/* Radial constellation orbits */
+.radial-orbits-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: visible;
+}
+
+.radial-orbit-ring {
+    fill: none;
+    stroke: var(--color-border);
+    stroke-width: 1px;
+    stroke-dasharray: 4 7;
+    opacity: 0.34;
+}
+
+.radial-orbit-label {
+    fill: var(--color-text-muted);
+    opacity: 0.55;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    user-select: none;
+}
+
+/* Hover lineage spotlight (all FlowTree view modes) */
+.react-flow__node.flowtree-spotlight-dimmed {
+    opacity: 0.16 !important;
+    transition: opacity 160ms ease;
+}
+
+.react-flow__node.flowtree-spotlight-active,
+.react-flow__node.flowtree-spotlight-hovered {
+    opacity: 1 !important;
+    z-index: 6 !important;
+    transition: opacity 160ms ease;
+}
+
+.react-flow__edge.flowtree-spotlight-edge-dimmed {
+    opacity: 0.08 !important;
+    transition: opacity 160ms ease;
+}
+
+.react-flow__edge.flowtree-spotlight-edge-active .react-flow__edge-path {
+    stroke-width: 2.5px !important;
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-text-primary) 35%, transparent));
+    transition: opacity 160ms ease, stroke-width 160ms ease;
+}

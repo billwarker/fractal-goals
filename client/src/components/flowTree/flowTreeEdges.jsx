@@ -6,9 +6,14 @@ function TreeCenterEdge({ data, style, className }) {
     const target = data?.targetCenter;
     if (!source || !target) return null;
 
+    const curve = data?.radialCurve;
+    const path = curve
+        ? `M ${source.x} ${source.y} C ${curve.cp1x} ${curve.cp1y}, ${curve.cp2x} ${curve.cp2y}, ${target.x} ${target.y}`
+        : `M ${source.x} ${source.y} L ${target.x} ${target.y}`;
+
     return (
         <BaseEdge
-            path={`M ${source.x} ${source.y} L ${target.x} ${target.y}`}
+            path={path}
             style={style}
             className={className}
         />
@@ -22,11 +27,49 @@ const badgeEdgeDistance = (box, ux, uy) => Math.min(
     uy ? box.halfHeight / Math.abs(uy) : Infinity,
 );
 
-/** A straight dashed arrow from one step's number badge to the next's, drawn beneath node text. */
+/** A dashed arrow from one step's number badge to the next's, straight in tree mode or curved along the orbit in radial mode. */
 function SequenceEdge({ data, style, className, markerEnd }) {
     const source = data?.sourceBox;
     const target = data?.targetBox;
     if (!source || !target) return null;
+
+    const orbitRadius = data?.radialOrbitRadius;
+    if (orbitRadius && orbitRadius > 0) {
+        const r1 = Math.hypot(source.x, source.y);
+        const r2 = Math.hypot(target.x, target.y);
+        const chordLen = Math.hypot(target.x - source.x, target.y - source.y);
+        if (r1 > 1 && r2 > 1 && chordLen > 1) {
+            const cross = (source.x * target.y) - (source.y * target.x);
+            const sweepFlag = cross >= 0 ? 1 : 0;
+            const sign = sweepFlag ? 1 : -1;
+
+            // Circle tangent at each badge so the arc flows continuously along the orbit with no bumps.
+            const sux = (-source.y / r1) * sign;
+            const suy = (source.x / r1) * sign;
+            const start = badgeEdgeDistance(source, sux, suy);
+            const startX = source.x + (sux * start);
+            const startY = source.y + (suy * start);
+
+            const tux = (-target.y / r2) * sign;
+            const tuy = (target.x / r2) * sign;
+            const end = badgeEdgeDistance(target, tux, tuy);
+            const endX = target.x - (tux * end);
+            const endY = target.y - (tuy * end);
+
+            const trimmedChord = Math.hypot(endX - startX, endY - startY);
+            const rArc = Math.max((r1 + r2) / 2, (trimmedChord / 2) + 0.5);
+
+            return (
+                <BaseEdge
+                    path={`M ${startX} ${startY} A ${rArc} ${rArc} 0 0 ${sweepFlag} ${endX} ${endY}`}
+                    style={style}
+                    className={className}
+                    markerEnd={markerEnd}
+                />
+            );
+        }
+    }
+
     const dx = target.x - source.x;
     const dy = target.y - source.y;
     const length = Math.hypot(dx, dy) || 1;

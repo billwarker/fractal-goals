@@ -90,6 +90,10 @@ export default function FlowTreeNode({ data }) {
     const isCompleted = data.completed || false;
     const isSmartGoal = data.isSmart || false;
     const isHierarchyLayout = data.layoutMode === 'hierarchy';
+    const isRadialLayout = data.layoutMode === 'radial';
+    const isRadialLeft = isRadialLayout && data.radialLabelAlign === 'left';
+    const isRadialRight = isRadialLayout && data.radialLabelAlign === 'right';
+    const isRadialCenter = isRadialLayout && data.radialLabelAlign === 'center';
     const goalForDisplay = data.goal || data.type;
     const completionChar = getLevelByName('Completed') || { icon: 'check' };
     const levelChar = { icon: getGoalIcon(goalForDisplay) };
@@ -111,7 +115,12 @@ export default function FlowTreeNode({ data }) {
         : { shape: config.icon, color: fillColor, secondaryColor: smartRingFillColor, isSmart: isSmartGoal, size: iconSize };
 
     return (
-        <div className={`${styles.nodeContainer} ${isHierarchyLayout ? styles.nodeContainerHierarchy : ''}`} data-has-evidence={data.hasEvidence ? 'true' : 'false'}>
+        <div
+            className={`${styles.nodeContainer} ${isHierarchyLayout ? styles.nodeContainerHierarchy : ''} ${isRadialLayout ? styles.nodeContainerRadial : ''} ${isRadialLeft ? styles.nodeContainerRadialLeft : ''} ${isRadialCenter ? styles.nodeContainerRadialCenter : ''}`}
+            data-has-evidence={data.hasEvidence ? 'true' : 'false'}
+            data-node-depth={String(data.nodeDepth ?? 0)}
+            data-radial-depth={isRadialLayout ? String(data.radialDepth ?? 0) : undefined}
+        >
             <div
                 className={styles.nodeCircleWrapper}
                 onClick={data.onClick}
@@ -148,9 +157,9 @@ export default function FlowTreeNode({ data }) {
                 />
             </div>
 
-            <div className={`${styles.nodeTextContainer} ${isHierarchyLayout ? styles.nodeTextContainerHierarchy : ''}`}>
+            <div className={`${styles.nodeTextContainer} ${isHierarchyLayout ? styles.nodeTextContainerHierarchy : ''} ${isRadialLayout ? styles.nodeTextContainerRadial : ''} ${isRadialLeft ? styles.nodeTextContainerRadialLeft : ''} ${isRadialRight ? styles.nodeTextContainerRadialRight : ''} ${isRadialCenter ? styles.nodeTextContainerRadialCenter : ''}`}>
                 <div
-                    className={`${styles.nodeLabel} ${isUltimate ? styles.nodeLabelUltimate : ''} ${data.label.length > 30 ? styles.nodeLabelLongText : ''} ${isHierarchyLayout ? styles.nodeLabelHierarchy : ''}`}
+                    className={`${styles.nodeLabel} ${isUltimate ? styles.nodeLabelUltimate : ''} ${data.label.length > 30 ? styles.nodeLabelLongText : ''} ${isHierarchyLayout ? styles.nodeLabelHierarchy : ''} ${isRadialLayout ? styles.nodeLabelRadial : ''}`}
                     style={{ color: isCompleted ? fillColor : 'var(--color-text-primary)' }}
                     onClick={data.onClick}
                 >

@@ -64,9 +64,12 @@ describe('FlowTreeOptionsPane surface controls', () => {
         />);
 
         expect(container.querySelector('.flowtree-options-pane')).toBeInTheDocument();
-        expect(container.querySelectorAll('.flowtree-options-check')).toHaveLength(4);
+        expect(container.querySelectorAll('.flowtree-options-check')).toHaveLength(6);
         expect(screen.getByLabelText('Fade inactive branches')).toBeInTheDocument();
+        expect(screen.getByLabelText('Semantic zoom')).toBeInTheDocument();
+        expect(screen.getByLabelText('Hover lineage spotlight')).toBeInTheDocument();
         expect(screen.getByLabelText('Show metrics overlay')).toBeInTheDocument();
+        expect(screen.queryByLabelText('Show level orbits')).not.toBeInTheDocument();
     });
 
     it('renders mutually exclusive active-program scope controls and colored context', () => {
@@ -227,6 +230,10 @@ describe('FlowTreeOptionsPane surface controls', () => {
         expect(screen.queryByLabelText('Show metrics overlay')).not.toBeInTheDocument();
         expect(screen.getByRole('radio', { name: 'Hierarchy' })).toHaveAttribute('aria-checked', 'true');
         expect(screen.getByRole('radio', { name: 'Tree' })).toHaveAttribute('aria-checked', 'false');
+        expect(screen.getByRole('radio', { name: 'Radial' })).toHaveAttribute('aria-checked', 'false');
+
+        fireEvent.click(screen.getByRole('radio', { name: 'Radial' }));
+        expect(onGoalsViewModeChange).toHaveBeenCalledWith('radial');
 
         fireEvent.click(screen.getByRole('radio', { name: 'Tree' }));
         expect(onGoalsViewModeChange).toHaveBeenCalledWith('tree');

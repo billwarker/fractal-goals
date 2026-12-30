@@ -18,6 +18,9 @@ const DEFAULT_VIEW_SETTINGS = Object.freeze({
     hideInactiveGoals: false,
     hideCompletedGoals: false,
     showMetricsOverlay: false,
+    semanticZoom: true,
+    hoverSpotlight: true,
+    showLevelOrbits: true,
 });
 
 function normalizeStoredPreferences(rawValue) {
@@ -30,7 +33,7 @@ function normalizeStoredPreferences(rawValue) {
     });
 
     return {
-        goalsViewMode: ['tree', 'hierarchy'].includes(parsed?.goalsViewMode) ? parsed.goalsViewMode : null,
+        goalsViewMode: ['tree', 'hierarchy', 'radial'].includes(parsed?.goalsViewMode) ? parsed.goalsViewMode : null,
         scopedProgramId: parsed?.scopedProgramId == null ? null : String(parsed.scopedProgramId),
         viewSettings,
     };

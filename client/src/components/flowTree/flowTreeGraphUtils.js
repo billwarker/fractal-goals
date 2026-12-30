@@ -1,5 +1,5 @@
-import { getLayoutedElements, getHierarchyLayoutedElements } from './flowTreeLayout';
-export { getLayoutedElements, getHierarchyLayoutedElements, FLOWTREE_LAYOUT_NODE_DIMENSIONS } from './flowTreeLayout';
+import { getLayoutedElements, getHierarchyLayoutedElements, getRadialLayoutedElements } from './flowTreeLayout';
+export { getLayoutedElements, getHierarchyLayoutedElements, getRadialLayoutedElements, FLOWTREE_LAYOUT_NODE_DIMENSIONS } from './flowTreeLayout';
 
 import { buildGraphMetricsFromSummary, getActiveLineageIds, getInactiveNodeIds } from '../../hooks/useFlowTreeMetrics';
 import { getValidChildTypes } from '../../utils/goalHelpers';
@@ -33,8 +33,11 @@ const SEQUENCE_BADGE_HEIGHT = 16;
 export const getSequenceBadgeBox = (node) => {
     const label = String(node.data?.sequencePosition ?? '');
     const width = Math.max(SEQUENCE_BADGE_HEIGHT, 8 + (label.length * 6));
+    const isRightSideBadge = node.data?.radialLabelAlign === 'left';
     return {
-        x: node.position.x - SEQUENCE_BADGE_GAP - (width / 2),
+        x: isRightSideBadge
+            ? node.position.x + TREE_ICON_SIZE + SEQUENCE_BADGE_GAP + (width / 2)
+            : node.position.x - SEQUENCE_BADGE_GAP - (width / 2),
         y: getTreeIconCenter(node).y,
         halfWidth: width / 2,
         halfHeight: SEQUENCE_BADGE_HEIGHT / 2,
@@ -67,6 +70,9 @@ export const DEFAULT_VIEW_SETTINGS = {
     fadeInactiveBranches: false,
     hideInactiveGoals: false,
     hideCompletedGoals: false,
+    semanticZoom: true,
+    hoverSpotlight: true,
+    showLevelOrbits: true,
 };
 
 export const convertTreeToFlow = (
@@ -250,10 +256,21 @@ export const buildGraphPresentation = ({
 
     const layout = geometry || (layoutMode === 'hierarchy'
         ? getHierarchyLayoutedElements(rawNodes, rawEdges, isMobile)
-        : getLayoutedElements(rawNodes, rawEdges, 'TB', isMobile));
+        : (layoutMode === 'radial'
+            ? getRadialLayoutedElements(rawNodes, rawEdges, isMobile)
+            : getLayoutedElements(rawNodes, rawEdges, 'TB', isMobile)));
     const positions = new Map(layout.nodes.map((node) => [node.id, node.position]));
+    const radialAlignById = new Map(layout.nodes.map((node) => [node.id, node.radialLabelAlign || null]));
+    const radialDepthById = new Map(layout.nodes.map((node) => [node.id, node.radialDepth ?? null]));
+    const radialPolarById = new Map(layout.nodes.map((node) => [node.id, node.radialPolar || null]));
     const edgeGeometry = new Map(layout.edges.map((edge) => [edge.id, edge]));
-    const layoutedNodes = rawNodes.map((node) => ({ ...node, position: positions.get(node.id) }));
+    const layoutedNodes = rawNodes.map((node) => ({
+        ...node,
+        position: positions.get(node.id),
+        radialLabelAlign: radialAlignById.get(node.id) || null,
+        radialDepth: radialDepthById.get(node.id),
+        radialPolar: radialPolarById.get(node.id) || null,
+    }));
     const layoutedEdges = rawEdges.map((edge) => ({ ...edge, type: edgeGeometry.get(edge.id)?.type || edge.type,
         className: [edge.className, layoutMode === 'hierarchy' ? 'hierarchy-edge' : ''].filter(Boolean).join(' ') }));
     const layoutedNodeById = new Map(layoutedNodes.map((node) => [node.id, node]));
@@ -279,11 +296,26 @@ export const buildGraphPresentation = ({
         }
     });
 
+    const hopDepthById = new Map();
+    const computeHopDepth = (nodeId) => {
+        if (hopDepthById.has(nodeId)) return hopDepthById.get(nodeId);
+        const parentId = treeMaps.parentById.get(nodeId);
+        const depth = parentId ? computeHopDepth(parentId) + 1 : 0;
+        hopDepthById.set(nodeId, depth);
+        return depth;
+    };
+
     const nodes = layoutedNodes.map((node) => {
         const style = nodeStyleMap.get(node.id);
+        const nodeDepth = layoutMode === 'radial'
+            ? (node.radialDepth ?? computeHopDepth(node.id))
+            : computeHopDepth(node.id);
         const data = {
             ...node.data,
             layoutMode,
+            radialLabelAlign: layoutMode === 'radial' ? (node.radialLabelAlign || 'right') : null,
+            radialDepth: layoutMode === 'radial' ? (node.radialDepth ?? 0) : null,
+            nodeDepth,
             hasEvidence: effectiveEvidenceGoalIds.has(node.id),
         };
         if (!style) return { ...node, data };
@@ -327,20 +359,53 @@ export const buildGraphPresentation = ({
             style.strokeWidth = 1;
         }
 
+        const usesTreeCenterEdges = layoutMode !== 'hierarchy';
+        const sourceCenter = layoutedNodeById.has(sourceId)
+            ? getTreeIconCenter(layoutedNodeById.get(sourceId))
+            : null;
+        const targetCenter = layoutedNodeById.has(targetId)
+            ? getTreeIconCenter(layoutedNodeById.get(targetId))
+            : null;
+
+        let radialCurve = null;
+        if (layoutMode === 'radial' && sourceCenter && targetCenter) {
+            const sourcePolar = layoutedNodeById.get(sourceId)?.radialPolar;
+            const targetPolar = layoutedNodeById.get(targetId)?.radialPolar;
+            if (sourcePolar && targetPolar) {
+                if (sourcePolar.radius > 0) {
+                    const rMid = (sourcePolar.radius + targetPolar.radius) / 2;
+                    radialCurve = {
+                        cp1x: rMid * Math.cos(sourcePolar.angle),
+                        cp1y: rMid * Math.sin(sourcePolar.angle),
+                        cp2x: rMid * Math.cos(targetPolar.angle),
+                        cp2y: rMid * Math.sin(targetPolar.angle),
+                    };
+                } else if (targetPolar.radius > 0) {
+                    // Gentle radial sweep from the root center that arrives straight along the target's spoke.
+                    const swirlAngle = targetPolar.angle - 0.18;
+                    const r1 = targetPolar.radius * 0.36;
+                    const r2 = targetPolar.radius * 0.72;
+                    radialCurve = {
+                        cp1x: r1 * Math.cos(swirlAngle),
+                        cp1y: r1 * Math.sin(swirlAngle),
+                        cp2x: r2 * Math.cos(targetPolar.angle),
+                        cp2y: r2 * Math.sin(targetPolar.angle),
+                    };
+                }
+            }
+        }
+
         const baseEdge = {
             ...edge,
-            type: layoutMode === 'tree' ? 'treeCenter' : edge.type,
+            type: usesTreeCenterEdges ? 'treeCenter' : edge.type,
             className: nextClassName,
             style,
-            data: layoutMode === 'tree'
+            data: usesTreeCenterEdges
                 ? {
                     ...(edge.data || {}),
-                    sourceCenter: layoutedNodeById.has(sourceId)
-                        ? getTreeIconCenter(layoutedNodeById.get(sourceId))
-                        : null,
-                    targetCenter: layoutedNodeById.has(targetId)
-                        ? getTreeIconCenter(layoutedNodeById.get(targetId))
-                        : null,
+                    sourceCenter,
+                    targetCenter,
+                    radialCurve,
                 }
                 : edge.data,
         };
@@ -367,12 +432,9 @@ export const buildGraphPresentation = ({
                 data: {
                     ...(edge.data || {}),
                     overlay: true,
-                    sourceCenter: layoutedNodeById.has(sourceId)
-                        ? getTreeIconCenter(layoutedNodeById.get(sourceId))
-                        : null,
-                    targetCenter: layoutedNodeById.has(targetId)
-                        ? getTreeIconCenter(layoutedNodeById.get(targetId))
-                        : null,
+                    sourceCenter,
+                    targetCenter,
+                    radialCurve,
                 },
             },
         ];
@@ -390,10 +452,12 @@ export const buildGraphPresentation = ({
         treeMaps.childrenById
     );
 
-    const sequenceArrows = layoutMode === 'tree' ? sequenceEdges.flatMap((edge) => {
+    const sequenceArrows = layoutMode !== 'hierarchy' ? sequenceEdges.flatMap((edge) => {
         const source = layoutedNodeById.get(edge.source);
         const target = layoutedNodeById.get(edge.target);
         if (!source || !target) return [];
+        const sourceWithData = { ...source, data: { ...source.data, radialLabelAlign: layoutMode === 'radial' ? (source.radialLabelAlign || 'right') : null } };
+        const targetWithData = { ...target, data: { ...target.data, radialLabelAlign: layoutMode === 'radial' ? (target.radialLabelAlign || 'right') : null } };
         return [{
             ...edge,
             // zIndex 0 keeps the arrow in the edge layer, beneath goal names and metadata.
@@ -402,8 +466,11 @@ export const buildGraphPresentation = ({
             markerEnd: { type: 'arrowclosed', color: 'var(--color-text-muted)', width: 14, height: 14 },
             data: {
                 ...edge.data,
-                sourceBox: getSequenceBadgeBox(source),
-                targetBox: getSequenceBadgeBox(target),
+                sourceBox: getSequenceBadgeBox(sourceWithData),
+                targetBox: getSequenceBadgeBox(targetWithData),
+                radialOrbitRadius: layoutMode === 'radial'
+                    ? (source.radialPolar?.radius || target.radialPolar?.radius || null)
+                    : null,
             },
         }];
     }) : [];
@@ -412,5 +479,6 @@ export const buildGraphPresentation = ({
         nodes,
         edges: [...baseEdges, ...sequenceArrows],
         metrics,
+        radialRings: layoutMode === 'radial' ? (layout.radialRings || []) : [],
     };
 };

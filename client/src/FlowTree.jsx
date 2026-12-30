@@ -17,6 +17,7 @@ import {
     getTopOverlayInset,
 } from './components/flowTree/flowTreeViewport';
 import FlowTreeNode from './components/flowTree/FlowTreeNode';
+import RadialOrbitsOverlay from './components/flowTree/RadialOrbitsOverlay';
 import { flowTreeEdgeTypes as edgeTypes } from './components/flowTree/flowTreeEdges';
 import { ACTIVE_GOAL_WINDOW_DAYS } from './hooks/useFlowTreeMetrics';
 import useFlowTreeGraph from './components/flowTree/useFlowTreeGraph';
@@ -38,13 +39,26 @@ function getGraphBounds(nodes, dimensions) {
     const bounds = nodes.reduce((acc, node) => {
         const width = node.width || dimensions.width;
         const height = node.height || dimensions.height;
-        // A sequence step's number badge sits left of its node, so fit the view to include it.
-        const minX = node.data?.sequencePosition != null
-            ? getSequenceBadgeBox(node).x - getSequenceBadgeBox(node).halfWidth
-            : node.position.x;
+        const radialAlign = node.data?.radialLabelAlign;
+        const badgeBox = node.data?.sequencePosition != null ? getSequenceBadgeBox(node) : null;
+        let minX = node.position.x;
+        let maxX = node.position.x + width;
+        let maxY = node.position.y + height;
+
+        if (radialAlign === 'left') {
+            minX = node.position.x - Math.max(width - 30, 0);
+            maxX = node.position.x + 30;
+        } else if (radialAlign === 'center') {
+            minX = node.position.x - (width / 2);
+            maxX = node.position.x + (width / 2);
+            maxY = node.position.y + height + 24;
+        }
+
+        if (badgeBox) {
+            minX = Math.min(minX, badgeBox.x - badgeBox.halfWidth);
+            maxX = Math.max(maxX, badgeBox.x + badgeBox.halfWidth);
+        }
         const minY = node.position.y;
-        const maxX = node.position.x + width;
-        const maxY = node.position.y + height;
 
         return {
             minX: Math.min(acc.minX, minX),
@@ -66,6 +80,12 @@ function getGraphBounds(nodes, dimensions) {
         height: Math.max(bounds.maxY - bounds.minY, 1),
     };
 }
+
+const getFlowZoomBucket = (zoom) => {
+    if (zoom < 0.36) return 'overview';
+    if (zoom < 0.62) return 'mid';
+    return 'detail';
+};
 
 const FlowTree = React.forwardRef(({
     treeData,
@@ -90,6 +110,8 @@ const FlowTree = React.forwardRef(({
 }, ref) => {
     const [rfInstance, setRfInstance] = useState(null);
     const [isVisible, setIsVisible] = useState(false);
+    const [flowViewport, setFlowViewport] = useState({ x: 0, y: 0, zoom: 1 });
+    const [hoveredNodeId, setHoveredNodeId] = useState(null);
     const processedScopeTransitionKeyRef = React.useRef(scopeTransitionKey);
     const pendingScopeTransitionKeyRef = React.useRef(null);
     const scopeRevealTimerRef = React.useRef(null);
@@ -105,7 +127,7 @@ const FlowTree = React.forwardRef(({
         }
     }), []);
 
-    const { nodes: graphNodes, edges: graphEdges, metrics: graphMetrics } = useFlowTreeGraph({
+    const { nodes: graphNodes, edges: graphEdges, metrics: graphMetrics, radialRings = [] } = useFlowTreeGraph({
         treeData, onNodeClick, onAddChild, selectedNodeId, viewSettings, evidenceGoalIds,
         metricsSummary, activities, activityGroups, programs, allowedGoalIds, focusGoalIds, isMobile, layoutMode,
     });
@@ -152,14 +174,16 @@ const prefersReducedMotion = () => (
         if (layoutMode !== 'hierarchy') {
             // Fit to getGraphBounds (not fitView) so sequence number badges left of a node stay in view.
             if (graphBounds && containerRect?.width && containerRect?.height) {
-                rfInstance.setViewport?.(getViewportForBounds(
+                const nextViewport = getViewportForBounds(
                     graphBounds,
                     containerRect.width,
                     containerRect.height,
                     isMobile ? 0.06 : 0.1,
                     isMobile ? 1.6 : 2,
                     isMobile ? 0.08 : 0.2
-                ), { duration: effectiveDuration });
+                );
+                setFlowViewport(nextViewport);
+                rfInstance.setViewport?.(nextViewport, { duration: effectiveDuration });
                 return true;
             }
             rfInstance.fitView({ padding: isMobile ? 0.08 : 0.2, duration: effectiveDuration });
@@ -175,6 +199,7 @@ const prefersReducedMotion = () => (
         );
 
         if (viewport) {
+            setFlowViewport(viewport);
             rfInstance.setViewport?.(viewport, { duration: effectiveDuration });
             if (isMobile) {
                 // The layout's node sizes don't match what phones draw (names wrap, labels are
@@ -187,7 +212,10 @@ const prefersReducedMotion = () => (
                         viewport: rfInstance.getViewport?.() || viewport,
                         insets: { top: getTopOverlayInset(container) + 12, right: 16, bottom: 24, left: 16 },
                     });
-                    if (next) rfInstance.setViewport?.(next, { duration: 0 });
+                    if (next) {
+                        setFlowViewport(next);
+                        rfInstance.setViewport?.(next, { duration: 0 });
+                    }
                 }));
             }
             return true;
@@ -269,6 +297,7 @@ const prefersReducedMotion = () => (
                     isMobile ? 1.6 : 2,
                     isMobile ? 0.08 : 0.2
                 );
+                setFlowViewport(viewport);
                 rfInstance.setViewport?.(viewport, { duration: 0 });
             } else if (rfInstance && nodes.length > 0) {
                 rfInstance.fitView({ padding: isMobile ? 0.08 : 0.2, duration: 0 });
@@ -284,7 +313,7 @@ const prefersReducedMotion = () => (
     }, [graphNodeSignature, isMobile, layoutMode, nodes, renderedNodeSignature, rfInstance, scopeTransitionKey, setInitialViewport]);
 
     useEffect(() => {
-        if (rfInstance && nodes.length > 0 && isVisible) {
+        if (rfInstance && graphNodeSignature && isVisible) {
             if (skipNextVisibleFitViewRef.current) {
                 skipNextVisibleFitViewRef.current = false;
                 return undefined;
@@ -295,7 +324,7 @@ const prefersReducedMotion = () => (
             return () => cancelAnimationFrame(frameId);
         }
         return undefined;
-    }, [nodes, rfInstance, isVisible, setInitialViewport]);
+    }, [graphNodeSignature, rfInstance, isVisible, setInitialViewport]);
 
     useEffect(() => {
         if (rfInstance) {
@@ -342,16 +371,108 @@ const prefersReducedMotion = () => (
         });
     }, [isMobile, nodes, rfInstance, zoomTargetNodeId]);
 
+    const semanticZoomEnabled = viewSettings?.semanticZoom !== false;
+    const hoverSpotlightEnabled = viewSettings?.hoverSpotlight !== false;
+    const showLevelOrbitsEnabled = viewSettings?.showLevelOrbits !== false;
+
+    const lineageSpotlightIds = useMemo(() => {
+        if (!hoverSpotlightEnabled || !hoveredNodeId) return null;
+        const parentById = new Map();
+        const childrenById = new Map();
+        edges.forEach((edge) => {
+            if (edge.data?.overlay || edge.data?.sequence) return;
+            parentById.set(edge.target, edge.source);
+            if (!childrenById.has(edge.source)) childrenById.set(edge.source, []);
+            childrenById.get(edge.source).push(edge.target);
+        });
+
+        const spotlight = new Set([hoveredNodeId]);
+        let cursor = parentById.get(hoveredNodeId);
+        while (cursor && !spotlight.has(cursor)) {
+            spotlight.add(cursor);
+            cursor = parentById.get(cursor);
+        }
+        const queue = [hoveredNodeId];
+        while (queue.length > 0) {
+            const current = queue.shift();
+            (childrenById.get(current) || []).forEach((childId) => {
+                if (!spotlight.has(childId)) {
+                    spotlight.add(childId);
+                    queue.push(childId);
+                }
+            });
+        }
+        return spotlight;
+    }, [edges, hoverSpotlightEnabled, hoveredNodeId]);
+
+    const displayNodes = useMemo(() => {
+        if (!lineageSpotlightIds) return nodes;
+        return nodes.map((node) => {
+            const isSpotlight = lineageSpotlightIds.has(node.id);
+            const isHovered = node.id === hoveredNodeId;
+            const spotlightClass = isSpotlight
+                ? (isHovered ? 'flowtree-spotlight-hovered' : 'flowtree-spotlight-active')
+                : 'flowtree-spotlight-dimmed';
+            return {
+                ...node,
+                className: [node.className, spotlightClass].filter(Boolean).join(' '),
+            };
+        });
+    }, [hoveredNodeId, lineageSpotlightIds, nodes]);
+
+    const displayEdges = useMemo(() => {
+        if (!lineageSpotlightIds) return edges;
+        return edges.map((edge) => {
+            const isSpotlight = lineageSpotlightIds.has(edge.source)
+                && lineageSpotlightIds.has(edge.target);
+            const spotlightClass = isSpotlight
+                ? 'flowtree-spotlight-edge-active'
+                : 'flowtree-spotlight-edge-dimmed';
+            return {
+                ...edge,
+                className: [edge.className, spotlightClass].filter(Boolean).join(' '),
+            };
+        });
+    }, [edges, lineageSpotlightIds]);
+
+    const handleMove = useCallback((_, nextViewport) => {
+        if (nextViewport) {
+            setFlowViewport(nextViewport);
+        }
+    }, []);
+
+    const handleNodeMouseEnter = useCallback((_, node) => {
+        if (hoverSpotlightEnabled && node?.id) {
+            setHoveredNodeId(node.id);
+        }
+    }, [hoverSpotlightEnabled]);
+
+    const handleNodeMouseLeave = useCallback(() => {
+        if (hoverSpotlightEnabled) {
+            setHoveredNodeId(null);
+        }
+    }, [hoverSpotlightEnabled]);
+
+    const flowZoomBucket = semanticZoomEnabled ? getFlowZoomBucket(flowViewport.zoom) : undefined;
+
     return (
         <div
             ref={flowTreeContainerRef}
             className={`${styles.flowTreeContainer} ${isVisible ? styles.flowTreeVisible : styles.flowTreeHidden}`}
+            data-layout-mode={layoutMode}
+            data-flow-zoom={flowZoomBucket}
         >
+            {layoutMode === 'radial' && showLevelOrbitsEnabled && (
+                <RadialOrbitsOverlay rings={radialRings} viewport={flowViewport} />
+            )}
             <ReactFlow
-                nodes={nodes}
-                edges={edges}
+                nodes={displayNodes}
+                edges={displayEdges}
                 onNodesChange={onNodesChange}
                 onEdgesChange={onEdgesChange}
+                onMove={handleMove}
+                onNodeMouseEnter={handleNodeMouseEnter}
+                onNodeMouseLeave={handleNodeMouseLeave}
                 nodeTypes={nodeTypes}
                 edgeTypes={edgeTypes}
                 onInit={handleReactFlowInit}

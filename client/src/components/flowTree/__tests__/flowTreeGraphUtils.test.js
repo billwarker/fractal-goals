@@ -399,6 +399,122 @@ describe('buildGraphPresentation', () => {
         expect(child.position.y).toBeGreaterThan(parent.position.y);
         expect(graph.edges.every((edge) => edge.type === 'step')).toBe(true);
     });
+
+    it('lays out radial view on concentric rings around the root with treeCenter edges', () => {
+        const treeData = {
+            id: 'root-1',
+            name: 'Root Goal',
+            type: 'UltimateGoal',
+            children: [
+                {
+                    id: 'branch-1',
+                    name: 'Branch 1',
+                    type: 'LongTermGoal',
+                    children: [
+                        { id: 'leaf-1', name: 'Leaf 1', type: 'MidTermGoal', children: [] },
+                        { id: 'leaf-2', name: 'Leaf 2', type: 'MidTermGoal', children: [] },
+                    ],
+                },
+                {
+                    id: 'branch-2',
+                    name: 'Branch 2',
+                    type: 'LongTermGoal',
+                    children: [
+                        { id: 'leaf-3', name: 'Leaf 3', type: 'MidTermGoal', children: [] },
+                    ],
+                },
+            ],
+        };
+
+        const graph = buildGraphPresentation({
+            treeData,
+            onNodeClick: () => {},
+            onAddChild: () => {},
+            selectedNodeId: null,
+            completedGoalColor: '#FFD700',
+            viewSettings: {},
+            activities: [],
+            activityGroups: [],
+            programs: [],
+            isMobile: false,
+            layoutMode: 'radial',
+        });
+
+        const byId = new Map(graph.nodes.map((node) => [node.id, node]));
+        const centerOf = (node) => ({ x: node.position.x + 15, y: node.position.y + 15 });
+        const rootCenter = centerOf(byId.get('root-1'));
+        const distFromRoot = (id) => {
+            const c = centerOf(byId.get(id));
+            return Math.hypot(c.x - rootCenter.x, c.y - rootCenter.y);
+        };
+
+        expect(byId.get('root-1').data.radialLabelAlign).toBe('center');
+        expect(distFromRoot('branch-1')).toBeGreaterThan(0);
+        expect(distFromRoot('branch-1')).toBeCloseTo(distFromRoot('branch-2'), 3);
+        expect(distFromRoot('leaf-1')).toBeGreaterThan(distFromRoot('branch-1'));
+        expect(distFromRoot('leaf-1')).toBeCloseTo(distFromRoot('leaf-3'), 3);
+        expect(graph.edges.every((edge) => edge.type === 'treeCenter')).toBe(true);
+        expect(graph.radialRings).toHaveLength(2);
+        const branchToLeafEdge = graph.edges.find((edge) => edge.source === 'branch-1' && edge.target === 'leaf-1');
+        expect(branchToLeafEdge.data.radialCurve).toBeTruthy();
+        const rootToBranchEdge = graph.edges.find((edge) => edge.source === 'root-1' && edge.target === 'branch-1');
+        expect(rootToBranchEdge.data.radialCurve).toBeTruthy();
+    });
+
+    it('pins skipped-level goals to their true goal-level orbit in radial mode', () => {
+        const treeData = {
+            id: 'root-1',
+            name: 'Ultimate',
+            type: 'UltimateGoal',
+            children: [
+                {
+                    id: 'long-1',
+                    name: 'Long',
+                    type: 'LongTermGoal',
+                    children: [
+                        {
+                            id: 'mid-1',
+                            name: 'Mid',
+                            type: 'MidTermGoal',
+                            children: [
+                                { id: 'short-normal', name: 'Short Normal', type: 'ShortTermGoal', children: [] },
+                            ],
+                        },
+                    ],
+                },
+                {
+                    id: 'short-skipped',
+                    name: 'Short Skipped',
+                    type: 'ShortTermGoal',
+                    children: [],
+                },
+            ],
+        };
+
+        const graph = buildGraphPresentation({
+            treeData,
+            onNodeClick: () => {},
+            onAddChild: () => {},
+            selectedNodeId: null,
+            completedGoalColor: '#FFD700',
+            viewSettings: {},
+            activities: [],
+            activityGroups: [],
+            programs: [],
+            isMobile: false,
+            layoutMode: 'radial',
+        });
+
+        const byId = new Map(graph.nodes.map((node) => [node.id, node]));
+        const distFromRoot = (id) => {
+            const node = byId.get(id);
+            return Math.hypot((node.position.x + 15), (node.position.y + 15));
+        };
+
+        expect(distFromRoot('short-skipped')).toBeCloseTo(distFromRoot('short-normal'), 3);
+        expect(distFromRoot('short-skipped')).toBeGreaterThan(distFromRoot('mid-1'));
+        expect(byId.get('short-skipped').data.radialDepth).toBe(3);
+    });
 });
 
 describe('getLayoutedElements sibling order', () => {

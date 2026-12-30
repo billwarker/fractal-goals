@@ -97,6 +97,51 @@
     margin-left: 0;
 }
 
+.nodeContainerRadialLeft .sequenceStepNumber {
+    right: auto;
+    left: calc(100% + 6px);
+}
+
+.nodeTextContainerRadial {
+    box-sizing: border-box;
+    width: max-content;
+    max-width: 210px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--color-bg-primary) 82%, transparent);
+}
+
+.nodeTextContainerRadialLeft {
+    position: absolute;
+    right: calc(100% + var(--spacing-md));
+    top: 50%;
+    transform: translateY(-50%);
+    margin-left: 0;
+    align-items: flex-end;
+    text-align: right;
+}
+
+.nodeTextContainerRadialRight {
+    position: absolute;
+    left: calc(100% + var(--spacing-md));
+    top: 50%;
+    transform: translateY(-50%);
+    margin-left: 0;
+    align-items: flex-start;
+    text-align: left;
+}
+
+.nodeTextContainerRadialCenter {
+    position: absolute;
+    top: calc(100% + var(--spacing-xs));
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 280px;
+    margin-left: 0;
+    align-items: center;
+    text-align: center;
+}
+
 .nodeLabel {
     color: var(--color-text-primary);
     font-size: var(--font-size-md);
@@ -116,6 +161,54 @@
 
 .nodeLabelLongText {
     white-space: normal;
+}
+
+.nodeLabelRadial {
+    white-space: normal;
+    max-width: 100%;
+    overflow-wrap: break-word;
+}
+
+/* Semantic zoom (all FlowTree view modes): fade micro-metadata without changing node dimensions */
+.nodeContainer .timingContainer,
+.nodeContainer .addChildButton,
+.nodeContainer .completedDateLabel {
+    transition: opacity 140ms ease;
+}
+
+:global([data-flow-zoom="mid"]) .nodeContainer .timingContainer,
+:global([data-flow-zoom="mid"]) .nodeContainer .addChildButton,
+:global([data-flow-zoom="mid"]) .nodeContainer .completedDateLabel,
+:global([data-flow-zoom="overview"]) .nodeContainer .timingContainer,
+:global([data-flow-zoom="overview"]) .nodeContainer .addChildButton,
+:global([data-flow-zoom="overview"]) .nodeContainer .completedDateLabel {
+    opacity: 0;
+    pointer-events: none;
+}
+
+:global([data-flow-zoom="overview"]) .nodeContainer[data-node-depth="2"] .nodeTextContainer,
+:global([data-flow-zoom="overview"]) .nodeContainer[data-node-depth="3"] .nodeTextContainer,
+:global([data-flow-zoom="overview"]) .nodeContainer[data-node-depth="4"] .nodeTextContainer {
+    opacity: 0.62;
+    transition: opacity 160ms ease;
+}
+
+:global([data-flow-zoom="overview"]) :global(.flowtree-spotlight-active) .nodeContainer .nodeTextContainer,
+:global([data-flow-zoom="overview"]) :global(.flowtree-spotlight-hovered) .nodeContainer .nodeTextContainer,
+:global([data-flow-zoom="overview"]) .nodeContainer:hover .nodeTextContainer {
+    opacity: 1;
+}
+
+:global([data-flow-zoom="mid"]) :global(.flowtree-spotlight-hovered) .nodeContainer .timingContainer,
+:global([data-flow-zoom="mid"]) :global(.flowtree-spotlight-hovered) .nodeContainer .completedDateLabel,
+:global([data-flow-zoom="mid"]) .nodeContainer:hover .timingContainer,
+:global([data-flow-zoom="mid"]) .nodeContainer:hover .completedDateLabel,
+:global([data-flow-zoom="overview"]) :global(.flowtree-spotlight-hovered) .nodeContainer .timingContainer,
+:global([data-flow-zoom="overview"]) :global(.flowtree-spotlight-hovered) .nodeContainer .completedDateLabel,
+:global([data-flow-zoom="overview"]) .nodeContainer:hover .timingContainer,
+:global([data-flow-zoom="overview"]) .nodeContainer:hover .completedDateLabel {
+    opacity: 1;
+    pointer-events: auto;
 }
 
 .nodeLabelHierarchy {
