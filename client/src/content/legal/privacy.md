@@ -1,6 +1,6 @@
 <!--
-version: 1.4
-effective: 2026-11-22
+version: 1.5
+effective: 2026-12-30
 -->
 
 # Privacy Policy
@@ -55,6 +55,8 @@ When you create an account, we store:
 - a **cryptographic hash of your password** — we never store, log, or have any means of
   reading your actual password
 - your **membership tier** and any account-specific resource limits
+- if you subscribe to the Paid plan, your **subscription's status**, billing interval, renewal
+  or end date, and the identifiers Stripe gives you and your subscription
 - your **account preferences** — interface settings such as theme, timezone selection, and
   goal display colours
 - **security metadata** — the time of your last sign-in, a count of consecutive failed
@@ -196,6 +198,7 @@ useful plain summary regardless of where you live.
 | Providing the Service — storing and displaying your goals, sessions, and notes | Account information, content you create | Performance of a contract |
 | Authenticating you and keeping your account secure | Account information, security metadata | Performance of a contract; legitimate interests |
 | Preventing abuse, fraud, and automated attacks | Security metadata, transient infrastructure logs | Legitimate interests |
+| Selling, renewing, and cancelling paid subscriptions | Email address, account identifier, subscription information | Performance of a contract; legal obligation |
 | Sending transactional and security emails | Email address, delivery records | Performance of a contract; legitimate interests |
 | Understanding product usage to improve the Service | Usage information (signed-in and public website events) | Legitimate interests |
 | Managing private beta access | Beta signup information | Consent; legitimate interests |
@@ -243,6 +246,7 @@ service and configuration, as described below.
 | **Google Cloud Platform** | Hosts the application and its infrastructure | United States (`us-east1`) |
 | **Supabase** | Provides the managed PostgreSQL database storing your account and content | United States |
 | **Resend** | Delivers transactional and security emails | United States |
+| **Stripe** | Sells and manages paid subscriptions, under the name Link (see [Section 11](#11-payments)). Involved only if you start a checkout | United States and other countries where Stripe operates |
 | **Google BigQuery** | Internal analytics warehouse (see [Section 6](#6-internal-analytics)) | United States |
 | **OpenAI API** | Optional embedded assistant; receives the user's message, bounded fractal context requested by the assistant, and proposal/tool results | Determined by the configured API project and data controls |
 | **Anthropic API** | Optional embedded assistant; receives the user's message, bounded fractal context requested by the assistant, and proposal/tool results | Determined by the configured API account and data controls |
@@ -329,6 +333,7 @@ required. You can delete them through your browser at any time; doing so signs y
 | Signed-in usage and reliability events | Up to 180 days in our live database (usually 35) |
 | Public website visit events | Up to 90 days in our live database (usually 35) |
 | Internal analytics records | 24 months, including the analytics copy of the usage and website events above (website events carry no identifier) |
+| Subscription information | For as long as your account exists. Stripe keeps its own payment records for as long as the law requires |
 | Activity history within your fractals | For as long as your account exists, or until you clear it |
 | Password reset tokens | Expire after 60 minutes; records purged after 30 days |
 | Email delivery and notification records | 24 months |
@@ -400,7 +405,7 @@ advertising profiles, and we have no advertising relationships of any kind.
 
 In the twelve months preceding the effective date of this policy, we have collected the
 categories of information described in [Section 2](#2-information-we-collect): identifiers
-(username, email), account and commercial information (membership tier), internet activity
+(username, email), account and commercial information (membership tier and subscription information), internet activity
 (the six usage events), and user-generated content. Sources, purposes, and disclosures are
 described in Sections 2, 3, and 5.
 
@@ -417,12 +422,20 @@ requests with written proof of authorisation.
 
 ## 11. Payments
 
-**Fractal Goals is currently free.** There is no payment processing, no billing system, and
-**we do not collect or store payment card details, bank information, or billing addresses.**
+The Free plan involves no payment and shares nothing with a payment provider.
 
-If we introduce paid plans, payments will be handled by a specialist payment processor that
-receives your payment details directly. We will update this policy and notify you before any
-such change takes effect.
+If you choose to buy the Paid plan, checkout happens on a page run by **Stripe**, which sells the
+subscription to you as merchant of record under the name **Link**. When you start a checkout we
+send Stripe your **email address** and an **internal account identifier**. You give your payment
+details and billing address directly to Stripe: **we do not receive or store your full card
+number or bank details.** Stripe tells us your subscription's status, billing interval, and
+dates, and we can see your payment history and the billing details you gave in our Stripe
+account, for support and accounting.
+
+Stripe uses this information under its own
+[privacy policy](https://stripe.com/privacy), including to collect tax, prevent fraud, and meet
+its legal obligations. When your account is permanently deleted we delete your customer record
+at Stripe; Stripe may keep payment records that the law requires.
 
 ---
 

@@ -1,6 +1,6 @@
 <!--
-version: 1.1
-effective: 2026-11-17
+version: 1.2
+effective: 2026-12-30
 -->
 
 # Terms of Service
@@ -251,39 +251,43 @@ We may prevent new data from being created while an account is over quota.
 
 ## 8. Fees and subscriptions
 
-### 8.1 Currently free
+### 8.1 Free and Paid
 
-**The Service is currently provided free of charge during the private beta.** There is no
-payment obligation, and no payment method is required.
+**The Free plan costs nothing and needs no payment method.** The Paid plan is an optional
+subscription with higher limits. **We will never charge you without your express prior agreement
+to a specific plan and price.**
 
-### 8.2 Future paid plans
+### 8.2 Paid subscriptions
 
-We may introduce paid plans in future. If we do, the following applies, and **we will give you
-at least 30 days' notice before any charge**, and will never charge you without your express
-prior agreement to a specific plan and price.
-
-- **Pricing** will be published before purchase. Prices are exclusive of applicable taxes,
-  which will be added where required.
-- **Subscriptions renew automatically** for successive periods unless cancelled before the end
-  of the current period.
-- **Cancellation** takes effect at the end of the current paid period. You keep access until
-  then.
+- **Pricing** and limits are shown in **Settings → Account** on the web before you buy. Prices
+  exclude taxes, which are added at checkout where required. Checkout may show the price converted to
+  your local currency.
+- **Subscriptions renew automatically** each month or year, whichever you chose, unless
+  cancelled before the end of the current period.
+- **Cancellation** is available at any time from **Settings → Account** on the web and takes
+  effect at the end of the current paid period. You keep Paid access until then. Asking us to delete your
+  account also stops renewal.
+- **When a subscription ends**, your account returns to the Free plan. Nothing you created is
+  deleted, but you cannot add more of anything that is over the Free plan's limits.
 - **Price changes** to an existing subscription take effect only at the next renewal, with at
   least **30 days' notice**. If you do not accept, you may cancel before renewal.
 - **Refunds** are not generally offered for partial periods, except where required by law.
   Where you have a statutory right of withdrawal or cancellation — including consumer rights
   under EU, UK, and Canadian law — **those rights are not affected by this section.**
-- **Non-payment** may result in suspension or downgrade after notice and a reasonable
+- **If we discontinue the Service** during a period you have paid for, we will refund the unused
+  part.
+- **Non-payment** may result in a return to the Free plan after notice and a reasonable
   opportunity to correct the problem.
-- **Payments** will be processed by a specialist payment provider. We do not receive or store
-  your full payment card details.
+- **Payments** are handled by Stripe, which sells the subscription as merchant of record under
+  the name **Link**. Your receipts and bank statement name Link, and the payment terms shown at
+  checkout apply to the payment. Link also answers payment questions and may issue refunds
+  itself. We do not receive or store your full payment card details.
 
 ### 8.3 Existing beta accounts
 
-If we introduce paid plans, we will give beta participants **clear advance notice** of what
-happens to their account, including any free or discounted access and how to export their data
-if they choose not to continue. **We will not convert a free account into a paid one
-automatically.**
+Accounts created before paid plans were introduced keep the plan and limits they had. **We will
+not convert a free account into a paid one automatically.** Any later reduction of those limits
+is subject to the notice in Section 7.
 
 ---
 
@@ -405,15 +409,15 @@ whether or not we were advised of the possibility, and regardless of the legal t
 **14.2 Liability cap.** Our total aggregate liability arising out of or relating to these
 Terms or the Service, for all claims combined, will not exceed the greater of:
 
-- **the total amount you paid us in the 12 months** before the event giving rise to the
+- **the total amount you paid for the Service in the 12 months** before the event giving rise to the
   claim; or
 - **CAD $100**.
 
-Because the Service is currently free, the effective cap is **CAD $100**.
+If you have only used the Free plan, the cap is therefore **CAD $100**.
 
 **14.3 Basis of the bargain.** These limitations are a fundamental part of the agreement
-between us and reflect the fact that the Service is provided free of charge and in beta. We
-would not be able to offer it on these terms without them.
+between us and reflect the Service's price and the fact that it is in beta. We would not be
+able to offer it on these terms without them.
 
 **14.4 Rights that cannot be excluded.** **Nothing in this section excludes or limits our
 liability for**:
