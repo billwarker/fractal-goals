@@ -30,6 +30,7 @@ from models import (
 from services.app_settings import (
     ANALYTICS_EXPORT_STATE_KEY,
     DATA_RETENTION_STATE_KEY,
+    DATABASE_BACKUP_STATE_KEY,
     TELEMETRY_RETENTION_KEY,
     get_app_setting,
     set_app_setting,
@@ -133,12 +134,13 @@ class AdminUsageService:
             "export": export,
             "jobs": {
                 "export": {"last_run_at": export["last_run_at"], "last_success_at": export["last_success_at"]},
-                "retention": self._retention_job_state(),
+                "retention": self._job_state(DATA_RETENTION_STATE_KEY),
+                "backup": self._job_state(DATABASE_BACKUP_STATE_KEY),
             },
         }, None, 200
 
-    def _retention_job_state(self):
-        stored = get_app_setting(self.db_session, DATA_RETENTION_STATE_KEY, None)
+    def _job_state(self, key):
+        stored = get_app_setting(self.db_session, key, None)
         if not isinstance(stored, dict):
             return {"last_run_at": None, "last_success_at": None}
         return {"last_run_at": stored.get("last_run_at"), "last_success_at": stored.get("last_success_at")}
