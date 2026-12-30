@@ -351,7 +351,8 @@ public final class NotesModel {
 }
 
 /// GoalNotesView's choice of notes (services/goal_note_read_model.py `filter_goal_notes`): the goal's own
-/// notes, and notes on activity instances of its activities or linked to it; with its children's too.
+/// notes, notes on its activities since the linking goal was created, and notes on activity instances
+/// linked to it by hand; with its children's too.
 public struct GoalNoteScope: Equatable, Sendable {
     public var goalId: String
     public var includeGoalNotes = true
@@ -363,7 +364,7 @@ public struct GoalNoteScope: Equatable, Sendable {
     func filter(_ notes: [JSONValue], sources: NoteDisplaySources, groups: [JSONValue]) -> [JSONValue] {
         let links = GoalActivityLinks(goals: sources.goals, activities: sources.activities, groups: groups)
         let goalIds = includeDescendants ? links.subtree(goalId) : [goalId]
-        let activityIds = goalIds.reduce(into: Set<String>()) { $0.formUnion(links.effectiveActivities(of: $1)) }
+        let starts = links.activityStarts(of: goalIds)
         let instances = sources.sessions.values.flatMap { $0["activity_instances"]?.array ?? [] }
         let instanceById = Dictionary(instances.compactMap { instance in instance["id"]?.string.map { ($0, instance) } },
                                       uniquingKeysWith: { first, _ in first })
@@ -375,8 +376,9 @@ public struct GoalNoteScope: Equatable, Sendable {
                 guard includeActivityNotes else { return false }
                 if goalIds.contains(note["goal_id"]?.string ?? "") { return true }
                 guard let instance = note["activity_instance_id"]?.string.flatMap({ instanceById[$0] }) else { return false }
-                return activityIds.contains(instance["activity_definition_id"]?.string ?? "")
-                    || (instance["associated_goal_ids"]?.array ?? []).contains { goalIds.contains($0.string ?? "") }
+                if let start = starts[instance["activity_definition_id"]?.string ?? ""],
+                   (note["created_at"]?.string.flatMap(SessionCardContent.parseDate) ?? .distantFuture) >= start { return true }
+                return (instance["associated_goal_ids"]?.array ?? []).contains { goalIds.contains($0.string ?? "") }
             default:
                 return false
             }

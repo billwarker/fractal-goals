@@ -4336,16 +4336,6 @@
                 }
             }
         ],
-        "./services/note_service.py": [
-            {
-                "code": "reportPossiblyUnboundVariable",
-                "range": {
-                    "startColumn": 16,
-                    "endColumn": 39,
-                    "lineCount": 1
-                }
-            }
-        ],
         "./services/page_surface_service.py": [
             {
                 "code": "reportReturnType",
