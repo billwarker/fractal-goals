@@ -17,7 +17,9 @@ from config import Config
 from tests.conftest import session_headers_for
 from models import AppSetting, User
 from services import billing_service
+from services.admin_service import AdminService
 from services.billing_service import BillingService
+from services.quota_service import QuotaService
 from services.user_service import UserService
 
 SECRET = 'whsec_test'
@@ -483,3 +485,28 @@ def test_stripe_follows_a_changed_email(db_session, fake_stripe, customer):
     assert fake_stripe.calls == [('customer.update', CUSTOMER, {'email': 'new@example.com'})]
     fake_stripe.failure = stripe.APIConnectionError('down')
     assert UserService(db_session).update_email(customer.id, {**data, 'email': 'newer@example.com'})[1] is None
+
+
+# ----- What the clients and admins read -----
+
+def test_the_plan_says_what_paid_allows(authed_client, fake_stripe):
+    limits = authed_client.get('/api/billing').get_json()['paid_limits']
+    assert limits['fractals'] == 10
+    assert 'storage' not in limits
+
+
+def test_reaching_a_limit_is_coded_so_clients_can_offer_paid(db_session, test_user):
+    quotas = QuotaService(db_session)
+    _, error, status = quotas.check_available(test_user.id, 'fractals', 100)
+    assert (status, error['code'], error['resource'], error['limit']) == (403, 'quota_reached', 'fractals', 1)
+    _, error, _ = quotas.check_storage_available(test_user.id, 10 ** 12)
+    assert (error['code'], error['resource']) == ('quota_reached', 'storage')
+
+
+@pytest.mark.parametrize('key, page', [('rk_test_1', 'test/customers'), ('sk_live_1', 'customers')])
+def test_admins_see_the_subscription_and_its_stripe_page(client, fake_stripe, db_session, customer, monkeypatch, key, page):
+    fake_stripe.subscriptions = [subscription()]
+    send(client)
+    monkeypatch.setattr(Config, 'STRIPE_SECRET_KEY', key)
+    shown = AdminService(db_session).serialize_admin_user(reload(db_session, customer))['subscription']
+    assert (shown['status'], shown['stripe_url']) == ('active', f'https://dashboard.stripe.com/{page}/{CUSTOMER}')

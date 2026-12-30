@@ -103,13 +103,27 @@ class BillingService:
                 {"interval": interval, "amount": amount, "currency": PAID_PRICE_CURRENCY}
                 for interval, amount in PAID_PRICES.items()
             ],
-            "subscription": {
-                "status": user.subscription_status or "none",
-                "interval": user.subscription_interval,
-                "period_end": format_utc(user.subscription_period_end),
-                "ends_at": format_utc(user.subscription_ends_at),
-            },
+            "paid_limits": QuotaService(self.db_session).get_tier_default_limits()[TIER_PAID],
+            "subscription": self.subscription_summary(user),
         }, None, 200
+
+    @staticmethod
+    def subscription_summary(user: User) -> JsonDict:
+        return {
+            "status": user.subscription_status or "none",
+            "interval": user.subscription_interval,
+            "period_end": format_utc(user.subscription_period_end),
+            "ends_at": format_utc(user.subscription_ends_at),
+        }
+
+    @staticmethod
+    def dashboard_url(user: User) -> str | None:
+        """The customer's page in Stripe, for admins."""
+        if not user.stripe_customer_id:
+            return None
+        # Restricted and secret keys both name their mode: rk_test_…, sk_live_….
+        mode = "" if "_live_" in (config.STRIPE_SECRET_KEY or "") else "test/"
+        return f"https://dashboard.stripe.com/{mode}customers/{user.stripe_customer_id}"
 
     def _purchase_block(self, user: User) -> tuple[JsonDict, int] | None:
         """Why this account can't start a subscription, as (error, status), or None if it can."""

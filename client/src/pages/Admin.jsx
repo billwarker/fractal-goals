@@ -4,6 +4,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { ACCOUNT_TIERS, DEFAULT_ACCOUNT_TIER } from '../constants/accountTiers';
 import BetaSignupsPanel from '../components/admin/BetaSignupsPanel';
 import LiveDemoPanel from '../components/admin/LiveDemoPanel';
+import SubscriptionStatus from '../components/admin/SubscriptionStatus';
 import TierQuotasPanel from '../components/admin/TierQuotasPanel';
 import UsagePanel from '../components/admin/UsagePanel';
 import { useAuth } from '../contexts/AuthContext';
@@ -286,6 +287,7 @@ function UserActionsModal({ user, isOpen, onClose, onAction, isPending, generate
                                             Update Role
                                         </Button>
                                     </div>
+                                    <SubscriptionStatus subscription={user.subscription} />
                                 </div>
                             </section>
                         )}

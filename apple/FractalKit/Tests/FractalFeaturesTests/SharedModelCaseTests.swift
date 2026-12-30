@@ -37,6 +37,18 @@ struct SharedModelCaseTests {
         }
     }
 
+    /// client/src/utils/billingPlan.js over tests/fixtures/billing_plan_cases.json.
+    @Test func plansReadAsOnTheWeb() {
+        let cases = Self.load("billing_plan_cases.json")["cases"]?.array ?? []
+        #expect(!cases.isEmpty)
+        for testCase in cases {
+            let plan = BillingPlan(testCase["plan"]!) { $0 }
+            let shown: JSONValue = ["title": .string(plan.title), "description": .string(plan.description), "needsPayment": .bool(plan.needsPayment)]
+            #expect(shown == testCase["expected"], "\(testCase["name"]?.string ?? "")")
+        }
+        #expect(SettingsModel.day("2027-01-30T01:12:49Z", in: TimeZone(identifier: "America/Toronto")!) == "Jan 29, 2027")
+    }
+
     /// client/src/utils/circuitSummaryTags.js over tests/fixtures/circuit_summary_tags_cases.json.
     @Test func circuitTagsShowAtTheirOwnLevel() {
         let cases = Self.load("circuit_summary_tags_cases.json")["cases"]?.array ?? []

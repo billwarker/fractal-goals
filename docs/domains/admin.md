@@ -30,6 +30,10 @@ changes. A downgrade deletes nothing. Requesting deletion, or an admin suspendin
 deleting the account, stops renewal first and is refused if Stripe can't be reached; the final erasure deletes the Stripe customer or keeps the account for the next sweep. The `billing_enabled`
 flag gates new purchases only. `GET /api/billing` and the portal stay open to someone who hasn't accepted new terms, so
 they can still cancel. Prices are in `account_tiers.py` and must match the Stripe prices named in the environment.
+Settings → Account shows the plan (`components/settings/PlanSection.jsx`, `hooks/useBilling.js`) and polls after checkout
+until the webhook lands. A write refused with `quota_reached` offers Paid only when it can be bought and raises that
+limit (`QuotaUpgradeOffer.jsx`). The iPhone shows the plan's state in the same words (`BillingPlan.swift`, checked by
+`tests/fixtures/billing_plan_cases.json`) and never sells or links to it, as Apple requires its own purchases there.
 See the [plan](../../planning/stripe-billing-2026-12.md).
 
 ## Product analytics

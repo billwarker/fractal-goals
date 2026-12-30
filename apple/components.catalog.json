@@ -3,9 +3,9 @@
   "summary": {
     "feature": {
       "partial": 45,
-      "covered": 173,
+      "covered": 174,
       "missing": 47,
-      "web-only": 20
+      "web-only": 23
     },
     "overlay": {
       "partial": 36,
@@ -1000,6 +1000,24 @@
       "stateSummary": {
         "total": 5,
         "uncovered": 1
+      },
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
+    "admin/SubscriptionStatus": {
+      "web": "client/src/components/admin/SubscriptionStatus.jsx",
+      "layer": "feature",
+      "usedBy": 1,
+      "imports": [],
+      "webHash": "c1a4abd0985e200c",
+      "native": null,
+      "status": "web-only",
+      "reason": "Admin tools stay on the web",
+      "verified": null,
+      "stateSummary": {
+        "total": 37,
+        "uncovered": 20
       },
       "enhancements": [],
       "deviations": [],
@@ -2779,7 +2797,7 @@
     "atoms/ActionToast": {
       "web": "client/src/components/atoms/ActionToast.jsx",
       "layer": "primitive",
-      "usedBy": 0,
+      "usedBy": 1,
       "imports": [],
       "webHash": "4a065a2ff6c90cc1",
       "native": "FractalUI/Primitives/FGChrome.swift#FGActionToast",
@@ -2945,7 +2963,7 @@
     "atoms/Button": {
       "web": "client/src/components/atoms/Button.jsx",
       "layer": "primitive",
-      "usedBy": 216,
+      "usedBy": 217,
       "imports": [
         "atoms/Spinner"
       ],
@@ -3784,7 +3802,7 @@
     "atoms/Radio": {
       "web": "client/src/components/atoms/Radio.jsx",
       "layer": "primitive",
-      "usedBy": 0,
+      "usedBy": 1,
       "imports": [],
       "webHash": "23193229e59ae7de",
       "native": "FractalUI/Primitives/FGChrome.swift#FGRadioStyle",
@@ -4877,7 +4895,7 @@
     "common/LoadingState": {
       "web": "client/src/components/common/LoadingState.jsx",
       "layer": "primitive",
-      "usedBy": 57,
+      "usedBy": 58,
       "imports": [
         "atoms/Button",
         "atoms/Spinner"
@@ -16031,9 +16049,10 @@
         "contexts/GoalLevelsContext",
         "contexts/GoalsContext",
         "settings/DeviceList",
+        "settings/PlanSection",
         "settings/SettingsSection"
       ],
-      "webHash": "89e1e5e7f2756a7f",
+      "webHash": "88fdc26b2a2b58ad",
       "native": null,
       "coveredBy": "modals/SettingsModal",
       "status": "partial",
@@ -16046,12 +16065,12 @@
         {
           "id": "shows:limited",
           "kind": "shows",
-          "source": "client/src/components/settings/AccountSettings.jsx:25"
+          "source": "client/src/components/settings/AccountSettings.jsx:26"
         },
         {
           "id": "shows:!accountUsage",
           "kind": "shows",
-          "source": "client/src/components/settings/AccountSettings.jsx:75",
+          "source": "client/src/components/settings/AccountSettings.jsx:71",
           "coveredBy": [
             "settings.account-loading"
           ]
@@ -16059,7 +16078,7 @@
         {
           "id": "shows:accountUsage",
           "kind": "shows",
-          "source": "client/src/components/settings/AccountSettings.jsx:76",
+          "source": "client/src/components/settings/AccountSettings.jsx:72",
           "coveredBy": [
             "settings.account"
           ]
@@ -16067,7 +16086,7 @@
         {
           "id": "shows:fractal.id === activeRootId",
           "kind": "shows",
-          "source": "client/src/components/settings/AccountSettings.jsx:106",
+          "source": "client/src/components/settings/AccountSettings.jsx:102",
           "coveredBy": [
             "settings.account"
           ]
@@ -16075,7 +16094,7 @@
         {
           "id": "shows:fractalsLoading",
           "kind": "shows",
-          "source": "client/src/components/settings/AccountSettings.jsx:111"
+          "source": "client/src/components/settings/AccountSettings.jsx:107"
         },
         {
           "id": "css:.scopeOption:hover",
@@ -16245,6 +16264,88 @@
       "deviations": [],
       "webDebt": []
     },
+    "settings/PlanPurchase": {
+      "web": "client/src/components/settings/PlanPurchase.jsx",
+      "layer": "feature",
+      "usedBy": 1,
+      "imports": [
+        "atoms/Button",
+        "atoms/Radio",
+        "common/LoadingState"
+      ],
+      "webHash": "b987aed6bb116c94",
+      "native": null,
+      "status": "web-only",
+      "reason": "Plans are sold on the web only: the iPhone would need Apple in-app purchase",
+      "verified": null,
+      "states": [
+        {
+          "id": "shows:price.interval === 'year' && saving > 0",
+          "kind": "shows",
+          "source": "client/src/components/settings/PlanPurchase.jsx:46"
+        },
+        {
+          "id": "shows:payment === 'confirming'",
+          "kind": "shows",
+          "source": "client/src/components/settings/PlanPurchase.jsx:84"
+        },
+        {
+          "id": "shows:PAYMENT_NOTES[payment]",
+          "kind": "shows",
+          "source": "client/src/components/settings/PlanPurchase.jsx:85"
+        },
+        {
+          "id": "shows:closedCheckout && offered",
+          "kind": "shows",
+          "source": "client/src/components/settings/PlanPurchase.jsx:86"
+        },
+        {
+          "id": "shows:offered",
+          "kind": "shows",
+          "source": "client/src/components/settings/PlanPurchase.jsx:87"
+        },
+        {
+          "id": "message:role=status",
+          "kind": "message",
+          "source": "client/src/components/settings/PlanPurchase.jsx:85"
+        },
+        {
+          "id": "message:role=status (2)",
+          "kind": "message",
+          "source": "client/src/components/settings/PlanPurchase.jsx:86"
+        }
+      ],
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
+    "settings/PlanSection": {
+      "web": "client/src/components/settings/PlanSection.jsx",
+      "layer": "feature",
+      "usedBy": 1,
+      "imports": [
+        "contexts/TimezoneContext",
+        "settings/PlanPurchase",
+        "settings/SettingsSection"
+      ],
+      "webHash": "913c15ad7af984c3",
+      "native": null,
+      "coveredBy": "modals/SettingsModal",
+      "status": "partial",
+      "recipes": [
+        "settings.account"
+      ],
+      "verified": {
+        "webHash": "913c15ad7af984c3",
+        "commit": "da8bf433642d",
+        "method": "side-by-side",
+        "date": "2026-12-30"
+      },
+      "states": [],
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
     "settings/PrivacySettings": {
       "web": "client/src/components/settings/PrivacySettings.jsx",
       "layer": "feature",
@@ -16257,6 +16358,23 @@
       "webHash": "0edbff8ef6c0fdbb",
       "native": null,
       "status": "missing",
+      "verified": null,
+      "states": [],
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
+    "settings/QuotaUpgradeOffer": {
+      "web": "client/src/components/settings/QuotaUpgradeOffer.jsx",
+      "layer": "feature",
+      "usedBy": 0,
+      "imports": [
+        "atoms/ActionToast"
+      ],
+      "webHash": "0ddac19efe0db89d",
+      "native": null,
+      "status": "web-only",
+      "reason": "Plans are sold on the web only: the iPhone would need Apple in-app purchase",
       "verified": null,
       "states": [],
       "enhancements": [],
@@ -16284,7 +16402,7 @@
     "settings/SettingsSection": {
       "web": "client/src/components/settings/SettingsSection.jsx",
       "layer": "composite",
-      "usedBy": 13,
+      "usedBy": 14,
       "imports": [],
       "webHash": "198f3d58748f8dc7",
       "native": "FractalUI/Settings/SettingsView.swift#SettingsSection",
@@ -16748,6 +16866,7 @@
       "imports": [
         "admin/BetaSignupsPanel",
         "admin/LiveDemoPanel",
+        "admin/SubscriptionStatus",
         "admin/TierQuotasPanel",
         "admin/UsagePanel",
         "atoms/Button",
@@ -16759,7 +16878,7 @@
         "contexts/AuthContext",
         "support/SupportBanner"
       ],
-      "webHash": "c569aa72e27e5532",
+      "webHash": "86f56acc458b9411",
       "native": null,
       "status": "web-only",
       "reason": "Not part of the signed-in phone app",

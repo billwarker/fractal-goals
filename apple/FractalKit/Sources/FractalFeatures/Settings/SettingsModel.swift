@@ -11,6 +11,8 @@ import Observation
 public final class SettingsModel {
     public let rootId: String?
     public private(set) var usage: JSONValue?
+    /// GET /billing: the plan and when its subscription renews or ends. Nil while loading or when it can't be read.
+    public private(set) var billing: JSONValue?
     public var usageRootIds: Set<String> = []
     public private(set) var devices: [JSONValue] = []
     public private(set) var storage: JSONValue?
@@ -213,7 +215,28 @@ public final class SettingsModel {
 
     public var quotaRows: [QuotaRow] { Self.quotaRows(usage) }
 
+    /// PlanSection: the plan as billing has it, else the tier and status the usage or the signed-in user carries.
+    public var plan: BillingPlan {
+        let fallback: JSONValue = [
+            "tier": .string(usage?["tier"]?.string ?? user?["membership_tier"]?.string ?? "free"),
+            "subscription": ["status": .string(usage?["subscription_status"]?.string ?? user?["subscription_status"]?.string ?? "none")],
+        ]
+        let zone = app.timeZone
+        return BillingPlan(billing ?? fallback) { Self.day($0, in: zone) }
+    }
+
+    /// formatDateValue(…, 'MMM D, YYYY', timezone).
+    nonisolated static func day(_ iso: String, in zone: TimeZone) -> String {
+        guard let date = ISO8601DateFormatter().date(from: iso) else { return "" }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = zone
+        formatter.dateFormat = "MMM d, yyyy"
+        return formatter.string(from: date)
+    }
+
     public func loadAccount() async {
+        billing = try? await app.account?.api.get("billing", as: JSONValue.self)
         await reloadUsage()
         let answer: JSONValue? = try? await OnlineAction.send(app, "GET", "auth/devices")
         devices = answer.flatMap { $0.array ?? $0["devices"]?.array } ?? []

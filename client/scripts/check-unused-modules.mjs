@@ -18,7 +18,6 @@ export const KEPT = new Map([
     ['src/components/analytics/AnnotationModal.jsx', 'Chart annotations are planned work'],
     ['src/components/atoms/LinkIcon.jsx', 'Measured for the iPhone icon set'],
     ['src/components/atoms/PlusIcon.jsx', 'Measured for the iPhone icon set'],
-    ['src/components/atoms/Radio.jsx', 'Measured for the iPhone radio button'],
     ['src/components/common/SessionTemplateTypePill.jsx', 'Measured for the iPhone badge'],
     ['src/offline/outboxTypes.js', 'Type definitions, imported from JSDoc comments'],
     ['src/offline/serverContract.json', 'Read by scripts/offline-cache-version.mjs'],
