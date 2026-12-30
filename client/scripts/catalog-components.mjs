@@ -48,6 +48,7 @@ const OVERLAY_TAGS = /<(Modal|DropdownMenu|Tooltip|ResponsiveSidePane|OptionSele
 const WEB_ONLY = [
     [/^admin\//, 'Admin tools stay on the web'], [/^landing\//, 'The marketing site'], [/^legal\//, 'Legal pages open on the web'],
     [/^pages\/(Admin|Landing|Legal|Logs)$/, 'Not part of the signed-in phone app'], [/^logs\//, 'Admin logs stay on the web'],
+    [/^settings\/(PlanPurchase|QuotaUpgradeOffer)$/, 'Plans are sold on the web only: the iPhone would need Apple in-app purchase'],
 ];
 
 const read = (file) => readFileSync(file, 'utf8');

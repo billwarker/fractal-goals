@@ -92,8 +92,8 @@ Stripe creates an invoice for every subscription payment, and the portal lists t
 - **Web desktop:** in `AccountSettings.jsx`, the plan card shows price, renewal or end date, and Upgrade or Manage.
   On return from Checkout, poll account usage until the webhook lands. Quota errors offer Upgrade.
 - **Web mobile:** same card, stacked, with full-width buttons at 360 and 390 px. Return to the same settings section.
-- **iPhone:** `SettingsView.swift` shows the same plan state and dates. Record the missing purchase action in
-  `apple/parity-pending.json`; entries expire after 14 days, so in-app purchase needs its own scheduled work.
+- **iPhone:** `SettingsView.swift` shows the same plan state and dates. It sells nothing: buying there needs Apple in-app
+  purchase, which is its own scheduled work (`apple/api-coverage.json` records why checkout isn't called).
 - **Mac:** open Checkout and the portal in the system browser.
 - **Admin:** show Stripe status and a link to the customer.
 

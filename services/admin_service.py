@@ -637,6 +637,7 @@ class AdminService(_AdminBetaSignupsMixin):
             "is_admin": bool(getattr(user, "is_admin", False)),
             "is_active": bool(user.is_active),
             "membership_tier": getattr(user, "membership_tier", DEFAULT_ACCOUNT_TIER) or DEFAULT_ACCOUNT_TIER,
+            "subscription": {**BillingService.subscription_summary(user), "stripe_url": BillingService.dashboard_url(user)},
             "quota_overrides": user.quota_overrides or {},
             "storage_limit_bytes": getattr(user, "storage_limit_bytes", DEFAULT_STORAGE_LIMIT_BYTES),
             "tier_storage_limit_bytes": self.quota_service.get_tier_storage_limits(),

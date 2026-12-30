@@ -529,11 +529,9 @@ struct AccountSettingsPage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metric.spacing("xl")) {
-            let tier = model.usage?["tier"]?.string ?? model.user?["membership_tier"]?.string ?? "free"
-            let status = model.usage?["subscription_status"]?.string ?? model.user?["subscription_status"]?.string ?? "none"
+            let plan = model.plan
             SettingsSection(title: "Plan") {
-                SettingsRow(label: "\(tier.prefix(1).uppercased())\(tier.dropFirst()) plan",
-                            description: "Subscription: \(status.replacingOccurrences(of: "_", with: " "))", first: true) { EmptyView() }
+                SettingsRow(label: plan.title, description: plan.description, first: true) { EmptyView() }
             }
             SettingsSection(title: "Usage", description: "What counts toward your plan’s limits.") {
                 if model.usage == nil {

@@ -51,7 +51,8 @@ export function useAccountSettings(activeTab) {
         return () => {
             cancelled = true;
         };
-    }, [activeTab, selectedQuotaRootIds]);
+        // A new tier has new limits, so usage is read again.
+    }, [activeTab, selectedQuotaRootIds, user?.membership_tier]);
 
     useEffect(() => {
         if (activeTab !== 'account') return;

@@ -8,6 +8,7 @@ import GoalIcon from '../atoms/GoalIcon';
 import Input from '../atoms/Input';
 import LoadingState from '../common/LoadingState';
 import DeviceList from './DeviceList';
+import PlanSection from './PlanSection';
 import SettingsSection, { SettingsRow } from './SettingsSection';
 import styles from './AccountSettings.module.css';
 
@@ -63,12 +64,7 @@ function MembershipSection({ account }) {
 
     return (
         <>
-            <SettingsSection title="Plan">
-                <SettingsRow
-                    label={`${capitalize(displayTier)} plan`}
-                    description={`Subscription: ${displayStatus.replace(/_/g, ' ')}`}
-                />
-            </SettingsSection>
+            <PlanSection tier={displayTier} status={displayStatus} />
 
             <SettingsSection title="Usage" description="What counts toward your plan’s limits.">
                 {/* A failed request is reported by a toast (useAccountSettings). */}
