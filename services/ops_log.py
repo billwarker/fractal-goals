@@ -13,6 +13,9 @@ Grep contract (stable event names):
 - ``email.webhook_rejected`` / ``email.webhook_error``
 - ``beta.signup_created`` / ``beta.signup_status_changed``
 - ``quota.denied``
+- ``billing.tier_changed`` / ``billing.first_subscriber``
+- ``billing.review_needed``         refund, dispute or fraud warning to look at in Stripe
+- ``billing.webhook_rejected`` / ``billing.unavailable`` / ``billing.unknown_customer``
 - ``http.rate_limited``
 - ``http.server_error``
 - ``landing.publish_delivered`` / ``landing.publish_failed``

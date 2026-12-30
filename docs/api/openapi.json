@@ -1987,6 +1987,24 @@
     "title": "BetaSignupRequestSchema",
     "type": "object"
    },
+   "BillingCheckoutSchema": {
+    "description": "Which billing interval to buy; the server picks the price.",
+    "properties": {
+     "interval": {
+      "enum": [
+       "month",
+       "year"
+      ],
+      "title": "Interval",
+      "type": "string"
+     }
+    },
+    "required": [
+     "interval"
+    ],
+    "title": "BillingCheckoutSchema",
+    "type": "object"
+   },
    "CalendarPeriodChange": {
     "properties": {
      "data": {
@@ -15646,6 +15664,123 @@
     },
     "tags": [
      "device_auth"
+    ]
+   }
+  },
+  "/api/billing": {
+   "get": {
+    "operationId": "billing_get_plan",
+    "responses": {
+     "2XX": {
+      "description": "Success"
+     },
+     "default": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Error"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/billing/checkout": {
+   "post": {
+    "operationId": "billing_create_checkout_session",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BillingCheckoutSchema"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "2XX": {
+      "description": "Success"
+     },
+     "default": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Error"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/billing/portal": {
+   "post": {
+    "operationId": "billing_create_portal_session",
+    "responses": {
+     "2XX": {
+      "description": "Success"
+     },
+     "default": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Error"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/billing/webhook": {
+   "post": {
+    "operationId": "billing_handle_stripe_webhook",
+    "responses": {
+     "2XX": {
+      "description": "Success"
+     },
+     "default": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Error"
+     }
+    },
+    "tags": [
+     "billing"
     ]
    }
   },

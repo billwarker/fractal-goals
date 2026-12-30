@@ -122,6 +122,11 @@ class PasswordResetSchema(BaseModel):
         return validate_strong_password(v)
 
 
+class BillingCheckoutSchema(BaseModel):
+    """Which billing interval to buy; the server picks the price."""
+    interval: Literal['month', 'year']
+
+
 class BetaSignupRequestSchema(BaseModel):
     """Schema for public private-beta access requests."""
     model_config = ConfigDict(str_strip_whitespace=True)

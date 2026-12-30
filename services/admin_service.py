@@ -55,6 +55,7 @@ from models import (
     session_template_goals,
     utc_now,
 )
+from services.billing_service import BillingService, BillingUnavailable
 from services.quota_service import (
     DEFAULT_STORAGE_LIMIT_BYTES,
     RESOURCE_LABELS,
@@ -263,6 +264,10 @@ class AdminService(_AdminBetaSignupsMixin):
         user = self.db_session.get(User, user_id)
         if not user:
             return None, "User not found", 404
+        if data.get("is_active") is False:
+            billing_error = self._stop_billing(user_id)
+            if billing_error:
+                return billing_error
         changes = {}
         for field in ("role", "is_active", "membership_tier", "quota_overrides", "storage_limit_bytes"):
             if field in data:
@@ -416,6 +421,22 @@ class AdminService(_AdminBetaSignupsMixin):
         payload["temporary_password"] = raw_password
         return payload, None, 200
 
+    def _stop_billing(self, user_id: str):
+        """Someone who can't sign in can't cancel, so stop charging them. An error result if Stripe is down.
+
+        The row stays locked until the caller commits, so no checkout can start in between.
+        """
+        billing = BillingService(self.db_session)
+        try:
+            user = billing.lock_user(user_id)
+            if user:
+                billing.stop_renewal(user)
+        except BillingUnavailable:
+            logger.exception("Subscription not cancelled for user_id=%s", user_id)
+            self.db_session.rollback()
+            return None, "Stripe couldn't cancel this subscription, so nothing changed", 503
+        return None
+
     def soft_delete_user(self, user_id: str, current_user: User) -> ServiceResult[JsonDict]:
         if user_id == current_user.id:
             return None, "Admins cannot delete their own account from the admin console", 400
@@ -423,6 +444,10 @@ class AdminService(_AdminBetaSignupsMixin):
         user = self.db_session.get(User, user_id)
         if not user:
             return None, "User not found", 404
+
+        billing_error = self._stop_billing(user_id)
+        if billing_error:
+            return billing_error
 
         self._audit("user_soft_deleted", target=user)
         user.username = f"deleted_{user.id}_{generate_secret('user')[:12]}"
@@ -453,6 +478,13 @@ class AdminService(_AdminBetaSignupsMixin):
                 Goal.parent_id.is_(None),
             ).all()
         ]
+
+        # First, so a failure keeps the account and the erasure sweep tries again.
+        try:
+            BillingService.delete_customer(user)
+        except BillingUnavailable:
+            logger.exception("Stripe customer not deleted for user_id=%s", user_id)
+            return None, "Stripe couldn't delete this customer, so the account was kept", 503
 
         from services.storage_connection_service import StorageConnectionService
         StorageConnectionService(self.db_session).disconnect_all(user_id)

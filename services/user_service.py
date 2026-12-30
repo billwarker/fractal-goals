@@ -19,6 +19,7 @@ from services.email_templates import (
 )
 from services.serializers import calculate_smart_status, format_utc, serialize_user
 from services.template_service import STARTER_TEMPLATE_NAME
+from services.billing_service import BillingService, BillingUnavailable
 from services.quota_service import QuotaService
 from services.service_types import JsonDict, ServiceResult
 from sqlalchemy.exc import SQLAlchemyError
@@ -536,6 +537,7 @@ class UserService:
         user.email = data['email']
         self.db_session.commit()
         logger.info("Updated email for user_id=%s", user.id)
+        BillingService.update_email(user)
         # Notify the OLD address so a hijacked account still alerts its owner.
         self._send_security_notice(
             to=old_email,
@@ -593,6 +595,16 @@ class UserService:
                 "scheduled_deletion_at": format_utc(scheduled_for),
                 "grace_days": config.ACCOUNT_ERASURE_GRACE_DAYS,
             }, None, 200
+
+        # Before anything is scheduled: an account on its way out must not be charged again.
+        # The row stays locked until the request is saved, so no checkout can start in between.
+        try:
+            billing = BillingService(self.db_session)
+            billing.lock_user(user_id)
+            billing.stop_renewal(user)
+        except BillingUnavailable:
+            logger.exception("Subscription not cancelled for user_id=%s", user.id)
+            return None, "We couldn't cancel your subscription, so nothing was deleted. Please try again.", 503
 
         requested_at = utc_now()
         user.erasure_requested_at = requested_at
