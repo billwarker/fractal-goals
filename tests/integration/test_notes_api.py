@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from services.events import Events
-from models import Note, Program, SessionTemplate, activity_goal_associations, activity_instance_goal_associations
+from models import ActivityGroup, Note, Program, SessionTemplate, activity_goal_associations, activity_instance_goal_associations, goal_activity_group_associations
 
 
 @pytest.fixture(params=['direct', 'bulk'], autouse=True)
@@ -250,6 +250,67 @@ class TestNotesApiNanoValidation:
         db_session.expire_all()
 
         assert contents(child) == []
+
+    @pytest.mark.parametrize('link', ['activity', 'group'])
+    def test_goal_notes_leave_out_linked_activity_notes_from_before_the_goal(
+        self, authed_client, db_session, sample_goal_hierarchy, sample_activity_instance,
+        sample_activity_definition, link,
+    ):
+        root = sample_goal_hierarchy['ultimate']
+        parent = sample_goal_hierarchy['mid_term']
+        child = sample_goal_hierarchy['short_term']
+        created = datetime(2026, 12, 29, 12)
+        parent.created_at = created - timedelta(days=30)
+        child.created_at = created
+
+        def add_note(content, created_at):
+            db_session.add(Note(
+                id=str(uuid.uuid4()), root_id=root.id, context_type='activity_instance',
+                context_id=sample_activity_instance.id, activity_instance_id=sample_activity_instance.id,
+                session_id=sample_activity_instance.session_id,
+                activity_definition_id=sample_activity_definition.id,
+                content=content, created_at=created_at,
+            ))
+
+        def link_to(goal):
+            if link == 'activity':
+                db_session.execute(activity_goal_associations.insert().values(
+                    activity_id=sample_activity_definition.id, goal_id=goal.id))
+            else:
+                db_session.execute(goal_activity_group_associations.insert().values(
+                    activity_group_id=group.id, goal_id=goal.id))
+            db_session.commit()
+
+        def contents(goal, query=''):
+            response = authed_client.get(f'/api/{root.id}/goals/{goal.id}/notes{query}')
+            assert response.status_code == 200
+            return [note['content'] for note in response.get_json()]
+
+        group = ActivityGroup(id=str(uuid.uuid4()), root_id=root.id, name='Courses')
+        db_session.add(group)
+        db_session.flush()
+        sample_activity_definition.group_id = group.id
+        add_note('before', created - timedelta(days=11))
+        add_note('at creation', created)
+        add_note('after', created + timedelta(hours=1))
+        link_to(child)
+
+        assert contents(child) == ['after', 'at creation']
+        # A child's activity counts from the child's creation, however old the parent is.
+        assert contents(parent, '?include_descendants=true') == ['after', 'at creation']
+
+        # The parent's own link reaches back to the parent's creation; the child's view is unchanged.
+        link_to(parent)
+        assert contents(parent) == ['after', 'at creation', 'before']
+        assert contents(parent, '?include_descendants=true') == ['after', 'at creation', 'before']
+        assert contents(child) == ['after', 'at creation']
+
+        # Linking one past activity by hand is a deliberate choice, so its notes show whatever their date.
+        db_session.execute(activity_instance_goal_associations.insert().values(
+            activity_instance_id=sample_activity_instance.id, goal_id=child.id))
+        db_session.commit()
+        db_session.expire_all()
+        assert contents(child) == ['after', 'at creation', 'before']
 
     def test_create_note_rejects_quick_session(self, authed_client, db_session, sample_ultimate_goal, sample_activity_definition):
         root_id = sample_ultimate_goal.id

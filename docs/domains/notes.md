@@ -18,6 +18,10 @@ The Notes page doesn't write notes. Feed pages are enriched in a fixed number of
 (`services/note_display_context.py`: an activity note's recorded sets and plan note, goal paths,
 program names), so cards never fetch per note.
 
+A goal's Notes tab shows its own notes, notes on activities linked to it (directly or through a group) written
+since the linking goal was created, and every note on an activity instance linked by hand, whatever its date
+(`services/goal_note_read_model.py`; the iPhone ports it as `GoalNoteScope`).
+
 `notes.context_type` is CHECK-constrained. Program-date notes (`program_date`: `program_id` plus
 `calendar_date`, `services/note_program_dates.py`) belong to a date in a program, not a program day;
 the day read model returns them as `detail.notes`. Notes are never pinned to the top (`pinned_at` is retired and

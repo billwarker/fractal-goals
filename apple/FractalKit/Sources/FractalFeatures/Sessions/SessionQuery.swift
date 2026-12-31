@@ -377,4 +377,23 @@ struct GoalActivityLinks {
         }
         return result
     }
+
+    /// The goals' effective activities, and when each one's notes start counting: when the goal linking it was
+    /// created (the inheriting goal for a parent's activities), the earliest where several do
+    /// (services/goal_note_read_model.py `load_goal_activity_starts`).
+    func activityStarts(of ids: some Sequence<String>) -> [String: Date] {
+        var starts: [String: Date] = [:]
+        func add(_ activities: Set<String>, from goalId: String) {
+            let created = goals[goalId].flatMap { Self.field($0, "created_at")?.string }
+                .flatMap(SessionCardContent.parseDate) ?? .distantPast
+            for id in activities { starts[id] = min(starts[id] ?? created, created) }
+        }
+        for goalId in ids.reduce(into: Set<String>(), { $0.formUnion(subtree($1)) }) { add(direct(goalId), from: goalId) }
+        for id in ids {
+            guard let goal = goals[id], Self.field(goal, "inherit_parent_activities")?.bool == true,
+                  let parent = Self.field(goal, "parent_id")?.string, goals[parent] != nil else { continue }
+            add(direct(parent), from: id)
+        }
+        return starts
+    }
 }

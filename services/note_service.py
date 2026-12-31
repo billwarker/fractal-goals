@@ -1,4 +1,4 @@
-from services.goal_note_read_model import filter_goal_notes, goal_note_load_options
+from services.goal_note_read_model import filter_goal_notes, goal_note_load_options, load_goal_activity_starts
 from datetime import datetime, timezone
 import logging
 import uuid
@@ -6,7 +6,7 @@ import uuid
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import selectinload
 
-from models import ActivityDefinition, ActivityInstance, Goal, Note, Program, Session, activity_goal_associations, activity_instance_goal_associations, goal_activity_group_associations, validate_root_goal
+from models import ActivityInstance, Goal, Note, Program, Session, activity_instance_goal_associations, validate_root_goal
 from services.events import Event, Events, event_bus
 from services.goal_review_content import normalize_review_data, review_content
 from services.goal_review_rules import restart_review_cadence, review_removed
@@ -19,7 +19,6 @@ from services.quota_service import QuotaService
 from services.service_types import JsonDict, JsonList, ServiceResult
 from services.serializers import derive_note_type, serialize_note_display
 from services.session_runtime import is_quick_session
-from services.goal_activity_scope_sql import group_subtree_ids, load_group_parents
 from services.media_service import MediaService
 from services.note_display_context import attach_program_names
 from services.note_feed import notes_heatmap, notes_page
@@ -262,7 +261,6 @@ class NoteService:
         include_activity_instance_notes=True,
         validated_root=None,
         preloaded_goal=None,
-        preloaded_activity_definition_ids=None,
         preloaded_notes=None,
     ) -> ServiceResult[JsonList]:
         if validated_root is not None and (
@@ -293,6 +291,7 @@ class NoteService:
             return [], None, 200
 
         note_scope_conditions = []
+        activity_starts = {}
         if include_goal_notes:
             note_scope_conditions.append(and_(
                 Note.context_type == 'goal',
@@ -305,11 +304,7 @@ class NoteService:
                     Note.goal_id.in_(goal_ids),
                 )
             ]
-            activity_definition_ids = (
-                preloaded_activity_definition_ids
-                if preloaded_activity_definition_ids is not None and not include_descendants
-                else self._collect_goal_activity_definition_ids(root_id, goal_ids)
-            )
+            activity_starts = load_goal_activity_starts(self.db_session, root_id, goal_ids)
             # Ad hoc links from the session goal hierarchy carry their notes too.
             linked_instance_ids = select(activity_instance_goal_associations.c.activity_instance_id).join(
                 Goal, Goal.id == activity_instance_goal_associations.c.goal_id,
@@ -327,22 +322,26 @@ class NoteService:
                     ActivityInstance.deleted_at.is_(None),
                 )),
             ))
-            if activity_definition_ids:
+            ids_by_start = {}
+            for activity_id, started_at in activity_starts.items():
+                ids_by_start.setdefault(started_at, []).append(activity_id)
+            for started_at, activity_ids in ids_by_start.items():
                 scoped_instance_ids = select(ActivityInstance.id).where(
                     ActivityInstance.root_id == root_id,
-                    ActivityInstance.activity_definition_id.in_(activity_definition_ids),
+                    ActivityInstance.activity_definition_id.in_(activity_ids),
                     ActivityInstance.deleted_at.is_(None),
                 )
                 activity_note_conditions.append(and_(
                     Note.context_type == 'activity_instance',
                     Note.activity_instance_id.in_(scoped_instance_ids),
+                    *(() if started_at is None else (Note.created_at >= started_at,)),
                 ))
             note_scope_conditions.append(or_(*activity_note_conditions))
 
         if preloaded_notes is not None:
             notes = filter_goal_notes(
                 preloaded_notes, root_id, goal_ids,
-                activity_definition_ids if include_activity_instance_notes else [],
+                activity_starts,
                 include_goal_notes, include_activity_instance_notes,
             )
         else:
@@ -356,39 +355,6 @@ class NoteService:
                 Note.created_at.desc(),
             ).all()
         return [serialize_note_display(note) for note in notes], None, 200
-
-    def _collect_goal_activity_definition_ids(self, root_id, goal_ids):
-        """Activity definitions associated directly or through groups to scoped goals."""
-        if not goal_ids:
-            return []
-
-        direct_rows = self.db_session.execute(
-            select(activity_goal_associations.c.activity_id).where(
-                activity_goal_associations.c.goal_id.in_(goal_ids),
-                activity_goal_associations.c.deleted_at.is_(None),
-            )
-        ).all()
-        activity_ids = {activity_id for (activity_id,) in direct_rows}
-
-        group_rows = self.db_session.execute(
-            select(goal_activity_group_associations.c.activity_group_id).where(
-                goal_activity_group_associations.c.goal_id.in_(goal_ids),
-                goal_activity_group_associations.c.deleted_at.is_(None),
-            )
-        ).all()
-        # Linked groups reach their live subgroups too (goal_activity_scope_sql).
-        group_ids = group_subtree_ids(load_group_parents(self.db_session, root_id), {group_id for (group_id,) in group_rows})
-        if group_ids:
-            group_activity_rows = self.db_session.execute(
-                select(ActivityDefinition.id).where(
-                    ActivityDefinition.root_id == root_id,
-                    ActivityDefinition.group_id.in_(group_ids),
-                    ActivityDefinition.deleted_at.is_(None),
-                )
-            ).all()
-            activity_ids.update(activity_id for (activity_id,) in group_activity_rows)
-
-        return list(activity_ids)
 
     def _collect_descendant_goal_ids(self, root_id, goal_id):
         """BFS to collect all descendant goal IDs including the given goal_id."""
