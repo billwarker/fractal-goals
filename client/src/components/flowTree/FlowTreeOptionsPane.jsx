@@ -160,6 +160,8 @@ export default function FlowTreeOptionsPane({
     surfaceConfigTarget = 'desktop',
     onSurfaceConfigTargetChange,
     surfaceViewMode = 'overview',
+    isReplayActive = false,
+    onToggleReplay = null,
 }) {
     const [isNamingSurface, setIsNamingSurface] = useState(false);
     const [surfaceNameDraft, setSurfaceNameDraft] = useState('');
@@ -227,6 +229,14 @@ export default function FlowTreeOptionsPane({
                     label="Show metrics overlay"
                     checked={viewSettings.showMetricsOverlay}
                     onChange={onToggleViewSetting('showMetricsOverlay')}
+                />
+            )}
+            {onToggleReplay && (
+                <Checkbox
+                    className={checkClassName}
+                    label={<span title="Play back how your goal tree grew and completed over time.">Replay growth</span>}
+                    checked={isReplayActive}
+                    onChange={() => onToggleReplay()}
                 />
             )}
         </>

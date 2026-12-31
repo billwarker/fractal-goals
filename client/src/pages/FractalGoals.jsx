@@ -233,13 +233,22 @@ function FractalGoals() {
     }, [evidenceGoalIds, flowtreeMaps, fractalData, hiddenInactiveGoalIds, programScopeGoalIds,
         selectedNodeId, sequencingScopeIds, viewSettings.hideCompletedGoals]);
     const [hoveredMetricGoalIds, setHoveredMetricGoalIds] = useState(null);
-    const activeMetricGoalIds = hoveredMetricGoalIds && viewSettings.hoverSpotlight !== false
+    const [isReplayActive, setIsReplayActive] = useState(false);
+    const handleToggleReplay = useCallback(() => {
+        setIsReplayActive((prev) => !prev);
+    }, []);
+    const activeMetricGoalIds = !isReplayActive && hoveredMetricGoalIds && viewSettings.hoverSpotlight !== false
         ? hoveredMetricGoalIds
         : visibleGoalIds;
     const { data: flowtreeMetricsSummary } = useFlowtreeSessionMetrics(
         rootId,
         activeMetricGoalIds,
-        { enabled: viewSettings.showMetricsOverlay, days: activeGoalWindowDays, keepPrevious: true }
+        {
+            enabled: viewSettings.showMetricsOverlay,
+            days: activeGoalWindowDays,
+            keepPrevious: true,
+            includeTimeline: isReplayActive,
+        }
     );
     const typeToZoomCandidates = useMemo(() => (
         getVisibleGoalSearchCandidates(fractalData, {
@@ -891,6 +900,8 @@ function FractalGoals() {
                             surfaceConfigTarget={configViewportIsMobile ? 'mobile' : 'desktop'}
                             onSurfaceConfigTargetChange={handleSurfaceConfigTargetChange}
                             surfaceViewMode={surfaceViewMode}
+                            isReplayActive={isReplayActive}
+                            onToggleReplay={handleToggleReplay}
                         />
                     )}
                     {isTypeToZoomOpen && typeToZoomQuery && !expandedChart.activeChart && (
@@ -949,6 +960,8 @@ function FractalGoals() {
                                 onAddChild={handleAddChildClick}
                                 sidebarOpen={isSidebarOpen}
                                 layoutMode={goalsViewMode}
+                                isReplayActive={isReplayActive}
+                                onExitReplay={() => setIsReplayActive(false)}
                                 key={`${rootId}-${goalsViewMode}`}
                             />
                             </GoalTreeChartLayer>

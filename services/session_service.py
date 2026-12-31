@@ -248,12 +248,20 @@ class SessionService:
     def get_recent_evidence_goal_ids(self, root_id, current_user_id, days=None) -> ServiceResult[JsonDict]:
         return self._analytics_service().get_recent_evidence_goal_ids(root_id, current_user_id, days=days)
 
-    def get_flowtree_session_metrics(self, root_id, current_user_id, goal_ids=None, days=None) -> ServiceResult[JsonDict]:
+    def get_flowtree_session_metrics(
+        self,
+        root_id,
+        current_user_id,
+        goal_ids=None,
+        days=None,
+        include_timeline=False,
+    ) -> ServiceResult[JsonDict]:
         return self._analytics_service().get_flowtree_session_metrics(
             root_id,
             current_user_id,
             goal_ids=goal_ids,
             days=days,
+            include_timeline=include_timeline,
         )
 
     def get_all_sessions(self, current_user_id, limit=None, offset=0) -> ServiceResult[list[JsonDict]]:

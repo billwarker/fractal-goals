@@ -393,7 +393,8 @@ export const buildGraphMetricsFromSummary = (
     programs,
     sessionMetricsSummary = getDefaultFlowTreeSessionMetricsSummary(),
     childrenById = new Map(),
-    windowDaysOverride = null
+    windowDaysOverride = null,
+    referenceTimeMs = null
 ) => {
     const safeActivities = Array.isArray(activities) ? activities : [];
     const safeActivityGroups = Array.isArray(activityGroups) ? activityGroups : [];
@@ -461,12 +462,14 @@ export const buildGraphMetricsFromSummary = (
     const activeBranchesCount = branchLeafIds.filter((id) => activeLineageIds.has(id)).length;
     const inactiveBranchesCount = branchLeafIds.length - activeBranchesCount;
 
-    const now = new Date();
+    const now = referenceTimeMs != null ? new Date(referenceTimeMs) : new Date();
     const windowCutoff = getRecentActivityCutoff(now, effectiveWindowDays);
     const recentCompletedGoalsCount = scopedNodes.filter((node) => {
         if (!node.data.completed || !node.data.completed_at) return false;
         const completedAt = new Date(node.data.completed_at);
-        return !Number.isNaN(completedAt.getTime()) && completedAt >= windowCutoff;
+        return !Number.isNaN(completedAt.getTime())
+            && completedAt >= windowCutoff
+            && completedAt <= now;
     }).length;
 
     // Expand active program goals to include their descendants so alignment counts match program scope.

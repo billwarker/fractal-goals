@@ -17,11 +17,22 @@ import {
     getTopOverlayInset,
 } from './components/flowTree/flowTreeViewport';
 import FlowTreeNode from './components/flowTree/FlowTreeNode';
+import FlowTreeReplayBar from './components/flowTree/FlowTreeReplayBar';
 import LevelGuidesOverlay from './components/flowTree/LevelGuidesOverlay';
 import { flowTreeEdgeTypes as edgeTypes } from './components/flowTree/flowTreeEdges';
-import { ACTIVE_GOAL_WINDOW_DAYS, buildGraphMetricsFromSummary } from './hooks/useFlowTreeMetrics';
+import {
+    buildReplayTimeline,
+    deriveReplaySessionMetricsAt,
+    progressToReplayTime,
+} from './components/flowTree/flowTreeReplay';
+import {
+    ACTIVE_GOAL_WINDOW_DAYS,
+    buildGraphMetricsFromSummary,
+    getActiveLineageIds,
+} from './hooks/useFlowTreeMetrics';
 import useFlowTreeGraph from './components/flowTree/useFlowTreeGraph';
 import useIsMobile from './hooks/useIsMobile';
+import { useGoalLevels } from './contexts/GoalLevelsContext';
 import './FlowTree.css';
 import 'reactflow/dist/style.css';
 import styles from './FlowTree.module.css';
@@ -87,6 +98,9 @@ const getFlowZoomBucket = (zoom) => {
     return 'detail';
 };
 
+const REPLAY_BASE_DURATION_MS = 14000;
+const REPLAY_SPEEDS = [1, 2, 4];
+
 const FlowTree = React.forwardRef(({
     treeData,
     evidenceGoalIds = null,
@@ -108,11 +122,21 @@ const FlowTree = React.forwardRef(({
     layoutMode = 'tree',
     interactionLocked = false,
     onMetricsScopeChange = null,
+    isReplayActive = false,
+    onExitReplay = null,
 }, ref) => {
     const [rfInstance, setRfInstance] = useState(null);
     const [isVisible, setIsVisible] = useState(false);
     const [flowViewport, setFlowViewport] = useState({ x: 0, y: 0, zoom: 1 });
     const [hoveredNodeId, setHoveredNodeId] = useState(null);
+    const [replayState, setReplayState] = useState({
+        progress: 0,
+        isPlaying: true,
+        speed: 1,
+        pacingMode: 'calendar',
+    });
+    const { getGoalColor } = useGoalLevels();
+    const completedGoalColor = getGoalColor('Completed') || '#FFD700';
     const processedScopeTransitionKeyRef = React.useRef(scopeTransitionKey);
     const pendingScopeTransitionKeyRef = React.useRef(null);
     const scopeRevealTimerRef = React.useRef(null);
@@ -435,8 +459,160 @@ const prefersReducedMotion = () => (
         return () => clearTimeout(timer);
     }, [hoverSpotlightEnabled, hoveredSubtreeIds, onMetricsScopeChange, showMetricsOverlay]);
 
+    const replayTimeline = useMemo(() => (
+        isReplayActive ? buildReplayTimeline(nodes, edges) : null
+    ), [edges, isReplayActive, nodes]);
+
+    useEffect(() => {
+        if (!isReplayActive) return undefined;
+        let frameId = null;
+        let lastFrameTime = null;
+        let startedFresh = false;
+
+        const tick = (now) => {
+            if (!startedFresh) {
+                startedFresh = true;
+                lastFrameTime = now;
+                setReplayState((prev) => ({ ...prev, progress: 0, isPlaying: true }));
+                frameId = requestAnimationFrame(tick);
+                return;
+            }
+            const dt = Math.min(now - lastFrameTime, 100);
+            lastFrameTime = now;
+            setReplayState((prev) => {
+                if (!prev.isPlaying) return prev;
+                const nextProgress = Math.min(1, prev.progress + ((dt * prev.speed) / REPLAY_BASE_DURATION_MS));
+                if (nextProgress >= 1) {
+                    return { ...prev, progress: 1, isPlaying: false };
+                }
+                return { ...prev, progress: nextProgress };
+            });
+            frameId = requestAnimationFrame(tick);
+        };
+
+        frameId = requestAnimationFrame(tick);
+        return () => {
+            if (frameId != null) cancelAnimationFrame(frameId);
+        };
+    }, [isReplayActive]);
+
+    useEffect(() => {
+        if (!isReplayActive || !onExitReplay) return undefined;
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                onExitReplay();
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isReplayActive, onExitReplay]);
+
+    const replayCurrentTime = useMemo(() => (
+        isReplayActive && replayTimeline
+            ? progressToReplayTime(replayTimeline, replayState.progress, replayState.pacingMode)
+            : null
+    ), [isReplayActive, replayState.pacingMode, replayState.progress, replayTimeline]);
+
+    const replaySnapshot = useMemo(() => {
+        if (!isReplayActive || !replayTimeline || replayCurrentTime == null) return null;
+        const span = Math.max(replayTimeline.endTime - replayTimeline.startTime, 1);
+        const pulseWindow = span * 0.035;
+        const visibleIds = new Set();
+        const completedIds = new Set();
+        const sproutedIds = new Set();
+        const ignitedIds = new Set();
+
+        replayTimeline.nodeTimings.forEach(({ createdAt, completedAt }, id) => {
+            if (replayCurrentTime >= createdAt) {
+                visibleIds.add(id);
+                if (replayState.progress > 0 && (replayCurrentTime - createdAt) <= pulseWindow) {
+                    sproutedIds.add(id);
+                }
+            }
+            if (completedAt != null && replayCurrentTime >= completedAt) {
+                completedIds.add(id);
+                if (replayState.progress > 0 && (replayCurrentTime - completedAt) <= pulseWindow) {
+                    ignitedIds.add(id);
+                }
+            }
+        });
+
+        return { visibleIds, completedIds, sproutedIds, ignitedIds };
+    }, [isReplayActive, replayCurrentTime, replayState.progress, replayTimeline]);
+
+    const handleReplayTogglePlay = useCallback(() => {
+        setReplayState((prev) => ({
+            ...prev,
+            progress: !prev.isPlaying && prev.progress >= 0.999 ? 0 : prev.progress,
+            isPlaying: !prev.isPlaying,
+        }));
+    }, []);
+
+    const handleReplayRestart = useCallback(() => {
+        setReplayState((prev) => ({ ...prev, progress: 0, isPlaying: true }));
+    }, []);
+
+    const handleReplayScrub = useCallback((nextProgress) => {
+        setReplayState((prev) => ({
+            ...prev,
+            progress: Math.max(0, Math.min(1, nextProgress)),
+            isPlaying: false,
+        }));
+    }, []);
+
+    const handleReplayCycleSpeed = useCallback(() => {
+        setReplayState((prev) => {
+            const idx = REPLAY_SPEEDS.indexOf(prev.speed);
+            return { ...prev, speed: REPLAY_SPEEDS[(idx + 1) % REPLAY_SPEEDS.length] };
+        });
+    }, []);
+
+    const handleReplayTogglePacing = useCallback(() => {
+        setReplayState((prev) => ({
+            ...prev,
+            pacingMode: prev.pacingMode === 'calendar' ? 'events' : 'calendar',
+        }));
+    }, []);
+
     const displayedMetrics = useMemo(() => {
         if (!showMetricsOverlay) return null;
+        if (replaySnapshot && metricsContext && replayCurrentTime != null) {
+            const replayRawNodes = metricsContext.rawNodes
+                .filter((node) => replaySnapshot.visibleIds.has(node.id))
+                .map((node) => ({
+                    ...node,
+                    data: {
+                        ...node.data,
+                        completed: replaySnapshot.completedIds.has(node.id),
+                    },
+                }));
+            const replaySessionMetrics = deriveReplaySessionMetricsAt(
+                metricsSummary,
+                replayCurrentTime,
+                activeGoalWindowDays
+            );
+            const effectiveSummary = replaySessionMetrics ? replaySessionMetrics.summary : metricsSummary;
+            const effectiveActiveLineageIds = replaySessionMetrics
+                ? getActiveLineageIds(
+                    replaySessionMetrics.recentEvidenceGoalIds,
+                    metricsContext.parentById,
+                    metricsContext.nodeById
+                )
+                : metricsContext.activeLineageIds;
+            return buildGraphMetricsFromSummary(
+                replayRawNodes,
+                replaySnapshot.visibleIds,
+                effectiveActiveLineageIds,
+                metricsContext.inactiveNodeIds,
+                activities,
+                activityGroups,
+                programs,
+                effectiveSummary,
+                metricsContext.childrenById,
+                activeGoalWindowDays,
+                replayCurrentTime
+            );
+        }
         if (!hoveredSubtreeIds || !metricsContext) return graphMetrics;
         return buildGraphMetricsFromSummary(
             metricsContext.rawNodes,
@@ -459,38 +635,73 @@ const prefersReducedMotion = () => (
         metricsContext,
         metricsSummary,
         programs,
+        replayCurrentTime,
+        replaySnapshot,
         showMetricsOverlay,
     ]);
 
     const displayNodes = useMemo(() => {
-        if (!lineageSpotlightIds) return nodes;
         return nodes.map((node) => {
-            const isSpotlight = lineageSpotlightIds.has(node.id);
-            const isHovered = node.id === hoveredNodeId;
-            const spotlightClass = isSpotlight
-                ? (isHovered ? 'flowtree-spotlight-hovered' : 'flowtree-spotlight-active')
-                : 'flowtree-spotlight-dimmed';
-            return {
-                ...node,
-                className: [node.className, spotlightClass].filter(Boolean).join(' '),
-            };
+            const classes = [node.className];
+            let nextData = node.data;
+
+            if (replaySnapshot) {
+                const isVis = replaySnapshot.visibleIds.has(node.id);
+                const isComp = replaySnapshot.completedIds.has(node.id);
+                classes.push(isVis ? 'flowtree-replay-visible' : 'flowtree-replay-hidden');
+                if (replaySnapshot.sproutedIds.has(node.id)) classes.push('flowtree-replay-sprout');
+                if (replaySnapshot.ignitedIds.has(node.id)) classes.push('flowtree-replay-complete');
+                if (Boolean(node.data?.completed) !== isComp) {
+                    nextData = { ...node.data, completed: isComp };
+                }
+            } else if (lineageSpotlightIds) {
+                const isSpotlight = lineageSpotlightIds.has(node.id);
+                const isHovered = node.id === hoveredNodeId;
+                classes.push(isSpotlight
+                    ? (isHovered ? 'flowtree-spotlight-hovered' : 'flowtree-spotlight-active')
+                    : 'flowtree-spotlight-dimmed');
+            }
+
+            const className = classes.filter(Boolean).join(' ');
+            if (nextData === node.data && className === (node.className || '')) return node;
+            return { ...node, data: nextData, className };
         });
-    }, [hoveredNodeId, lineageSpotlightIds, nodes]);
+    }, [hoveredNodeId, lineageSpotlightIds, nodes, replaySnapshot]);
 
     const displayEdges = useMemo(() => {
-        if (!lineageSpotlightIds) return edges;
         return edges.map((edge) => {
-            const isSpotlight = lineageSpotlightIds.has(edge.source)
-                && lineageSpotlightIds.has(edge.target);
-            const spotlightClass = isSpotlight
-                ? 'flowtree-spotlight-edge-active'
-                : 'flowtree-spotlight-edge-dimmed';
-            return {
-                ...edge,
-                className: [edge.className, spotlightClass].filter(Boolean).join(' '),
-            };
+            const classes = [edge.className];
+            let nextStyle = edge.style;
+
+            if (replaySnapshot) {
+                if (edge.data?.overlay) {
+                    classes.push('flowtree-replay-hidden');
+                } else {
+                    const isVis = replaySnapshot.visibleIds.has(edge.source)
+                        && replaySnapshot.visibleIds.has(edge.target);
+                    classes.push(isVis ? 'flowtree-replay-visible' : 'flowtree-replay-hidden');
+                    if (isVis && !edge.data?.sequence) {
+                        const targetComp = replaySnapshot.completedIds.has(edge.target);
+                        nextStyle = {
+                            ...(edge.style || {}),
+                            stroke: targetComp ? completedGoalColor : 'var(--color-connection-line)',
+                            strokeWidth: targetComp ? 2.5 : 1.5,
+                        };
+                    }
+                }
+            } else if (lineageSpotlightIds) {
+                const isSpotlight = lineageSpotlightIds.has(edge.source)
+                    && lineageSpotlightIds.has(edge.target);
+                classes.push(isSpotlight
+                    ? 'flowtree-spotlight-edge-active'
+                    : 'flowtree-spotlight-edge-dimmed');
+            }
+
+            const className = classes.filter(Boolean).join(' ');
+            if (nextStyle === edge.style && className === (edge.className || '')) return edge;
+            return { ...edge, style: nextStyle, className };
         });
-    }, [edges, lineageSpotlightIds]);
+    }, [completedGoalColor, edges, lineageSpotlightIds, replaySnapshot]);
 
     const handleMove = useCallback((_, nextViewport) => {
         if (nextViewport) {
@@ -609,6 +820,25 @@ const prefersReducedMotion = () => (
                         <div className={styles.metricItem} title={`Percentage of recent tracking (${displayedMetrics.windowDays}D) done through active programs`}>Focus Efficiency: <span className={styles.metricValue}>{displayedMetrics.row5.programFocusEfficiency}%</span></div>
                     </div>
                 </div>
+            )}
+            {isReplayActive && replayTimeline && replaySnapshot && (
+                <FlowTreeReplayBar
+                    timeline={replayTimeline}
+                    progress={replayState.progress}
+                    currentTime={replayCurrentTime}
+                    isPlaying={replayState.isPlaying}
+                    speed={replayState.speed}
+                    pacingMode={replayState.pacingMode}
+                    visibleCount={replaySnapshot.visibleIds.size}
+                    totalCount={nodes.length}
+                    completedCount={replaySnapshot.completedIds.size}
+                    onTogglePlay={handleReplayTogglePlay}
+                    onRestart={handleReplayRestart}
+                    onScrub={handleReplayScrub}
+                    onCycleSpeed={handleReplayCycleSpeed}
+                    onTogglePacingMode={handleReplayTogglePacing}
+                    onClose={() => onExitReplay?.()}
+                />
             )}
         </div>
     );

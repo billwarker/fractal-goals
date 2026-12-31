@@ -501,7 +501,7 @@ in scrolling. Background
 session refreshes retain the loaded list instead of replacing it with a loading screen.
 
 `flowTreeLayout.js` owns geometry (goal-level-aligned tree, hierarchy, and radial layouts with curved radial edges and circular sequence arcs). `useFlowTreeGraph` memoizes it by ordered topology,
-layout mode and viewport class, separately from callbacks, colors and evidence presentation; `FlowTree` layers optional semantic zoom, hover lineage spotlight, and `LevelGuidesOverlay` over all view modes via `useFlowTreePreferences`.
+layout mode and viewport class, separately from callbacks, colors and evidence presentation; `FlowTree` layers optional semantic zoom, hover lineage spotlight, `LevelGuidesOverlay`, and `FlowTreeReplayBar` growth replay (backed by `flowTreeReplay.js` and optional `include_timeline=1` on `flowtree-metrics`) over all view modes via `useFlowTreePreferences`.
 Optional surface widgets and the quick-session workspace load at their use boundaries.
 
 ### Notes and analytics

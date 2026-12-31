@@ -3,7 +3,7 @@
   "summary": {
     "overlay": {
       "partial": 34,
-      "missing": 16,
+      "missing": 17,
       "web-only": 2,
       "covered": 11
     },
@@ -3024,7 +3024,7 @@
     "atoms/Button": {
       "web": "client/src/components/atoms/Button.jsx",
       "layer": "primitive",
-      "usedBy": 217,
+      "usedBy": 218,
       "imports": [
         "atoms/Spinner"
       ],
@@ -3181,7 +3181,7 @@
     "atoms/CloseButton": {
       "web": "client/src/components/atoms/CloseButton.jsx",
       "layer": "primitive",
-      "usedBy": 13,
+      "usedBy": 14,
       "imports": [
         "atoms/CloseIcon",
         "atoms/IconButton"
@@ -4057,7 +4057,7 @@
     "atoms/Tooltip": {
       "web": "client/src/components/atoms/Tooltip.jsx",
       "layer": "primitive",
-      "usedBy": 24,
+      "usedBy": 25,
       "imports": [],
       "webHash": "61076ed9dddbe1db",
       "native": null,
@@ -5809,7 +5809,7 @@
         "atoms/Typography",
         "common/ViewToggleTabs"
       ],
-      "webHash": "92ad66e226f90e2b",
+      "webHash": "f3759b7bca99dc95",
       "native": "FractalUI/Goals/GoalsView.swift#GoalsOptionsBar",
       "status": "partial",
       "recipes": [
@@ -5822,8 +5822,8 @@
         "date": "2026-11-30"
       },
       "stateSummary": {
-        "total": 18,
-        "uncovered": 1
+        "total": 19,
+        "uncovered": 2
       },
       "stateDecisions": {
         "shows:includeMetricsOverlay": {
@@ -5886,6 +5886,28 @@
           "decision": "n/a-phone",
           "reason": "Desktop only: phones get the View Settings modal, which offers no saved surface layouts."
         }
+      },
+      "enhancements": [],
+      "deviations": [],
+      "webDebt": []
+    },
+    "flowTree/FlowTreeReplayBar": {
+      "web": "client/src/components/flowTree/FlowTreeReplayBar.jsx",
+      "layer": "overlay",
+      "overlay": true,
+      "usedBy": 0,
+      "imports": [
+        "atoms/Button",
+        "atoms/CloseButton",
+        "atoms/Tooltip"
+      ],
+      "webHash": "5b50f5659bc6301b",
+      "native": null,
+      "status": "missing",
+      "verified": null,
+      "stateSummary": {
+        "total": 1,
+        "uncovered": 1
       },
       "enhancements": [],
       "deviations": [],
@@ -16514,7 +16536,7 @@
         "modals/AlertModal",
         "surface/PageSurface"
       ],
-      "webHash": "ac79b70143d405e9",
+      "webHash": "74f20cfbd25bbe8b",
       "native": "FractalUI/Goals/GoalsView.swift#GoalsView",
       "status": "partial",
       "recipes": [

@@ -166,7 +166,11 @@ export const queryKeys = {
     sessionsEvidenceGoalsRoot: (rootId) => ['sessions', rootId, 'evidence-goals'],
     sessionsEvidenceGoals: (rootId, days) => ['sessions', rootId, 'evidence-goals', days],
     sessionsFlowtreeMetricsRoot: (rootId) => ['sessions', rootId, 'flowtree-metrics'],
-    sessionsFlowtreeMetrics: (rootId, goalIds = [], days) => ['sessions', rootId, 'flowtree-metrics', goalIds, days],
+    sessionsFlowtreeMetrics: (rootId, goalIds = [], days, includeTimeline = false) => (
+        includeTimeline
+            ? ['sessions', rootId, 'flowtree-metrics', goalIds, days, 'timeline']
+            : ['sessions', rootId, 'flowtree-metrics', goalIds, days]
+    ),
     sessionsSearch: (rootId, filters = {}) => ['sessions', rootId, 'search', filters],
     sessionsHeatmap: (rootId, filters = {}) => ['sessions', rootId, 'heatmap', filters],
     sessionsPaginated: (rootId) => ['sessions', rootId, 'paginated'],

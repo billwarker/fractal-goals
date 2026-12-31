@@ -489,6 +489,8 @@ export const buildGraphPresentation = ({
             activeLineageIds,
             inactiveNodeIds,
             childrenById: treeMaps.childrenById,
+            parentById: treeMaps.parentById,
+            nodeById: treeMaps.nodeById,
         },
         radialRings: layoutMode === 'radial' ? (layout.radialRings || []) : [],
         levelGuides: layout.levelGuides || null,
