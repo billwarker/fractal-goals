@@ -236,10 +236,7 @@ function FractalGoals() {
     const activeMetricGoalIds = hoveredMetricGoalIds && viewSettings.hoverSpotlight !== false
         ? hoveredMetricGoalIds
         : visibleGoalIds;
-    const {
-        data: flowtreeMetricsSummary,
-        isFetching: isFlowtreeMetricsFetching,
-    } = useFlowtreeSessionMetrics(
+    const { data: flowtreeMetricsSummary } = useFlowtreeSessionMetrics(
         rootId,
         activeMetricGoalIds,
         { enabled: viewSettings.showMetricsOverlay, days: activeGoalWindowDays, keepPrevious: true }
@@ -936,7 +933,6 @@ function FractalGoals() {
                                 treeData={flowTreeData}
                                 evidenceGoalIds={evidenceGoalIds}
                                 metricsSummary={flowtreeMetricsSummary}
-                                isMetricsFetching={isFlowtreeMetricsFetching}
                                 onMetricsScopeChange={setHoveredMetricGoalIds}
                                 activeGoalWindowDays={activeGoalWindowDays}
                                 activities={activities}
