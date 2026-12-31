@@ -215,14 +215,12 @@ export default function FlowTreeOptionsPane({
                 checked={viewSettings.hoverSpotlight !== false}
                 onChange={onToggleViewSetting('hoverSpotlight')}
             />
-            {goalsViewMode === 'radial' && (
-                <Checkbox
-                    className={checkClassName}
-                    label={<span title="Show concentric orbit rings and level labels in radial view.">Show level orbits</span>}
-                    checked={viewSettings.showLevelOrbits !== false}
-                    onChange={onToggleViewSetting('showLevelOrbits')}
-                />
-            )}
+            <Checkbox
+                className={checkClassName}
+                label={<span title="Show goal-level guide lines and labels across all view modes.">Show level guides</span>}
+                checked={viewSettings.showLevelGuides !== false}
+                onChange={onToggleViewSetting('showLevelGuides')}
+            />
             {includeMetricsOverlay && (
                 <Checkbox
                     className={checkClassName}

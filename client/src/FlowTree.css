@@ -98,8 +98,8 @@
     stroke-width: 1px !important;
 }
 
-/* Radial constellation orbits */
-.radial-orbits-overlay {
+/* Goal level guides (concentric rings in radial, horizontal rows in tree, vertical columns in hierarchy) */
+.level-guides-overlay {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -109,7 +109,7 @@
     overflow: visible;
 }
 
-.radial-orbit-ring {
+.level-guide-line {
     fill: none;
     stroke: var(--color-border);
     stroke-width: 1px;
@@ -117,7 +117,7 @@
     opacity: 0.34;
 }
 
-.radial-orbit-label {
+.level-guide-label {
     fill: var(--color-text-muted);
     opacity: 0.55;
     font-weight: 600;

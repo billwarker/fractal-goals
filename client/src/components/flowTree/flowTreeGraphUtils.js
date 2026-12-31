@@ -72,7 +72,7 @@ export const DEFAULT_VIEW_SETTINGS = {
     hideCompletedGoals: false,
     semanticZoom: true,
     hoverSpotlight: true,
-    showLevelOrbits: true,
+    showLevelGuides: true,
 };
 
 export const convertTreeToFlow = (
@@ -262,6 +262,7 @@ export const buildGraphPresentation = ({
     const positions = new Map(layout.nodes.map((node) => [node.id, node.position]));
     const radialAlignById = new Map(layout.nodes.map((node) => [node.id, node.radialLabelAlign || null]));
     const radialDepthById = new Map(layout.nodes.map((node) => [node.id, node.radialDepth ?? null]));
+    const levelDepthById = new Map(layout.nodes.map((node) => [node.id, node.levelDepth ?? null]));
     const radialPolarById = new Map(layout.nodes.map((node) => [node.id, node.radialPolar || null]));
     const edgeGeometry = new Map(layout.edges.map((edge) => [edge.id, edge]));
     const layoutedNodes = rawNodes.map((node) => ({
@@ -269,6 +270,7 @@ export const buildGraphPresentation = ({
         position: positions.get(node.id),
         radialLabelAlign: radialAlignById.get(node.id) || null,
         radialDepth: radialDepthById.get(node.id),
+        levelDepth: levelDepthById.get(node.id),
         radialPolar: radialPolarById.get(node.id) || null,
     }));
     const layoutedEdges = rawEdges.map((edge) => ({ ...edge, type: edgeGeometry.get(edge.id)?.type || edge.type,
@@ -309,7 +311,7 @@ export const buildGraphPresentation = ({
         const style = nodeStyleMap.get(node.id);
         const nodeDepth = layoutMode === 'radial'
             ? (node.radialDepth ?? computeHopDepth(node.id))
-            : computeHopDepth(node.id);
+            : (node.levelDepth ?? computeHopDepth(node.id));
         const data = {
             ...node.data,
             layoutMode,
@@ -480,5 +482,6 @@ export const buildGraphPresentation = ({
         edges: [...baseEdges, ...sequenceArrows],
         metrics,
         radialRings: layoutMode === 'radial' ? (layout.radialRings || []) : [],
+        levelGuides: layout.levelGuides || null,
     };
 };

@@ -5777,7 +5777,7 @@
         "contexts/TimezoneContext",
         "goals/GoalDueText"
       ],
-      "webHash": "f886c78e3e5f6ff8",
+      "webHash": "3c144632bc11168a",
       "native": "FractalUI/Goals/GoalsTreeView.swift#FlowTreeNode",
       "status": "partial",
       "verified": {
@@ -5809,7 +5809,7 @@
         "atoms/Typography",
         "common/ViewToggleTabs"
       ],
-      "webHash": "e1b27123ceaf10eb",
+      "webHash": "92ad66e226f90e2b",
       "native": "FractalUI/Goals/GoalsView.swift#GoalsOptionsBar",
       "status": "partial",
       "recipes": [
@@ -5822,8 +5822,8 @@
         "date": "2026-11-30"
       },
       "stateSummary": {
-        "total": 19,
-        "uncovered": 2
+        "total": 18,
+        "uncovered": 1
       },
       "stateDecisions": {
         "shows:includeMetricsOverlay": {
@@ -5891,14 +5891,14 @@
       "deviations": [],
       "webDebt": []
     },
-    "flowTree/RadialOrbitsOverlay": {
-      "web": "client/src/components/flowTree/RadialOrbitsOverlay.jsx",
+    "flowTree/LevelGuidesOverlay": {
+      "web": "client/src/components/flowTree/LevelGuidesOverlay.jsx",
       "layer": "feature",
       "usedBy": 0,
       "imports": [
         "contexts/GoalLevelsContext"
       ],
-      "webHash": "719866a50cb15ffe",
+      "webHash": "1471b298081676e9",
       "native": null,
       "status": "missing",
       "verified": null,

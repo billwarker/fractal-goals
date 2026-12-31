@@ -515,6 +515,64 @@ describe('buildGraphPresentation', () => {
         expect(distFromRoot('short-skipped')).toBeGreaterThan(distFromRoot('mid-1'));
         expect(byId.get('short-skipped').data.radialDepth).toBe(3);
     });
+
+    it('aligns skipped-level goals vertically in tree view and horizontally in hierarchy view with levelGuides', () => {
+        const treeData = {
+            id: 'root-1',
+            name: 'Ultimate',
+            type: 'UltimateGoal',
+            children: [
+                {
+                    id: 'long-1',
+                    name: 'Long',
+                    type: 'LongTermGoal',
+                    children: [
+                        {
+                            id: 'mid-1',
+                            name: 'Mid',
+                            type: 'MidTermGoal',
+                            children: [
+                                { id: 'short-normal', name: 'Short Normal', type: 'ShortTermGoal', children: [] },
+                            ],
+                        },
+                    ],
+                },
+                {
+                    id: 'short-skipped',
+                    name: 'Short Skipped',
+                    type: 'ShortTermGoal',
+                    children: [],
+                },
+            ],
+        };
+
+        const baseArgs = {
+            treeData,
+            onNodeClick: () => {},
+            onAddChild: () => {},
+            selectedNodeId: null,
+            completedGoalColor: '#FFD700',
+            viewSettings: {},
+            activities: [],
+            activityGroups: [],
+            programs: [],
+            isMobile: false,
+        };
+
+        const treeGraph = buildGraphPresentation({ ...baseArgs, layoutMode: 'tree' });
+        const treeById = new Map(treeGraph.nodes.map((node) => [node.id, node]));
+        expect(treeById.get('short-skipped').position.y).toBe(treeById.get('short-normal').position.y);
+        expect(treeById.get('short-skipped').position.y).toBeGreaterThan(treeById.get('mid-1').position.y);
+        expect(treeGraph.levelGuides?.kind).toBe('horizontal');
+        expect(treeGraph.levelGuides?.lines).toHaveLength(4);
+
+        const hierarchyGraph = buildGraphPresentation({ ...baseArgs, layoutMode: 'hierarchy' });
+        const hierarchyById = new Map(hierarchyGraph.nodes.map((node) => [node.id, node]));
+        expect(hierarchyById.get('short-skipped').position.x).toBe(hierarchyById.get('short-normal').position.x);
+        expect(hierarchyById.get('short-skipped').position.x).toBeGreaterThan(hierarchyById.get('mid-1').position.x);
+        expect(hierarchyGraph.levelGuides?.kind).toBe('vertical');
+        expect(hierarchyGraph.levelGuides?.lines).toHaveLength(4);
+    });
 });
 
 describe('getLayoutedElements sibling order', () => {

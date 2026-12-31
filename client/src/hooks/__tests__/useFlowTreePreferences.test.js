@@ -94,7 +94,7 @@ describe('useFlowTreePreferences', () => {
                 showMetricsOverlay: false,
                 semanticZoom: true,
                 hoverSpotlight: true,
-                showLevelOrbits: true,
+                showLevelGuides: true,
             },
         });
     });

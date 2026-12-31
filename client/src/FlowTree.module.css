@@ -169,21 +169,14 @@
     overflow-wrap: break-word;
 }
 
-/* Semantic zoom (all FlowTree view modes): fade micro-metadata without changing node dimensions */
-.nodeContainer .timingContainer,
-.nodeContainer .addChildButton,
-.nodeContainer .completedDateLabel {
-    transition: opacity 140ms ease;
-}
-
+/* Semantic zoom (all FlowTree view modes): collapse micro-metadata when zoomed out so labels stay compact */
 :global([data-flow-zoom="mid"]) .nodeContainer .timingContainer,
 :global([data-flow-zoom="mid"]) .nodeContainer .addChildButton,
 :global([data-flow-zoom="mid"]) .nodeContainer .completedDateLabel,
 :global([data-flow-zoom="overview"]) .nodeContainer .timingContainer,
 :global([data-flow-zoom="overview"]) .nodeContainer .addChildButton,
 :global([data-flow-zoom="overview"]) .nodeContainer .completedDateLabel {
-    opacity: 0;
-    pointer-events: none;
+    display: none;
 }
 
 :global([data-flow-zoom="overview"]) .nodeContainer[data-node-depth="2"] .nodeTextContainer,
@@ -207,8 +200,7 @@
 :global([data-flow-zoom="overview"]) :global(.flowtree-spotlight-hovered) .nodeContainer .completedDateLabel,
 :global([data-flow-zoom="overview"]) .nodeContainer:hover .timingContainer,
 :global([data-flow-zoom="overview"]) .nodeContainer:hover .completedDateLabel {
-    opacity: 1;
-    pointer-events: auto;
+    display: flex;
 }
 
 .nodeLabelHierarchy {

@@ -20,7 +20,7 @@ const DEFAULT_VIEW_SETTINGS = Object.freeze({
     showMetricsOverlay: false,
     semanticZoom: true,
     hoverSpotlight: true,
-    showLevelOrbits: true,
+    showLevelGuides: true,
 });
 
 function normalizeStoredPreferences(rawValue) {

@@ -64,12 +64,12 @@ describe('FlowTreeOptionsPane surface controls', () => {
         />);
 
         expect(container.querySelector('.flowtree-options-pane')).toBeInTheDocument();
-        expect(container.querySelectorAll('.flowtree-options-check')).toHaveLength(6);
+        expect(container.querySelectorAll('.flowtree-options-check')).toHaveLength(7);
         expect(screen.getByLabelText('Fade inactive branches')).toBeInTheDocument();
         expect(screen.getByLabelText('Semantic zoom')).toBeInTheDocument();
         expect(screen.getByLabelText('Hover lineage spotlight')).toBeInTheDocument();
+        expect(screen.getByLabelText('Show level guides')).toBeInTheDocument();
         expect(screen.getByLabelText('Show metrics overlay')).toBeInTheDocument();
-        expect(screen.queryByLabelText('Show level orbits')).not.toBeInTheDocument();
     });
 
     it('renders mutually exclusive active-program scope controls and colored context', () => {

@@ -17,7 +17,7 @@ import {
     getTopOverlayInset,
 } from './components/flowTree/flowTreeViewport';
 import FlowTreeNode from './components/flowTree/FlowTreeNode';
-import RadialOrbitsOverlay from './components/flowTree/RadialOrbitsOverlay';
+import LevelGuidesOverlay from './components/flowTree/LevelGuidesOverlay';
 import { flowTreeEdgeTypes as edgeTypes } from './components/flowTree/flowTreeEdges';
 import { ACTIVE_GOAL_WINDOW_DAYS } from './hooks/useFlowTreeMetrics';
 import useFlowTreeGraph from './components/flowTree/useFlowTreeGraph';
@@ -127,7 +127,7 @@ const FlowTree = React.forwardRef(({
         }
     }), []);
 
-    const { nodes: graphNodes, edges: graphEdges, metrics: graphMetrics, radialRings = [] } = useFlowTreeGraph({
+    const { nodes: graphNodes, edges: graphEdges, metrics: graphMetrics, levelGuides = null } = useFlowTreeGraph({
         treeData, onNodeClick, onAddChild, selectedNodeId, viewSettings, evidenceGoalIds,
         metricsSummary, activities, activityGroups, programs, allowedGoalIds, focusGoalIds, isMobile, layoutMode,
     });
@@ -373,7 +373,7 @@ const prefersReducedMotion = () => (
 
     const semanticZoomEnabled = viewSettings?.semanticZoom !== false;
     const hoverSpotlightEnabled = viewSettings?.hoverSpotlight !== false;
-    const showLevelOrbitsEnabled = viewSettings?.showLevelOrbits !== false;
+    const showLevelGuidesEnabled = viewSettings?.showLevelGuides !== false;
 
     const lineageSpotlightIds = useMemo(() => {
         if (!hoverSpotlightEnabled || !hoveredNodeId) return null;
@@ -462,8 +462,8 @@ const prefersReducedMotion = () => (
             data-layout-mode={layoutMode}
             data-flow-zoom={flowZoomBucket}
         >
-            {layoutMode === 'radial' && showLevelOrbitsEnabled && (
-                <RadialOrbitsOverlay rings={radialRings} viewport={flowViewport} />
+            {showLevelGuidesEnabled && levelGuides && (
+                <LevelGuidesOverlay guides={levelGuides} viewport={flowViewport} />
             )}
             <ReactFlow
                 nodes={displayNodes}
