@@ -18,6 +18,24 @@ Production refuses to start without both. Uncaught database and application erro
 standard JSON 500 from `blueprints/error_handlers.py`. See the
 [proxy and sessions runbook](../architecture/PROXY_AND_SESSIONS_RUNBOOK.md).
 
+## Billing
+
+`services/billing_service.py` owns the paid plan; Stripe hosts checkout, card changes, invoices and cancelling.
+Checkout uses Managed Payments: Stripe is the seller of record and handles tax, so don't add tax or payment-method
+options to it; Stripe rejects them.
+Stripe is the source of truth: every webhook locks the user and re-reads the customer's subscriptions, so repeated
+or late events converge. `active`, `trialing` and `past_due` give the paid tier; anything else returns the account to
+free, but only if `users.stripe_subscription_id` was set. Paid access an admin granted has none, and legacy never
+changes. A downgrade deletes nothing. Requesting deletion, or an admin suspending or
+deleting the account, stops renewal first and is refused if Stripe can't be reached; the final erasure deletes the Stripe customer or keeps the account for the next sweep. The `billing_enabled`
+flag gates new purchases only. `GET /api/billing` and the portal stay open to someone who hasn't accepted new terms, so
+they can still cancel. Prices are in `account_tiers.py` and must match the Stripe prices named in the environment.
+Settings → Account shows the plan (`components/settings/PlanSection.jsx`, `hooks/useBilling.js`) and polls after checkout
+until the webhook lands. A write refused with `quota_reached` offers Paid only when it can be bought and raises that
+limit (`QuotaUpgradeOffer.jsx`). The iPhone shows the plan's state in the same words (`BillingPlan.swift`, checked by
+`tests/fixtures/billing_plan_cases.json`) and never sells or links to it, as Apple requires its own purchases there.
+See the [plan](../../planning/stripe-billing-2026-12.md).
+
 ## Product analytics
 
 Product analytics is first-party. `services/tracking_plan.json` is the one list of events and their

@@ -71,6 +71,16 @@ export function openExternal(url) {
     return Promise.resolve();
 }
 
+/** Leave for a page that comes back by itself (Stripe's). An app stays put and uses the system browser. */
+export function openPage(url) {
+    if (shell) return openExternal(url);
+    window.location.assign(url);
+    return Promise.resolve();
+}
+
+/** Apple allows only its own purchases in an iPhone app, so the plan can't be bought or changed there. */
+export const sellsPlans = platformName !== 'ios';
+
 /**
  * Open a provider's consent page. Call synchronously from a click: browsers block later windows.
  * In a shell, resolves to what the provider answered; in a browser, its window reports by itself.

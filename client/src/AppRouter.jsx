@@ -41,6 +41,7 @@ import { LANDING_PREVIEW_PATH, isLandingPreviewPath, isPublicLandingLocation } f
 import GettingStartedChecklist from './components/onboarding/GettingStartedChecklist';
 import AgentChangeSubscription from './components/agent/AgentChangeSubscription';
 import GoalChangeAnnouncer from './components/goals/GoalChangeAnnouncer';
+import QuotaUpgradeOffer from './components/settings/QuotaUpgradeOffer';
 import SessionSyncIndicator from './components/sessionDetail/SessionSyncIndicator';
 import OfflineSignInScreen from './offline/OfflineSignInScreen';
 import { installAppLinks, isNative } from './platform';
@@ -210,6 +211,7 @@ function App() {
             <div className="app-container">
                 <AgentChangeSubscription rootId={activeRootId} authenticated={isAuthenticated} />
                 {isAuthenticated ? <GoalChangeAnnouncer /> : null}
+                {isAuthenticated ? <QuotaUpgradeOffer /> : null}
                 {/* The Mac app's menus, menu-bar timer and reminders. */}
                 {isAuthenticated && isNative && (
                     <Suspense fallback={null}><NativeShellBridge onOpenSettings={openSettings} /></Suspense>

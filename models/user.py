@@ -1,3 +1,6 @@
+import datetime
+from typing import Optional
+
 import sqlalchemy as sa
 from sqlalchemy import Column, String, Boolean, DateTime, Integer, BigInteger, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -25,13 +28,17 @@ class User(Base):
     is_active = Column(Boolean, default=True)
     preferences = Column(JSON_TYPE, default={})  # Store UI preferences like goal colors
     role = Column(String(32), default='user', nullable=False, index=True, server_default='user')
-    membership_tier = Column(String(32), default='free', nullable=False, server_default='free')
+    membership_tier: Mapped[str] = mapped_column(String(32), default='free', nullable=False, server_default='free')
     quota_overrides = Column(JSON_TYPE, nullable=True)
-    storage_limit_bytes = Column(BigInteger, default=104857600, nullable=True, server_default='104857600')
-    stripe_customer_id = Column(String(255), nullable=True)
-    stripe_subscription_id = Column(String(255), nullable=True)
-    subscription_status = Column(String(32), default='none', nullable=False, server_default='none')
+    storage_limit_bytes: Mapped[Optional[int]] = mapped_column(BigInteger, default=104857600, nullable=True, server_default='104857600')
+    stripe_customer_id: Mapped[Optional[str]] = mapped_column(String(255), nullable=True, unique=True, index=True)
+    stripe_subscription_id: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    subscription_status: Mapped[str] = mapped_column(String(32), default='none', nullable=False, server_default='none')
     paid_amount_cad_cents = Column(Integer, nullable=True)
+    # Written only by services/billing_service.py. ends_at is set when the subscription won't renew.
+    subscription_interval: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)
+    subscription_period_end: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime, nullable=True)
+    subscription_ends_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime, nullable=True)
     
     # Legal acceptance. Stored as queryable columns rather than preferences
     # JSON: this is consent evidence and must survive a preferences overwrite

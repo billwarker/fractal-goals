@@ -2146,7 +2146,8 @@
       "id": "settings.account",
       "component": "settings/AccountSettings",
       "covers": [
-        "settings/DeviceList"
+        "settings/DeviceList",
+        "settings/PlanSection"
       ],
       "open": "goals",
       "steps": [

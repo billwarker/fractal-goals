@@ -1,0 +1,60 @@
+{
+  "about": "How a plan reads in Settings → Account: client/src/utils/billingPlan.js and BillingPlan.swift. Dates are shown as given.",
+  "cases": [
+    {
+      "name": "free, never subscribed",
+      "plan": { "tier": "free", "subscription": { "status": "none", "interval": null, "period_end": null, "ends_at": null } },
+      "expected": { "title": "Free plan", "description": "Subscription: none", "needsPayment": false }
+    },
+    {
+      "name": "legacy, with no subscription",
+      "plan": { "tier": "legacy", "subscription": { "status": "none", "interval": null, "period_end": null, "ends_at": null } },
+      "expected": { "title": "Legacy plan", "description": "Subscription: none", "needsPayment": false }
+    },
+    {
+      "name": "renewing monthly",
+      "plan": { "tier": "paid", "subscription": { "status": "active", "interval": "month", "period_end": "2027-01-30", "ends_at": null } },
+      "expected": { "title": "Paid plan", "description": "Renews 2027-01-30 · billed monthly", "needsPayment": false }
+    },
+    {
+      "name": "renewing yearly from a trial",
+      "plan": { "tier": "paid", "subscription": { "status": "trialing", "interval": "year", "period_end": "2027-01-30", "ends_at": null } },
+      "expected": { "title": "Paid plan", "description": "Renews 2027-01-30 · billed yearly", "needsPayment": false }
+    },
+    {
+      "name": "cancelled, still in the paid period",
+      "plan": { "tier": "paid", "subscription": { "status": "active", "interval": "month", "period_end": "2027-01-30", "ends_at": "2027-01-30" } },
+      "expected": { "title": "Paid plan", "description": "Ends 2027-01-30. Your account then moves to Free, and nothing is deleted.", "needsPayment": false }
+    },
+    {
+      "name": "payment failed, being retried",
+      "plan": { "tier": "paid", "subscription": { "status": "past_due", "interval": "month", "period_end": "2027-01-30", "ends_at": null } },
+      "expected": { "title": "Paid plan", "description": "Your last payment didn’t go through. You keep full access while it’s retried.", "needsPayment": true }
+    },
+    {
+      "name": "payment failed for good",
+      "plan": { "tier": "free", "subscription": { "status": "unpaid", "interval": "month", "period_end": "2027-01-30", "ends_at": null } },
+      "expected": { "title": "Free plan", "description": "Paid access stopped because a payment didn’t go through.", "needsPayment": true }
+    },
+    {
+      "name": "paused",
+      "plan": { "tier": "free", "subscription": { "status": "paused", "interval": "month", "period_end": "2027-01-30", "ends_at": null } },
+      "expected": { "title": "Free plan", "description": "Your subscription is paused, so paid access has stopped.", "needsPayment": false }
+    },
+    {
+      "name": "ended",
+      "plan": { "tier": "free", "subscription": { "status": "canceled", "interval": "month", "period_end": "2027-01-30", "ends_at": null } },
+      "expected": { "title": "Free plan", "description": "Your subscription has ended. Nothing was deleted.", "needsPayment": false }
+    },
+    {
+      "name": "first payment never finished",
+      "plan": { "tier": "free", "subscription": { "status": "incomplete_expired", "interval": "month", "period_end": "2027-01-30", "ends_at": null } },
+      "expected": { "title": "Free plan", "description": "Subscription: incomplete expired", "needsPayment": false }
+    },
+    {
+      "name": "a server that sends no subscription",
+      "plan": { "tier": "free" },
+      "expected": { "title": "Free plan", "description": "Subscription: none", "needsPayment": false }
+    }
+  ]
+}

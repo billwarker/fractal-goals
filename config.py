@@ -117,6 +117,13 @@ class Config:
     EMAIL_FROM = os.getenv('EMAIL_FROM', 'Fractal Goals <support@fractalgoals.com>')
     APP_BASE_URL = os.getenv('APP_BASE_URL', 'http://localhost:5173' if ENV in ('development', 'testing', 'local') else '')
     PUBLIC_MARKETING_URL = os.getenv('PUBLIC_MARKETING_URL', 'https://fractalgoals.com')
+
+    # Stripe. Unset, nobody can buy a plan (services/billing_service.py). Use a restricted key.
+    STRIPE_SECRET_KEY = os.getenv('STRIPE_SECRET_KEY', '')
+    STRIPE_WEBHOOK_SECRET = os.getenv('STRIPE_WEBHOOK_SECRET', '')
+    STRIPE_PRICE_MONTHLY = os.getenv('STRIPE_PRICE_MONTHLY', '')
+    STRIPE_PRICE_ANNUAL = os.getenv('STRIPE_PRICE_ANNUAL', '')
+
     PASSWORD_RESET_TOKEN_TTL_MINUTES = int(os.getenv('PASSWORD_RESET_TOKEN_TTL_MINUTES', '60'))
     PASSWORD_RESET_EMAIL_COOLDOWN_MINUTES = int(os.getenv('PASSWORD_RESET_EMAIL_COOLDOWN_MINUTES', '5'))
     BETA_INVITE_EMAIL_COOLDOWN_MINUTES = int(os.getenv('BETA_INVITE_EMAIL_COOLDOWN_MINUTES', '10'))
@@ -312,6 +319,16 @@ class Config:
                     f"CRITICAL: TRUSTED_PROXY_SECRET must be at least "
                     f"{cls.MIN_TRUSTED_PROXY_SECRET_LENGTH} characters in {cls.ENV}"
                 )
+
+    @classmethod
+    def billing_configured(cls):
+        return all((
+            cls.STRIPE_SECRET_KEY, cls.STRIPE_WEBHOOK_SECRET, cls.STRIPE_PRICE_MONTHLY, cls.STRIPE_PRICE_ANNUAL,
+        ))
+
+    @classmethod
+    def stripe_price_id(cls, interval):
+        return {'month': cls.STRIPE_PRICE_MONTHLY, 'year': cls.STRIPE_PRICE_ANNUAL}[interval]
 
     @classmethod
     def get_database_url(cls):

@@ -72,6 +72,8 @@ RESOURCE_ORDER = [
 ]
 
 DEFAULT_STORAGE_LIMIT_BYTES = 104857600
+# Clients offer the paid plan on this code when it would raise the limit (client/src/utils/quotaReached.js).
+QUOTA_REACHED_CODE = "quota_reached"
 TIER_DEFAULT_LIMITS_SETTING_KEY = "tier_default_limits"
 
 
@@ -551,6 +553,7 @@ class QuotaService:
         )
         return None, {
             "error": "Storage quota reached",
+            "code": QUOTA_REACHED_CODE,
             "resource": "storage",
             "current": current,
             "limit": int(limit),
@@ -596,6 +599,7 @@ class QuotaService:
         )
         return None, {
             "error": f"{label.capitalize()} quota reached",
+            "code": QUOTA_REACHED_CODE,
             "resource": resource,
             "current": current,
             "limit": limit,

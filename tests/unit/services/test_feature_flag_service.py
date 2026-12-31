@@ -17,6 +17,7 @@ def test_feature_flags_default_off_and_persisted(db_session):
         "ai_agent_embedded": False,
         "ai_agent_embedded_openai": False,
         "ai_agent_embedded_anthropic": False,
+        "billing_enabled": False,
         "offline_service_worker_disabled": False,
     }
     assert [item["key"] for item in payload["definitions"]] == [
@@ -28,6 +29,7 @@ def test_feature_flags_default_off_and_persisted(db_session):
         "ai_agent_embedded",
         "ai_agent_embedded_openai",
         "ai_agent_embedded_anthropic",
+        "billing_enabled",
         "offline_service_worker_disabled",
     ]
 

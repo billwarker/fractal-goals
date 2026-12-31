@@ -639,6 +639,13 @@
       "kind": "no-visible-change",
       "reason": "The web fetches its New Fractal form separately from the first load; it looks and works the same.",
       "addedOn": "2026-12-29"
+    },
+    {
+      "component": "settings/AccountSettings",
+      "webHash": "88fdc26b2a2b58ad",
+      "kind": "no-visible-change",
+      "reason": "The Plan row moved into settings/PlanSection, which was checked side by side. The rest of the page is unchanged.",
+      "addedOn": "2026-12-29"
     }
   ]
 }
