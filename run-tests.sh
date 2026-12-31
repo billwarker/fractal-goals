@@ -46,6 +46,8 @@ usage() {
     echo "  critical      Run critical functionality tests"
     echo "  coverage      Run tests with detailed coverage report"
     echo "  doctor        Check local test environment without running the full suite"
+    echo "  changed       Run every check this branch's changes can affect (do this before finishing)"
+    echo "  sync-generated Regenerate the API contract, Swift types, tokens, specs, fixtures and catalogue"
     echo "  verify        Run cheap repo verification checks"
     echo "  verify-fast   Run checks scoped to staged files (used by pre-commit)"
     echo "  install-hooks Install repo-tracked git hooks into .git/hooks"
@@ -84,6 +86,7 @@ require_file() {
     local label=$2
     if [ ! -e "$path" ]; then
         print_message "$RED" "Error: Missing $label at $path"
+        print_message "$YELLOW" "Run scripts/setup-worktree.sh to set up this checkout."
         exit 1
     fi
 }
@@ -317,6 +320,7 @@ run_frontend_maintainability() {
     print_message "$GREEN" "Running frontend maintainability checks..."
     ensure_frontend_tools
     frontend_npm_script check:maintainability
+    frontend_npm_script check:unused
     frontend_npm_script check:responsive
     frontend_npm_script check:contrast
 }
@@ -336,7 +340,7 @@ run_lint() {
     run_frontend_maintainability
     run_typecheck
     activate_venv
-    (cd "$ROOT_DIR" && python scripts/check_backend_maintainability.py)
+    (cd "$ROOT_DIR" && python scripts/check_backend_maintainability.py && python scripts/check_agent_docs.py)
 }
 
 run_fix() {
@@ -395,12 +399,26 @@ run_e2e_tests() {
     fi
 }
 
+# The default port, or the next free one when another session holds it.
+free_browser_port() {
+    "$VENV_PYTHON" - <<'PY'
+import socket
+for port in range(8012, 8100):
+    with socket.socket() as probe:
+        if probe.connect_ex(("127.0.0.1", port)):
+            print(port)
+            break
+PY
+}
+
 run_browser_tests() {
     print_message "$GREEN" "Building and running browser tests..."
     ensure_backend_tools
     ensure_frontend_tools
     check_backend_db
     frontend_npm_script build
+    export BROWSER_SERVER_PORT="${BROWSER_SERVER_PORT:-$(free_browser_port)}"
+    print_message "$BLUE" "Browser test server on port $BROWSER_SERVER_PORT"
     frontend_npm_script test:browser
 }
 
@@ -528,6 +546,15 @@ main() {
             ;;
         doctor)
             run_doctor
+            ;;
+        changed)
+            shift
+            (cd "$ROOT_DIR" && python3 scripts/run_changed_checks.py "$@")
+            ;;
+        sync-generated)
+            ensure_backend_tools
+            ensure_frontend_tools
+            "$ROOT_DIR/scripts/sync_generated.sh"
             ;;
         verify)
             run_verify

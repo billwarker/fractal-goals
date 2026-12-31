@@ -1,6 +1,8 @@
 import React from 'react';
 import Button from '../atoms/Button';
+import GoalIcon from '../atoms/GoalIcon';
 import Input from '../atoms/Input';
+import ViewToggleTabs from '../common/ViewToggleTabs';
 import CompletionConditionEditor from '../goalDetail/CompletionConditionEditor';
 import GoalReviewCadence from '../goalDetail/GoalReviewCadence';
 import { deadlineContextForGoal, deadlineWarnings, describeDeadlineWarning } from '../../utils/goalDeadlineRules';
@@ -8,10 +10,11 @@ import { useTimezone } from '../../contexts/TimezoneContext';
 import { getISOYMDInTimezone } from '../../utils/dateUtils';
 import { formatDueDate } from '../../utils/goalDueFormat';
 import { getGoalReview } from '../../utils/goalReview';
-import { getValidChildTypes } from '../../utils/goalHelpers';
+import { getTypeDisplayName, getValidChildTypes } from '../../utils/goalHelpers';
 import { isExecutionGoalType } from '../../utils/goalNodeModel';
 import AttachableField from '../notes/AttachableField';
 import GoalDescriptionMedia from './GoalDescriptionMedia';
+import GoalCreateSequenceSection from './GoalCreateSequenceSection';
 import styles from '../GoalDetailModal.module.css'; // Reusing the same styles for now
 
 function GoalEditForm({
@@ -20,11 +23,21 @@ function GoalEditForm({
     rootId,
     goalType,
     goalColor,
+    goalSecondaryColor = null,
+    goalIcon = 'circle',
+    goalIsSmart = false,
+    getGoalColor,
+    getGoalSecondaryColor,
+    getGoalIcon,
     textColor,
     parentGoal,
     deadlineParentGoal = null,
     levelConfig = null,
+    treeData = null,
+    programScope = null,
     // Level selection in create mode
+    validChildTypes = [],
+    onLevelChange,
     // Form state from useGoalForm
     name, setName,
     description, setDescription,
@@ -38,6 +51,10 @@ function GoalEditForm({
     conditionErrors = {},
     activityDefinitions = [],
     associatedActivities = [],
+    setAssociatedActivities,
+    setViewState,
+    draftSequence = null,
+    onDraftSequenceChange,
     // Handlers
     handleCancel,
     handleSave,
@@ -73,6 +90,42 @@ function GoalEditForm({
                 />
                 {errors.name && <div className={styles.errorText}>{errors.name}</div>}
             </div>
+
+            {mode === 'create' && validChildTypes.length > 1 && onLevelChange ? (
+                <div className={styles.fieldGroup}>
+                    <label className={`${styles.label} ${styles.labelPrimary}`}>
+                        Goal level
+                    </label>
+                    <ViewToggleTabs
+                        semantics="radio"
+                        ariaLabel="Goal level"
+                        value={goalType}
+                        onChange={onLevelChange}
+                        className={styles.createLevelTabs}
+                        items={validChildTypes.map((type) => {
+                            const color = getGoalColor ? getGoalColor(type) : goalColor;
+                            const secondaryColor = getGoalSecondaryColor ? getGoalSecondaryColor(type) : null;
+                            const icon = getGoalIcon ? getGoalIcon(type) : 'circle';
+                            const label = getTypeDisplayName(type).replace(/\s+Goal$/, '');
+                            return {
+                                value: type,
+                                label: (
+                                    <span className={styles.createLevelTabLabel}>
+                                        <GoalIcon
+                                            shape={icon}
+                                            color={color}
+                                            secondaryColor={secondaryColor}
+                                            size={15}
+                                            className={styles.levelPickerIcon}
+                                        />
+                                        <span>{label}</span>
+                                    </span>
+                                ),
+                            };
+                        })}
+                    />
+                </div>
+            ) : null}
 
             <div className={styles.fieldGroup}>
                 <label className={`${styles.label} ${styles.labelPrimary}`} htmlFor="goal-description">
@@ -175,6 +228,17 @@ function GoalEditForm({
                     onDraftChange={setConditionDraft}
                     activityDefinitions={activityDefinitions}
                     associatedActivityIds={(associatedActivities || []).map((activity) => activity.id)}
+                    allowCatalogSelection={mode === 'create'}
+                    onAutoAssociateActivity={mode === 'create' && setAssociatedActivities
+                        ? (pickedActivity) => {
+                            setAssociatedActivities((prev) => (
+                                prev.some((item) => String(item.id) === String(pickedActivity.id))
+                                    ? prev
+                                    : [...prev, { ...pickedActivity, has_direct_association: true }]
+                            ));
+                        }
+                        : null}
+                    onBrowseActivities={mode === 'create' && setViewState ? () => setViewState('goal-activities') : null}
                     goalName={name}
                     canCompleteViaChildren={canCompleteViaChildren}
                     errors={conditionErrors}
@@ -182,6 +246,23 @@ function GoalEditForm({
                     goalId={mode === 'create' ? null : (goal?.id ?? goal?.attributes?.id ?? null)}
                 />
             </div>
+
+            {mode === 'create' && parentGoal && onDraftSequenceChange ? (
+                <GoalCreateSequenceSection
+                    treeData={treeData}
+                    parentGoal={parentGoal}
+                    goalType={goalType}
+                    levelConfig={levelConfig}
+                    goalName={name}
+                    goalColor={goalColor}
+                    goalSecondaryColor={goalSecondaryColor}
+                    goalIcon={goalIcon}
+                    goalIsSmart={goalIsSmart}
+                    draftSequence={draftSequence}
+                    onDraftSequenceChange={onDraftSequenceChange}
+                    programScope={programScope}
+                />
+            ) : null}
 
             {showActions && (
                 <div className={styles.editActions}>

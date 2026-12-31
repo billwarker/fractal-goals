@@ -12,59 +12,13 @@ import {
 } from '../../utils/goalNodeModel';
 import { isSMART } from '../../utils/smartHelpers';
 import { buildTreeMaps, getLineagePath, sortChildren } from './flowTreeTreeUtils';
+import { buildSequenceEdges, getSequenceBadgeBox, getTreeIconCenter } from './flowTreeSequenceEdges';
+import { siblingShares } from './flowTreeTimeStats';
 import { orderSequencedSiblings } from '../../utils/goalSequenceOrder';
 
-export { orderSequencedSiblings };
+export { buildSequenceEdges, getSequenceBadgeBox, orderSequencedSiblings };
 
 const toId = (value) => (value == null ? null : String(value));
-
-// FlowTreeNode draws tree-layout icons at 30px on every viewport, so edges meet at the corner plus 15.
-const TREE_ICON_SIZE = 30;
-
-const getTreeIconCenter = (node) => ({
-    x: node.position.x + (TREE_ICON_SIZE / 2),
-    y: node.position.y + (TREE_ICON_SIZE / 2),
-});
-
-// Mirrors .sequenceStepNumber in FlowTree.module.css: 16px tall, at least 16px wide, 6px left of the icon.
-const SEQUENCE_BADGE_GAP = 6;
-const SEQUENCE_BADGE_HEIGHT = 16;
-// Tree-layout icons are 30px on every viewport, so the badge centre doesn't depend on isMobile.
-export const getSequenceBadgeBox = (node) => {
-    const label = String(node.data?.sequencePosition ?? '');
-    const width = Math.max(SEQUENCE_BADGE_HEIGHT, 8 + (label.length * 6));
-    const isRightSideBadge = node.data?.radialLabelAlign === 'left';
-    return {
-        x: isRightSideBadge
-            ? node.position.x + TREE_ICON_SIZE + SEQUENCE_BADGE_GAP + (width / 2)
-            : node.position.x - SEQUENCE_BADGE_GAP - (width / 2),
-        y: getTreeIconCenter(node).y,
-        halfWidth: width / 2,
-        halfHeight: SEQUENCE_BADGE_HEIGHT / 2,
-    };
-};
-
-/** Dashed arrows between consecutive visible steps of each sequence (not used for layout). */
-export const buildSequenceEdges = (orderedChildren, visibleNodeIds) => {
-    const byTrack = new Map();
-    orderedChildren.forEach((child) => {
-        const trackId = toId(child.sequence_track_id ?? child.attributes?.sequence_track_id);
-        const childId = toId(getGoalNodeId(child));
-        if (trackId && childId && visibleNodeIds.has(childId)) byTrack.set(trackId, [...(byTrack.get(trackId) || []), child]);
-    });
-    return [...byTrack.values()].flatMap((steps) => steps.slice(1).map((step, index) => {
-        const source = toId(getGoalNodeId(steps[index]));
-        const target = toId(getGoalNodeId(step));
-        return {
-            id: `sequence-${source}-${target}`,
-            source,
-            target,
-            type: 'sequence',
-            className: 'sequence-edge',
-            data: { sequence: true },
-        };
-    }));
-};
 
 export const DEFAULT_VIEW_SETTINGS = {
     fadeInactiveBranches: false,
@@ -73,6 +27,8 @@ export const DEFAULT_VIEW_SETTINGS = {
     semanticZoom: true,
     hoverSpotlight: true,
     showLevelGuides: true,
+    showTimeSplit: true,
+    timeSplitAllTime: false,
 };
 
 export const convertTreeToFlow = (
@@ -87,6 +43,7 @@ export const convertTreeToFlow = (
         activeLineageIds = new Set(),
         allowedGoalIds = null,
         focusGoalIds = null,
+        deleteWarningGoalIds = null,
         getSortChildrenBy = null,
     } = {}
 ) => {
@@ -105,18 +62,20 @@ export const convertTreeToFlow = (
         const normalizedNode = normalizeGoalNode(node);
         const nodeId = toId(getGoalNodeId(normalizedNode));
         if (!nodeId) return;
+        const isDraft = Boolean(node.isDraft || node.attributes?.isDraft);
 
         if (addedNodeIds.has(nodeId)) return;
-        if (allowedGoalIds && !allowedGoalIds.has(nodeId)) return;
+        if (!isDraft && allowedGoalIds && !allowedGoalIds.has(nodeId)) return;
         if (lineagePath && !lineagePath.has(nodeId)) return;
-        if (hideCompletedGoals && Boolean(node.attributes?.completed || node.completed)) return;
-        if (hiddenInactiveGoalIds?.has(nodeId) && !activeLineageIds.has(nodeId)) return;
+        if (!isDraft && hideCompletedGoals && Boolean(node.attributes?.completed || node.completed)) return;
+        if (!isDraft && hiddenInactiveGoalIds?.has(nodeId) && !activeLineageIds.has(nodeId)) return;
 
         const nodeType = getGoalNodeType(normalizedNode);
 
         addedNodeIds.add(nodeId);
         visibleNodeIds.add(nodeId);
 
+        const isPendingDelete = Boolean(deleteWarningGoalIds?.has(nodeId));
         if (parentId) {
             const isCompleted = Boolean(node.attributes?.completed || node.completed);
             edges.push({
@@ -124,16 +83,17 @@ export const convertTreeToFlow = (
                 source: toId(parentId),
                 target: nodeId,
                 type: 'straight',
-                className: isCompleted ? 'completed-edge' : '',
+                className: isPendingDelete ? 'delete-warning-edge' : (isDraft ? 'draft-edge' : (isCompleted ? 'completed-edge' : '')),
+                data: isPendingDelete ? { isPendingDelete: true } : (isDraft ? { isDraft: true } : undefined),
                 style: {
-                    stroke: isCompleted ? completedGoalColor : 'var(--color-connection-line)',
-                    strokeWidth: isCompleted ? 2.5 : 1.5,
+                    stroke: isPendingDelete ? 'var(--color-brand-danger)' : (isCompleted ? completedGoalColor : 'var(--color-connection-line)'),
+                    strokeWidth: isPendingDelete ? 2.2 : (isCompleted ? 2.5 : 1.5),
                 },
             });
         }
 
         const validChildren = getValidChildTypes(nodeType);
-        const hasAddChild = Boolean(onAddChild) && validChildren.length > 0;
+        const hasAddChild = !isDraft && Boolean(onAddChild) && validChildren.length > 0;
         const childTypeName = hasAddChild
             ? (validChildren.length === 1 ? validChildren[0].replace(/([A-Z])/g, ' $1').trim() : 'Child Goal')
             : null;
@@ -154,8 +114,10 @@ export const convertTreeToFlow = (
                 deadline: normalizedNode.deadline,
                 hasChildren: normalizedNode.children.length > 0,
                 isSmart: normalizedNode.is_smart || isSMART(node),
+                isDraft,
+                isPendingDelete,
                 layoutMode: 'tree',
-                onClick: onNodeClick ? () => onNodeClick(node) : undefined,
+                onClick: !isDraft && onNodeClick ? () => onNodeClick(node) : undefined,
                 onAddChild: hasAddChild ? () => onAddChild(node) : null,
                 childTypeName,
             },
@@ -189,6 +151,7 @@ export const prepareGraphPresentation = ({
     evidenceGoalIds,
     allowedGoalIds = null,
     focusGoalIds = null,
+    deleteWarningGoalIds = null,
     getSortChildrenBy = null,
 }) => {
     if (!treeData) {
@@ -217,6 +180,7 @@ export const prepareGraphPresentation = ({
             activeLineageIds,
             allowedGoalIds,
             focusGoalIds,
+            deleteWarningGoalIds,
             getSortChildrenBy,
         }
     );
@@ -240,16 +204,18 @@ export const buildGraphPresentation = ({
     programs,
     allowedGoalIds = null,
     focusGoalIds = null,
+    deleteWarningGoalIds = null,
     isMobile,
     layoutMode = 'tree',
     activeGoalWindowDays = null,
     getSortChildrenBy = null,
     structure = null,
     geometry = null,
+    timeStats = null,
 }) => {
     const prepared = structure || prepareGraphPresentation({
         treeData, onNodeClick, onAddChild, selectedNodeId, completedGoalColor, viewSettings,
-        evidenceGoalIds, allowedGoalIds, focusGoalIds, getSortChildrenBy,
+        evidenceGoalIds, allowedGoalIds, focusGoalIds, deleteWarningGoalIds, getSortChildrenBy,
     });
     if (!prepared) return { nodes: [], edges: [], metrics: null };
     const { rawNodes, rawEdges, visibleNodeIds, treeMaps, effectiveEvidenceGoalIds,
@@ -259,7 +225,7 @@ export const buildGraphPresentation = ({
         ? getHierarchyLayoutedElements(rawNodes, rawEdges, isMobile)
         : (layoutMode === 'radial'
             ? getRadialLayoutedElements(rawNodes, rawEdges, isMobile)
-            : getLayoutedElements(rawNodes, rawEdges, 'TB', isMobile)));
+            : getLayoutedElements(rawNodes, rawEdges, isMobile)));
     const positions = new Map(layout.nodes.map((node) => [node.id, node.position]));
     const radialAlignById = new Map(layout.nodes.map((node) => [node.id, node.radialLabelAlign || null]));
     const radialDepthById = new Map(layout.nodes.map((node) => [node.id, node.radialDepth ?? null]));
@@ -278,9 +244,21 @@ export const buildGraphPresentation = ({
         className: [edge.className, layoutMode === 'hierarchy' ? 'hierarchy-edge' : ''].filter(Boolean).join(' ') }));
     const layoutedNodeById = new Map(layoutedNodes.map((node) => [node.id, node]));
 
+    // Each edge's share of its siblings' time, over every child so filters don't move the ratios.
+    const timeShares = timeStats?.goals ? siblingShares(treeMaps.childrenById, timeStats.goals) : null;
+    const goalName = (id) => getGoalNodeName(treeMaps.nodeById.get(id) || {});
+
     const nodeStyleMap = new Map();
     const pausedNodeIds = new Set();
     layoutedNodes.forEach((node) => {
+        if (node.data?.isDraft) {
+            nodeStyleMap.set(node.id, {
+                opacity: 0.52,
+                pointerEvents: 'none',
+                transition: 'opacity 220ms ease-in-out',
+            });
+            return;
+        }
         const isActive = activeLineageIds.has(node.id);
         const isInactive = inactiveNodeIds.has(node.id);
         const isPaused = Boolean(node.data?.paused);
@@ -328,7 +306,9 @@ export const buildGraphPresentation = ({
     const baseEdges = layoutedEdges.flatMap((edge) => {
         const sourceId = toId(edge.source);
         const targetId = toId(edge.target);
-        const isActiveBranchEdge = activeLineageIds.has(sourceId) && activeLineageIds.has(targetId);
+        const isDraftEdge = Boolean(edge.data?.isDraft);
+        const isDeleteWarningEdge = Boolean(edge.data?.isPendingDelete);
+        const isActiveBranchEdge = !isDraftEdge && !isDeleteWarningEdge && activeLineageIds.has(sourceId) && activeLineageIds.has(targetId);
         const sourceNode = treeMaps.nodeById.get(sourceId);
         const targetNode = treeMaps.nodeById.get(targetId);
         const sourceCompleted = Boolean(sourceNode?.attributes?.completed || sourceNode?.completed);
@@ -338,7 +318,7 @@ export const buildGraphPresentation = ({
             ? completedGoalColor
             : 'var(--color-active-branch-line, #60a5fa)';
 
-        const shouldFadeEdge = normalizedSettings.fadeInactiveBranches
+        const shouldFadeEdge = !isDraftEdge && !isDeleteWarningEdge && normalizedSettings.fadeInactiveBranches
             && (
                 pausedNodeIds.has(targetId)
                 || inactiveNodeIds.has(targetId)
@@ -351,6 +331,14 @@ export const buildGraphPresentation = ({
         ].filter(Boolean).join(' ');
 
         const style = { ...(edge.style || {}) };
+        if (isDraftEdge) {
+            style.opacity = 0.52;
+            style.strokeDasharray = '6 4';
+            style.transition = 'opacity 220ms ease-in-out';
+        }
+        if (isDeleteWarningEdge) {
+            Object.assign(style, { stroke: 'var(--color-brand-danger)', strokeWidth: 2.25, opacity: 0.92 });
+        }
         if (isActiveBranchEdge && !shouldFadeEdge) {
             style.stroke = activeBranchColor;
             style.strokeWidth = edge.className?.includes('completed-edge') ? 3 : 2.25;
@@ -398,19 +386,28 @@ export const buildGraphPresentation = ({
             }
         }
 
+        const timeShare = timeShares?.[edge.id]
+            ? {
+                ...timeShares[edge.id],
+                childName: goalName(targetId),
+                parentName: goalName(sourceId),
+                windowDays: timeStats.window_days ?? null,
+            }
+            : null;
         const baseEdge = {
             ...edge,
-            type: usesTreeCenterEdges ? 'treeCenter' : edge.type,
+            type: usesTreeCenterEdges ? 'treeCenter' : 'hierarchyStep',
             className: nextClassName,
             style,
             data: usesTreeCenterEdges
                 ? {
                     ...(edge.data || {}),
+                    timeShare,
                     sourceCenter,
                     targetCenter,
                     radialCurve,
                 }
-                : edge.data,
+                : { ...(edge.data || {}), timeShare },
         };
 
         if (layoutMode === 'hierarchy' || !isActiveBranchEdge || shouldFadeEdge) {
@@ -462,11 +459,18 @@ export const buildGraphPresentation = ({
         if (!source || !target) return [];
         const sourceWithData = { ...source, data: { ...source.data, radialLabelAlign: layoutMode === 'radial' ? (source.radialLabelAlign || 'right') : null } };
         const targetWithData = { ...target, data: { ...target.data, radialLabelAlign: layoutMode === 'radial' ? (target.radialLabelAlign || 'right') : null } };
+        const touchesDraft = Boolean(source.data?.isDraft || target.data?.isDraft);
         return [{
             ...edge,
             // zIndex 0 keeps the arrow in the edge layer, beneath goal names and metadata.
             zIndex: 0,
-            style: { stroke: 'var(--color-text-muted)', strokeWidth: 1.5, strokeDasharray: '5 5', pointerEvents: 'none' },
+            style: {
+                stroke: 'var(--color-text-muted)',
+                strokeWidth: 1.5,
+                strokeDasharray: '5 5',
+                pointerEvents: 'none',
+                ...(touchesDraft ? { opacity: 0.6 } : {}),
+            },
             markerEnd: { type: 'arrowclosed', color: 'var(--color-text-muted)', width: 14, height: 14 },
             data: {
                 ...edge.data,

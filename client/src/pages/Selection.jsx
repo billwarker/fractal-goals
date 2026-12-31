@@ -1,9 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { globalApi } from '../utils/api';
 import { getTypeDisplayName } from '../utils/goalHelpers';
-import GoalModal from '../components/modals/GoalModal';
 import DeleteConfirmModal from '../components/modals/DeleteConfirmModal';
 import AuthModal from '../components/modals/AuthModal';
 import CloseIcon from '../components/atoms/CloseIcon';
@@ -21,6 +20,10 @@ import { formatError } from '../utils/mutationNotify';
 import notify from '../utils/notify';
 import { useGuardedLogout } from '../offline/OutboxContext';
 import Button from '../components/atoms/Button';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
+
+// This page is in every signed-in page's first load; the form is fetched only here.
+const GoalModal = lazyWithRetry(() => import('../components/modals/GoalModal'), 'components/modals/GoalModal');
 
 /**
  * Selection Page - Fractal Goal Selection
@@ -366,12 +369,14 @@ function Selection({ onOpenSettings = null }) {
             </div>
 
             {/* Modals */}
-            <GoalModal
-                isOpen={isCreateModalOpen}
-                onClose={() => setCreateModalOpen(false)}
-                onSubmit={handleCreateSubmit}
-                parent={null}
-            />
+            <Suspense fallback={null}>
+                <GoalModal
+                    isOpen={isCreateModalOpen}
+                    onClose={() => setCreateModalOpen(false)}
+                    onSubmit={handleCreateSubmit}
+                    parent={null}
+                />
+            </Suspense>
             <DeleteConfirmModal
                 isOpen={!!fractalToDelete}
                 onClose={() => setFractalToDelete(null)}

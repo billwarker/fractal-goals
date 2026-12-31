@@ -83,6 +83,28 @@
     pointer-events: none;
 }
 
+.deleteWarningBadge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 999px; /* one-off: a pill */
+    background: var(--color-bg-app);
+    border: 1px solid var(--color-brand-danger);
+    color: var(--color-brand-danger);
+    box-shadow: 0 1px 4px color-mix(in srgb, var(--color-brand-danger) 40%, transparent);
+    pointer-events: none;
+}
+
+.nodeContainer[data-pending-delete='true'] .nodeLabel {
+    color: var(--color-brand-danger) !important;
+}
+
 .nodeTextContainer {
     margin-left: var(--spacing-md);
     display: flex;

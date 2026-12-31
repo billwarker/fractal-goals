@@ -11,6 +11,8 @@ import UIKit
 public final class KeyboardAssist {
     public static let shared = KeyboardAssist()
     public private(set) var visible = false
+    /// The top edge of the keyboard and its bar on the screen, while it's up.
+    private(set) var keyboardTop: CGFloat?
 
     /// Where a field lands, as a share of the visible height from its top, and how low it may sit before
     /// it's moved: a field already in the upper part stays where the user scrolled it.
@@ -22,7 +24,6 @@ public final class KeyboardAssist {
 
     #if os(iOS)
     private var installed = false
-    private var keyboardTop: CGFloat?
     private let dismisser = OutsideTapDismisser()
 
     /// Once, at launch.
@@ -43,10 +44,12 @@ public final class KeyboardAssist {
                 KeyboardAssist.shared.keyboardTop = nil
             }
         }
-        // Moving from one field to the next while the keyboard stays up.
+        // The bar over the keyboard; and moving from one field to the next while the keyboard stays up.
         for name in [UITextField.textDidBeginEditingNotification, UITextView.textDidBeginEditingNotification] {
-            center.addObserver(forName: name, object: nil, queue: .main) { _ in
+            center.addObserver(forName: name, object: nil, queue: .main) { note in
+                let field = note.object as? UIView
                 MainActor.assumeIsolated {
+                    KeyboardBar.shared.attach(to: field)
                     guard KeyboardAssist.shared.visible else { return }
                     Task { @MainActor in
                         try? await Task.sleep(for: Reveal.settle)

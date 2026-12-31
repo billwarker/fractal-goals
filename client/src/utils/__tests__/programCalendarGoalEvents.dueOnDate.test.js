@@ -6,24 +6,22 @@ import { goalsBadgedOnDate } from '../programCalendarGoalEvents';
 describe('goalsBadgedOnDate', () => {
     const event = (start, extendedProps) => ({ start, extendedProps });
     const goal = { id: 'due', name: 'Tuck Planche', type: 'ImmediateGoal' };
+    const icon = { shape: 'triangle' };
 
-    it('returns the goal record, with its level type, not the event props', () => {
-        const icon = { shape: 'triangle' };
-        const [row] = goalsBadgedOnDate(
-            [event('2026-09-02', { type: 'goal', goalId: 'due', goalIcon: icon, goalCompleted: true })],
-            '2026-09-02',
-            [goal],
-        );
-        expect(row).toEqual({ goal, icon, completed: true });
-        expect(row.goal.type).toBe('ImmediateGoal');
+    it.each([
+        ['due', {}],
+        ['completed', { goalCompleted: true }],
+        ['reviews', { goalCompleted: false, isReview: true }],
+    ])('puts a goal under "%s" by its badge, as the goal record rather than the event props', (group, props) => {
+        const groups = goalsBadgedOnDate([event('2026-09-02', { type: 'goal', goalId: 'due', goalIcon: icon, ...props })], '2026-09-02', [goal]);
+        expect(groups).toEqual({ due: [], completed: [], reviews: [], [group]: [{ goal, icon }] });
     });
 
-    it('leaves out other dates, reviews, other events and unknown goals', () => {
+    it('leaves out other dates, other events and unknown goals', () => {
         expect(goalsBadgedOnDate([
             event('2026-09-03', { type: 'goal', goalId: 'due' }),
-            event('2026-09-02', { type: 'goal', goalId: 'due', badgeLabel: 'Review:' }),
             event('2026-09-02', { type: 'session' }),
             event('2026-09-02', { type: 'goal', goalId: 'missing' }),
-        ], '2026-09-02', [goal])).toEqual([]);
+        ], '2026-09-02', [goal])).toEqual({ due: [], completed: [], reviews: [] });
     });
 });

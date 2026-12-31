@@ -86,11 +86,18 @@ test('session hierarchy shares mobile edges and metric inputs retain usable widt
                     inputWidths: inputs.map((node) => rect(node).width),
                     padding: structural.map((node) => getComputedStyle(node).paddingLeft),
                     edges: structural.map((node) => ({ left: rect(node).left, width: rect(node).width })),
-                    timerRows: [...element.querySelectorAll('[class*="timerMetaColumn_"]')].map((row) => [...row.children].map((field) => {
-                        const control = field.querySelector('input, [class*="durationDisplay_"]');
-                        const bounds = control.getBoundingClientRect();
-                        return { x: bounds.x, y: bounds.y, right: bounds.right, width: bounds.width, height: bounds.height };
-                    })),
+                    timerRows: [...element.querySelectorAll('[data-session-timer-row]')].map((timer) => {
+                        const row = timer.firstElementChild;
+                        return {
+                            overflow: [row, ...row.children].some((node) => node.scrollWidth > node.clientWidth + 1),
+                            controls: [...row.children].map((node) => ({ y: rect(node).y, height: rect(node).height })),
+                        };
+                    }),
+                    // Every row of a card starts 12px in and ends 12px from its other side.
+                    insets: [...element.querySelectorAll('[data-session-timer-row], [class*="noteInputRow_"]')].map((node) => {
+                        const card = rect(node.closest('[class*="activityCard_"]'));
+                        return [Math.round(rect(node).left - card.left), Math.round(card.right - rect(node).right)];
+                    }),
                     memberHeaders: [...element.querySelectorAll('[class*="memberHeader_"]')].map((header) => ({
                         left: rect(header).left + parseFloat(getComputedStyle(header).paddingLeft), identityLeft: rect(header.firstElementChild).left,
                     })),
@@ -102,7 +109,7 @@ test('session hierarchy shares mobile edges and metric inputs retain usable widt
                         const hints = row.querySelector('[class*="metricHints_"]');
                         return { fieldLeft: rect(field).left, fieldRight: rect(field).right, fieldTop: rect(field).top,
                             fieldHeight: rect(field).height, hintTop: rect(hints).top, hintDisplay: getComputedStyle(hints).display,
-                            labelDisplay: getComputedStyle(label).display, labelRight: rect(label).right, unitLeft: rect(unit).left, unitMiddle: rect(unit).top + rect(unit).height / 2, fieldMiddle: rect(field).top + rect(field).height / 2 };
+                            labelDisplay: getComputedStyle(label).display, unit: unit.textContent.trim(), unitHeight: rect(unit).height, labelRight: rect(label).right, unitLeft: rect(unit).left, unitMiddle: rect(unit).top + rect(unit).height / 2, fieldMiddle: rect(field).top + rect(field).height / 2 };
                     }),
                     headerPadding: getComputedStyle(element.querySelector('[class*="activityHeader_"]')).paddingRight,
                 };
@@ -111,14 +118,20 @@ test('session hierarchy shares mobile edges and metric inputs retain usable widt
             expect(layout.overflow).toEqual([]);
             expect(layout.inputWidths.length).toBeGreaterThan(10);
             if (width <= 768) {
-                expect(layout.inputWidths.every((value) => value >= 96)).toBe(true);
+                expect(new Set(layout.inputWidths)).toEqual(new Set([104]));
+                // One right edge for the boxes of single, set, split and circuit metrics.
+                expect(new Set(layout.metricRows.map((row) => Math.round(row.fieldRight))).size).toBe(1);
                 expect(new Set(layout.padding)).toEqual(new Set(['0px']));
                 expect(Math.max(...layout.edges.map((edge) => edge.left)) - Math.min(...layout.edges.map((edge) => edge.left))).toBeLessThanOrEqual(1);
                 expect(Math.max(...layout.edges.map((edge) => edge.width)) - Math.min(...layout.edges.map((edge) => edge.width))).toBeLessThanOrEqual(1);
-                expect(layout.headerPadding).toBe('8px');
+                expect(layout.headerPadding).toBe('12px');
+                for (const inset of layout.insets) expect(inset).toEqual([12, 12]);
                 for (const header of layout.memberHeaders) {
                     expect(header.identityLeft).toBe(header.left);
                 }
+                const seconds = layout.metricRows.filter((row) => row.unit === 'Seconds');
+                expect(seconds.length).toBeGreaterThan(0);
+                for (const row of seconds) expect(row.unitHeight, '"Seconds" stays on one line').toBeLessThan(20);
                 for (const row of layout.metricRows) {
                     expect(row.labelRight).toBeLessThanOrEqual(row.fieldLeft);
                     expect(row.fieldRight).toBeLessThanOrEqual(row.unitLeft);
@@ -129,23 +142,13 @@ test('session hierarchy shares mobile edges and metric inputs retain usable widt
                     expect(row.labelDisplay).not.toBe('none');
                 }
                 expect(layout.timerRows.length).toBe(4);
-                for (const fields of layout.timerRows) {
-                    expect(fields).toHaveLength(3);
-                    if (width <= 480) {
-                        // Phones stack start, stop and duration, each full width.
-                        expect(new Set(fields.map((field) => field.x)).size).toBe(1);
-                        expect(fields[0].y + fields[0].height).toBeLessThanOrEqual(fields[1].y);
-                        expect(fields[1].y + fields[1].height).toBeLessThanOrEqual(fields[2].y);
-                        expect(new Set(fields.map((field) => field.width)).size).toBe(1);
-                    } else {
-                        expect(new Set(fields.map((field) => field.y)).size).toBe(1);
-                        expect(fields[0].right).toBeLessThanOrEqual(fields[1].x);
-                        expect(fields[1].right).toBeLessThanOrEqual(fields[2].x);
-                        expect(fields[2].width).toBeGreaterThanOrEqual(64);
-                    }
-                    expect(fields.every((field) => field.height === 36)).toBe(true);
+                for (const { overflow, controls } of layout.timerRows) {
+                    expect(overflow).toBe(false);
+                    expect(new Set(controls.map((control) => control.y)).size).toBe(1);
+                    expect(controls.every((control) => control.height === 44)).toBe(true);
                 }
             } else {
+                expect(layout.timerRows).toEqual([]);
                 expect(layout.padding[0]).toBe('16px');
                 expect(layout.headerPadding).toBe('30px');
             }
@@ -216,7 +219,16 @@ test('session hierarchy shares mobile edges and metric inputs retain usable widt
     await expect(workspace.getByRole('group', { name: 'Round 1 tags', exact: true }).getByRole('button', { name: 'Add round 1 tags' })).toBeVisible();
     const set = workspace.locator('[class*="setRow_"]').first();
     const setWidth = (await set.boundingBox()).width;
+    const fieldLeft = (await set.locator('input').first().boundingBox()).x;
     await set.getByText('#1', { exact: true }).click();
+    // The chosen set's × takes its top right corner, and its fields stay put.
+    const [setBox, removeBox] = await Promise.all([set.boundingBox(), set.getByRole('button', { name: 'Remove set' }).boundingBox()]);
+    expect(Math.abs(removeBox.x + removeBox.width - setBox.x - setBox.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(removeBox.y - setBox.y)).toBeLessThanOrEqual(1);
+    expect((await set.locator('input').first().boundingBox()).x).toBe(fieldLeft);
+    // The activities' × and the chosen set's are in one column.
+    const glyphs = await Promise.all(['Delete activity', 'Remove set'].map((name) => workspace.getByRole('button', { name, exact: true }).first().locator('svg').boundingBox()));
+    expect(Math.abs(glyphs[0].x + glyphs[0].width / 2 - glyphs[1].x - glyphs[1].width / 2)).toBeLessThanOrEqual(1);
     expect(await set.evaluate((element) => getComputedStyle(element, '::after').pointerEvents)).toBe('none');
     expect((await set.boundingBox()).width).toBe(setWidth);
     await workspace.getByRole('button', { name: 'Complete circuit', exact: true }).click();

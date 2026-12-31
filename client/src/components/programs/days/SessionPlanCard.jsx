@@ -3,8 +3,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 
 import Badge from '../../atoms/Badge';
 import Button from '../../atoms/Button';
-import Tooltip from '../../atoms/Tooltip';
 import CloseIcon from '../../atoms/CloseIcon';
+import ReorderButtons from '../../common/ReorderButtons';
 import SessionTemplateNameBadge from '../../common/SessionTemplateNameBadge';
 import PlanTagEditor from '../../prescriptions/PlanTagEditor';
 import PrescriptionEditor from '../../prescriptions/PrescriptionEditor';
@@ -270,12 +270,12 @@ export default function SessionPlanCard({
                                 )}
                                 actions={readOnly ? null : (
                                         <>
-                                            <Tooltip label="Move up" portal>
-                                                <Button unstyled type="button" onClick={() => edit((current) => movePlanItem(current, sectionIndex, itemIndex, -1))} disabled={itemIndex === 0} aria-label={`Move ${name} up`}>↑</Button>
-                                            </Tooltip>
-                                            <Tooltip label="Move down" portal>
-                                                <Button unstyled type="button" onClick={() => edit((current) => movePlanItem(current, sectionIndex, itemIndex, 1))} disabled={itemIndex === section.items.length - 1} aria-label={`Move ${name} down`}>↓</Button>
-                                            </Tooltip>
+                                            <ReorderButtons
+                                                labels={[`Move ${name} up`, `Move ${name} down`]}
+                                                isFirst={itemIndex === 0}
+                                                isLast={itemIndex === section.items.length - 1}
+                                                onMove={(direction) => edit((current) => movePlanItem(current, sectionIndex, itemIndex, direction))}
+                                            />
                                             {definition || circuit ? (
                                                 <PlanTagEditor
                                                     rootId={rootId}
@@ -333,7 +333,7 @@ export default function SessionPlanCard({
                                         ))}
                                     />
                                 ) : null}
-                                {circuit && (!readOnly || item.prescription?.rounds?.length) ? (
+                                {circuit && (!readOnly || item.prescription?.rounds?.length || item.prescription?.duration_seconds) ? (
                                     <CircuitPrescriptionEditor
                                         rootId={rootId}
                                         circuit={circuit}

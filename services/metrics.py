@@ -109,7 +109,7 @@ class GoalMetricsService:
         activities = history.group_activities({row.activity_group_id for row in groups}) if groups else []
         for row in groups:
             for activity in activities:
-                if activity.group_id == row.activity_group_id:
+                if row.activity_group_id in history.group_lineage(activity.group_id):
                     contexts.setdefault(activity.id, set()).add(row.goal_id)
         table = activity_instance_goal_associations
         linked = select(table.c.goal_id).where(

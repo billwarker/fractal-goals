@@ -182,3 +182,27 @@ def test_levels_expose_and_update_review_defaults(authed_client, db_session, sam
         "uses_reviews": True, "review_cadence_value": 2, "review_cadence_unit": "weeks",
     }
     assert bad.status_code == 400
+
+
+@pytest.mark.integration
+def test_goals_on_every_level_carry_their_last_review_date(authed_client, db_session, sample_ultimate_goal):
+    """A review settles a missed deadline on any level, so levels without scheduled reviews say when they had one."""
+    root = sample_ultimate_goal.id
+    parent = root
+    for level in ("LongTermGoal", "MidTermGoal", "ShortTermGoal"):
+        parent = _create_goal(authed_client, root, parent, name=level, type=level)["id"]
+    goal_id = parent
+
+    def read(**query):
+        return authed_client.get(f"/api/{root}/goals/{goal_id}", query_string=query).get_json()
+
+    before = read()
+    assert "review" not in before and before["last_reviewed_at"] is None
+
+    note = _write_review(authed_client, root, goal_id).get_json()
+    today = datetime.now(timezone.utc).date().isoformat()
+    assert read()["last_reviewed_at"][:10] == today
+    assert read(include_children="false")["last_reviewed_at"][:10] == today
+
+    assert authed_client.delete(f"/api/{root}/notes/{note['id']}").status_code == 200
+    assert read()["last_reviewed_at"] is None

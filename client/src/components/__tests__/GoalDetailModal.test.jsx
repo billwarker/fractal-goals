@@ -136,6 +136,14 @@ vi.mock('../goals/GoalOptionsView', () => ({
     default: () => <div>goal options view</div>,
 }));
 
+vi.mock('../goals/GoalCreateFlow', () => ({
+    default: ({ name, step }) => (
+        <div>
+            <div>create-flow:{name}:step-{step}</div>
+        </div>
+    ),
+}));
+
 vi.mock('../goals/GoalViewMode', () => ({
     default: ({ goal, setIsEditing, setViewState }) => (
         <div>
@@ -190,7 +198,7 @@ vi.mock('../goalDetail/ActivityAssociator', async () => {
                 selectedSummary: '2 activities',
                 clearLabel: 'Clear',
                 cancelLabel: 'Cancel',
-                confirmLabel: 'Add Selected (2 activities)',
+                confirmLabel: 'Add Selected (2)',
                 canClear: true,
                 canConfirm: true,
                 onClear: vi.fn(),
@@ -687,7 +695,7 @@ describe('GoalDetailModal smoke coverage', () => {
             expect(screen.getByRole('button', { name: '+ Create New Group' })).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Clear' })).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Add Selected (2 activities)' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Add Selected (2)' })).toBeInTheDocument();
             expect(screen.queryByRole('button', { name: '+ Associate Activities' })).not.toBeInTheDocument();
         }, { timeout: 5000 });
 
@@ -872,9 +880,9 @@ describe('GoalDetailModal smoke coverage', () => {
             />
         );
 
-        expect(screen.getByText('edit:Deep Work')).toBeInTheDocument();
+        expect(screen.getByText('create-flow:Deep Work:step-0')).toBeInTheDocument();
 
-        fireEvent.click(screen.getByText('save goal'));
+        fireEvent.click(screen.getByRole('button', { name: 'Create' }));
 
         await waitFor(() => {
             expect(onCreate).toHaveBeenCalledWith(expect.objectContaining({
@@ -938,7 +946,7 @@ describe('GoalDetailModal smoke coverage', () => {
             rules: [{ metric_definition_id: 'metric-1', operator: '>=', value: '8.5' }],
         }, onCreate);
 
-        fireEvent.click(screen.getByText('save goal'));
+        fireEvent.click(screen.getByRole('button', { name: 'Create' }));
 
         await waitFor(() => {
             expect(onCreate).toHaveBeenCalledWith(expect.objectContaining({
@@ -969,9 +977,9 @@ describe('GoalDetailModal smoke coverage', () => {
             rules: [],
         }, onCreate);
 
-        fireEvent.click(screen.getByText('save goal'));
+        fireEvent.click(screen.getByRole('button', { name: 'Create' }));
 
-        await waitFor(() => expect(mockNotify.error).toHaveBeenCalledWith('Please fix the errors before saving.'));
+        expect(await screen.findByRole('button', { name: /Completion.*needs attention/ })).toBeInTheDocument();
         expect(onCreate).not.toHaveBeenCalled();
     });
 });

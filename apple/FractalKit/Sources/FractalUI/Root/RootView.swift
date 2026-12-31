@@ -141,7 +141,7 @@ struct MainView: View {
     var body: some View {
         NavigationStack(path: $path) {
             SelectionView(model: SelectionModel(app: model), path: $path)
-                .keyboardDoneBar()
+                .scrollLowersKeyboard()
                 .navigationDestination(for: Route.self) { route in
                     Group { switch route {
                     case .web(let path): WebScreen(path: path)
@@ -169,18 +169,19 @@ struct MainView: View {
                                                          reads: { await $0.observe() }), path: $path)
                     case .analytics(let rootId, let viewId):
                         AnalyticsView(model: AnalyticsModel(app: model, rootId: rootId, initialViewId: viewId), path: $path)
-                    case .goal(let rootId, let goalId, let reviewNoteId):
+                    case .goal(let rootId, let goalId, let reviewNoteId, let startReview):
                         GoalsView(model: pages.model("goals:\(rootId)", make: { GoalsModel(app: model, rootId: rootId) },
                                                      reads: { await $0.observe() }), path: $path,
-                                  initialGoalId: goalId, initialReviewNoteId: reviewNoteId)
+                                  initialGoalId: goalId, initialReviewNoteId: reviewNoteId, startReviewing: startReview)
                     case .session(let rootId, let sessionId, let instanceId):
                         SessionDetailView(model: SessionDetailModel(app: model, rootId: rootId, sessionId: sessionId,
                                                                     selectedInstanceId: instanceId), path: $path)
                     } }
-                    .keyboardDoneBar()
+                    .scrollLowersKeyboard()
                 }
         }
         .tint(Palette.textPrimary)
+        .modifier(ToastHost())
         .background {
             // UI tests wait for this to show the open link they just sent before tapping (UITestControl).
             if UITestControl.enabled {

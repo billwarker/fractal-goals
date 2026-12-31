@@ -25,6 +25,7 @@ import { buildGroupReorderPayload } from '../utils/manageActivities';
 import styles from './ManageActivities.module.css'; // Import CSS Module
 import { logError } from '../utils/logger';
 import EmptyState from '../components/common/EmptyState';
+import ReorderButtons from '../components/common/ReorderButtons';
 import ViewToggleTabs from '../components/common/ViewToggleTabs';
 import ActivityCatalogueToolbar from '../components/activities/ActivityCatalogueToolbar';
 import ManageActivitiesCreateMenu from '../components/activities/ManageActivitiesCreateMenu';
@@ -339,30 +340,14 @@ function ManageActivities() {
                         {/* Only show reorder for root groups for now to avoid complexity */}
                         {isRoot && (
                             <div className={styles.moveButtons}>
-                                <Tooltip label="Move group up" portal>
-                                    <IconButton
-                                        variant="subtle"
-                                        size="sm"
-                                        className={styles.groupIconBtn}
-                                        onClick={() => handleMoveGroup(group, 'up')}
-                                        disabled={getSiblings(group).findIndex(g => g.id === group.id) === 0}
-                                        aria-label={`Move ${group.name} up`}
-                                    >
-                                        ↑
-                                    </IconButton>
-                                </Tooltip>
-                                <Tooltip label="Move group down" portal>
-                                    <IconButton
-                                        variant="subtle"
-                                        size="sm"
-                                        className={styles.groupIconBtn}
-                                        onClick={() => handleMoveGroup(group, 'down')}
-                                        disabled={getSiblings(group).findIndex(g => g.id === group.id) === getSiblings(group).length - 1}
-                                        aria-label={`Move ${group.name} down`}
-                                    >
-                                        ↓
-                                    </IconButton>
-                                </Tooltip>
+                                <ReorderButtons
+                                    labels={[`Move ${group.name} up`, `Move ${group.name} down`]}
+                                    tooltips={['Move group up', 'Move group down']}
+                                    buttonClassName={styles.groupIconBtn}
+                                    isFirst={getSiblings(group).findIndex(g => g.id === group.id) === 0}
+                                    isLast={getSiblings(group).findIndex(g => g.id === group.id) === getSiblings(group).length - 1}
+                                    onMove={(direction) => handleMoveGroup(group, direction < 0 ? 'up' : 'down')}
+                                />
                             </div>
                         )}
                         <Tooltip label="Edit group" portal>

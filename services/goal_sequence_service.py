@@ -21,6 +21,7 @@ from models import (
     validate_root_goal,
 )
 from services._completion_context import _emit_pending_events
+from services.goal_type_utils import get_canonical_goal_type
 from services.service_types import ServiceResult
 
 MIN_STEPS = 2
@@ -187,6 +188,32 @@ def leave_track(db_session, goal: Any, pending_events: list | None = None, *, be
         _reconcile_resumed(db_session, resumed, pending_events)
 
 
+def return_to_track(db_session, goal: Any, snapshot: dict, pending_events: list) -> bool:
+    """Undo `leave_track` for a restored goal: its old place, provided the other steps are still exactly
+    as leaving left them. Returns False, changing nothing, when they aren't."""
+    track_id, goal_ids = snapshot['track_id'], snapshot['goal_ids']
+    others = [step_id for step_id in goal_ids if step_id != goal.id]
+    track = db_session.get(GoalSequenceTrack, track_id)
+    if track is None or not others:
+        return False
+    steps = track_steps(db_session, track_id)
+    if not steps and track.deleted_at is not None:
+        # Leaving dissolved it: the steps left are untracked siblings now.
+        by_id = {step.id: step for step in db_session.query(Goal).filter(
+            Goal.id.in_(others), Goal.parent_id == goal.parent_id, Goal.deleted_at.is_(None),
+            Goal.sequence_track_id.is_(None),
+        ).all()}
+        steps = [by_id[step_id] for step_id in others if step_id in by_id]
+    same_level = len({get_canonical_goal_type(step) for step in [goal, *steps]}) == 1
+    if [step.id for step in steps] != others or not same_level:
+        return False
+    track.deleted_at = None
+    by_id = {step.id: step for step in [goal, *steps]}
+    _renumber(db_session, [by_id[step_id] for step_id in goal_ids], track_id)
+    _reconcile_resumed(db_session, apply_track_pauses(db_session, track_id), pending_events)
+    return True
+
+
 def _renumber(db_session, ordered: list[Any], track_id: str) -> None:
     """Place `ordered` at positions 1..n of the track. Positions are unique per track and a track
     id never goes without a position, so steps pass through distinct negative positions first."""
@@ -216,7 +243,8 @@ class GoalSequenceService:
     def _lock_parent(self, root_id, parent_id) -> Any:
         parent = self.db_session.query(Goal).filter_by(
             id=parent_id, root_id=root_id, deleted_at=None,
-        ).with_for_update().first()
+        # As creates lock it (_goal_crud): FOR UPDATE would also wait on rows that only reference the parent.
+        ).with_for_update(key_share=True).first()
         if not parent:
             raise GoalSequenceError("Parent goal not found", 404)
         parent.row_version += 1
@@ -237,7 +265,8 @@ class GoalSequenceService:
         ordered = [by_id[goal_id] for goal_id in goal_ids]
         if any(goal.parent_id != parent.id for goal in ordered):
             raise GoalSequenceError("A sequence holds sibling goals of one parent")
-        if len({goal.level_id for goal in ordered}) != 1:
+        # By type, not level row: a fractal's customised level and the system one are the same level.
+        if len({get_canonical_goal_type(goal) for goal in ordered}) != 1:
             raise GoalSequenceError("A sequence holds goals of one level")
         if any(goal.sequence_track_id and goal.sequence_track_id != track_id for goal in ordered):
             raise GoalSequenceError("A goal can be in only one sequence")
@@ -313,6 +342,28 @@ class GoalSequenceService:
         _renumber(self.db_session, ordered, track.id)
         steps = self._finish(track.id, events, commit)
         return {'id': track.id, 'parent_goal_id': parent.id, 'goal_ids': [goal.id for goal in steps]}, None, 200
+
+    def place_new_goal(self, root_id, current_user_id, goal, sequence, pending_events) -> str | None:
+        """Put a goal being created into its sequence, inside the caller's transaction. Returns an error."""
+        goal_ids = list(sequence.get('goal_ids') or [])
+        if goal.id not in goal_ids:
+            return "The sequence must include the new goal's own id"
+        track_id = sequence.get('track_id')
+        if track_id:
+            # Steps another device added since this order was chosen stay, after the step they followed.
+            previous = None
+            for step in track_steps(self.db_session, track_id):
+                if step.id not in goal_ids:
+                    goal_ids.insert(goal_ids.index(previous) + 1 if previous else 0, step.id)
+                previous = step.id
+            _, error, _ = self.set_track_steps(
+                root_id, current_user_id, track_id, goal_ids, commit=False, pending_events=pending_events,
+            )
+        else:
+            _, error, _ = self.create_track(
+                root_id, current_user_id, goal.parent_id, goal_ids, commit=False, pending_events=pending_events,
+            )
+        return str(error) if error else None
 
     def sequence_goals(self, root_id, current_user_id, goal_ids, *, commit=True, pending_events=None) -> ServiceResult[dict]:
         """Sequence sibling goals in this order: replaces the sequence they're already in, or creates

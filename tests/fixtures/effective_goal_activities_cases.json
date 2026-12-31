@@ -1,0 +1,278 @@
+{
+  "description": "Effective goals per activity (services/effective_goal_activities.py resolve_effective_goals_by_activity). Checked by tests/unit/services/test_effective_goal_activity_cases.py (the reference), client/src/utils/__tests__/effectiveGoalActivities.test.js and Swift's GoalActivityLinks tests.",
+  "cases": [
+    {
+      "name": "a group linked on a grandchild reaches its subgroup activities and rolls up to every ancestor",
+      "goals": [
+        {
+          "id": "root",
+          "parent_id": null,
+          "inherit_parent_activities": false,
+          "associated_activity_ids": [],
+          "associated_activity_group_ids": []
+        },
+        {
+          "id": "long",
+          "parent_id": "root",
+          "inherit_parent_activities": false,
+          "associated_activity_ids": [],
+          "associated_activity_group_ids": []
+        },
+        {
+          "id": "mid",
+          "parent_id": "long",
+          "inherit_parent_activities": false,
+          "associated_activity_ids": [],
+          "associated_activity_group_ids": [
+            "push"
+          ]
+        },
+        {
+          "id": "short",
+          "parent_id": "mid",
+          "inherit_parent_activities": false,
+          "associated_activity_ids": [],
+          "associated_activity_group_ids": []
+        }
+      ],
+      "groups": [
+        {
+          "id": "push",
+          "parent_id": null
+        },
+        {
+          "id": "horizontal",
+          "parent_id": "push"
+        }
+      ],
+      "activities": [
+        {
+          "id": "pike",
+          "group_id": "horizontal"
+        },
+        {
+          "id": "wall-walk",
+          "group_id": "push"
+        },
+        {
+          "id": "rows",
+          "group_id": null
+        }
+      ],
+      "expected": {
+        "pike": [
+          "long",
+          "mid",
+          "root"
+        ],
+        "wall-walk": [
+          "long",
+          "mid",
+          "root"
+        ],
+        "rows": []
+      }
+    },
+    {
+      "name": "parent inheritance reaches one level, from the parent's own activities only",
+      "goals": [
+        {
+          "id": "root",
+          "parent_id": null,
+          "inherit_parent_activities": false,
+          "associated_activity_ids": [],
+          "associated_activity_group_ids": []
+        },
+        {
+          "id": "a",
+          "parent_id": "root",
+          "inherit_parent_activities": false,
+          "associated_activity_ids": [
+            "x"
+          ],
+          "associated_activity_group_ids": []
+        },
+        {
+          "id": "b",
+          "parent_id": "a",
+          "inherit_parent_activities": true,
+          "associated_activity_ids": [],
+          "associated_activity_group_ids": []
+        },
+        {
+          "id": "c",
+          "parent_id": "b",
+          "inherit_parent_activities": true,
+          "associated_activity_ids": [],
+          "associated_activity_group_ids": []
+        }
+      ],
+      "groups": [],
+      "activities": [
+        {
+          "id": "x",
+          "group_id": null
+        }
+      ],
+      "expected": {
+        "x": [
+          "a",
+          "b",
+          "root"
+        ]
+      }
+    },
+    {
+      "name": "a deleted group stops the walk to its subgroups",
+      "goals": [
+        {
+          "id": "root",
+          "parent_id": null,
+          "inherit_parent_activities": false,
+          "associated_activity_ids": [],
+          "associated_activity_group_ids": [
+            "push"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "push",
+          "parent_id": null
+        },
+        {
+          "id": "horizontal",
+          "parent_id": "push",
+          "deleted_at": "2026-12-01T00:00:00Z"
+        },
+        {
+          "id": "paralettes",
+          "parent_id": "horizontal"
+        }
+      ],
+      "activities": [
+        {
+          "id": "top",
+          "group_id": "push"
+        },
+        {
+          "id": "leaf",
+          "group_id": "paralettes"
+        }
+      ],
+      "expected": {
+        "top": [
+          "root"
+        ],
+        "leaf": []
+      }
+    },
+    {
+      "name": "deleted activities count for nothing; two sources on one goal count once",
+      "goals": [
+        {
+          "id": "root",
+          "parent_id": null,
+          "inherit_parent_activities": false,
+          "associated_activity_ids": [],
+          "associated_activity_group_ids": []
+        },
+        {
+          "id": "child",
+          "parent_id": "root",
+          "inherit_parent_activities": false,
+          "associated_activity_ids": [
+            "bench",
+            "gone"
+          ],
+          "associated_activity_group_ids": [
+            "press"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "press",
+          "parent_id": null
+        }
+      ],
+      "activities": [
+        {
+          "id": "bench",
+          "group_id": "press"
+        },
+        {
+          "id": "gone",
+          "group_id": null,
+          "deleted_at": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "expected": {
+        "bench": [
+          "child",
+          "root"
+        ],
+        "gone": []
+      }
+    },
+    {
+      "name": "siblings own an activity separately; an inheriting child of each follows its parent",
+      "goals": [
+        {
+          "id": "root",
+          "parent_id": null,
+          "inherit_parent_activities": false,
+          "associated_activity_ids": [],
+          "associated_activity_group_ids": []
+        },
+        {
+          "id": "fl",
+          "parent_id": "root",
+          "inherit_parent_activities": false,
+          "associated_activity_ids": [
+            "hold"
+          ],
+          "associated_activity_group_ids": []
+        },
+        {
+          "id": "hspu",
+          "parent_id": "root",
+          "inherit_parent_activities": false,
+          "associated_activity_ids": [
+            "hold"
+          ],
+          "associated_activity_group_ids": []
+        },
+        {
+          "id": "fl-kid",
+          "parent_id": "fl",
+          "inherit_parent_activities": true,
+          "associated_activity_ids": [],
+          "associated_activity_group_ids": []
+        },
+        {
+          "id": "hspu-kid",
+          "parent_id": "hspu",
+          "inherit_parent_activities": false,
+          "associated_activity_ids": [],
+          "associated_activity_group_ids": []
+        }
+      ],
+      "groups": [],
+      "activities": [
+        {
+          "id": "hold",
+          "group_id": null
+        }
+      ],
+      "expected": {
+        "hold": [
+          "fl",
+          "fl-kid",
+          "hspu",
+          "root"
+        ]
+      }
+    }
+  ]
+}

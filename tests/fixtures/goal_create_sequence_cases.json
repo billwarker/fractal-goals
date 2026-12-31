@@ -1,0 +1,177 @@
+{
+  "cases": [
+    {
+      "name": "the new goal stays last",
+      "steps": [
+        {
+          "id": "__draft_new_goal__",
+          "completed": false,
+          "isDraft": true
+        }
+      ],
+      "candidate": {
+        "id": "a",
+        "completed": false,
+        "isDraft": false
+      },
+      "expected": [
+        "a",
+        "__draft_new_goal__"
+      ],
+      "statuses": [
+        "Active",
+        "Waits"
+      ]
+    },
+    {
+      "name": "a second sibling joins ahead of the new goal",
+      "steps": [
+        {
+          "id": "a",
+          "completed": false,
+          "isDraft": false
+        },
+        {
+          "id": "__draft_new_goal__",
+          "completed": false,
+          "isDraft": true
+        }
+      ],
+      "candidate": {
+        "id": "b",
+        "completed": false,
+        "isDraft": false
+      },
+      "expected": [
+        "a",
+        "b",
+        "__draft_new_goal__"
+      ],
+      "statuses": [
+        "Active",
+        "Waits",
+        "Waits"
+      ]
+    },
+    {
+      "name": "a done sibling goes before the first open step",
+      "steps": [
+        {
+          "id": "a",
+          "completed": false,
+          "isDraft": false
+        },
+        {
+          "id": "__draft_new_goal__",
+          "completed": false,
+          "isDraft": true
+        }
+      ],
+      "candidate": {
+        "id": "b",
+        "completed": true,
+        "isDraft": false
+      },
+      "expected": [
+        "b",
+        "a",
+        "__draft_new_goal__"
+      ],
+      "statuses": [
+        "Done",
+        "Active",
+        "Waits"
+      ]
+    },
+    {
+      "name": "a done sibling follows other done ones",
+      "steps": [
+        {
+          "id": "a",
+          "completed": true,
+          "isDraft": false
+        },
+        {
+          "id": "b",
+          "completed": false,
+          "isDraft": false
+        },
+        {
+          "id": "__draft_new_goal__",
+          "completed": false,
+          "isDraft": true
+        }
+      ],
+      "candidate": {
+        "id": "c",
+        "completed": true,
+        "isDraft": false
+      },
+      "expected": [
+        "a",
+        "c",
+        "b",
+        "__draft_new_goal__"
+      ],
+      "statuses": [
+        "Done",
+        "Done",
+        "Active",
+        "Waits"
+      ]
+    },
+    {
+      "name": "a done sibling alone with the new goal",
+      "steps": [
+        {
+          "id": "__draft_new_goal__",
+          "completed": false,
+          "isDraft": true
+        }
+      ],
+      "candidate": {
+        "id": "a",
+        "completed": true,
+        "isDraft": false
+      },
+      "expected": [
+        "a",
+        "__draft_new_goal__"
+      ],
+      "statuses": [
+        "Done",
+        "Active"
+      ]
+    },
+    {
+      "name": "once the new goal is moved, siblings go to the end",
+      "steps": [
+        {
+          "id": "__draft_new_goal__",
+          "completed": false,
+          "isDraft": true
+        },
+        {
+          "id": "a",
+          "completed": false,
+          "isDraft": false
+        }
+      ],
+      "candidate": {
+        "id": "b",
+        "completed": false,
+        "isDraft": false
+      },
+      "expected": [
+        "__draft_new_goal__",
+        "a",
+        "b"
+      ],
+      "statuses": [
+        "Active",
+        "Waits",
+        "Waits"
+      ]
+    }
+  ]
+}

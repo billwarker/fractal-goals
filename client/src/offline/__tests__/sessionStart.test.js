@@ -97,5 +97,5 @@ describe('starting a session with no signal', () => {
         await vi.advanceTimersByTimeAsync(60 * 1000);
         expect(sent).toEqual(['session.start', 'session.timer']);
         vi.useRealTimers();
-    });
+    }, 60_000); // Three days of retries are thousands of steps, slow on a busy machine.
 });

@@ -187,7 +187,9 @@ export function GoalLevelsProvider({ children, seedLevels = null, seedAppearance
     };
 
     const getLevelByName = (name) => {
-        return goalLevels.find(l => l.name === name) || getFallbackLevelByName(name);
+        if (!name) return null;
+        const normalized = normalizeLevelName(name);
+        return goalLevels.find(l => l.name === name || l.name === normalized) || getFallbackLevelByName(name);
     };
 
     // Stored colours were picked for the dark theme; the light theme gets readable variants.
@@ -207,6 +209,12 @@ export function GoalLevelsProvider({ children, seedLevels = null, seedAppearance
 
         if (goal.level_name) {
             const lvl = getLevelByName(goal.level_name);
+            if (lvl?.color) return lvl.color;
+        }
+
+        if (goal.type) {
+            const normalizedName = goal.type.replace(/([A-Z])/g, ' $1').trim();
+            const lvl = getLevelByName(normalizedName) || getLevelByName(goal.type);
             if (lvl?.color) return lvl.color;
         }
 
@@ -302,6 +310,8 @@ export function GoalLevelsProvider({ children, seedLevels = null, seedAppearance
         const level = _resolveLevel(goalOrType);
         if (!level) return {};
         return {
+            id: level.id,
+            name: level.name,
             track_activities: level.track_activities ?? true,
             requires_smart: level.requires_smart ?? false,
             deadline_min_value: level.deadline_min_value,

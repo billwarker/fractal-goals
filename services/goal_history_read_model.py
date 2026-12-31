@@ -5,6 +5,7 @@ all goals. No data survives the request or crosses a root boundary.
 """
 
 from sqlalchemy import func, select, or_
+from services.goal_activity_scope_sql import group_lineage_ids, group_subtree_ids, load_group_parents
 from services.instance_goal_evidence import load_instance_goal_ids
 from sqlalchemy.orm import joinedload, selectinload
 from models import (
@@ -94,7 +95,18 @@ class GoalHistoryReadModel:
             )
         ).all()
 
+    def _group_parents(self):
+        if "group_parents" not in self._rows:
+            self._rows["group_parents"] = load_group_parents(self.db_session, self.root_id)
+        return self._rows["group_parents"]
+
+    def group_lineage(self, group_id):
+        """The group and its live ancestors: the linked groups that reach an activity in it."""
+        return group_lineage_ids(self._group_parents(), group_id) if group_id else set()
+
     def group_activities(self, group_ids):
+        """Activities in the linked groups and all their live subgroups."""
+        group_ids = group_subtree_ids(self._group_parents(), group_ids)
         if "group_activities" in self._rows:
             rows = [
                 row
@@ -249,9 +261,10 @@ class GoalHistoryReadModel:
         }
         activity = self.activity_definition(activity_id)
         if activity and activity.group_id:
+            lineage = self.group_lineage(activity.group_id)
             result.update(
                 row.goal_id
                 for row in self.group_associations(goal_ids)
-                if row.activity_group_id == activity.group_id
+                if row.activity_group_id in lineage
             )
         return result

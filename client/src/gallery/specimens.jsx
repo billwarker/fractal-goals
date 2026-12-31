@@ -29,6 +29,7 @@ import LinkIcon from '../components/atoms/LinkIcon';
 import Linkify from '../components/atoms/Linkify';
 import ModalBody from '../components/atoms/ModalBody';
 import ModalFooter from '../components/atoms/ModalFooter';
+import PanelFooter from '../components/atoms/PanelFooter';
 import PanningText from '../components/atoms/PanningText';
 import PlusIcon from '../components/atoms/PlusIcon';
 import ProgramName from '../components/atoms/ProgramName';
@@ -88,6 +89,7 @@ import ResponsiveSidePane from '../components/layout/ResponsiveSidePane';
 import SheetHandle from '../components/layout/SheetHandle';
 
 const noop = () => {};
+const GALLERY_CORNER = { x: 8, y: 8 };
 const cross = (left, right) => left.flatMap((a) => right.map((b) => [a, b]));
 const FIELD = { label: 'label', field: 'input, select, textarea', error: '[role="alert"]' };
 const TABS = [{ value: 'goals', label: 'Goals' }, { value: 'sessions', label: 'Sessions' }, { value: 'notes', label: 'Notes' }];
@@ -230,6 +232,10 @@ export const SPECIMENS = [
         id: `modalFooter.${align}`, component: 'atoms/ModalFooter',
         render: () => <ModalFooter align={align}><Button variant="secondary">Cancel</Button><Button>Save</Button></ModalFooter>,
     })),
+    ...['elevated', 'subtle'].map((variant) => ({
+        id: `panelFooter.${variant}`, component: 'atoms/PanelFooter',
+        render: () => <PanelFooter variant={variant}><Button variant="secondary">Add</Button></PanelFooter>,
+    })),
     ...['info', 'success', 'error'].map((tone) => ({
         id: `actionToast.${tone}`, component: 'atoms/ActionToast', parts: { message: 'p', action: '[class*="action"]', close: '[aria-label="Dismiss"]' },
         render: () => <ActionToast toastId={`gallery-${tone}`} message="Session saved" actionLabel="Undo" onAction={noop} onDismiss={noop} tone={tone} />,
@@ -270,15 +276,13 @@ export const SPECIMENS = [
         render: () => null,
     },
     {
-        id: 'dropdownMenu', component: 'atoms/DropdownMenu', target: '[data-gallery-id="dropdownMenu"] [role="menu"]', parts: { item: '[role="menuitem"]', danger: '[role="menuitem"]:last-child' },
+        id: 'dropdownMenu', component: 'atoms/DropdownMenu', target: '[role="menu"][aria-label="Options"]', parts: { item: '[role="menuitem"]', danger: '[role="menuitem"]:last-child' },
         render: () => (
-            <div style={{ position: 'relative', height: 140 }}>
-                <DropdownMenu align="left" aria-label="Options">
-                    <DropdownMenuItem>Edit</DropdownMenuItem>
-                    <DropdownMenuItem>Duplicate</DropdownMenuItem>
-                    <DropdownMenuItem danger>Delete</DropdownMenuItem>
-                </DropdownMenu>
-            </div>
+            <DropdownMenu open onClose={noop} anchorPoint={GALLERY_CORNER} align="left" aria-label="Options">
+                <DropdownMenuItem>Edit</DropdownMenuItem>
+                <DropdownMenuItem>Duplicate</DropdownMenuItem>
+                <DropdownMenuItem danger>Delete</DropdownMenuItem>
+            </DropdownMenu>
         ),
     },
     {

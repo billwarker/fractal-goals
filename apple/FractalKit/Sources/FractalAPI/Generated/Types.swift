@@ -2097,6 +2097,15 @@ public enum Components {
                     yield &self.storage.value.isSmart
                 }
             }
+            /// - Remark: Generated from `#/components/schemas/Goal/last_reviewed_at`.
+            public var lastReviewedAt: Swift.String? {
+                get  {
+                    self.storage.value.lastReviewedAt
+                }
+                _modify {
+                    yield &self.storage.value.lastReviewedAt
+                }
+            }
             /// - Remark: Generated from `#/components/schemas/Goal/level_id`.
             public var levelId: Swift.String? {
                 get  {
@@ -2284,6 +2293,7 @@ public enum Components {
             ///   - description:
             ///   - id:
             ///   - isSmart:
+            ///   - lastReviewedAt:
             ///   - levelId:
             ///   - levelName:
             ///   - name:
@@ -2315,6 +2325,7 @@ public enum Components {
                 description: Swift.String? = nil,
                 id: Swift.String,
                 isSmart: Swift.Bool,
+                lastReviewedAt: Swift.String? = nil,
                 levelId: Swift.String? = nil,
                 levelName: Swift.String? = nil,
                 name: Swift.String,
@@ -2347,6 +2358,7 @@ public enum Components {
                     description: description,
                     id: id,
                     isSmart: isSmart,
+                    lastReviewedAt: lastReviewedAt,
                     levelId: levelId,
                     levelName: levelName,
                     name: name,
@@ -2380,6 +2392,7 @@ public enum Components {
                 case description
                 case id
                 case isSmart = "is_smart"
+                case lastReviewedAt = "last_reviewed_at"
                 case levelId = "level_id"
                 case levelName = "level_name"
                 case name
@@ -2433,6 +2446,8 @@ public enum Components {
                 var id: Swift.String
                 /// - Remark: Generated from `#/components/schemas/Goal/is_smart`.
                 var isSmart: Swift.Bool
+                /// - Remark: Generated from `#/components/schemas/Goal/last_reviewed_at`.
+                var lastReviewedAt: Swift.String?
                 /// - Remark: Generated from `#/components/schemas/Goal/level_id`.
                 var levelId: Swift.String?
                 /// - Remark: Generated from `#/components/schemas/Goal/level_name`.
@@ -2499,6 +2514,7 @@ public enum Components {
                     description: Swift.String? = nil,
                     id: Swift.String,
                     isSmart: Swift.Bool,
+                    lastReviewedAt: Swift.String? = nil,
                     levelId: Swift.String? = nil,
                     levelName: Swift.String? = nil,
                     name: Swift.String,
@@ -2530,6 +2546,7 @@ public enum Components {
                     self.description = description
                     self.id = id
                     self.isSmart = isSmart
+                    self.lastReviewedAt = lastReviewedAt
                     self.levelId = levelId
                     self.levelName = levelName
                     self.name = name

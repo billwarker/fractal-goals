@@ -22,6 +22,73 @@
     font-style: italic;
 }
 
+.catalogHelperRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-xs);
+}
+
+.emptyThresholdCard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-xs);
+    padding: var(--spacing-2xl) var(--spacing-lg);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--border-radius-md);
+    background: var(--color-bg-card-alt);
+    text-align: center;
+}
+
+.emptyThresholdTitle {
+    font-size: var(--font-size-md);
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
+.emptyThresholdDescription {
+    max-width: 340px;
+    margin: 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+}
+
+.emptyThresholdAction {
+    margin-top: var(--spacing-xs);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 1px solid var(--goal-edit-accent, var(--color-brand-primary));
+    border-radius: var(--border-radius-sm);
+    background: var(--color-bg-surface);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 120ms ease;
+}
+
+.emptyThresholdAction:hover {
+    background: color-mix(in srgb, var(--goal-edit-accent, var(--color-brand-primary)) 14%, var(--color-bg-surface));
+}
+
+.browseActivitiesLink {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--color-brand-primary);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.browseActivitiesLink:hover {
+    text-decoration: underline;
+}
+
 .threshold {
     display: flex;
     flex-direction: column;

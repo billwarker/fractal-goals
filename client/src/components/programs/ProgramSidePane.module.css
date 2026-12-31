@@ -77,7 +77,7 @@
 .dayStatusTrigger { display: grid; width: 24px; height: 24px; padding: 0; place-items: center; border: 0; border-radius: 4px; background: transparent; cursor: pointer; }
 .dayStatusTrigger:hover { background: color-mix(in srgb, var(--color-brand-primary) 10%, transparent); }
 .dayStatusTrigger:focus-visible { outline: 2px solid var(--color-brand-primary); outline-offset: 1px; }
-.dayStatusDropdown { position: fixed; z-index: 10000; display: grid; box-sizing: border-box; width: min(300px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); gap: 8px; padding: 12px; overflow: auto; border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-bg-card); box-shadow: var(--shadow-lg); color: var(--color-text-primary); font-size: 12px; }
+.dayStatusDropdown { display: grid; box-sizing: border-box; gap: 8px; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-bg-card); box-shadow: var(--shadow-lg); color: var(--color-text-primary); font-size: 12px; }
 .dayStatusDropdown > strong { font-size: 13px; }
 .dayStatusDropdown > span, .dayStatusDropdown p { margin: 0; color: var(--color-text-secondary); line-height: 1.4; }
 .dayStatusDropdown button { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: var(--border-radius-sm); background: var(--color-bg-input); color: var(--color-text-primary); cursor: pointer; font: inherit; font-weight: 600; text-align: left; }
@@ -94,15 +94,17 @@
 .goalList { display: grid; gap: 4px; }
 .goalList button { display: flex; align-items: center; gap: 9px; min-height: 36px; padding: 5px 6px; border: 0; border-radius: var(--border-radius-sm); background: transparent; color: var(--color-text-primary); cursor: pointer; text-align: left; }
 .goalList button:hover { background: var(--color-bg-card-hover); }
-.dueGoalList { display: grid; gap: 4px; }
-.dueGoal { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 6px; border: 0; border-radius: var(--border-radius-sm); background: transparent; color: var(--color-text-primary); cursor: pointer; font: inherit; text-align: left; }
-.dueGoal > svg { flex: 0 0 auto; margin-top: 2px; }
-.dueGoal:hover { background: var(--color-bg-card-hover); }
-.dueGoal:focus-visible { outline: 2px solid var(--color-brand-primary); outline-offset: 2px; }
-.dueGoalText { display: grid; flex: 1 1 auto; gap: 3px; min-width: 0; }
-.dueGoalName { overflow-wrap: anywhere; font-size: 14px; font-weight: 500; line-height: 1.35; }
-.dueGoalMeta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; color: var(--color-text-muted); font-size: 12px; line-height: 1.35; }
-.dueGoalCompleted { color: var(--color-brand-success); }
+.dayGoalList { display: grid; gap: 4px; }
+.dayGoalRow { display: flex; align-items: center; gap: var(--spacing-sm); min-width: 0; }
+.dayGoalReview { flex: 0 0 auto; }
+.dayGoal { display: flex; align-items: flex-start; gap: 10px; flex: 1 1 auto; min-width: 0; padding: 6px; border: 0; border-radius: var(--border-radius-sm); background: transparent; color: var(--color-text-primary); cursor: pointer; font: inherit; text-align: left; }
+.dayGoal > svg { flex: 0 0 auto; margin-top: 2px; }
+.dayGoal:hover { background: var(--color-bg-card-hover); }
+.dayGoal:focus-visible { outline: 2px solid var(--color-brand-primary); outline-offset: 2px; }
+.dayGoalText { display: grid; flex: 1 1 auto; gap: 3px; min-width: 0; }
+.dayGoalName { overflow-wrap: anywhere; font-size: 14px; font-weight: 500; line-height: 1.35; }
+.dayGoalMeta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; color: var(--color-text-muted); font-size: 12px; line-height: 1.35; }
+.dayGoalCompleted { color: var(--color-brand-success); }
 .offPlanGroup { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--color-border) 62%, transparent); }
 .offPlanGroup h4 { margin: 0; color: var(--color-text-primary); font-size: 13px; font-weight: 700; }
 .creditMenuTrigger:disabled { cursor: wait; opacity: .6; }
@@ -110,7 +112,7 @@
 .creditMenuTrigger { display: grid; width: 28px; height: 28px; padding: 0; place-items: center; border: 1px solid transparent; border-radius: var(--border-radius-sm); background: transparent; color: var(--color-text-secondary); font-size: 16px; line-height: 1; cursor: pointer; }
 .creditMenuTrigger:hover:not(:disabled) { border-color: var(--color-border); background: var(--color-bg-card-hover); color: var(--color-text-primary); }
 .creditMenuTrigger:focus-visible, .creditMenu button:focus-visible { outline: 2px solid var(--color-brand-primary); outline-offset: 2px; }
-.creditMenu { z-index: 10000; display: grid; box-sizing: border-box; gap: 6px; padding: 8px; border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-bg-card); box-shadow: var(--shadow-lg); }
+.creditMenu { display: grid; box-sizing: border-box; gap: 6px; padding: 8px; border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-bg-card); box-shadow: var(--shadow-lg); }
 .creditMenu button { min-height: 38px; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: var(--border-radius-sm); background: var(--color-bg-input); color: var(--color-text-primary); cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; text-align: left; }
 .creditMenu button:hover:not(:disabled) { border-color: var(--color-border-hover); background: var(--color-bg-card-hover); }
 .creditMenu button:disabled { cursor: wait; opacity: .6; }

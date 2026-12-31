@@ -34,7 +34,8 @@ test('program date header, view toggle, and session options fit the sidebar', as
         const tab = toggle.getByRole('tab', { name: label, exact: true });
         expect(await tab.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
     }
-    expect((await toggle.boundingBox()).height).toBeLessThanOrEqual(device === 'mobile' ? 44 : 33);
+    // Rounded: the browser can report 44.0000076.
+    expect(Math.round((await toggle.boundingBox()).height)).toBeLessThanOrEqual(device === 'mobile' ? 44 : 33);
     await page.locator(`.fc-daygrid-day[data-date="${today}"] .fc-daygrid-day-number`).click();
     const pane = page.getByRole('complementary', { name: 'Program side pane' });
     await expect(pane).toBeVisible();

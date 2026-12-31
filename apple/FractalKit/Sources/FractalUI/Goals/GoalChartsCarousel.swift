@@ -316,7 +316,7 @@ struct ExpandedGoalChartSheet: View {
             values.conditionDraft = draft
         }
         run {
-            _ = try await model.createChild(type: childType, values: values)
+            try await model.createChild(type: childType, values: values)
             Haptics.add()
             settingGoal = false
             dismiss()

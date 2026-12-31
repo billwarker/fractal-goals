@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import FractalFeatures
 
-@Suite("Goals tree mode's layout, as the web's dagre layout places it")
+@Suite("Goals tree mode's layout, as the web's layout places it")
 struct TreeLayoutTests {
     struct Case: Decodable {
         let name: String

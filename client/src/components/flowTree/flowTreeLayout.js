@@ -1,5 +1,3 @@
-import dagre from '@dagrejs/dagre';
-
 export const FLOWTREE_LAYOUT_NODE_DIMENSIONS = {
     compact: { width: 190, height: 70 },
     regular: { width: 250, height: 80 },
@@ -52,89 +50,150 @@ const buildOrderedTreeStructure = (nodes, edges) => {
     return { childrenById, nodeById, roots, effectiveRoots, baseLevelRank };
 };
 
-export const getLayoutedElements = (nodes, edges, direction = 'TB', compact = false) => {
-    const dagreGraph = new dagre.graphlib.Graph();
-    dagreGraph.setDefaultEdgeLabel(() => ({}));
-
-    const { width: nodeWidth, height: nodeHeight } = compact
+/**
+ * Lay out the goal tree top to bottom. Subtrees keep their input order (children are pre-sorted by the
+ * level's sort_children_by), sit as close as their outlines allow, and each parent is centred over its
+ * children. Ported to the iPhone as TreeLayout.swift.
+ */
+export const getLayoutedElements = (nodes, edges, compactOrDirection = false, compactArg) => {
+    const compact = typeof compactOrDirection === 'boolean' ? compactOrDirection : Boolean(compactArg);
+    const { width, height } = compact
         ? FLOWTREE_LAYOUT_NODE_DIMENSIONS.compact
         : FLOWTREE_LAYOUT_NODE_DIMENSIONS.regular;
     const iconSize = compact ? 22 : 30;
-    const ranksep = compact ? 70 : 100;
+    const columnStep = width + (compact ? 56 : 100);
+    const rowStep = height + (compact ? 70 : 100);
+    const marginX = compact ? 16 : 50;
+    const marginY = compact ? 20 : 50;
 
-    dagreGraph.setGraph({
-        rankdir: direction,
-        nodesep: compact ? 56 : 100,
-        ranksep,
-        marginx: compact ? 16 : 50,
-        marginy: compact ? 20 : 50,
+    const nodeById = new Map(nodes.map((node) => [node.id, node]));
+    const childrenById = new Map(nodes.map((node) => [node.id, []]));
+    const childIds = new Set();
+    edges.forEach(({ source, target }) => {
+        if (!childrenById.has(source) || !childrenById.has(target)) return;
+        childrenById.get(source).push(target);
+        childIds.add(target);
     });
 
-    nodes.forEach((node) => {
-        dagreGraph.setNode(node.id, { width: nodeWidth, height: nodeHeight });
-    });
+    // Every node is placed once, under the first parent that reaches it, so an edge that loops back is left out.
+    // A loop that nothing leads to starts at its first node.
+    const roots = [];
+    const branches = new Map();
+    const claim = (id) => {
+        branches.set(id, []);
+        childrenById.get(id).forEach((childId) => {
+            if (branches.has(childId)) return;
+            branches.get(id).push(childId);
+            claim(childId);
+        });
+    };
+    const claimRoot = (id) => {
+        if (branches.has(id)) return;
+        roots.push(id);
+        claim(id);
+    };
+    nodes.filter((node) => !childIds.has(node.id)).forEach((node) => claimRoot(node.id));
+    nodes.forEach((node) => claimRoot(node.id));
 
-    edges.forEach((edge) => {
-        dagreGraph.setEdge(edge.source, edge.target);
-    });
-
-    // Keep siblings in insertion order (children are pre-sorted by the level's
-    // sort_children_by). This also reproduces the pre-@dagrejs/dagre layout exactly.
-    dagre.layout(dagreGraph, { disableOptimalOrderHeuristic: true });
-
-    const { childrenById, nodeById, effectiveRoots, baseLevelRank } = buildOrderedTreeStructure(nodes, edges);
+    const rootRanks = roots
+        .map((rootId) => getGoalRingRank(nodeById.get(rootId)))
+        .filter((rank) => rank != null);
+    const baseLevelRank = rootRanks.length > 0 ? Math.min(...rootRanks) : 0;
     const hasTypedGoalNodes = nodes.some((node) => getGoalRingRank(node) != null);
-    const levelDepthById = new Map();
-    const visited = new Set();
 
-    const assignLevelDepth = (nodeId, hopDepth, parentLevelDepth = -1) => {
-        if (visited.has(nodeId)) return;
-        visited.add(nodeId);
-        const explicitRank = getGoalRingRank(nodeById.get(nodeId));
-        const levelDepth = explicitRank != null
-            ? Math.max(parentLevelDepth + 1, explicitRank - baseLevelRank)
-            : hopDepth;
-        levelDepthById.set(nodeId, levelDepth);
-        (childrenById.get(nodeId) || []).forEach((childId) => assignLevelDepth(childId, hopDepth + 1, levelDepth));
+    // Each node's x relative to its parent.
+    const offsets = new Map();
+
+    /** Place subtrees side by side; returns the leftmost and rightmost x at each depth of the group. */
+    const placeSiblings = (ids) => {
+        const outlines = ids.map(measure);
+        const gap = (i, j) => {
+            const shared = Math.min(outlines[i].length, outlines[j].length);
+            let distance = 0;
+            for (let depth = 0; depth < shared; depth += 1) {
+                distance = Math.max(distance, outlines[i][depth].right - outlines[j][depth].left + columnStep);
+            }
+            return distance;
+        };
+        const gaps = ids.map((_, j) => ids.slice(0, j).map((__, i) => gap(i, j)));
+
+        // Pack towards the left, then towards the right; the average spreads small subtrees evenly
+        // between large ones and still keeps every gap.
+        const packedLeft = [];
+        ids.forEach((_, j) => {
+            packedLeft.push(Math.max(0, ...gaps[j].map((distance, i) => packedLeft[i] + distance)));
+        });
+        const packedRight = ids.map(() => packedLeft.at(-1));
+        for (let j = ids.length - 1; j > 0; j -= 1) {
+            gaps[j].forEach((distance, i) => {
+                packedRight[i] = Math.min(packedRight[i], packedRight[j] - distance);
+            });
+        }
+        const xs = ids.map((_, i) => (packedLeft[i] + packedRight[i]) / 2);
+        const centre = (xs[0] + xs.at(-1)) / 2;
+
+        const merged = [];
+        ids.forEach((id, i) => {
+            const offset = xs[i] - centre;
+            offsets.set(id, offset);
+            outlines[i].forEach(({ left, right }, depth) => {
+                const row = merged[depth] || { left: Infinity, right: -Infinity };
+                merged[depth] = {
+                    left: Math.min(row.left, left + offset),
+                    right: Math.max(row.right, right + offset),
+                };
+            });
+        });
+        return merged;
     };
 
-    effectiveRoots.forEach((rootId) => assignLevelDepth(rootId, 0, -1));
-    nodes.forEach((node) => assignLevelDepth(node.id, 0, -1));
+    const measure = (id) => {
+        const children = branches.get(id);
+        return [{ left: 0, right: 0 }, ...(children.length ? placeSiblings(children) : [])];
+    };
 
-    const rootNodePos = effectiveRoots.length > 0 ? dagreGraph.node(effectiveRoots[0]) : null;
-    const baseY = rootNodePos ? (rootNodePos.y - iconSize / 2) : (compact ? 20 : 50);
-    const rowStep = nodeHeight + ranksep;
+    const outline = roots.length ? placeSiblings(roots) : [];
+    const originX = marginX + (width / 2) - (outline.length ? Math.min(...outline.map((row) => row.left)) : 0);
+    const baseY = marginY + (height / 2) - (iconSize / 2);
 
+    const positions = new Map();
+    const levelDepthById = new Map();
     let minX = Infinity;
     let maxX = -Infinity;
     let maxLevelDepth = 0;
 
-    const layoutedNodes = nodes.map((node) => {
-        const nodeWithPosition = dagreGraph.node(node.id);
-        const levelDepth = levelDepthById.get(node.id) || 0;
+    const position = (id, parentX, hopDepth, parentLevelDepth = -1) => {
+        const x = parentX + offsets.get(id);
+        const explicitRank = getGoalRingRank(nodeById.get(id));
+        const levelDepth = hasTypedGoalNodes && explicitRank != null
+            ? Math.max(parentLevelDepth + 1, explicitRank - baseLevelRank)
+            : hopDepth;
+        levelDepthById.set(id, levelDepth);
         if (levelDepth > maxLevelDepth) maxLevelDepth = levelDepth;
-        const x = nodeWithPosition.x - iconSize / 2;
-        const y = direction === 'TB' && hasTypedGoalNodes
-            ? baseY + (levelDepth * rowStep)
-            : nodeWithPosition.y - iconSize / 2;
-        minX = Math.min(minX, x);
-        maxX = Math.max(maxX, x + nodeWidth);
-        return {
-            ...node,
-            position: { x, y },
-            levelDepth,
-        };
-    });
+        const nodeX = x - (iconSize / 2);
+        const nodeY = baseY + (levelDepth * rowStep);
+        minX = Math.min(minX, nodeX);
+        maxX = Math.max(maxX, nodeX + width);
+        positions.set(id, { x: nodeX, y: nodeY });
+        branches.get(id).forEach((childId) => position(childId, x, hopDepth + 1, levelDepth));
+    };
+    roots.forEach((id) => position(id, originX, 0, -1));
 
-    const levelGuides = direction === 'TB' && layoutedNodes.length > 0
+    const layoutedNodes = nodes.map((node) => ({
+        ...node,
+        position: positions.get(node.id),
+        levelDepth: levelDepthById.get(node.id) || 0,
+    }));
+
+    const levelGuides = layoutedNodes.length > 0
         ? {
             kind: 'horizontal',
             minX: Number.isFinite(minX) ? minX : 0,
-            maxX: Number.isFinite(maxX) ? maxX : nodeWidth,
+            maxX: Number.isFinite(maxX) ? maxX : width,
             lines: Array.from({ length: maxLevelDepth + 1 }, (_, depth) => ({
                 depth,
                 levelRank: baseLevelRank + depth,
-                position: baseY + (depth * rowStep) + 15,
+                position: baseY + (depth * rowStep) + (iconSize / 2),
             })),
         }
         : null;

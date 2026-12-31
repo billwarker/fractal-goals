@@ -44,6 +44,8 @@ public struct QueuedOp: Sendable, Hashable {
         public var message: String
         /// The session in progress elsewhere, when this one waits for it.
         public var activeSession: JSONValue?
+        /// The field the server refused, for a form still open to show it beside.
+        public var field: String?
     }
 }
 

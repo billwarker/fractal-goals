@@ -7,6 +7,7 @@ export const queryKeys = {
     aiChangeCursor: (rootId) => ['ai-agent', 'changes', rootId],
     aiEmbeddedProviders: () => ['ai-agent', 'embedded-providers'],
     signedInDevices: () => ['account', 'devices'],
+    billingPlan: () => ['account', 'billing-plan'],
     upcomingReminders: (userId) => ['account', 'reminders', userId],
     syncConflicts: () => ['account', 'sync-conflicts'],
     mediaToken: () => ['account', 'media-token'],
@@ -16,6 +17,7 @@ export const queryKeys = {
     instanceGoalMutation: (rootId, instanceId) => ['instance-goal', rootId, instanceId],
     goalConditionRoot: (rootId) => ['goalCondition', rootId],
     goalSequenceRoot: (rootId) => ['goalSequence', rootId],
+    goalDeletePreview: (rootId, goalId) => ['goalDeletePreview', rootId, goalId],
     goalSequence: (rootId, goalId) => ['goalSequence', rootId, goalId],
     activities: (rootId) => ['activities', rootId],
     circuitsRoot: (rootId) => ['circuits', rootId],
@@ -81,6 +83,8 @@ export const queryKeys = {
     fractals: (userId = null) => userId ? ['fractals', userId] : ['fractals'],
     goalActivities: (rootId, goalId) => ['goalActivities', rootId, goalId],
     goalActivitiesRoot: (rootId) => ['goalActivities', rootId],
+    // Under goalActivities so every catalog invalidation refreshes it too.
+    goalOneOffActivities: (rootId, goalId) => ['goalActivities', rootId, goalId, 'one-off'],
     goalActivityGroups: (rootId, goalId) => ['goalActivityGroups', rootId, goalId],
     goalActivityGroupsRoot: (rootId) => ['goalActivityGroups', rootId],
     goalInstanceLinkedActivities: (rootId, goalId) => ['goalInstanceLinks', rootId, goalId],
@@ -166,6 +170,9 @@ export const queryKeys = {
     sessionsEvidenceGoalsRoot: (rootId) => ['sessions', rootId, 'evidence-goals'],
     sessionsEvidenceGoals: (rootId, days) => ['sessions', rootId, 'evidence-goals', days],
     sessionsFlowtreeMetricsRoot: (rootId) => ['sessions', rootId, 'flowtree-metrics'],
+    // Under ['sessions', rootId] so every session write refreshes the FlowTree's time split.
+    goalTimeStatsRoot: (rootId) => ['sessions', rootId, 'goal-time-stats'],
+    goalTimeStats: (rootId, days) => ['sessions', rootId, 'goal-time-stats', days],
     sessionsFlowtreeMetrics: (rootId, goalIds = [], days, includeTimeline = false) => (
         includeTimeline
             ? ['sessions', rootId, 'flowtree-metrics', goalIds, days, 'timeline']

@@ -4,4 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(git rev-parse --show-toplevel)"
 
 echo "Running pre-push verification..."
-exec "$ROOT_DIR/run-tests.sh" verify
+git -C "$ROOT_DIR" fetch --quiet --no-tags origin main || true
+# Includes the cross-platform gate: web changes ship on the iPhone too, or are acknowledged in
+# apple/parity-pending.json.
+exec "$ROOT_DIR/run-tests.sh" changed

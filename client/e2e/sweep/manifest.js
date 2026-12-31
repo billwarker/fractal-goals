@@ -2,8 +2,9 @@
 // `open` step that brings up a modal or sheet. Data comes from the read-only showcase seed
 // (scripts/browser_showcase_seed.py), so screenshots stay comparable between runs.
 //
-// Add a surface whenever a page, modal or sheet is added. `npm run sweep -- --grep <id>`
-// re-captures one surface.
+// Add a surface whenever a page, modal or sheet is added, naming its catalogue ids in `components`
+// (apple/components.catalog.json): the cross-platform gate (apple/scripts/check-components.mjs --since)
+// fails on a new overlay or screen no surface names. `npm run sweep -- --grep <id>` re-captures one surface.
 
 import { DEMO_SHOWCASE, SHOWCASE_ROOT_ID, demoId } from '../demoIds.js';
 
@@ -36,6 +37,23 @@ export const SURFACES = [
         ready: (page) => page.getByRole('dialog', { name: /^Quick session:/ }).waitFor(),
     },
     { id: 'session-detail', path: r('/session/sweep-session-0') },
+    {
+        id: 'session-options-update-template',
+        path: r('/session/sweep-session-0'),
+        open: async (page) => {
+            // The options button is on show on a desktop; a phone opens the details sheet first.
+            const options = page.getByRole('button', { name: 'Options', exact: true });
+            const details = page.getByRole('button', { name: 'Details', exact: true }).first();
+            await options.or(details).first().waitFor();
+            if (!(await options.isVisible())) await details.click();
+            await options.click();
+            await page.getByRole('button', { name: 'Update', exact: true }).click();
+            await page.getByRole('button', { name: 'Replace Template' }).waitFor();
+        },
+        components: [
+            'sessionDetail/SessionOptionsModal', 'sessionDetail/SessionTemplateUpdateForm', 'sessionDetail/IncludePlanCheckbox',
+        ],
+    },
     { id: 'create-session', path: r('/create-session') },
     { id: 'create-session-quick', path: `${r('/create-session')}?source=quick` },
     {
@@ -50,6 +68,35 @@ export const SURFACES = [
     { id: 'logs', path: r('/logs') },
     { id: 'manage-activities', path: r('/manage-activities') },
     { id: 'manage-templates', path: r('/manage-session-templates') },
+    {
+        id: 'template-builder',
+        path: r('/manage-session-templates'),
+        open: async (page) => {
+            await page.getByText('Daily practice', { exact: true }).first().click();
+            await page.getByRole('dialog').getByRole('button', { name: /^Move .* down$/ }).first().waitFor();
+        },
+        components: ['common/ReorderButtons', 'prescriptions/PlanDurationField'],
+    },
+    {
+        // The FlowTree's edge details, pinned by tapping a share label (planning/inheritance-and-flowtree-time-2026-12.md).
+        id: 'flowtree-edge-stats',
+        path: r('/goals'),
+        open: async (page) => {
+            await page.getByRole('button', { name: /^Time split for Learn Blue Bossa/ }).first().click();
+        },
+        components: ['flowTree/FlowTreeEdgeStats'],
+    },
+
+    {
+        // The create form's last step: the new goal's place in a sequence, and what comes next.
+        id: 'goal-create-sequence',
+        path: `${r('/goals')}?goal=sweep-goal-ii-v-i`,
+        open: async (page) => {
+            await page.getByRole('button', { name: '+ Add Child Goal', exact: true }).first().click();
+            await page.getByRole('button', { name: 'Sequence', exact: true }).click();
+        },
+        components: ['goals/GoalCreateSequenceSection', 'goals/GoalCreateStepper'],
+    },
 
     // Settings tabs
     ...['general', 'styling', 'account', 'ai-connections', 'storage'].map((tab) => ({

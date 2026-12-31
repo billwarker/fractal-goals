@@ -7,7 +7,7 @@ from services.activity_service import ActivityService
 from services.goal_service import GoalService
 from services.note_service import NoteService
 from services.goal_type_utils import get_canonical_goal_type
-from services.agent_harness_common import AgentHarnessError, harness_validation_error
+from services.agent_harness_common import AgentHarnessError, harness_validation_error, service_error_text
 from services.agent_operation_versions import operation_restore_payload
 
 
@@ -167,7 +167,7 @@ class AgentProposalPreviewMixin:
                 pending_events=[],
             )
             if error:
-                raise AgentHarnessError(str(error), status, "validation_failed")
+                raise AgentHarnessError(service_error_text(error), status, "validation_failed")
             result = {
                 "id": entity.id,
                 "name": entity.name,

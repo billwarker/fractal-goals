@@ -62,6 +62,24 @@ class TestProgressApi:
             'default_aggregation': 'sum',
         }
 
+    def test_active_goal_window_saves_with_the_other_progress_settings(self, authed_client, db_session, sample_ultimate_goal):
+        """Settings → This fractal sends the whole progress_settings with the new window."""
+        url = f'/api/{sample_ultimate_goal.id}/goals/{sample_ultimate_goal.id}'
+        response = authed_client.put(url, json={'progress_settings': {'enabled': True, 'active_goal_window_days': 10}})
+        assert response.status_code == 200, response.get_json()
+        assert response.get_json()['attributes']['progress_settings'] == {'enabled': True, 'active_goal_window_days': 10}
+        db_session.expire_all()
+        assert db_session.get(Goal, sample_ultimate_goal.id).progress_settings['active_goal_window_days'] == 10
+
+        whole = authed_client.put(url, json={'progress_settings': {'active_goal_window_days': 14.0}})
+        assert whole.status_code == 200, whole.get_json()
+        # Merged into what's saved, so the other settings stay.
+        assert whole.get_json()['attributes']['progress_settings'] == {'enabled': True, 'active_goal_window_days': 14}
+
+        for bad in (0, 91, 7.5, '10', True):
+            rejected = authed_client.put(url, json={'progress_settings': {'active_goal_window_days': bad}})
+            assert rejected.status_code == 400, bad
+
     def test_activity_creation_persists_progress_settings(self, authed_client, db_session, sample_ultimate_goal):
         root_id = sample_ultimate_goal.id
 

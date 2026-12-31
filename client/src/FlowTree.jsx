@@ -19,7 +19,9 @@ import {
 import FlowTreeNode from './components/flowTree/FlowTreeNode';
 import FlowTreeReplayBar from './components/flowTree/FlowTreeReplayBar';
 import LevelGuidesOverlay from './components/flowTree/LevelGuidesOverlay';
-import { flowTreeEdgeTypes as edgeTypes } from './components/flowTree/flowTreeEdges';
+import { FlowTreeEdgeStatsContext, flowTreeEdgeTypes as edgeTypes } from './components/flowTree/flowTreeEdges';
+import FlowTreeEdgeStats from './components/flowTree/FlowTreeEdgeStats';
+import useFlowTreeEdgeStats from './components/flowTree/useFlowTreeEdgeStats';
 import {
     buildReplayTimeline,
     deriveReplaySessionMetricsAt,
@@ -110,6 +112,7 @@ const FlowTree = React.forwardRef(({
     programs = EMPTY_ARRAY,
     allowedGoalIds = null,
     focusGoalIds = null,
+    deleteWarningGoalIds = null,
     scopedProgramName = null,
     viewSettings = DEFAULT_VIEW_SETTINGS,
     onNodeClick,
@@ -124,6 +127,7 @@ const FlowTree = React.forwardRef(({
     onMetricsScopeChange = null,
     isReplayActive = false,
     onExitReplay = null,
+    timeStats = null,
 }, ref) => {
     const [rfInstance, setRfInstance] = useState(null);
     const [isVisible, setIsVisible] = useState(false);
@@ -162,7 +166,8 @@ const FlowTree = React.forwardRef(({
     } = useFlowTreeGraph({
         treeData, onNodeClick, onAddChild, selectedNodeId, viewSettings, evidenceGoalIds,
         metricsSummary, activities, activityGroups, programs, allowedGoalIds, focusGoalIds,
-        isMobile, layoutMode, activeGoalWindowDays,
+        deleteWarningGoalIds, isMobile, layoutMode, activeGoalWindowDays,
+        timeStats: viewSettings.showTimeSplit === false ? null : timeStats,
     });
     const [nodes, setNodes, onNodesChange] = useNodesState(graphNodes);
     // Read by setInitialViewport, so a node change (e.g. a sequence preview) refits without
@@ -173,6 +178,8 @@ const FlowTree = React.forwardRef(({
     }, [nodes]);
     const [edges, setEdges, onEdgesChange] = useEdgesState(graphEdges);
     const showEmptyScopedProgramMessage = Boolean(scopedProgramName) && nodes.length === 0;
+
+    const edgeStats = useFlowTreeEdgeStats(edges);
     const showNoActiveGoalsMessage = !showEmptyScopedProgramMessage
         && Boolean(viewSettings?.hideInactiveGoals)
         && nodes.length === 0;
@@ -183,6 +190,10 @@ const FlowTree = React.forwardRef(({
             : null);
     const renderedNodeSignature = useMemo(
         () => nodes.map((node) => node.id).join('|'),
+        [nodes]
+    );
+    const renderedLayoutSignature = useMemo(
+        () => nodes.map((node) => `${node.id}:${Math.round(node.position.x)},${Math.round(node.position.y)}`).join('|'),
         [nodes]
     );
     const graphNodeSignature = useMemo(
@@ -349,7 +360,7 @@ const prefersReducedMotion = () => (
     }, [graphNodeSignature, isMobile, layoutMode, nodes, renderedNodeSignature, rfInstance, scopeTransitionKey, setInitialViewport]);
 
     useEffect(() => {
-        if (rfInstance && graphNodeSignature && isVisible) {
+        if (rfInstance && renderedLayoutSignature && isVisible) {
             if (skipNextVisibleFitViewRef.current) {
                 skipNextVisibleFitViewRef.current = false;
                 return undefined;
@@ -360,7 +371,7 @@ const prefersReducedMotion = () => (
             return () => cancelAnimationFrame(frameId);
         }
         return undefined;
-    }, [graphNodeSignature, rfInstance, isVisible, setInitialViewport]);
+    }, [renderedLayoutSignature, rfInstance, isVisible, setInitialViewport]);
 
     useEffect(() => {
         if (rfInstance) {
@@ -742,9 +753,11 @@ const prefersReducedMotion = () => (
             {showLevelGuidesEnabled && levelGuides && (
                 <LevelGuidesOverlay guides={levelGuides} viewport={flowViewport} />
             )}
+            <FlowTreeEdgeStatsContext.Provider value={edgeStats.context}>
             <ReactFlow
                 nodes={displayNodes}
                 edges={displayEdges}
+                {...edgeStats.handlers}
                 onNodesChange={onNodesChange}
                 onEdgesChange={onEdgesChange}
                 onMove={handleMove}
@@ -759,7 +772,7 @@ const prefersReducedMotion = () => (
                 minZoom={isMobile ? 0.06 : 0.1}
                 maxZoom={isMobile ? 1.6 : 2}
                 nodesConnectable={false}
-                // Edges have no action; keeping them out of the tab order and the tap targets.
+                // Edges open their details by pointer; the share labels are the keyboard's way in.
                 edgesFocusable={false}
                 nodesDraggable={false}
                 panOnScroll={!interactionLocked && isMobile}
@@ -772,6 +785,9 @@ const prefersReducedMotion = () => (
                 proOptions={{ hideAttribution: true }}
             >
             </ReactFlow>
+            </FlowTreeEdgeStatsContext.Provider>
+
+            <FlowTreeEdgeStats {...edgeStats.card} />
 
             {emptyState && (
                 <EmptyState

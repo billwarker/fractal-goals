@@ -253,7 +253,7 @@ it('hides individual completion and timer controls in quick mode', () => {
         expect(screen.queryByTitle('Start timer')).not.toBeInTheDocument();
         expect(screen.queryByTitle('Instant complete (0s duration)')).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: '×' })).not.toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: '✓ Complete' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Complete' })).not.toBeInTheDocument();
         expect(screen.getByText('This activity is completed when you complete the quick session.')).toBeInTheDocument();
     });
 

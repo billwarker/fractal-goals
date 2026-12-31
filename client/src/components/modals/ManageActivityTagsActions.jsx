@@ -4,6 +4,7 @@ import { ArchiveIcon, ArchiveRestoreIcon, MergeIcon } from '../atoms/AppIcons';
 import IconButton from '../atoms/IconButton';
 import Tooltip from '../atoms/Tooltip';
 import TrashIcon from '../atoms/TrashIcon';
+import ReorderButtons from '../common/ReorderButtons';
 import styles from './ManageActivityTagsModal.module.css';
 
 /** One of Manage Activity Tags' icon actions: a small subtle IconButton with its tooltip. */
@@ -19,8 +20,14 @@ function TagAction({ tooltip, className = styles.iconActionBtn, children, ...pro
 export function TagGroupActions({ label, isFirst, isLast, onMove, onDelete }) {
     return (
         <div className={styles.actions}>
-            <TagAction tooltip="Move tag group up" aria-label={`Move ${label} earlier`} disabled={isFirst} onClick={() => onMove(-1)}>↑</TagAction>
-            <TagAction tooltip="Move tag group down" aria-label={`Move ${label} later`} disabled={isLast} onClick={() => onMove(1)}>↓</TagAction>
+            <ReorderButtons
+                labels={[`Move ${label} earlier`, `Move ${label} later`]}
+                tooltips={['Move tag group up', 'Move tag group down']}
+                buttonClassName={styles.iconActionBtn}
+                isFirst={isFirst}
+                isLast={isLast}
+                onMove={onMove}
+            />
             <TagAction tooltip="Delete tag group" aria-label={`Delete tag group ${label}`} className={styles.trashBtn} onClick={onDelete}>
                 <TrashIcon size={13} />
             </TagAction>
@@ -48,8 +55,14 @@ export function TagRowActions({ tag, isFirst, isLast, onRestore, onMerge, onArch
                 ) : null}
             </div>
             <div className={styles.rowOrderActions}>
-                <TagAction tooltip="Move tag up" aria-label={`Move ${tag.name} earlier`} disabled={isFirst} onClick={() => onMove(-1)}>↑</TagAction>
-                <TagAction tooltip="Move tag down" aria-label={`Move ${tag.name} later`} disabled={isLast} onClick={() => onMove(1)}>↓</TagAction>
+                <ReorderButtons
+                    labels={[`Move ${tag.name} earlier`, `Move ${tag.name} later`]}
+                    tooltips={['Move tag up', 'Move tag down']}
+                    buttonClassName={styles.iconActionBtn}
+                    isFirst={isFirst}
+                    isLast={isLast}
+                    onMove={onMove}
+                />
                 <TagAction tooltip="Delete tag" aria-label={`Delete ${tag.name}`} className={styles.trashBtn} onClick={onDelete}>
                     <TrashIcon size={13} />
                 </TagAction>

@@ -1,0 +1,225 @@
+{
+  "description": "client/src/utils/goalActivitySources.js over each kind of source; dates are passed through unformatted.",
+  "cases": [
+    {
+      "name": "own direct link",
+      "activity": {
+        "has_direct_link": true,
+        "has_direct_association": true,
+        "sources": [
+          {
+            "kind": "direct"
+          }
+        ]
+      },
+      "is_direct_link": true,
+      "inherited_caption": "↑ inherited from child",
+      "one_off_caption": "one-off · from a child goal"
+    },
+    {
+      "name": "own group only",
+      "activity": {
+        "has_direct_link": false,
+        "has_direct_association": true,
+        "from_linked_group": true,
+        "sources": [
+          {
+            "kind": "own_group",
+            "group_id": "push",
+            "group_name": "Push"
+          }
+        ]
+      },
+      "is_direct_link": false,
+      "inherited_caption": "↑ inherited from child",
+      "one_off_caption": "one-off · from a child goal"
+    },
+    {
+      "name": "picked definition",
+      "activity": {
+        "id": "new"
+      },
+      "is_direct_link": true,
+      "inherited_caption": "↑ inherited from child",
+      "one_off_caption": "one-off · from a child goal"
+    },
+    {
+      "name": "old payload group member",
+      "activity": {
+        "has_direct_association": true,
+        "from_linked_group": true
+      },
+      "is_direct_link": false,
+      "inherited_caption": "↑ inherited from child",
+      "one_off_caption": "one-off · from a child goal"
+    },
+    {
+      "name": "child group",
+      "activity": {
+        "has_direct_association": false,
+        "is_inherited": true,
+        "inherited_from_children": true,
+        "sources": [
+          {
+            "kind": "descendant_group",
+            "goal_id": "hspu",
+            "goal_name": "HSPU",
+            "group_id": "push",
+            "group_name": "Push"
+          }
+        ]
+      },
+      "is_direct_link": false,
+      "inherited_caption": "↑ via HSPU's Push group",
+      "one_off_caption": "one-off · from a child goal"
+    },
+    {
+      "name": "child direct and group",
+      "activity": {
+        "has_direct_association": false,
+        "inherited_from_children": true,
+        "sources": [
+          {
+            "kind": "descendant",
+            "goal_id": "hspu",
+            "goal_name": "HSPU"
+          },
+          {
+            "kind": "descendant_group",
+            "goal_id": "hspu",
+            "goal_name": "HSPU",
+            "group_id": "push",
+            "group_name": "Push"
+          }
+        ]
+      },
+      "is_direct_link": false,
+      "inherited_caption": "↑ inherited from HSPU",
+      "one_off_caption": "one-off · from a child goal"
+    },
+    {
+      "name": "two children",
+      "activity": {
+        "has_direct_association": false,
+        "inherited_from_children": true,
+        "sources": [
+          {
+            "kind": "descendant",
+            "goal_id": "a",
+            "goal_name": "A"
+          },
+          {
+            "kind": "descendant",
+            "goal_id": "b",
+            "goal_name": "B"
+          }
+        ]
+      },
+      "is_direct_link": false,
+      "inherited_caption": "↑ inherited from 2 child goals",
+      "one_off_caption": "one-off · from a child goal"
+    },
+    {
+      "name": "parent",
+      "activity": {
+        "has_direct_association": false,
+        "inherited_from_parent": true,
+        "sources": [
+          {
+            "kind": "parent"
+          }
+        ]
+      },
+      "is_direct_link": false,
+      "inherited_caption": "↓ inherited from parent",
+      "one_off_caption": "one-off · from a child goal"
+    },
+    {
+      "name": "old payload child",
+      "activity": {
+        "has_direct_association": false,
+        "inherited_from_children": true,
+        "inherited_source_goal_names": [
+          "Older"
+        ]
+      },
+      "is_direct_link": false,
+      "inherited_caption": "↑ inherited from Older",
+      "one_off_caption": "one-off · from a child goal"
+    },
+    {
+      "name": "one-off on goal",
+      "activity": {
+        "one_off_only": true,
+        "one_off": {
+          "instance_count": 3,
+          "last_linked_at": "2026-12-12T10:00:00Z"
+        },
+        "sources": [
+          {
+            "kind": "one_off",
+            "goal_id": "g"
+          }
+        ]
+      },
+      "is_direct_link": false,
+      "inherited_caption": "↑ inherited from child",
+      "one_off_caption": "one-off · 3 times, last 2026-12-12T10:00:00Z"
+    },
+    {
+      "name": "one-off once",
+      "activity": {
+        "one_off_only": true,
+        "one_off": {
+          "instance_count": 1
+        },
+        "sources": [
+          {
+            "kind": "one_off",
+            "goal_id": "g"
+          }
+        ]
+      },
+      "is_direct_link": false,
+      "inherited_caption": "↑ inherited from child",
+      "one_off_caption": "one-off · 1 time"
+    },
+    {
+      "name": "one-off from child",
+      "activity": {
+        "one_off_only": true,
+        "sources": [
+          {
+            "kind": "one_off_descendant",
+            "goal_id": "c",
+            "goal_name": "HSPU Singles"
+          }
+        ]
+      },
+      "is_direct_link": false,
+      "inherited_caption": "↑ inherited from child",
+      "one_off_caption": "one-off · from HSPU Singles"
+    },
+    {
+      "name": "one-off from two children",
+      "activity": {
+        "one_off_only": true,
+        "sources": [
+          {
+            "kind": "one_off_descendant",
+            "goal_id": "c1",
+            "goal_name": "A"
+          },
+          {
+            "kind": "one_off_descendant",
+            "goal_id": "c2",
+            "goal_name": "B"
+          }
+        ]
+      },
+      "is_direct_link": false,
+      "inherited_caption": "↑ inherited from child",
+      "one_off_caption": "one-off · from 2 child goals"
+    }
+  ]
+}

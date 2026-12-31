@@ -141,7 +141,8 @@ describe('plan comparison', () => {
                 comparison={{ metrics: [{ metric_id: 'f', value: 7 }, { metric_id: 'h', value: 30 }] }}
             />,
         );
-        const [formField, holdField] = container.querySelectorAll('label');
+        // The first label is the plan's duration.
+        const [, formField, holdField] = container.querySelectorAll('label');
         expect(within(formField).getByLabelText('Handstand Rating up 28.6%')).toHaveTextContent(/^\(▲28\.6%\)$/);
         expect(within(holdField).getByLabelText('Handstand s unchanged')).toHaveTextContent('(0%)');
     });

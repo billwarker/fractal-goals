@@ -264,14 +264,15 @@ public final class ActivitiesModel {
 
     // MARK: Writes
 
-    public func save(activity id: String?, _ draft: ActivityDraft) async throws {
+    /// Saves an activity; the server's copy of it, so whoever asked for a new one can use it at once.
+    @discardableResult
+    public func save(activity id: String?, _ draft: ActivityDraft) async throws -> JSONValue? {
         let payload = draft.payload
-        if let id {
-            _ = try await OnlineAction.send(app, "PUT", "\(rootId)/activities/\(id)", body: payload)
-        } else {
-            _ = try await OnlineAction.send(app, "POST", "\(rootId)/activities", body: payload)
-        }
+        let saved = id == nil
+            ? try await OnlineAction.send(app, "POST", "\(rootId)/activities", body: payload)
+            : try await OnlineAction.send(app, "PUT", "\(rootId)/activities/\(id ?? "")", body: payload)
         await summary.load()
+        return saved
     }
 
     /// Dropping an activity on a group (ManageActivities handleDrop): only its group changes.

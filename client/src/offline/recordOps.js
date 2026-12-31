@@ -32,8 +32,9 @@ function buildPlaceholderGoal(id, rootId, data) {
             type: data.type,
             parent_id: data.parent_id,
             root_id: rootId,
-            associated_activity_ids: [],
-            associated_activity_group_ids: [],
+            associated_activity_ids: data.activity_ids || [],
+            associated_activity_group_ids: data.group_ids || [],
+            inherit_parent_activities: Boolean(data.inherit_parent_activities),
         },
         _pendingSync: true,
     };
@@ -78,7 +79,8 @@ export function changedGoalFields(goal, updates, savedAttachments = null) {
 }
 
 export async function queueGoalCreate(outbox, rootId, data) {
-    const id = createId();
+    // The form's own id, so a create that may have reached the server isn't repeated under another.
+    const id = data.id ?? createId();
     const placeholder = buildPlaceholderGoal(id, rootId, data);
     await outbox.submit({
         scope: recordScope(rootId),
@@ -87,7 +89,7 @@ export async function queueGoalCreate(outbox, rootId, data) {
         url: `/${rootId}/goals`,
         body: { ...data, id },
         creates: [id],
-        meta: { rootId, goalId: id, placeholder },
+        meta: { rootId, goalId: id, placeholder, sequence: data.sequence || null },
     });
     return placeholder;
 }

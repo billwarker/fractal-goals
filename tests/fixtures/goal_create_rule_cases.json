@@ -1,0 +1,151 @@
+{
+  "steps": [
+    {
+      "field": "name",
+      "step": 0
+    },
+    {
+      "field": "description",
+      "step": 0
+    },
+    {
+      "field": "deadline",
+      "step": 0
+    },
+    {
+      "field": "started_at",
+      "step": 0
+    },
+    {
+      "field": "type",
+      "step": 0
+    },
+    {
+      "field": "level_id",
+      "step": 0
+    },
+    {
+      "field": "parent_id",
+      "step": 0
+    },
+    {
+      "field": "activity_ids",
+      "step": 1
+    },
+    {
+      "field": "group_ids",
+      "step": 1
+    },
+    {
+      "field": "activity_definition_id",
+      "step": 1
+    },
+    {
+      "field": "condition",
+      "step": 2
+    },
+    {
+      "field": "condition.rules.0.value",
+      "step": 2
+    },
+    {
+      "field": "completion_condition",
+      "step": 2
+    },
+    {
+      "field": "sequence",
+      "step": 3
+    },
+    {
+      "field": "sequence.goal_ids",
+      "step": 3
+    },
+    {
+      "field": "id",
+      "step": null
+    },
+    {
+      "field": "mystery",
+      "step": null
+    }
+  ],
+  "details": [
+    {
+      "input": {
+        "name": "",
+        "description": "",
+        "descriptionRequired": false
+      },
+      "expected": {
+        "name": "Goal Name is required"
+      }
+    },
+    {
+      "input": {
+        "name": "  ",
+        "description": " ",
+        "descriptionRequired": true
+      },
+      "expected": {
+        "name": "Goal Name is required",
+        "description": "This level needs a description"
+      }
+    },
+    {
+      "input": {
+        "name": "Goal",
+        "description": "",
+        "descriptionRequired": true
+      },
+      "expected": {
+        "description": "This level needs a description"
+      }
+    },
+    {
+      "input": {
+        "name": "Goal",
+        "description": "Why",
+        "descriptionRequired": true
+      },
+      "expected": {}
+    }
+  ],
+  "capacity": [
+    {
+      "name": "Music",
+      "count": 0,
+      "limit": null,
+      "expected": null
+    },
+    {
+      "name": "Music",
+      "count": 0,
+      "limit": 0,
+      "expected": "“Music” can’t have child goals at its level."
+    },
+    {
+      "name": "Music",
+      "count": 1,
+      "limit": 1,
+      "expected": "“Music” already has 1 child goal, the most its level allows. Move, delete or raise the limit first."
+    },
+    {
+      "name": "Music",
+      "count": 2,
+      "limit": 2,
+      "expected": "“Music” already has 2 child goals, the most its level allows. Move, delete or raise the limit first."
+    },
+    {
+      "name": "Music",
+      "count": 1,
+      "limit": 2,
+      "expected": null
+    },
+    {
+      "name": "Music",
+      "count": 5,
+      "limit": 3,
+      "expected": "“Music” already has 5 child goals, the most its level allows. Move, delete or raise the limit first."
+    }
+  ]
+}

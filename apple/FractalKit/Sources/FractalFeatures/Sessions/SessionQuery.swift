@@ -301,7 +301,9 @@ public struct SessionQuery: Equatable, Sendable {
 }
 
 /// services/effective_goal_activities.py over the phone's copy: a goal's activities are its own and its
-/// linked groups' (subgroups included), those of every goal under it, and its parent's when it inherits them.
+/// linked groups' (live subgroups included), those of every goal under it, and its parent's when it inherits
+/// them. Checked against tests/fixtures/effective_goal_activities_cases.json with the server and the web
+/// (client/src/utils/effectiveGoalActivities.js).
 struct GoalActivityLinks {
     let goals: [String: JSONValue]
     let activities: [String: JSONValue]
@@ -326,19 +328,42 @@ struct GoalActivityLinks {
         return seen
     }
 
-    /// `_process_goal`: the goal's own activities and its groups' (with their subgroups).
+    private var liveGroups: [JSONValue] { groups.filter { $0["deleted_at"]?.string == nil } }
+    private var liveActivityIds: Set<String> {
+        Set(activities.compactMap { id, activity in activity["deleted_at"]?.string == nil ? id : nil })
+    }
+
+    /// `_process_goal`: the goal's own activities and its groups' (with their live subgroups).
     func direct(_ id: String) -> Set<String> {
         guard let goal = goals[id] else { return [] }
-        var result = Set((Self.field(goal, "associated_activity_ids")?.array ?? []).compactMap(\.string))
-            .intersection(activities.keys)
-        var queue = (Self.field(goal, "associated_activity_group_ids")?.array ?? []).compactMap(\.string)
+        let live = liveActivityIds
+        let liveGroups = self.liveGroups
+        let liveGroupIds = Set(liveGroups.compactMap { $0["id"]?.string })
+        var result = Set((Self.field(goal, "associated_activity_ids")?.array ?? []).compactMap(\.string)).intersection(live)
+        var queue = (Self.field(goal, "associated_activity_group_ids")?.array ?? []).compactMap(\.string).filter(liveGroupIds.contains)
         var seen = Set<String>()
         while !queue.isEmpty {
             let group = queue.removeFirst()
             guard !seen.contains(group) else { continue }
             seen.insert(group)
-            queue += groups.filter { $0["parent_id"]?.string == group }.compactMap { $0["id"]?.string }
-            result.formUnion(activities.values.filter { $0["group_id"]?.string == group }.compactMap { $0["id"]?.string })
+            queue += liveGroups.filter { $0["parent_id"]?.string == group }.compactMap { $0["id"]?.string }
+            result.formUnion(activities.filter { live.contains($0.key) && $0.value["group_id"]?.string == group }.map(\.key))
+        }
+        return result
+    }
+
+    /// resolve_effective_goals_by_activity: the goals linking the activity (or a group above it), every
+    /// ancestor of those, and their children that inherit from their parent.
+    func effectiveGoals(ofActivity activityId: String) -> Set<String> {
+        var result = Set<String>()
+        for (goalId, goal) in goals where goal["deleted_at"]?.string == nil && direct(goalId).contains(activityId) {
+            var cursor: String? = goalId
+            while let current = cursor, let node = goals[current], node["deleted_at"]?.string == nil, result.insert(current).inserted {
+                cursor = Self.field(node, "parent_id")?.string
+            }
+            for child in children(goalId) where goals[child].flatMap({ Self.field($0, "inherit_parent_activities")?.bool }) == true {
+                result.insert(child)
+            }
         }
         return result
     }
@@ -351,5 +376,24 @@ struct GoalActivityLinks {
             result.formUnion(direct(parent))
         }
         return result
+    }
+
+    /// The goals' effective activities, and when each one's notes start counting: when the goal linking it was
+    /// created (the inheriting goal for a parent's activities), the earliest where several do
+    /// (services/goal_note_read_model.py `load_goal_activity_starts`).
+    func activityStarts(of ids: some Sequence<String>) -> [String: Date] {
+        var starts: [String: Date] = [:]
+        func add(_ activities: Set<String>, from goalId: String) {
+            let created = goals[goalId].flatMap { Self.field($0, "created_at")?.string }
+                .flatMap(SessionCardContent.parseDate) ?? .distantPast
+            for id in activities { starts[id] = min(starts[id] ?? created, created) }
+        }
+        for goalId in ids.reduce(into: Set<String>(), { $0.formUnion(subtree($1)) }) { add(direct(goalId), from: goalId) }
+        for id in ids {
+            guard let goal = goals[id], Self.field(goal, "inherit_parent_activities")?.bool == true,
+                  let parent = Self.field(goal, "parent_id")?.string, goals[parent] != nil else { continue }
+            add(direct(parent), from: id)
+        }
+        return starts
     }
 }

@@ -190,7 +190,8 @@ try {
         // A fixed, paused clock: time-driven states (LoadingState's "still loading" escalation) hold
         // still, so the specs and screenshots don't depend on how long the run takes.
         const start = new Date('2026-01-05T10:00:00Z');
-        await page.clock.install({ time: start });
+        // Installed a minute early: pauseAt only moves forward, and the clock has run on since install.
+        await page.clock.install({ time: new Date(start.getTime() - 60_000) });
         await page.clock.pauseAt(start);
         await page.goto(`${base}gallery.html?theme=${theme}`, { waitUntil: 'networkidle' });
         await page.clock.runFor(1000);
@@ -264,7 +265,7 @@ if (failures.length) {
 if (args.includes('--check')) {
     const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
     if (current !== text) {
-        console.error('tests/fixtures/component_specs.json is stale: run node scripts/extract-component-specs.mjs');
+        console.error('tests/fixtures/component_specs.json is stale: run ./run-tests.sh sync-generated');
         process.exit(1);
     }
     console.log(`Component specs are current (${Object.keys(specimens).length} specimens).`);

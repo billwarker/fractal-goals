@@ -22,7 +22,7 @@ import {
     yieldMetricIds,
 } from '../../utils/goalConditions';
 import ConditionSentence from './ConditionSentence';
-import { ConditionTagFilter, OperatorSelect, RuleRow, SetAggregateToggle } from './ConditionEditorFields';
+import { ConditionActivitySelect, ConditionEmptyActivityNotice, ConditionTagFilter, OperatorSelect, RuleRow, SetAggregateToggle } from './ConditionEditorFields';
 import styles from './CompletionConditionEditor.module.css';
 
 const CONDITION_HINTS = {
@@ -83,6 +83,9 @@ function ThresholdEditor({
     onDraftChange,
     activityDefinitions = [],
     associatedActivityIds = [],
+    allowCatalogSelection = false,
+    onAutoAssociateActivity = null,
+    onBrowseActivities = null,
     goalName = '',
     canCompleteViaChildren = true,
     errors = {},
@@ -93,10 +96,17 @@ function ThresholdEditor({
     const measureName = useId();
     const associated = useMemo(() => new Set((associatedActivityIds || []).map(String)), [associatedActivityIds]);
     const activity = activityDefinitions.find((candidate) => candidate.id === draft?.activity_definition_id) || null;
-    // Only the goal's own activities, plus a prefilled one that saving will link.
+    // Associated activities (plus any prefilled activity saving will link); in create mode
+    // the full catalog is also selectable so picking one links it automatically.
     const choices = activityDefinitions.filter((candidate) => (
         associated.has(String(candidate.id)) || candidate.id === activity?.id
     ));
+    const catalogChoices = allowCatalogSelection
+        ? activityDefinitions.filter((candidate) => (
+            !associated.has(String(candidate.id)) && candidate.id !== activity?.id
+        ))
+        : [];
+    const hasSelectableActivities = choices.length > 0 || catalogChoices.length > 0;
     const metrics = activeMetricDefinitions(activity);
     const hasYield = yieldMetricIds(activity).length > 0;
     const usesSets = activityUsesSets(activity);
@@ -150,7 +160,7 @@ function ThresholdEditor({
                 {completionCondition !== 'manual' ? ' You can always complete it yourself.' : ''}
             </p>
 
-            {completionCondition === 'activity_threshold' && draft && choices.length > 0 ? (
+            {completionCondition === 'activity_threshold' && draft && hasSelectableActivities ? (
                 <div className={styles.threshold}>
                     <Input
                         label="Name"
@@ -160,18 +170,22 @@ function ThresholdEditor({
                         error={errors.name}
                         onChange={(event) => updateDraft({ name: event.target.value })}
                     />
-                    <Select
-                        label="Activity"
+                    <ConditionActivitySelect
                         value={draft.activity_definition_id}
                         error={errors.activity}
-                        onChange={(event) => {
-                            const nextActivity = activityDefinitions.find((candidate) => candidate.id === event.target.value);
+                        activity={activity}
+                        choices={choices}
+                        catalogChoices={catalogChoices}
+                        allowCatalogSelection={allowCatalogSelection}
+                        onBrowseActivities={onBrowseActivities}
+                        onSelectActivity={(activityId) => {
+                            const nextActivity = activityDefinitions.find((candidate) => candidate.id === activityId) || null;
                             onDraftChange(changeDraftActivity(draft, nextActivity));
+                            if (nextActivity && !associated.has(String(nextActivity.id))) {
+                                onAutoAssociateActivity?.(nextActivity);
+                            }
                         }}
-                    >
-                        {!activity ? <option value="">Choose an activity…</option> : null}
-                        {choices.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
-                    </Select>
+                    />
 
                     {activity ? (
                         <>
@@ -412,8 +426,11 @@ function ThresholdEditor({
                     ) : null}
                 </div>
             ) : null}
-            {completionCondition === 'activity_threshold' && choices.length === 0 ? (
-                <p className={styles.subtle}>Link an activity to this goal to complete it on a threshold.</p>
+            {completionCondition === 'activity_threshold' && !hasSelectableActivities ? (
+                <ConditionEmptyActivityNotice
+                    allowCatalogSelection={allowCatalogSelection}
+                    onBrowseActivities={onBrowseActivities}
+                />
             ) : null}
         </div>
     );

@@ -180,11 +180,12 @@ class ActivityService:
             group_ids,
         )
 
-    def get_goal_activities(self, root_id, goal_id, current_user_id) -> ServiceResult[JsonList]:
+    def get_goal_activities(self, root_id, goal_id, current_user_id, *, include_one_off=False) -> ServiceResult[JsonList]:
         return self._activity_association_service().get_goal_activities(
             root_id,
             goal_id,
             current_user_id,
+            include_one_off=include_one_off,
         )
 
     def get_goal_instance_linked_activities(self, root_id, goal_id, current_user_id) -> ServiceResult[JsonDict]:

@@ -25,9 +25,20 @@ const patchNoteLists = (queryClient, queryKey, patch) => {
     queryClient.setQueriesData({ queryKey }, (notes) => (Array.isArray(notes) ? patch(notes) : notes));
 };
 
+/** A sequence made with a goal offline: its order now; who is active or waiting is the server's to say. */
+const showQueuedSequence = (tree, { track_id: trackId, goal_ids: goalIds }) => {
+    const track = trackId || `queued-${goalIds.join('-')}`;
+    return goalIds.reduce((next, id, index) => (
+        replaceGoalInTree(next, { id, sequence_track_id: track, sequence_position: index + 1 })
+    ), tree);
+};
+
 const OPTIMISTIC = {
     [RECORD_OP.GOAL_CREATE]: (queryClient, { meta }) => {
-        patchTrees(queryClient, meta.rootId, (tree) => insertGoalIntoTree(tree, meta.placeholder));
+        patchTrees(queryClient, meta.rootId, (tree) => {
+            const next = insertGoalIntoTree(tree, meta.placeholder);
+            return meta.sequence ? showQueuedSequence(next, meta.sequence) : next;
+        });
     },
     [RECORD_OP.GOAL_UPDATE]: (queryClient, { meta }) => {
         const updated = { ...meta.updates, id: meta.goalId };

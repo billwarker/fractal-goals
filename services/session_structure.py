@@ -98,6 +98,13 @@ def _build_template_activity_item(instance):
     }
 
 
+def _build_circuit_item(run):
+    return {
+        'type': 'circuit',
+        'circuit_definition_id': run.circuit_definition_id,
+    }
+
+
 def _build_duplicate_activity_item(instance):
     return {
         **_build_template_activity_item(instance),
@@ -175,7 +182,9 @@ def _ordered_section_instances(runtime_data, active_instances):
     return ordered_sections
 
 
-def _project_session_sections(runtime_data, active_instances, circuit_runs, activity_item_builder):
+def _project_session_sections(
+    runtime_data, active_instances, circuit_runs, activity_item_builder, circuit_item_builder=_build_circuit_item,
+):
     """Project runtime IDs into reusable activity/circuit definition items.
 
     Persisted ``items`` reference runtime instance/run IDs. Those IDs must never
@@ -227,10 +236,7 @@ def _project_session_sections(runtime_data, active_instances, circuit_runs, acti
             if raw_item.get('type') == 'circuit':
                 run = run_by_id.get(raw_item.get('circuit_run_id'))
                 if run and run.circuit_definition_id:
-                    items.append({
-                        'type': 'circuit',
-                        'circuit_definition_id': run.circuit_definition_id,
-                    })
+                    items.append(circuit_item_builder(run))
                     used_run_ids.add(run.id)
                 continue
 
@@ -260,10 +266,7 @@ def _project_session_sections(runtime_data, active_instances, circuit_runs, acti
         if instance.id not in used_instance_ids and instance.id not in circuit_instance_ids
     ]
     remaining_items.extend(
-        {
-            'type': 'circuit',
-            'circuit_definition_id': run.circuit_definition_id,
-        }
+        circuit_item_builder(run)
         for run in (circuit_runs or [])
         if run.id not in used_run_ids and run.circuit_definition_id
     )
@@ -277,11 +280,41 @@ def _project_session_sections(runtime_data, active_instances, circuit_runs, acti
     return sections
 
 
-def build_template_data_from_session(session):
+def _typed_item_builders(capture):
+    """Builders of typed template items (``validate_section_items``), planned from a capture."""
+    def with_plan(item, prescription):
+        return {**item, 'prescription': prescription} if prescription else item
+
+    def activity_item(instance):
+        return with_plan({
+            'type': 'activity',
+            'activity_definition_id': instance.activity_definition_id,
+            'name': instance.definition.name if instance.definition else 'Activity',
+        }, capture and capture.activities.get(instance.id))
+
+    def circuit_item(run):
+        return with_plan(
+            {**_build_circuit_item(run), 'name': run.name},
+            capture and capture.circuits.get(run.id),
+        )
+
+    return activity_item, circuit_item
+
+
+def build_template_data_from_session(session, *, typed=False, capture=None):
+    """A template's data from a session's sections.
+
+    ``typed`` writes ``items``, which can hold planned values; ``capture`` (a
+    ``SessionPlanCapture``) supplies them. Otherwise sections list bare ``activities``.
+    """
     runtime_data = _session_runtime_data(session)
     template_runtime_data = _template_runtime_data(session)
     template_color = _resolve_template_color(runtime_data, template_runtime_data)
     active_instances = _active_instances(session)
+
+    activity_item, circuit_item = (
+        _typed_item_builders(capture) if typed else (_build_template_activity_item, _build_circuit_item)
+    )
 
     # Templates have one shape: a quick session's flat activity list becomes one section.
     sections = []
@@ -291,7 +324,8 @@ def build_template_data_from_session(session):
         runtime_data,
         active_instances,
         getattr(session, 'circuit_runs', None) or [],
-        _build_template_activity_item,
+        activity_item,
+        circuit_item,
     ):
         normalized_duration = _normalize_duration(
             section.get('duration_minutes', section.get('estimated_duration_minutes'))
@@ -303,7 +337,7 @@ def build_template_data_from_session(session):
         section_payload.pop('estimated_duration_minutes', None)
         if normalized_duration is not None:
             section_payload['duration_minutes'] = normalized_duration
-        section_payload['activities'] = copy.deepcopy(section.get('items') or [])
+        section_payload['items' if typed else 'activities'] = copy.deepcopy(section.get('items') or [])
         sections.append(section_payload)
 
     payload: dict[str, Any] = {'sections': sections}
@@ -365,3 +399,66 @@ def build_duplicate_session_data(session):
         payload['total_duration_minutes'] = fallback_total_duration
 
     return payload
+
+
+def _match_section(section, existing, used):
+    """The unused template section a session section came from: by its template id, else by name."""
+    source_id = section.get('template_section_id') or section.get('id')
+    candidates = [(index, candidate) for index, candidate in enumerate(existing) if index not in used]
+    for matches in (
+        lambda candidate: source_id and candidate.get('id') == source_id,
+        lambda candidate: candidate.get('name') == section.get('name'),
+    ):
+        for index, candidate in candidates:
+            if matches(candidate):
+                used.add(index)
+                return candidate
+    return None
+
+
+def _item_definition(item):
+    if item.get('type') == 'circuit':
+        return 'circuit', item.get('circuit_definition_id')
+    return 'activity', extract_activity_definition_id(item)
+
+
+def replace_template_sections(template_data, existing_sections, session_data, *, keep_plans):
+    """A template's data with its sections and items replaced by a session's.
+
+    Everything else about the template stays. A section or item that was already there keeps its
+    identity (section id, ``item_key``): program days match their saved plans, and section
+    averages their history, by it. ``keep_plans`` also keeps such an item's planned values, for
+    when the session's own plan is not wanted.
+    """
+    used = set()
+    sections = []
+    for section in session_data.get('sections') or []:
+        base = _match_section(section, existing_sections, used) or {}
+        free = {}
+        for item in base.get('items') or []:
+            free.setdefault(_item_definition(item), []).append(item)
+        items = []
+        for item in section['items']:
+            matches = free.get(_item_definition(item))
+            previous = matches.pop(0) if matches else {}
+            kept = {key: previous[key] for key in ('item_key', 'prescription') if key in previous}
+            if not keep_plans:
+                kept.pop('prescription', None)
+            items.append({**item, **copy.deepcopy(kept)})
+        duration = section.get('duration_minutes')
+        replacement = {**copy.deepcopy(base), 'name': section['name'], 'items': items} if base else {
+            key: value for key, value in section.items() if key not in ('id', 'template_section_id')
+        }
+        if duration is not None:
+            replacement['duration_minutes'] = duration
+        sections.append(replacement)
+
+    result = {**copy.deepcopy(template_data), 'sections': sections}
+    for key in SECTION_STRUCTURE_KEYS:
+        result.pop(key, None)
+    total = sum(_normalize_duration(section.get('duration_minutes')) or 0 for section in sections)
+    # The old total described the replaced sections.
+    result.pop('total_duration_minutes', None)
+    if total:
+        result['total_duration_minutes'] = total
+    return result

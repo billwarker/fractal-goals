@@ -95,6 +95,22 @@ class GoalCreateSchema(BaseModel):
             raise ValueError("Invalid deadline format. Use YYYY-MM-DD")
 
 
+class GoalCreateSequenceSchema(BaseModel):
+    """The sequence a new goal starts in: every step in order, the new goal's own id among them."""
+    track_id: Optional[str] = None  # Join this sequence; without it a new one is made.
+    goal_ids: List[str] = Field(..., min_length=2, max_length=50)
+
+
+class GoalCreateWithLinksSchema(GoalCreateSchema):
+    """A new goal with its activities, groups and sequence, saved together or not at all.
+
+    Separate from GoalCreateSchema, which the agent's strict create builds on.
+    """
+    activity_ids: Optional[List[str]] = Field(None, max_length=1000)
+    group_ids: Optional[List[str]] = Field(None, max_length=500)
+    sequence: Optional[GoalCreateSequenceSchema] = None
+
+
 class GoalUpdateSchema(BaseModel):
     """Schema for updating an existing goal."""
     model_config = ConfigDict(str_strip_whitespace=True)
@@ -186,7 +202,9 @@ class GoalUpdateSchema(BaseModel):
         if not isinstance(v, dict):
             raise ValueError("progress_settings must be an object")
 
-        allowed_keys = {'enabled', 'default_aggregation', 'delta_display_mode'}
+        # active_goal_window_days: the FlowTree's evidence window, set in Settings → This fractal
+        # (normalizeActiveGoalWindowDays in client/src/hooks/useFlowTreeMetrics.js; 1–90 days).
+        allowed_keys = {'enabled', 'default_aggregation', 'delta_display_mode', 'active_goal_window_days'}
         unknown_keys = sorted(set(v.keys()) - allowed_keys)
         if unknown_keys:
             raise ValueError(
@@ -200,6 +218,15 @@ class GoalUpdateSchema(BaseModel):
             if not isinstance(enabled, bool):
                 raise ValueError("progress_settings.enabled must be a boolean")
             normalized['enabled'] = enabled
+
+        if 'active_goal_window_days' in v:
+            days = v.get('active_goal_window_days')
+            # The iPhone sends JSON numbers built from a Double, so 10.0 means 10.
+            if isinstance(days, float) and days.is_integer():
+                days = int(days)
+            if isinstance(days, bool) or not isinstance(days, int) or not 1 <= days <= 90:
+                raise ValueError("progress_settings.active_goal_window_days must be a whole number of days from 1 to 90")
+            normalized['active_goal_window_days'] = days
 
         if 'delta_display_mode' in v:
             ddm = v.get('delta_display_mode')

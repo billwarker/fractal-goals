@@ -73,6 +73,7 @@ def test_prune_enforces_each_published_live_database_window(db_session):
         'email_delivery_events': 1,
         'email_webhook_events': 1,
         'admin_audit_events': 1,
+        'goal_deletions': 0,
         'beta_signup_requests': 1,
         'agent_task_briefs': 0,
         'agent_authorization_codes': 0,

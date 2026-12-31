@@ -36,7 +36,7 @@ def item_activity_id(item: Dict[str, Any]) -> Optional[str]:
     return item.get('activity_definition_id') or item.get('activity_id') or item.get('id')
 
 
-def _load_activity_definitions(db_session, root_id, activity_ids):
+def load_activity_definitions(db_session, root_id, activity_ids):
     if not activity_ids:
         return {}
     definitions = (
@@ -54,16 +54,24 @@ def _load_activity_definitions(db_session, root_id, activity_ids):
     return {definition.id: definition for definition in definitions}
 
 
-def _check_value(metric: MetricDefinition, value: float, path: str) -> None:
+def metric_value_error(metric: MetricDefinition, value: float) -> Optional[str]:
+    """Why a metric can't hold a planned value ("must be at least 0"), or None when it can."""
     fractal_metric = metric.fractal_metric
     if fractal_metric is None:
-        return
+        return None
     if fractal_metric.input_type == 'integer' and float(value) != int(value):
-        raise ValueError(f'{path}: {metric.name} must be a whole number')
+        return 'must be a whole number'
     if fractal_metric.min_value is not None and value < fractal_metric.min_value:
-        raise ValueError(f'{path}: {metric.name} must be at least {fractal_metric.min_value:g}')
+        return f'must be at least {fractal_metric.min_value:g}'
     if fractal_metric.max_value is not None and value > fractal_metric.max_value:
-        raise ValueError(f'{path}: {metric.name} must be at most {fractal_metric.max_value:g}')
+        return f'must be at most {fractal_metric.max_value:g}'
+    return None
+
+
+def _check_value(metric: MetricDefinition, value: float, path: str) -> None:
+    error = metric_value_error(metric, value)
+    if error:
+        raise ValueError(f'{path}: {metric.name} {error}')
 
 
 def _check_metric_entries(definition, entries: List[Dict[str, Any]], path: str) -> None:
@@ -108,7 +116,7 @@ def _check_circuit_prescriptions(db_session, root_id, sections) -> None:
             .all()
         )
     }
-    available_tags = _active_tag_ids(db_session, root_id, {
+    available_tags = active_tag_ids(db_session, root_id, {
         tag_id for item in prescribed for tag_id in circuit_prescription_tag_ids(item['prescription'])
     })
     for item in prescribed:
@@ -148,7 +156,7 @@ def circuit_prescription_tag_ids(prescription) -> list:
     ]
 
 
-def _active_tag_ids(db_session, root_id, tag_ids) -> set:
+def active_tag_ids(db_session, root_id, tag_ids) -> set:
     if not tag_ids:
         return set()
     return {
@@ -177,12 +185,12 @@ def check_section_prescriptions(db_session, root_id, sections) -> None:
     prescribed = [item for item in iter_activity_items(sections) if item.get('prescription')]
     if not prescribed:
         return
-    definitions = _load_activity_definitions(
+    definitions = load_activity_definitions(
         db_session,
         root_id,
         {item_activity_id(item) for item in prescribed},
     )
-    available_tags = _active_tag_ids(db_session, root_id, {
+    available_tags = active_tag_ids(db_session, root_id, {
         tag_id
         for item in prescribed
         for tag_id in [

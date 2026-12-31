@@ -22,6 +22,7 @@ export const useActivities = () => ({ activities: [], isLoading: false });
 export const useActivityGroups = () => ({ activityGroups: [], isLoading: false });
 export const useFlowTreeEvidence = () => ({ data: { goal_ids: [] }, isLoading: false });
 export const useFlowtreeSessionMetrics = () => ({ data: null });
+export const useGoalTimeStats = () => ({ data: null });
 export const usePrograms = () => ({ programs: [] });
 export const lazyWithRetry = () => () => null;
 

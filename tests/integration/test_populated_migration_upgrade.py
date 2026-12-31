@@ -119,3 +119,16 @@ def test_notes_upgrade_backfills_program_ids_and_refuses_unknown_context_types(h
     alembic('downgrade', '-1')
     alembic('upgrade', 'head')
     alembic('check')
+
+
+def test_goal_deletions_table_matches_its_model_and_comes_off_cleanly(historical_database):
+    from models import GoalDeletion
+
+    engine, alembic = historical_database
+    alembic('upgrade', 'c6f1a9d3e8b4')
+    table = GoalDeletion.__table__
+    columns = {column['name']: column['nullable'] for column in inspect(engine).get_columns(table.name)}
+    assert columns == {column.name: column.nullable for column in table.columns}
+    assert {index['name'] for index in inspect(engine).get_indexes(table.name)} == {index.name for index in table.indexes}
+    alembic('downgrade', 'b3e8d1f4c702')
+    assert table.name not in inspect(engine).get_table_names()

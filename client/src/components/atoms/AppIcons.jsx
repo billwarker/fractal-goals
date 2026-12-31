@@ -212,6 +212,15 @@ export function PlayIcon(props) {
     );
 }
 
+export function ResetIcon(props) {
+    return (
+        <SvgIcon {...props}>
+            <path d="M4 4v6h6" />
+            <path d="M4.5 10a8 8 0 1 1-.5 4" />
+        </SvgIcon>
+    );
+}
+
 export function SparkleIcon(props) {
     return (
         <SvgIcon {...props}>

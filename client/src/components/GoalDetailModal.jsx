@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { useGoalLevels } from '../contexts/GoalLevelsContext';
 import { useGoalAssociationMutations } from '../hooks/useGoalAssociationMutations';
+import useCreateGoalDraft from '../hooks/useCreateGoalDraft';
+import useGoalCreateFlow from '../hooks/useGoalCreateFlow';
 import useGoalDetailController from '../hooks/useGoalDetailController';
 import { useGoalForm } from '../hooks/useGoalForm';
 import useGoalDetailOnboardingVisits from '../hooks/useGoalDetailOnboardingVisits';
@@ -12,7 +14,7 @@ import { getActiveLineageIds } from '../hooks/useFlowTreeMetrics';
 import useLevelDefaultDeadline from '../hooks/useLevelDefaultDeadline';
 import { getChildType, getValidChildTypes } from '../utils/goalHelpers';
 import { flattenGoalTree } from '../utils/goalNodeModel';
-import { buildConditionPayload, validateConditionDraft } from '../utils/goalConditions';
+import { validateConditionDraft } from '../utils/goalConditions';
 import { isSMART } from '../utils/smartHelpers';
 import notify from '../utils/notify';
 import { prepareActivityDefinitionCopy, prepareActivityDefinitionDraft } from '../utils/activityBuilder';
@@ -20,7 +22,6 @@ import { shouldPromptCompletionNote } from '../utils/goalCompletionNote';
 import { buildLiveSmartGoal, getParentGoalInfo } from './goals/goalDetailUtils';
 import GoalDetailModalRenderSurface from './goalDetail/GoalDetailModalRenderSurface';
 import { GOAL_DETAIL_NAVIGATION_EVENT } from '../utils/navigationEvents';
-import { logError } from '../utils/logger';
 import { goalFormChanges } from '../utils/goalFormPayload';
 /**
  * GoalDetailModal Component
@@ -52,9 +53,14 @@ function GoalDetailModal({
     // Create mode props
     mode = 'view',  // 'view', 'edit', or 'create'
     onCreate,  // Function to call when creating a new goal
+    onCreateComplete, // Optional (nextAction, newGoal, goalType) callback after the goal, its links and its sequence are saved
+    initialChildType = null, // Optional initial level when chaining sibling creation
     parentGoal,  // Parent goal for context when creating
     onGoalSelect, // Optional host action for selecting goals
     onSequencingChange, // Optional: told the goal id while Options → Sequence is open (null when it closes)
+    onDeletePreviewChange, // Optional: told the goal id while Options → Delete is open (null when it closes)
+    onDirtyChange, // Optional: told whether the create form holds anything the user would lose
+    onDraftGoalChange, // Optional: receives live create-mode draft goal for FlowTree preview (null when inactive)
     chartExpansion, // Optional { goalId, expand, collapse }: the Goals page shows a goal chart in place of the tree
     programScope, // Optional { goalIds: Set, name }: the program the host page is scoped to
     conditionSnapshot = null, // Published landing condition analytics for read-only goals
@@ -108,13 +114,13 @@ function GoalDetailModal({
         errors, validateForm
     } = useGoalForm(goal, mode, initialCompletion);
     // In create mode, compute all valid child types for the parent.
-    // When multiple levels are valid, show a level picker step before the form.
+    // Default immediately to the requested initialChildType (if valid) or the next level down.
     const parentType = parentGoal?.attributes?.type || parentGoal?.type;
     const validChildTypes = mode === 'create' ? getValidChildTypes(parentType) : [];
-    const defaultChildType = validChildTypes[0] ?? getChildType(parentType);
-    const needsLevelPicker = mode === 'create' && validChildTypes.length > 1;
-    // null = picker not yet confirmed; a type string = level chosen, show form
-    const [selectedChildType, setSelectedChildType] = useState(needsLevelPicker ? null : defaultChildType);
+    const defaultChildType = (initialChildType && validChildTypes.includes(initialChildType))
+        ? initialChildType
+        : (validChildTypes[0] ?? getChildType(parentType));
+    const [selectedChildType, setSelectedChildType] = useState(defaultChildType);
     const [activitiesAssociateAction, setActivitiesAssociateAction] = useState(null);
     const [activitiesAssociateCancelAction, setActivitiesAssociateCancelAction] = useState(null);
     const [isActivitiesAssociationMode, setIsActivitiesAssociationMode] = useState(false);
@@ -135,7 +141,7 @@ function GoalDetailModal({
     // Reset when the parent changes (e.g. modal reused for a different goal)
     React.useEffect(() => {
         if (mode === 'create') {
-            setSelectedChildType(needsLevelPicker ? null : defaultChildType);
+            setSelectedChildType(defaultChildType);
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [parentType, mode]);
@@ -296,6 +302,7 @@ function GoalDetailModal({
         activityDefinitions.find((activity) => activity.id === conditionDraft?.activity_definition_id) || null
     ), [activityDefinitions, conditionDraft?.activity_definition_id]);
 
+    // Saves an edit; creating goes through useGoalCreateFlow.
     const handleSave = async () => {
         const nextConditionErrors = completionCondition === 'activity_threshold'
             ? validateConditionDraft(conditionDraft, conditionActivity)
@@ -311,22 +318,7 @@ function GoalDetailModal({
             return;
         }
 
-        const completionFields = {
-            completion_condition: completionCondition,
-            ...(completionCondition === 'activity_threshold' ? { condition: buildConditionPayload(conditionDraft) } : {}),
-            ...(startedAt ? { started_at: startedAt } : {}),
-        };
-        const payload = mode === 'create' ? {
-            name,
-            description,
-            deadline: deadline || null,
-            type: goalType,
-            parent_id: parentGoal?.attributes?.id || parentGoal?.id,
-            inherit_parent_activities: inheritParentActivities,
-            track_activities: trackActivities,
-            ...completionFields,
-            ...(descriptionMedia.loaded ? { attachments: descriptionMedia.draft.payload() } : {}),
-        } : goalFormChanges({
+        const payload = goalFormChanges({
             values,
             startingValues,
             usesReviews: Boolean(levelConfig.uses_reviews),
@@ -334,43 +326,12 @@ function GoalDetailModal({
             savedAttachments: descriptionMedia.saved,
         });
 
-        if (mode === 'create') {
-            try {
-                const newGoal = await onCreate(payload);
-
-                // Persist any pending activity/group associations using the new goal's ID
-                const newGoalId = newGoal?.id || newGoal?.attributes?.id;
-                const hasPendingActivities = associatedActivities.length > 0;
-                const hasPendingGroups = associatedActivityGroups.length > 0;
-
-                if (newGoalId && (hasPendingActivities || hasPendingGroups)) {
-                    const ok = await persistAssociations(null, null, newGoalId);
-                    if (ok) {
-                        notify.success(`Goal created with ${hasPendingActivities ? associatedActivities.length + ' activities' : ''}${hasPendingActivities && hasPendingGroups ? ' and ' : ''}${hasPendingGroups ? associatedActivityGroups.length + ' groups' : ''} associated`);
-                    } else {
-                        notify.error('Goal created, but failed to associate activities');
-                    }
-                } else if (newGoalId) {
-                    notify.success(`Goal created: ${newGoal?.name || newGoal?.attributes?.name || name}`);
-                }
-            } catch (err) {
-                logError('Goal creation failed EXCEPTION:', err);
-                if (err.response) {
-                    logError('Goal creation error response:', err.response.data);
-                }
-                notify.error('Failed to create goal: ' + (err.response?.data?.error || err.message));
-            }
-        } else {
-            if (payload) await onUpdate?.(goalId, payload);
-            resetForm();
-            void descriptionMedia.refresh();
-
-            // Persist activity and group associations
-            await persistAssociations();
-
-            notify.success('Goal updated');
-            setIsEditing(false);
-        }
+        if (payload) await onUpdate?.(goalId, payload);
+        resetForm();
+        void descriptionMedia.refresh();
+        // On failure persistAssociations says what was wrong; the goal's own fields are saved.
+        if (await persistAssociations()) notify.success('Goal updated');
+        setIsEditing(false);
     };
 
     const childType = getChildType(goalType);
@@ -379,7 +340,13 @@ function GoalDetailModal({
         ...(getLevelByName(goalType) || {}),
         ...getLevelCharacteristics(mode === 'create' ? goalType : goal),
     };
-    useLevelDefaultDeadline({ mode, levelConfig, deadline, setDeadline });
+    const isDefaultDeadline = useLevelDefaultDeadline({
+        mode,
+        levelConfig,
+        deadline,
+        setDeadline,
+        enabled: mode === 'create',
+    });
 
     const parentGoalInfo = getParentGoalInfo({ mode, parentGoal, goal, treeData });
     const parentGoalName = parentGoalInfo?.name;
@@ -509,23 +476,23 @@ function GoalDetailModal({
     }, [isActivitiesAssociationMode, viewState]);
 
     const handleCreateActivityFromActivities = React.useCallback((seed) => {
-        setActivityBuilderReturnView('goal-activities');
+        setActivityBuilderReturnView(mode === 'create' ? 'goal' : 'goal-activities');
         setActivityBuilderTemplate(prepareActivityDefinitionDraft(seed));
         setIsActivityBuilderOpen(true);
-    }, []);
+    }, [mode]);
 
     const handleCopyActivityFromActivities = React.useCallback((activity) => {
-        setActivityBuilderReturnView('goal-activities');
+        setActivityBuilderReturnView(mode === 'create' ? 'goal' : 'goal-activities');
         setActivityBuilderTemplate(prepareActivityDefinitionCopy(activity));
         setIsActivityBuilderOpen(true);
-    }, []);
+    }, [mode]);
 
     const handleCancelActivitiesFlow = () => {
         activitiesAssociateCancelAction?.();
     };
 
     const handleGoalViewNavigation = (nextViewState) => {
-        if (isEditing && viewState === 'goal' && nextViewState !== 'goal') {
+        if (mode !== 'create' && isEditing && viewState === 'goal' && nextViewState !== 'goal') {
             resetForm();
             setIsEditing(false);
         }
@@ -562,6 +529,38 @@ function GoalDetailModal({
             review_cadence_value: levelConfig.review_cadence_value ?? null,
         },
     });
+    const draftGoalIsSmart = isSMART(goalForSmart);
+    const {
+        draftSequence,
+        setDraftSequence,
+    } = useCreateGoalDraft({
+        mode,
+        parentGoal,
+        parentType,
+        selectedChildType,
+        isPickingLevel: false,
+        name,
+        description,
+        deadline,
+        startedAt,
+        goalType,
+        levelConfig,
+        draftGoalIsSmart,
+        onDraftGoalChange,
+    });
+    const createFlow = useGoalCreateFlow({
+        mode, rootId, parentGoal, treeData, goalType, levelConfig,
+        parentLevel: mode === 'create' ? getLevelCharacteristics(parentGoal) : null,
+        form: {
+            name, description, deadline, startedAt, completionCondition, conditionDraft,
+            inheritParentActivities, trackActivities, startingValues,
+        },
+        conditionActivity, setConditionErrors, setCompletionCondition, setSelectedChildType,
+        associatedActivities, associatedActivityGroups, initialActivities, initialActivityGroups,
+        draftSequence, isDefaultDeadline,
+        onCreate, onCreateComplete, onAssociationsChanged, onClose: handleClose, onDirtyChange, contentScrollRef,
+    });
+    const isCreateMode = mode === 'create';
 
     // For modal mode, check isOpen
     if (displayMode === 'modal' && !isOpen) return null;
@@ -578,7 +577,10 @@ function GoalDetailModal({
             activityPickerFooterActions={activityPickerFooterActions}
             associatedActivities={associatedActivities}
             associatedActivityGroups={associatedActivityGroups}
-            attachInlineCreatedActivity={attachInlineCreatedActivity}
+            attachInlineCreatedActivity={(activity) => {
+                if (isCreateMode) createFlow.noteLibraryItem();
+                return attachInlineCreatedActivity(activity);
+            }}
             canAddChildGoal={canAddChildGoal}
             childType={childType}
             completedColor={completedColor}
@@ -590,14 +592,17 @@ function GoalDetailModal({
             completionFooterState={completionFooterState}
             conditionSnapshot={conditionSnapshot}
             contentScrollRef={contentScrollRef}
+            createFlow={createFlow}
             deadline={deadline}
             description={description}
             descriptionAttachments={mode !== 'create' && !readOnly ? descriptionMedia.draft : null}
+            draftSequence={draftSequence}
+            setDraftSequence={setDraftSequence}
             displayGoalColor={displayGoalColor}
             displayGoalSecondaryColor={displayGoalSecondaryColor}
             displayMode={displayMode}
             displayTextColor={displayTextColor}
-            errors={errors}
+            errors={isCreateMode ? createFlow.errors : errors}
             goal={goal}
             goalColor={goalColor}
             goalCompletionNote={goalCompletionNote}
@@ -606,16 +611,16 @@ function GoalDetailModal({
             goalHeaderRef={goalHeaderRef}
             goalHeaderStickyOffset={goalHeaderStickyOffset}
             goalId={goalId}
-            goalIsSmart={goalIsSmart}
+            goalIsSmart={mode === 'create' ? draftGoalIsSmart : goalIsSmart}
             goalStatus={goalStatus}
             goalType={goalType}
             getGoalColor={getGoalColor}
             getGoalIcon={getGoalIcon}
             getGoalSecondaryColor={getGoalSecondaryColor}
             handleAddChildGoal={handleAddChildGoal}
-            handleCancel={handleCancel}
+            handleCancel={isCreateMode ? createFlow.requestClose : handleCancel}
             handleCancelActivitiesFlow={handleCancelActivitiesFlow}
-            handleClose={handleClose}
+            handleClose={isCreateMode ? createFlow.requestClose : handleClose}
             handleCompletionConfirm={handleCompletionConfirm}
             handleCompletionFooterClick={handleCompletionFooterClick}
             handleCopyActivityFromActivities={handleCopyActivityFromActivities}
@@ -624,7 +629,7 @@ function GoalDetailModal({
             handleGoalViewNavigation={handleGoalViewNavigation}
             onTimelineExplore={() => markOnboardingView('timeline')}
             handleQuickGoalNote={handleQuickGoalNote}
-            handleSave={handleSave}
+            handleSave={isCreateMode ? createFlow.submit : handleSave}
             handleUncompletionConfirm={handleUncompletionConfirm}
             inheritParentActivities={inheritParentActivities}
             isActivitiesAssociationMode={isActivitiesAssociationMode}
@@ -636,10 +641,10 @@ function GoalDetailModal({
             localCompletedAt={localCompletedAt}
             mode={mode}
             name={name}
-            needsLevelPicker={needsLevelPicker}
             onDelete={onDelete}
             onGoalSelect={onGoalSelect}
             onSequencingChange={onSequencingChange}
+            onDeletePreviewChange={onDeletePreviewChange}
             chartExpansion={chartExpansion}
             programScope={programScope}
             onMobileCollapse={onMobileCollapse}
@@ -664,10 +669,12 @@ function GoalDetailModal({
             registerActivitiesAssociateCancelAction={registerActivitiesAssociateCancelAction}
             registerActivityPickerFooterActions={registerActivityPickerFooterActions}
             rootId={rootId}
-            selectedChildType={selectedChildType}
             setActivityBuilderReturnView={setActivityBuilderReturnView}
             setActivityBuilderTemplate={setActivityBuilderTemplate}
-            setActivityGroups={setActivityGroups}
+            setActivityGroups={(next) => {
+                if (isCreateMode) createFlow.noteLibraryItem();
+                setActivityGroups(next);
+            }}
             setAssociatedActivities={setAssociatedActivities}
             setAssociatedActivityGroups={setAssociatedActivityGroups}
             setCompletionCondition={setCompletionCondition}
@@ -685,7 +692,7 @@ function GoalDetailModal({
             setIsActivityBuilderOpen={setIsActivityBuilderOpen}
             setIsEditing={setIsEditing}
             setName={setName}
-            setSelectedChildType={setSelectedChildType}
+            setSelectedChildType={createFlow.changeLevel}
             setViewState={setViewState}
             textColor={textColor}
             treeData={treeData}

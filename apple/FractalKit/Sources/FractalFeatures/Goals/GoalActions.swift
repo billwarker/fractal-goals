@@ -110,13 +110,15 @@ extension GoalDetailModel {
         try await OnlineAction.send(app, "PATCH", "\(rootId)/goals/\(goalId)/convert-level", body: ["level_id": .string(levelId)])
     }
 
-    /// The goal's same-level siblings (itself included), for Options → Sequence.
+    /// The goal's same-level siblings (itself included), for Options → Sequence. Matched by canonical type, as the
+    /// server does: a customised level has another id but is the same level.
     public var sequenceCandidates: [JSONValue] {
         let parent = Self.field(goal, "parent_id")?.string
-        let level = Self.field(goal, "level_id")?.string
-        let siblings = goals.values.filter { Self.field($0, "parent_id")?.string == parent && $0["deleted_at"]?.string == nil }
-        return siblings.filter { $0["id"]?.string == goalId || Self.field($0, "level_id")?.string == level }
-            .sorted { (Self.field($0, "sort_order")?.number ?? 0) < (Self.field($1, "sort_order")?.number ?? 0) }
+        return goals.values.filter { candidate in
+            candidate["id"]?.string == goalId
+                || (Self.field(candidate, "parent_id")?.string == parent && Self.field(candidate, "deleted_at") == nil
+                    && candidate["type"]?.string == type)
+        }.sorted { (Self.field($0, "sort_order")?.number ?? 0) < (Self.field($1, "sort_order")?.number ?? 0) }
     }
 
     public func createSequence(_ goalIds: [String]) async throws {
@@ -131,20 +133,6 @@ extension GoalDetailModel {
 
     public func breakSequence(track: String) async throws {
         try await OnlineAction.send(app, "DELETE", "\(rootId)/sequence-tracks/\(track)")
-    }
-
-    /// How many notes go with the goal (and those under it), for Delete's warning.
-    public func ownedNoteCount() async -> Int? {
-        guard let api = app.account?.api,
-              let answer = try? await api.get("\(rootId)/notes/owned-count", query: ["goal_id": goalId], as: JSONValue.self)
-        else { return nil }
-        return answer["count"]?.number.map(Int.init) ?? answer.number.map(Int.init)
-    }
-
-    public var childCount: Int { goals.values.filter { Self.field($0, "parent_id")?.string == goalId }.count }
-
-    public func delete(beginNext: Bool?) async throws {
-        try await OnlineAction.send(app, "DELETE", "\(rootId)/goals/\(goalId)", query: beginNext == false ? ["begin_next": "false"] : [:])
     }
 }
 
@@ -165,13 +153,42 @@ extension GoalDetailModel {
     /// isReviewDue: its next review date has come.
     public var reviewDue: Bool { GoalReview.isDue(nextReviewOn: review?["next_review_on"]?.string, today: reviewToday) }
 
+    /// The day the goal was last reviewed, in the user's timezone; on every level, unlike `review`.
+    var lastReviewedOn: String? {
+        Self.field(goal, "last_reviewed_at")?.string.flatMap(SessionCardContent.parseDate)
+            .map { ProgramCalendarModel.dayFormatter(timeZone).string(from: $0) }
+    }
+
+    /// goalMissedDeadline: past its deadline with no review since.
+    public var deadlineMissed: Bool {
+        GoalReview.isDeadlineMissed(deadline: deadline, completed: completed, paused: paused, lastReviewedOn: lastReviewedOn,
+                                    today: reviewToday)
+    }
+
+    /// describeMissedDeadline: "Due Dec 19 (4 days overdue)", or nil when it isn't missed.
+    public var missedDeadline: String? {
+        deadlineMissed ? GoalTiming.due(deadline: deadline, today: reviewToday)?.description : nil
+    }
+
+    /// The soft guidance for a date the deadline could move to.
+    public func deadlineWarnings(movingTo day: String) -> [String] {
+        guard let goal else { return [] }
+        var values = GoalFormValues(goal: goal)
+        values.deadline = day
+        return deadlineWarnings(values)
+    }
+
     public var reviewCadence: String {
         guard let value = review?["cadence"]?["value"]?.number, let unit = review?["cadence"]?["unit"]?.string else { return "" }
         return GoalReview.describe(GoalReview.Cadence(value: Int(value), unit: unit))
     }
 
-    /// Saves a review; the server writes the note's text from the answers and restarts the cadence.
-    public func writeReview(status: String?, answers: [String: String]) async throws {
+    /// Saves a review; the server writes the note's text from the answers and restarts the cadence. A missed deadline
+    /// moves first when given a new date: saving a date twice is harmless, so a retry never repeats the note.
+    public func writeReview(status: String?, answers: [String: String], deadline: String? = nil) async throws {
+        if let deadline {
+            _ = try await OnlineAction.send(app, "PUT", "\(rootId)/goals/\(goalId)", body: ["deadline": .string(deadline)])
+        }
         var data: [String: JSONValue] = ["schema": 1, "status": status.map(JSONValue.string) ?? .null]
         for (key, value) in answers { data[key] = .string(value.trimmingCharacters(in: .whitespacesAndNewlines)) }
         _ = try await OnlineAction.send(app, "POST", "\(rootId)/notes",

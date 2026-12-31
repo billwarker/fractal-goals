@@ -43,7 +43,7 @@ public enum Haptics {
         #endif
     }
 
-    /// Subtle selection tick for tag toggles, heatmap days, reordering, pins, and `MathKeys` `=`.
+    /// Subtle selection tick for tag toggles, heatmap days, reordering, pins, and the maths keys' `=` (KeyboardBar).
     public static func tick() {
         guard isEnabled else { return }
         #if canImport(UIKit)

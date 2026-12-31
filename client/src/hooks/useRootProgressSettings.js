@@ -42,6 +42,8 @@ export function useRootProgressSettings(rootId, { enabled = true } = {}) {
             queryClient.invalidateQueries({ queryKey: queryKeys.fractalTree(rootId) });
             queryClient.invalidateQueries({ queryKey: queryKeys.sessionsEvidenceGoalsRoot(rootId) });
             queryClient.invalidateQueries({ queryKey: queryKeys.sessionsFlowtreeMetricsRoot(rootId) });
+            // The FlowTree's time split follows the same window.
+            queryClient.invalidateQueries({ queryKey: queryKeys.goalTimeStatsRoot(rootId) });
         },
     });
 

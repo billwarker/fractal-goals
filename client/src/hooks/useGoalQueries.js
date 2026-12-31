@@ -48,6 +48,22 @@ export function useGoalActivities(rootId, goalId) {
     });
 }
 
+/**
+ * Goal Details' "Logged one-off": activities reaching the goal only through one-off links on it or a
+ * descendant, with their sources. Never part of the catalog `useGoalActivities` returns.
+ */
+export function useGoalOneOffActivities(rootId, goalId) {
+    return useQuery({
+        queryKey: queryKeys.goalOneOffActivities(rootId, goalId),
+        queryFn: async () => {
+            const res = await fractalApi.getGoalActivities(rootId, goalId, { includeOneOff: true });
+            return (res.data || []).filter((activity) => activity.one_off_only);
+        },
+        enabled: Boolean(rootId && goalId),
+        staleTime: 5 * 60 * 1000,
+    });
+}
+
 /** Definitions with instances linked one-off to the goal or a descendant: execution evidence, not catalog. */
 export function useGoalInstanceLinkedActivities(rootId, goalId) {
     return useQuery({

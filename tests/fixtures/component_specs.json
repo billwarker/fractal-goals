@@ -6,15 +6,15 @@
     "pointer": "coarse"
   },
   "sources": {
-    "analytics/ChartStates": "a3846895f203ae5e",
+    "analytics/ChartStates": "fbbc7997e2baad3e",
     "analytics/ChartTitle": "d9d089997e417556",
     "atoms/ActionToast": "6399d03ae928be0e",
     "atoms/AddItemButton": "829a847fe1f9b72a",
     "atoms/AnimatedGoalIcon": "745a94db48292dec",
-    "atoms/AppIcons": "338e6b461fa605f7",
+    "atoms/AppIcons": "59409e44f6eeb168",
     "atoms/Badge": "5f19f74a1b8a5ce7",
     "atoms/BrandMark": "2560988f2c1fbbdb",
-    "atoms/Button": "ead0b0d4739a882d",
+    "atoms/Button": "760eec3523ceecf9",
     "atoms/Card": "521af5f34b42c4fe",
     "atoms/CheckIcon": "c09ee28e1bfd0306",
     "atoms/Checkbox": "967b33e31ea6d8ae",
@@ -25,9 +25,9 @@
     "atoms/CompletionInProgressIcon": "3d44a8e8ab559a77",
     "atoms/CompletionPauseIcon": "caabdae3bf5b0f2e",
     "atoms/CreateNoteIcon": "1ebb2321c71ec27c",
-    "atoms/DeleteButton": "0606ee491315b290",
+    "atoms/DeleteButton": "8e7969f6fd25ddc4",
     "atoms/DisclosureButton": "7581dc80729be0cf",
-    "atoms/DropdownMenu": "5159521c97aa0cd3",
+    "atoms/DropdownMenu": "744b3fdbbe4086da",
     "atoms/EditIcon": "814a1536bb2fabc3",
     "atoms/ExpandIcon": "910204aa0c7165f7",
     "atoms/GoalIcon": "c31bd38bd8a51d69",
@@ -40,13 +40,14 @@
     "atoms/ModalBackdrop": "aa7546ef9ca03334",
     "atoms/ModalBody": "d1fb251ae07cc097",
     "atoms/ModalFooter": "40c92d2bee7e32ca",
+    "atoms/PanelFooter": "66d2da8fa5eceb6e",
     "atoms/PanningText": "4188561bf49335fa",
     "atoms/PlusIcon": "8a688e821ec29835",
     "atoms/ProgramName": "dc34dba022c22b60",
     "atoms/Radio": "d15e4a7726e440c0",
     "atoms/RemoveButton": "c82857586f5fbb34",
     "atoms/Select": "0ee1de264fea3c84",
-    "atoms/SmartBadge": "94a411c9e9b0c510",
+    "atoms/SmartBadge": "25affe8b85b2db19",
     "atoms/Spinner": "4fc4f3577e867f66",
     "atoms/StorageProviderIcon": "0696d81c5328c720",
     "atoms/Switch": "df50aff5e18bb780",
@@ -56,32 +57,32 @@
     "atoms/goalIcons/IllusionIconBody": "b05bc28ee3b7812f",
     "common/ActivitySummaryRail": "32db35fbde8466c4",
     "common/ActivityTagBadges": "04b843e481c80533",
-    "common/CardCornerActionButton": "ce569959c1b283ec",
-    "common/CompletionButton": "783565a41bb68a97",
+    "common/CardCornerActionButton": "6a83afdeb69ea1bf",
+    "common/CompletionButton": "0b70148e02ed625d",
     "common/CompletionCheckBadge": "b8741f465f673713",
-    "common/EmptyState": "7e2dfecf54323f36",
-    "common/FilterPickerField": "40bebd81b4b83a6e",
+    "common/EmptyState": "3df5a5e8038b9288",
+    "common/FilterPickerField": "edab807fabe4999d",
     "common/GoalNameBadge": "91828c9d8cf30ce4",
-    "common/LoadingState": "fe994036a727043f",
+    "common/LoadingState": "41b9d86ae17ded65",
     "common/MetaField": "c1e1b78f8bb5f76a",
     "common/SectionHeader": "b1b820bd92d512c6",
-    "common/SelectableCard": "86627f580a7f8966",
+    "common/SelectableCard": "5e1d953c3eb1a1a2",
     "common/SessionTemplateNameBadge": "6ab8e87072bfce9f",
     "common/SessionTemplateTypePill": "13ac400256bd7fac",
     "common/SidePaneHeader": "e0e1036ccd7ef41d",
-    "common/SidePaneHeaderButton": "118135db85667ad2",
-    "common/StatusState": "9b548ecc40cd7015",
+    "common/SidePaneHeaderButton": "26c2e421fdd3f3cd",
+    "common/StatusState": "649c5016468c26cf",
     "common/StepContainer": "0e539c291fc4635e",
-    "common/TagChipPicker": "0ef95dff93d4f703",
-    "common/ViewToggleTabs": "4dc0e4f45ce65964",
+    "common/TagChipPicker": "ae32a336382daf65",
+    "common/ViewToggleTabs": "712a0cb6e898bc1b",
     "createSession/StepHeader": "0fc1de4f90539bc9",
-    "goals/GoalPicker": "ea7299cab4aa4b4b",
-    "layout/HeaderButton": "bbfe304b3782ea5d",
-    "layout/MobilePageFooter": "af354d190324ed17",
+    "goals/GoalPicker": "414e942e00628bd9",
+    "layout/HeaderButton": "2e58c7dfab067a8b",
+    "layout/MobilePageFooter": "3e31b8019e42308c",
     "layout/PageHeader": "bc2a372c6486f00a",
     "layout/ResponsiveSidePane": "275cc52d1e237cd8",
     "layout/SheetHandle": "212096880421ca82",
-    "notes/MarkdownNoteContent": "bb1f584a63dc4488",
+    "notes/MarkdownNoteContent": "2d112aaf3bfe4ba7",
     "programs/ProgramDayStatusMark": "cfd4c0af9487413a",
     "settings/SettingsSection": "75d3d83ddb5aed83"
   },
@@ -1706,9 +1707,9 @@
           "dark": "#ef6a6aff"
         },
         "foreground": {
-          "token": null,
+          "token": "color-text-inverse",
           "light": "#ffffffff",
-          "dark": "#ffffffff"
+          "dark": "#101820ff"
         },
         "border": {
           "token": "clear",
@@ -1717,7 +1718,7 @@
         },
         "shadow": null
       },
-      "specHash": "10ea67f421e3"
+      "specHash": "09cf18290189"
     },
     "button.danger.md": {
       "component": "atoms/Button",
@@ -1747,9 +1748,9 @@
           "dark": "#ef6a6aff"
         },
         "foreground": {
-          "token": null,
+          "token": "color-text-inverse",
           "light": "#ffffffff",
-          "dark": "#ffffffff"
+          "dark": "#101820ff"
         },
         "border": {
           "token": "clear",
@@ -1758,7 +1759,7 @@
         },
         "shadow": null
       },
-      "specHash": "15a74c3124e6"
+      "specHash": "71ea648315a8"
     },
     "button.danger.sm": {
       "component": "atoms/Button",
@@ -1788,9 +1789,9 @@
           "dark": "#ef6a6aff"
         },
         "foreground": {
-          "token": null,
+          "token": "color-text-inverse",
           "light": "#ffffffff",
-          "dark": "#ffffffff"
+          "dark": "#101820ff"
         },
         "border": {
           "token": "clear",
@@ -1799,7 +1800,7 @@
         },
         "shadow": null
       },
-      "specHash": "bd33ebf7611f"
+      "specHash": "5dd9f6f08b1a"
     },
     "button.dangerOutline.sm": {
       "component": "atoms/Button",
@@ -2403,9 +2404,9 @@
           "dark": "#3bc57cff"
         },
         "foreground": {
-          "token": null,
+          "token": "color-text-inverse",
           "light": "#ffffffff",
-          "dark": "#ffffffff"
+          "dark": "#101820ff"
         },
         "border": {
           "token": "clear",
@@ -2414,7 +2415,7 @@
         },
         "shadow": null
       },
-      "specHash": "d4b53b42a258"
+      "specHash": "626e871609be"
     },
     "button.success.md": {
       "component": "atoms/Button",
@@ -2444,9 +2445,9 @@
           "dark": "#3bc57cff"
         },
         "foreground": {
-          "token": null,
+          "token": "color-text-inverse",
           "light": "#ffffffff",
-          "dark": "#ffffffff"
+          "dark": "#101820ff"
         },
         "border": {
           "token": "clear",
@@ -2455,7 +2456,7 @@
         },
         "shadow": null
       },
-      "specHash": "929ec6d77612"
+      "specHash": "c6d55296b149"
     },
     "button.success.sm": {
       "component": "atoms/Button",
@@ -2485,9 +2486,9 @@
           "dark": "#3bc57cff"
         },
         "foreground": {
-          "token": null,
+          "token": "color-text-inverse",
           "light": "#ffffffff",
-          "dark": "#ffffffff"
+          "dark": "#101820ff"
         },
         "border": {
           "token": "clear",
@@ -2496,7 +2497,7 @@
         },
         "shadow": null
       },
-      "specHash": "94c51341ba14"
+      "specHash": "d27d197c583f"
     },
     "card.lg": {
       "component": "atoms/Card",
@@ -3326,9 +3327,9 @@
           "dark": "#3bc57cff"
         },
         "foreground": {
-          "token": null,
+          "token": "color-text-inverse",
           "light": "#ffffffff",
-          "dark": "#ffffffff"
+          "dark": "#101820ff"
         },
         "border": {
           "token": "clear",
@@ -3337,7 +3338,7 @@
         },
         "shadow": null
       },
-      "specHash": "ba83db6a9180"
+      "specHash": "9d65e7f2b8aa"
     },
     "completionCheck.done": {
       "component": "common/CompletionCheckBadge",
@@ -8704,6 +8705,88 @@
         }
       },
       "specHash": "1a852894c09a"
+    },
+    "panelFooter.elevated": {
+      "component": "atoms/PanelFooter",
+      "root": {
+        "width": 358,
+        "height": 63,
+        "fontFamily": "DM Sans",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "lineHeight": 24.8,
+        "letterSpacing": null,
+        "padding": [
+          12,
+          14,
+          12,
+          14
+        ],
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "radius": 0,
+        "minHeight": 0,
+        "gap": null,
+        "opacity": 1,
+        "background": {
+          "token": "color-bg-elevated",
+          "light": "#f5f5f4ff",
+          "dark": "#171d24ff"
+        },
+        "foreground": {
+          "token": "color-text-primary",
+          "light": "#0a0a0aff",
+          "dark": "#e6edf5ff"
+        },
+        "border": {
+          "token": "color-border",
+          "light": "#c4c2bdff",
+          "dark": "#304052ff"
+        },
+        "shadow": null
+      },
+      "specHash": "87f01421cc8c"
+    },
+    "panelFooter.subtle": {
+      "component": "atoms/PanelFooter",
+      "root": {
+        "width": 358,
+        "height": 63,
+        "fontFamily": "DM Sans",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "lineHeight": 24.8,
+        "letterSpacing": null,
+        "padding": [
+          12,
+          14,
+          12,
+          14
+        ],
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "radius": 0,
+        "minHeight": 0,
+        "gap": null,
+        "opacity": 1,
+        "background": {
+          "token": "color-bg-card-alt",
+          "light": "#f5f5f4ff",
+          "dark": "#151c24ff"
+        },
+        "foreground": {
+          "token": "color-text-primary",
+          "light": "#0a0a0aff",
+          "dark": "#e6edf5ff"
+        },
+        "border": {
+          "token": "color-border",
+          "light": "#c4c2bdff",
+          "dark": "#304052ff"
+        },
+        "shadow": null
+      },
+      "specHash": "f62640843ce0"
     },
     "panningText": {
       "component": "atoms/PanningText",

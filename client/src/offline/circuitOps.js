@@ -158,20 +158,24 @@ export function cascadeMemberMetric(run, { memberId, metricId, splitId = null })
 
 const normalizedName = (name) => String(name || '').trim().split(/\s+/).join(' ').toLowerCase();
 
-/** Optimistic chip add/remove for a run- or round-scope tag (the server's mutation payload). */
-export function applyTagChange(run, { roundId = null, data }) {
+/**
+ * Optimistic chip add/remove for a run- or round-scope tag (the server's mutation payload).
+ * ``replaces``: catalog ids of the single-select siblings the server drops for the new tag.
+ */
+export function applyTagChange(run, { roundId = null, data, replaces = [] }) {
     const matches = (existing) => (data.definition_id
         ? existing.definition_id === data.definition_id
         : normalizedName(existing.name) === normalizedName(data.name));
     const change = (tags = []) => {
         if (data.assigned === false) return tags.filter((existing) => !matches(existing));
         if (tags.some(matches)) return tags;
-        return [...tags, {
+        const kept = tags.filter((existing) => !replaces.includes(existing.definition_id));
+        return [...kept, {
             id: `pending-${data.definition_id || normalizedName(data.name)}`,
             definition_id: data.definition_id || null,
             name: data.name,
             color: data.color || null,
-            sort_order: tags.length,
+            sort_order: kept.length,
         }];
     };
     if (!roundId) return { ...run, tags: change(run.tags) };

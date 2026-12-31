@@ -150,6 +150,7 @@ SYNC_EXCLUDED = {
     'sync_conflicts': 'read through /api/sync/conflicts',
     'sync_changes': 'the change log itself',
     'event_logs': 'operational history, read through the Logs API',
+    'goal_deletions': 'a day-long undo record; the goals it restores sync themselves',
     'product_events': 'telemetry about the owner',
     'admin_support_sessions': 'admin access to the account, never on its devices',
     'session_template_stats': 'derived; recomputed by the server',

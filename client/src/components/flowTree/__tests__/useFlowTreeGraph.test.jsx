@@ -1,6 +1,11 @@
 import { renderHook } from '@testing-library/react';
-import dagre from '@dagrejs/dagre';
+import { getLayoutedElements as layout } from '../flowTreeLayout';
 import useFlowTreeGraph from '../useFlowTreeGraph';
+
+vi.mock('../flowTreeLayout', async (importOriginal) => {
+    const actual = await importOriginal();
+    return { ...actual, getLayoutedElements: vi.fn(actual.getLayoutedElements) };
+});
 
 const levels = [];
 vi.mock('../../../contexts/GoalLevelsContext', () => ({
@@ -9,7 +14,6 @@ vi.mock('../../../contexts/GoalLevelsContext', () => ({
 }));
 
 it('reuses geometry for presentation changes and relayouts a changed visible lineage', () => {
-    const layout = vi.spyOn(dagre, 'layout');
     const treeData = { id: 'root', name: 'Root', type: 'UltimateGoal', children: [
         { id: 'a', name: 'A', type: 'LongTermGoal', children: [] },
         { id: 'b', name: 'B', type: 'LongTermGoal', children: [] },
@@ -27,5 +31,4 @@ it('reuses geometry for presentation changes and relayouts a changed visible lin
     rerender({ ...initial, selectedNodeId: 'a' });
     expect(result.current.nodes.map(({ id }) => id)).toEqual(['root', 'a']);
     expect(layout).toHaveBeenCalledTimes(2);
-    layout.mockRestore();
 });

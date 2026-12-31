@@ -89,8 +89,111 @@
     }
 }
 
+/* Edges take no pointer: their share points do (flowTreeEdges.jsx). */
 .react-flow__edge {
-    pointer-events: all !important;
+    pointer-events: none;
+}
+
+/* An edge's share of its siblings' activity time: a dot on the edge, in the edge's colour (no ring), with the number
+   beside it (flowTreeEdges.jsx ShareLabel). The button is the dot plus a finger's margin, with no chrome of its
+   own; the number hangs off it on the side the line leaves clear. */
+.flowtree-edge-share {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    /* The 8px dot in a 24px target at full size (the minimum the visual sweep holds buttons to). */
+    padding: var(--spacing-sm);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    appearance: none;
+    pointer-events: all;
+    cursor: pointer;
+}
+
+@media (pointer: coarse) {
+    .flowtree-edge-share {
+        padding: var(--spacing-md);
+    }
+}
+
+.flowtree-edge-share:focus-visible {
+    outline: none;
+}
+
+.flowtree-edge-share-point {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--border-radius-full);
+    background: var(--flowtree-share-point, var(--color-connection-line));
+    transition: transform 120ms ease;
+}
+
+.flowtree-edge-share:hover .flowtree-edge-share-point,
+.flowtree-edge-share:focus-visible .flowtree-edge-share-point {
+    transform: scale(1.35);
+}
+
+.flowtree-edge-share:focus-visible .flowtree-edge-share-point {
+    box-shadow: 0 0 0 2px var(--color-text-primary);
+}
+
+.flowtree-edge-share-value {
+    position: absolute;
+    bottom: calc(50% + 2px);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-2xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    /* Readable over the grid and the other lines. */
+    text-shadow: 0 0 3px var(--color-bg-app), 0 0 3px var(--color-bg-app), 0 0 1px var(--color-bg-app);
+}
+
+/* Above the dot, on the side away from the line: the line through the dot runs down to the child, so the
+   upper quarter on the child's side is clear of it. A hierarchy branch leaves to the right: above it. */
+.flowtree-edge-share--right .flowtree-edge-share-value,
+.flowtree-edge-share--junction .flowtree-edge-share-value {
+    left: calc(50% + 6px);
+}
+
+.flowtree-edge-share--left .flowtree-edge-share-value {
+    right: calc(50% + 6px);
+}
+
+.flowtree-edge-share:hover .flowtree-edge-share-value,
+.flowtree-edge-share:focus-visible .flowtree-edge-share-value {
+    color: var(--color-text-primary);
+}
+
+/* The edge details (FlowTreeEdgeStats.jsx), at the pointer above the tree. */
+.flowtree-edge-stats {
+    position: fixed;
+    z-index: var(--z-dropdown);
+    max-width: min(280px, calc(100vw - 16px));
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    background: var(--color-bg-elevated);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    line-height: 1.5;
+    box-shadow: var(--shadow-md);
+    pointer-events: auto;
+}
+
+.flowtree-edge-stats-title {
+    color: var(--color-text-primary);
+    font-weight: 600;
+}
+
+.flowtree-edge-stats-muted {
+    color: var(--color-text-muted);
 }
 
 .react-flow__connection-path {

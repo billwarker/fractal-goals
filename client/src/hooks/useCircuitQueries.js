@@ -171,7 +171,7 @@ function useOfflineCircuitActions(rootId, sessionId) {
             return { data: null };
         };
 
-        const mutateAsync = async ({ action, runId, roundId, memberId, value }) => {
+        const mutateAsync = async ({ action, runId, roundId, memberId, value, replaces = [] }) => {
             const base = `/${rootId}/circuit-runs/${runId}`;
             switch (action) {
                 case 'startRun':
@@ -243,7 +243,7 @@ function useOfflineCircuitActions(rootId, sessionId) {
                             url: action === 'updateRoundTag' ? `${base}/rounds/${roundId}/tags` : `${base}/tags`,
                             body: value,
                         },
-                        { runId, roundId: action === 'updateRoundTag' ? roundId : null, data: value },
+                        { runId, roundId: action === 'updateRoundTag' ? roundId : null, data: value, replaces },
                         { entityIds: [runId, ...(roundId ? [roundId] : [])] },
                     );
                     return { data: null };

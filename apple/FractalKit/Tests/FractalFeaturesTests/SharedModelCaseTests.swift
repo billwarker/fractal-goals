@@ -1,3 +1,4 @@
+import CoreGraphics
 import FractalAPI
 import Foundation
 import Testing
@@ -15,6 +16,103 @@ struct SharedModelCaseTests {
     static func optional(_ value: JSONValue?) -> JSONValue? {
         guard let value, !value.isNull else { return Optional<JSONValue>.none }
         return value
+    }
+
+    /// services/effective_goal_activities.py over tests/fixtures/effective_goal_activities_cases.json (the server
+    /// and client/src/utils/effectiveGoalActivities.js check the same cases).
+    @Test func effectiveGoalsMatchTheServer() {
+        let cases = Self.load("effective_goal_activities_cases.json")["cases"]?.array ?? []
+        #expect(!cases.isEmpty)
+        for testCase in cases {
+            let byId = { (rows: [JSONValue]) in
+                Dictionary(rows.compactMap { row in row["id"]?.string.map { ($0, row) } }, uniquingKeysWith: { a, _ in a })
+            }
+            let links = GoalActivityLinks(goals: byId(testCase["goals"]?.array ?? []),
+                                          activities: byId(testCase["activities"]?.array ?? []),
+                                          groups: testCase["groups"]?.array ?? [])
+            for (activityId, expected) in testCase["expected"]?.object ?? [:] {
+                #expect(links.effectiveGoals(ofActivity: activityId).sorted() == (expected.array ?? []).compactMap(\.string),
+                        "\(testCase["name"]?.string ?? ""): \(activityId)")
+            }
+        }
+    }
+
+    /// client/src/utils/billingPlan.js over tests/fixtures/billing_plan_cases.json.
+    @Test func plansReadAsOnTheWeb() {
+        let cases = Self.load("billing_plan_cases.json")["cases"]?.array ?? []
+        #expect(!cases.isEmpty)
+        for testCase in cases {
+            let plan = BillingPlan(testCase["plan"]!) { $0 }
+            let shown: JSONValue = ["title": .string(plan.title), "description": .string(plan.description), "needsPayment": .bool(plan.needsPayment)]
+            #expect(shown == testCase["expected"], "\(testCase["name"]?.string ?? "")")
+        }
+        #expect(SettingsModel.day("2027-01-30T01:12:49Z", in: TimeZone(identifier: "America/Toronto")!) == "Jan 29, 2027")
+    }
+
+    /// client/src/utils/circuitSummaryTags.js over tests/fixtures/circuit_summary_tags_cases.json.
+    @Test func circuitTagsShowAtTheirOwnLevel() {
+        let cases = Self.load("circuit_summary_tags_cases.json")["cases"]?.array ?? []
+        #expect(!cases.isEmpty)
+        let ids = { (tags: [JSONValue]) in JSONValue.array(tags.map { $0["id"] ?? .null }) }
+        for testCase in cases {
+            let tags = CircuitSummaryTags(circuit: testCase["circuit"]!, instances: testCase["instances"]?.array ?? [])
+            let rounds = tags.rounds.map { round -> JSONValue in
+                ["tags": ids(round.tags),
+                 "members": .array(round.members.map { ["activity": ids($0.activity), "set": ids($0.set)] })]
+            }
+            #expect(["circuit": ids(tags.circuit), "rounds": .array(rounds)] == testCase["expected"], "\(testCase["name"]?.string ?? "")")
+        }
+    }
+
+    /// components/flowTree/flowTreeTimeStats.js over tests/fixtures/flow_tree_time_stats_cases.json.
+    @Test func flowTreeTimeSplitMatchesTheWeb() {
+        let cases = Self.load("flow_tree_time_stats_cases.json")
+        let now = GoalTimeStats.date(cases["now"]?.string ?? "")!
+        let children = Dictionary(uniqueKeysWithValues: (cases["shares"]?["children"]?.array ?? []).compactMap { pair -> (String, [String])? in
+            guard let items = pair.array, items.count == 2, let parent = items[0].string else { return nil }
+            return (parent, (items[1].array ?? []).compactMap(\.string))
+        })
+        let stats = GoalTimeStats.stats(from: .object(["goals": cases["shares"]?["stats"] ?? .null]))
+        let shares = GoalTimeStats.siblingShares(children, stats)
+        for (edgeId, expected) in cases["shares"]?["expected"]?.object ?? [:] {
+            let share = shares[edgeId]
+            #expect(share?.share == expected["share"]?.number, "\(edgeId)")
+            #expect(share?.seconds == expected["seconds"]?.number, "\(edgeId)")
+            #expect(share?.lastActivityAt == expected["lastActivityAt"]?.string, "\(edgeId)")
+            #expect(share?.siblingCount == expected["siblingCount"]?.number.map(Int.init), "\(edgeId)")
+            #expect(GoalTimeStats.showsShareLabel(share) == cases["labels"]?[edgeId]?.bool, "\(edgeId)")
+        }
+        for row in cases["share_text"]?.array ?? [] {
+            #expect(GoalTimeStats.formatShare(row["share"]?.number) == row["text"]?.string)
+        }
+        for row in cases["durations"]?.array ?? [] {
+            #expect(GoalTimeStats.formatActivityDuration(row["seconds"]?.number ?? -1) == row["text"]?.string)
+        }
+        for row in cases["last_activity"]?.array ?? [] {
+            #expect(GoalTimeStats.formatLastActivity(row["iso"]?.string, now: now) == row["text"]?.string, "\(row["iso"]?.string ?? "nil")")
+        }
+        for row in cases["lines"]?.array ?? [] {
+            let input = row["input"] ?? .null
+            let lines = GoalTimeStats.lines(childName: input["childName"]?.string ?? "", parentName: input["parentName"]?.string ?? "",
+                                            seconds: input["seconds"]?.number ?? 0, share: input["share"]?.number,
+                                            lastActivityAt: input["lastActivityAt"]?.string, windowDays: input["windowDays"]?.number.map(Int.init), now: now)
+            let expected = row["expected"] ?? .null
+            #expect(lines == GoalTimeStats.Lines(title: expected["title"]?.string ?? "", time: expected["time"]?.string ?? "",
+                                                 share: expected["share"]?.string ?? "", last: expected["last"]?.string ?? ""))
+        }
+    }
+
+    /// utils/goalActivitySources.js over tests/fixtures/goal_activity_sources_cases.json.
+    @Test func goalActivitySourcesMatchTheWeb() {
+        let cases = Self.load("goal_activity_sources_cases.json")["cases"]?.array ?? []
+        #expect(!cases.isEmpty)
+        for testCase in cases {
+            let activity = testCase["activity"] ?? .null
+            let name = testCase["name"]?.string ?? ""
+            #expect(GoalActivitySources.isDirectLink(activity) == testCase["is_direct_link"]?.bool, "\(name)")
+            #expect(GoalActivitySources.inheritedCaption(activity) == testCase["inherited_caption"]?.string, "\(name)")
+            #expect(GoalActivitySources.oneOffCaption(activity) == testCase["one_off_caption"]?.string, "\(name)")
+        }
     }
 
     /// utils/goalConditionLines.js's goalMarkers and goalChartMarkers, over tests/fixtures/goal_marker_cases.json.
@@ -58,6 +156,11 @@ struct SharedModelCaseTests {
             case "withAddedSet": Prescription.withAddedSet(input)
             case "withRemovedSet": Prescription.withRemovedSet(input, at: 0)
             case "withNotes": Prescription.withNotes(input, "Keep it light")
+            case "normalizeCircuit": Prescription.normalize(input)
+            case "withDuration", "withCircuitDuration": Prescription.withDuration(input, 5400)
+            case "withCircuitRoundValue": Prescription.withCircuitRoundValue(input, round: 0, slotId: "s", metricId: "m", splitId: nil, to: 8)
+            case "withAddedRound": Prescription.withAddedRound(input)
+            case "withRemovedRound": Prescription.withRemovedRound(input, at: 0)
             default: nil
             }
             var expected = Self.optional(step["output"])
@@ -67,6 +170,9 @@ struct SharedModelCaseTests {
                 expected = .object(object)
             }
             #expect(output == expected, "\(step["name"]?.string ?? "")")
+        }
+        for item in cases["durations"]?.array ?? [] {
+            #expect(Prescription.durationText(item["seconds"]?.number) == item["output"]?.string)
         }
         for item in cases["summaries"]?.array ?? [] {
             #expect(Prescription.summary(Self.optional(item["input"])) == item["output"]?.string)
@@ -83,6 +189,36 @@ struct SharedModelCaseTests {
             let name = switch state { case .pending: "pending"; case .met: "met"; case .under: "under" }
             #expect(name == item["output"]?.string, "\(item)")
         }
+    }
+
+    @Test func planColumnsMatchPrescriptionModel() {
+        let cases = Self.load("prescription_cases.json")["columns"]?.array ?? []
+        #expect(!cases.isEmpty)
+        for item in cases {
+            let columns = Prescription.columns(item["definition"]).map { column -> JSONValue in
+                ["metric_id": .string(column.metricId), "split_id": column.splitId.map(JSONValue.string) ?? .null, "label": .string(column.label)]
+            }
+            #expect(JSONValue.array(columns) == item["output"])
+        }
+    }
+
+    @Test func loggedSessionsMatchLoggedSessionPlan() {
+        let cases = Self.load("logged_session_plan_cases.json")
+        let sections = LoggedSessionPlan.sections(cases["session"]).map { section -> JSONValue in
+            // The recorded definition a slot falls back to is the phone's own field.
+            ["name": section["name"] ?? .null, "items": .array((section["items"]?.array ?? []).map { item in
+                guard var object = item.object, let slots = object["slots"]?.array else { return item }
+                object["slots"] = .array(slots.map { slot in
+                    var row = slot.object ?? [:]
+                    row.removeValue(forKey: "definition")
+                    return .object(row)
+                })
+                return .object(object)
+            })]
+        }
+        #expect(!sections.isEmpty)
+        #expect(JSONValue.array(sections) == cases["sections"])
+        #expect(LoggedSessionPlan.sections(nil).isEmpty)
     }
 
     @Test func conditionSeriesMatchGoalConditionSeries() {

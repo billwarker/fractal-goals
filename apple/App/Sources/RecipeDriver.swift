@@ -160,13 +160,14 @@ enum RecipeDriver {
                 UITestRequests.shared.release()
                 recipe.network?.hold?.forEach(UITestRequests.shared.hold)
                 recipe.network?.fail?.forEach(UITestRequests.shared.fail)
-                if recipe.running == "none" { await setCircuitPractice(open: false, model: model) }
                 let page = recipe.open.hasPrefix("/") ? recipe.open : "/\(Self.showcaseRootId)/\(recipe.open)"
                 if recipe.session == "signed-out" {
                     try await openSignedOut(page, theme: theme, surfaceKind: recipe.kind, model: model)
                 } else {
                     // A saved session another server's database doesn't know signs the app out once it syncs.
                     if model.phase != .ready { try await signedIn(model) }
+                    // Signed in first: after a signed-out recipe there's no account to close the session with.
+                    if recipe.running == "none" { await setCircuitPractice(open: false, model: model) }
                     do {
                         try await open(page, theme: theme)
                     } catch where model.phase != .ready {
@@ -193,9 +194,10 @@ enum RecipeDriver {
                 if recipe.running == "none" { await setCircuitPractice(open: true, model: model) }
             } catch {
                 results[key] = ["error": "\(error)"]
+                // What was on screen when it failed, before reopening the running session navigates away.
+                if dump { try? describe(elements()).write(to: folder.appending(path: "\(recipe.id).failed.txt"), atomically: true, encoding: .utf8) }
                 UITestRequests.shared.release()
                 if recipe.running == "none" { await setCircuitPractice(open: true, model: model) }
-                if dump { try? describe(elements()).write(to: folder.appending(path: "\(recipe.id).failed.txt"), atomically: true, encoding: .utf8) }
             }
         }
         let data = try JSONSerialization.data(withJSONObject: results, options: [.prettyPrinted, .sortedKeys])

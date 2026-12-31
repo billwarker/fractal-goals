@@ -16,6 +16,7 @@ vi.mock('../../../contexts/ActivitiesContext', () => ({
 
 vi.mock('../../../hooks/useGoalQueries', () => ({
     useGoalAssociations: () => ({ activities: [] }),
+    useGoalOneOffActivities: () => ({ data: [] }),
 }));
 
 vi.mock('../../../utils/api', () => ({

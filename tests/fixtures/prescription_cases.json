@@ -201,6 +201,377 @@
         "schema": 1,
         "notes": "Keep it light"
       }
+    },
+    {
+      "name": "normalize:a duration alone is a plan",
+      "input": {
+        "schema": 1,
+        "duration_seconds": 1800
+      },
+      "op": "normalize",
+      "output": {
+        "schema": 1,
+        "duration_seconds": 1800
+      }
+    },
+    {
+      "name": "normalize:drops a duration out of range",
+      "input": {
+        "schema": 1,
+        "notes": "n",
+        "duration_seconds": 0
+      },
+      "op": "normalize",
+      "output": {
+        "schema": 1,
+        "notes": "n"
+      }
+    },
+    {
+      "name": "withDuration:keeps the sets",
+      "input": {
+        "schema": 1,
+        "sets": [
+          {
+            "metrics": [],
+            "notes": null
+          }
+        ]
+      },
+      "op": "withDuration",
+      "output": {
+        "schema": 1,
+        "duration_seconds": 5400,
+        "sets": [
+          {
+            "metrics": [],
+            "notes": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "normalizeCircuit:drops empty slots",
+      "input": {
+        "schema": 1,
+        "rounds": [
+          {
+            "slots": [
+              {
+                "slot_id": "s",
+                "metrics": []
+              }
+            ],
+            "notes": " "
+          }
+        ]
+      },
+      "op": "normalizeCircuit",
+      "output": {
+        "schema": 1,
+        "rounds": [
+          {
+            "slots": [],
+            "notes": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "withCircuitRoundValue:first value",
+      "input": {
+        "schema": 1,
+        "rounds": [
+          {
+            "slots": [],
+            "notes": null
+          }
+        ]
+      },
+      "op": "withCircuitRoundValue",
+      "output": {
+        "schema": 1,
+        "rounds": [
+          {
+            "slots": [
+              {
+                "slot_id": "s",
+                "metrics": [
+                  {
+                    "metric_id": "m",
+                    "split_id": null,
+                    "value": 8
+                  }
+                ]
+              }
+            ],
+            "notes": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "withCircuitRoundValue:keeps the slot tags",
+      "input": {
+        "schema": 1,
+        "rounds": [
+          {
+            "slots": [
+              {
+                "slot_id": "s",
+                "metrics": [
+                  {
+                    "metric_id": "m",
+                    "split_id": null,
+                    "value": 3
+                  }
+                ],
+                "tags": [
+                  "t"
+                ]
+              }
+            ],
+            "notes": "x",
+            "tags": [
+              "r"
+            ]
+          }
+        ]
+      },
+      "op": "withCircuitRoundValue",
+      "output": {
+        "schema": 1,
+        "rounds": [
+          {
+            "slots": [
+              {
+                "slot_id": "s",
+                "metrics": [
+                  {
+                    "metric_id": "m",
+                    "split_id": null,
+                    "value": 8
+                  }
+                ],
+                "tags": [
+                  "t"
+                ]
+              }
+            ],
+            "notes": "x",
+            "tags": [
+              "r"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "withAddedRound:repeats values, not tags or notes",
+      "input": {
+        "schema": 1,
+        "rounds": [
+          {
+            "slots": [
+              {
+                "slot_id": "s",
+                "metrics": [
+                  {
+                    "metric_id": "m",
+                    "split_id": null,
+                    "value": 3
+                  }
+                ],
+                "tags": [
+                  "t"
+                ]
+              }
+            ],
+            "notes": "x",
+            "tags": [
+              "r"
+            ]
+          }
+        ]
+      },
+      "op": "withAddedRound",
+      "output": {
+        "schema": 1,
+        "rounds": [
+          {
+            "slots": [
+              {
+                "slot_id": "s",
+                "metrics": [
+                  {
+                    "metric_id": "m",
+                    "split_id": null,
+                    "value": 3
+                  }
+                ],
+                "tags": [
+                  "t"
+                ]
+              }
+            ],
+            "notes": "x",
+            "tags": [
+              "r"
+            ]
+          },
+          {
+            "slots": [
+              {
+                "slot_id": "s",
+                "metrics": [
+                  {
+                    "metric_id": "m",
+                    "split_id": null,
+                    "value": 3
+                  }
+                ]
+              }
+            ],
+            "notes": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "withAddedRound:first",
+      "input": null,
+      "op": "withAddedRound",
+      "output": {
+        "schema": 1,
+        "rounds": [
+          {
+            "slots": [],
+            "notes": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "withRemovedRound:first",
+      "input": {
+        "schema": 1,
+        "duration_seconds": 600,
+        "rounds": [
+          {
+            "slots": [
+              {
+                "slot_id": "s",
+                "metrics": [
+                  {
+                    "metric_id": "m",
+                    "split_id": null,
+                    "value": 3
+                  }
+                ],
+                "tags": [
+                  "t"
+                ]
+              }
+            ],
+            "notes": "x",
+            "tags": [
+              "r"
+            ]
+          }
+        ]
+      },
+      "op": "withRemovedRound",
+      "output": {
+        "schema": 1,
+        "duration_seconds": 600
+      }
+    },
+    {
+      "name": "withCircuitDuration:keeps the rounds",
+      "input": {
+        "schema": 1,
+        "rounds": [
+          {
+            "slots": [
+              {
+                "slot_id": "s",
+                "metrics": [
+                  {
+                    "metric_id": "m",
+                    "split_id": null,
+                    "value": 3
+                  }
+                ],
+                "tags": [
+                  "t"
+                ]
+              }
+            ],
+            "notes": "x",
+            "tags": [
+              "r"
+            ]
+          }
+        ]
+      },
+      "op": "withCircuitDuration",
+      "output": {
+        "schema": 1,
+        "duration_seconds": 5400,
+        "rounds": [
+          {
+            "slots": [
+              {
+                "slot_id": "s",
+                "metrics": [
+                  {
+                    "metric_id": "m",
+                    "split_id": null,
+                    "value": 3
+                  }
+                ],
+                "tags": [
+                  "t"
+                ]
+              }
+            ],
+            "notes": "x",
+            "tags": [
+              "r"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "durations": [
+    {
+      "seconds": 0,
+      "output": ""
+    },
+    {
+      "seconds": 45,
+      "output": "45s"
+    },
+    {
+      "seconds": 60,
+      "output": "1m"
+    },
+    {
+      "seconds": 1800,
+      "output": "30m"
+    },
+    {
+      "seconds": 1847,
+      "output": "30m47s"
+    },
+    {
+      "seconds": 5400,
+      "output": "1h30m"
+    },
+    {
+      "seconds": 86400,
+      "output": "24h"
     }
   ],
   "summaries": [
@@ -258,6 +629,69 @@
         ]
       },
       "output": "1 set · notes · tags"
+    },
+    {
+      "input": {
+        "schema": 1,
+        "duration_seconds": 1800,
+        "sets": [
+          {
+            "metrics": []
+          }
+        ]
+      },
+      "output": "1 set · 30m"
+    },
+    {
+      "input": {
+        "schema": 1,
+        "duration_seconds": 5400,
+        "rounds": [
+          {
+            "slots": [
+              {
+                "slot_id": "s",
+                "metrics": [
+                  {
+                    "metric_id": "m",
+                    "split_id": null,
+                    "value": 3
+                  }
+                ],
+                "tags": [
+                  "t"
+                ]
+              }
+            ],
+            "notes": "x",
+            "tags": [
+              "r"
+            ]
+          },
+          {
+            "slots": [
+              {
+                "slot_id": "s",
+                "metrics": [
+                  {
+                    "metric_id": "m",
+                    "split_id": null,
+                    "value": 3
+                  }
+                ],
+                "tags": [
+                  "t"
+                ]
+              }
+            ],
+            "notes": "x",
+            "tags": [
+              "r"
+            ]
+          }
+        ]
+      },
+      "output": "2 rounds · 1h30m · notes · tags"
     }
   ],
   "planned": [
@@ -307,6 +741,114 @@
       "actual": null,
       "higher_is_better": null,
       "output": "pending"
+    }
+  ],
+  "columns": [
+    {
+      "definition": {
+        "metric_definitions": [
+          {
+            "id": "weight",
+            "name": "Weight"
+          },
+          {
+            "id": "reps",
+            "name": "Reps"
+          },
+          {
+            "id": "old",
+            "name": "Old",
+            "is_active": false
+          }
+        ],
+        "split_definitions": []
+      },
+      "output": [
+        {
+          "metric_id": "weight",
+          "split_id": null,
+          "label": "Weight"
+        },
+        {
+          "metric_id": "reps",
+          "split_id": null,
+          "label": "Reps"
+        }
+      ]
+    },
+    {
+      "definition": {
+        "has_splits": true,
+        "metric_definitions": [
+          {
+            "id": "weight",
+            "name": "Weight"
+          },
+          {
+            "id": "reps",
+            "name": "Reps"
+          }
+        ],
+        "split_definitions": [
+          {
+            "id": "r",
+            "name": "Right",
+            "order": 1
+          },
+          {
+            "id": "l",
+            "name": "Left",
+            "order": 0
+          }
+        ]
+      },
+      "output": [
+        {
+          "metric_id": "weight",
+          "split_id": "l",
+          "label": "Left Weight"
+        },
+        {
+          "metric_id": "reps",
+          "split_id": "l",
+          "label": "Left Reps"
+        },
+        {
+          "metric_id": "weight",
+          "split_id": "r",
+          "label": "Right Weight"
+        },
+        {
+          "metric_id": "reps",
+          "split_id": "r",
+          "label": "Right Reps"
+        }
+      ]
+    },
+    {
+      "definition": {
+        "has_splits": false,
+        "metric_definitions": [
+          {
+            "id": "weight",
+            "name": "Weight"
+          }
+        ],
+        "split_definitions": [
+          {
+            "id": "l",
+            "name": "Left",
+            "order": 0
+          }
+        ]
+      },
+      "output": [
+        {
+          "metric_id": "weight",
+          "split_id": null,
+          "label": "Weight"
+        }
+      ]
     }
   ]
 }

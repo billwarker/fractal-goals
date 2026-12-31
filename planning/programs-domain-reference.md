@@ -48,7 +48,7 @@ Blocks section (`components/programs/ProgramBlocksPanel.jsx`, program scope only
 per block from `buildBlockCards` (`utils/programBlocksViewModel.js`) over metrics v9: program days by
 status symbol, consistency, goals completed and goals due (program goals and descendants with a
 deadline inside the block), and longest streak, with edit and delete controls. See
-[Goal-focused program blocks](program-blocks-goal-focus.md).
+[Goal-focused program blocks](archive/program-blocks-goal-focus.md).
 
 Two calendar invariants hold on every write path (UI, API, agent proposals):
 `services/program_calendar_invariants.py` rejects overlapping blocks (inclusive ranges, inside
@@ -221,7 +221,7 @@ selected round member (`tags` on the prescription, `rounds[].tags`, `rounds[].sl
 picker shows the enclosing scopes' tags as inherited). At session start
 (`CircuitTagOperations.apply_planned_tags`) member tags go on the member's set or instance, then
 round and circuit tags become round and run scopes; archived tags are skipped. See
-[Circuit plan tags](program-days-circuit-plan-tags.md).
+[Circuit plan tags](archive/program-days-circuit-plan-tags.md).
 See [Days alignment, picker, and goals](program-days-alignment-picker-goals.md).
 With compare on, one column's cards compare with and can copy the other column's card for the
 same template: the right column's, unless only the left date is plannable (today or later), in which
@@ -236,7 +236,7 @@ value, beside it) per set, and its change on each total of the session page's su
 totals, total yield and best set, shown under every planned or logged activity with sets; changes use
 the session page's delta display mode), inline as on the session
 page: ▲/▼ by the metric's direction, a muted 0% when unchanged (as right after a copy);
-circuits compare each member value round by round (slots paired by circuit slot id). See [Copy and compare](program-days-copy-and-compare.md).
+circuits compare each member value round by round (slots paired by circuit slot id). See [Copy and compare](archive/program-days-copy-and-compare.md).
 `program_session_plans` (`services/program_session_plans.py`, `blueprints/program_session_plans_api.py`)
 holds one dated plan per program day, template, and date: an independent snapshot of the template's
 sections whose items may be added, removed, or reordered (sections stay fixed) and carry prescriptions.

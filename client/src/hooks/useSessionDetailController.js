@@ -2,9 +2,11 @@ import { useMemo } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useActiveSessionActions, useActiveSessionData, useActiveSessionUi } from '../contexts/ActiveSessionContext';
 import { buildGoalScopeActivityIds, collectGoalScopeIds } from '../utils/sessionActivityScope';
+import { getTemplateColor } from '../utils/sessionRuntime';
 import { useActiveSession } from './useSessionQueries';
 import { useActivityTagCatalog } from './useActivityTagCatalog';
 import { useGoalActivities, useGoalInstanceLinkedActivities } from './useGoalQueries';
+import { useSessionTemplates } from './useSessionTemplateQueries';
 import useSessionOptionsMutations from './useSessionOptionsMutations';
 import { useSessionDetailGoalAssociations } from './useSessionDetailGoalAssociations';
 import useSessionDetailNotes from './useSessionDetailNotes';
@@ -42,6 +44,8 @@ export function useSessionDetailController({ rootId, sessionId, navigate, isMobi
         isSavingTemplate,
         isDuplicatingSession,
         createTemplateFromSession,
+        isUpdatingTemplate,
+        updateTemplateFromSession,
         duplicateSession,
     } = useSessionOptionsMutations(rootId, sessionId);
 
@@ -79,6 +83,19 @@ export function useSessionDetailController({ rootId, sessionId, navigate, isMobi
         addActivity,
         setSidePaneMode: setSidePaneModeUi,
     });
+
+    // Read only while the options are open: nothing else on the page lists templates.
+    const templatesQuery = useSessionTemplates(showOptionsModal ? rootId : null);
+    const templateOptions = {
+        templates: templatesQuery.sessionTemplates.filter((template) => template.is_effectively_active !== false),
+        templatesLoading: templatesQuery.isLoading,
+        templatesError: templatesQuery.error,
+        sessionTemplateId: session?.template_id || null,
+        sessionTemplate: localSessionData?.template_name
+            ? { name: localSessionData.template_name, template_color: getTemplateColor(session) }
+            : null,
+        isUpdatingTemplate,
+    };
 
     const selectedActivity = activityInstances.find((instance) => instance.id === selectedActivityDraft?.id) || selectedActivityDraft;
 
@@ -150,10 +167,15 @@ export function useSessionDetailController({ rootId, sessionId, navigate, isMobi
         });
     };
 
-    const handleCreateTemplate = async (name) => {
-        const createdTemplate = await createTemplateFromSession(name);
-        setShowOptionsModal(false);
-        return createdTemplate;
+    // The mutations report their own failures; the options stay open to try again.
+    const handleCreateTemplate = async (name, includePlan) => {
+        const created = await createTemplateFromSession(name, includePlan).catch(() => null);
+        if (created) setShowOptionsModal(false);
+    };
+
+    const handleUpdateTemplate = async (template, includePlan) => {
+        const updated = await updateTemplateFromSession(template, includePlan).catch(() => null);
+        if (updated) setShowOptionsModal(false);
     };
 
     const canDuplicateSession = Boolean(
@@ -252,6 +274,8 @@ export function useSessionDetailController({ rootId, sessionId, navigate, isMobi
         showOptionsModal,
         setShowOptionsModal,
         handleCreateTemplate,
+        handleUpdateTemplate,
+        templateOptions,
         handleDuplicateSession,
         canDuplicateSession,
         handlePauseResume,

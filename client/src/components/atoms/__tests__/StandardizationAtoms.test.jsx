@@ -80,7 +80,7 @@ describe('standardization atoms', () => {
 
     it('renders shared dropdown menu items with danger affordances', () => {
         render(
-            <DropdownMenu aria-label="Activity options">
+            <DropdownMenu open onClose={() => {}} anchorPoint={{ x: 0, y: 0 }} aria-label="Activity options">
                 <DropdownMenuItem>Duplicate instance</DropdownMenuItem>
                 <DropdownMenuItem danger>Delete from session</DropdownMenuItem>
             </DropdownMenu>

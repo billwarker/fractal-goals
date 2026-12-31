@@ -95,6 +95,8 @@ describe('useFlowTreePreferences', () => {
                 semanticZoom: true,
                 hoverSpotlight: true,
                 showLevelGuides: true,
+                showTimeSplit: true,
+                timeSplitAllTime: false,
             },
         });
     });

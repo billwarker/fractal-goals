@@ -1,5 +1,8 @@
 import FractalDesign
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// Which edge of the trigger the panel lines up with (useAnchoredPortalPosition's `align`).
 enum FGDropdownAlign { case left, right, center }
@@ -54,6 +57,31 @@ private struct Cover<Layer: View>: ViewModifier {
     }
 }
 
+/// Where a panel's top goes: under its trigger, else above it. With the keyboard up the screen ends at the keyboard's
+/// top (the web's visualViewport), and the panel moves up just enough for the field being typed in to clear it.
+/// `safeTop` and `safeBottom` bound the screen, clear of the status bar and the home indicator; a panel with room on
+/// neither side slides over its trigger rather than off the screen.
+func dropdownTop(anchor: CGRect, height: CGFloat, safeTop: CGFloat = 0, safeBottom: CGFloat, keyboardTop: CGFloat?, margin: CGFloat,
+                 offset: CGFloat) -> CGFloat {
+    let first = safeTop + margin
+    let below = anchor.maxY + offset
+    if let keyboardTop, keyboardTop < safeBottom { return max(first, min(below, keyboardTop - height - margin)) }
+    if safeBottom - below - margin >= height { return below }
+    let above = anchor.minY - height - offset
+    return above >= first ? above : max(first, safeBottom - height - margin)
+}
+
+/// The window's insets: a layer that covers the whole screen reads none of its own.
+@MainActor private func windowInsets() -> (top: CGFloat, bottom: CGFloat) {
+    #if canImport(UIKit)
+    let insets = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        .flatMap(\.windows).first(where: \.isKeyWindow)?.safeAreaInsets
+    return (insets?.top ?? 0, insets?.bottom ?? 0)
+    #else
+    return (0, 0)
+    #endif
+}
+
 private struct DropdownLayer<Panel: View>: View {
     let anchor: CGRect
     let width: CGFloat?
@@ -68,6 +96,7 @@ private struct DropdownLayer<Panel: View>: View {
     var body: some View {
         GeometryReader { screen in
             let full = screen.size
+            let keyboard = KeyboardAssist.shared.keyboardTop
             let panelWidth = min(width ?? (hug ? size.width : .infinity), full.width - 2 * margin)
             let preferred = switch align {
             case .left: anchor.minX
@@ -75,8 +104,8 @@ private struct DropdownLayer<Panel: View>: View {
             case .center: anchor.midX - panelWidth / 2
             }
             let x = min(max(preferred, margin), full.width - panelWidth - margin)
-            let fitsBelow = full.height - anchor.maxY - margin >= size.height
-            let y = fitsBelow ? anchor.maxY + offset : max(margin, anchor.minY - size.height - offset)
+            let insets = windowInsets()
+            let y = dropdownTop(anchor: anchor, height: size.height, safeTop: insets.top, safeBottom: full.height - insets.bottom, keyboardTop: keyboard, margin: margin, offset: offset)
             ZStack(alignment: .topLeading) {
                 Color.clear.contentShape(Rectangle()).onTapGesture(perform: close).accessibilityHidden(true)
                 panel()
@@ -87,6 +116,7 @@ private struct DropdownLayer<Panel: View>: View {
                     // Placed by padding, not offset, so its frame is where it's drawn.
                     .padding(.leading, x)
                     .padding(.top, y)
+                    .animation(.easeOut(duration: 0.25), value: keyboard)
             }
         }
         .ignoresSafeArea()

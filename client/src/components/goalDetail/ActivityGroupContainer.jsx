@@ -4,6 +4,10 @@ import Button from '../atoms/Button';
 import Switch from '../atoms/Switch';
 import styles from './ActivityAssociator.module.css';
 
+/** Whether every activity under a group reaches the goal only by inheritance (from a child or the parent). */
+const holdsOnlyInherited = (group) => (group.activities || []).every((activity) => activity.has_direct_association === false)
+    && (group.children || []).every(holdsOnlyInherited);
+
 const ActivityGroupContainer = ({
     group,
     associatedActivityGroups,
@@ -21,6 +25,8 @@ const ActivityGroupContainer = ({
     const isCollapsed = collapsedGroups.has(group.id);
     const isLinked = associatedActivityGroups.some((candidate) => candidate.id === group.id);
     const activityCount = group.totalCount !== undefined ? group.totalCount : groupActivities.length;
+    // Shown only because a child or the parent tracks its activities: say so, rather than a bare "Unlinked".
+    const inheritedOnly = !isLinked && activityCount > 0 && holdsOnlyInherited(group);
 
     return (
         <div className={`${styles.groupContainer} ${isNested ? styles.groupContainerNested : ''}`}>
@@ -41,7 +47,7 @@ const ActivityGroupContainer = ({
                             onClick={(event) => event.stopPropagation()}
                         >
                             <span className={`${styles.groupBadge} ${isLinked ? '' : styles.groupBadgeOff}`}>
-                                {isLinked ? 'Linked' : 'Unlinked'}
+                                {isLinked ? 'Linked' : inheritedOnly ? 'Inherited' : 'Unlinked'}
                             </span>
                             <Switch
                                 checked={isLinked}

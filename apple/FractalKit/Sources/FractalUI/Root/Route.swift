@@ -6,8 +6,9 @@ import SwiftUI
 public enum Route: Hashable {
     case web(String)
     case goals(rootId: String)
-    /// Goals with one goal's detail open (`/goals?goal=`, optionally `&review=` to edit a review).
-    case goal(rootId: String, goalId: String, reviewNoteId: String? = nil)
+    /// Goals with one goal's detail open (`/goals?goal=`, optionally `&review=` to edit a review), or on a new
+    /// review of it with `startReview`.
+    case goal(rootId: String, goalId: String, reviewNoteId: String? = nil, startReview: Bool = false)
     case sessions(rootId: String)
     case notes(rootId: String)
     case session(rootId: String, sessionId: String, instanceId: String? = nil)

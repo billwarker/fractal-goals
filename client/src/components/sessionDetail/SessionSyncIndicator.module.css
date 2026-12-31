@@ -4,6 +4,13 @@
     align-items: flex-end;
     gap: var(--spacing-sm);
     max-width: min(420px, calc(100vw - 32px));
+    /* A status, not a control: what it floats over can still be clicked. */
+    pointer-events: none;
+}
+
+.wrapper button,
+.review {
+    pointer-events: auto;
 }
 
 .pill {

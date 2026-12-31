@@ -1,0 +1,218 @@
+{
+  "cases": [
+    {
+      "name": "an empty draft",
+      "draft": {
+        "description": "",
+        "completionCondition": "manual",
+        "activityIds": [],
+        "deadline": "",
+        "reviewsOn": true,
+        "level": {
+          "uses_reviews": false,
+          "review_cadence_value": null
+        }
+      },
+      "expected": {
+        "specific": false,
+        "measurable": false,
+        "achievable": false,
+        "reviewed": true,
+        "timeBound": false
+      }
+    },
+    {
+      "name": "spaces are not a description",
+      "draft": {
+        "description": "   ",
+        "completionCondition": "manual",
+        "activityIds": [],
+        "deadline": "",
+        "reviewsOn": true,
+        "level": {
+          "uses_reviews": false,
+          "review_cadence_value": null
+        }
+      },
+      "expected": {
+        "specific": false,
+        "measurable": false,
+        "achievable": false,
+        "reviewed": true,
+        "timeBound": false
+      }
+    },
+    {
+      "name": "everything",
+      "draft": {
+        "description": "Why",
+        "completionCondition": "children",
+        "activityIds": [
+          "a"
+        ],
+        "deadline": "2099-01-01",
+        "reviewsOn": true,
+        "level": {
+          "uses_reviews": false,
+          "review_cadence_value": null
+        }
+      },
+      "expected": {
+        "specific": true,
+        "measurable": true,
+        "achievable": true,
+        "reviewed": true,
+        "timeBound": true
+      }
+    },
+    {
+      "name": "manual completion is not measurable",
+      "draft": {
+        "description": "Why",
+        "completionCondition": "manual",
+        "activityIds": [
+          "a"
+        ],
+        "deadline": "2099-01-01",
+        "reviewsOn": true,
+        "level": {
+          "uses_reviews": false,
+          "review_cadence_value": null
+        }
+      },
+      "expected": {
+        "specific": true,
+        "measurable": false,
+        "achievable": true,
+        "reviewed": true,
+        "timeBound": true
+      }
+    },
+    {
+      "name": "a threshold describes the goal",
+      "draft": {
+        "description": "",
+        "completionCondition": "activity_threshold",
+        "activityIds": [],
+        "deadline": "",
+        "reviewsOn": true,
+        "level": {
+          "uses_reviews": false,
+          "review_cadence_value": null
+        }
+      },
+      "expected": {
+        "specific": true,
+        "measurable": true,
+        "achievable": false,
+        "reviewed": true,
+        "timeBound": false
+      }
+    },
+    {
+      "name": "child goals make it achievable",
+      "draft": {
+        "description": "",
+        "completionCondition": "children",
+        "activityIds": [],
+        "deadline": "",
+        "reviewsOn": true,
+        "level": {
+          "uses_reviews": false,
+          "review_cadence_value": null
+        }
+      },
+      "expected": {
+        "specific": false,
+        "measurable": true,
+        "achievable": true,
+        "reviewed": true,
+        "timeBound": false
+      }
+    },
+    {
+      "name": "no activities is not achievable",
+      "draft": {
+        "description": "",
+        "completionCondition": "activity_threshold",
+        "activityIds": [],
+        "deadline": "2099-01-01",
+        "reviewsOn": true,
+        "level": {
+          "uses_reviews": false,
+          "review_cadence_value": null
+        }
+      },
+      "expected": {
+        "specific": true,
+        "measurable": true,
+        "achievable": false,
+        "reviewed": true,
+        "timeBound": true
+      }
+    },
+    {
+      "name": "a reviewing level with a cadence",
+      "draft": {
+        "description": "",
+        "completionCondition": "manual",
+        "activityIds": [],
+        "deadline": "",
+        "reviewsOn": true,
+        "level": {
+          "uses_reviews": true,
+          "review_cadence_value": 2
+        }
+      },
+      "expected": {
+        "specific": false,
+        "measurable": false,
+        "achievable": false,
+        "reviewed": true,
+        "timeBound": false
+      }
+    },
+    {
+      "name": "a reviewing level without a cadence",
+      "draft": {
+        "description": "",
+        "completionCondition": "manual",
+        "activityIds": [],
+        "deadline": "",
+        "reviewsOn": true,
+        "level": {
+          "uses_reviews": true,
+          "review_cadence_value": null
+        }
+      },
+      "expected": {
+        "specific": false,
+        "measurable": false,
+        "achievable": false,
+        "reviewed": false,
+        "timeBound": false
+      }
+    },
+    {
+      "name": "reviews turned off",
+      "draft": {
+        "description": "",
+        "completionCondition": "manual",
+        "activityIds": [],
+        "deadline": "",
+        "reviewsOn": false,
+        "level": {
+          "uses_reviews": true,
+          "review_cadence_value": 2
+        }
+      },
+      "expected": {
+        "specific": false,
+        "measurable": false,
+        "achievable": false,
+        "reviewed": false,
+        "timeBound": false
+      }
+    }
+  ]
+}

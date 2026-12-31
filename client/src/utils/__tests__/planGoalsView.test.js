@@ -37,8 +37,9 @@ describe('buildPlanGoalsView', () => {
 
         expect(ids(view.goal_tree)).toEqual(['root', 'lt', 'mt', 'st', 'mt2']);
         expect(view.manual_goal_ids).toEqual(['mt']);
-        expect(view.automatic_goal_ids).toEqual(['mt2', 'st']);
-        expect(view.activity_goal_ids_by_activity).toEqual({ fl: ['st'], pike: ['mt2'] });
+        // Effective goals, as the server's session view: the linked goals and every ancestor they roll up to.
+        expect(view.automatic_goal_ids).toEqual(['lt', 'mt', 'mt2', 'root', 'st']);
+        expect(view.activity_goal_ids_by_activity).toEqual({ fl: ['lt', 'mt', 'root', 'st'], pike: ['lt', 'mt2', 'root'] });
         expect(view.session_activity_ids).toEqual(['fl', 'pike']);
     });
 

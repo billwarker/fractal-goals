@@ -16,6 +16,8 @@ public enum RecordOps {
 
     public static func iso(_ date: Date) -> String { ISO8601.format(date) }
 
+    /// The whole new goal in one change: its fields, its links (`activity_ids`, `group_ids`) and its place in a
+    /// `sequence`, so it is saved with everything chosen or not at all.
     public static func goalCreate(rootId: String, id: String = newId(), fields: [String: JSONValue]) -> OpDraft {
         var body = fields
         body["id"] = .string(id)
@@ -25,8 +27,9 @@ public enum RecordOps {
             "description": fields["description"] ?? "", "deadline": fields["deadline"] ?? .null,
             "started_at": fields["started_at"] ?? .null, "completed": false, "paused": false,
             "completion_condition": fields["completion_condition"] ?? "manual", "condition": .null, "children": [],
-            "attributes": ["parent_id": parentId, "root_id": .string(rootId), "associated_activity_ids": [],
-                           "associated_activity_group_ids": []],
+            "attributes": ["parent_id": parentId, "root_id": .string(rootId), "associated_activity_ids": fields["activity_ids"] ?? [],
+                           "associated_activity_group_ids": fields["group_ids"] ?? [],
+                           "inherit_parent_activities": fields["inherit_parent_activities"] ?? false],
         ]
         return OpDraft(scope: scope(rootId), kind: "record.goal.create", method: "POST", path: "\(rootId)/goals",
                        body: .object(body),

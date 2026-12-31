@@ -15,7 +15,7 @@ vi.mock('../../../contexts/GoalLevelsContext', () => ({
     useGoalLevels: () => ({ getGoalIcon: () => 'circle', getGoalColor: () => '#000', getGoalSecondaryColor: () => '#111' }),
 }));
 
-const child = (id, extra = {}) => ({ id, name: `Goal ${id}`, level_id: 'mid', parent_id: 'p', children: [], ...extra });
+const child = (id, extra = {}) => ({ id, name: `Goal ${id}`, type: 'MidTermGoal', level_id: 'mid', parent_id: 'p', children: [], ...extra });
 const tree = (children) => ({ id: 'root', children: [{ id: 'p', name: 'Parent', children }] });
 
 function renderView(goal, children, props = {}) {
@@ -33,7 +33,7 @@ describe('GoalSequenceSubView', () => {
 
     it('creates a sequence from same-level siblings in the drafted order', async () => {
         const goal = child('a');
-        const { onDone } = renderView(goal, [goal, child('b'), child('c'), child('other-level', { level_id: 'short' })]);
+        const { onDone } = renderView(goal, [goal, child('b'), child('c'), child('other-level', { type: 'ShortTermGoal' })]);
 
         expect(screen.getByRole('button', { name: 'Create sequence' })).toBeDisabled();
         expect(screen.queryByRole('button', { name: 'Add Goal other-level' })).not.toBeInTheDocument();
@@ -183,7 +183,7 @@ describe('GoalSequenceSubView', () => {
 
     it('explains when there is nothing to sequence with', () => {
         const goal = child('a');
-        renderView(goal, [goal, child('b', { level_id: 'short' })]);
+        renderView(goal, [goal, child('b', { type: 'ShortTermGoal' })]);
         expect(screen.getByText('No sibling goals at this level to sequence with.')).toBeInTheDocument();
     });
 });

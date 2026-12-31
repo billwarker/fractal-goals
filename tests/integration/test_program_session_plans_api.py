@@ -304,6 +304,22 @@ def test_session_from_virtual_plan_materializes_it_and_snapshots_values(
     assert len(instance.sets) == 1
 
 
+def test_a_dated_plans_duration_reaches_the_session_and_survives_a_pull(authed_client, db_session, plan_world):
+    monday = plan_world['mondays'][0]
+    sections = _with_values(_day_plans(authed_client, plan_world, monday)['sections'], plan_world, (110, 5))
+    sections[0]['items'][0]['prescription']['duration_seconds'] = 1800
+    saved = _save(authed_client, plan_world, monday, sections).get_json()
+
+    merged = merge_template_changes(saved['sections'], typed_template_sections(plan_world['template']))
+    assert merged[0]['items'][0]['prescription']['duration_seconds'] == 1800
+
+    created = authed_client.post(f"/api/{plan_world['root'].id}/sessions", json={
+        'name': 'Bench Day', 'template_id': plan_world['template'].id, 'program_session_plan_id': saved['plan_id'],
+    }).get_json()
+    instance = db_session.query(ActivityInstance).filter_by(session_id=created['id']).one()
+    assert instance.prescription['duration_seconds'] == 1800
+
+
 def test_editing_a_plan_after_execution_never_changes_the_session(authed_client, db_session, plan_world):
     monday = plan_world['mondays'][0]
     sections = _day_plans(authed_client, plan_world, monday)['sections']

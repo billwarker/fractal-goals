@@ -61,6 +61,15 @@ test('summarizes a block in the calendar pane and adds a program day with option
     await expect(block.getByText('Goals completed/due')).toBeVisible();
     await expect(block.getByText(/Alignment|Pick a focus/)).toHaveCount(0);
 
+    // Only the chevron closes a block; any empty space on the closed card opens it.
+    const stats = block.getByRole('list', { name: 'Block 1 program days by status' });
+    await block.getByText('Goals completed/due').click();
+    await expect(stats).toBeVisible();
+    await block.getByRole('button', { name: 'Collapse Block 1' }).click();
+    await expect(stats).toBeHidden();
+    await block.getByRole('heading', { name: 'Block 1' }).click();
+    await expect(stats).toBeVisible();
+
     // Program days belong to the program: they are created from the Days tab's side pane and
     // take optional goals from the program's goals.
     if (device === 'mobile') await page.getByRole('button', { name: 'Collapse', exact: true }).click();

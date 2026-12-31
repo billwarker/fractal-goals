@@ -51,7 +51,7 @@ describe('GoalsContext', () => {
         vi.clearAllMocks();
     });
 
-    it('shows create success and error toasts', async () => {
+    it('leaves create toasts to the form and refreshes the tree', async () => {
         const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
         const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries');
         createGoal.mockResolvedValueOnce({ data: { id: 'goal-1' } });
@@ -68,8 +68,8 @@ describe('GoalsContext', () => {
         await expect(result.current.createGoal('root-1', { name: 'Goal' })).rejects.toThrow('Nope');
 
         expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.fractalTree('root-1') });
-        expect(notify.success).toHaveBeenCalledWith('Goal created');
-        expect(notify.error).toHaveBeenCalledWith('Failed to create goal: Nope');
+        expect(notify.success).not.toHaveBeenCalled();
+        expect(notify.error).not.toHaveBeenCalled();
     });
 
     it('keeps update success silent but shows errors', async () => {

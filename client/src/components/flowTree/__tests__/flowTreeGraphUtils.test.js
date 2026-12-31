@@ -397,7 +397,8 @@ describe('buildGraphPresentation', () => {
         expect(child.position.x).toBeGreaterThan(parent.position.x);
         expect(parent.position.y).toBeGreaterThan(root.position.y);
         expect(child.position.y).toBeGreaterThan(parent.position.y);
-        expect(graph.edges.every((edge) => edge.type === 'step')).toBe(true);
+        // React Flow's step geometry, drawn by flowTreeEdges.jsx so it can carry a time share.
+        expect(graph.edges.every((edge) => edge.type === 'hierarchyStep')).toBe(true);
     });
 
     it('lays out radial view on concentric rings around the root with treeCenter edges', () => {
@@ -575,20 +576,43 @@ describe('buildGraphPresentation', () => {
     });
 });
 
-describe('getLayoutedElements sibling order', () => {
-    it.each([['TB', 'x'], ['LR', 'y']])('keeps siblings in input order (%s)', (direction, axis) => {
-        const childIds = ['c-a', 'c-b', 'c-c', 'c-d', 'c-e'];
-        const nodes = [{ id: 'root', data: {} }, ...childIds.map((id) => ({ id, data: {} }))];
-        const grandchildren = childIds.flatMap((id) => [0, 1, 2].map((i) => ({ id: `${id}-${i}`, data: {} })));
-        const edges = [
-            ...childIds.map((id) => ({ id: `root-${id}`, source: 'root', target: id })),
-            ...grandchildren.map((node) => ({ id: `e-${node.id}`, source: node.id.slice(0, 3), target: node.id })),
-        ];
+describe('getLayoutedElements', () => {
+    /** Lays out a tree given as parent -> children, in the page's depth-first order. */
+    const layOut = (childrenOf, compact = false) => {
+        const nodes = [];
+        const edges = [];
+        const visit = (id) => {
+            nodes.push({ id, data: {} });
+            (childrenOf[id] || []).forEach((child) => {
+                edges.push({ id: `${id}-${child}`, source: id, target: child });
+                visit(child);
+            });
+        };
+        visit('n0');
+        const layouted = getLayoutedElements(nodes, edges, compact).nodes;
+        return Object.fromEntries(layouted.map((node) => [node.id, node.position]));
+    };
 
-        const { nodes: layouted } = getLayoutedElements([...nodes, ...grandchildren], edges, direction);
-        const position = (id) => layouted.find((node) => node.id === id).position[axis];
+    // Dagre threw n18 1,400px from its parent here, into the empty end of a sparse row.
+    const sparseRow = {
+        n0: ['n1', 'n3', 'n15'], n1: ['n2', 'n4', 'n10', 'n11'], n2: ['n7', 'n16', 'n17'], n7: ['n12', 'n18'],
+        n4: ['n9', 'n13', 'n19'], n10: ['n14'], n11: ['n20'], n3: ['n5'], n5: ['n6', 'n8'], n8: ['n21'],
+    };
 
-        const childPositions = childIds.map(position);
-        expect([...childPositions].sort((a, b) => a - b)).toEqual(childPositions);
+    it('keeps leaf children beside each other under their parent', () => {
+        const at = layOut(sparseRow);
+        expect(at.n18.x - at.n12.x).toBe(350);
+        expect((at.n12.x + at.n18.x) / 2).toBe(at.n7.x);
+    });
+
+    it.each([[false, 350], [true, 246]])('centres parents, keeps input order and never overlaps (compact: %s)', (compact, step) => {
+        const at = layOut(sparseRow, compact);
+        Object.entries(sparseRow).forEach(([parent, children]) => {
+            expect((at[children[0]].x + at[children.at(-1)].x) / 2).toBeCloseTo(at[parent].x);
+        });
+        const rows = Object.groupBy(Object.values(at), (position) => position.y);
+        Object.values(rows).forEach((row) => row.slice(1).forEach((position, index) => {
+            expect(position.x - row[index].x).toBeGreaterThanOrEqual(step - 0.001);
+        }));
     });
 });

@@ -48,6 +48,9 @@ LEGAL_ACCEPTANCE_EXEMPT_ENDPOINTS = frozenset({
     'auth.accept_legal_documents',
     'auth.delete_account',
     'auth.export_account_data',
+    # Declining new terms must not keep a subscriber from cancelling.
+    'billing.get_plan',
+    'billing.create_portal_session',
 })
 
 

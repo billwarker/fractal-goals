@@ -60,7 +60,7 @@ const text = `${JSON.stringify(tokens, null, 2)}\n`;
 if (process.argv.includes('--check')) {
     const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
     if (current !== text) {
-        console.error('apple/FractalKit/Sources/FractalDesign/Tokens.json is stale: run npm run export:tokens');
+        console.error('apple/FractalKit/Sources/FractalDesign/Tokens.json is stale: run ./run-tests.sh sync-generated');
         process.exit(1);
     }
     console.log('Design tokens for the iPhone app are current.');

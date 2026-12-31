@@ -36,11 +36,15 @@ struct FGActivitySelector: View {
     var onCopyCircuit: ((JSONValue) -> Void)? = nil
     var onCopyActivity: ((JSONValue) -> Void)? = nil
     var onCreateGroup: (() -> Void)? = nil
+    /// The padding around this selector, which the rule over its actions crosses to the panel's edges.
+    var footerInset: CGFloat = Metric.spacing("md")
     /// The group it opens in (ActivitySelectorPanel's initialBrowseGroupId: a template section's default group).
     var initialBrowseGroupId: String? = nil
     /// A group's own action in place of selecting its activities ("Set as Default"), and the group it's done for.
     var onSelectGroup: ((JSONValue) -> Void)? = nil
     var selectedGroupId: String? = nil
+    /// Groups chosen whole ("Link Group"), alongside single activities rather than in place of them.
+    var selectedGroupIds: Binding<Set<String>>? = nil
     /// Close action rendered in the picker header row ("Close activity picker"), matching ActivityPickerHeader.
     var onClose: (() -> Void)? = nil
     var banner: AnyView? = nil
@@ -48,6 +52,8 @@ struct FGActivitySelector: View {
     var scrollable = false
     var maxScrollHeight: CGFloat? = nil
     var markRegion = true
+    /// Folded to its search; typing in it opens the rest (ActivityPicker's `minimized`).
+    var folded: Binding<Bool>? = nil
 
     @State private var search = ""
     @State private var browseGroupId: String? = nil
@@ -80,6 +86,7 @@ struct FGActivitySelector: View {
         static let bodyGap: CGFloat = 14 // web: client/src/components/activityPicker/ActivityPicker.module.css .body
         static let dividerHeight: CGFloat = 1 // web: client/src/components/activityPicker/ActivityPicker.module.css .divider
         static let emptyDash: [CGFloat] = [4, 4] // web: client/src/components/activityPicker/ActivityPicker.module.css .emptyState
+        static let circuitActivityPadY: CGFloat = 6 // web: client/src/components/common/ActivitySelectorPanel.module.css .circuitActivityItem
     }
 
     var body: some View {
@@ -113,52 +120,54 @@ struct FGActivitySelector: View {
 
             if selectingCircuits {
                 if onCreateCircuit != nil || onCopyCircuit != nil {
-                    Rectangle().fill(Palette.border).frame(height: Layout.dividerHeight)
-                    VStack(spacing: Metric.spacing("xs")) {
-                        if let onCreateCircuit, onCopyCircuit != nil {
-                            HStack(spacing: Metric.spacing("sm")) {
-                                actionButton("+ Create New Activity Circuit", minHeight: Layout.actionPairHeight, action: onCreateCircuit)
-                                actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Circuit", minHeight: Layout.actionPairHeight, active: copyMode) {
-                                    copyMode.toggle()
+                    FGPanelFooter(inset: footerInset) {
+                        VStack(spacing: Metric.spacing("sm")) {
+                            if let onCreateCircuit, onCopyCircuit != nil {
+                                HStack(spacing: Metric.spacing("sm")) {
+                                    actionButton("+ Create New Activity Circuit", minHeight: Layout.actionPairHeight, action: onCreateCircuit)
+                                    actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Circuit", minHeight: Layout.actionPairHeight, active: copyMode) {
+                                        copyMode.toggle()
+                                    }
                                 }
-                            }
-                        } else {
-                            if let onCreateCircuit {
-                                actionButton("+ Create New Activity Circuit", action: onCreateCircuit)
-                            }
-                            if onCopyCircuit != nil {
-                                actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Circuit", active: copyMode) {
-                                    copyMode.toggle()
+                            } else {
+                                if let onCreateCircuit {
+                                    actionButton("+ Create New Activity Circuit", action: onCreateCircuit)
+                                }
+                                if onCopyCircuit != nil {
+                                    actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Circuit", active: copyMode) {
+                                        copyMode.toggle()
+                                    }
                                 }
                             }
                         }
                     }
                 }
             } else if onCreateActivity != nil || onCopyActivity != nil || onCreateGroup != nil {
-                VStack(spacing: Metric.spacing("xs")) {
-                    if let onCreateActivity, onCopyActivity != nil {
-                        HStack(spacing: Metric.spacing("sm")) {
-                            actionButton("+ Create New Activity Definition", minHeight: Layout.actionPairHeight, action: onCreateActivity)
-                            actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Definition", minHeight: Layout.actionPairHeight, active: copyMode) {
-                                copyMode.toggle()
+                // .primaryActionsFooter
+                FGPanelFooter(inset: footerInset) {
+                    VStack(spacing: Metric.spacing("sm")) {
+                        if let onCreateActivity, onCopyActivity != nil {
+                            HStack(spacing: Metric.spacing("sm")) {
+                                actionButton("+ Create New Activity Definition", minHeight: Layout.actionPairHeight, action: onCreateActivity)
+                                actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Definition", minHeight: Layout.actionPairHeight, active: copyMode) {
+                                    copyMode.toggle()
+                                }
+                            }
+                        } else {
+                            if let onCreateActivity {
+                                actionButton("+ Create New Activity Definition", action: onCreateActivity)
+                            }
+                            if onCopyActivity != nil {
+                                actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Definition", active: copyMode) {
+                                    copyMode.toggle()
+                                }
                             }
                         }
-                        .padding(.top, Metric.spacing("sm"))
-                    } else {
-                        if let onCreateActivity {
-                            actionButton("+ Create New Activity Definition", action: onCreateActivity)
+                        if let onCreateGroup {
+                            actionButton("+ Create New Group", action: onCreateGroup)
                         }
-                        if onCopyActivity != nil {
-                            actionButton(copyMode ? "Cancel Copy Mode" : "+ Copy Existing Activity Definition", active: copyMode) {
-                                copyMode.toggle()
-                            }
-                        }
-                    }
-                    if let onCreateGroup {
-                        actionButton("+ Create New Group", action: onCreateGroup)
                     }
                 }
-                .padding(.top, Metric.spacing("xs"))
             }
         }
         // ActivityPicker's 14px: the sticky header's bottom padding above the list and the body's below it,
@@ -215,7 +224,7 @@ struct FGActivitySelector: View {
                 .overlay(RoundedRectangle(cornerRadius: Layout.searchRadius).strokeBorder(Palette.border, lineWidth: Layout.borderWidth))
                 .accessibilityLabel(placeholder)
 
-            if copyMode {
+            if copyMode, folded?.wrappedValue != true {
                 HStack {
                     // ActivityPickerHeader: "Copy mode: " and ActivitySelectorPanel's description for the open tab.
                     Text("Copy mode: select an existing activity \(selectingCircuits ? "circuit" : "definition") to duplicate into a new one.")
@@ -229,7 +238,9 @@ struct FGActivitySelector: View {
                 }
             }
 
-            if scrollable {
+            if folded?.wrappedValue == true {
+                EmptyView()
+            } else if scrollable {
                 ViewThatFits(in: .vertical) {
                     listContent
                         .fixedSize(horizontal: false, vertical: true)
@@ -246,6 +257,7 @@ struct FGActivitySelector: View {
         }
         // ActivityPicker's root (data-parity-region="activity-picker"), wherever the selector is shown.
         .parityRegion(markRegion ? "activity-picker" : nil)
+        .onChange(of: search) { if !search.isEmpty { folded?.wrappedValue = false } }
         .onAppear {
             guard !openedInitialGroup else { return }
             openedInitialGroup = true
@@ -313,7 +325,7 @@ struct FGActivitySelector: View {
         let groupActIds = activityIds(inGroup: gid)
         let hasChildren = groups.contains { $0["parent_id"]?.string == gid }
         let allSelected = !groupActIds.isEmpty && groupActIds.isSubset(of: selectedActivityIds)
-        let done = onSelectGroup != nil ? selectedGroupId == gid : allSelected
+        let done = selectedGroupIds.map { $0.wrappedValue.contains(gid) } ?? (onSelectGroup != nil ? selectedGroupId == gid : allSelected)
         let selectedCount = groupActIds.intersection(selectedActivityIds).count
         let cardHighlighted = done || selectedCount > 0
 
@@ -338,9 +350,11 @@ struct FGActivitySelector: View {
             .accessibilityLabel(name)
 
             // The group's own action ("Set as Default") when there is one, else selecting its activities.
-            if onSelectGroup != nil || (selectionMode == .multiple && allowGroupSelection && !groupActIds.isEmpty) {
+            if onSelectGroup != nil || selectedGroupIds != nil || (selectionMode == .multiple && allowGroupSelection && !groupActIds.isEmpty) {
                 Button {
-                    if let onSelectGroup {
+                    if let selectedGroupIds {
+                        if selectedGroupIds.wrappedValue.remove(gid) == nil { selectedGroupIds.wrappedValue.insert(gid) }
+                    } else if let onSelectGroup {
                         onSelectGroup(group)
                     } else if allSelected {
                         selectedActivityIds.subtract(groupActIds)
@@ -411,8 +425,43 @@ struct FGActivitySelector: View {
         }
         .buttonStyle(.plain)
         // ActivityPickerRows' action name.
-        .accessibilityLabel(copyMode && onCopyActivity != nil ? "Copy \(name)" : "Select \(name)")
+        .accessibilityLabel(copyMode && onCopyActivity != nil ? "Copy \(name)" : "\(on ? "Deselect" : "Select") \(name)")
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// ActivitySelectorPanel's CircuitActivityList: the circuit's activities in order, numbered, each in a
+    /// bordered row (its description under its name).
+    @ViewBuilder
+    private func circuitActivities(_ circuit: JSONValue) -> some View {
+        let slots = (circuit["slots"]?.array ?? []).sorted { ($0["sort_order"]?.number ?? 0) < ($1["sort_order"]?.number ?? 0) }
+        if !slots.isEmpty {
+            VStack(alignment: .leading, spacing: Metric.spacing("xs")) {
+                ForEach(Array(slots.enumerated()), id: \.offset) { index, slot in
+                    let activity = slot["activity"]
+                    HStack(alignment: .firstTextBaseline, spacing: Metric.spacing("sm")) {
+                        FGText("\(index + 1).", size: .xxs, tone: .muted)
+                            .monospacedDigit()
+                        VStack(alignment: .leading, spacing: .zero) {
+                            FGText(activity?["name"]?.string ?? slot["activity_name"]?.string ?? "Unavailable activity",
+                                   size: .xxs, tone: .secondary, weight: .bold)
+                            if let description = activity?["description"]?.string, !description.isEmpty {
+                                FGText(description, size: .xxs, tone: .muted)
+                            }
+                        }
+                    }
+                    .padding(.vertical, Layout.circuitActivityPadY)
+                    .padding(.horizontal, Metric.spacing("sm"))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.input, in: RoundedRectangle(cornerRadius: Metric.radius("sm")))
+                    .overlay(RoundedRectangle(cornerRadius: Metric.radius("sm")).strokeBorder(Palette.border, lineWidth: Layout.borderWidth))
+                }
+            }
+            // .circuitActivityList's top margin, and the room the web's card keeps under its last row.
+            .padding(.top, Metric.spacing("sm"))
+            .padding(.bottom, Metric.spacing("sm"))
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("\(circuit["name"]?.string ?? "") activities")
+        }
     }
 
     @ViewBuilder
@@ -430,6 +479,12 @@ struct FGActivitySelector: View {
                     .strokeBorder(Palette.border, style: StrokeStyle(lineWidth: Layout.borderWidth, dash: Layout.emptyDash)))
         } else {
             VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
+                // ActivitySelectorPanel's ungroupedLabel for circuits, drawn as the activities' section heading.
+                FGText("UNGROUPED ACTIVITY CIRCUITS", size: .xxs, tone: .muted, weight: .bold)
+                    .tracking(Layout.sectionTracking)
+                    .frame(height: Metric.fontSize("2xs") * Metric.lineHeight("base"))
+                    .padding(.top, Metric.spacing("xs"))
+                    .padding(.bottom, Metric.spacing("xs") + Metric.spacing("2xs"))
                 ForEach(matches, id: \.self) { circuit in
                     let id = circuit["id"]?.string ?? ""
                     let name = circuit["name"]?.string ?? ""
@@ -464,14 +519,16 @@ struct FGActivitySelector: View {
                                 Text("Circuit • \(slotCount) activit\(slotCount == 1 ? "y" : "ies")")
                                     .font(Metric.font("2xs"))
                                     .foregroundStyle(Palette.textMuted)
+                                circuitActivities(circuit)
                             }
                             Spacer(minLength: 0)
                             if !copyMode && selectedCircuitIds != nil {
                                 PickerCheck(checked: on, radio: selectionMode == .single)
                             }
                         }
+                        // A card like an activity's (.activityCard), now that it lists the circuit's activities.
                         .padding(.horizontal, Metric.spacing("md"))
-                        .padding(.vertical, Metric.spacing("sm"))
+                        .padding(.vertical, Metric.spacing("md"))
                         .frame(maxWidth: .infinity, minHeight: Layout.rowMinHeight, alignment: .leading)
                         .background(on ? AnyShapeStyle(ColorMix("color-brand-primary", 10, "color-bg-card")) : AnyShapeStyle(Palette.cardAlt),
                                     in: RoundedRectangle(cornerRadius: Layout.rowRadius))

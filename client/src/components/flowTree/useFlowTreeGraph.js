@@ -23,9 +23,11 @@ export default function useFlowTreeGraph({
     programs,
     allowedGoalIds,
     focusGoalIds = null,
+    deleteWarningGoalIds = null,
     isMobile,
     layoutMode,
     activeGoalWindowDays = null,
+    timeStats = null,
 }) {
     const { getGoalColor, goalLevels } = useGoalLevels();
     const completedGoalColor = getGoalColor('Completed');
@@ -38,17 +40,21 @@ export default function useFlowTreeGraph({
         fadeInactiveBranches: Boolean(viewSettings?.fadeInactiveBranches),
         hideInactiveGoals: Boolean(viewSettings?.hideInactiveGoals),
         hideCompletedGoals: Boolean(viewSettings?.hideCompletedGoals),
+        showTimeSplit: viewSettings?.showTimeSplit !== false,
+        timeSplitAllTime: Boolean(viewSettings?.timeSplitAllTime),
     }), [
         viewSettings?.fadeInactiveBranches,
         viewSettings?.hideInactiveGoals,
         viewSettings?.hideCompletedGoals,
+        viewSettings?.showTimeSplit,
+        viewSettings?.timeSplitAllTime,
     ]);
 
     const structure = useMemo(() => prepareGraphPresentation({
         treeData, onNodeClick, onAddChild, selectedNodeId, completedGoalColor, viewSettings: graphViewSettings,
-        evidenceGoalIds, allowedGoalIds, focusGoalIds, getSortChildrenBy,
+        evidenceGoalIds, allowedGoalIds, focusGoalIds, deleteWarningGoalIds, getSortChildrenBy,
     }), [treeData, onNodeClick, onAddChild, selectedNodeId, completedGoalColor,
-        graphViewSettings, evidenceGoalIds, allowedGoalIds, focusGoalIds, getSortChildrenBy]);
+        graphViewSettings, evidenceGoalIds, allowedGoalIds, focusGoalIds, deleteWarningGoalIds, getSortChildrenBy]);
 
     // Fixed node dimensions make geometry depend only on ordered topology and layout.
     // Selection still changes topology when it narrows the tree to a lineage.
@@ -60,12 +66,12 @@ export default function useFlowTreeGraph({
         const { nodes, edges } = JSON.parse(topology);
         if (layoutMode === 'hierarchy') return getHierarchyLayoutedElements(nodes, edges, isMobile);
         if (layoutMode === 'radial') return getRadialLayoutedElements(nodes, edges, isMobile);
-        return getLayoutedElements(nodes, edges, 'TB', isMobile);
+        return getLayoutedElements(nodes, edges, isMobile);
     }, [topology, isMobile, layoutMode]);
 
     return useMemo(() => buildGraphPresentation({
         structure, geometry, completedGoalColor, metricsSummary, activities,
-        activityGroups, programs, isMobile, layoutMode, activeGoalWindowDays,
+        activityGroups, programs, isMobile, layoutMode, activeGoalWindowDays, timeStats,
     }), [structure, geometry, completedGoalColor, metricsSummary, activities,
-        activityGroups, programs, isMobile, layoutMode, activeGoalWindowDays]);
+        activityGroups, programs, isMobile, layoutMode, activeGoalWindowDays, timeStats]);
 }

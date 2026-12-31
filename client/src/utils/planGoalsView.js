@@ -1,6 +1,7 @@
 // A dated plan's goals in the shape of the server's session goals view
 // (services/goal_tree_service.py `get_session_goals_view_payload`), so the session page's
 // goals view model and hierarchy render a plan exactly as they render a session.
+import { effectiveGoalIdsByActivity, goalRecordsFromTree } from './effectiveGoalActivities';
 
 function goalId(node) {
     const id = node?.id ?? node?.attributes?.id;
@@ -50,8 +51,9 @@ export function planSectionActivityIds(sections, circuitById = new Map()) {
 /**
  * `scopeGoalIds` stand in for a session's manual goals: the program day's goals, else the
  * program's (as for sessions started from that day). Each plan activity contributes its
- * effective goals (its own and its group's). The tree keeps those goals, their ancestors,
- * and the root, like the server's pruned session tree.
+ * effective goals, as the server resolves them (utils/effectiveGoalActivities.js): the goals
+ * linking it or a group above it, their ancestors, and children inheriting from them. The tree
+ * keeps those goals, their ancestors, and the root, like the server's pruned session tree.
  */
 export function buildPlanGoalsView({
     goalTree,
@@ -61,21 +63,22 @@ export function buildPlanGoalsView({
     activityGroups = [],
 }) {
     if (!goalTree) return null;
-    const activityById = new Map((activities || []).map((activity) => [String(activity.id), activity]));
-    const groupById = new Map((activityGroups || []).map((group) => [String(group.id), group]));
     const parentById = indexTree(goalTree);
     const knownIds = new Set([goalId(goalTree), ...parentById.keys()]);
 
-    const activityGoalIdsByActivity = {};
-    (activityIds || []).forEach((activityId) => {
-        const activity = activityById.get(String(activityId));
-        if (!activity) return;
-        const group = activity.group_id ? groupById.get(String(activity.group_id)) : null;
-        const goalIds = [...new Set([
-            ...(activity.associated_goal_ids || []),
-            ...(group?.associated_goal_ids || []),
-        ].map(String))].filter((id) => knownIds.has(id));
-        activityGoalIdsByActivity[String(activityId)] = goalIds;
+    // Links from the tree's goals and from the activity and group catalogs (either may be the fresher).
+    const goals = goalRecordsFromTree(goalTree);
+    const goalById = new Map(goals.map((goal) => [goal.id, goal]));
+    const link = (goalIdValue, key, id) => {
+        const goal = goalById.get(String(goalIdValue));
+        if (goal && !goal[key].includes(String(id))) goal[key].push(String(id));
+    };
+    (activities || []).forEach((activity) => (activity.associated_goal_ids || []).forEach((id) => link(id, 'associated_activity_ids', activity.id)));
+    (activityGroups || []).forEach((group) => (group.associated_goal_ids || []).forEach((id) => link(id, 'associated_activity_group_ids', group.id)));
+    const knownActivityIds = new Set((activities || []).map((activity) => String(activity.id)));
+    const planActivityIds = (activityIds || []).map(String).filter((id) => knownActivityIds.has(id));
+    const activityGoalIdsByActivity = effectiveGoalIdsByActivity({
+        goals, groups: activityGroups, activities, activityIds: planActivityIds,
     });
 
     const manualGoalIds = [...new Set((scopeGoalIds || []).map(String))].filter((id) => knownIds.has(id));

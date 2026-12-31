@@ -1,0 +1,110 @@
+[
+  {
+    "name": "no deadline",
+    "deadline": null,
+    "completed": false,
+    "paused": false,
+    "last_reviewed_on": null,
+    "today": "2026-12-23",
+    "expected": false
+  },
+  {
+    "name": "due today is not missed yet",
+    "deadline": "2026-12-23",
+    "completed": false,
+    "paused": false,
+    "last_reviewed_on": null,
+    "today": "2026-12-23",
+    "expected": false
+  },
+  {
+    "name": "due yesterday",
+    "deadline": "2026-12-22",
+    "completed": false,
+    "paused": false,
+    "last_reviewed_on": null,
+    "today": "2026-12-23",
+    "expected": true
+  },
+  {
+    "name": "a timestamp deadline counts by its day",
+    "deadline": "2026-12-22T00:00:00Z",
+    "completed": false,
+    "paused": false,
+    "last_reviewed_on": null,
+    "today": "2026-12-23",
+    "expected": true
+  },
+  {
+    "name": "due tomorrow",
+    "deadline": "2026-12-24",
+    "completed": false,
+    "paused": false,
+    "last_reviewed_on": null,
+    "today": "2026-12-23",
+    "expected": false
+  },
+  {
+    "name": "completed",
+    "deadline": "2026-12-22",
+    "completed": true,
+    "paused": false,
+    "last_reviewed_on": null,
+    "today": "2026-12-23",
+    "expected": false
+  },
+  {
+    "name": "paused",
+    "deadline": "2026-12-22",
+    "completed": false,
+    "paused": true,
+    "last_reviewed_on": null,
+    "today": "2026-12-23",
+    "expected": false
+  },
+  {
+    "name": "reviewed before the deadline",
+    "deadline": "2026-12-22",
+    "completed": false,
+    "paused": false,
+    "last_reviewed_on": "2026-12-01",
+    "today": "2026-12-23",
+    "expected": true
+  },
+  {
+    "name": "reviewed on the deadline day",
+    "deadline": "2026-12-22",
+    "completed": false,
+    "paused": false,
+    "last_reviewed_on": "2026-12-22",
+    "today": "2026-12-23",
+    "expected": true
+  },
+  {
+    "name": "reviewed the day after it",
+    "deadline": "2026-12-22",
+    "completed": false,
+    "paused": false,
+    "last_reviewed_on": "2026-12-23",
+    "today": "2026-12-23",
+    "expected": false
+  },
+  {
+    "name": "reviewed after the first deadline, then missed a second",
+    "deadline": "2026-12-20",
+    "completed": false,
+    "paused": false,
+    "last_reviewed_on": "2026-12-05",
+    "today": "2026-12-23",
+    "expected": true
+  },
+  {
+    "name": "across a year end",
+    "deadline": "2025-12-31",
+    "completed": false,
+    "paused": false,
+    "last_reviewed_on": "2025-12-30",
+    "today": "2026-01-01",
+    "expected": true
+  }
+]

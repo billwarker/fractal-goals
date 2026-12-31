@@ -6,8 +6,9 @@
  * after changing them:
  *
  *   npx esbuild scripts/export-session-op-cases.mjs --bundle --platform=node --format=esm | node --input-type=module
+ *
+ * With FIXTURE_CHECK=1 it writes nothing and fails if the committed file is stale (`npm run check:fixtures`).
  */
-import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import {
@@ -19,6 +20,7 @@ import {
     instanceBase,
 } from '../src/offline/sessionOps.js';
 import { applyTagChange, buildPlaceholderRound, buildPlaceholderRun, cascadeMemberMetric, patchRun, placeholderCircuitInstances, removeRoundFromRun } from '../src/offline/circuitOps.js';
+import { checking, writeFixture } from './lib/fixtureWriter.mjs';
 
 // Run from client/.
 const root = resolve(process.cwd(), '..');
@@ -170,6 +172,9 @@ const circuitCases = {
         { data: { definition_id: 'd2', name: 'Heavy', color: '#ff0000', assigned: true } }),
     tagRunRemove: applyTagChange({ ...circuitRun, tags: [{ id: 't1', definition_id: 'd1', name: 'Warm up', color: null, sort_order: 0 }] },
         { data: { name: ' warm  UP ', assigned: false } }),
+    tagRunReplace: applyTagChange({ ...circuitRun, tags: [
+        { id: 't1', definition_id: 'd1', name: 'Easy', color: null, sort_order: 0 }, { id: 't2', definition_id: 'd2', name: 'Outdoor', color: null, sort_order: 1 },
+    ] }, { data: { definition_id: 'd3', name: 'Hard', assigned: true }, replaces: ['d1'] }),
     tagRoundAdd: applyTagChange(circuitRun, { roundId: 'round-2', data: { name: 'Fast', assigned: true } }),
     createdRunId: '44444444-4444-4444-8444-444444444444',
     created: await buildPlaceholderRun(circuitDefinition, { runId: '44444444-4444-4444-8444-444444444444', sessionId: 'session-1', rootId, now: at }),
@@ -179,5 +184,5 @@ const circuitCases = {
 circuitCases.createdInstanceIds = placeholderCircuitInstances(circuitCases.created, { sessionId: 'session-1', rootId }).map((instance) => instance.id);
 delete circuitCases.created._pendingSync;
 const cases = { at, rootId, circuit: circuitCases, timer: timerCases, pause: pauseCases, completion: completionCases, instanceUpdate: updateCases };
-writeFileSync(resolve(root, 'tests/fixtures/session_op_cases.json'), `${JSON.stringify(cases, null, 2)}\n`);
-console.log('Wrote tests/fixtures/session_op_cases.json');
+writeFixture(root, 'session_op_cases.json', cases);
+if (!checking) console.log('Wrote tests/fixtures/session_op_cases.json');

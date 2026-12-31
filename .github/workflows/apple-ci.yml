@@ -5,9 +5,9 @@ name: Apple CI
 on:
   push:
     branches: [main]
-    paths: ['apple/**', 'client/**', 'docs/api/**', 'tests/fixtures/**', 'services/sync_*', '.github/workflows/apple-ci.yml']
+    paths: ['apple/**', 'client/**', 'docs/api/**', 'blueprints/**', 'tests/fixtures/**', 'services/sync_*', '.github/workflows/apple-ci.yml']
   pull_request:
-    paths: ['apple/**', 'client/**', 'docs/api/**', 'tests/fixtures/**', 'services/sync_*', '.github/workflows/apple-ci.yml']
+    paths: ['apple/**', 'client/**', 'docs/api/**', 'blueprints/**', 'tests/fixtures/**', 'services/sync_*', '.github/workflows/apple-ci.yml']
 
 # A newer push to the same pull request supersedes this run; on main every run finishes.
 concurrency:

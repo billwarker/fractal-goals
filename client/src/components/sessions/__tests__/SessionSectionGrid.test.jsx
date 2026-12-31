@@ -107,6 +107,28 @@ describe('SessionSectionGrid', () => {
         );
     });
 
+    it('shows a circuit\'s tags on the circuit and a round\'s on the round, not on members', () => {
+        const scope = (id) => ({ id: `scope-${id}`, definition_id: id, name: id });
+        render(
+            <SessionSectionGrid
+                sections={[{ name: 'Exercises', items: [{ type: 'circuit', circuit: {
+                    id: 'circuit-1', name: 'Superset', round_count: 1, tags: [scope('strength')],
+                    slots: [{ id: 'slot-1', activity_name: 'Push Ups' }],
+                    rounds: [{ id: 'round-1', round_number: 1, tags: [scope('heavy')], members: [
+                        { id: 'member-1', circuit_run_slot_id: 'slot-1', activity_instance_id: 'instance-1' },
+                    ] }],
+                } }] }]}
+                activities={[]}
+                activityInstances={[{ id: 'instance-1', tags: ['strength', 'heavy', 'form'].map((id) => ({ id, name: id })) }]}
+            />,
+        );
+        expect(screen.getByLabelText('Circuit tags')).toHaveTextContent('strength');
+        expect(screen.getByLabelText('Round 1 tags')).toHaveTextContent('heavy');
+        expect(screen.getByLabelText('Push Ups activity tags').textContent).toBe('form');
+        expect(screen.getAllByText('strength')).toHaveLength(1);
+        expect(screen.getAllByText('heavy')).toHaveLength(1);
+    });
+
     it('falls back to canonical activity set and instance metrics for circuit members', () => {
         render(
             <SessionSectionGrid

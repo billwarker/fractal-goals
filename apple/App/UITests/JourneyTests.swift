@@ -74,7 +74,7 @@ final class JourneyTests: XCTestCase {
         setNetwork(offline: true)
         app.buttons["SESSION IN PROGRESS"].firstMatch.tap()
         sleep(2)
-        let start = app.buttons.matching(NSPredicate(format: "label == 'Start'")).firstMatch
+        let start = app.buttons.matching(NSPredicate(format: "label == 'Start timer'")).firstMatch
         XCTAssertTrue(start.waitForExistence(timeout: 10))
         start.tap()
         sleep(3)

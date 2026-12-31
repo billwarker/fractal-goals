@@ -22,6 +22,10 @@ describe('invalidateActivityGoalAssociationQueries', () => {
         expect(invalidateQueries).toHaveBeenCalledWith({
             queryKey: queryKeys.goalTimelinesRoot('root-1'),
         });
+        // Every goal's list, so the activity's new goals' ancestors refresh too.
+        expect(invalidateQueries).toHaveBeenCalledWith({
+            queryKey: queryKeys.goalActivitiesRoot('root-1'),
+        });
     });
 
     it('does not invalidate anything without a query client or root', async () => {

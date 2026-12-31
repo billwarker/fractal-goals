@@ -6,6 +6,8 @@ import { Heading } from '../atoms/Typography';
 import MetaField from '../common/MetaField';
 import SectionHeader from '../common/SectionHeader';
 import { useActiveSessionActions, useActiveSessionData, useActiveSessionUi } from '../../contexts/ActiveSessionContext';
+import { useTimezone } from '../../contexts/TimezoneContext';
+import { formatForInput } from '../../utils/dateUtils';
 import useIsMobile from '../../hooks/useIsMobile';
 import { useAddActivityFromPicker } from '../../hooks/useActivityInstanceGoalAssociation';
 import MobileSelectorSheet from '../common/MobileSelectorSheet';
@@ -59,6 +61,9 @@ const SessionSection = ({
     } = useCircuitDefinitionMutations(rootId);
 
     const isCompleted = session?.completed || session?.attributes?.completed;
+    const { timezone } = useTimezone();
+    const sessionStart = session?.session_start || session?.attributes?.session_start;
+    const sessionDay = sessionStart ? formatForInput(sessionStart, timezone).slice(0, 10) : '';
 
     const {
         showActivitySelector,
@@ -300,6 +305,7 @@ const SessionSection = ({
                                 activityGroups={activityGroups}
                                 rootId={rootId}
                                 sessionId={sessionId}
+                                sessionDay={sessionDay}
                                 run={run}
                                 itemNumber={sessionPosition + 1}
                                 activityInstances={activityInstances}

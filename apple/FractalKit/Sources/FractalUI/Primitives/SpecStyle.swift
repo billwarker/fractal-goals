@@ -105,6 +105,11 @@ extension View {
     func specLabel(_ box: SpecBox) -> some View {
         font(box.font).tracking(box.letterSpacing ?? 0).foregroundStyle(box.foreground)
     }
+
+    /// `font-family: var(--font-family-mono)`: a clock's digits, which keep their width as they change.
+    func timeText(size: CGFloat) -> some View {
+        font(.system(size: size, design: .monospaced)).monospacedDigit()
+    }
 }
 
 /// A button that draws only its label: the primitives own every pixel. (`.plain` dims a disabled label
@@ -145,9 +150,14 @@ struct FGIcon: View {
         let scale = side / 24
         ZStack {
             ForEach(Array(icon.paths.enumerated()), id: \.offset) { _, stroke in
-                IconPath(data: stroke.d).stroke(style: StrokeStyle(
-                    lineWidth: (stroke.width ?? strokeWidth ?? icon.strokeWidth) * scale,
-                    lineCap: icon.round ? .round : .square, lineJoin: icon.round ? .round : .miter))
+                let width = (stroke.width ?? strokeWidth ?? icon.strokeWidth) * scale
+                // The web's solid icons have no outline (`fill="currentColor" strokeWidth={0}`).
+                if width == 0 {
+                    IconPath(data: stroke.d).fill()
+                } else {
+                    IconPath(data: stroke.d).stroke(style: StrokeStyle(
+                        lineWidth: width, lineCap: icon.round ? .round : .square, lineJoin: icon.round ? .round : .miter))
+                }
             }
         }
         .frame(width: side, height: side)
@@ -166,9 +176,9 @@ private struct IconPath: Shape {
 
 /// A row of items sharing out its width as the web's flex rows do: `.equal` splits the offered width
 /// evenly, `.hug` gives each the widest item's width, `.grow` gives each its own width plus an even share
-/// of what's left.
+/// of what's left, `.flex` splits the width evenly but never narrower than an item's own (`flex: 1`).
 struct ShareRow: Layout {
-    enum Mode { case equal, hug, grow }
+    enum Mode { case equal, hug, grow, flex }
     let mode: Mode
     let spacing: CGFloat
 
@@ -202,6 +212,16 @@ struct ShareRow: Layout {
             guard let available else { return ideal }
             let share = max(0, available - ideal.reduce(0, +)) / CGFloat(subviews.count)
             return ideal.map { $0 + share }
+        case .flex:
+            guard let available else { return ideal }
+            // An item wider than an even share keeps its width; the others split what that leaves.
+            var kept = Set<Int>()
+            while true {
+                let share = (available - kept.reduce(0) { $0 + ideal[$1] }) / CGFloat(max(1, ideal.count - kept.count))
+                let wider = ideal.indices.filter { !kept.contains($0) && ideal[$0] > share }
+                if wider.isEmpty { return ideal.indices.map { kept.contains($0) ? ideal[$0] : share } }
+                kept.formUnion(wider)
+            }
         }
     }
 }
@@ -272,17 +292,10 @@ extension View {
 }
 
 extension View {
-    /// The bar mobile Safari puts over every keyboard, with Done to leave the field (a number pad has no key
-    /// for it), and a scroll that lowers the keyboard as it's dragged. Once per page and per modal.
-    func keyboardDoneBar() -> some View {
+    /// A scroll lowers the keyboard as it's dragged. Once per page and per modal. (Done is KeyboardBar's.)
+    func scrollLowersKeyboard() -> some View {
         #if os(iOS)
-        toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") { dismissKeyboard() }.fontWeight(.semibold)
-            }
-        }
-        .scrollDismissesKeyboard(.interactively)
+        scrollDismissesKeyboard(.interactively)
         #else
         self
         #endif

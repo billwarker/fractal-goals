@@ -1,0 +1,300 @@
+{
+  "session": {
+    "attributes": {
+      "session_data": {
+        "sections": [
+          {
+            "name": "Main",
+            "items": [
+              {
+                "type": "activity",
+                "activity": {
+                  "activity_definition_id": "press",
+                  "name": "Press",
+                  "tags": [
+                    {
+                      "id": "heavy"
+                    }
+                  ],
+                  "notes": "felt good",
+                  "duration_seconds": 1500,
+                  "metrics": [],
+                  "sets": [
+                    {
+                      "metrics": [
+                        {
+                          "metric_id": "weight",
+                          "split_id": "l",
+                          "value": 100
+                        }
+                      ],
+                      "notes": "top",
+                      "tags": [
+                        {
+                          "id": "top"
+                        }
+                      ],
+                      "inherited_tags": [
+                        {
+                          "id": "heavy"
+                        }
+                      ]
+                    },
+                    {
+                      "metrics": [],
+                      "notes": null
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "activity",
+                "activity": {
+                  "activity_id": "run",
+                  "name": "Run",
+                  "metrics": [
+                    {
+                      "metric_id": "km",
+                      "split_id": null,
+                      "value": 5
+                    }
+                  ],
+                  "sets": []
+                }
+              },
+              {
+                "type": "activity",
+                "activity": {
+                  "activity_id": "rest",
+                  "name": "Rest",
+                  "duration_seconds": 0
+                }
+              },
+              {
+                "type": "circuit",
+                "circuit": {
+                  "id": "c",
+                  "name": "Finisher",
+                  "duration_seconds": 900,
+                  "slots": [
+                    {
+                      "id": "b",
+                      "sort_order": 1,
+                      "activity_definition_id": "pull",
+                      "activity_name": "Pull"
+                    },
+                    {
+                      "id": "a",
+                      "sort_order": 0,
+                      "activity_definition_id": "press",
+                      "activity_name": "Press"
+                    }
+                  ],
+                  "rounds": [
+                    {
+                      "round_number": 2,
+                      "members": [
+                        {
+                          "circuit_run_slot_id": "b",
+                          "metrics": [
+                            {
+                              "metric_id": "reps",
+                              "split_id": null,
+                              "value": 9
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "round_number": 1,
+                      "tags": [
+                        {
+                          "id": "row",
+                          "definition_id": "fast"
+                        }
+                      ],
+                      "members": [
+                        {
+                          "circuit_run_slot_id": "a",
+                          "metrics": [
+                            {
+                              "metric_id": "reps",
+                              "split_id": null,
+                              "value": 8
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "circuit",
+                "circuit": {
+                  "id": "d",
+                  "name": "Skipped",
+                  "slots": [],
+                  "rounds": []
+                }
+              }
+            ]
+          },
+          {
+            "name": "Older",
+            "exercises": [
+              {
+                "activity_id": "run",
+                "name": "Run",
+                "duration_seconds": 600
+              }
+            ]
+          },
+          {
+            "name": "Empty"
+          }
+        ]
+      }
+    }
+  },
+  "sections": [
+    {
+      "name": "Main",
+      "items": [
+        {
+          "type": "activity",
+          "activity_definition_id": "press",
+          "name": "Press",
+          "prescription": {
+            "schema": 1,
+            "notes": "felt good",
+            "tags": [
+              "heavy"
+            ],
+            "duration_seconds": 1500,
+            "sets": [
+              {
+                "metrics": [
+                  {
+                    "metric_id": "weight",
+                    "split_id": "l",
+                    "value": 100
+                  }
+                ],
+                "notes": "top",
+                "tags": [
+                  "top"
+                ]
+              },
+              {
+                "metrics": [],
+                "notes": null
+              }
+            ]
+          }
+        },
+        {
+          "type": "activity",
+          "activity_definition_id": "run",
+          "name": "Run",
+          "prescription": {
+            "schema": 1,
+            "metrics": [
+              {
+                "metric_id": "km",
+                "split_id": null,
+                "value": 5
+              }
+            ]
+          }
+        },
+        {
+          "type": "activity",
+          "activity_definition_id": "rest",
+          "name": "Rest",
+          "prescription": null
+        },
+        {
+          "type": "circuit",
+          "name": "Finisher",
+          "slots": [
+            {
+              "id": "a",
+              "activity_definition_id": "press",
+              "name": "Press"
+            },
+            {
+              "id": "b",
+              "activity_definition_id": "pull",
+              "name": "Pull"
+            }
+          ],
+          "prescription": {
+            "schema": 1,
+            "duration_seconds": 900,
+            "rounds": [
+              {
+                "slots": [
+                  {
+                    "slot_id": "a",
+                    "metrics": [
+                      {
+                        "metric_id": "reps",
+                        "split_id": null,
+                        "value": 8
+                      }
+                    ]
+                  }
+                ],
+                "notes": null,
+                "tags": [
+                  "fast"
+                ]
+              },
+              {
+                "slots": [
+                  {
+                    "slot_id": "b",
+                    "metrics": [
+                      {
+                        "metric_id": "reps",
+                        "split_id": null,
+                        "value": 9
+                      }
+                    ]
+                  }
+                ],
+                "notes": null
+              }
+            ]
+          }
+        },
+        {
+          "type": "circuit",
+          "name": "Skipped",
+          "slots": [],
+          "prescription": null
+        }
+      ]
+    },
+    {
+      "name": "Older",
+      "items": [
+        {
+          "type": "activity",
+          "activity_definition_id": "run",
+          "name": "Run",
+          "prescription": {
+            "schema": 1,
+            "duration_seconds": 600
+          }
+        }
+      ]
+    },
+    {
+      "name": "Empty",
+      "items": []
+    }
+  ]
+}

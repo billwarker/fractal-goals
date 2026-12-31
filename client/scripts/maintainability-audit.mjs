@@ -10,74 +10,49 @@ const hardSizeBacklog = new Set([
   // ceiling, but only up to their explicit sizeException cap below.
   'src/components/__tests__/GoalDetailModal.test.jsx',
   'src/components/analytics/AnalyticsQueryConsole.jsx',
-  'src/components/modals/TemplateBuilderModal.jsx',
   'src/components/goalDetail/GoalDetailModalRenderSurface.jsx',
-  'src/components/sessionDetail/SessionActivityItemView.jsx',
-  'src/components/sessionDetail/__tests__/SessionActivityItem.test.jsx',
   'src/pages/Admin.jsx',
   'src/pages/FractalGoals.jsx',
-  'src/pages/Landing.jsx',
   'src/pages/ProgramCalendarPage.jsx',
-  'src/pages/__tests__/Landing.test.jsx',
   'src/utils/programViewModel.js',
 ]);
 const sizeExceptions = new Map([
   // Known decomposition backlog. Keep these thresholds close to the current
   // file sizes so the audit still catches meaningful growth while larger
   // extractions are handled deliberately.
-  ['src/AppRouter.jsx', 676],
-  ['src/components/GoalCharacteristicsSettings.jsx', 500],
-  ['src/components/GoalDetailModal.jsx', 777],
+  ['src/components/GoalDetailModal.jsx', 725],
   ['src/components/GoalDetailModal.module.css', 850],
-  ['src/components/__tests__/GoalDetailModal.test.jsx', 1081],
+  ['src/components/__tests__/GoalDetailModal.test.jsx', 1000],
   ['src/components/analytics/AnalyticsQueryConsole.jsx', 831],
-  ['src/components/analytics/LineGraph.jsx', 775],
-  ['src/components/analytics/ProfileWindow.jsx', 702],
+  ['src/components/analytics/ProfileWindow.jsx', 625],
   ['src/components/analytics/visualizationQueryExplanations.js', 527],
   ['src/components/common/ActivityTimeline.jsx', 495],
   ['src/components/circuits/__tests__/CircuitRunCard.test.jsx', 556],
   ['src/components/goalDetail/ActivityAssociator.jsx', 800],
   ['src/components/goalDetail/GoalDetailModalRenderSurface.jsx', 847],
-  ['src/components/goalDetail/GoalTimelineView.jsx', 488],
-  ['src/components/goalDetail/TargetAnalyticsModal.jsx', 743],
-  ['src/components/goalDetail/TargetManager.jsx', 675],
-  ['src/components/goalDetail/__tests__/TargetAnalyticsModal.test.jsx', 457],
   ['src/components/goals/GoalHierarchyList.jsx', 500],
-  ['src/components/goals/GoalOptionsView.jsx', 550],
-  ['src/components/landing/LandingFeatureActivity.jsx', 543],
-  ['src/components/modals/DayViewModal.jsx', 699],
+  ['src/components/goals/GoalOptionsView.jsx', 475],
   ['src/components/modals/ManageMetricsModal.jsx', 506],
-  ['src/components/modals/SettingsModal.jsx', 650],
-  ['src/components/modals/TemplateBuilderModal.jsx', 880],
+  ['src/components/modals/TemplateBuilderModal.jsx', 775],
   ['src/components/modals/TemplateBuilderModal.module.css', 675],
   ['src/components/notes/NoteCard.jsx', 510],
-  ['src/components/notes/NoteComposer.jsx', 500],
   ['src/components/sessionDetail/SessionActivityItem.jsx', 794],
   ['src/components/sessionDetail/SessionActivityItem.module.css', 925],
-  ['src/components/sessionDetail/SessionActivityItemView.jsx', 875],
-  ['src/components/sessionDetail/__tests__/SessionActivityItem.test.jsx', 1523],
-  ['src/components/sessions/ActivityCard.jsx', 516],
-  ['src/components/sessions/SessionCardExpanded.jsx', 500],
+  ['src/components/sessionDetail/SessionActivityItemView.jsx', 627],
   ['src/components/sessions/SessionFilterSelectionModal.jsx', 500],
   ['src/components/surface/PageSurface.jsx', 660],
   ['src/components/surface/gridLayout/GridLayout.jsx', 638],
-  ['src/contexts/ActiveSessionContext.jsx', 1000],
   ['src/hooks/__tests__/useSessionGoalsViewModel.test.js', 535],
   ['src/hooks/useFlowTreeMetrics.js', 600],
-  ['src/hooks/__tests__/useSessionDetailMutations.test.jsx', 713],
   ['src/hooks/useSessionDetailMutations.js', 799],
   ['src/pages/CreateSession.jsx', 625],
   ['src/pages/Analytics.jsx', 560],
   ['src/pages/FractalGoals.jsx', 1030],
   ['src/pages/__tests__/FractalGoalsSearch.test.jsx', 556],
   ['src/pages/ManageActivities.jsx', 650],
-  ['src/pages/Notes.jsx', 483],
-  ['src/pages/Sessions.jsx', 483],
-  ['src/pages/Admin.jsx', 1303],
-  ['src/pages/Landing.jsx', 1061],
+  ['src/pages/Admin.jsx', 850],
   ['src/pages/ProgramCalendarPage.jsx', 1023],
   ['src/pages/__tests__/Admin.test.jsx', 707],
-  ['src/pages/__tests__/Landing.test.jsx', 1016],
   ['src/utils/dateUtils.js', 559],
   ['src/utils/api/__tests__/core.test.js', 665],
   ['src/utils/programViewModel.js', 843],
@@ -88,24 +63,19 @@ const importOrderExceptions = new Set([
   // Existing import ordering debt. New files remain covered by the audit.
   'src/AppRouter.jsx',
   'src/components/ActivityCard.jsx',
-  'src/components/AddTargetModal.jsx',
   'src/components/GoalCharacteristicsSettings.jsx',
   'src/components/GoalDetailModal.jsx',
   'src/components/activityBuilder/ActivityAssociationsField.jsx',
   'src/components/activityBuilder/ActivityBuilderForm.jsx',
   'src/components/analytics/AnalyticsExtraCharts.jsx',
-  'src/components/analytics/GenericGraphModal.jsx',
   'src/components/analytics/visualizations/activities/index.jsx',
   'src/components/atoms/Modal.jsx',
-  'src/components/createSession/GoalAssociation.jsx',
   'src/components/createSession/TemplatePicker.jsx',
   'src/components/goalDetail/ActivityAssociator.jsx',
   'src/components/modals/AuthModal.jsx',
-  'src/components/modals/LogsModal.jsx',
   'src/components/modals/ProgramDayModal.jsx',
   'src/components/modals/TemplateBuilderModal.jsx',
   'src/components/notes/MarkdownNoteContent.jsx',
-  'src/components/programs/ProgramBlockView.jsx',
   'src/components/sessionDetail/QuickSessionWorkspace.jsx',
   'src/components/sessionDetail/SessionActivityItem.jsx',
   'src/components/sessionDetail/SessionDetailModals.jsx',
@@ -196,18 +166,17 @@ const globalNoImportPatterns = [
   /import\s+['"].*Sessions\.css['"]/,
 ];
 
-const INLINE_STYLE_GLOBAL_BUDGET = 356;
-const RAW_CLOSE_GLYPH_BUDGET = 3;
-const RAW_BUTTON_CLASS_DRIFT_BUDGET = 131;
-// No-growth ratchet over legacy selectors (184 after the October 2026 dead-CSS
-// sweep); feature work must use Badge while page migrations reduce it.
-const BESPOKE_BADGE_SELECTOR_BUDGET = 184;
+const INLINE_STYLE_GLOBAL_BUDGET = 150;
+const RAW_CLOSE_GLYPH_BUDGET = 2;
+const RAW_BUTTON_CLASS_DRIFT_BUDGET = 4;
+// No-growth ratchet over legacy selectors; feature work must use Badge while page migrations reduce it.
+const BESPOKE_BADGE_SELECTOR_BUDGET = 171;
 const GLOBAL_TOKEN_PREFIX = /^--(?:color|spacing|border-radius|shadow|font|line-height|duration|ease|z|panel|surface|sheet)-/;
-const BESPOKE_OVERLAY_FILE_BUDGET = 9;
-const RAW_MOTION_LITERAL_BUDGET = 664;
+const BESPOKE_OVERLAY_FILE_BUDGET = 8;
+const RAW_MOTION_LITERAL_BUDGET = 537;
 // Raw hex/rgb() colours outside design-tokens.css (var() fallbacks excluded). Ratchet down only:
 // new colours belong in design-tokens.css with a value for each theme.
-const RAW_COLOR_LITERAL_BUDGET = 254;
+const RAW_COLOR_LITERAL_BUDGET = 242;
 const VAR_COLOR_FALLBACK = /var\(--[\w-]+\s*,\s*(?:#[0-9a-fA-F]{3,8}|rgba?\([^)]*\))\s*\)/g;
 const isTestFile = (file) => /(?:^|\/)(?:__tests__|test)\/|\.test\.[jt]sx?$/.test(file);
 const countRawColorLiterals = (file, content) => {
@@ -247,7 +216,6 @@ const auditLoadingStates = (file, content) => {
 };
 const inlineStyleBudgets = new Map([
   ['src/components/GoalDetailModal.jsx', 18],
-  ['src/components/goalDetail/GoalTimelineView.jsx', 1],
   ['src/components/goals/GoalHeader.jsx', 1],
   ['src/components/goals/GoalUncompletionModal.jsx', 0],
 ]);
@@ -438,6 +406,23 @@ for (const check of checks) {
         );
         hasFailure = true;
       }
+    }
+  }
+}
+
+// An exception outlives its reason when the file is deleted or shrinks to the normal limit.
+for (const [list, files] of Object.entries({
+  hardSizeBacklog, sizeExceptions: sizeExceptions.keys(), importOrderExceptions, inlineStyleBudgets: inlineStyleBudgets.keys(),
+})) {
+  for (const file of files) {
+    let lines = 0;
+    try {
+      lines = readFileSync(resolve(file), 'utf8').split('\n').length;
+    } catch { /* deleted: no lines */ }
+    const limit = { hardSizeBacklog: HARD_SOURCE_LINES, sizeExceptions: MAX_SOURCE_LINES }[list] ?? 0;
+    if (lines <= limit) {
+      console.error(`[maintainability-audit] ${file} no longer needs its ${list} entry: remove that line from scripts/maintainability-audit.mjs.`);
+      hasFailure = true;
     }
   }
 }

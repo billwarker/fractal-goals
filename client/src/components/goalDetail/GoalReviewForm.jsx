@@ -6,12 +6,13 @@ import { useGoalActivityHeatmap } from '../../hooks/useGoalActivityHeatmap';
 import { useGoalNotes } from '../../hooks/useGoalNotes';
 import { getISOYMDInTimezone } from '../../utils/dateUtils';
 import { describeGoalDue } from '../../utils/goalDueFormat';
-import { REVIEW_PROMPTS, REVIEW_STATUSES, getGoalReview, reviewContext } from '../../utils/goalReview';
+import { REVIEW_PROMPTS, REVIEW_STATUSES, getGoalReview, goalMissedDeadline, reviewContext } from '../../utils/goalReview';
 import Button from '../atoms/Button';
 import AttachMenuButton from '../notes/AttachMenuButton';
 import { AttachmentDraftList, AttachmentDraftNotice } from '../notes/NoteAttachmentsEditor';
 import MarkdownNoteContent from '../notes/MarkdownNoteContent';
 import ReviewNoteBody from '../notes/ReviewNoteBody';
+import GoalMissedDeadlineChoice from './GoalMissedDeadlineChoice';
 import styles from './GoalReviewForm.module.css';
 
 const read = (goal, key) => goal?.[key] ?? goal?.attributes?.[key];
@@ -36,10 +37,12 @@ function LastReview({ note }) {
  * Writing a goal review: what changed since the last review, read-only, above a few plain
  * questions. The answers are saved as `review_data`; saving restarts the review cadence.
  * With `registerFooterAction`, Save and Cancel live in the host's footer instead of the form.
+ * A new review of a goal past its deadline also asks what's next; `onSubmit` gets the answer as its third argument.
  * With `editingNote`, the form edits that review's answers; its attachments stay managed from its note card.
  */
 export default function GoalReviewForm({
     rootId, goal, goalId, onSubmit, onCancel, isSaving = false, registerFooterAction, editingNote = null,
+    deadlineContext, canAddChild = false,
 }) {
     const { timezone } = useTimezone();
     const today = getISOYMDInTimezone(new Date(), timezone || 'UTC');
@@ -47,6 +50,9 @@ export default function GoalReviewForm({
     const formRef = useRef(null);
     const [answers, setAnswers] = useState(() => ({ ...EMPTY_ANSWERS, ...pickAnswers(editingNote?.review_data) }));
     const [error, setError] = useState('');
+    // Fixed when the form opens: moving the deadline settles it, and the question must stay for a retry.
+    const [asksWhatsNext] = useState(() => !editingNote && goalMissedDeadline(goal, timezone));
+    const [next, setNext] = useState({ choice: 'keep', deadline: '' });
     const draft = useAttachmentDraft(rootId);
     const { data: heatmap } = useGoalActivityHeatmap(rootId, goalId, { timezone: timezone || 'UTC' });
     const { notes } = useGoalNotes(rootId, goalId, { includeActivityInstanceNotes: false });
@@ -68,7 +74,9 @@ export default function GoalReviewForm({
     const busy = isSaving || draft.isBusy;
 
     const saveLabel = isSaving ? 'Saving…' : (editingNote ? 'Save changes' : 'Save review');
-    const saveDisabled = !hasAnswer || busy;
+    // A new deadline already past would be missed again at once.
+    const needsDate = asksWhatsNext && next.choice === 'move' && !(next.deadline >= today);
+    const saveDisabled = !hasAnswer || busy || needsDate;
     useEffect(() => {
         if (!registerFooterAction) return undefined;
         registerFooterAction({
@@ -83,9 +91,13 @@ export default function GoalReviewForm({
 
     const submit = async (event) => {
         event.preventDefault();
-        if (!hasAnswer || busy) return;
+        if (saveDisabled) return;
         setError('');
-        const saved = await onSubmit({ schema: 1, ...answers }, draft.payload());
+        const outcome = {
+            ...(next.choice === 'move' ? { deadline: next.deadline } : {}),
+            ...(next.choice === 'children' ? { addChild: true } : {}),
+        };
+        const saved = await onSubmit({ schema: 1, ...answers }, draft.payload(), ...(asksWhatsNext ? [outcome] : []));
         if (saved === false) setError('The review could not be saved. Your answers are still here.');
     };
 
@@ -101,6 +113,16 @@ export default function GoalReviewForm({
                 </ul>
                 <LastReview note={lastReviewNote} />
             </section>
+
+            {asksWhatsNext ? (
+                <GoalMissedDeadlineChoice
+                    value={next}
+                    onChange={setNext}
+                    today={today}
+                    deadlineContext={deadlineContext}
+                    canAddChild={canAddChild}
+                />
+            ) : null}
 
             <fieldset className={styles.status}>
                 <legend>How is this goal going?</legend>
@@ -146,7 +168,7 @@ export default function GoalReviewForm({
                         {saveLabel}
                     </Button>
                 ) : null}
-                {!editingNote ? <AttachMenuButton draft={draft} disabled={isSaving} placement="up" /> : null}
+                {!editingNote ? <AttachMenuButton draft={draft} disabled={isSaving} align="left" /> : null}
                 {onCancel && !registerFooterAction
                     ? <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>
                     : null}

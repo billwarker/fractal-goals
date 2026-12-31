@@ -25,6 +25,19 @@ export const getGoalNodeParentId = (goal, fallbackParentId = null) => {
     return goal.parent_id ?? goal.attributes?.parent_id ?? fallbackParentId;
 };
 
+export const getGoalNodeDeadline = (goal) => goal?.deadline ?? goal?.attributes?.deadline ?? null;
+
+export const isGoalNodeCompleted = (goal) => Boolean(goal?.completed ?? goal?.attributes?.completed);
+
+export const isGoalNodePaused = (goal) => Boolean(goal?.paused ?? goal?.attributes?.paused);
+
+/** The server's review schedule; absent on levels that aren't reviewed. */
+export const getGoalNodeReview = (goal) => goal?.review ?? goal?.attributes?.review ?? null;
+
+export const getGoalNodeLastReviewedAt = (goal) => (
+    goal?.last_reviewed_at ?? goal?.attributes?.last_reviewed_at ?? null
+);
+
 /** The goal's live activity group ids (a goal links any number). */
 export const getGoalNodeActivityGroupIds = (goal) => {
     const ids = goal?.associated_activity_group_ids ?? goal?.attributes?.associated_activity_group_ids;
@@ -81,10 +94,10 @@ export const normalizeGoalNode = (goal, options = {}) => {
         type,
         goalCategory: getGoalNodeCategory(type),
         description: getGoalNodeDescription(goal),
-        deadline: goal.deadline ?? goal.attributes?.deadline ?? null,
-        completed: Boolean(goal.completed ?? goal.attributes?.completed),
+        deadline: getGoalNodeDeadline(goal),
+        completed: isGoalNodeCompleted(goal),
         completed_at: goal.completed_at ?? goal.attributes?.completed_at ?? null,
-        paused: Boolean(goal.paused ?? goal.attributes?.paused),
+        paused: isGoalNodePaused(goal),
         paused_at: goal.paused_at ?? goal.attributes?.paused_at ?? null,
         pause_reason: goal.pause_reason ?? goal.attributes?.pause_reason ?? null,
         created_at: goal.attributes?.created_at ?? goal.created_at ?? null,

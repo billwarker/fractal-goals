@@ -130,10 +130,13 @@ struct FGTextField: View {
     var rows = 3
     var size: Size = .md
     var minHeight: CGFloat? = nil
+    /// Names the field for VoiceOver only: the form draws its own label (with a required mark, say).
+    var labelHidden = false
     @Environment(\.isEnabled) private var enabled
 
     init(_ label: String? = nil, text: Binding<String>, placeholder: String = "", error: String? = nil, axis: Axis = .horizontal,
-         rows: Int = 3, size: Size = .md, minHeight: CGFloat? = nil) {
+         rows: Int = 3, size: Size = .md, minHeight: CGFloat? = nil, labelHidden: Bool = false) {
+        self.labelHidden = labelHidden
         self.label = label
         _text = text
         self.placeholder = placeholder
@@ -160,7 +163,7 @@ struct FGTextField: View {
         let errorGap = (errorSpec[part: "field"] ?? state).space(to: errorBox)
         VStack(alignment: .leading, spacing: 0) {
             // VoiceOver reads the label as the field's name (below), not twice. A bare field has none to show.
-            if let label, size != .bare { Text(label).specText(labelBox).padding(.bottom, labelBox.space(to: state)).accessibilityHidden(true) }
+            if let label, size != .bare, !labelHidden { Text(label).specText(labelBox).padding(.bottom, labelBox.space(to: state)).accessibilityHidden(true) }
             // The web's line box inside the field, whatever height the text field would take itself.
             let baseLine = field.height - field.padding.top - field.padding.bottom - 2 * field.borderWidth
             let extraRows = axis == .vertical && rows != 3 ? CGFloat(rows - 3) * (field.lineHeight ?? 21) : 0
@@ -291,6 +294,8 @@ struct FGDateField: View {
                         .datePickerStyle(.graphical)
                         .labelsHidden()
                         .environment(\.timeZone, TimeZone(identifier: "UTC")!)
+                        // The system calendar has no width of its own, so a panel sized by its content squeezes it.
+                        .frame(width: FGDateField.calendarWidth)
                     if date != nil {
                         Button("Clear") { day = ""; open = false }.buttonStyle(.fg(.link, size: .sm))
                     }
@@ -303,6 +308,8 @@ struct FGDateField: View {
     }
 
     static let margin: CGFloat = 8 // web: client/src/hooks/useAnchoredPortalPosition.js margin
+    /// The narrowest the system lays its month out without clipping; fits a 360pt screen.
+    static let calendarWidth: CGFloat = 320
 }
 
 /// The older name for a bare FGDateField, kept so every date field takes the web's look at once; new code uses

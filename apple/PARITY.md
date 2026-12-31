@@ -94,6 +94,14 @@ and what the iPhone last matched (planning/iphone-component-parity-system-2026-1
   whose specimens all pass as `matched` and verified. `npm run parity:report` writes the side-by-side page
   (`apple/.build/gallery/report.html`).
 
+- **The cross-platform gate:** `check-components.mjs --since origin/main` (CI on pull requests, pre-push) fails when
+  the branch changes a web component or a ported web module (one a Swift file cites, such as `sessionTime.js`) and
+  the iPhone doesn't follow. A component follows when its `verified.webHash` matches today's: stamp it with
+  `node client/scripts/parity-stamp.mjs <id>` after checking it side by side. A module follows when its Swift port
+  changes too. Otherwise, acknowledge that fingerprint in `apple/parity-pending.json` (`pending` with a reason and
+  an issue, which fails nightly after 14 days, or `no-visible-change`). `check-api-coverage.mjs` holds API routes
+  to the same rule.
+
 Before building or changing an iPhone screen or overlay:
 
 1. Print its component tree and its states (`parity-states.mjs --screen …`); add the data variants its states
@@ -161,6 +169,10 @@ Before building or changing an iPhone screen or overlay:
 | `logs` | web only | Logs (admin) |
 | `manage-activities` | in progress | Activities |
 | `manage-templates` | in progress | Templates |
+| `flowtree-edge-stats` | in progress | Goals |
+| `goal-create-sequence` | in progress | Goals |
+| `session-options-update-template` | in progress | Session Detail |
+| `template-builder` | in progress | Templates |
 
 ## Screens
 
@@ -206,7 +218,7 @@ From `pages/FractalGoals.jsx`, `FlowTree.jsx` and `components/flowTree/` at phon
 - [x] "Age" and the due date, coloured soon and overdue, in the user's timezone
 - [x] The mobile header as the web's: the fractal switcher, the session action (+ ADD SESSION, or the session in progress or paused), the five sections with the current one underlined, Settings and Exit
 - [x] Works offline from the phone's copy
-- [x] Tree mode: dagre's layout ported (`TreeLayout`, pinned to the web's positions by `tests/fixtures/flow_tree_layout_cases.json`), straight edges between icons, active branches glowing with the dashed flow to the root, fitted to the screen, pinch and pan
+- [x] Tree mode: the web's layout ported (`TreeLayout`, pinned to the web's positions by `tests/fixtures/flow_tree_layout_cases.json`), straight edges between icons, active branches glowing with the dashed flow to the root, fitted to the screen, pinch and pan
 - [x] Switching between hierarchy and tree, kept per device as the web keeps it
 - [x] The view options (hide completed, hide or fade inactive goals) and saved surface layouts
 - [x] Goal Detail natively (pass 1): the panel edged in the goal's colour, its header (icon, name, SMART letters, Active / Inactive / Paused by practice, created, due or completed, age), the tabs
@@ -224,8 +236,14 @@ From `pages/FractalGoals.jsx`, `FlowTree.jsx` and `components/flowTree/` at phon
 - [x] Description media, the expanded chart, setting a goal from a chart, editing a past review
 - [x] Goal links from Sessions and Notes (`/goals?goal=`) open native Goal Detail
 - [x] Adding a child goal from the tree
+- [x] Creating a goal in the web's four steps (Details, Activities, Completion, Sequence), saved with its links and sequence as one queued change (offline too); a refused field opens its step; the discard prompt; the form's rules from `goal_create_rule_cases.json`, `goal_create_sequence_cases.json` and `goal_smart_draft_cases.json`. Recipes `goals.create.*`
+- [x] Deleting a goal: totals and names from the server's preview, not offered on the root, Undo in the toast. Recipes `goals.detail.delete*`
+- [ ] The "Outside program" badge on goals in the sequence views
 - [x] Scoping to a program
 - [x] ASK AI in the header, when the agent is on
+- [x] Time split: each edge's share of its siblings' activity time (GoalTimeStats, `flow_tree_time_stats_cases.json`), "Show time split" / "Time split over all time"
+- [x] Edge details: tap an edge or its share for the child's time, share and last activity (FlowTreeEdgeStatsCard in `.fgDropdown`)
+- [x] Activities tab: "Logged one-off" (one-off links on the goal and its descendants), captions naming the child and group, "Inherited" groups, saves sending link rows only (`goal_activity_sources_cases.json`)
 
 ### Sessions
 

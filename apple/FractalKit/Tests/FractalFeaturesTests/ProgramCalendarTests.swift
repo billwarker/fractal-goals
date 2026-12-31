@@ -1,4 +1,5 @@
 import FractalAPI
+import Foundation
 import Testing
 @testable import FractalFeatures
 
@@ -24,6 +25,33 @@ struct ProgramCalendarTests {
         #expect(ProgramCalendarModel.status(["scheduled": true, "manual_status": "rest", "closed": true]) == .rest)
         #expect(ProgramCalendarModel.status(["scheduled": false, "automatic_state": "rest"]) == nil)
         #expect(ProgramCalendarModel.status(["scheduled": false, "manual_status": "complete"]) == .complete)
+    }
+}
+
+@Suite("The goals a program day's cards show, as programCalendarGoalEvents.js groups them")
+struct ProgramDayGoalsTests {
+    private let goals: [JSONValue] = [
+        ["id": "root", "review": ["next_review_on": "2026-12-30", "status": "upcoming"]],
+        ["id": "open", "attributes": ["parent_id": "root", "deadline": "2026-12-30T00:00:00Z"]],
+        // Due on the 30th, but done late on the 28th in New York.
+        ["id": "done", "completed": true, "completed_at": "2026-12-29T03:00:00Z", "attributes": ["deadline": "2026-12-30"]],
+        ["id": "undated", "completed": true, "completed_at": "2026-12-28T15:00:00Z"],
+        ["id": "elsewhere", "review": ["next_review_on": "2026-12-30", "status": "due"]],
+        ["id": "off", "attributes": ["parent_id": "root"], "review": ["next_review_on": "2026-12-30", "status": "off"]],
+    ]
+
+    private func ids(_ date: String) -> [[String]] {
+        let lineage = ProgramDayGoals.lineage(of: ["goal_ids": ["open", "off"], "scope_goal_ids": []], goals: goals)
+        let groups = ProgramDayGoals.on(date, goals: goals, reviewLineage: lineage, timeZone: TimeZone(identifier: "America/New_York")!)
+        return [groups.due, groups.completed, groups.reviews].map { $0.compactMap { $0["id"]?.string } }
+    }
+
+    @Test func openGoalsAreDueAndTheProgramsLineageIsReviewed() {
+        #expect(ids("2026-12-30") == [["open"], [], ["root"]])
+    }
+
+    @Test func completedGoalsSitOnTheDayTheyWereDone() {
+        #expect(ids("2026-12-28") == [[], ["done"], []])
     }
 }
 

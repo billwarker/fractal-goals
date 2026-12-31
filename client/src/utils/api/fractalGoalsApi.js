@@ -12,6 +12,9 @@ export const fractalGoalsApi = {
     deleteGoal: (rootId, goalId, { beginNext = true } = {}) => axios.delete(`${API_BASE}/${rootId}/goals/${goalId}`, {
         params: beginNext === false ? { begin_next: 'false' } : undefined,
     }),
+    getGoalDeletePreview: (rootId, goalId) => axios.get(`${API_BASE}/${rootId}/goals/${goalId}/delete-preview`),
+    // Undoes a delete, given the `deletion_id` its answer carried.
+    restoreGoalDeletion: (rootId, deletionId) => axios.post(`${API_BASE}/${rootId}/goal-deletions/${deletionId}/restore`),
     // `sequenceOptions`: { beginNext } when completing / { pauseNext } when un-completing a sequenced goal.
     toggleGoalCompletion: (rootId, goalId, completed, sessionId = null, sequenceOptions = null) =>
         axios.patch(`${API_BASE}/${rootId}/goals/${goalId}/complete`, {
@@ -46,7 +49,15 @@ export const fractalGoalsApi = {
     previewGoalCondition: (rootId, goalId, condition) =>
         axios.post(`${API_BASE}/${rootId}/goals/${goalId}/condition/preview`, { condition }),
     getGoalAnalytics: (rootId, options = {}) => axios.get(`${API_BASE}/${rootId}/goals/analytics${buildQueryString(options)}`),
-    getGoalActivities: (rootId, goalId) => axios.get(`${API_BASE}/${rootId}/goals/${goalId}/activities`),
+    /** Activity time and last activity per goal; `days` null for all time. */
+    getGoalTimeStats: (rootId, days = null) => axios.get(
+        `${API_BASE}/${rootId}/goals/time-stats`,
+        { params: { days: days == null ? 'all' : days } },
+    ),
+    getGoalActivities: (rootId, goalId, { includeOneOff = false } = {}) => axios.get(
+        `${API_BASE}/${rootId}/goals/${goalId}/activities`,
+        includeOneOff ? { params: { include: 'one_off' } } : undefined,
+    ),
     getGoalActivityGroups: (rootId, goalId) => axios.get(`${API_BASE}/${rootId}/goals/${goalId}/activity-groups`),
     // Definitions whose instances were linked one-off to the goal or a descendant (never catalog links).
     getGoalInstanceLinkedActivities: (rootId, goalId) =>

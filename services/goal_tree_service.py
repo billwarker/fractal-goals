@@ -151,7 +151,12 @@ class GoalTreeService:
         instance_goal_ids = load_instance_goal_ids(
             self.db_session, root_id, instance_ids={item.id for item in session_activity_instances},
         )
-        automatic_goal_ids.update(goal_id for ids in instance_goal_ids.values() for goal_id in ids)
+        # A one-off link counts for the linked goal and every goal above it, as evidence does
+        # (services/instance_goal_evidence.py), so its branch reads as evidenced to the root.
+        automatic_goal_ids.update(self._collect_goal_ids_with_ancestors(
+            {goal_id for ids in instance_goal_ids.values() for goal_id in ids if goal_id in goals_by_id},
+            goals_by_id,
+        ))
         structural_goal_ids = set(manual_goal_ids) | automatic_goal_ids
         visible_goal_ids = self._collect_goal_ids_with_ancestors(
             structural_goal_ids,

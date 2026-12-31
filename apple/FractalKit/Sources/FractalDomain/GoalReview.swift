@@ -41,6 +41,15 @@ public enum GoalReview {
         return String(next.prefix(10)) <= today
     }
 
+    /// A deadline is missed from the day after it, until the goal is completed, its deadline moves, or a review is
+    /// written after it. A paused goal waits. isDeadlineMissed (client/src/utils/goalReview.js); both are checked
+    /// against tests/fixtures/goal_missed_deadline_cases.json. Dates are in the user's timezone.
+    public static func isDeadlineMissed(deadline: String?, completed: Bool, paused: Bool, lastReviewedOn: String?, today: String) -> Bool {
+        guard let due = GoalDeadlineRules.isoDate(deadline), !today.isEmpty, !completed, !paused, due < today else { return false }
+        guard let reviewed = GoalDeadlineRules.isoDate(lastReviewedOn) else { return true }
+        return reviewed <= due
+    }
+
     /// One cadence after `anchor`, plus the days paused before that date (an open pause counts up to
     /// today). A pause that starts once the review is due doesn't move it.
     public static func nextReviewDate(anchor: String, cadence: Cadence?, pauses: [(String, String?)], today: String)

@@ -529,11 +529,9 @@ struct AccountSettingsPage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metric.spacing("xl")) {
-            let tier = model.usage?["tier"]?.string ?? model.user?["membership_tier"]?.string ?? "free"
-            let status = model.usage?["subscription_status"]?.string ?? model.user?["subscription_status"]?.string ?? "none"
+            let plan = model.plan
             SettingsSection(title: "Plan") {
-                SettingsRow(label: "\(tier.prefix(1).uppercased())\(tier.dropFirst()) plan",
-                            description: "Subscription: \(status.replacingOccurrences(of: "_", with: " "))", first: true) { EmptyView() }
+                SettingsRow(label: plan.title, description: plan.description, first: true) { EmptyView() }
             }
             SettingsSection(title: "Usage", description: "What counts toward your plan’s limits.") {
                 if model.usage == nil {
@@ -1327,11 +1325,15 @@ private struct GoalLevelPanel: View {
         }
     }
 
-    /// A whole number, blank for none (parseCount).
-    private func countField(_ field: String, placeholder: String, width: CGFloat, label: String, minimum: Int = 0, disabled: Bool = false) -> some View {
+    /// A whole number, blank for none (parseCount). A count typed before its unit is chosen takes the unit shown.
+    private func countField(_ field: String, placeholder: String, width: CGFloat, label: String, minimum: Int = 0, disabled: Bool = false,
+                            unit: (field: String, fallback: String)? = nil) -> some View {
         TextField(placeholder, text: Binding(
             get: { value(field)?.number.map { String(Int($0)) } ?? "" },
-            set: { text in set(field, Int(text).map { .number(Double(max(minimum, $0))) } ?? .null) }))
+            set: { text in
+                set(field, Int(text).map { .number(Double(max(minimum, $0))) } ?? .null)
+                if let unit, Int(text) != nil, value(unit.field)?.string == nil { set(unit.field, .string(unit.fallback)) }
+            }))
             #if os(iOS)
             .keyboardType(.numberPad)
             #endif
@@ -1344,7 +1346,7 @@ private struct GoalLevelPanel: View {
     private func amount(_ field: String, _ unitField: String, placeholder: String, unitLabel: String, units: [(value: String, label: String)],
                         fallbackUnit: String, named: String? = nil, minimum: Int = 0, disabled: Bool = false, unitDisabled: Bool = false) -> some View {
         HStack(spacing: GoalCharacteristicsWeb.amountGap) {
-            countField(field, placeholder: placeholder, width: GoalCharacteristicsWeb.number, label: named ?? placeholder, minimum: minimum, disabled: disabled)
+            countField(field, placeholder: placeholder, width: GoalCharacteristicsWeb.number, label: named ?? placeholder, minimum: minimum, disabled: disabled, unit: (unitField, fallbackUnit))
             SettingsSelect(label: unitLabel, options: units,
                            value: Binding(get: { value(unitField)?.string ?? fallbackUnit }, set: { set(unitField, .string($0)) }),
                            disabled: unitDisabled, widestOption: true)

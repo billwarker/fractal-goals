@@ -24,6 +24,7 @@ SUPPORT_DENIED_BLUEPRINTS = frozenset({
     'agent_metadata',
     'agent_oauth',
     'auth',
+    'billing',
     'device_auth',
     'storage',
     'sync',

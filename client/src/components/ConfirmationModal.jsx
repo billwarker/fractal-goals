@@ -10,7 +10,7 @@ import styles from './ConfirmationModal.module.css';
  * ConfirmationModal Component
  * Standardized using Atom components.
  */
-function ConfirmationModal({ isOpen, onClose, onConfirm, title, message, confirmText = 'Confirm', cancelText = 'Cancel' }) {
+function ConfirmationModal({ isOpen, onClose, onConfirm, title, message, confirmText = 'Confirm', cancelText = 'Cancel', layer = 'default' }) {
     const handleConfirm = () => {
         onConfirm();
         onClose();
@@ -23,6 +23,7 @@ function ConfirmationModal({ isOpen, onClose, onConfirm, title, message, confirm
             title={title}
             size="sm"
             showCloseButton={false}
+            layer={layer}
         >
             <ModalBody>
                 <Text className={styles.inlineBlock1}>

@@ -13,6 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from blueprints.api_utils import get_db_session, internal_error
 from blueprints.auth_api import token_required
+from blueprints.write_conflicts import retries_write_conflicts
 from models import Goal, validate_root_goal
 from services.goal_review_rules import deferred_review_date, last_review_dates
 from services.serializers import serialize_goal
@@ -23,6 +24,7 @@ logger = logging.getLogger(__name__)
 def register_goal_review_routes(blueprint):
     @blueprint.route('/<root_id>/goals/<goal_id>/review/defer', methods=['POST'])
     @token_required
+    @retries_write_conflicts
     def defer_goal_review(current_user, root_id, goal_id):
         """Defer the review now due by one cadence period."""
         db_session = get_db_session()

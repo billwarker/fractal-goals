@@ -4,6 +4,7 @@ import { reportUpdateRequired } from '../../platform/updateRequired';
 import { isPublicLandingLocation } from '../marketingHost';
 import { isNetworkError } from '../networkErrors';
 import { publishGoalChangesFromResponse } from '../goalChanges';
+import { publishQuotaReachedFromError } from '../quotaReached';
 import { DemoReadOnlyError, isDemoMode, reportBlockedDemoWrite, shouldBlockDemoRequest } from '../../demo/demoMode';
 import {
     SUPPORT_SESSION_HEADER,
@@ -229,6 +230,7 @@ axios.interceptors.response.use(
 
         if (error.response?.data?.code === 'client_update_required') reportUpdateRequired();
         if (error.response?.data?.code === 'support_session_ended') reportSupportSessionEnded();
+        publishQuotaReachedFromError(error);
 
         if (isDemoMode()) {
             if (error.response?.status === 401 && originalRequest && !originalRequest._retry && demoReauthenticate) {

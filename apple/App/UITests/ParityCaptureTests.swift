@@ -18,7 +18,7 @@ final class ParityCaptureTests: XCTestCase {
         app.settle(limit: 3)
         save("goals", to: directory)
         // A goal's detail panel, and its Notes tab.
-        app.staticTexts["Improvise over ii–V–I"].firstMatch.tap()
+        app.buttons["Improvise over ii–V–I"].firstMatch.tap()
         app.settle(limit: 3)
         save("goal", to: directory)
         app.buttons["Notes"].firstMatch.tap()
@@ -48,10 +48,11 @@ final class ParityCaptureTests: XCTestCase {
         app.settle(limit: 2)
         save("goal-edit", to: directory)
         app.buttons["Cancel"].firstMatch.tap()
-        app.buttons["+ Add Child Goal"].firstMatch.tap()
+        // In the panel: the tree it covers has buttons of the same name.
+        app.descendants(matching: .any)["goal-detail"].buttons["+ Add Child Goal"].firstMatch.tap()
         app.settle(limit: 2)
         save("goal-create", to: directory)
-        app.buttons["← Back"].firstMatch.tap()
+        app.buttons["Cancel"].firstMatch.tap()
         app.buttons["Close"].firstMatch.tap()
         app.settle(limit: 2)
         app.buttons["Tree"].firstMatch.tap()

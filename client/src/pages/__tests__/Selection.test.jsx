@@ -392,7 +392,7 @@ describe('Selection', () => {
 
         // With no fractals the page is the usual one: the New Fractal card opens the create dialog.
         fireEvent.click(await screen.findByRole('button', { name: /New Fractal/ }));
-        fireEvent.click(screen.getByText('Submit fractal'));
+        fireEvent.click(await screen.findByText('Submit fractal'));
 
         await waitFor(() => {
             expect(notify.error).toHaveBeenCalledWith('Failed to create fractal: Create failed');

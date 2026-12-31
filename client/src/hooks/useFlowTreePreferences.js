@@ -21,6 +21,9 @@ const DEFAULT_VIEW_SETTINGS = Object.freeze({
     semanticZoom: true,
     hoverSpotlight: true,
     showLevelGuides: true,
+    // Each edge's share of its siblings' activity time (planning/inheritance-and-flowtree-time-2026-12.md).
+    showTimeSplit: true,
+    timeSplitAllTime: false,
 });
 
 function normalizeStoredPreferences(rawValue) {

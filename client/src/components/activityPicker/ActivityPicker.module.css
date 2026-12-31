@@ -10,6 +10,13 @@
     border-radius: var(--border-radius-md);
     background: var(--color-bg-elevated);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-brand-primary) 10%, transparent);
+    /* Rounds the corners without becoming the scroller its sticky footer would stick to. */
+    overflow: clip;
+}
+
+.fillPanel {
+    flex: 1 1 auto;
+    min-height: 0;
 }
 
 .stickyHeader {
@@ -37,6 +44,11 @@
     overscroll-behavior-y: auto;
 }
 
+.fillPanel .body {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+}
+
 .header {
     display: flex;
     flex-wrap: wrap;
@@ -48,7 +60,8 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
-    flex: 1 1 auto;
+    /* A long title wraps beside the buttons instead of sending them to the next line. */
+    flex: 1 1 0;
     min-width: 0;
 }
 
@@ -72,6 +85,34 @@
     gap: var(--spacing-sm);
     margin-left: auto;
     flex: 0 0 auto;
+}
+
+.headerFilters {
+    order: 4;
+    display: flex;
+    flex: 0 0 100%;
+    align-items: center;
+    min-width: 0;
+}
+
+.collapseButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: var(--border-radius-sm);
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: color 120ms ease, background-color 120ms ease;
+}
+
+.collapseButton:hover {
+    color: var(--color-text-primary);
+    background: var(--color-bg-hover);
 }
 
 
@@ -276,6 +317,10 @@
     background: var(--color-border);
 }
 
+.primaryActionsFooter {
+    padding: var(--spacing-md) var(--spacing-lg);
+}
+
 .primaryActions {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -325,6 +370,15 @@
     border-top: 1px solid var(--color-border);
 }
 
+/* The picker's own buttons stay in reach while its list scrolls with the form around it. */
+.panel .footer {
+    position: sticky;
+    /* Flush with the form's edge: a scroller's own padding would otherwise show the list under it. */
+    bottom: calc(-1 * var(--picker-scroller-padding, 0px));
+    z-index: 1;
+    background: var(--color-bg-elevated);
+}
+
 .footerSummary {
     color: var(--color-text-secondary);
     font-size: var(--font-size-xs);
@@ -345,6 +399,7 @@
     font: inherit;
     font-size: var(--font-size-xs);
     font-weight: 700;
+    white-space: nowrap;
     cursor: pointer;
 }
 
@@ -402,5 +457,13 @@
     .cancelButton,
     .confirmButton {
         flex: 1;
+    }
+}
+
+@media (max-width: 360px) {
+    .clearButton,
+    .cancelButton,
+    .confirmButton {
+        padding: 0 var(--spacing-xs);
     }
 }

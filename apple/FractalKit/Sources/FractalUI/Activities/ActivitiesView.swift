@@ -158,8 +158,8 @@ struct ActivitiesView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: Metric.spacing("xs")) {
                     if level == 0 {
-                        moveButton("↑", disabled: index == 0) { move(group, up: true) }
-                        moveButton("↓", disabled: index == siblings.count - 1) { move(group, up: false) }
+                        FGReorderButtons(labels: ("Move group up", "Move group down"), isFirst: index == 0, isLast: index == siblings.count - 1,
+                                         dimension: ActivitiesWeb.groupActionSize) { move(group, up: $0 < 0) }
                     }
                     Button { sheet = .group(group) } label: {
                         FGIcon(WebIcons.editPencil, size: ActivitiesWeb.groupActionIcon)
@@ -186,13 +186,6 @@ struct ActivitiesView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.cardAlt, in: RoundedRectangle(cornerRadius: level == 0 ? 0 : 8))
         .overlay { if level > 0 { RoundedRectangle(cornerRadius: Metric.radius("md")).strokeBorder(Palette.border, lineWidth: 1) } })
-    }
-
-    /// `.groupIconBtn` with an arrow: the group's move buttons, outlined like its Edit and Delete.
-    private func moveButton(_ label: String, disabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Text(label).font(Metric.font("sm")) }
-            .buttonStyle(.fgIcon(.subtle, size: .sm, dimension: ActivitiesWeb.groupActionSize)).disabled(disabled)
-            .accessibilityLabel(label == "↑" ? "Move group up" : "Move group down")
     }
 
     private func emptyGroup(_ text: String) -> some View {
@@ -294,7 +287,7 @@ struct ActivitiesView: View {
     // MARK: Writes
 
     private func move(_ group: JSONValue, up: Bool) {
-        run { try await model.move(group: group["id"]?.string ?? "", up: up); Haptics.tick() }
+        run { try await model.move(group: group["id"]?.string ?? "", up: up) }
     }
 
     private func delete(_ target: Deleting) {

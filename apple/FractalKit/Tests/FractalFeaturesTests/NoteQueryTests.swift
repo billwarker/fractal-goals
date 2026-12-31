@@ -96,4 +96,33 @@ struct GoalNoteScopeTests {
         scope.includeActivityNotes = false
         #expect(ids() == ["own", "childs"])
     }
+
+    @Test func linkedActivitiesNotesStartWhenTheGoalWasCreated() {
+        func ids(goals: [String: JSONValue], of goalId: String, descendants: Bool = false, linkedByHand: Bool = false) -> [String] {
+            let sources = NoteDisplaySources(
+                sessions: ["s": ["id": "s", "activity_instances": [
+                    ["id": "i", "activity_definition_id": "scales", "associated_goal_ids": linkedByHand ? ["child"] : []],
+                ]]],
+                goals: goals, activities: ["scales": ["id": "scales", "group_id": "courses"]])
+            let notes: [JSONValue] = [
+                ["id": "after", "context_type": "activity_instance", "activity_instance_id": "i", "created_at": "2026-12-29T13:00:00Z"],
+                ["id": "at", "context_type": "activity_instance", "activity_instance_id": "i", "created_at": "2026-12-29T12:00:00Z"],
+                ["id": "before", "context_type": "activity_instance", "activity_instance_id": "i", "created_at": "2026-12-18T12:00:00Z"],
+            ]
+            var scope = GoalNoteScope(goalId: goalId)
+            scope.includeDescendants = descendants
+            return scope.filter(notes, sources: sources, groups: [["id": "courses"]]).compactMap { $0["id"]?.string }
+        }
+        func goals(parent: JSONValue = [], child: JSONValue = [], key: String = "associated_activity_ids", inherits: Bool = false) -> [String: JSONValue] {
+            ["parent": ["id": "parent", "attributes": ["created_at": "2026-11-29T12:00:00Z", key: parent]],
+             "child": ["id": "child", "attributes": ["created_at": "2026-12-29T12:00:00Z", "parent_id": "parent", key: child,
+                                                     "inherit_parent_activities": .bool(inherits)]]]
+        }
+        #expect(ids(goals: goals(child: ["scales"]), of: "child") == ["after", "at"])
+        #expect(ids(goals: goals(child: ["courses"], key: "associated_activity_group_ids"), of: "child") == ["after", "at"])
+        #expect(ids(goals: goals(child: ["scales"]), of: "parent", descendants: true) == ["after", "at"])
+        #expect(ids(goals: goals(parent: ["scales"]), of: "parent") == ["after", "at", "before"])
+        #expect(ids(goals: goals(parent: ["scales"], inherits: true), of: "child") == ["after", "at"])
+        #expect(ids(goals: goals(child: ["scales"]), of: "child", linkedByHand: true) == ["after", "at", "before"])
+    }
 }

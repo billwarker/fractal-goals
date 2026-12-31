@@ -3,6 +3,7 @@ import React from 'react';
 import Button from '../atoms/Button';
 import CloseIcon from '../atoms/CloseIcon';
 import InheritanceArrowIcon from '../atoms/InheritanceArrowIcon';
+import { inheritedCaption } from '../../utils/goalActivitySources';
 import styles from './ActivityAssociator.module.css';
 
 const ActivityMiniCard = ({
@@ -109,7 +110,7 @@ const ActivityMiniCard = ({
 
             {isInheritedOnly && (
                 <span className={styles.inheritedBadge}>
-                    {activity.inherited_from_parent ? '↓ inherited from parent' : '↑ inherited from child'}
+                    {inheritedCaption(activity)}
                 </span>
             )}
 

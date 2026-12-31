@@ -50,6 +50,7 @@ from services.goal_condition_evaluator import (
 from services.association_reconciliation import append_goal_association_event
 from services.goal_condition_evidence import associated_goal_ids, collect_goal_activity_instances, to_evidence
 from services.goal_contribution import as_utc_datetime
+from services.goal_domain_rules import goal_can_have_children
 from services.goal_type_utils import get_canonical_goal_type
 from services.goal_sequence_service import advance_after_completion, revert_after_uncompletion
 
@@ -301,6 +302,13 @@ def write_condition(db_session, goal, completion_condition, condition_data):
     """Set how `goal` completes, replacing any live activity condition. Caller validates and commits."""
     if completion_condition not in COMPLETION_CONDITIONS:
         raise ConditionValidationError('Choose activity threshold, children, or manual completion')
+    # Only a change to it is refused: a goal already saved this way can still be edited.
+    if (
+        completion_condition == COMPLETION_CONDITION_CHILDREN
+        and goal.completion_condition != COMPLETION_CONDITION_CHILDREN
+        and not goal_can_have_children(goal)
+    ):
+        raise ConditionValidationError("This level can't have child goals, so it can't complete through them")
     existing = live_condition(db_session, goal)
     now = datetime.now(timezone.utc)
     goal.completion_condition = completion_condition

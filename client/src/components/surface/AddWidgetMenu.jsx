@@ -1,45 +1,30 @@
-import React, { useEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
+import React from 'react';
+
 import Button from '../atoms/Button';
+import DropdownMenu from '../atoms/DropdownMenu';
 import { listWidgetDefinitions } from './widgetRegistry';
 
 /**
  * Dropdown anchored at a grid cell (in configure mode) for adding a widget at
- * that position. Closes on outside click or Escape.
+ * that position.
  */
 export default function AddWidgetMenu({ position, onSelect, onClose, onPreviewChange }) {
-    const ref = useRef(null);
+    const close = () => {
+        onPreviewChange?.(null);
+        onClose?.();
+    };
 
-    useEffect(() => {
-        const handlePointer = (event) => {
-            if (ref.current && !ref.current.contains(event.target)) {
-                onPreviewChange?.(null);
-                onClose?.();
-            }
-        };
-        const handleKey = (event) => {
-            if (event.key === 'Escape') {
-                onPreviewChange?.(null);
-                onClose?.();
-            }
-        };
-        document.addEventListener('mousedown', handlePointer);
-        document.addEventListener('keydown', handleKey);
-        return () => {
-            document.removeEventListener('mousedown', handlePointer);
-            document.removeEventListener('keydown', handleKey);
-        };
-    }, [onClose, onPreviewChange]);
-
-    const left = Math.min(position?.x || 0, window.innerWidth - 240);
-    const top = Math.min(position?.y || 0, window.innerHeight - 280);
-
-    const menu = (
-        <div
-            ref={ref}
+    return (
+        <DropdownMenu
+            open
+            onClose={close}
+            anchorPoint={{ x: position?.x || 0, y: position?.y || 0 }}
+            align="left"
+            width={220}
+            gap={0}
+            unstyled
             className="surface-add-widget-menu"
-            role="menu"
-            style={{ position: 'fixed', left, top, zIndex: 10000 }}
+            aria-label="Add widget"
         >
             <div className="surface-add-widget-menu-title">Add widget</div>
             {listWidgetDefinitions().map((def) => (
@@ -58,8 +43,6 @@ export default function AddWidgetMenu({ position, onSelect, onClose, onPreviewCh
                     <span className="surface-add-widget-menu-item-desc">{def.description}</span>
                 </Button>
             ))}
-        </div>
+        </DropdownMenu>
     );
-
-    return createPortal(menu, document.body);
 }

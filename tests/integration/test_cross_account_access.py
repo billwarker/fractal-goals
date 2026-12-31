@@ -20,7 +20,7 @@ import pytest
 from config import config
 from models import (
     ActivityTagDefinition, ActivityTagFamily, AgentProposal, AgentTaskBrief, AnalyticsQueryProfile, CalendarPeriod,
-    Goal, GoalLevel, GoalSequenceTrack, MediaAsset, NoteFilter, PageSurfaceLayout, StorageConnection, StorageUpload,
+    Goal, GoalDeletion, GoalLevel, GoalSequenceTrack, MediaAsset, NoteFilter, PageSurfaceLayout, StorageConnection, StorageUpload,
     SyncConflict, User, UserDevice,
 )
 from scripts.browser_showcase_seed import SHOWCASE_ROOT_ID, seed_showcase
@@ -228,8 +228,12 @@ def owner_records(app, client, db_session):
         from sqlalchemy import text
         return db_session.execute(text(sql), params).scalar()
 
+    deletion = GoalDeletion(root_id=root, goal_id=goal.id, user_id=owner.id, deleted_at=now.replace(tzinfo=None),
+                            goal_ids=[goal.id], note_ids=[])
+    db_session.add(deletion)
+    db_session.commit()
     ids = {
-        'root_id': root, 'goal_id': goal.id, 'two_goals': two_goals, 'session_id': session['id'],
+        'deletion_id': deletion.id, 'root_id': root, 'goal_id': goal.id, 'two_goals': two_goals, 'session_id': session['id'],
         'note_id': first('select id from notes where root_id = :r order by id limit 1', r=root),
         'activity_id': 'sweep-activity-scales', 'definition_id': tag.id, 'group_id': group['id'],
         'template_id': 'sweep-template', 'program_id': 'sweep-program', 'dashboard_id': dashboard['id'],

@@ -3,14 +3,14 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useGoalLevels } from '../../contexts/GoalLevelsContext';
 import { useGoalSequence, useSequenceTrackMutations } from '../../hooks/useGoalSequenceQueries';
 import usePointerReorder from '../../hooks/usePointerReorder';
-import { findGoalNodeById, getGoalNodeChildren, getGoalNodeId, normalizeGoalNode } from '../../utils/goalNodeModel';
+import { findGoalNodeById, getGoalNodeChildren, getGoalNodeId, getGoalNodeType, normalizeGoalNode } from '../../utils/goalNodeModel';
 import { isSMART } from '../../utils/smartHelpers';
 import Badge from '../atoms/Badge';
 import Button from '../atoms/Button';
-import Tooltip from '../atoms/Tooltip';
 import DeleteButton from '../atoms/DeleteButton';
 import GoalIcon from '../atoms/GoalIcon';
 import LoadingState from '../common/LoadingState';
+import ReorderButtons from '../common/ReorderButtons';
 import styles from '../GoalDetailModal.module.css';
 
 const toId = (value) => (value == null ? null : String(value));
@@ -20,10 +20,11 @@ const read = (node, key) => node?.[key] ?? node?.attributes?.[key] ?? null;
 export function sequenceCandidates(treeData, goal, goalId) {
     const parentId = toId(read(goal, 'parent_id'));
     const parent = treeData && parentId ? findGoalNodeById(treeData, parentId) : null;
-    const levelId = read(goal, 'level_id');
+    // By type, as the server does: customising a level gives it a new row, not a new rank.
+    const goalType = getGoalNodeType(goal);
     return getGoalNodeChildren(parent || {})
         .filter((child) => !read(child, 'deleted_at'))
-        .filter((child) => toId(getGoalNodeId(child)) === toId(goalId) || read(child, 'level_id') === levelId)
+        .filter((child) => toId(getGoalNodeId(child)) === toId(goalId) || getGoalNodeType(child) === goalType)
         .map((child) => ({
             id: toId(getGoalNodeId(child)),
             name: child.name ?? child.attributes?.name,
@@ -187,12 +188,14 @@ export default function GoalSequenceSubView({ rootId, goal, goalId, treeData, on
                         </span>
                         <span className={styles.sequenceStepStatus}>{stepStatus(step, activeId)}</span>
                         <span className={styles.sequenceStepActions}>
-                            <Tooltip label="Move step up" portal>
-                                <Button unstyled type="button" aria-label={`Move ${step.name} earlier`} disabled={index === 0 || isSaving} onClick={() => move(index, -1)}>↑</Button>
-                            </Tooltip>
-                            <Tooltip label="Move step down" portal>
-                                <Button unstyled type="button" aria-label={`Move ${step.name} later`} disabled={index === steps.length - 1 || isSaving} onClick={() => move(index, 1)}>↓</Button>
-                            </Tooltip>
+                            <ReorderButtons
+                                labels={[`Move ${step.name} earlier`, `Move ${step.name} later`]}
+                                tooltips={['Move step up', 'Move step down']}
+                                isFirst={index === 0}
+                                isLast={index === steps.length - 1}
+                                disabled={isSaving}
+                                onMove={(direction) => move(index, direction)}
+                            />
                             <Button
                                 unstyled
                                 type="button"

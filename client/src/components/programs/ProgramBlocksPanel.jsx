@@ -17,6 +17,8 @@ const SHORT_DATE = { year: undefined, month: 'short', day: 'numeric' };
 // Finished and future blocks start as a name-and-dates line so the active block stands out.
 const COLLAPSED_BY_DEFAULT = new Set(['completed', 'upcoming']);
 
+const CONTROLS = 'button, a, input, [role="button"]';
+
 function BlockSummary({ card, readOnly, onEditBlock, onDeleteBlock }) {
     const titleId = `side-block-${card.id}`;
     const statsId = `side-block-stats-${card.id}`;
@@ -26,8 +28,19 @@ function BlockSummary({ card, readOnly, onEditBlock, onDeleteBlock }) {
             ? ` · Week ${card.currentWeekIndex} of ${card.weekCount}`
             : ` · ${card.weekCount} ${card.weekCount === 1 ? 'week' : 'weeks'}`)
         : '';
+    // Any empty space opens a collapsed card; only the chevron, which is also the keyboard's way in, closes it.
+    // A portalled tooltip's clicks bubble here without landing on the card, and selecting text isn't a click on it.
+    const openFromCard = (event) => {
+        if (!event.currentTarget.contains(event.target) || event.target.closest(CONTROLS)) return;
+        if (window.getSelection?.()?.toString()) return;
+        setExpanded(true);
+    };
     return (
-        <li className={`${styles.block} ${expanded ? '' : styles.collapsed}`.trim()} style={{ '--block-color': card.color }}>
+        <li
+            className={`${styles.block} ${expanded ? '' : styles.collapsed}`.trim()}
+            style={{ '--block-color': card.color }}
+            onClick={expanded ? undefined : openFromCard}
+        >
             <article aria-labelledby={titleId}>
                 <header className={styles.blockHeader}>
                     <h3 id={titleId}>{card.name}</h3>

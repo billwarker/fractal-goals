@@ -1,31 +1,12 @@
 """Sequence tracks: ordered sibling goals that unlock one at a time (services/goal_sequence_service.py)."""
 
-import logging
-
-from flask import jsonify
-from sqlalchemy.exc import SQLAlchemyError
-
-from blueprints.api_utils import get_db_session, internal_error
+from blueprints.api_utils import service_call
 from blueprints.auth_api import token_required
 from services.goal_sequence_service import GoalSequenceService
 from validators import GoalSequenceCreateSchema, GoalSequenceStepsSchema, validate_request
 
-logger = logging.getLogger(__name__)
-
-
 def _respond(call, message):
-    db_session = get_db_session()
-    try:
-        payload, error, status = call(GoalSequenceService(db_session))
-        if error:
-            return jsonify({'error': error}), status
-        return jsonify(payload), status
-    except SQLAlchemyError:
-        db_session.rollback()
-        logger.exception(message)
-        return internal_error(logger, message)
-    finally:
-        db_session.close()
+    return service_call(lambda db_session: call(GoalSequenceService(db_session)), message)
 
 
 def register_goal_sequence_routes(blueprint):

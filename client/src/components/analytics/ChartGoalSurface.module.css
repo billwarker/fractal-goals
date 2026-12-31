@@ -14,17 +14,6 @@
     outline-offset: -2px;
 }
 
-.menuAnchor {
-    position: fixed;
-    z-index: 1000;
-}
-
-.menu {
-    top: 4px;
-    min-width: 220px;
-    max-width: min(320px, calc(100vw - 32px));
-}
-
 .itemText {
     display: flex;
     flex-direction: column;

@@ -93,6 +93,8 @@ function SessionDetailContent() {
         showOptionsModal,
         setShowOptionsModal,
         handleCreateTemplate,
+        handleUpdateTemplate,
+        templateOptions,
         handleDuplicateSession,
         canDuplicateSession,
         handlePauseResume,
@@ -219,6 +221,8 @@ function SessionDetailContent() {
                     onCloseOptionsModal={() => setShowOptionsModal(false)}
                     sessionName={session?.name}
                     onCreateTemplate={handleCreateTemplate}
+                    onUpdateTemplate={handleUpdateTemplate}
+                    templateOptions={templateOptions}
                     onDuplicateSession={handleDuplicateSession}
                     canDuplicateSession={canDuplicateSession}
                     onPauseResume={handlePauseResume}
@@ -327,6 +331,8 @@ function SessionDetailContent() {
                 onCloseOptionsModal={() => setShowOptionsModal(false)}
                 sessionName={session?.name}
                 onCreateTemplate={handleCreateTemplate}
+                onUpdateTemplate={handleUpdateTemplate}
+                templateOptions={templateOptions}
                 onDuplicateSession={handleDuplicateSession}
                 canDuplicateSession={canDuplicateSession}
                 onPauseResume={handlePauseResume}

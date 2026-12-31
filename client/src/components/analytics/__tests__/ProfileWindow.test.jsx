@@ -327,14 +327,14 @@ describe('ProfileWindow', () => {
             onSplit={onSplit}
         />);
         const open = () => fireEvent.click(screen.getByRole('button', { name: 'Split panel', exact: true }));
-        const item = () => screen.queryByRole('button', { name: 'Split Vertical' });
+        const item = () => screen.queryByRole('menuitem', { name: 'Split Vertical' });
 
         open();
         fireEvent.pointerDown(document.body);
         expect(item()).not.toBeInTheDocument();
 
         open();
-        fireEvent.keyDown(window, { key: 'Escape' });
+        fireEvent.keyDown(document.activeElement, { key: 'Escape' });
         expect(item()).not.toBeInTheDocument();
 
         open();

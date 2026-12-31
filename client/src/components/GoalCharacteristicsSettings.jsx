@@ -87,7 +87,13 @@ function AmountWithUnit({ id, describedBy, value, unit, placeholder, onValue, on
                 min="0"
                 placeholder={placeholder}
                 value={value ?? ''}
-                onChange={(event) => onValue(parseCount(event.target.value))}
+                onChange={(event) => {
+                    const parsed = parseCount(event.target.value);
+                    onValue(parsed);
+                    if (parsed != null && !unit) {
+                        onUnit('days');
+                    }
+                }}
                 className={`${controls.input} ${controls.number}`}
             />
             <Select unstyled

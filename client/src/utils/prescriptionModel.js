@@ -1,14 +1,15 @@
 // Pure helpers for planned values ("prescriptions") on template and plan items.
-// Shape: { schema: 1, notes?, tags?, metrics?: Entry[], sets?: { metrics: Entry[], notes?, tags? }[] }
+// Shape: { schema: 1, notes?, tags?, duration_seconds?, metrics?: Entry[], sets?: { metrics: Entry[], notes?, tags? }[] }
 // where Entry = { metric_id, split_id, value }. The server re-validates everything.
 
 export const PRESCRIPTION_SCHEMA_VERSION = 1;
 export const MAX_PRESCRIPTION_SETS = 50;
+export const MAX_PLANNED_DURATION_SECONDS = 24 * 60 * 60;
 
 /**
  * @typedef {{ metric_id: string, split_id: string | null, value: number }} PrescriptionEntry
  * @typedef {{ metrics: PrescriptionEntry[], notes?: string | null, tags?: string[] }} PrescriptionSet
- * @typedef {{ schema: number, notes?: string | null, tags?: string[], metrics?: PrescriptionEntry[], sets?: PrescriptionSet[] }} Prescription
+ * @typedef {{ schema: number, notes?: string | null, tags?: string[], duration_seconds?: number, metrics?: PrescriptionEntry[], sets?: PrescriptionSet[] }} Prescription
  */
 
 export function getActiveMetricDefinitions(definition) {
@@ -59,6 +60,12 @@ function cleanTags(tags) {
     return [...new Set((tags || []).filter((tagId) => typeof tagId === 'string' && tagId))];
 }
 
+/** `{ duration_seconds }` when a planned duration is a whole number of seconds the server accepts, else `{}`. */
+function cleanDuration(prescription) {
+    const seconds = Math.round(Number(prescription.duration_seconds));
+    return seconds >= 1 && seconds <= MAX_PLANNED_DURATION_SECONDS ? { duration_seconds: seconds } : {};
+}
+
 /** Drop empty parts; return null when nothing is planned. */
 export function normalizePrescription(prescription) {
     if (!prescription) return null;
@@ -73,11 +80,13 @@ export function normalizePrescription(prescription) {
         };
     });
     const metrics = prescription.metrics || [];
-    if (!notes && tags.length === 0 && sets.length === 0 && metrics.length === 0) return null;
+    const duration = cleanDuration(prescription);
+    if (!notes && tags.length === 0 && !duration.duration_seconds && sets.length === 0 && metrics.length === 0) return null;
     return {
         schema: PRESCRIPTION_SCHEMA_VERSION,
         ...(notes ? { notes } : {}),
         ...(tags.length ? { tags } : {}),
+        ...duration,
         ...(sets.length > 0 ? { sets } : {}),
         ...(sets.length === 0 && metrics.length > 0 ? { metrics } : {}),
     };
@@ -89,6 +98,11 @@ export function withPrescriptionNotes(prescription, notes) {
 
 export function withPrescriptionTags(prescription, tags) {
     return normalizePrescription({ ...(prescription || {}), tags });
+}
+
+/** How long the activity should take, in seconds; null clears it. */
+export function withPlannedDuration(prescription, seconds) {
+    return normalizePrescription({ ...(prescription || {}), duration_seconds: seconds });
 }
 
 export function withSetTags(prescription, setIndex, tags) {
@@ -137,7 +151,7 @@ export function countPlannedValues(prescription) {
     return (prescription.metrics || []).length;
 }
 
-/** Short summary for collapsed rows, e.g. "3 sets", "4 rounds" or "2 values · note". */
+/** Short summary for collapsed rows, e.g. "3 sets · 30m", "4 rounds" or "2 values · notes". */
 export function summarizePrescription(prescription) {
     if (!prescription) return '';
     const parts = [];
@@ -148,6 +162,7 @@ export function summarizePrescription(prescription) {
     } else if (prescription.metrics?.length) {
         parts.push(`${prescription.metrics.length} value${prescription.metrics.length === 1 ? '' : 's'}`);
     }
+    if (prescription.duration_seconds) parts.push(formatPlannedDuration(prescription.duration_seconds));
     if (
         prescription.notes
         || prescription.sets?.some((plannedSet) => plannedSet.notes)
@@ -163,7 +178,7 @@ export function summarizePrescription(prescription) {
     return parts.join(' · ');
 }
 
-// Circuit plans: { schema: 1, notes?, tags?, rounds: [{ notes?, tags?, slots: [{ slot_id, metrics: Entry[], tags? }] }] }.
+// Circuit plans: { schema: 1, notes?, tags?, duration_seconds?, rounds: [{ notes?, tags?, slots: [{ slot_id, metrics: Entry[], tags? }] }] }.
 // A round with no values still counts: it plans how many rounds the session starts with.
 // Tags (catalog tag ids) apply to the run, a round, or one member of a round when the session starts.
 
@@ -199,11 +214,13 @@ export function normalizeCircuitPrescription(prescription) {
             ...(roundTags.length ? { tags: roundTags } : {}),
         };
     });
-    if (!notes && !tags.length && rounds.length === 0) return null;
+    const duration = cleanDuration(prescription);
+    if (!notes && !tags.length && !duration.duration_seconds && rounds.length === 0) return null;
     return {
         schema: PRESCRIPTION_SCHEMA_VERSION,
         ...(notes ? { notes } : {}),
         ...(tags.length ? { tags } : {}),
+        ...duration,
         ...(rounds.length ? { rounds } : {}),
     };
 }
@@ -255,6 +272,20 @@ export function withCircuitNotes(prescription, notes) {
 
 export function withCircuitTags(prescription, tags) {
     return normalizeCircuitPrescription({ ...(prescription || {}), tags });
+}
+
+export function withCircuitDuration(prescription, seconds) {
+    return normalizeCircuitPrescription({ ...(prescription || {}), duration_seconds: seconds });
+}
+
+/** A planned duration as it is typed ("30m", "1h30m", "45s"), or "" without one. */
+export function formatPlannedDuration(seconds) {
+    const total = Math.round(Number(seconds) || 0);
+    if (total <= 0) return '';
+    return [[Math.floor(total / 3600), 'h'], [Math.floor((total % 3600) / 60), 'm'], [total % 60, 's']]
+        .filter(([amount]) => amount > 0)
+        .map(([amount, unit]) => `${amount}${unit}`)
+        .join('');
 }
 
 export function withRoundTags(prescription, roundIndex, tags) {

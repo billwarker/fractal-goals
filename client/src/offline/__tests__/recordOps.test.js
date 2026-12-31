@@ -69,6 +69,18 @@ describe('offline goal and note writes', () => {
         expect(sent[1].body.context_id).toBe(goal.id);
     });
 
+    it('sends a new goal\'s links and sequence with it, in one request', async () => {
+        const id = 'draft-goal';
+        const sequence = { goal_ids: ['old', id] };
+        const goal = await queueGoalCreate(outbox, ROOT, {
+            id, name: 'New', type: 'LongTermGoal', parent_id: ROOT, activity_ids: ['a1'], group_ids: ['g1'], sequence,
+        });
+        expect(goal.id).toBe(id);
+        await reconnect();
+        expect(sent).toHaveLength(1);
+        expect(sent[0].body).toMatchObject({ id, activity_ids: ['a1'], group_ids: ['g1'], sequence });
+    });
+
     it('edits carry what each field held, so the server can merge them', async () => {
         await queueGoalUpdate(outbox, queryClient, ROOT, 'g1', { name: 'A', track_activities: false });
         await queueGoalUpdate(outbox, queryClient, ROOT, 'g1', { name: 'B' });

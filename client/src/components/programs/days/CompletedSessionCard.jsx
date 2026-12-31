@@ -156,7 +156,7 @@ export default function CompletedSessionCard({
             <CircuitPrescriptionEditor
                 circuit={{ name: run.name }}
                 slots={slots}
-                value={{ rounds, notes: null }}
+                value={{ rounds, notes: null, duration_seconds: run.duration_seconds || null }}
                 onChange={noop}
                 idPrefix={`logged-${sessionId}-${run.id}`}
                 active={selected?.key === itemKey}

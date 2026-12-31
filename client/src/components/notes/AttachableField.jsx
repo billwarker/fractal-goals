@@ -13,7 +13,7 @@ export default function AttachableField({ draft, label, disabled = false, childr
         <div className={styles.attachableField} {...draft.dropProps}>
             <div className={styles.attachableRow}>
                 {children}
-                <AttachMenuButton draft={draft} disabled={disabled} placement="down" />
+                <AttachMenuButton draft={draft} disabled={disabled} />
             </div>
             <AttachmentDraftList draft={draft} disabled={disabled} compact label={label} />
             <AttachmentDraftNotice draft={draft} />
