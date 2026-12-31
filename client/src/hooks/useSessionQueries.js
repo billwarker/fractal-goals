@@ -81,6 +81,7 @@ export function useFlowtreeSessionMetrics(rootId, goalIds = [], options = {}) {
         },
         enabled: isReady,
         staleTime: 60 * 1000,
+        placeholderData: options.keepPrevious ? (previousData) => previousData : undefined,
     });
 }
 

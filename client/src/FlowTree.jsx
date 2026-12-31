@@ -19,7 +19,7 @@ import {
 import FlowTreeNode from './components/flowTree/FlowTreeNode';
 import LevelGuidesOverlay from './components/flowTree/LevelGuidesOverlay';
 import { flowTreeEdgeTypes as edgeTypes } from './components/flowTree/flowTreeEdges';
-import { ACTIVE_GOAL_WINDOW_DAYS } from './hooks/useFlowTreeMetrics';
+import { ACTIVE_GOAL_WINDOW_DAYS, buildGraphMetricsFromSummary } from './hooks/useFlowTreeMetrics';
 import useFlowTreeGraph from './components/flowTree/useFlowTreeGraph';
 import useIsMobile from './hooks/useIsMobile';
 import './FlowTree.css';
@@ -107,6 +107,8 @@ const FlowTree = React.forwardRef(({
     scopeTransitionKey = 0,
     layoutMode = 'tree',
     interactionLocked = false,
+    onMetricsScopeChange = null,
+    isMetricsFetching = false,
 }, ref) => {
     const [rfInstance, setRfInstance] = useState(null);
     const [isVisible, setIsVisible] = useState(false);
@@ -127,9 +129,16 @@ const FlowTree = React.forwardRef(({
         }
     }), []);
 
-    const { nodes: graphNodes, edges: graphEdges, metrics: graphMetrics, levelGuides = null } = useFlowTreeGraph({
+    const {
+        nodes: graphNodes,
+        edges: graphEdges,
+        metrics: graphMetrics,
+        metricsContext = null,
+        levelGuides = null,
+    } = useFlowTreeGraph({
         treeData, onNodeClick, onAddChild, selectedNodeId, viewSettings, evidenceGoalIds,
-        metricsSummary, activities, activityGroups, programs, allowedGoalIds, focusGoalIds, isMobile, layoutMode,
+        metricsSummary, activities, activityGroups, programs, allowedGoalIds, focusGoalIds,
+        isMobile, layoutMode, activeGoalWindowDays,
     });
     const [nodes, setNodes, onNodesChange] = useNodesState(graphNodes);
     // Read by setInitialViewport, so a node change (e.g. a sequence preview) refits without
@@ -374,9 +383,12 @@ const prefersReducedMotion = () => (
     const semanticZoomEnabled = viewSettings?.semanticZoom !== false;
     const hoverSpotlightEnabled = viewSettings?.hoverSpotlight !== false;
     const showLevelGuidesEnabled = viewSettings?.showLevelGuides !== false;
+    const showMetricsOverlay = Boolean(viewSettings?.showMetricsOverlay);
 
-    const lineageSpotlightIds = useMemo(() => {
-        if (!hoverSpotlightEnabled || !hoveredNodeId) return null;
+    const { lineageSpotlightIds, hoveredSubtreeIds } = useMemo(() => {
+        if (!hoverSpotlightEnabled || !hoveredNodeId) {
+            return { lineageSpotlightIds: null, hoveredSubtreeIds: null };
+        }
         const parentById = new Map();
         const childrenById = new Map();
         edges.forEach((edge) => {
@@ -386,24 +398,71 @@ const prefersReducedMotion = () => (
             childrenById.get(edge.source).push(edge.target);
         });
 
-        const spotlight = new Set([hoveredNodeId]);
+        const subtree = new Set([hoveredNodeId]);
+        const queue = [hoveredNodeId];
+        while (queue.length > 0) {
+            const current = queue.shift();
+            (childrenById.get(current) || []).forEach((childId) => {
+                if (!subtree.has(childId)) {
+                    subtree.add(childId);
+                    queue.push(childId);
+                }
+            });
+        }
+
+        const spotlight = new Set(subtree);
         let cursor = parentById.get(hoveredNodeId);
         while (cursor && !spotlight.has(cursor)) {
             spotlight.add(cursor);
             cursor = parentById.get(cursor);
         }
-        const queue = [hoveredNodeId];
-        while (queue.length > 0) {
-            const current = queue.shift();
-            (childrenById.get(current) || []).forEach((childId) => {
-                if (!spotlight.has(childId)) {
-                    spotlight.add(childId);
-                    queue.push(childId);
-                }
-            });
-        }
-        return spotlight;
+        return { lineageSpotlightIds: spotlight, hoveredSubtreeIds: subtree };
     }, [edges, hoverSpotlightEnabled, hoveredNodeId]);
+
+    useEffect(() => {
+        if (!onMetricsScopeChange) return undefined;
+        if (!showMetricsOverlay || !hoverSpotlightEnabled || !hoveredSubtreeIds) {
+            onMetricsScopeChange(null);
+            return undefined;
+        }
+        const ids = Array.from(hoveredSubtreeIds);
+        const timer = setTimeout(() => {
+            onMetricsScopeChange(ids);
+        }, 120);
+        return () => clearTimeout(timer);
+    }, [hoverSpotlightEnabled, hoveredSubtreeIds, onMetricsScopeChange, showMetricsOverlay]);
+
+    const hoveredGoalLabel = useMemo(() => {
+        if (!hoverSpotlightEnabled || !hoveredNodeId) return null;
+        return nodes.find((node) => node.id === hoveredNodeId)?.data?.label || null;
+    }, [hoverSpotlightEnabled, hoveredNodeId, nodes]);
+
+    const displayedMetrics = useMemo(() => {
+        if (!showMetricsOverlay) return null;
+        if (!hoveredSubtreeIds || !metricsContext) return graphMetrics;
+        return buildGraphMetricsFromSummary(
+            metricsContext.rawNodes,
+            hoveredSubtreeIds,
+            metricsContext.activeLineageIds,
+            metricsContext.inactiveNodeIds,
+            activities,
+            activityGroups,
+            programs,
+            metricsSummary,
+            metricsContext.childrenById,
+            activeGoalWindowDays
+        );
+    }, [
+        activeGoalWindowDays,
+        activities,
+        activityGroups,
+        graphMetrics,
+        hoveredSubtreeIds,
+        metricsContext,
+        metricsSummary,
+        programs,
+        showMetricsOverlay,
+    ]);
 
     const displayNodes = useMemo(() => {
         if (!lineageSpotlightIds) return nodes;
@@ -504,43 +563,51 @@ const prefersReducedMotion = () => (
                 />
             )}
 
-            {viewSettings.showMetricsOverlay && graphMetrics && (
-                <div className={`${styles.metricsOverlay} ${sidebarOpen ? styles.metricsOverlayVertical : ''}`}>
-                    <div className={styles.metricsRow}>
-                        <div className={styles.metricsRowTitle}>Goals</div>
-                        <div className={styles.metricItem} title="Total number of goals visible in this branch">Count: <span className={styles.metricValue}>{graphMetrics.row1.totalGoals}</span></div>
-                        <div className={styles.metricItem} title="Number of goals marked as completed">Completed: <span className={styles.metricValue}>{graphMetrics.row1.completedGoals} ({graphMetrics.row1.pctCompleted}%)</span></div>
-                        <div className={styles.metricItem} title="Number of goals that meet SMART criteria">SMART: <span className={styles.metricValue}>{graphMetrics.row1.smartGoals} ({graphMetrics.row1.pctSmart}%)</span></div>
-                    </div>
+            {viewSettings.showMetricsOverlay && displayedMetrics && (
+                <div className={`${styles.metricsOverlayWrapper} ${hoveredGoalLabel ? styles.metricsOverlaySpotlighted : ''}`}>
+                    {hoveredGoalLabel && (
+                        <div className={styles.metricsScopeBadge} title="Metrics dynamically scoped to the hovered goal and its visible descendants">
+                            <span className={styles.metricsScopeLabel}>Branch: {hoveredGoalLabel}</span>
+                            {isMetricsFetching && <span className={styles.metricsScopeSyncing} aria-label="Updating branch metrics" />}
+                        </div>
+                    )}
+                    <div className={`${styles.metricsOverlay} ${sidebarOpen ? styles.metricsOverlayVertical : ''}`}>
+                        <div className={styles.metricsRow}>
+                            <div className={styles.metricsRowTitle}>Goals</div>
+                            <div className={styles.metricItem} title="Total number of goals visible in this branch">Count: <span className={styles.metricValue}>{displayedMetrics.row1.totalGoals}</span></div>
+                            <div className={styles.metricItem} title="Number of goals marked as completed">Completed: <span className={styles.metricValue}>{displayedMetrics.row1.completedGoals} ({displayedMetrics.row1.pctCompleted}%)</span></div>
+                            <div className={styles.metricItem} title="Number of goals that meet SMART criteria">SMART: <span className={styles.metricValue}>{displayedMetrics.row1.smartGoals} ({displayedMetrics.row1.pctSmart}%)</span></div>
+                        </div>
 
-                    <div className={styles.metricsRow}>
-                        <div className={styles.metricsRowTitle}>Work Evidence</div>
-                        <div className={styles.metricItem} title="Number of completed sessions linked to this branch">Completed Sessions: <span className={styles.metricValue}>{graphMetrics.row2.completedSessionsCount}</span></div>
-                        <div className={styles.metricItem} title="Number of unique activity definitions mapped to this branch">Associated Activities: <span className={styles.metricValue}>{graphMetrics.row2.associatedActivitiesCount}</span></div>
-                        <div className={styles.metricItem} title="Number of exact activity instances completed">Completed Activity Instances: <span className={styles.metricValue}>{graphMetrics.row2.completedInstancesCount}</span></div>
-                        <div className={styles.metricItem} title="Total time tracked in associated sessions">Completed Session Time: <span className={styles.metricValue}>{graphMetrics.row2.totalSessionDuration}</span></div>
-                        <div className={styles.metricItem} title="Total time tracked in exact activity instances">Completed Activity Time: <span className={styles.metricValue}>{graphMetrics.row2.totalInstanceDuration}</span></div>
-                    </div>
+                        <div className={styles.metricsRow}>
+                            <div className={styles.metricsRowTitle}>Work Evidence</div>
+                            <div className={styles.metricItem} title="Number of completed sessions linked to this branch">Completed Sessions: <span className={styles.metricValue}>{displayedMetrics.row2.completedSessionsCount}</span></div>
+                            <div className={styles.metricItem} title="Number of unique activity definitions mapped to this branch">Associated Activities: <span className={styles.metricValue}>{displayedMetrics.row2.associatedActivitiesCount}</span></div>
+                            <div className={styles.metricItem} title="Number of exact activity instances completed">Completed Activity Instances: <span className={styles.metricValue}>{displayedMetrics.row2.completedInstancesCount}</span></div>
+                            <div className={styles.metricItem} title="Total time tracked in associated sessions">Completed Session Time: <span className={styles.metricValue}>{displayedMetrics.row2.totalSessionDuration}</span></div>
+                            <div className={styles.metricItem} title="Total time tracked in exact activity instances">Completed Activity Time: <span className={styles.metricValue}>{displayedMetrics.row2.totalInstanceDuration}</span></div>
+                        </div>
 
-                    <div className={styles.metricsRow}>
-                        <div className={styles.metricsRowTitle}>Pathways</div>
-                        <div className={styles.metricItem} title={`Root-to-leaf branches whose lineage has a completed activity instance in the last ${activeGoalWindowDays} days`}>Active Branches: <span className={styles.metricValue}>{graphMetrics.row3.activeBranchesCount}</span></div>
-                        <div className={styles.metricItem} title={`Root-to-leaf branches without any completed activity instance in the last ${activeGoalWindowDays} days`}>Inactive Branches: <span className={styles.metricValue}>{graphMetrics.row3.inactiveBranchesCount}</span></div>
-                    </div>
+                        <div className={styles.metricsRow}>
+                            <div className={styles.metricsRowTitle}>Pathways</div>
+                            <div className={styles.metricItem} title={`Root-to-leaf branches whose lineage has a completed activity instance in the last ${displayedMetrics.windowDays} days`}>Active Branches: <span className={styles.metricValue}>{displayedMetrics.row3.activeBranchesCount}</span></div>
+                            <div className={styles.metricItem} title={`Root-to-leaf branches without any completed activity instance in the last ${displayedMetrics.windowDays} days`}>Inactive Branches: <span className={styles.metricValue}>{displayedMetrics.row3.inactiveBranchesCount}</span></div>
+                        </div>
 
-                    <div className={styles.metricsRow}>
-                        <div className={styles.metricsRowTitle}>Momentum (7D)</div>
-                        <div className={styles.metricItem} title="Sessions completed within the last 7 days">Sessions: <span className={styles.metricValue}>{graphMetrics.row4.recentSessionsCount}</span></div>
-                        <div className={styles.metricItem} title="Activities completed within the last 7 days">Activities: <span className={styles.metricValue}>{graphMetrics.row4.recentInstancesCount}</span></div>
-                        <div className={styles.metricItem} title="Total session time logged in the last 7 days">Time Spent: <span className={styles.metricValue}>{graphMetrics.row4.recentSessionDuration}</span></div>
-                        <div className={styles.metricItem} title="Number of goals marked complete in the last 7 days">Goals Hit: <span className={styles.metricValue}>{graphMetrics.row4.recentCompletedGoalsCount}</span></div>
-                    </div>
+                        <div className={styles.metricsRow}>
+                            <div className={styles.metricsRowTitle}>Momentum ({displayedMetrics.windowDays}D)</div>
+                            <div className={styles.metricItem} title={`Sessions completed within the last ${displayedMetrics.windowDays} days`}>Sessions: <span className={styles.metricValue}>{displayedMetrics.row4.recentSessionsCount}</span></div>
+                            <div className={styles.metricItem} title={`Activities completed within the last ${displayedMetrics.windowDays} days`}>Activities: <span className={styles.metricValue}>{displayedMetrics.row4.recentInstancesCount}</span></div>
+                            <div className={styles.metricItem} title={`Total session time logged in the last ${displayedMetrics.windowDays} days`}>Time Spent: <span className={styles.metricValue}>{displayedMetrics.row4.recentSessionDuration}</span></div>
+                            <div className={styles.metricItem} title={`Number of goals marked complete in the last ${displayedMetrics.windowDays} days`}>Goals Hit: <span className={styles.metricValue}>{displayedMetrics.row4.recentCompletedGoalsCount}</span></div>
+                        </div>
 
-                    <div className={styles.metricsRow}>
-                        <div className={styles.metricsRowTitle}>Program Alignment</div>
-                        <div className={styles.metricItem} title="Visible goals currently scheduled in an active program">Scheduled Goals: <span className={styles.metricValue}>{graphMetrics.row5.goalsInActiveProgramCount}</span></div>
-                        <div className={styles.metricItem} title="Completed sessions that belong to a program day">Program Sessions: <span className={styles.metricValue}>{graphMetrics.row5.programSessionsCount}</span></div>
-                        <div className={styles.metricItem} title="Percentage of recent tracking (7D) done through active programs">Focus Efficiency: <span className={styles.metricValue}>{graphMetrics.row5.programFocusEfficiency}%</span></div>
+                        <div className={styles.metricsRow}>
+                            <div className={styles.metricsRowTitle}>Program Alignment</div>
+                            <div className={styles.metricItem} title="Visible goals currently covered by an active program">Scheduled Goals: <span className={styles.metricValue}>{displayedMetrics.row5.goalsInActiveProgramCount}</span></div>
+                            <div className={styles.metricItem} title="Completed sessions that belong to a program day">Program Sessions: <span className={styles.metricValue}>{displayedMetrics.row5.programSessionsCount}</span></div>
+                            <div className={styles.metricItem} title={`Percentage of recent tracking (${displayedMetrics.windowDays}D) done through active programs`}>Focus Efficiency: <span className={styles.metricValue}>{displayedMetrics.row5.programFocusEfficiency}%</span></div>
+                        </div>
                     </div>
                 </div>
             )}

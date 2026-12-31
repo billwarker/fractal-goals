@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     ACTIVE_GOAL_WINDOW_DAYS,
+    buildGraphMetricsFromSummary,
     deriveEvidenceGoalIds,
     getActiveLineageIds,
     isRecentCompletedActivityInstance,
@@ -121,5 +122,63 @@ describe('useFlowTreeMetrics activity evidence helpers', () => {
         expect(normalizeActiveGoalWindowDays(0)).toBe(1);
         expect(normalizeActiveGoalWindowDays(365)).toBe(90);
         expect(normalizeActiveGoalWindowDays('14')).toBe(14);
+    });
+
+    it('accurately scopes metrics to a subtree, expands program descendants, and honors windowDays', () => {
+        const recentIso = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString();
+        const rawNodes = [
+            { id: 'root', data: { completed: false, isSmart: true, goal: { attributes: {} } } },
+            {
+                id: 'branch-a',
+                data: {
+                    completed: false,
+                    isSmart: true,
+                    completed_at: recentIso, // stale completed_at on an uncompleted goal must not count
+                    goal: { attributes: { associated_activity_group_ids: ['group-multi'] } },
+                },
+            },
+            {
+                id: 'leaf-a1',
+                data: {
+                    completed: true,
+                    isSmart: false,
+                    completed_at: recentIso,
+                    goal: { attributes: {} },
+                },
+            },
+            { id: 'branch-b', data: { completed: true, isSmart: true, completed_at: recentIso, goal: { attributes: {} } } },
+        ];
+        const childrenById = new Map([
+            ['root', ['branch-a', 'branch-b']],
+            ['branch-a', ['leaf-a1']],
+            ['leaf-a1', []],
+            ['branch-b', []],
+        ]);
+        const metrics = buildGraphMetricsFromSummary(
+            rawNodes,
+            new Set(['branch-a', 'leaf-a1']),
+            new Set(['root', 'branch-a', 'leaf-a1']),
+            new Set(['branch-b']),
+            [{ id: 'act-1', group_id: 'group-multi', associated_goal_ids: [] }],
+            [{ id: 'group-multi', associated_goal_ids: [] }],
+            [{ id: 'prog-1', is_active: true, goal_ids: ['branch-a'] }],
+            { window_days: 14, total_instance_duration_seconds: 45 },
+            childrenById,
+            14
+        );
+
+        expect(metrics.windowDays).toBe(14);
+        expect(metrics.row1).toEqual({
+            totalGoals: 2,
+            completedGoals: 1,
+            pctCompleted: 50,
+            smartGoals: 1,
+            pctSmart: 50,
+        });
+        expect(metrics.row2.associatedActivitiesCount).toBe(1);
+        expect(metrics.row2.totalInstanceDuration).toBe('<1m');
+        expect(metrics.row3).toEqual({ activeBranchesCount: 1, inactiveBranchesCount: 0 });
+        expect(metrics.row4.recentCompletedGoalsCount).toBe(1);
+        expect(metrics.row5.goalsInActiveProgramCount).toBe(2);
     });
 });

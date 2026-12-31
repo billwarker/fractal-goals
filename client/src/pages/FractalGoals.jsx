@@ -197,26 +197,52 @@ function FractalGoals() {
     }, [evidenceGoalIds, flowtreeMaps, viewSettings.hideInactiveGoals]);
     const visibleGoalIds = useMemo(() => {
         if (!fractalData) return [];
-        const filterHiddenInactive = (ids) => (
-            hiddenInactiveGoalIds ? ids.filter((id) => !hiddenInactiveGoalIds.has(id)) : ids
-        );
-        const scopedIds = programScopeGoalIds || new Set(flowtreeMaps.nodeById.keys());
+        const allowedIds = programScopeGoalIds;
         const selectedLineageIds = sequencingScopeIds
             || (selectedNodeId ? getLineagePath(fractalData, selectedNodeId) : null);
-        const ids = Array.from(scopedIds).filter((id) => (
-            (!selectedLineageIds || selectedLineageIds.has(id))
-            && (!viewSettings.hideCompletedGoals || !(
-                flowtreeMaps.nodeById.get(id)?.attributes?.completed
-                || flowtreeMaps.nodeById.get(id)?.completed
-            ))
-        ));
-        return filterHiddenInactive(ids);
-    }, [flowtreeMaps, fractalData, hiddenInactiveGoalIds, programScopeGoalIds, selectedNodeId, sequencingScopeIds,
-        viewSettings.hideCompletedGoals]);
-    const { data: flowtreeMetricsSummary } = useFlowtreeSessionMetrics(
+        const activeLineageIds = new Set();
+        if (hiddenInactiveGoalIds && evidenceGoalIds) {
+            evidenceGoalIds.forEach((goalId) => {
+                let current = goalId;
+                while (current) {
+                    const node = flowtreeMaps.nodeById.get(current);
+                    if (node?.paused || node?.attributes?.paused) break;
+                    activeLineageIds.add(current);
+                    current = flowtreeMaps.parentById.get(current) || null;
+                }
+            });
+        }
+        const visible = [];
+        const visited = new Set();
+        const walk = (node) => {
+            if (!node) return;
+            const id = getGoalNodeId(node);
+            const key = id == null ? null : String(id);
+            if (!key || visited.has(key)) return;
+            if (allowedIds && !allowedIds.has(key)) return;
+            if (selectedLineageIds && !selectedLineageIds.has(key)) return;
+            if (viewSettings.hideCompletedGoals && Boolean(node.attributes?.completed || node.completed)) return;
+            if (hiddenInactiveGoalIds?.has(key) && !activeLineageIds.has(key)) return;
+            visited.add(key);
+            visible.push(key);
+            const children = Array.isArray(node.children) ? node.children : [];
+            children.forEach(walk);
+        };
+        walk(fractalData);
+        return visible;
+    }, [evidenceGoalIds, flowtreeMaps, fractalData, hiddenInactiveGoalIds, programScopeGoalIds,
+        selectedNodeId, sequencingScopeIds, viewSettings.hideCompletedGoals]);
+    const [hoveredMetricGoalIds, setHoveredMetricGoalIds] = useState(null);
+    const activeMetricGoalIds = hoveredMetricGoalIds && viewSettings.hoverSpotlight !== false
+        ? hoveredMetricGoalIds
+        : visibleGoalIds;
+    const {
+        data: flowtreeMetricsSummary,
+        isFetching: isFlowtreeMetricsFetching,
+    } = useFlowtreeSessionMetrics(
         rootId,
-        visibleGoalIds,
-        { enabled: viewSettings.showMetricsOverlay, days: activeGoalWindowDays }
+        activeMetricGoalIds,
+        { enabled: viewSettings.showMetricsOverlay, days: activeGoalWindowDays, keepPrevious: true }
     );
     const typeToZoomCandidates = useMemo(() => (
         getVisibleGoalSearchCandidates(fractalData, {
@@ -910,6 +936,8 @@ function FractalGoals() {
                                 treeData={flowTreeData}
                                 evidenceGoalIds={evidenceGoalIds}
                                 metricsSummary={flowtreeMetricsSummary}
+                                isMetricsFetching={isFlowtreeMetricsFetching}
+                                onMetricsScopeChange={setHoveredMetricGoalIds}
                                 activeGoalWindowDays={activeGoalWindowDays}
                                 activities={activities}
                                 activityGroups={activityGroups}

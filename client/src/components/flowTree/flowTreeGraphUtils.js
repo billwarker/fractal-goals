@@ -242,6 +242,7 @@ export const buildGraphPresentation = ({
     focusGoalIds = null,
     isMobile,
     layoutMode = 'tree',
+    activeGoalWindowDays = null,
     getSortChildrenBy = null,
     structure = null,
     geometry = null,
@@ -451,7 +452,8 @@ export const buildGraphPresentation = ({
         activityGroups,
         programs || [],
         metricsSummary,
-        treeMaps.childrenById
+        treeMaps.childrenById,
+        activeGoalWindowDays
     );
 
     const sequenceArrows = layoutMode !== 'hierarchy' ? sequenceEdges.flatMap((edge) => {
@@ -481,6 +483,13 @@ export const buildGraphPresentation = ({
         nodes,
         edges: [...baseEdges, ...sequenceArrows],
         metrics,
+        metricsContext: {
+            rawNodes,
+            visibleNodeIds,
+            activeLineageIds,
+            inactiveNodeIds,
+            childrenById: treeMaps.childrenById,
+        },
         radialRings: layoutMode === 'radial' ? (layout.radialRings || []) : [],
         levelGuides: layout.levelGuides || null,
     };

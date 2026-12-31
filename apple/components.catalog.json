@@ -5777,7 +5777,7 @@
         "contexts/TimezoneContext",
         "goals/GoalDueText"
       ],
-      "webHash": "3c144632bc11168a",
+      "webHash": "623af624c2a75555",
       "native": "FractalUI/Goals/GoalsTreeView.swift#FlowTreeNode",
       "status": "partial",
       "verified": {
@@ -5787,8 +5787,8 @@
         "date": "2026-11-30"
       },
       "stateSummary": {
-        "total": 39,
-        "uncovered": 34
+        "total": 40,
+        "uncovered": 35
       },
       "enhancements": [],
       "deviations": [],
@@ -16514,7 +16514,7 @@
         "modals/AlertModal",
         "surface/PageSurface"
       ],
-      "webHash": "d7b3685c6318639d",
+      "webHash": "bcc518c200eb5406",
       "native": "FractalUI/Goals/GoalsView.swift#GoalsView",
       "status": "partial",
       "recipes": [
@@ -16527,8 +16527,8 @@
         "date": "2026-11-30"
       },
       "stateSummary": {
-        "total": 11,
-        "uncovered": 6
+        "total": 12,
+        "uncovered": 7
       },
       "enhancements": [],
       "deviations": [],
