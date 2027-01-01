@@ -234,3 +234,59 @@ export function deriveReplaySessionMetricsAt(metricsSummary, currentTimeMs, wind
         recentEvidenceGoalIds,
     };
 }
+
+/**
+ * Roll up per-goal activity seconds and last_activity_at at a replay timestamp so
+ * sibling time splits and effort heatmaps animate live during Growth Replay.
+ */
+export function deriveReplayGoalTimeStatsAt(
+    metricsSummary,
+    currentTimeMs,
+    { windowDays = 7, allTime = false, parentById = new Map() } = {}
+) {
+    if (!metricsSummary || !Array.isArray(metricsSummary.instance_events)) {
+        return null;
+    }
+
+    const safeWindowDays = Math.max(1, Number(windowDays) || Number(metricsSummary.window_days) || 7);
+    const cutoffMs = allTime ? -Infinity : currentTimeMs - (safeWindowDays * 24 * 60 * 60 * 1000);
+    const secondsByGoal = new Map();
+    const lastActivityByGoal = new Map();
+
+    const instanceEvents = metricsSummary.instance_events;
+    for (let i = 0; i < instanceEvents.length; i += 1) {
+        const [ts, dur, goalIds] = instanceEvents[i];
+        if (ts > currentTimeMs) break;
+        if (ts < cutoffMs || !Array.isArray(goalIds)) continue;
+
+        const reached = new Set();
+        for (let j = 0; j < goalIds.length; j += 1) {
+            let cursor = String(goalIds[j]);
+            while (cursor && !reached.has(cursor)) {
+                reached.add(cursor);
+                cursor = parentById?.get ? (parentById.get(cursor) || null) : null;
+            }
+        }
+
+        const duration = Number(dur) || 0;
+        reached.forEach((goalId) => {
+            secondsByGoal.set(goalId, (secondsByGoal.get(goalId) || 0) + duration);
+            const prevTs = lastActivityByGoal.get(goalId) || 0;
+            if (ts > prevTs) lastActivityByGoal.set(goalId, ts);
+        });
+    }
+
+    const goals = {};
+    secondsByGoal.forEach((seconds, goalId) => {
+        const lastTs = lastActivityByGoal.get(goalId);
+        goals[goalId] = {
+            seconds,
+            last_activity_at: lastTs ? new Date(lastTs).toISOString() : null,
+        };
+    });
+
+    return {
+        window_days: allTime ? null : safeWindowDays,
+        goals,
+    };
+}

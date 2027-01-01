@@ -239,7 +239,21 @@ export default function FlowTreeOptionsPane({
                 checked={viewSettings.showTimeSplit !== false}
                 onChange={onToggleViewSetting('showTimeSplit')}
             />
-            {viewSettings.showTimeSplit !== false && (
+            <Checkbox
+                className={checkClassName}
+                label={(
+                    <span
+                        className="flowtree-heatmap-option-label"
+                        title="Colour branches on a cold-to-hot ramp based on their sibling time split."
+                    >
+                        <span>Time split heatmap</span>
+                        <span className="flowtree-heatmap-swatch" aria-hidden="true" />
+                    </span>
+                )}
+                checked={viewSettings.showEffortHeatmap !== false}
+                onChange={onToggleViewSetting('showEffortHeatmap')}
+            />
+            {(viewSettings.showTimeSplit !== false || viewSettings.showEffortHeatmap !== false) && (
                 <Checkbox
                     className={checkClassName}
                     label="Time split over all time"

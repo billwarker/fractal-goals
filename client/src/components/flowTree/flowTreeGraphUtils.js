@@ -13,7 +13,7 @@ import {
 import { isSMART } from '../../utils/smartHelpers';
 import { buildTreeMaps, getLineagePath, sortChildren } from './flowTreeTreeUtils';
 import { buildSequenceEdges, getSequenceBadgeBox, getTreeIconCenter } from './flowTreeSequenceEdges';
-import { siblingShares } from './flowTreeTimeStats';
+import { getEffortHeatColor, siblingShares } from './flowTreeTimeStats';
 import { orderSequencedSiblings } from '../../utils/goalSequenceOrder';
 
 export { buildSequenceEdges, getSequenceBadgeBox, orderSequencedSiblings };
@@ -29,6 +29,7 @@ export const DEFAULT_VIEW_SETTINGS = {
     showLevelGuides: true,
     showTimeSplit: true,
     timeSplitAllTime: false,
+    showEffortHeatmap: true,
 };
 
 export const convertTreeToFlow = (
@@ -386,34 +387,63 @@ export const buildGraphPresentation = ({
             }
         }
 
+        const targetNodeData = layoutedNodeById.get(targetId)?.data;
+        const sourceNodeData = layoutedNodeById.get(sourceId)?.data;
         const timeShare = timeShares?.[edge.id]
             ? {
                 ...timeShares[edge.id],
                 childName: goalName(targetId),
                 parentName: goalName(sourceId),
+                childGoal: targetNodeData ? {
+                    goal: targetNodeData.goal || targetNodeData.type,
+                    completed: Boolean(targetNodeData.completed),
+                    isSmart: Boolean(targetNodeData.isSmart),
+                } : null,
+                parentGoal: sourceNodeData ? {
+                    goal: sourceNodeData.goal || sourceNodeData.type,
+                    completed: Boolean(sourceNodeData.completed),
+                    isSmart: Boolean(sourceNodeData.isSmart),
+                } : null,
                 windowDays: timeStats.window_days ?? null,
             }
             : null;
+        const isHeatmapActive = Boolean(normalizedSettings.showEffortHeatmap !== false && timeShare);
+        if (isHeatmapActive && !shouldFadeEdge) {
+            const shareVal = timeShare.share;
+            const heatColor = getEffortHeatColor(shareVal);
+            style.stroke = heatColor;
+            style.opacity = shareVal != null && shareVal > 0 ? 0.92 : 0.42;
+            style.strokeWidth = shareVal != null && shareVal >= 0.5 ? 2.25 : (shareVal != null && shareVal > 0 ? 1.85 : 1.3);
+            style['--active-branch-highlight-color'] = heatColor;
+        }
+
+        const nextEdgeClassName = [
+            nextClassName,
+            isHeatmapActive && !shouldFadeEdge && timeShare.share != null && timeShare.share >= 0.45 ? 'effort-heatmap-hot' : '',
+        ].filter(Boolean).join(' ');
+
+        const effectiveTimeShare = normalizedSettings.showTimeSplit === false ? null : timeShare;
         const baseEdge = {
             ...edge,
             type: usesTreeCenterEdges ? 'treeCenter' : 'hierarchyStep',
-            className: nextClassName,
+            className: nextEdgeClassName,
             style,
             data: usesTreeCenterEdges
                 ? {
                     ...(edge.data || {}),
-                    timeShare,
+                    timeShare: effectiveTimeShare,
                     sourceCenter,
                     targetCenter,
                     radialCurve,
                 }
-                : { ...(edge.data || {}), timeShare },
+                : { ...(edge.data || {}), timeShare: effectiveTimeShare },
         };
 
         if (layoutMode === 'hierarchy' || !isActiveBranchEdge || shouldFadeEdge) {
             return [baseEdge];
         }
 
+        const flowStrokeColor = isHeatmapActive ? style.stroke : activeBranchColor;
         return [
             baseEdge,
             {
@@ -422,12 +452,12 @@ export const buildGraphPresentation = ({
                 type: 'treeCenter',
                 className: 'active-branch-flow-edge journey-edge journey-edge-to-root',
                 style: {
-                    stroke: activeBranchColor,
+                    stroke: flowStrokeColor,
                     strokeWidth: 2,
                     strokeDasharray: '7 15',
                     opacity: 0.58,
                     pointerEvents: 'none',
-                    '--active-branch-highlight-color': activeBranchColor,
+                    '--active-branch-highlight-color': flowStrokeColor,
                 },
                 data: {
                     ...(edge.data || {}),

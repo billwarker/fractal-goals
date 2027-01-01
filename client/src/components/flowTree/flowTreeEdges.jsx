@@ -24,7 +24,7 @@ function junctionPoint(path, targetX, targetY) {
  * junction with the parent's trunk in the hierarchy). The point and its number open the edge details; the
  * edge itself takes no pointer.
  */
-function ShareLabel({ id, timeShare, x, y, placement, color }) {
+function ShareLabel({ id, timeShare, x, y, placement, color, opacity }) {
     const stats = useContext(FlowTreeEdgeStatsContext);
     if (!stats?.showLabels || !showsShareLabel(timeShare)) return null;
     const anchor = (event) => {
@@ -40,6 +40,7 @@ function ShareLabel({ id, timeShare, x, y, placement, color }) {
                     transform: `translate(-50%, -50%) translate(${x}px, ${y}px)`,
                     // The dot takes its edge's colour (plain, completed or the active branch).
                     ...(color ? { '--flowtree-share-point': color } : {}),
+                    ...(opacity != null ? { opacity } : {}),
                 }}
                 aria-label={`Time split for ${timeShare.childName}: ${formatShare(timeShare.share)} of ${timeShare.parentName}'s activity time`}
                 onMouseEnter={(event) => stats.show(id, anchor(event))}
@@ -85,8 +86,15 @@ function TreeCenterEdge({ id, data, style, className }) {
                 interactionWidth={0}
             />
             {data?.timeShare && (
-                <ShareLabel id={id} timeShare={data.timeShare} placement={target.x < source.x ? 'left' : 'right'}
-                    color={style?.stroke} x={shareX} y={shareY} />
+                <ShareLabel
+                    id={id}
+                    timeShare={data.timeShare}
+                    placement={target.x < source.x ? 'left' : 'right'}
+                    color={style?.stroke}
+                    opacity={className?.includes('flowtree-spotlight-edge-dimmed') ? 0.12 : style?.opacity}
+                    x={shareX}
+                    y={shareY}
+                />
             )}
         </>
     );
@@ -100,8 +108,15 @@ function HierarchyStepEdge({ id, data, style, className, sourceX, sourceY, targe
         <>
             <BaseEdge path={path} style={style} className={className} interactionWidth={0} />
             {data?.timeShare && (
-                <ShareLabel id={id} timeShare={data.timeShare} placement="junction" color={style?.stroke}
-                    x={junction.x} y={junction.y} />
+                <ShareLabel
+                    id={id}
+                    timeShare={data.timeShare}
+                    placement="junction"
+                    color={style?.stroke}
+                    opacity={className?.includes('flowtree-spotlight-edge-dimmed') ? 0.12 : style?.opacity}
+                    x={junction.x}
+                    y={junction.y}
+                />
             )}
         </>
     );

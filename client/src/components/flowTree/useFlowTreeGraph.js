@@ -42,12 +42,14 @@ export default function useFlowTreeGraph({
         hideCompletedGoals: Boolean(viewSettings?.hideCompletedGoals),
         showTimeSplit: viewSettings?.showTimeSplit !== false,
         timeSplitAllTime: Boolean(viewSettings?.timeSplitAllTime),
+        showEffortHeatmap: viewSettings?.showEffortHeatmap !== false,
     }), [
         viewSettings?.fadeInactiveBranches,
         viewSettings?.hideInactiveGoals,
         viewSettings?.hideCompletedGoals,
         viewSettings?.showTimeSplit,
         viewSettings?.timeSplitAllTime,
+        viewSettings?.showEffortHeatmap,
     ]);
 
     const structure = useMemo(() => prepareGraphPresentation({

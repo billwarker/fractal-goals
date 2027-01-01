@@ -76,3 +76,37 @@ export function edgeStatsLines({ childName, parentName, seconds, share, lastActi
         last: lastActivityAt ? `Last activity ${formatLastActivity(lastActivityAt, nowMs)}` : 'No activity yet',
     };
 }
+
+const HEATMAP_STOPS = [
+    { t: 0.0, rgb: [59, 130, 246] },   // cool cobalt blue
+    { t: 0.25, rgb: [6, 182, 212] },   // cyan / teal
+    { t: 0.55, rgb: [245, 158, 11] },  // warm amber
+    { t: 0.8, rgb: [249, 115, 22] },   // hot orange
+    { t: 1.0, rgb: [239, 68, 68] },    // blazing coral-red
+];
+
+const HEATMAP_COLD_DORMANT = '#3b5578';
+
+/**
+ * Map a sibling time share (0..1, or null for dormant) to a thermal hot-cold stroke colour.
+ */
+export function getEffortHeatColor(share) {
+    if (share == null || !Number.isFinite(share) || share <= 0) {
+        return HEATMAP_COLD_DORMANT;
+    }
+    const clamped = Math.max(0, Math.min(1, share));
+    for (let i = 0; i < HEATMAP_STOPS.length - 1; i += 1) {
+        const left = HEATMAP_STOPS[i];
+        const right = HEATMAP_STOPS[i + 1];
+        if (clamped <= right.t) {
+            const span = Math.max(right.t - left.t, 1e-6);
+            const f = (clamped - left.t) / span;
+            const r = Math.round(left.rgb[0] + ((right.rgb[0] - left.rgb[0]) * f));
+            const g = Math.round(left.rgb[1] + ((right.rgb[1] - left.rgb[1]) * f));
+            const b = Math.round(left.rgb[2] + ((right.rgb[2] - left.rgb[2]) * f));
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+    }
+    const last = HEATMAP_STOPS[HEATMAP_STOPS.length - 1].rgb;
+    return `rgb(${last[0]}, ${last[1]}, ${last[2]})`;
+}

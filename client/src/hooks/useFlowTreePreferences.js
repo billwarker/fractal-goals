@@ -24,6 +24,7 @@ const DEFAULT_VIEW_SETTINGS = Object.freeze({
     // Each edge's share of its siblings' activity time (planning/inheritance-and-flowtree-time-2026-12.md).
     showTimeSplit: true,
     timeSplitAllTime: false,
+    showEffortHeatmap: true,
 });
 
 function normalizeStoredPreferences(rawValue) {

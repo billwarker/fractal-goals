@@ -398,7 +398,7 @@
     "createSession/StepHeader": 3,
     "createSession/TemplatePicker": 10,
     "flowTree/FlowTreeNode": 34,
-    "flowTree/FlowTreeOptionsPane": 2,
+    "flowTree/FlowTreeOptionsPane": 3,
     "flowTree/FlowTreeReplayBar": 1,
     "flowTree/flowTreeEdges": 2,
     "goalCharts/AddGoalChartMenu": 4,

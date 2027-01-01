@@ -264,11 +264,16 @@ function FractalGoals() {
     const activeMetricGoalIds = !isReplayActive && hoveredMetricGoalIds && viewSettings.hoverSpotlight !== false
         ? hoveredMetricGoalIds
         : visibleGoalIds;
+    const needsReplayTimeline = isReplayActive && (
+        viewSettings.showMetricsOverlay
+        || viewSettings.showTimeSplit !== false
+        || viewSettings.showEffortHeatmap !== false
+    );
     const { data: flowtreeMetricsSummary } = useFlowtreeSessionMetrics(
         rootId,
         activeMetricGoalIds,
         {
-            enabled: viewSettings.showMetricsOverlay,
+            enabled: viewSettings.showMetricsOverlay || needsReplayTimeline,
             days: activeGoalWindowDays,
             keepPrevious: true,
             includeTimeline: isReplayActive,
@@ -278,7 +283,7 @@ function FractalGoals() {
     const { data: goalTimeStats = null } = useGoalTimeStats(
         rootId,
         viewSettings.timeSplitAllTime ? null : activeGoalWindowDays,
-        { enabled: viewSettings.showTimeSplit !== false },
+        { enabled: viewSettings.showTimeSplit !== false || viewSettings.showEffortHeatmap !== false },
     );
     const typeToZoomCandidates = useMemo(() => (
         getVisibleGoalSearchCandidates(fractalData, {

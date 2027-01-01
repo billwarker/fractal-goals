@@ -1,9 +1,34 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 
+import GoalIcon from '../atoms/GoalIcon';
 import BodyPortal from '../layout/BodyPortal';
-import { edgeStatsLines } from './flowTreeTimeStats';
+import { useGoalLevels } from '../../contexts/GoalLevelsContext';
+import { edgeStatsLines, formatShare } from './flowTreeTimeStats';
 
 const GUTTER = 8;
+
+function EdgeGoalIcon({ goalInfo, size = 14, className = '' }) {
+    const { getGoalIcon, getGoalColor, getGoalSecondaryColor, getCompletionColor } = useGoalLevels();
+    if (!goalInfo?.goal) return null;
+    const isCompleted = Boolean(goalInfo.completed);
+    const shape = getGoalIcon(goalInfo.goal);
+    const color = isCompleted ? getCompletionColor() : getGoalColor(goalInfo.goal);
+    const secondaryColor = isCompleted
+        ? getGoalSecondaryColor('Completed')
+        : getGoalSecondaryColor(goalInfo.goal);
+
+    return (
+        <span className={className} aria-hidden="true">
+            <GoalIcon
+                shape={shape}
+                color={color}
+                secondaryColor={secondaryColor}
+                isSmart={Boolean(goalInfo.isSmart)}
+                size={size}
+            />
+        </span>
+    );
+}
 
 /**
  * An edge's details: the child's activity time, its share of its siblings' and its last activity. Shown at
@@ -46,6 +71,8 @@ export default function FlowTreeEdgeStats({ timeShare, anchor, pinned, onClose }
 
     if (!timeShare || !anchor) return null;
     const lines = edgeStatsLines(timeShare);
+    const period = timeShare.windowDays ? `in the last ${timeShare.windowDays} days` : 'all time';
+
     return (
         <BodyPortal>
             <div
@@ -55,9 +82,28 @@ export default function FlowTreeEdgeStats({ timeShare, anchor, pinned, onClose }
                 aria-label={`${lines.title} activity time`}
                 data-parity-surface="dropdown"
             >
-                <div className="flowtree-edge-stats-title">{lines.title}</div>
+                <div className="flowtree-edge-stats-title">
+                    <EdgeGoalIcon goalInfo={timeShare.childGoal} size={14} className="flowtree-edge-stats-title-icon" />
+                    <span>{lines.title}</span>
+                </div>
                 <div>{lines.time}</div>
-                <div>{lines.share}</div>
+                <div>
+                    {timeShare.parentGoal ? (
+                        timeShare.share == null ? (
+                            <>
+                                No activity under{' '}
+                                <EdgeGoalIcon goalInfo={timeShare.parentGoal} size={12} className="flowtree-edge-stats-inline-icon" />
+                                {timeShare.parentName} {period}
+                            </>
+                        ) : (
+                            <>
+                                {formatShare(timeShare.share)} of{' '}
+                                <EdgeGoalIcon goalInfo={timeShare.parentGoal} size={12} className="flowtree-edge-stats-inline-icon" />
+                                {timeShare.parentName}&apos;s branch
+                            </>
+                        )
+                    ) : lines.share}
+                </div>
                 <div className="flowtree-edge-stats-muted">{lines.last}</div>
             </div>
         </BodyPortal>

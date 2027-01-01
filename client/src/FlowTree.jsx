@@ -24,9 +24,11 @@ import FlowTreeEdgeStats from './components/flowTree/FlowTreeEdgeStats';
 import useFlowTreeEdgeStats from './components/flowTree/useFlowTreeEdgeStats';
 import {
     buildReplayTimeline,
+    deriveReplayGoalTimeStatsAt,
     deriveReplaySessionMetricsAt,
     progressToReplayTime,
 } from './components/flowTree/flowTreeReplay';
+import { getEffortHeatColor, siblingShares } from './components/flowTree/flowTreeTimeStats';
 import {
     ACTIVE_GOAL_WINDOW_DAYS,
     buildGraphMetricsFromSummary,
@@ -167,7 +169,7 @@ const FlowTree = React.forwardRef(({
         treeData, onNodeClick, onAddChild, selectedNodeId, viewSettings, evidenceGoalIds,
         metricsSummary, activities, activityGroups, programs, allowedGoalIds, focusGoalIds,
         deleteWarningGoalIds, isMobile, layoutMode, activeGoalWindowDays,
-        timeStats: viewSettings.showTimeSplit === false ? null : timeStats,
+        timeStats: (viewSettings.showTimeSplit === false && viewSettings.showEffortHeatmap === false) ? null : timeStats,
     });
     const [nodes, setNodes, onNodesChange] = useNodesState(graphNodes);
     // Read by setInitialViewport, so a node change (e.g. a sequence preview) refits without
@@ -679,10 +681,48 @@ const prefersReducedMotion = () => (
         });
     }, [hoveredNodeId, lineageSpotlightIds, nodes, replaySnapshot]);
 
+    const showTimeSplitEnabled = viewSettings?.showTimeSplit !== false;
+    const showEffortHeatmapEnabled = viewSettings?.showEffortHeatmap !== false;
+    const timeSplitAllTime = Boolean(viewSettings?.timeSplitAllTime);
+
+    const replayTimeShares = useMemo(() => {
+        if (!isReplayActive || !replaySnapshot || replayCurrentTime == null || !metricsContext) return null;
+        if (!showTimeSplitEnabled && !showEffortHeatmapEnabled) return null;
+        const replayGoalStats = deriveReplayGoalTimeStatsAt(metricsSummary, replayCurrentTime, {
+            windowDays: activeGoalWindowDays,
+            allTime: timeSplitAllTime,
+            parentById: metricsContext.parentById,
+        });
+        if (!replayGoalStats) return null;
+        const visibleChildrenByParent = new Map();
+        metricsContext.childrenById.forEach((childIds, parentId) => {
+            if (!replaySnapshot.visibleIds.has(parentId)) return;
+            const visibleChildren = childIds.filter((id) => replaySnapshot.visibleIds.has(id));
+            if (visibleChildren.length > 0) {
+                visibleChildrenByParent.set(parentId, visibleChildren);
+            }
+        });
+        return {
+            windowDays: replayGoalStats.window_days,
+            shares: siblingShares(visibleChildrenByParent, replayGoalStats.goals),
+        };
+    }, [
+        activeGoalWindowDays,
+        isReplayActive,
+        metricsContext,
+        metricsSummary,
+        replayCurrentTime,
+        replaySnapshot,
+        showEffortHeatmapEnabled,
+        showTimeSplitEnabled,
+        timeSplitAllTime,
+    ]);
+
     const displayEdges = useMemo(() => {
         return edges.map((edge) => {
             const classes = [edge.className];
             let nextStyle = edge.style;
+            let nextData = edge.data;
 
             if (replaySnapshot) {
                 if (edge.data?.overlay) {
@@ -691,13 +731,45 @@ const prefersReducedMotion = () => (
                     const isVis = replaySnapshot.visibleIds.has(edge.source)
                         && replaySnapshot.visibleIds.has(edge.target);
                     classes.push(isVis ? 'flowtree-replay-visible' : 'flowtree-replay-hidden');
-                    if (isVis && !edge.data?.sequence) {
+                    if (!isVis) {
+                        if (edge.data?.timeShare) {
+                            nextData = { ...edge.data, timeShare: null };
+                        }
+                    } else if (!edge.data?.sequence) {
                         const targetComp = replaySnapshot.completedIds.has(edge.target);
-                        nextStyle = {
-                            ...(edge.style || {}),
-                            stroke: targetComp ? completedGoalColor : 'var(--color-connection-line)',
-                            strokeWidth: targetComp ? 2.5 : 1.5,
-                        };
+                        const replayShareEntry = replayTimeShares?.shares?.[edge.id] || null;
+                        if (showEffortHeatmapEnabled && replayShareEntry) {
+                            const shareVal = replayShareEntry.share;
+                            const heatColor = getEffortHeatColor(shareVal);
+                            nextStyle = {
+                                ...(edge.style || {}),
+                                stroke: heatColor,
+                                opacity: shareVal != null && shareVal > 0 ? 0.92 : 0.42,
+                                strokeWidth: shareVal != null && shareVal >= 0.5 ? 2.25 : (shareVal != null && shareVal > 0 ? 1.85 : 1.3),
+                                '--active-branch-highlight-color': heatColor,
+                            };
+                            if (shareVal != null && shareVal >= 0.45) {
+                                classes.push('effort-heatmap-hot');
+                            }
+                        } else {
+                            nextStyle = {
+                                ...(edge.style || {}),
+                                stroke: targetComp ? completedGoalColor : 'var(--color-connection-line)',
+                                strokeWidth: targetComp ? 2.5 : 1.5,
+                            };
+                        }
+                        if (edge.data?.timeShare) {
+                            nextData = {
+                                ...edge.data,
+                                timeShare: showTimeSplitEnabled && replayShareEntry
+                                    ? {
+                                        ...edge.data.timeShare,
+                                        ...replayShareEntry,
+                                        windowDays: replayTimeShares.windowDays,
+                                    }
+                                    : null,
+                            };
+                        }
                     }
                 }
             } else if (lineageSpotlightIds) {
@@ -709,10 +781,18 @@ const prefersReducedMotion = () => (
             }
 
             const className = classes.filter(Boolean).join(' ');
-            if (nextStyle === edge.style && className === (edge.className || '')) return edge;
-            return { ...edge, style: nextStyle, className };
+            if (nextStyle === edge.style && nextData === edge.data && className === (edge.className || '')) return edge;
+            return { ...edge, style: nextStyle, data: nextData, className };
         });
-    }, [completedGoalColor, edges, lineageSpotlightIds, replaySnapshot]);
+    }, [
+        completedGoalColor,
+        edges,
+        lineageSpotlightIds,
+        replaySnapshot,
+        replayTimeShares,
+        showEffortHeatmapEnabled,
+        showTimeSplitEnabled,
+    ]);
 
     const handleMove = useCallback((_, nextViewport) => {
         if (nextViewport) {

@@ -56,7 +56,7 @@
         "flowTree/LevelGuidesOverlay",
         "flowTree/flowTreeEdges"
       ],
-      "webHash": "599fcb1802adb366",
+      "webHash": "b6670efe65038286",
       "native": "FractalUI/Goals/GoalsTreeView.swift#TreeCanvas",
       "status": "partial",
       "verified": {
@@ -3411,7 +3411,7 @@
     "atoms/GoalIcon": {
       "web": "client/src/components/atoms/GoalIcon.jsx",
       "layer": "primitive",
-      "usedBy": 35,
+      "usedBy": 36,
       "imports": [
         "atoms/goalIcons/IllusionIconBody"
       ],
@@ -5792,9 +5792,11 @@
       "layerOverride": "overlay",
       "usedBy": 1,
       "imports": [
+        "atoms/GoalIcon",
+        "contexts/GoalLevelsContext",
         "layout/BodyPortal"
       ],
-      "webHash": "fc074e757883f288",
+      "webHash": "13bf9b900a21bb5a",
       "native": "FractalUI/Goals/FlowTreeEdgeStatsCard.swift#FlowTreeEdgeStatsCard",
       "status": "partial",
       "recipes": [
@@ -5868,7 +5870,7 @@
         "atoms/Typography",
         "common/ViewToggleTabs"
       ],
-      "webHash": "96568f9e1c72c10d",
+      "webHash": "69bfb041d7f5d1e9",
       "native": "FractalUI/Goals/GoalsView.swift#GoalsOptionsBar",
       "status": "partial",
       "recipes": [
@@ -5882,7 +5884,7 @@
       },
       "stateSummary": {
         "total": 20,
-        "uncovered": 2
+        "uncovered": 3
       },
       "stateDecisions": {
         "shows:includeMetricsOverlay": {
@@ -5979,7 +5981,7 @@
       "imports": [
         "contexts/GoalLevelsContext"
       ],
-      "webHash": "1471b298081676e9",
+      "webHash": "e6bb82545b75930c",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -5998,7 +6000,7 @@
       "imports": [
         "atoms/Button"
       ],
-      "webHash": "e8295e6495325db3",
+      "webHash": "c323aa915800248e",
       "native": "FractalUI/Goals/FlowTreeEdgeStatsCard.swift#EdgeShareLabels",
       "coveredBy": "pages/FractalGoals",
       "status": "partial",
@@ -17076,7 +17078,7 @@
         "modals/AlertModal",
         "surface/PageSurface"
       ],
-      "webHash": "78b086c0fdca1c0d",
+      "webHash": "b09bf6d392372b79",
       "native": "FractalUI/Goals/GoalsView.swift#GoalsView",
       "status": "partial",
       "recipes": [

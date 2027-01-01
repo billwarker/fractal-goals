@@ -64,14 +64,15 @@ describe('FlowTreeOptionsPane surface controls', () => {
         />);
 
         expect(container.querySelector('.flowtree-options-pane')).toBeInTheDocument();
-        // Includes the time split (on by default) with its all-time switch beneath it.
-        expect(container.querySelectorAll('.flowtree-options-check')).toHaveLength(9);
+        // Includes the time split (on by default), its all-time switch, and effort heatmap.
+        expect(container.querySelectorAll('.flowtree-options-check')).toHaveLength(10);
         expect(screen.getByLabelText('Fade inactive branches')).toBeInTheDocument();
         expect(screen.getByLabelText('Semantic zoom')).toBeInTheDocument();
         expect(screen.getByLabelText('Hover lineage spotlight')).toBeInTheDocument();
         expect(screen.getByLabelText('Show level guides')).toBeInTheDocument();
         expect(screen.getByLabelText('Show metrics overlay')).toBeInTheDocument();
         expect(screen.getByLabelText('Show time split')).toBeChecked();
+        expect(screen.getByLabelText('Time split heatmap')).toBeChecked();
         expect(screen.getByLabelText('Time split over all time')).not.toBeChecked();
     });
 

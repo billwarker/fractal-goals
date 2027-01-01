@@ -97,6 +97,7 @@ describe('useFlowTreePreferences', () => {
                 showLevelGuides: true,
                 showTimeSplit: true,
                 timeSplitAllTime: false,
+                showEffortHeatmap: true,
             },
         });
     });

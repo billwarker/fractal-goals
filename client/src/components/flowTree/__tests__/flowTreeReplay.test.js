@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     buildReplayTimeline,
+    deriveReplayGoalTimeStatsAt,
     deriveReplaySessionMetricsAt,
     progressToReplayTime,
     replayTimeToProgress,
@@ -88,5 +89,43 @@ describe('flowTreeReplay', () => {
             recent_program_sessions_count: 0,
         });
         expect(Array.from(atDay12.recentEvidenceGoalIds)).toEqual(['goal-2']);
+    });
+
+    it('rolls up per-goal replay time stats to ancestors without double-counting', () => {
+        const day = 24 * 60 * 60 * 1000;
+        const t0 = new Date('2026-01-01T12:00:00Z').getTime();
+        const summary = {
+            window_days: 7,
+            instance_events: [
+                [t0, 600, ['leaf-1']],
+                [t0 + (2 * day), 1200, ['leaf-1', 'branch-1']],
+                [t0 + (10 * day), 1800, ['leaf-2']],
+            ],
+        };
+        const parentById = new Map([
+            ['leaf-1', 'branch-1'],
+            ['branch-1', 'root'],
+            ['leaf-2', 'branch-2'],
+            ['branch-2', 'root'],
+        ]);
+
+        const allTimeStats = deriveReplayGoalTimeStatsAt(summary, t0 + (12 * day), {
+            windowDays: 7,
+            allTime: true,
+            parentById,
+        });
+        expect(allTimeStats.goals['leaf-1'].seconds).toBe(1800);
+        // Second event touched both leaf-1 and branch-1, but must only count once on branch-1.
+        expect(allTimeStats.goals['branch-1'].seconds).toBe(1800);
+        expect(allTimeStats.goals['branch-2'].seconds).toBe(1800);
+        expect(allTimeStats.goals.root.seconds).toBe(3600);
+
+        const windowedStats = deriveReplayGoalTimeStatsAt(summary, t0 + (12 * day), {
+            windowDays: 7,
+            allTime: false,
+            parentById,
+        });
+        expect(windowedStats.goals['branch-1']).toBeUndefined();
+        expect(windowedStats.goals['branch-2'].seconds).toBe(1800);
     });
 });
