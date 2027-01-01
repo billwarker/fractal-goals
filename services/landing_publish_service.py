@@ -253,7 +253,7 @@ class LandingPublishService(_LandingSettingsMixin, _LandingStaticSnapshotMixin):
         level = next((level for level in levels if level["id"] == root.level_id), None) \
             or next((level for level in levels if level["name"] == getattr(root.level, "name", None)), {})
         return {
-            "shape": level.get("icon"),
+            "shape": root.icon or level.get("icon"),
             "color": level.get("color"),
             "secondary_color": level.get("secondary_color"),
             "smart": all(calculate_smart_status(root).values()),

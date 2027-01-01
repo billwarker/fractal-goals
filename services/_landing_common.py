@@ -31,7 +31,7 @@ LANDING_EXAMPLE_SCHEMA_VERSION = 15
 # What the landing's read-only flow tree draws, per goal and per level; nothing else in
 # the app's goal payload is published (no descriptions, notes, targets or owners).
 LANDING_PREVIEW_GOAL_FIELDS = (
-    "id", "name", "type", "level_id", "level_name", "completed", "completed_at", "paused",
+    "id", "name", "type", "level_id", "level_name", "icon", "completed", "completed_at", "paused",
     "deadline", "is_smart", "sequence_track_id", "sequence_position",
 )
 LANDING_PREVIEW_GOAL_ATTRIBUTES = ("parent_id", "created_at")

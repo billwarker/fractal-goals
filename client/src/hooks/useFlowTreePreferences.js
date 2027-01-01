@@ -43,19 +43,26 @@ function normalizeStoredPreferences(rawValue) {
     };
 }
 
-// The account copy (user.preferences.flowtree_views[rootId]) carries the filters, not the
-// tree/hierarchy toggle, which stays per device. A published demo opens on its owner's copy.
-function toAccountView(viewSettings, scopedProgramId) {
+// The account copy (user.preferences.flowtree_views[rootId]) carries the layout mode and
+// filters. A published demo and its landing preview open on the owner's copy.
+function toAccountView(viewSettings, scopedProgramId, goalsViewMode = null) {
     return {
+        ...(['tree', 'hierarchy', 'radial'].includes(goalsViewMode) ? { goalsViewMode } : {}),
         ...(scopedProgramId ? { scopedProgramId: String(scopedProgramId) } : {}),
         viewSettings: { ...DEFAULT_VIEW_SETTINGS, ...viewSettings },
     };
 }
 
-function sameAccountView(left, right) {
+function sameAccountView(left, right, fallbackGoalsViewMode = null) {
     const normalized = normalizeStoredPreferences(right);
     if (!normalized) return false;
-    return JSON.stringify(left) === JSON.stringify(toAccountView(normalized.viewSettings, normalized.scopedProgramId));
+    return JSON.stringify(left) === JSON.stringify(
+        toAccountView(
+            normalized.viewSettings,
+            normalized.scopedProgramId,
+            normalized.goalsViewMode || fallbackGoalsViewMode,
+        )
+    );
 }
 
 /**
@@ -158,14 +165,14 @@ export function useFlowTreePreferences({
 
     useEffect(() => {
         if (!rootId || !isHydrated || !saveAccountView) return undefined;
-        const view = toAccountView(viewSettings, scopedProgramId);
-        if (sameAccountView(view, accountViewRef.current)) return undefined;
+        const view = toAccountView(viewSettings, scopedProgramId, goalsViewMode);
+        if (sameAccountView(view, accountViewRef.current, defaultGoalsViewMode)) return undefined;
         const timer = setTimeout(() => {
             accountViewRef.current = view;
             saveAccountView(rootId, view);
         }, ACCOUNT_SAVE_DELAY_MS);
         return () => clearTimeout(timer);
-    }, [isHydrated, rootId, saveAccountView, scopedProgramId, viewSettings]);
+    }, [defaultGoalsViewMode, goalsViewMode, isHydrated, rootId, saveAccountView, scopedProgramId, viewSettings]);
 
     return {
         goalsViewMode,

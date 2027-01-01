@@ -212,7 +212,7 @@ class TestDemoSnapshots:
     def test_the_demo_opens_with_the_owners_goals_page_filters(self, client, db_session, showcase):
         owner = db_session.get(User, 'sweep-admin')
         owner.preferences = {**owner.preferences, 'flowtree_views': {
-            SOURCE: {'scopedProgramId': 'sweep-program',
+            SOURCE: {'goalsViewMode': 'radial', 'scopedProgramId': 'sweep-program',
                      'viewSettings': {'hideInactiveGoals': True, 'fadeInactiveBranches': False}},
             'another-root': {'viewSettings': {'hideCompletedGoals': True}},
         }}
@@ -220,12 +220,14 @@ class TestDemoSnapshots:
         branch = db_session.query(Goal).filter(
             Goal.parent_id == SOURCE, Goal.deleted_at.is_(None),
         ).order_by(Goal.id).first()
+        branch.icon = 'impossible-cube'
         db_session.execute(program_goals.insert().values(program_id='sweep-program', goal_id=branch.id))
         db_session.commit()
         snapshot_id = _publish(db_session)
         appearance = _manifest(db_session)['examples'][0]['appearance']
         view = appearance['flowtree_views'][snapshot_id]
         assert set(appearance['flowtree_views']) == {snapshot_id}
+        assert view['goalsViewMode'] == 'radial'
         assert view['viewSettings'] == {'hideInactiveGoals': True, 'fadeInactiveBranches': False}
         copied_program = db_session.get(Program, view['scopedProgramId'])
         assert copied_program.root_id == snapshot_id

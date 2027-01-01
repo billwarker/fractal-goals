@@ -362,17 +362,19 @@ class FlowTreeViewSettingsSchema(BaseModel):
     hideInactiveGoals: Optional[bool] = None
     hideCompletedGoals: Optional[bool] = None
     showMetricsOverlay: Optional[bool] = None
+    semanticZoom: Optional[bool] = None
+    hoverSpotlight: Optional[bool] = None
+    showLevelGuides: Optional[bool] = None
     showTimeSplit: Optional[bool] = None
     timeSplitAllTime: Optional[bool] = None
+    showEffortHeatmap: Optional[bool] = None
 
 
 class FlowTreeViewPreferenceSchema(BaseModel):
-    """One fractal's Goals page filters; a published demo opens on its owner's.
-
-    The tree/hierarchy toggle stays per device, since phones default to the hierarchy.
-    """
+    """One fractal's Goals page view and filters; a published demo opens on its owner's."""
     model_config = ConfigDict(extra='forbid')
 
+    goalsViewMode: Optional[Literal['tree', 'hierarchy', 'radial']] = None
     scopedProgramId: Optional[str] = Field(None, max_length=64)
     viewSettings: FlowTreeViewSettingsSchema = Field(default_factory=FlowTreeViewSettingsSchema)
 

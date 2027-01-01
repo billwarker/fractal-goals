@@ -599,7 +599,17 @@ class TestPreferencesEndpoint:
 
     def test_flowtree_views_are_validated_and_merged_per_fractal(self, authed_client):
         first = authed_client.patch('/api/auth/preferences', json={'preferences': {'flowtree_views': {
-            'root-a': {'scopedProgramId': 'program-1', 'viewSettings': {'hideInactiveGoals': True}},
+            'root-a': {
+                'goalsViewMode': 'radial',
+                'scopedProgramId': 'program-1',
+                'viewSettings': {
+                    'hideInactiveGoals': True,
+                    'semanticZoom': True,
+                    'hoverSpotlight': True,
+                    'showLevelGuides': True,
+                    'showEffortHeatmap': False,
+                },
+            },
         }}})
         assert first.status_code == 200
         second = authed_client.patch('/api/auth/preferences', json={'preferences': {'flowtree_views': {
@@ -607,7 +617,17 @@ class TestPreferencesEndpoint:
         }}})
         assert second.status_code == 200
         assert second.get_json()['preferences']['flowtree_views'] == {
-            'root-a': {'scopedProgramId': 'program-1', 'viewSettings': {'hideInactiveGoals': True}},
+            'root-a': {
+                'goalsViewMode': 'radial',
+                'scopedProgramId': 'program-1',
+                'viewSettings': {
+                    'hideInactiveGoals': True,
+                    'semanticZoom': True,
+                    'hoverSpotlight': True,
+                    'showLevelGuides': True,
+                    'showEffortHeatmap': False,
+                },
+            },
             'root-b': {'viewSettings': {'hideCompletedGoals': True}},
         }
 
@@ -615,7 +635,7 @@ class TestPreferencesEndpoint:
         'root-a',
         {'root-a': {'viewSettings': {'hideInactiveGoals': 'yes'}}},
         {'root-a': {'viewSettings': {'unknownFilter': True}}},
-        {'root-a': {'goalsViewMode': 'tree'}},
+        {'root-a': {'goalsViewMode': 'invalid'}},
     ])
     def test_malformed_flowtree_views_are_rejected(self, authed_client, views):
         response = authed_client.patch('/api/auth/preferences', json={'preferences': {'flowtree_views': views}})
