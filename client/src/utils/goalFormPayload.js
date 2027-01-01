@@ -1,7 +1,7 @@
 import { buildConditionPayload } from './goalConditions';
 
 // Mirrors the server's MERGE_FIELDS for goals (services/sync_merge_service.py).
-const MERGE_FIELDS = ['name', 'description', 'deadline'];
+const MERGE_FIELDS = ['name', 'description', 'deadline', 'icon'];
 // The server reads each of these as one setting.
 const PAIRS = [['completion_condition', 'condition'], ['review_cadence_value', 'review_cadence_unit']];
 
@@ -10,6 +10,7 @@ const isSame = (left, right) => JSON.stringify(left ?? null) === JSON.stringify(
 function toPayload(values, usesReviews) {
     return {
         name: values.name,
+        icon: values.icon || null,
         description: values.description,
         deadline: values.deadline || null,
         inherit_parent_activities: values.inheritParentActivities,

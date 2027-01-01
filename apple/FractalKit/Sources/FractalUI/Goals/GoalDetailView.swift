@@ -44,6 +44,8 @@ struct GoalDetailView: View {
     @State private var formStart = GoalFormValues()
     @State private var formValues = GoalFormValues()
     @State private var formErrors: [String: String] = [:]
+    @State private var pickingIcon = false
+    @State private var iconDraft: String?
     /// The create form, while one is open.
     @State private var flow: GoalCreateModel?
     @State private var createLeadsToGoal = true
@@ -66,6 +68,9 @@ struct GoalDetailView: View {
     private static let createButtonPad: CGFloat = 4 // web: client/src/components/GoalDetailModal.module.css .completionFooterActionRow[data-compact-row] (phones)
     private static let footerButtonHeight: CGFloat = 44 // web: client/src/components/GoalDetailModal.module.css .completionFooterButton
     private static let waitingOpacity: Double = 0.45 // web: client/src/components/GoalDetailModal.module.css .createFooterSubmitButton:disabled
+    private static let iconHitSize: CGFloat = 44 // web: client/src/components/goals/GoalHeader.module.css .titleIconButton
+    private static let iconActiveBgOpacity: Double = 0.16 // web: client/src/components/goals/GoalHeader.module.css .titleIconButtonActive
+    private static let iconIdleBorderOpacity: Double = 0.45 // web: client/src/components/goals/GoalHeader.module.css .titleIconButton
 
     var body: some View {
         // Creating a child, the header shows the new goal's level.
@@ -94,9 +99,36 @@ struct GoalDetailView: View {
                         case .review:
                             GoalReviewScreen(model: model, status: $reviewStatus, answers: $reviewAnswers, next: $reviewNext)
                         case .edit:
-                            GoalFormView(model: model, creating: nil, values: $formValues, errors: $formErrors)
+                            if pickingIcon {
+                                GoalIconPickerScreen(
+                                    selectedIcon: $iconDraft,
+                                    levelDefaultIcon: levelDefaultIcon(for: goal),
+                                    accentColor: color,
+                                    secondaryColor: model.completed ? levels.completedSecondaryColor(dark: dark)
+                                        : levels.secondaryColor(for: goal, dark: dark),
+                                    isSmart: model.isSmart,
+                                    animated: app.animatedIcons,
+                                    isRootGoal: GoalDetailModel.field(goal, "parent_id")?.string == nil
+                                )
+                            } else {
+                                GoalFormView(model: model, creating: nil, values: $formValues, errors: $formErrors)
+                            }
                         case .create:
-                            if let flow { GoalCreateFlowView(flow: flow, accentColor: color, selection: $pickedActivities, run: run) }
+                            if let flow {
+                                if pickingIcon {
+                                    GoalIconPickerScreen(
+                                        selectedIcon: $iconDraft,
+                                        levelDefaultIcon: levelDefaultIcon(for: goal),
+                                        accentColor: color,
+                                        secondaryColor: levels.secondaryColor(for: goal, dark: dark),
+                                        isSmart: flow.smart.allSatisfy { $0 },
+                                        animated: app.animatedIcons,
+                                        isRootGoal: false
+                                    )
+                                } else {
+                                    GoalCreateFlowView(flow: flow, accentColor: color, selection: $pickedActivities, run: run)
+                                }
+                            }
                         case .goal: content(color: color)
                         }
                     }
@@ -124,6 +156,9 @@ struct GoalDetailView: View {
             Text(flow?.discardMessage ?? "")
         }
         .disabled(busy || flow?.isCreating == true)
+        .onChange(of: screen) { _, next in
+            if next != .edit && next != .create { pickingIcon = false }
+        }
         // Read once the panel is in place, so its opening isn't interrupted by the reads landing.
         .task {
             try? await Task.sleep(for: GoalDetailView.opening)
@@ -358,16 +393,60 @@ struct GoalDetailView: View {
 
     // MARK: The header (GoalHeader.jsx)
 
+    private func levelDefaultIcon(for goal: JSONValue) -> String {
+        var withoutCustom = goal
+        if case .object(var dict) = withoutCustom {
+            dict.removeValue(forKey: "icon")
+            if case .object(var attrs) = dict["attributes"] {
+                attrs.removeValue(forKey: "icon")
+                dict["attributes"] = .object(attrs)
+            }
+            withoutCustom = .object(dict)
+        }
+        return model.levels.icon(for: withoutCustom)
+    }
+
     private func header(goal: JSONValue, color: String) -> some View {
         let levels = model.levels
         let text = Color(hex: ThemeColors.adapt(color, dark: dark, minContrast: ThemeColors.textContrast))
+        let canPickIcon = screen == .edit || screen == .create
+        let currentDraftIcon: String? = screen == .create ? flow?.values.icon : formValues.icon
+        let resolvedIcon = canPickIcon
+            ? ((pickingIcon ? iconDraft : currentDraftIcon) ?? levelDefaultIcon(for: goal))
+            : levels.icon(for: goal)
+        let headerIconView = GoalIcon(
+            shape: resolvedIcon, color: Color(hex: color),
+            secondaryColor: Color(hex: model.completed && screen != .create ? levels.completedSecondaryColor(dark: dark)
+                                   : levels.secondaryColor(for: goal, dark: dark)),
+            isSmart: screen == .create ? flow?.smart.allSatisfy { $0 } == true : model.isSmart, size: 28
+        )
+        .frame(width: 28, height: 28)
         return VStack(alignment: .leading, spacing: Metric.spacing("sm")) {
             HStack(spacing: 10) {
-                GoalIcon(shape: levels.icon(for: goal), color: Color(hex: color),
-                         secondaryColor: Color(hex: model.completed ? levels.completedSecondaryColor(dark: dark)
-                                                : levels.secondaryColor(for: goal, dark: dark)),
-                         isSmart: screen == .create ? flow?.smart.allSatisfy { $0 } == true : model.isSmart, size: 28)
-                    .frame(width: 28, height: 28)
+                if canPickIcon {
+                    headerIconView
+                        .frame(width: Self.iconHitSize, height: Self.iconHitSize)
+                        .background(pickingIcon ? Color(hex: color).opacity(Self.iconActiveBgOpacity) : Color.clear)
+                        .clipShape(RoundedRectangle(cornerRadius: Metric.radius("md")))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: Metric.radius("md"))
+                                .stroke(Color(hex: color).opacity(pickingIcon ? 1.0 : Self.iconIdleBorderOpacity),
+                                        style: StrokeStyle(lineWidth: 1, dash: pickingIcon ? [] : [4, 3]))
+                        )
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            if pickingIcon {
+                                pickingIcon = false
+                            } else {
+                                iconDraft = currentDraftIcon
+                                pickingIcon = true
+                            }
+                        }
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityLabel("Choose goal shape")
+                } else {
+                    headerIconView
+                }
                 // A name too long for the line pans to its end and back, as on the web (PanningText).
                 FGPanningText(screen == .create ? (flow.map { $0.values.name.isEmpty ? nil : $0.values.name } ?? nil) ?? "New Goal" : model.name,
                               font: Metric.font("2xl", weight: .bold))
@@ -638,7 +717,12 @@ struct GoalDetailView: View {
             default: footer(color: color)
             }
         case .complete, .uncomplete: confirmFooter(color: color)
-        case .edit, .create: formFooter(color: color)
+        case .edit, .create:
+            if pickingIcon {
+                iconPickerFooter(color: color)
+            } else {
+                formFooter(color: color)
+            }
         case .review:
             reviewFooter(color: color)
         default: optionsFooter(color: color)
@@ -664,6 +748,21 @@ struct GoalDetailView: View {
         .padding(.vertical, 10)
         .background(ThemeColor("color-bg-sidebar"))
         .overlay(alignment: .top) { Rectangle().fill(Palette.border).frame(height: 1) }
+    }
+
+    /// Goal Detail → Edit / Create → Choose goal shape.
+    private func iconPickerFooter(color: String) -> some View {
+        footerRow {
+            createButton("Cancel", color: color) { pickingIcon = false }
+            createButton("Use Shape", color: color, filled: true) {
+                if screen == .create {
+                    flow?.values.icon = iconDraft
+                } else {
+                    formValues.icon = iconDraft
+                }
+                pickingIcon = false
+            }
+        }
     }
 
     /// Goal Detail → Activities: "+ Associate Activities", then the picker's own buttons while it's open.

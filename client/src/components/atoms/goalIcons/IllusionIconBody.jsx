@@ -53,9 +53,15 @@ const IllusionIconBody = ({ shape, color, secondaryColor, isSmart, animated, uid
     // phase with each other.
     useEffect(() => {
         const svg = defsRef.current?.ownerSVGElement;
-        if (!playing || !svg) return;
-        svg.unpauseAnimations?.();
-        svg.querySelectorAll('animate, animateTransform').forEach((anim) => anim.beginElement?.());
+        if (!playing || !svg) return undefined;
+        const start = () => {
+            svg.unpauseAnimations?.();
+            svg.querySelectorAll('animate, animateTransform').forEach((anim) => anim.beginElement?.());
+        };
+        start();
+        if (typeof requestAnimationFrame !== 'function') return undefined;
+        const frame = requestAnimationFrame(start);
+        return () => cancelAnimationFrame(frame);
     }, [playing, shape]);
     const tone = (token) => (token === 'p' ? color : token === 's' ? secondaryColor : token);
 

@@ -28,6 +28,15 @@ const MOBILE_VIEW_MODE_OPTIONS = [
             </span>
         ),
     },
+    {
+        value: 'radial',
+        label: (
+            <span className="flowtree-view-mode-tab-label">
+                <MobileRadialIcon />
+                <span>Radial</span>
+            </span>
+        ),
+    },
 ];
 
 /** The scoped program's name in its own colour, over the goal tree. */
@@ -69,6 +78,22 @@ function MobileTreeIcon() {
     );
 }
 
+function MobileRadialIcon() {
+    return (
+        <svg className="mobile-goals-view-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="2.5" />
+            <path d="M12 9.5V4" />
+            <path d="M12 14.5V20" />
+            <path d="M9.5 12H4" />
+            <path d="M14.5 12H20" />
+            <path d="M10.2 10.2L6.5 6.5" />
+            <path d="M13.8 13.8L17.5 17.5" />
+            <path d="M13.8 10.2L17.5 6.5" />
+            <path d="M10.2 13.8L6.5 17.5" />
+        </svg>
+    );
+}
+
 function GoalsViewToggle({ goalsViewMode, onChange, className = '' }) {
     return (
         <div className={`mobile-goals-view-toolbar ${className}`.trim()} aria-label="Mobile goals view">
@@ -91,6 +116,16 @@ function GoalsViewToggle({ goalsViewMode, onChange, className = '' }) {
                 onClick={() => onChange('tree')}
             >
                 <MobileTreeIcon />
+            </Button>
+            <Button
+                unstyled
+                type="button"
+                className={`mobile-goals-view-toggle ${goalsViewMode === 'radial' ? 'mobile-goals-view-toggle-active' : ''}`}
+                aria-label="Radial"
+                title="Radial"
+                onClick={() => onChange('radial')}
+            >
+                <MobileRadialIcon />
             </Button>
         </div>
     );
@@ -127,6 +162,8 @@ export default function FlowTreeOptionsPane({
     surfaceConfigTarget = 'desktop',
     onSurfaceConfigTargetChange,
     surfaceViewMode = 'overview',
+    isReplayActive = false,
+    onToggleReplay = null,
 }) {
     const [isNamingSurface, setIsNamingSurface] = useState(false);
     const [surfaceNameDraft, setSurfaceNameDraft] = useState('');
@@ -146,7 +183,9 @@ export default function FlowTreeOptionsPane({
         setIsNamingSurface(false);
     };
     const scopedProgram = activePrograms.find((program) => String(program.id) === String(scopedProgramId)) || null;
-    const currentViewLabel = goalsViewMode === 'hierarchy' ? 'Hierarchy View' : 'Tree View';
+    const currentViewLabel = goalsViewMode === 'hierarchy'
+        ? 'Hierarchy View'
+        : (goalsViewMode === 'radial' ? 'Radial View' : 'Tree View');
 
     const renderFilterChecks = (checkClassName = 'flowtree-options-check', { includeMetricsOverlay = true } = {}) => (
         <>
@@ -168,6 +207,24 @@ export default function FlowTreeOptionsPane({
                 checked={viewSettings.hideCompletedGoals}
                 onChange={onToggleViewSetting('hideCompletedGoals')}
             />
+            <Checkbox
+                className={checkClassName}
+                label={<span title="Hide dates and add-child actions when zoomed out so large trees stay readable.">Semantic zoom</span>}
+                checked={viewSettings.semanticZoom !== false}
+                onChange={onToggleViewSetting('semanticZoom')}
+            />
+            <Checkbox
+                className={checkClassName}
+                label={<span title="Hovering a goal highlights its ancestors and descendants while dimming other branches.">Hover lineage spotlight</span>}
+                checked={viewSettings.hoverSpotlight !== false}
+                onChange={onToggleViewSetting('hoverSpotlight')}
+            />
+            <Checkbox
+                className={checkClassName}
+                label={<span title="Show goal-level guide lines and labels across all view modes.">Show level guides</span>}
+                checked={viewSettings.showLevelGuides !== false}
+                onChange={onToggleViewSetting('showLevelGuides')}
+            />
             {includeMetricsOverlay && (
                 <Checkbox
                     className={checkClassName}
@@ -182,12 +239,34 @@ export default function FlowTreeOptionsPane({
                 checked={viewSettings.showTimeSplit !== false}
                 onChange={onToggleViewSetting('showTimeSplit')}
             />
-            {viewSettings.showTimeSplit !== false && (
+            <Checkbox
+                className={checkClassName}
+                label={(
+                    <span
+                        className="flowtree-heatmap-option-label"
+                        title="Colour branches on a cold-to-hot ramp based on their sibling time split."
+                    >
+                        <span>Time split heatmap</span>
+                        <span className="flowtree-heatmap-swatch" aria-hidden="true" />
+                    </span>
+                )}
+                checked={viewSettings.showEffortHeatmap !== false}
+                onChange={onToggleViewSetting('showEffortHeatmap')}
+            />
+            {(viewSettings.showTimeSplit !== false || viewSettings.showEffortHeatmap !== false) && (
                 <Checkbox
                     className={checkClassName}
                     label="Time split over all time"
                     checked={Boolean(viewSettings.timeSplitAllTime)}
                     onChange={onToggleViewSetting('timeSplitAllTime')}
+                />
+            )}
+            {onToggleReplay && (
+                <Checkbox
+                    className={checkClassName}
+                    label={<span title="Play back how your goal tree grew and completed over time.">Replay growth</span>}
+                    checked={isReplayActive}
+                    onChange={() => onToggleReplay()}
                 />
             )}
         </>

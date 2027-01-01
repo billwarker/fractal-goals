@@ -256,12 +256,14 @@ def get_flowtree_session_metrics(current_user, root_id):
     """Get scoped FlowTree session metrics for a visible goal set."""
     db_session = get_db_session()
     service = SessionService(db_session)
+    include_timeline = request.args.get('include_timeline', '').strip().lower() in ('1', 'true', 'yes')
     try:
         result, error, status = service.get_flowtree_session_metrics(
             root_id,
             current_user.id,
             goal_ids=_parse_multi_value_arg('goal_ids'),
             days=_parse_window_days(),
+            include_timeline=include_timeline,
         )
         if error:
             return jsonify(error if isinstance(error, dict) else {"error": error}), status

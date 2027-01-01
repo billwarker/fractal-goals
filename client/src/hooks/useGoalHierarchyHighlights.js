@@ -49,7 +49,7 @@ export default function useGoalHierarchyHighlights({
     const onGoalIconClick = onGoalScopeToggle ? (goal) => onGoalScopeToggle({
         ...goal,
         scopePresentation: {
-            icon: getGoalIcon(goal.type),
+            icon: getGoalIcon(goal),
             color: getGoalColor(goal.type),
             secondaryColor: getGoalSecondaryColor(goal.type),
         },

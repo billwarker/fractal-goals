@@ -173,7 +173,11 @@ export const queryKeys = {
     // Under ['sessions', rootId] so every session write refreshes the FlowTree's time split.
     goalTimeStatsRoot: (rootId) => ['sessions', rootId, 'goal-time-stats'],
     goalTimeStats: (rootId, days) => ['sessions', rootId, 'goal-time-stats', days],
-    sessionsFlowtreeMetrics: (rootId, goalIds = [], days) => ['sessions', rootId, 'flowtree-metrics', goalIds, days],
+    sessionsFlowtreeMetrics: (rootId, goalIds = [], days, includeTimeline = false) => (
+        includeTimeline
+            ? ['sessions', rootId, 'flowtree-metrics', goalIds, days, 'timeline']
+            : ['sessions', rootId, 'flowtree-metrics', goalIds, days]
+    ),
     sessionsSearch: (rootId, filters = {}) => ['sessions', rootId, 'search', filters],
     sessionsHeatmap: (rootId, filters = {}) => ['sessions', rootId, 'heatmap', filters],
     sessionsPaginated: (rootId) => ['sessions', rootId, 'paginated'],

@@ -19,9 +19,10 @@ export const getActiveGoalWindowDaysFromSettings = (settings) => (
     normalizeActiveGoalWindowDays(settings?.active_goal_window_days)
 );
 
-export const getRecentActivityCutoff = (now = new Date()) => (
-    new Date(now.getTime() - ACTIVE_GOAL_WINDOW_DAYS * 24 * 60 * 60 * 1000)
-);
+export const getRecentActivityCutoff = (now = new Date(), windowDays = ACTIVE_GOAL_WINDOW_DAYS) => {
+    const safeDays = normalizeActiveGoalWindowDays(windowDays);
+    return new Date(now.getTime() - safeDays * 24 * 60 * 60 * 1000);
+};
 
 export const getCompletedActivityInstanceDate = (instance) => {
     const timestamp = instance?.time_stop
@@ -391,20 +392,30 @@ export const buildGraphMetricsFromSummary = (
     activityGroups,
     programs,
     sessionMetricsSummary = getDefaultFlowTreeSessionMetricsSummary(),
-    childrenById = new Map()
+    childrenById = new Map(),
+    windowDaysOverride = null,
+    referenceTimeMs = null
 ) => {
     const safeActivities = Array.isArray(activities) ? activities : [];
     const safeActivityGroups = Array.isArray(activityGroups) ? activityGroups : [];
     const safePrograms = Array.isArray(programs) ? programs : [];
+    const effectiveScopeIds = visibleNodeIds instanceof Set
+        ? visibleNodeIds
+        : new Set(rawNodes.map((n) => n.id));
     const summary = {
-        ...getDefaultFlowTreeSessionMetricsSummary(),
+        ...getDefaultFlowTreeSessionMetricsSummary(windowDaysOverride ?? ACTIVE_GOAL_WINDOW_DAYS),
         ...(sessionMetricsSummary || {}),
     };
+    const effectiveWindowDays = normalizeActiveGoalWindowDays(
+        windowDaysOverride ?? summary.window_days,
+        ACTIVE_GOAL_WINDOW_DAYS
+    );
 
-    const totalGoals = rawNodes.length;
-    const completedGoals = rawNodes.filter((n) => n.data.completed).length;
+    const scopedNodes = rawNodes.filter((n) => effectiveScopeIds.has(n.id));
+    const totalGoals = scopedNodes.length;
+    const completedGoals = scopedNodes.filter((n) => n.data.completed).length;
     const pctCompleted = totalGoals > 0 ? Math.round((completedGoals / totalGoals) * 100) : 0;
-    const smartGoals = rawNodes.filter((n) => n.data.isSmart).length;
+    const smartGoals = scopedNodes.filter((n) => n.data.isSmart).length;
     const pctSmart = totalGoals > 0 ? Math.round((smartGoals / totalGoals) * 100) : 0;
 
     const goalsByActivityId = new Map();
@@ -430,32 +441,64 @@ export const buildGraphMetricsFromSummary = (
             Array.isArray(group?.associated_goal_ids) ? group.associated_goal_ids.map(toId) : []
         );
     });
+    // Also include goal-side multi-group links (`associated_activity_group_ids`).
+    scopedNodes.forEach((node) => {
+        const goal = node?.data?.goal;
+        const groupIds = goal?.attributes?.associated_activity_group_ids
+            || goal?.associated_activity_group_ids
+            || [];
+        if (!Array.isArray(groupIds)) return;
+        groupIds.forEach((rawGroupId) => {
+            const groupId = toId(rawGroupId);
+            if (!groupId) return;
+            const existing = goalsByGroupId.get(groupId) || [];
+            if (!existing.includes(node.id)) {
+                goalsByGroupId.set(groupId, [...existing, node.id]);
+            }
+        });
+    });
 
-    const branchLeafIds = countVisibleBranchLeaves(visibleNodeIds, childrenById);
+    const branchLeafIds = countVisibleBranchLeaves(effectiveScopeIds, childrenById);
     const activeBranchesCount = branchLeafIds.filter((id) => activeLineageIds.has(id)).length;
     const inactiveBranchesCount = branchLeafIds.length - activeBranchesCount;
 
-    const now = new Date();
-    const sevenDaysAgo = getRecentActivityCutoff(now);
-    const recentCompletedGoalsCount = rawNodes.filter((node) => {
-        if (!visibleNodeIds.has(node.id) || !node.data.completed_at) return false;
+    const now = referenceTimeMs != null ? new Date(referenceTimeMs) : new Date();
+    const windowCutoff = getRecentActivityCutoff(now, effectiveWindowDays);
+    const recentCompletedGoalsCount = scopedNodes.filter((node) => {
+        if (!node.data.completed || !node.data.completed_at) return false;
         const completedAt = new Date(node.data.completed_at);
-        return !Number.isNaN(completedAt.getTime()) && completedAt >= sevenDaysAgo;
+        return !Number.isNaN(completedAt.getTime())
+            && completedAt >= windowCutoff
+            && completedAt <= now;
     }).length;
 
+    // Expand active program goals to include their descendants so alignment counts match program scope.
     const activeProgramGoalIds = new Set();
+    const addWithDescendants = (goalId) => {
+        const stack = [goalId];
+        while (stack.length > 0) {
+            const current = stack.pop();
+            if (!current || activeProgramGoalIds.has(current)) continue;
+            activeProgramGoalIds.add(current);
+            const children = childrenById?.get(current) || [];
+            children.forEach((childId) => {
+                if (!activeProgramGoalIds.has(childId)) stack.push(childId);
+            });
+        }
+    };
     safePrograms.forEach((prog) => {
         if (!prog.is_active) return;
         const programGoalIds = Array.isArray(prog.goal_ids) ? prog.goal_ids : [];
-        programGoalIds.forEach((id) => activeProgramGoalIds.add(toId(id)));
+        programGoalIds.forEach((id) => addWithDescendants(toId(id)));
     });
 
-    const goalsInActiveProgramCount = rawNodes.filter((node) => (
-        visibleNodeIds.has(node.id) && activeProgramGoalIds.has(node.id)
+    const goalsInActiveProgramCount = scopedNodes.filter((node) => (
+        activeProgramGoalIds.has(node.id)
     )).length;
 
     const formatDuration = (seconds) => {
-        if (!seconds) return '0h';
+        if (!seconds || seconds <= 0) return '0h';
+        if (seconds < 60) return '<1m';
         const hours = Math.floor(seconds / 3600);
         const minutes = Math.floor((seconds % 3600) / 60);
         if (hours > 0) return `${hours}h ${minutes}m`;
@@ -468,7 +511,7 @@ export const buildGraphMetricsFromSummary = (
         if (!activityId) return;
 
         const directGoalIds = goalsByActivityId.get(activityId) || [];
-        if (directGoalIds.some((goalId) => visibleNodeIds.has(goalId))) {
+        if (directGoalIds.some((goalId) => effectiveScopeIds.has(goalId))) {
             associatedActivitiesCount += 1;
             return;
         }
@@ -477,7 +520,7 @@ export const buildGraphMetricsFromSummary = (
         if (!groupId) return;
 
         const groupGoalIds = goalsByGroupId.get(groupId) || [];
-        if (groupGoalIds.some((goalId) => visibleNodeIds.has(goalId))) {
+        if (groupGoalIds.some((goalId) => effectiveScopeIds.has(goalId))) {
             associatedActivitiesCount += 1;
         }
     });
@@ -487,6 +530,7 @@ export const buildGraphMetricsFromSummary = (
         : 0;
 
     return {
+        windowDays: effectiveWindowDays,
         row1: {
             totalGoals,
             completedGoals,

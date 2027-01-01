@@ -1,0 +1,123 @@
+.replayBar {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 110;
+    width: min(560px, calc(100% - 32px));
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--border-radius-lg);
+    border: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-bg-card) 92%, transparent);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.topRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+    flex-wrap: wrap;
+}
+
+.transportGroup,
+.controlsGroup {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+.readoutGroup {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    font-size: var(--font-size-xs);
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+}
+
+.dateLabel {
+    font-weight: 700;
+    color: var(--color-text-primary);
+    white-space: nowrap;
+}
+
+.metaDivider {
+    color: var(--color-text-muted);
+}
+
+.countsLabel {
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+}
+
+.iconBtn {
+    min-width: 28px;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.pillBtn {
+    font-variant-numeric: tabular-nums;
+}
+
+.scrubberWrap {
+    position: relative;
+    height: 20px;
+    display: flex;
+    align-items: center;
+}
+
+.ticksTrack {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 50%;
+    height: 10px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.tick {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 2px;
+    border-radius: var(--border-radius-full, 999px);
+}
+
+.tickCreated {
+    height: 6px;
+    background: color-mix(in srgb, var(--color-text-secondary) 48%, transparent);
+}
+
+.tickCompleted {
+    height: 10px;
+    background: var(--color-goal-completed, #ffd700);
+    opacity: 0.85;
+}
+
+.slider {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    margin: 0;
+    accent-color: var(--color-brand-primary, #38bdf8);
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    .replayBar {
+        bottom: calc(var(--mobile-page-footer-height, 0px) + 12px);
+        width: calc(100% - 20px);
+        padding: var(--spacing-xs) var(--spacing-sm);
+    }
+
+    .countsLabel {
+        display: none;
+    }
+}

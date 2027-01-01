@@ -125,6 +125,7 @@ class _GoalLifecycleMixin:
         create_data = {
             'name': f"Copy of {source.name}",
             'type': goal_type,
+            'icon': source.icon,
             'description': source.description or '',
             'parent_id': source.parent_id,
             'deadline': source.deadline.isoformat() if source.deadline else None,

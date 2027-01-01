@@ -53,7 +53,7 @@ function LinkedGoalList({ goals, unlistedCount }) {
                     >
                         <span className={styles.inlineBlock1}>
                             <GoalIcon
-                                shape={getGoalIcon(goal.type)}
+                                shape={getGoalIcon(goal)}
                                 color={getGoalColor(level)}
                                 secondaryColor={getGoalSecondaryColor(level)}
                                 isSmart={goal.isSmart}

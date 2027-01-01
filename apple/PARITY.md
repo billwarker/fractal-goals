@@ -170,6 +170,7 @@ Before building or changing an iPhone screen or overlay:
 | `manage-activities` | in progress | Activities |
 | `manage-templates` | in progress | Templates |
 | `flowtree-edge-stats` | in progress | Goals |
+| `flowtree-replay-bar` | in progress | Goals |
 | `goal-create-sequence` | in progress | Goals |
 | `session-options-update-template` | in progress | Session Detail |
 | `template-builder` | in progress | Templates |

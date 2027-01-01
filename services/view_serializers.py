@@ -15,6 +15,7 @@ def serialize_fractal_summary(root, last_activity, display_level=None):
     return {
         "id": root.id,
         "name": root.name,
+        "icon": getattr(root, 'icon', None),
         "description": root.description,
         "type": level_name.replace(" ", ""),
         "display_level": {

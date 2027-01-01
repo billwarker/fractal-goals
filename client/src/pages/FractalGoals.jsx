@@ -221,32 +221,69 @@ function FractalGoals() {
     }, [evidenceGoalIds, flowtreeMaps, viewSettings.hideInactiveGoals]);
     const visibleGoalIds = useMemo(() => {
         if (!fractalData) return [];
-        const filterHiddenInactive = (ids) => (
-            hiddenInactiveGoalIds ? ids.filter((id) => !hiddenInactiveGoalIds.has(id)) : ids
-        );
-        const scopedIds = programScopeGoalIds || new Set(flowtreeMaps.nodeById.keys());
+        const allowedIds = programScopeGoalIds;
         const selectedLineageIds = sequencingScopeIds
             || (selectedNodeId ? getLineagePath(fractalData, selectedNodeId) : null);
-        const ids = Array.from(scopedIds).filter((id) => (
-            (!selectedLineageIds || selectedLineageIds.has(id))
-            && (!viewSettings.hideCompletedGoals || !(
-                flowtreeMaps.nodeById.get(id)?.attributes?.completed
-                || flowtreeMaps.nodeById.get(id)?.completed
-            ))
-        ));
-        return filterHiddenInactive(ids);
-    }, [flowtreeMaps, fractalData, hiddenInactiveGoalIds, programScopeGoalIds, selectedNodeId, sequencingScopeIds,
-        viewSettings.hideCompletedGoals]);
+        const activeLineageIds = new Set();
+        if (hiddenInactiveGoalIds && evidenceGoalIds) {
+            evidenceGoalIds.forEach((goalId) => {
+                let current = goalId;
+                while (current) {
+                    const node = flowtreeMaps.nodeById.get(current);
+                    if (node?.paused || node?.attributes?.paused) break;
+                    activeLineageIds.add(current);
+                    current = flowtreeMaps.parentById.get(current) || null;
+                }
+            });
+        }
+        const visible = [];
+        const visited = new Set();
+        const walk = (node) => {
+            if (!node) return;
+            const id = getGoalNodeId(node);
+            const key = id == null ? null : String(id);
+            if (!key || visited.has(key)) return;
+            if (allowedIds && !allowedIds.has(key)) return;
+            if (selectedLineageIds && !selectedLineageIds.has(key)) return;
+            if (viewSettings.hideCompletedGoals && Boolean(node.attributes?.completed || node.completed)) return;
+            if (hiddenInactiveGoalIds?.has(key) && !activeLineageIds.has(key)) return;
+            visited.add(key);
+            visible.push(key);
+            const children = Array.isArray(node.children) ? node.children : [];
+            children.forEach(walk);
+        };
+        walk(fractalData);
+        return visible;
+    }, [evidenceGoalIds, flowtreeMaps, fractalData, hiddenInactiveGoalIds, programScopeGoalIds,
+        selectedNodeId, sequencingScopeIds, viewSettings.hideCompletedGoals]);
+    const [hoveredMetricGoalIds, setHoveredMetricGoalIds] = useState(null);
+    const [isReplayActive, setIsReplayActive] = useState(false);
+    const handleToggleReplay = useCallback(() => {
+        setIsReplayActive((prev) => !prev);
+    }, []);
+    const activeMetricGoalIds = !isReplayActive && hoveredMetricGoalIds && viewSettings.hoverSpotlight !== false
+        ? hoveredMetricGoalIds
+        : visibleGoalIds;
+    const needsReplayTimeline = isReplayActive && (
+        viewSettings.showMetricsOverlay
+        || viewSettings.showTimeSplit !== false
+        || viewSettings.showEffortHeatmap !== false
+    );
     const { data: flowtreeMetricsSummary } = useFlowtreeSessionMetrics(
         rootId,
-        visibleGoalIds,
-        { enabled: viewSettings.showMetricsOverlay, days: activeGoalWindowDays }
+        activeMetricGoalIds,
+        {
+            enabled: viewSettings.showMetricsOverlay || needsReplayTimeline,
+            days: activeGoalWindowDays,
+            keepPrevious: true,
+            includeTimeline: isReplayActive,
+        }
     );
     // The time split on each edge: the evidence window, or all time (planning/inheritance-and-flowtree-time-2026-12.md).
     const { data: goalTimeStats = null } = useGoalTimeStats(
         rootId,
         viewSettings.timeSplitAllTime ? null : activeGoalWindowDays,
-        { enabled: viewSettings.showTimeSplit !== false },
+        { enabled: viewSettings.showTimeSplit !== false || viewSettings.showEffortHeatmap !== false },
     );
     const typeToZoomCandidates = useMemo(() => (
         getVisibleGoalSearchCandidates(fractalData, {
@@ -874,6 +911,8 @@ function FractalGoals() {
                             surfaceConfigTarget={configViewportIsMobile ? 'mobile' : 'desktop'}
                             onSurfaceConfigTargetChange={handleSurfaceConfigTargetChange}
                             surfaceViewMode={surfaceViewMode}
+                            isReplayActive={isReplayActive}
+                            onToggleReplay={handleToggleReplay}
                         />
                     )}
                     {isTypeToZoomOpen && typeToZoomQuery && !expandedChart.activeChart && (
@@ -916,6 +955,7 @@ function FractalGoals() {
                                 treeData={flowTreeData}
                                 evidenceGoalIds={evidenceGoalIds}
                                 metricsSummary={flowtreeMetricsSummary}
+                                onMetricsScopeChange={setHoveredMetricGoalIds}
                                 timeStats={goalTimeStats}
                                 activeGoalWindowDays={activeGoalWindowDays}
                                 activities={activities}
@@ -933,6 +973,8 @@ function FractalGoals() {
                                 onAddChild={handleAddChildClick}
                                 sidebarOpen={isSidebarOpen}
                                 layoutMode={goalsViewMode}
+                                isReplayActive={isReplayActive}
+                                onExitReplay={() => setIsReplayActive(false)}
                                 key={`${rootId}-${goalsViewMode}`}
                             />
                             </GoalTreeChartLayer>

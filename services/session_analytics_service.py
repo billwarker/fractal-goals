@@ -466,7 +466,14 @@ class SessionAnalyticsService:
             "cutoff": format_utc(cutoff),
         }, None, 200
 
-    def get_flowtree_session_metrics(self, root_id, current_user_id, goal_ids=None, days=None) -> ServiceResult[JsonDict]:
+    def get_flowtree_session_metrics(
+        self,
+        root_id,
+        current_user_id,
+        goal_ids=None,
+        days=None,
+        include_timeline=False,
+    ) -> ServiceResult[JsonDict]:
         root = validate_root_goal(self.db_session, root_id, owner_id=current_user_id)
         if not root:
             return None, "Fractal not found or access denied", 404
@@ -474,7 +481,11 @@ class SessionAnalyticsService:
         window_days = self._normalize_window_days(days, self._active_goal_window_days_for_root(root))
         visible_goal_ids = set(normalize_id_list(goal_ids))
         if not visible_goal_ids:
-            return self._empty_flowtree_session_metrics(window_days), None, 200
+            empty = self._empty_flowtree_session_metrics(window_days)
+            if include_timeline:
+                empty["session_events"] = []
+                empty["instance_events"] = []
+            return empty, None, 200
 
         target_goal_ids = {str(goal_id) for goal_id in visible_goal_ids}
         goals_by_id = self._preloaded_goals_by_id
@@ -503,12 +514,20 @@ class SessionAnalyticsService:
 
         direct_links = {}
 
-        def activity_instance_contributes(instance_id, activity_id, timestamp):
+        def activity_instance_contributing_goal_ids(instance_id, activity_id, timestamp):
+            matched = []
+            seen = set()
             for goal in resolve_instance_goals(instance_id, effective_goals_by_activity.get(activity_id, []), direct_links, goals_by_id, timestamp):
                 contribution_goal = resolve_contribution_goal(goal, timestamp, goals_by_id)
-                if contribution_goal and str(contribution_goal.id) in target_goal_ids:
-                    return True
-            return False
+                if contribution_goal:
+                    cid = str(contribution_goal.id)
+                    if cid in target_goal_ids and cid not in seen:
+                        seen.add(cid)
+                        matched.append(cid)
+            return matched
+
+        def activity_instance_contributes(instance_id, activity_id, timestamp):
+            return bool(activity_instance_contributing_goal_ids(instance_id, activity_id, timestamp))
 
         relevant_session_ids = set()
 
@@ -561,6 +580,9 @@ class SessionAnalyticsService:
                 relevant_session_ids.add(session_id)
 
         summary = self._empty_flowtree_session_metrics(window_days)
+        if include_timeline:
+            summary["session_events"] = []
+            summary["instance_events"] = []
         if not relevant_session_ids:
             return summary, None, 200
 
@@ -601,6 +623,12 @@ class SessionAnalyticsService:
             summary["total_session_duration_seconds"] += session_seconds
 
             recent_timestamp = _as_utc_datetime(session_end or completed_at or created_at)
+            if include_timeline and recent_timestamp:
+                summary["session_events"].append([
+                    int(recent_timestamp.timestamp() * 1000),
+                    int(session_seconds or 0),
+                    1 if program_day_id else 0,
+                ])
             if recent_timestamp and recent_timestamp >= cutoff:
                 summary["recent_sessions_count"] += 1
                 summary["recent_session_duration_seconds"] += session_seconds
@@ -609,6 +637,9 @@ class SessionAnalyticsService:
                 summary["program_sessions_count"] += 1
                 if recent_timestamp and recent_timestamp >= cutoff:
                     summary["recent_program_sessions_count"] += 1
+
+        if include_timeline:
+            summary["session_events"].sort(key=lambda item: item[0])
 
         if not activity_ids:
             return summary, None, 200
@@ -637,13 +668,23 @@ class SessionAnalyticsService:
             if not completed:
                 continue
             completed_timestamp = _as_utc_datetime(time_stop or updated_at or created_at)
-            if not activity_instance_contributes(instance_id, activity_id, completed_timestamp):
+            matched_goal_ids = activity_instance_contributing_goal_ids(instance_id, activity_id, completed_timestamp)
+            if not matched_goal_ids:
                 continue
 
             summary["completed_instances_count"] += 1
             summary["total_instance_duration_seconds"] += int(duration_seconds or 0)
+            if include_timeline and completed_timestamp:
+                summary["instance_events"].append([
+                    int(completed_timestamp.timestamp() * 1000),
+                    int(duration_seconds or 0),
+                    matched_goal_ids,
+                ])
 
             if completed_timestamp and completed_timestamp >= cutoff:
                 summary["recent_instances_count"] += 1
+
+        if include_timeline:
+            summary["instance_events"].sort(key=lambda item: item[0])
 
         return summary, None, 200

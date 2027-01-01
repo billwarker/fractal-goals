@@ -37,6 +37,7 @@ class GoalCreateSchema(BaseModel):
     
     name: str = Field(..., min_length=1, max_length=MAX_NAME_LENGTH)
     type: str = Field(...)
+    icon: Optional[str] = None
     description: Optional[str] = Field(None, max_length=MAX_DESCRIPTION_LENGTH)
     parent_id: Optional[str] = None
     deadline: Optional[str] = None
@@ -69,6 +70,15 @@ class GoalCreateSchema(BaseModel):
     def validate_goal_type(cls, v: str) -> str:
         if v not in VALID_GOAL_TYPES:
             raise ValueError(f"Invalid goal type. Must be one of: {', '.join(VALID_GOAL_TYPES)}")
+        return v
+
+    @field_validator('icon')
+    @classmethod
+    def validate_icon(cls, v: Optional[str]) -> Optional[str]:
+        if v is None or v == '':
+            return None
+        if v not in GOAL_LEVEL_ICONS:
+            raise ValueError(f"Icon must be one of: {', '.join(sorted(GOAL_LEVEL_ICONS))}")
         return v
     
     @field_validator('started_at')
@@ -116,6 +126,7 @@ class GoalUpdateSchema(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     
     name: Optional[str] = Field(None, min_length=1, max_length=MAX_NAME_LENGTH)
+    icon: Optional[str] = None
     description: Optional[str] = Field(None, max_length=MAX_DESCRIPTION_LENGTH)
     deadline: Optional[str] = None
     parent_id: Optional[str] = None
@@ -162,6 +173,15 @@ class GoalUpdateSchema(BaseModel):
         if v is None:
             return v
         return sanitize_string(v)
+
+    @field_validator('icon')
+    @classmethod
+    def validate_icon(cls, v: Optional[str]) -> Optional[str]:
+        if v is None or v == '':
+            return None
+        if v not in GOAL_LEVEL_ICONS:
+            raise ValueError(f"Icon must be one of: {', '.join(sorted(GOAL_LEVEL_ICONS))}")
+        return v
 
     @field_validator('description')
     @classmethod

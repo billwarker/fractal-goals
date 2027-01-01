@@ -258,8 +258,13 @@ const renderPage = () => render(
 
 describe('ProgramCalendarPage multi-day selection', () => {
     beforeEach(() => {
+        vi.useFakeTimers({ now: new Date('2026-09-15T12:00:00Z'), shouldAdvanceTime: true });
         programDataCalls.length = 0;
         viewport.isMobile = false;
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
     });
 
     it('opens the mobile sidebar from the footer and keeps view switching in the header', async () => {

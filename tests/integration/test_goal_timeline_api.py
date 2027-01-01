@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -359,3 +359,245 @@ class TestGoalTimelineApi:
         entries = response.get_json()['entries']
         assert entries
         assert {entry['entity_id'] for entry in entries} == {goal_id}
+
+    def test_paused_goal_excludes_inherited_parent_activity_evidence_but_keeps_other_events(
+        self,
+        authed_client,
+        db_session,
+        sample_goal_hierarchy,
+        sample_activity_definition,
+    ):
+        root_id = sample_goal_hierarchy['ultimate'].id
+        parent_goal = sample_goal_hierarchy['mid_term']
+        child_goal = sample_goal_hierarchy['short_term']
+        now = datetime.now(timezone.utc)
+        parent_goal.created_at = now - timedelta(days=10)
+        child_goal.created_at = now - timedelta(days=5)
+        child_goal.inherit_parent_activities = True
+        child_goal.paused = True
+        child_goal.paused_at = now - timedelta(days=3)
+
+        association_response = authed_client.put(
+            f'/api/{root_id}/goals/{parent_goal.id}/associations/batch',
+            json={
+                'activity_ids': [sample_activity_definition.id],
+                'group_ids': [],
+            },
+        )
+        assert association_response.status_code == 200
+
+        pause_interval = GoalPauseInterval(
+            goal_id=child_goal.id,
+            root_id=root_id,
+            paused_at=now - timedelta(days=3),
+            resumed_at=None,
+        )
+        session = Session(
+            owner_id=sample_goal_hierarchy['ultimate'].owner_id,
+            id=str(uuid.uuid4()),
+            root_id=root_id,
+            name='While Paused Session',
+            completed=True,
+            completed_at=now - timedelta(days=1),
+            created_at=now - timedelta(days=1),
+        )
+        instance = ActivityInstance(
+            id=str(uuid.uuid4()),
+            root_id=root_id,
+            session_id=session.id,
+            activity_definition_id=sample_activity_definition.id,
+            completed=True,
+            created_at=now - timedelta(days=1),
+            time_start=now - timedelta(days=1),
+            time_stop=now - timedelta(days=1) + timedelta(minutes=20),
+            duration_seconds=1200,
+            data={},
+        )
+        db_session.add_all([pause_interval, session, instance])
+        db_session.commit()
+
+        timeline_res = authed_client.get(
+            f'/api/{root_id}/goals/{child_goal.id}/timeline?types=activity,goal_lifecycle'
+        )
+        assert timeline_res.status_code == 200
+        timeline_entries = timeline_res.get_json()['entries']
+        assert not any(entry['event_type'] == 'activity.completed' for entry in timeline_entries)
+        assert any(
+            entry['event_type'] == 'activity.associated'
+            and entry['entity_id'] == sample_activity_definition.id
+            for entry in timeline_entries
+        )
+        assert any(
+            entry['event_type'] == 'goal.paused'
+            and entry['entity_id'] == child_goal.id
+            for entry in timeline_entries
+        )
+
+        heatmap_res = authed_client.get(
+            f'/api/{root_id}/goals/{child_goal.id}/activity-heatmap'
+        )
+        assert heatmap_res.status_code == 200
+        heatmap = heatmap_res.get_json()
+        assert heatmap['total_activities'] == 0
+        assert heatmap['total_duration_seconds'] == 0
+        assert heatmap['work_days'] == 0
+        assert heatmap['total_events'] >= 2
+
+        entries_res = authed_client.get(
+            f'/api/{root_id}/goals/{child_goal.id}/activity-heatmap?view=entries&metric=events'
+        )
+        assert entries_res.status_code == 200
+        paged_entries = entries_res.get_json()['entries']
+        assert not any(entry['event_type'] == 'activity.completed' for entry in paged_entries)
+        assert any(entry['event_type'] == 'activity.associated' for entry in paged_entries)
+        assert any(entry['event_type'] == 'goal.paused' for entry in paged_entries)
+
+    def test_resumed_goal_excludes_inherited_activity_completed_during_past_pause(
+        self,
+        authed_client,
+        db_session,
+        sample_goal_hierarchy,
+        sample_activity_definition,
+    ):
+        root_id = sample_goal_hierarchy['ultimate'].id
+        parent_goal = sample_goal_hierarchy['mid_term']
+        child_goal = sample_goal_hierarchy['short_term']
+        now = datetime.now(timezone.utc)
+        parent_goal.created_at = now - timedelta(days=10)
+        child_goal.created_at = now - timedelta(days=10)
+        child_goal.inherit_parent_activities = True
+        child_goal.paused = False
+
+        db_session.execute(
+            activity_goal_associations.insert().values(
+                activity_id=sample_activity_definition.id,
+                goal_id=parent_goal.id,
+            )
+        )
+        pause_interval = GoalPauseInterval(
+            goal_id=child_goal.id,
+            root_id=root_id,
+            paused_at=now - timedelta(days=6),
+            resumed_at=now - timedelta(days=3),
+        )
+        session = Session(
+            owner_id=sample_goal_hierarchy['ultimate'].owner_id,
+            id=str(uuid.uuid4()),
+            root_id=root_id,
+            name='Resume Window Session',
+            completed=True,
+            completed_at=now - timedelta(days=1),
+            created_at=now - timedelta(days=5),
+        )
+        during_pause = ActivityInstance(
+            id=str(uuid.uuid4()),
+            root_id=root_id,
+            session_id=session.id,
+            activity_definition_id=sample_activity_definition.id,
+            completed=True,
+            created_at=now - timedelta(days=4),
+            time_start=now - timedelta(days=4),
+            time_stop=now - timedelta(days=4) + timedelta(minutes=15),
+            duration_seconds=900,
+            data={},
+        )
+        after_resume = ActivityInstance(
+            id=str(uuid.uuid4()),
+            root_id=root_id,
+            session_id=session.id,
+            activity_definition_id=sample_activity_definition.id,
+            completed=True,
+            created_at=now - timedelta(days=1),
+            time_start=now - timedelta(days=1),
+            time_stop=now - timedelta(days=1) + timedelta(minutes=10),
+            duration_seconds=600,
+            data={},
+        )
+        db_session.add_all([pause_interval, session, during_pause, after_resume])
+        db_session.commit()
+
+        timeline_res = authed_client.get(
+            f'/api/{root_id}/goals/{child_goal.id}/timeline?types=activity'
+        )
+        assert timeline_res.status_code == 200
+        completed_ids = [
+            entry['entity_id']
+            for entry in timeline_res.get_json()['entries']
+            if entry['event_type'] == 'activity.completed'
+        ]
+        assert completed_ids == [after_resume.id]
+
+        entries_res = authed_client.get(
+            f'/api/{root_id}/goals/{child_goal.id}/activity-heatmap?view=entries&metric=activities'
+        )
+        assert entries_res.status_code == 200
+        paged_ids = [entry['entity_id'] for entry in entries_res.get_json()['entries']]
+        assert paged_ids == [after_resume.id]
+
+    def test_paused_goal_excludes_direct_activity_evidence_but_keeps_association_and_pause_events(
+        self,
+        authed_client,
+        db_session,
+        sample_goal_hierarchy,
+        sample_activity_definition,
+    ):
+        root_id = sample_goal_hierarchy['ultimate'].id
+        goal = sample_goal_hierarchy['short_term']
+        now = datetime.now(timezone.utc)
+        goal.created_at = now - timedelta(days=5)
+        goal.paused = True
+        goal.paused_at = now - timedelta(days=3)
+
+        association_response = authed_client.put(
+            f'/api/{root_id}/goals/{goal.id}/associations/batch',
+            json={
+                'activity_ids': [sample_activity_definition.id],
+                'group_ids': [],
+            },
+        )
+        assert association_response.status_code == 200
+
+        pause_interval = GoalPauseInterval(
+            goal_id=goal.id,
+            root_id=root_id,
+            paused_at=now - timedelta(days=3),
+            resumed_at=None,
+        )
+        session = Session(
+            owner_id=sample_goal_hierarchy['ultimate'].owner_id,
+            id=str(uuid.uuid4()),
+            root_id=root_id,
+            name='Direct While Paused Session',
+            completed=True,
+            completed_at=now - timedelta(days=1),
+            created_at=now - timedelta(days=1),
+        )
+        instance = ActivityInstance(
+            id=str(uuid.uuid4()),
+            root_id=root_id,
+            session_id=session.id,
+            activity_definition_id=sample_activity_definition.id,
+            completed=True,
+            created_at=now - timedelta(days=1),
+            time_start=now - timedelta(days=1),
+            time_stop=now - timedelta(days=1) + timedelta(minutes=10),
+            duration_seconds=600,
+            data={},
+        )
+        db_session.add_all([pause_interval, session, instance])
+        db_session.commit()
+
+        timeline_res = authed_client.get(
+            f'/api/{root_id}/goals/{goal.id}/timeline?types=activity,goal_lifecycle&include_children=false'
+        )
+        assert timeline_res.status_code == 200
+        entries = timeline_res.get_json()['entries']
+        assert not any(entry['event_type'] == 'activity.completed' for entry in entries)
+        assert any(entry['event_type'] == 'activity.associated' for entry in entries)
+        assert any(entry['event_type'] == 'goal.paused' for entry in entries)
+
+        heatmap_res = authed_client.get(
+            f'/api/{root_id}/goals/{goal.id}/activity-heatmap?include_children=false'
+        )
+        assert heatmap_res.status_code == 200
+        assert heatmap_res.get_json()['total_activities'] == 0

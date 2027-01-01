@@ -92,8 +92,12 @@ describe('useFlowTreePreferences', () => {
                 hideInactiveGoals: false,
                 hideCompletedGoals: true,
                 showMetricsOverlay: false,
+                semanticZoom: true,
+                hoverSpotlight: true,
+                showLevelGuides: true,
                 showTimeSplit: true,
                 timeSplitAllTime: false,
+                showEffortHeatmap: true,
             },
         });
     });

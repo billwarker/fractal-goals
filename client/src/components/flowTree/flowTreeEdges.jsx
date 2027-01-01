@@ -24,7 +24,7 @@ function junctionPoint(path, targetX, targetY) {
  * junction with the parent's trunk in the hierarchy). The point and its number open the edge details; the
  * edge itself takes no pointer.
  */
-function ShareLabel({ id, timeShare, x, y, placement, color }) {
+function ShareLabel({ id, timeShare, x, y, placement, color, opacity }) {
     const stats = useContext(FlowTreeEdgeStatsContext);
     if (!stats?.showLabels || !showsShareLabel(timeShare)) return null;
     const anchor = (event) => {
@@ -40,6 +40,7 @@ function ShareLabel({ id, timeShare, x, y, placement, color }) {
                     transform: `translate(-50%, -50%) translate(${x}px, ${y}px)`,
                     // The dot takes its edge's colour (plain, completed or the active branch).
                     ...(color ? { '--flowtree-share-point': color } : {}),
+                    ...(opacity != null ? { opacity } : {}),
                 }}
                 aria-label={`Time split for ${timeShare.childName}: ${formatShare(timeShare.share)} of ${timeShare.parentName}'s activity time`}
                 onMouseEnter={(event) => stats.show(id, anchor(event))}
@@ -64,17 +65,36 @@ function TreeCenterEdge({ id, data, style, className }) {
     const target = data?.targetCenter;
     if (!source || !target) return null;
 
+    const curve = data?.radialCurve;
+    const path = curve
+        ? `M ${source.x} ${source.y} C ${curve.cp1x} ${curve.cp1y}, ${curve.cp2x} ${curve.cp2y}, ${target.x} ${target.y}`
+        : `M ${source.x} ${source.y} L ${target.x} ${target.y}`;
+
+    const shareX = curve
+        ? (source.x + (3 * curve.cp1x) + (3 * curve.cp2x) + target.x) / 8
+        : (source.x + target.x) / 2;
+    const shareY = curve
+        ? (source.y + (3 * curve.cp1y) + (3 * curve.cp2y) + target.y) / 8
+        : (source.y + target.y) / 2;
+
     return (
         <>
             <BaseEdge
-                path={`M ${source.x} ${source.y} L ${target.x} ${target.y}`}
+                path={path}
                 style={style}
                 className={className}
                 interactionWidth={0}
             />
             {data?.timeShare && (
-                <ShareLabel id={id} timeShare={data.timeShare} placement={target.x < source.x ? 'left' : 'right'}
-                    color={style?.stroke} x={(source.x + target.x) / 2} y={(source.y + target.y) / 2} />
+                <ShareLabel
+                    id={id}
+                    timeShare={data.timeShare}
+                    placement={target.x < source.x ? 'left' : 'right'}
+                    color={style?.stroke}
+                    opacity={className?.includes('flowtree-spotlight-edge-dimmed') ? 0.12 : style?.opacity}
+                    x={shareX}
+                    y={shareY}
+                />
             )}
         </>
     );
@@ -88,8 +108,15 @@ function HierarchyStepEdge({ id, data, style, className, sourceX, sourceY, targe
         <>
             <BaseEdge path={path} style={style} className={className} interactionWidth={0} />
             {data?.timeShare && (
-                <ShareLabel id={id} timeShare={data.timeShare} placement="junction" color={style?.stroke}
-                    x={junction.x} y={junction.y} />
+                <ShareLabel
+                    id={id}
+                    timeShare={data.timeShare}
+                    placement="junction"
+                    color={style?.stroke}
+                    opacity={className?.includes('flowtree-spotlight-edge-dimmed') ? 0.12 : style?.opacity}
+                    x={junction.x}
+                    y={junction.y}
+                />
             )}
         </>
     );
@@ -102,11 +129,49 @@ const badgeEdgeDistance = (box, ux, uy) => Math.min(
     uy ? box.halfHeight / Math.abs(uy) : Infinity,
 );
 
-/** A straight dashed arrow from one step's number badge to the next's, drawn beneath node text. */
+/** A dashed arrow from one step's number badge to the next's, straight in tree mode or curved along the orbit in radial mode. */
 function SequenceEdge({ data, style, className, markerEnd }) {
     const source = data?.sourceBox;
     const target = data?.targetBox;
     if (!source || !target) return null;
+
+    const orbitRadius = data?.radialOrbitRadius;
+    if (orbitRadius && orbitRadius > 0) {
+        const r1 = Math.hypot(source.x, source.y);
+        const r2 = Math.hypot(target.x, target.y);
+        const chordLen = Math.hypot(target.x - source.x, target.y - source.y);
+        if (r1 > 1 && r2 > 1 && chordLen > 1) {
+            const cross = (source.x * target.y) - (source.y * target.x);
+            const sweepFlag = cross >= 0 ? 1 : 0;
+            const sign = sweepFlag ? 1 : -1;
+
+            // Circle tangent at each badge so the arc flows continuously along the orbit with no bumps.
+            const sux = (-source.y / r1) * sign;
+            const suy = (source.x / r1) * sign;
+            const start = badgeEdgeDistance(source, sux, suy);
+            const startX = source.x + (sux * start);
+            const startY = source.y + (suy * start);
+
+            const tux = (-target.y / r2) * sign;
+            const tuy = (target.x / r2) * sign;
+            const end = badgeEdgeDistance(target, tux, tuy);
+            const endX = target.x - (tux * end);
+            const endY = target.y - (tuy * end);
+
+            const trimmedChord = Math.hypot(endX - startX, endY - startY);
+            const rArc = Math.max((r1 + r2) / 2, (trimmedChord / 2) + 0.5);
+
+            return (
+                <BaseEdge
+                    path={`M ${startX} ${startY} A ${rArc} ${rArc} 0 0 ${sweepFlag} ${endX} ${endY}`}
+                    style={style}
+                    className={className}
+                    markerEnd={markerEnd}
+                />
+            );
+        }
+    }
+
     const dx = target.x - source.x;
     const dy = target.y - source.y;
     const length = Math.hypot(dx, dy) || 1;

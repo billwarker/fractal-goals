@@ -169,6 +169,7 @@ def serialize_note_display(note):
     if display_goal and display_goal.deleted_at is None:
         result["goal_name"] = display_goal.name
         result["goal_type"] = get_canonical_goal_type(display_goal)
+        result["goal_icon"] = getattr(display_goal, 'icon', None)
         result["goal_is_smart"] = bool(all(calculate_smart_status(display_goal).values()))
         # Feeds colour a completed goal's notes with the completed goal colour.
         result["goal_completed"] = bool(display_goal.completed)

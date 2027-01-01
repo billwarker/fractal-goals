@@ -78,19 +78,22 @@ export function useFlowtreeSessionMetrics(rootId, goalIds = [], options = {}) {
         ? [...new Set(goalIds.map((goalId) => String(goalId)).filter(Boolean))].sort()
         : [];
     const days = options.days || ACTIVE_GOAL_WINDOW_DAYS;
+    const includeTimeline = Boolean(options.includeTimeline);
     const isReady = Boolean(rootId) && normalizedGoalIds.length > 0 && options.enabled !== false;
 
     return useQuery({
-        queryKey: queryKeys.sessionsFlowtreeMetrics(rootId, normalizedGoalIds, days),
+        queryKey: queryKeys.sessionsFlowtreeMetrics(rootId, normalizedGoalIds, days, includeTimeline),
         queryFn: async () => {
             const res = await fractalApi.getFlowtreeSessionMetrics(rootId, {
                 goal_ids: normalizedGoalIds,
                 days,
+                ...(includeTimeline ? { include_timeline: 1 } : {}),
             });
             return res.data;
         },
         enabled: isReady,
         staleTime: 60 * 1000,
+        placeholderData: options.keepPrevious ? (previousData) => previousData : undefined,
     });
 }
 

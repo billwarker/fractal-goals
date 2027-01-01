@@ -16,8 +16,11 @@ const SEQUENCE_BADGE_HEIGHT = 16;
 export const getSequenceBadgeBox = (node) => {
     const label = String(node.data?.sequencePosition ?? '');
     const width = Math.max(SEQUENCE_BADGE_HEIGHT, 8 + (label.length * 6));
+    const isRightSideBadge = node.data?.radialLabelAlign === 'left';
     return {
-        x: node.position.x - SEQUENCE_BADGE_GAP - (width / 2),
+        x: isRightSideBadge
+            ? node.position.x + TREE_ICON_SIZE + SEQUENCE_BADGE_GAP + (width / 2)
+            : node.position.x - SEQUENCE_BADGE_GAP - (width / 2),
         y: getTreeIconCenter(node).y,
         halfWidth: width / 2,
         halfHeight: SEQUENCE_BADGE_HEIGHT / 2,

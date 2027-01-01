@@ -337,7 +337,7 @@ export default function ProgramDayPane({
                                     return (
                                         <Button unstyled key={goal.id} type="button" onClick={() => onGoalClick?.(goal)}>
                                             <GoalIcon
-                                                shape={getGoalIcon?.(type) || 'circle'}
+                                                shape={goal?.icon || goal?.attributes?.icon || getGoalIcon?.(type) || 'circle'}
                                                 color={getGoalColor?.(type) || 'var(--color-brand-primary)'}
                                                 secondaryColor={getGoalSecondaryColor?.(type)}
                                                 size={18}

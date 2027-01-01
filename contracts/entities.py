@@ -236,6 +236,7 @@ class Goal(Payload):
     type: Optional[str]
     level_id: Optional[str]
     level_name: Optional[str]
+    icon: Optional[str] = None
     completed: Optional[bool]
     completed_at: Optional[str]
     completed_session_id: Optional[str]
@@ -307,6 +308,7 @@ class NoteDisplay(Note):
     session_template_color: Optional[str] = None
     goal_name: Optional[str] = None
     goal_type: Optional[str] = None
+    goal_icon: Optional[str] = None
     goal_is_smart: Optional[bool] = None
     goal_completed: Optional[bool] = None
     activity_definition_name: Optional[str] = None

@@ -64,11 +64,15 @@ describe('FlowTreeOptionsPane surface controls', () => {
         />);
 
         expect(container.querySelector('.flowtree-options-pane')).toBeInTheDocument();
-        // The time split is on unless turned off, with its all-time switch beneath it.
-        expect(container.querySelectorAll('.flowtree-options-check')).toHaveLength(6);
+        // Includes the time split (on by default), its all-time switch, and effort heatmap.
+        expect(container.querySelectorAll('.flowtree-options-check')).toHaveLength(10);
         expect(screen.getByLabelText('Fade inactive branches')).toBeInTheDocument();
+        expect(screen.getByLabelText('Semantic zoom')).toBeInTheDocument();
+        expect(screen.getByLabelText('Hover lineage spotlight')).toBeInTheDocument();
+        expect(screen.getByLabelText('Show level guides')).toBeInTheDocument();
         expect(screen.getByLabelText('Show metrics overlay')).toBeInTheDocument();
         expect(screen.getByLabelText('Show time split')).toBeChecked();
+        expect(screen.getByLabelText('Time split heatmap')).toBeChecked();
         expect(screen.getByLabelText('Time split over all time')).not.toBeChecked();
     });
 
@@ -230,6 +234,10 @@ describe('FlowTreeOptionsPane surface controls', () => {
         expect(screen.queryByLabelText('Show metrics overlay')).not.toBeInTheDocument();
         expect(screen.getByRole('radio', { name: 'Hierarchy' })).toHaveAttribute('aria-checked', 'true');
         expect(screen.getByRole('radio', { name: 'Tree' })).toHaveAttribute('aria-checked', 'false');
+        expect(screen.getByRole('radio', { name: 'Radial' })).toHaveAttribute('aria-checked', 'false');
+
+        fireEvent.click(screen.getByRole('radio', { name: 'Radial' }));
+        expect(onGoalsViewModeChange).toHaveBeenCalledWith('radial');
 
         fireEvent.click(screen.getByRole('radio', { name: 'Tree' }));
         expect(onGoalsViewModeChange).toHaveBeenCalledWith('tree');

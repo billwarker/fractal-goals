@@ -28,6 +28,7 @@ Want to achieve big goals? Start by making them smaller. Fractal Goals breaks an
 **Label:** Try the live demo
 **Hint:** Pick an example to explore the real app. No sign-up needed.
 **Waitlist Label:** or join the waitlist
+**Pricing:** Free to start. Paid is US$5 a month or US$48 a year, plus tax.
 
 ## Beta Form
 

@@ -157,6 +157,7 @@ class Goal(Base):
     
     id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
     level_id = Column(String, ForeignKey('goal_levels.id'), nullable=True, index=True)
+    icon = Column(String, nullable=True)  # Optional per-goal shape override; NULL inherits level.icon
     name = Column(String, nullable=False)
     description = Column(String, default='')
     deadline = Column(DateTime, nullable=True)

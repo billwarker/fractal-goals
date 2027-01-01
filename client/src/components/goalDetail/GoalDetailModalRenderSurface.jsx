@@ -17,6 +17,7 @@ import GoalCreateFlow from '../goals/GoalCreateFlow';
 import GoalCreateStepper from '../goals/GoalCreateStepper';
 import GoalEditForm from '../goals/GoalEditForm';
 import GoalHeader from '../goals/GoalHeader';
+import GoalIconPickerView from '../goals/GoalIconPickerView';
 import GoalUncompletionModal from '../goals/GoalUncompletionModal';
 import GoalViewMode from '../goals/GoalViewMode';
 import LoadingState from '../common/LoadingState';
@@ -116,6 +117,8 @@ function GoalDetailModalRenderSurface({
     localCompletedAt,
     mode,
     name,
+    icon = null,
+    setIcon = () => {},
     onDelete,
     onGoalSelect,
     onSequencingChange,
@@ -238,6 +241,34 @@ function GoalDetailModalRenderSurface({
     const sequenceChoice = useSequenceCompletionChoice({ rootId, goalId, goal, viewState, readOnly });
     // A snapshot (readOnly) or an admin's read-only support session shows no edit actions.
     const editLocked = readOnly || !canEdit;
+    const [isPickingIcon, setIsPickingIcon] = useState(false);
+    const [iconPickerDraft, setIconPickerDraft] = useState(null);
+    const levelDefaultIcon = getGoalIcon(goalType);
+    const isIconPickerOpen = isPickingIcon && isEditing && !editLocked && viewState === 'goal';
+    const resolvedGoalIcon = isIconPickerOpen
+        ? (iconPickerDraft || levelDefaultIcon)
+        : (isEditing ? (icon || levelDefaultIcon) : getGoalIcon(goal || goalType));
+    const handleOpenIconPicker = () => {
+        if (!isEditing || editLocked || viewState !== 'goal') return;
+        if (isIconPickerOpen) {
+            setIsPickingIcon(false);
+            return;
+        }
+        setIconPickerDraft(icon ?? null);
+        setIsPickingIcon(true);
+    };
+    const handleCancelIconPicker = () => {
+        setIsPickingIcon(false);
+    };
+    const handleApplyIconPicker = () => {
+        setIcon(iconPickerDraft ?? null);
+        setIsPickingIcon(false);
+    };
+    useEffect(() => {
+        if (!isEditing || viewState !== 'goal') {
+            setIsPickingIcon(false);
+        }
+    }, [isEditing, viewState]);
     useEffect(() => {
         if (viewState !== 'complete-confirm') {
             setCompletionNoteDraft('');
@@ -247,6 +278,20 @@ function GoalDetailModalRenderSurface({
 
     const createStep = createFlow.step;
     const renderGoalContent = () => {
+        if (isIconPickerOpen) {
+            return (
+                <GoalIconPickerView
+                    selectedIcon={iconPickerDraft}
+                    levelDefaultIcon={levelDefaultIcon}
+                    onSelectIcon={setIconPickerDraft}
+                    goalColor={displayGoalColor}
+                    goalSecondaryColor={isCompleted || goalIsSmart ? displayGoalSecondaryColor : null}
+                    goalIsSmart={goalIsSmart}
+                    isRootGoal={mode !== 'create' && !(goal?.parent_id || goal?.attributes?.parent_id)}
+                />
+            );
+        }
+
         if (mode === 'create') {
             return (
                 <GoalCreateFlow
@@ -256,7 +301,7 @@ function GoalDetailModalRenderSurface({
                     descriptionRequired={createFlow.descriptionRequired} levelNote={createFlow.levelNote}
                     capacityMessage={createFlow.capacityMessage} focusRequest={createFlow.focusRequest}
                     goalType={goalType} goalColor={displayGoalColor} goalSecondaryColor={displayGoalSecondaryColor}
-                    goalIcon={getGoalIcon(goalType)} goalTextColor={displayTextColor} goalIsSmart={goalIsSmart}
+                    goalIcon={resolvedGoalIcon} goalTextColor={displayTextColor} goalIsSmart={goalIsSmart}
                     getGoalColor={getGoalColor} getGoalSecondaryColor={getGoalSecondaryColor} getGoalIcon={getGoalIcon}
                     parentGoal={parentGoal} deadlineParentGoal={deadlineParentGoal}
                     levelConfig={levelConfig} treeData={treeData} programScope={programScope}
@@ -289,7 +334,7 @@ function GoalDetailModalRenderSurface({
                         goalType={goalType}
                         goalColor={displayGoalColor}
                         goalSecondaryColor={displayGoalSecondaryColor}
-                        goalIcon={getGoalIcon(goalType)}
+                        goalIcon={resolvedGoalIcon}
                         goalIsSmart={goalIsSmart}
                         getGoalColor={getGoalColor}
                         getGoalSecondaryColor={getGoalSecondaryColor}
@@ -644,8 +689,10 @@ function GoalDetailModalRenderSurface({
                     goalType={goalType}
                     goalColor={displayGoalColor}
                     goalSecondaryColor={isCompleted || goalIsSmart ? displayGoalSecondaryColor : null}
-                    goalIcon={getGoalIcon(goalType)}
+                    goalIcon={resolvedGoalIcon}
                     goalIsSmart={goalIsSmart}
+                    onIconClick={isEditing && !editLocked && viewState === 'goal' ? handleOpenIconPicker : null}
+                    isIconPickerOpen={isIconPickerOpen}
                     parentGoal={parentGoal}
                     parentGoalColor={parentGoal ? getGoalColor(parentGoal) : null}
                     parentGoalSecondaryColor={parentGoal ? getGoalSecondaryColor(parentGoal) : null}
@@ -677,11 +724,14 @@ function GoalDetailModalRenderSurface({
         && !['complete-confirm', 'uncomplete-confirm'].includes(viewState);
     const showCreateFooter = viewState === 'goal'
         && mode === 'create'
-        && isEditing;
+        && isEditing
+        && !isIconPickerOpen;
     const showEditFooter = viewState === 'goal'
         && mode !== 'create'
         && !editLocked
-        && isEditing;
+        && isEditing
+        && !isIconPickerOpen;
+    const showIconPickerFooter = isIconPickerOpen;
     const showDetailFooter = viewState === 'goal'
         && mode !== 'create'
         && !editLocked
@@ -704,6 +754,9 @@ function GoalDetailModalRenderSurface({
             handleQuickGoalNote={handleQuickGoalNote}
             rootId={rootId}
             showCreateFooter={showCreateFooter}
+            showIconPickerFooter={showIconPickerFooter}
+            onCancelIconPicker={handleCancelIconPicker}
+            onApplyIconPicker={handleApplyIconPicker}
             createStep={createStep}
             onCreateStepChange={createFlow.goToStep}
             createNextAction={createFlow.canChain ? createFlow.nextAction : 'done'}

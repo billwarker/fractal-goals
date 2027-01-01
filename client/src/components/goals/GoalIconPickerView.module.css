@@ -1,0 +1,168 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    padding-top: var(--spacing-xs);
+}
+
+.headerRow {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+    flex-wrap: wrap;
+}
+
+.heading {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-md);
+    font-weight: 600;
+}
+
+.subheading {
+    margin: var(--spacing-2xs) 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.resetButton {
+    flex-shrink: 0;
+}
+
+.previewCard {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    border: 1px solid color-mix(in srgb, var(--picker-accent, var(--color-border)) 35%, var(--color-border));
+    border-radius: var(--border-radius-md);
+    background: color-mix(in srgb, var(--picker-accent, var(--color-bg-card)) 8%, var(--color-bg-card));
+}
+
+.previewIconFrame {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 64px;
+    height: 64px;
+    border-radius: var(--border-radius-md);
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+}
+
+.previewCopy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.previewTitleRow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+}
+
+.previewName {
+    color: var(--color-text-primary);
+    font-size: var(--font-size-md);
+    font-weight: 600;
+}
+
+.defaultBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--spacing-2xs) var(--spacing-xs);
+    border-radius: var(--border-radius-full, 999px);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-surface);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+}
+
+.quote {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    font-style: italic;
+    line-height: 1.45;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--spacing-sm);
+}
+
+.tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-xs);
+    min-height: 90px;
+    padding: var(--spacing-sm) var(--spacing-xs);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    background: var(--color-bg-card);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.tile:hover {
+    border-color: color-mix(in srgb, var(--picker-accent, var(--color-brand-primary)) 65%, var(--color-border));
+    background: var(--color-bg-surface);
+    color: var(--color-text-primary);
+}
+
+.tile:focus-visible {
+    outline: 2px solid var(--picker-accent, var(--color-brand-primary));
+    outline-offset: 2px;
+}
+
+.tileSelected {
+    border-color: var(--picker-accent, var(--color-brand-primary));
+    box-shadow: 0 0 0 1px var(--picker-accent, var(--color-brand-primary));
+    background: color-mix(in srgb, var(--picker-accent, var(--color-brand-primary)) 12%, var(--color-bg-surface));
+    color: var(--color-text-primary);
+}
+
+.defaultDot {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-text-muted);
+    opacity: 0.7;
+}
+
+.tileLabel {
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    line-height: 1.25;
+}
+
+@media (max-width: 768px) {
+    .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .tile {
+        min-height: 86px;
+        padding: var(--spacing-sm) var(--spacing-xs);
+    }
+
+    .previewCard {
+        align-items: flex-start;
+    }
+}

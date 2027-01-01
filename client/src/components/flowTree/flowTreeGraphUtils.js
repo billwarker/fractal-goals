@@ -1,5 +1,5 @@
-import { getLayoutedElements, getHierarchyLayoutedElements } from './flowTreeLayout';
-export { getLayoutedElements, getHierarchyLayoutedElements, FLOWTREE_LAYOUT_NODE_DIMENSIONS } from './flowTreeLayout';
+import { getLayoutedElements, getHierarchyLayoutedElements, getRadialLayoutedElements } from './flowTreeLayout';
+export { getLayoutedElements, getHierarchyLayoutedElements, getRadialLayoutedElements, FLOWTREE_LAYOUT_NODE_DIMENSIONS } from './flowTreeLayout';
 
 import { buildGraphMetricsFromSummary, getActiveLineageIds, getInactiveNodeIds } from '../../hooks/useFlowTreeMetrics';
 import { getValidChildTypes } from '../../utils/goalHelpers';
@@ -13,7 +13,7 @@ import {
 import { isSMART } from '../../utils/smartHelpers';
 import { buildTreeMaps, getLineagePath, sortChildren } from './flowTreeTreeUtils';
 import { buildSequenceEdges, getSequenceBadgeBox, getTreeIconCenter } from './flowTreeSequenceEdges';
-import { siblingShares } from './flowTreeTimeStats';
+import { getEffortHeatColor, siblingShares } from './flowTreeTimeStats';
 import { orderSequencedSiblings } from '../../utils/goalSequenceOrder';
 
 export { buildSequenceEdges, getSequenceBadgeBox, orderSequencedSiblings };
@@ -24,6 +24,12 @@ export const DEFAULT_VIEW_SETTINGS = {
     fadeInactiveBranches: false,
     hideInactiveGoals: false,
     hideCompletedGoals: false,
+    semanticZoom: true,
+    hoverSpotlight: true,
+    showLevelGuides: true,
+    showTimeSplit: true,
+    timeSplitAllTime: false,
+    showEffortHeatmap: true,
 };
 
 export const convertTreeToFlow = (
@@ -202,6 +208,7 @@ export const buildGraphPresentation = ({
     deleteWarningGoalIds = null,
     isMobile,
     layoutMode = 'tree',
+    activeGoalWindowDays = null,
     getSortChildrenBy = null,
     structure = null,
     geometry = null,
@@ -217,10 +224,23 @@ export const buildGraphPresentation = ({
 
     const layout = geometry || (layoutMode === 'hierarchy'
         ? getHierarchyLayoutedElements(rawNodes, rawEdges, isMobile)
-        : getLayoutedElements(rawNodes, rawEdges, isMobile));
+        : (layoutMode === 'radial'
+            ? getRadialLayoutedElements(rawNodes, rawEdges, isMobile)
+            : getLayoutedElements(rawNodes, rawEdges, isMobile)));
     const positions = new Map(layout.nodes.map((node) => [node.id, node.position]));
+    const radialAlignById = new Map(layout.nodes.map((node) => [node.id, node.radialLabelAlign || null]));
+    const radialDepthById = new Map(layout.nodes.map((node) => [node.id, node.radialDepth ?? null]));
+    const levelDepthById = new Map(layout.nodes.map((node) => [node.id, node.levelDepth ?? null]));
+    const radialPolarById = new Map(layout.nodes.map((node) => [node.id, node.radialPolar || null]));
     const edgeGeometry = new Map(layout.edges.map((edge) => [edge.id, edge]));
-    const layoutedNodes = rawNodes.map((node) => ({ ...node, position: positions.get(node.id) }));
+    const layoutedNodes = rawNodes.map((node) => ({
+        ...node,
+        position: positions.get(node.id),
+        radialLabelAlign: radialAlignById.get(node.id) || null,
+        radialDepth: radialDepthById.get(node.id),
+        levelDepth: levelDepthById.get(node.id),
+        radialPolar: radialPolarById.get(node.id) || null,
+    }));
     const layoutedEdges = rawEdges.map((edge) => ({ ...edge, type: edgeGeometry.get(edge.id)?.type || edge.type,
         className: [edge.className, layoutMode === 'hierarchy' ? 'hierarchy-edge' : ''].filter(Boolean).join(' ') }));
     const layoutedNodeById = new Map(layoutedNodes.map((node) => [node.id, node]));
@@ -258,11 +278,26 @@ export const buildGraphPresentation = ({
         }
     });
 
+    const hopDepthById = new Map();
+    const computeHopDepth = (nodeId) => {
+        if (hopDepthById.has(nodeId)) return hopDepthById.get(nodeId);
+        const parentId = treeMaps.parentById.get(nodeId);
+        const depth = parentId ? computeHopDepth(parentId) + 1 : 0;
+        hopDepthById.set(nodeId, depth);
+        return depth;
+    };
+
     const nodes = layoutedNodes.map((node) => {
         const style = nodeStyleMap.get(node.id);
+        const nodeDepth = layoutMode === 'radial'
+            ? (node.radialDepth ?? computeHopDepth(node.id))
+            : (node.levelDepth ?? computeHopDepth(node.id));
         const data = {
             ...node.data,
             layoutMode,
+            radialLabelAlign: layoutMode === 'radial' ? (node.radialLabelAlign || 'right') : null,
+            radialDepth: layoutMode === 'radial' ? (node.radialDepth ?? 0) : null,
+            nodeDepth,
             hasEvidence: effectiveEvidenceGoalIds.has(node.id),
         };
         if (!style) return { ...node, data };
@@ -316,37 +351,99 @@ export const buildGraphPresentation = ({
             style.strokeWidth = 1;
         }
 
+        const usesTreeCenterEdges = layoutMode !== 'hierarchy';
+        const sourceCenter = layoutedNodeById.has(sourceId)
+            ? getTreeIconCenter(layoutedNodeById.get(sourceId))
+            : null;
+        const targetCenter = layoutedNodeById.has(targetId)
+            ? getTreeIconCenter(layoutedNodeById.get(targetId))
+            : null;
+
+        let radialCurve = null;
+        if (layoutMode === 'radial' && sourceCenter && targetCenter) {
+            const sourcePolar = layoutedNodeById.get(sourceId)?.radialPolar;
+            const targetPolar = layoutedNodeById.get(targetId)?.radialPolar;
+            if (sourcePolar && targetPolar) {
+                if (sourcePolar.radius > 0) {
+                    const rMid = (sourcePolar.radius + targetPolar.radius) / 2;
+                    radialCurve = {
+                        cp1x: rMid * Math.cos(sourcePolar.angle),
+                        cp1y: rMid * Math.sin(sourcePolar.angle),
+                        cp2x: rMid * Math.cos(targetPolar.angle),
+                        cp2y: rMid * Math.sin(targetPolar.angle),
+                    };
+                } else if (targetPolar.radius > 0) {
+                    // Gentle radial sweep from the root center that arrives straight along the target's spoke.
+                    const swirlAngle = targetPolar.angle - 0.18;
+                    const r1 = targetPolar.radius * 0.36;
+                    const r2 = targetPolar.radius * 0.72;
+                    radialCurve = {
+                        cp1x: r1 * Math.cos(swirlAngle),
+                        cp1y: r1 * Math.sin(swirlAngle),
+                        cp2x: r2 * Math.cos(targetPolar.angle),
+                        cp2y: r2 * Math.sin(targetPolar.angle),
+                    };
+                }
+            }
+        }
+
+        const targetNodeData = layoutedNodeById.get(targetId)?.data;
+        const sourceNodeData = layoutedNodeById.get(sourceId)?.data;
         const timeShare = timeShares?.[edge.id]
             ? {
                 ...timeShares[edge.id],
                 childName: goalName(targetId),
                 parentName: goalName(sourceId),
+                childGoal: targetNodeData ? {
+                    goal: targetNodeData.goal || targetNodeData.type,
+                    completed: Boolean(targetNodeData.completed),
+                    isSmart: Boolean(targetNodeData.isSmart),
+                } : null,
+                parentGoal: sourceNodeData ? {
+                    goal: sourceNodeData.goal || sourceNodeData.type,
+                    completed: Boolean(sourceNodeData.completed),
+                    isSmart: Boolean(sourceNodeData.isSmart),
+                } : null,
                 windowDays: timeStats.window_days ?? null,
             }
             : null;
+        const isHeatmapActive = Boolean(normalizedSettings.showEffortHeatmap !== false && timeShare);
+        if (isHeatmapActive && !shouldFadeEdge) {
+            const shareVal = timeShare.share;
+            const heatColor = getEffortHeatColor(shareVal);
+            style.stroke = heatColor;
+            style.opacity = shareVal != null && shareVal > 0 ? 0.92 : 0.42;
+            style.strokeWidth = shareVal != null && shareVal >= 0.5 ? 2.25 : (shareVal != null && shareVal > 0 ? 1.85 : 1.3);
+            style['--active-branch-highlight-color'] = heatColor;
+        }
+
+        const nextEdgeClassName = [
+            nextClassName,
+            isHeatmapActive && !shouldFadeEdge && timeShare.share != null && timeShare.share >= 0.45 ? 'effort-heatmap-hot' : '',
+        ].filter(Boolean).join(' ');
+
+        const effectiveTimeShare = normalizedSettings.showTimeSplit === false ? null : timeShare;
         const baseEdge = {
             ...edge,
-            type: layoutMode === 'tree' ? 'treeCenter' : 'hierarchyStep',
-            className: nextClassName,
+            type: usesTreeCenterEdges ? 'treeCenter' : 'hierarchyStep',
+            className: nextEdgeClassName,
             style,
-            data: layoutMode === 'tree'
+            data: usesTreeCenterEdges
                 ? {
                     ...(edge.data || {}),
-                    timeShare,
-                    sourceCenter: layoutedNodeById.has(sourceId)
-                        ? getTreeIconCenter(layoutedNodeById.get(sourceId))
-                        : null,
-                    targetCenter: layoutedNodeById.has(targetId)
-                        ? getTreeIconCenter(layoutedNodeById.get(targetId))
-                        : null,
+                    timeShare: effectiveTimeShare,
+                    sourceCenter,
+                    targetCenter,
+                    radialCurve,
                 }
-                : { ...(edge.data || {}), timeShare },
+                : { ...(edge.data || {}), timeShare: effectiveTimeShare },
         };
 
         if (layoutMode === 'hierarchy' || !isActiveBranchEdge || shouldFadeEdge) {
             return [baseEdge];
         }
 
+        const flowStrokeColor = isHeatmapActive ? style.stroke : activeBranchColor;
         return [
             baseEdge,
             {
@@ -355,22 +452,19 @@ export const buildGraphPresentation = ({
                 type: 'treeCenter',
                 className: 'active-branch-flow-edge journey-edge journey-edge-to-root',
                 style: {
-                    stroke: activeBranchColor,
+                    stroke: flowStrokeColor,
                     strokeWidth: 2,
                     strokeDasharray: '7 15',
                     opacity: 0.58,
                     pointerEvents: 'none',
-                    '--active-branch-highlight-color': activeBranchColor,
+                    '--active-branch-highlight-color': flowStrokeColor,
                 },
                 data: {
                     ...(edge.data || {}),
                     overlay: true,
-                    sourceCenter: layoutedNodeById.has(sourceId)
-                        ? getTreeIconCenter(layoutedNodeById.get(sourceId))
-                        : null,
-                    targetCenter: layoutedNodeById.has(targetId)
-                        ? getTreeIconCenter(layoutedNodeById.get(targetId))
-                        : null,
+                    sourceCenter,
+                    targetCenter,
+                    radialCurve,
                 },
             },
         ];
@@ -385,13 +479,16 @@ export const buildGraphPresentation = ({
         activityGroups,
         programs || [],
         metricsSummary,
-        treeMaps.childrenById
+        treeMaps.childrenById,
+        activeGoalWindowDays
     );
 
-    const sequenceArrows = layoutMode === 'tree' ? sequenceEdges.flatMap((edge) => {
+    const sequenceArrows = layoutMode !== 'hierarchy' ? sequenceEdges.flatMap((edge) => {
         const source = layoutedNodeById.get(edge.source);
         const target = layoutedNodeById.get(edge.target);
         if (!source || !target) return [];
+        const sourceWithData = { ...source, data: { ...source.data, radialLabelAlign: layoutMode === 'radial' ? (source.radialLabelAlign || 'right') : null } };
+        const targetWithData = { ...target, data: { ...target.data, radialLabelAlign: layoutMode === 'radial' ? (target.radialLabelAlign || 'right') : null } };
         const touchesDraft = Boolean(source.data?.isDraft || target.data?.isDraft);
         return [{
             ...edge,
@@ -407,8 +504,11 @@ export const buildGraphPresentation = ({
             markerEnd: { type: 'arrowclosed', color: 'var(--color-text-muted)', width: 14, height: 14 },
             data: {
                 ...edge.data,
-                sourceBox: getSequenceBadgeBox(source),
-                targetBox: getSequenceBadgeBox(target),
+                sourceBox: getSequenceBadgeBox(sourceWithData),
+                targetBox: getSequenceBadgeBox(targetWithData),
+                radialOrbitRadius: layoutMode === 'radial'
+                    ? (source.radialPolar?.radius || target.radialPolar?.radius || null)
+                    : null,
             },
         }];
     }) : [];
@@ -417,5 +517,16 @@ export const buildGraphPresentation = ({
         nodes,
         edges: [...baseEdges, ...sequenceArrows],
         metrics,
+        metricsContext: {
+            rawNodes,
+            visibleNodeIds,
+            activeLineageIds,
+            inactiveNodeIds,
+            childrenById: treeMaps.childrenById,
+            parentById: treeMaps.parentById,
+            nodeById: treeMaps.nodeById,
+        },
+        radialRings: layoutMode === 'radial' ? (layout.radialRings || []) : [],
+        levelGuides: layout.levelGuides || null,
     };
 };

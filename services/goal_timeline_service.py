@@ -145,6 +145,7 @@ class GoalTimelineService:
         evidence = GoalEvidenceReadModel(
             self.db_session, root_id, scope_ids,
             inherited_parent_id=goal.parent_id if goal.inherit_parent_activities and goal.parent_id in goals else None,
+            target_goal_id=goal.id,
         )
         if page_size is not None:
             try:
@@ -292,6 +293,7 @@ class GoalTimelineService:
                 'type': get_canonical_goal_type(goal_item),
                 'level_id': goal_item.level_id,
                 'level_name': level_name,
+                'icon': getattr(goal_item, 'icon', None),
                 'is_smart': all(calculate_smart_status(goal_item).values()),
                 'level': level_payload,
                 'level_characteristics': level_payload,
@@ -364,6 +366,7 @@ class GoalTimelineService:
                             )) if goal_id in goals_by_id
                         )
                         if instance_contributes_to_goal(instance, candidate_goal)
+                        and (candidate_goal.id in timeline_goal_ids or instance_contributes_to_goal(instance, goal))
                     ),
                     None,
                 )

@@ -46,7 +46,7 @@ function FractalRootIcon({ fractal }) {
     const level = fractal.display_level || null;
     return (
         <GoalIcon
-            shape={level?.icon || getGoalIcon(fractal.type) || 'circle'}
+            shape={fractal?.icon || level?.icon || getGoalIcon(fractal.type) || 'circle'}
             color={level?.color || getGoalColor(fractal.type)}
             secondaryColor={level?.secondary_color || getGoalSecondaryColor(fractal.type)}
             isSmart={Boolean(fractal.is_smart)}

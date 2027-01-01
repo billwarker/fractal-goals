@@ -8,6 +8,7 @@ import Foundation
 /// change to a field it left alone. A new goal queues as `record.goal.create`, as the web's does.
 public struct GoalFormValues: Equatable, Sendable {
     public var name = ""
+    public var icon: String?
     public var description = ""
     /// "YYYY-MM-DD", or empty.
     public var startedAt = ""
@@ -26,6 +27,7 @@ public struct GoalFormValues: Equatable, Sendable {
     public init(goal: JSONValue) {
         let field = { (key: String) in GoalDetailModel.field(goal, key) }
         name = goal["name"]?.string ?? ""
+        icon = field("icon")?.string
         description = field("description")?.string ?? ""
         startedAt = field("started_at")?.string.map { String($0.prefix(10)) } ?? ""
         deadline = field("deadline")?.string.map { String($0.prefix(10)) } ?? ""
@@ -42,7 +44,9 @@ public struct GoalFormValues: Equatable, Sendable {
     /// toPayload.
     func payload(usesReviews: Bool) -> [String: JSONValue] {
         var fields: [String: JSONValue] = [
-            "name": .string(name), "description": .string(description),
+            "name": .string(name),
+            "icon": icon.map(JSONValue.string) ?? .null,
+            "description": .string(description),
             "deadline": deadline.isEmpty ? .null : .string(deadline),
             "inherit_parent_activities": .bool(inheritParentActivities), "track_activities": .bool(trackActivities),
             "completion_condition": .string(completionCondition),

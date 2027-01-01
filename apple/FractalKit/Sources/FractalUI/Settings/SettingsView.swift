@@ -1225,7 +1225,7 @@ private struct GoalLevelPanel: View {
                      size: GoalCharacteristicsWeb.levelIcon)
         } content: {
             GoalCharacteristicsGroup(title: "Appearance") {
-                SettingsRow(label: "Shape", stacked: true, first: true) {
+                SettingsRow(label: level["root_goal_name"]?.string ?? "Default goal level shape", stacked: true, first: true) {
                     FlowLayout(spacing: GoalCharacteristicsWeb.shapeGap, lineSpacing: GoalCharacteristicsWeb.shapeGap) {
                         // Chosen only when the level's own icon is that shape, as the web compares it (no fallback).
                         ForEach(GoalCharacteristicsPage.shapes, id: \.value) { option in

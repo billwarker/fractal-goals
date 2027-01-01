@@ -124,7 +124,7 @@ function LevelSettings({ level, edits, onChange, onSave, onReset }) {
             onReset={() => onReset(level.id)}
         >
             <Group title="Appearance">
-                <SettingsRow label="Shape" stacked>
+                <SettingsRow label={level.root_goal_name || 'Default goal level shape'} stacked>
                     <div className={styles.shapes} role="radiogroup" aria-label={`${current.name} shape`}>
                         {ICON_SHAPES.map((shape) => {
                             const selected = current.icon === shape.value;

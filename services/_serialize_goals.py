@@ -101,6 +101,7 @@ def serialize_goal(goal, include_children=True):
         "type": goal_type,  # Hoist type to top level for frontend convenience
         "level_id": goal.level_id,
         "level_name": goal_level_name,
+        "icon": getattr(goal, 'icon', None),
         "completed": goal.completed,
         "completed_at": format_utc(goal.completed_at),
         "completed_session_id": getattr(goal, 'completed_session_id', None),

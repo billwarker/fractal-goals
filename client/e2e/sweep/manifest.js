@@ -86,6 +86,21 @@ export const SURFACES = [
         },
         components: ['flowTree/FlowTreeEdgeStats'],
     },
+    {
+        id: 'flowtree-replay-bar',
+        path: r('/goals'),
+        open: async (page) => {
+            const viewSettings = page.getByRole('button', { name: 'View Settings' });
+            if (await viewSettings.isVisible()) {
+                await viewSettings.click();
+            } else {
+                const expand = page.getByRole('button', { name: 'Expand tree view options' });
+                if (await expand.isVisible()) await expand.click();
+            }
+            await page.getByText('Replay growth').click();
+        },
+        components: ['flowTree/FlowTreeReplayBar'],
+    },
 
     {
         // The create form's last step: the new goal's place in a sequence, and what comes next.

@@ -11,35 +11,31 @@
     },
     {
       "component": "FlowTree",
-      "webHash": "1fc02bebe5d83c56",
+      "webHash": "e992fab6cab54389",
       "kind": "pending",
-      "reason": "Edge share labels and tap-for-details on TreeCanvas/HierarchyCanvas (FlowTreeEdgeStatsCard.swift). Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping. The goal-creation branch adds only the desktop draft and delete previews, drawn behind the open pane; on a phone the pane covers the tree.",
-      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
-      "addedOn": "2026-12-18"
+      "reason": "Adds radial view mode, level guides, semantic zoom, hover lineage spotlight, live replay playback, and time-split heatmap on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
     },
     {
       "component": "flowTree/flowTreeEdges",
-      "webHash": "e8950e6d2a043214",
+      "webHash": "c323aa915800248e",
       "kind": "pending",
-      "reason": "EdgeShareLabels (FlowTreeEdgeStatsCard.swift) and GoalTree.edgeHits. Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping.",
-      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
-      "addedOn": "2026-12-18"
+      "reason": "Adds curved radial Bezier edges, circular sequence arcs, and share-label opacity sync on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
     },
     {
       "component": "flowTree/FlowTreeOptionsPane",
-      "webHash": "9eb103cf6441f4d9",
+      "webHash": "69bfb041d7f5d1e9",
       "kind": "pending",
-      "reason": "\"Show time split\" and \"Time split over all time\" in GoalsOptionsBar. Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping.",
-      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
-      "addedOn": "2026-12-18"
+      "reason": "Adds Radial view toggle, Semantic zoom, Hover lineage spotlight, Show level guides, Time split heatmap, and Replay growth controls on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
     },
     {
       "component": "pages/FractalGoals",
-      "webHash": "7639b4a60cf1af4f",
+      "webHash": "b09bf6d392372b79",
       "kind": "pending",
-      "reason": "GoalsModel loads goals/time-stats with the same window. Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping. The goal-creation branch also changes how create, delete and undo are sent; the iPhone's GoalsModel follows it in the same branch.",
-      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
-      "addedOn": "2026-12-18"
+      "reason": "Wires radial view, dynamic hover-branch metrics, live replay timeline fetch, and time-split heatmap preferences on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
     },
     {
       "component": "analytics/annotate/GoalParentPicker",
@@ -72,10 +68,10 @@
     },
     {
       "component": "flowTree/FlowTreeNode",
-      "webHash": "9e0e70ec2040681b",
-      "kind": "no-visible-change",
-      "reason": "Marks the draft goal and the goals about to be deleted, seen beside the desktop pane. On a phone the pane covers the tree.",
-      "addedOn": "2026-12-21"
+      "webHash": "018f44d14f3ddb2f",
+      "kind": "pending",
+      "reason": "Adds radial outward label alignment and node-depth attributes for semantic zoom on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
     },
     {
       "component": "goalDetail/InlineActivityBuilderModal",
@@ -128,10 +124,10 @@
     },
     {
       "component": "logic:client/src/components/flowTree/flowTreeTreeUtils.js",
-      "webHash": "aaa178f4b9134389",
+      "webHash": "27084ac8c978ca8d",
       "kind": "no-visible-change",
-      "reason": "Adds the desktop tree's draft goal and delete highlight. The rules GoalTree.swift mirrors are unchanged.",
-      "addedOn": "2026-12-21"
+      "reason": "Adds optional icon to the desktop tree's draft goal. On a phone the goal pane covers the tree; GoalTree.swift rules are unchanged.",
+      "addedOn": "2026-12-31"
     },
     {
       "component": "logic:client/src/offline/outboxTransport.js",
@@ -142,10 +138,10 @@
     },
     {
       "component": "logic:client/src/components/flowTree/flowTreeGraphUtils.js",
-      "webHash": "15e46c2ce57ae97c",
-      "kind": "no-visible-change",
-      "reason": "Moves the sequence arrows to flowTreeSequenceEdges.js unchanged, and draws the desktop tree's draft goal and delete highlight. On a phone the goal pane covers the tree. The rules GoalEdges.swift, GoalTimeStats.swift and GoalTree.swift mirror are the same. The new tree layout it calls is ported in TreeLayout.swift.",
-      "addedOn": "2026-12-22"
+      "webHash": "47f6db93d4cf379d",
+      "kind": "pending",
+      "reason": "Adds radial layout geometry, thermal time-split heatmap styling, goal icons on time-share payloads, and metrics context for hover/replay on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
     },
     {
       "component": "circuits/CircuitRunCard",
@@ -250,10 +246,114 @@
     },
     {
       "component": "goalDetail/GoalDetailModalFooter",
-      "webHash": "42a4b6f3d740ed2a",
+      "webHash": "b3bfb67e69acacac",
+      "kind": "pending",
+      "reason": "Added Cancel / Use Shape footer for GoalIconPickerView; implemented on iPhone in GoalDetailView.iconPickerFooter, awaiting side-by-side capture.",
+      "issue": "planning/per-goal-icon-picker.md",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "goals/GoalHeader",
+      "webHash": "169a7858c3ba649b",
+      "kind": "pending",
+      "reason": "Clickable header GoalIcon button in edit/create mode opening GoalIconPickerView; implemented on iPhone in GoalDetailView.header + GoalIconPickerScreen, awaiting side-by-side capture.",
+      "issue": "planning/per-goal-icon-picker.md",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "GoalDetailModal",
+      "webHash": "479f82042298a026",
+      "kind": "pending",
+      "reason": "Wires per-goal icon draft state and root-level cache invalidation; implemented on iPhone in GoalDetailView + GoalFormValues, awaiting side-by-side capture.",
+      "issue": "planning/per-goal-icon-picker.md",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "goalDetail/GoalDetailModalRenderSurface",
+      "webHash": "147b4cffbfca3af5",
+      "kind": "pending",
+      "reason": "Hosts in-place GoalIconPickerView during edit/create mode; implemented on iPhone in GoalDetailView + GoalIconPickerScreen, awaiting side-by-side capture.",
+      "issue": "planning/per-goal-icon-picker.md",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "goals/GoalIconPickerView",
+      "webHash": "5d6b3d4404657562",
+      "kind": "pending",
+      "reason": "In-place goal shape picker with reflective quotes, animated SMART preview, and root-goal handling; implemented on iPhone in GoalIconPickerScreen.swift, awaiting side-by-side capture.",
+      "issue": "planning/per-goal-icon-picker.md",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "GoalCharacteristicsSettings",
+      "webHash": "d333062274d4f761",
+      "kind": "pending",
+      "reason": "Labels the shape row as 'Default goal level shape' (or the root goal's name); implemented on iPhone in SettingsView.swift, awaiting side-by-side capture.",
+      "issue": "planning/per-goal-icon-picker.md",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "atoms/goalIcons/IllusionIconBody",
+      "webHash": "8d2a4c6204cd4212",
       "kind": "no-visible-change",
-      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
-      "addedOn": "2026-12-29"
+      "reason": "Web SMIL requestAnimationFrame kick-off for freshly mounted SVGs; iPhone renders animations natively via TimelineView in GoalIcon.swift.",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "notes/NoteTimeline",
+      "webHash": "6997b5e86f635302",
+      "kind": "no-visible-change",
+      "reason": "Prefers note.goal_icon over level default; iPhone already resolves via GoalLevels.icon(for:).",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "sessions/SessionFilterSelectionModal",
+      "webHash": "acc7c0a4a8b15355",
+      "kind": "no-visible-change",
+      "reason": "Prefers item.icon over level default; iPhone already resolves via GoalLevels.icon(for:).",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "goals/GoalHeaderTitle",
+      "webHash": "bb98bb135586f489",
+      "kind": "no-visible-change",
+      "reason": "Shares GoalHeader.module.css where only the header icon button styles changed; its own title markup is unchanged.",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "goalDetail/ChildGoalIconRow",
+      "webHash": "025318568a6c658d",
+      "kind": "no-visible-change",
+      "reason": "Resolves per-goal icon override before level default; iPhone already resolves via GoalLevels.icon(for:).",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "goals/GoalHierarchyList",
+      "webHash": "e3804c0dcafc443d",
+      "kind": "no-visible-change",
+      "reason": "Resolves per-goal icon override before level default; iPhone already resolves via GoalLevels.icon(for:).",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "modals/GroupBuilderModal",
+      "webHash": "1af3b79b48260403",
+      "kind": "no-visible-change",
+      "reason": "Passes goal object to getGoalIcon so per-goal overrides render; iPhone already resolves via GoalLevels.icon(for:).",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "logic:client/src/hooks/useGoalCreateFlow.js",
+      "webHash": "d56b5e46762d4ab2",
+      "kind": "no-visible-change",
+      "reason": "Includes optional icon in create payload and dirty check; iPhone GoalCreateModel inherits this directly from GoalFormValues.payload and GoalFormValues Equatable.",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "logic:client/src/components/goalDetail/goalTimelineViewModel.js",
+      "webHash": "489ac1edd27b21fd",
+      "kind": "no-visible-change",
+      "reason": "Prefers goal.icon over level default in timeline entries; iPhone already resolves via GoalLevels.icon(for:).",
+      "addedOn": "2026-12-31"
     },
     {
       "component": "goals/GoalCreateFlow",
@@ -446,10 +546,10 @@
     },
     {
       "component": "programs/ProgramDayPane",
-      "webHash": "0bed37b6141dbe3c",
+      "webHash": "57a1866f1f78ce23",
       "kind": "no-visible-change",
-      "reason": "The goals due, completed and review cards are on the iPhone (ProgramDayGoalCards.swift) and were compared side by side. The rest of the pane was not compared again, so it isn't stamped. Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
-      "addedOn": "2026-12-29"
+      "reason": "Prefers goal.icon over level default; iPhone already resolves via GoalLevels.icon(for:).",
+      "addedOn": "2026-12-31"
     },
     {
       "component": "goalDetail/GoalReviewForm",
@@ -579,10 +679,10 @@
     },
     {
       "component": "notes/NoteCardHeadings",
-      "webHash": "1e9c8543b6adaeb5",
+      "webHash": "ba8df498f383e17e",
       "kind": "no-visible-change",
-      "reason": "Web menus now share one positioning component that nothing clips; the iPhone's already did (FGDropdown).",
-      "addedOn": "2026-12-29"
+      "reason": "Prefers note.goal_icon over level default; iPhone already resolves via GoalLevels.icon(for:).",
+      "addedOn": "2026-12-31"
     },
     {
       "component": "notes/NoteOptionsMenu",
@@ -635,17 +735,59 @@
     },
     {
       "component": "pages/Selection",
-      "webHash": "c39018c78f62a94c",
+      "webHash": "6fb541cf425b406a",
       "kind": "no-visible-change",
-      "reason": "The web fetches its New Fractal form separately from the first load; it looks and works the same.",
-      "addedOn": "2026-12-29"
+      "reason": "Prefers fractal.icon over display_level.icon; iPhone SelectionView already resolves via GoalLevels.icon(for:).",
+      "addedOn": "2026-12-31"
     },
     {
       "component": "settings/AccountSettings",
-      "webHash": "88fdc26b2a2b58ad",
+      "webHash": "24f97ef58aaf2d8c",
       "kind": "no-visible-change",
-      "reason": "The Plan row moved into settings/PlanSection, which was checked side by side. The rest of the page is unchanged.",
-      "addedOn": "2026-12-29"
+      "reason": "Prefers fractal.icon over display_level.icon; iPhone SettingsView already resolves via GoalLevels.icon(for:).",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "flowTree/FlowTreeEdgeStats",
+      "webHash": "13bf9b900a21bb5a",
+      "kind": "pending",
+      "reason": "Shows child and parent GoalIcon beside goal names in the time-split hover/tap card on web; iPhone FlowTreeEdgeStatsCard follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "flowTree/FlowTreeReplayBar",
+      "webHash": "b70b4a0ecbe2c21a",
+      "kind": "pending",
+      "reason": "New FlowTree growth replay scrubber bar on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "flowTree/LevelGuidesOverlay",
+      "webHash": "646b38b397decf36",
+      "kind": "pending",
+      "reason": "New goal-level guide lines and hoverable labels across radial, tree, and hierarchy views on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "logic:client/src/components/flowTree/flowTreeTimeStats.js",
+      "webHash": "488268dc658e3550",
+      "kind": "pending",
+      "reason": "Adds getEffortHeatColor thermal ramp for sibling time splits on web; iPhone GoalTimeStats.swift follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "logic:client/src/components/flowTree/flowTreeLayout.js",
+      "webHash": "b02f2d7a69327bd7",
+      "kind": "pending",
+      "reason": "Adds goal-level radial layout, vertical/horizontal goal-level alignment, and levelGuides geometry on web; iPhone TreeLayout.swift follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "logic:client/src/hooks/useFlowTreeMetrics.js",
+      "webHash": "52346db75e5fad6d",
+      "kind": "pending",
+      "reason": "Improves FlowTree metrics accuracy (subtree scoping, program descendants, multi-group activities, referenceTimeMs for replay) on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
     }
   ]
 }

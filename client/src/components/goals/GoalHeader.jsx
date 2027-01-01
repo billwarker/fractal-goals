@@ -20,6 +20,8 @@ function GoalHeader({
     goalSecondaryColor,
     goalIcon = 'circle',
     goalIsSmart = false,
+    onIconClick = null,
+    isIconPickerOpen = false,
     parentGoal,
     parentGoalColor = null,
     parentGoalSecondaryColor = null,
@@ -118,15 +120,35 @@ function GoalHeader({
         >
             {/* Top Row: Name and Close Button */}
             <div className={styles.topRow}>
-                <span className={styles.titleIcon} aria-hidden="true">
-                    <GoalIcon
-                        shape={goalIcon}
-                        color={goalColor}
-                        secondaryColor={goalSecondaryColor || 'var(--color-bg-surface)'}
-                        isSmart={goalIsSmart}
-                        size={28}
-                    />
-                </span>
+                {onIconClick ? (
+                    <Button
+                        unstyled
+                        type="button"
+                        onClick={onIconClick}
+                        title="Choose goal shape"
+                        aria-label="Choose goal shape"
+                        aria-pressed={isIconPickerOpen}
+                        className={`${styles.titleIcon} ${styles.titleIconButton} ${isIconPickerOpen ? styles.titleIconButtonActive : ''}`}
+                    >
+                        <GoalIcon
+                            shape={goalIcon}
+                            color={goalColor}
+                            secondaryColor={goalSecondaryColor || 'var(--color-bg-surface)'}
+                            isSmart={goalIsSmart}
+                            size={28}
+                        />
+                    </Button>
+                ) : (
+                    <span className={styles.titleIcon} aria-hidden="true">
+                        <GoalIcon
+                            shape={goalIcon}
+                            color={goalColor}
+                            secondaryColor={goalSecondaryColor || 'var(--color-bg-surface)'}
+                            isSmart={goalIsSmart}
+                            size={28}
+                        />
+                    </span>
+                )}
                 <GoalHeaderTitle name={mode === 'create' ? (name || 'New Goal') : (name || goal.name)} />
                 <div className={styles.actions}>
                     {onCollapse && (

@@ -216,7 +216,7 @@ function Selection({ onOpenSettings = null }) {
     const headerColor = recentLevel?.color || getGoalColor(headerType);
 
     const headerSecondaryColor = recentLevel?.secondary_color || getGoalSecondaryColor(headerType);
-    const headerShape = recentLevel?.icon || getGoalIcon(headerType) || 'circle';
+    const headerShape = topRoot?.icon || recentLevel?.icon || getGoalIcon(headerType) || 'circle';
     const headerTextColor = (() => {
         if (recentLevel?.color) {
             const hex = recentLevel.color.replace('#', '');
@@ -312,7 +312,7 @@ function Selection({ onOpenSettings = null }) {
                         const level = getFractalLevelConfig(fractal);
                         const fractalPrimaryColor = level?.color || getGoalColor(fractal.type);
                         const fractalSecondaryColor = level?.secondary_color || getGoalSecondaryColor(fractal.type);
-                        const fractalShape = level?.icon || getGoalIcon(fractal.type) || 'circle';
+                        const fractalShape = fractal?.icon || level?.icon || getGoalIcon(fractal.type) || 'circle';
 
                         return (
                             <div key={fractal.id} className={styles.card}>

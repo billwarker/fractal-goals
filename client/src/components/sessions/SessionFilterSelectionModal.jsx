@@ -265,7 +265,7 @@ function SessionFilterSelectionModal({
                     {itemKind === 'goal' && (
                         <div className="session-filter-modal-goal-icon">
                             <GoalIcon
-                                shape={getGoalIcon(goalType)}
+                                shape={item?.icon || item?.attributes?.icon || getGoalIcon(goalType)}
                                 color={getGoalColor(goalType)}
                                 secondaryColor={getGoalSecondaryColor(goalType)}
                                 size={16}

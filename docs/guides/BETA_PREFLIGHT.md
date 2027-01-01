@@ -75,7 +75,8 @@ not go out on memory — it goes out on a dated, completed checklist.
 - [ ] **Email verification deferred** — invite emails prove reachability;
       security notices cover password/email changes. **Public-launch gate:**
       full verification lifecycle for signup and email changes.
-- [ ] **Billing deferred** — beta is free/invite-only.
+- [ ] **Billing** — nobody can buy until `billing_enabled` is on. Launch steps:
+      [billing plan](../../planning/stripe-billing-2026-12.md).
 
 ## 8. Quotas & Data Safety
 

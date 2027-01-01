@@ -124,6 +124,7 @@ export default function useGoalCreateFlow({
 
     const isDirty = isCreate && Boolean(
         name !== (form.startingValues?.name ?? '')
+        || (form.icon ?? null) !== (form.startingValues?.icon ?? null)
         || description !== (form.startingValues?.description ?? '')
         || startedAt !== (form.startingValues?.startedAt ?? '')
         || (deadline !== (form.startingValues?.deadline ?? '') && !isDefaultDeadline(deadline))
@@ -154,6 +155,7 @@ export default function useGoalCreateFlow({
         return {
             id,
             name,
+            ...(form.icon ? { icon: form.icon } : {}),
             description,
             deadline: deadline || null,
             type: goalType,

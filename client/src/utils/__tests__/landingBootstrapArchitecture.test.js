@@ -52,6 +52,7 @@ describe('landing bootstrap architecture', () => {
         expect(html).toContain(landingContent.hero.mobileBody);
         expect(html).toContain(`>${landingContent.demo.label}</div>`);
         expect(html).toContain(`>${landingContent.demo.waitlistLabel}</div>`);
+        expect(html).toContain(`>${landingContent.demo.pricing}</div>`);
         expect(html).toContain(`<span>${landingContent.footer.note}</span>`);
         expect(html).toContain(`<title>${landingContent.seo.title}</title>`);
         expect(html).toContain(`content="${landingContent.seo.description}"`);
