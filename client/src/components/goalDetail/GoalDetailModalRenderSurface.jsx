@@ -24,28 +24,17 @@ import LoadingState from '../common/LoadingState';
 import { useCanEdit } from '../../support/supportSession';
 import GoalDetailModalFooter from './GoalDetailModalFooter';
 import GoalDetailModalPortal from './GoalDetailModalPortal';
+import useGoalIconPickerState from './useGoalIconPickerState';
 import styles from '../GoalDetailModal.module.css';
 
 const ActivityAssociator = lazyWithRetry(() => import('./ActivityAssociator'), 'components/goalDetail/ActivityAssociator');
 const InlineActivityBuilder = lazyWithRetry(() => import('./InlineActivityBuilderModal'), 'components/goalDetail/InlineActivityBuilderModal');
 const GoalOptionsView = lazyWithRetry(() => import('../goals/GoalOptionsView'), 'components/goals/GoalOptionsView');
 const GoalNotesView = lazyWithRetry(() => import('./GoalNotesView'), 'components/goalDetail/GoalNotesView');
-const GoalReviewPrompt = lazyWithRetry(
-    () => import('./GoalReviewSection').then((module) => ({ default: module.GoalReviewPrompt })),
-    'components/goalDetail/GoalReviewSection:prompt',
-);
-const GoalReviewComposer = lazyWithRetry(
-    () => import('./GoalReviewSection').then((module) => ({ default: module.GoalReviewComposer })),
-    'components/goalDetail/GoalReviewSection:composer',
-);
-const GoalCompletionNotePrompt = lazyWithRetry(
-    () => import('./GoalCompletionNoteSection').then((module) => ({ default: module.GoalCompletionNotePrompt })),
-    'components/goalDetail/GoalCompletionNoteSection:prompt',
-);
-const GoalCompletionNoteComposer = lazyWithRetry(
-    () => import('./GoalCompletionNoteSection').then((module) => ({ default: module.GoalCompletionNoteComposer })),
-    'components/goalDetail/GoalCompletionNoteSection:composer',
-);
+const GoalReviewPrompt = lazyWithRetry(() => import('./GoalReviewSection').then((m) => ({ default: m.GoalReviewPrompt })), 'components/goalDetail/GoalReviewSection:prompt');
+const GoalReviewComposer = lazyWithRetry(() => import('./GoalReviewSection').then((m) => ({ default: m.GoalReviewComposer })), 'components/goalDetail/GoalReviewSection:composer');
+const GoalCompletionNotePrompt = lazyWithRetry(() => import('./GoalCompletionNoteSection').then((m) => ({ default: m.GoalCompletionNotePrompt })), 'components/goalDetail/GoalCompletionNoteSection:prompt');
+const GoalCompletionNoteComposer = lazyWithRetry(() => import('./GoalCompletionNoteSection').then((m) => ({ default: m.GoalCompletionNoteComposer })), 'components/goalDetail/GoalCompletionNoteSection:composer');
 const GoalActivityHeatmap = lazyWithRetry(() => import('./GoalActivityHeatmap'), 'components/goalDetail/GoalActivityHeatmap');
 function GoalDetailModalRenderSurface({
     activitiesAssociateAction,
@@ -197,15 +186,9 @@ function GoalDetailModalRenderSurface({
     // An Options sub-view (e.g. Sequence) may put its primary action in the footer beside Cancel.
     // The Options and Review sub-views put their primary action in the modal footer.
     const [subViewFooterAction, setSubViewFooterAction] = useState(null);
-    const programsAffectedByCompletion = useMemo(() => (
-        getProgramsAffectedByGoalCompletion({
-            programs,
-            treeData,
-            goalId,
-            mode: 'complete',
-            referenceDate: completionPreviewDate,
-        })
-    ), [completionPreviewDate, goalId, programs, treeData]);
+    const programsAffectedByCompletion = useMemo(() => getProgramsAffectedByGoalCompletion({
+        programs, treeData, goalId, mode: 'complete', referenceDate: completionPreviewDate,
+    }), [completionPreviewDate, goalId, programs, treeData]);
     // The parent whose due date the edit form checks against: the create-mode parent, else the
     // goal's parent in the tree.
     const deadlineParentGoal = useMemo(() => {
@@ -213,26 +196,13 @@ function GoalDetailModalRenderSurface({
         const parentId = goal?.attributes?.parent_id || goal?.parent_id;
         return parentId && treeData && !Array.isArray(treeData) ? findGoalNodeById(treeData, parentId) : null;
     }, [goal?.attributes?.parent_id, goal?.parent_id, mode, parentGoal, treeData]);
-    const programsAffectedByUncompletion = useMemo(() => (
-        getProgramsAffectedByGoalCompletion({
-            programs,
-            treeData,
-            goalId,
-            mode: 'uncomplete',
-            completedAt: localCompletedAt || goal?.attributes?.completed_at || goal?.completed_at,
-        })
-    ), [
-        goal?.attributes?.completed_at,
-        goal?.completed_at,
-        goalId,
-        localCompletedAt,
-        programs,
-        treeData,
-    ]);
+    const uncompletionCompletedAt = localCompletedAt || goal?.attributes?.completed_at || goal?.completed_at;
+    const programsAffectedByUncompletion = useMemo(() => getProgramsAffectedByGoalCompletion({
+        programs, treeData, goalId, mode: 'uncomplete', completedAt: uncompletionCompletedAt,
+    }), [goalId, programs, treeData, uncompletionCompletedAt]);
     const savedConditionActivityId = getGoalCompletionCondition(goal) === 'activity_threshold'
         ? (getGoalCondition(goal)?.activity_definition_id ?? null)
         : null;
-    const uncompletionCompletedAt = localCompletedAt || goal?.attributes?.completed_at || goal?.completed_at;
     const [completionNoteDraft, setCompletionNoteDraft] = useState('');
     // Pictures, video and audio for the completion note, saved to the user's cloud storage.
     const completionAttachments = useAttachmentDraft(rootId);
@@ -241,34 +211,18 @@ function GoalDetailModalRenderSurface({
     const sequenceChoice = useSequenceCompletionChoice({ rootId, goalId, goal, viewState, readOnly });
     // A snapshot (readOnly) or an admin's read-only support session shows no edit actions.
     const editLocked = readOnly || !canEdit;
-    const [isPickingIcon, setIsPickingIcon] = useState(false);
-    const [iconPickerDraft, setIconPickerDraft] = useState(null);
-    const levelDefaultIcon = getGoalIcon(goalType);
-    const isIconPickerOpen = isPickingIcon && isEditing && !editLocked && viewState === 'goal';
-    const resolvedGoalIcon = isIconPickerOpen
-        ? (iconPickerDraft || levelDefaultIcon)
-        : (isEditing ? (icon || levelDefaultIcon) : getGoalIcon(goal || goalType));
-    const handleOpenIconPicker = () => {
-        if (!isEditing || editLocked || viewState !== 'goal') return;
-        if (isIconPickerOpen) {
-            setIsPickingIcon(false);
-            return;
-        }
-        setIconPickerDraft(icon ?? null);
-        setIsPickingIcon(true);
-    };
-    const handleCancelIconPicker = () => {
-        setIsPickingIcon(false);
-    };
-    const handleApplyIconPicker = () => {
-        setIcon(iconPickerDraft ?? null);
-        setIsPickingIcon(false);
-    };
-    useEffect(() => {
-        if (!isEditing || viewState !== 'goal') {
-            setIsPickingIcon(false);
-        }
-    }, [isEditing, viewState]);
+    const {
+        iconPickerDraft,
+        setIconPickerDraft,
+        levelDefaultIcon,
+        isIconPickerOpen,
+        resolvedGoalIcon,
+        handleOpenIconPicker,
+        handleCancelIconPicker,
+        handleApplyIconPicker,
+    } = useGoalIconPickerState({
+        goal, goalType, icon, setIcon, getGoalIcon, isEditing, editLocked, viewState,
+    });
     useEffect(() => {
         if (viewState !== 'complete-confirm') {
             setCompletionNoteDraft('');

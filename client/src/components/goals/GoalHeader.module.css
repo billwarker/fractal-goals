@@ -38,7 +38,7 @@
     border: 1px dashed color-mix(in srgb, var(--goal-header-color) 45%, transparent);
     background: transparent;
     cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
 }
 
 .titleIconButton:hover {

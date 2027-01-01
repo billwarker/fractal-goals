@@ -73,18 +73,6 @@
     font-weight: 600;
 }
 
-.defaultBadge {
-    display: inline-flex;
-    align-items: center;
-    padding: var(--spacing-2xs) var(--spacing-xs);
-    border-radius: var(--border-radius-full, 999px);
-    border: 1px solid var(--color-border);
-    background: var(--color-bg-surface);
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-xs);
-    font-weight: 500;
-}
-
 .quote {
     margin: 0;
     color: var(--color-text-secondary);
@@ -114,7 +102,7 @@
     color: var(--color-text-secondary);
     cursor: pointer;
     text-align: center;
-    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
 }
 
 .tile:hover {

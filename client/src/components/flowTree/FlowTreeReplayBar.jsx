@@ -106,7 +106,7 @@ export default function FlowTreeReplayBar({
                         <Button
                             variant="secondary"
                             size="xs"
-                            className={styles.pillBtn}
+                            className={styles.modeBtn}
                             onClick={onCycleSpeed}
                             aria-label={`Playback speed ${speed}x`}
                         >
@@ -117,7 +117,7 @@ export default function FlowTreeReplayBar({
                         <Button
                             variant="secondary"
                             size="xs"
-                            className={styles.pillBtn}
+                            className={styles.modeBtn}
                             onClick={onTogglePacingMode}
                         >
                             {pacingMode === 'calendar' ? 'Calendar' : 'Events'}
