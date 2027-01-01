@@ -63,6 +63,7 @@ export function getPreviewView(example, today = getISOYMDInTimezone(new Date()))
         ? getActivePrograms([program], today)[0]
         : null;
     return {
+        layoutMode: ['tree', 'hierarchy', 'radial'].includes(published.goalsViewMode) ? published.goalsViewMode : 'tree',
         viewSettings,
         evidenceGoalIds: evidenceGoalIds ? new Set(evidenceGoalIds.map(String)) : null,
         allowedGoalIds: activeProgram

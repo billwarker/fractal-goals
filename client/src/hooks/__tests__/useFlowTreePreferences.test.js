@@ -87,6 +87,7 @@ describe('useFlowTreePreferences', () => {
 
         expect(saveAccountView).toHaveBeenCalledTimes(1);
         expect(saveAccountView).toHaveBeenCalledWith('root-1', {
+            goalsViewMode: 'tree',
             viewSettings: {
                 fadeInactiveBranches: true,
                 hideInactiveGoals: false,
@@ -100,5 +101,20 @@ describe('useFlowTreePreferences', () => {
                 showEffortHeatmap: true,
             },
         });
+    });
+
+    it('syncs goalsViewMode changes (e.g. radial) to the account so published demos use it', () => {
+        const saveAccountView = vi.fn();
+        const { result } = renderPreferences({ saveAccountView });
+
+        act(() => {
+            result.current.setGoalsViewMode('radial');
+        });
+        act(() => vi.advanceTimersByTime(1000));
+
+        expect(saveAccountView).toHaveBeenCalledTimes(1);
+        expect(saveAccountView).toHaveBeenCalledWith('root-1', expect.objectContaining({
+            goalsViewMode: 'radial',
+        }));
     });
 });

@@ -24,12 +24,17 @@ const example = ({ view, preview = {} }) => ({
 });
 
 describe('getPreviewView', () => {
-    it('opens on the published filters, scope and active goals, without the metrics overlay', () => {
+    it('opens on the published filters, layout mode, scope and active goals, without the metrics overlay', () => {
         const view = getPreviewView(example({
-            view: { scopedProgramId: 'program-1', viewSettings: { hideCompletedGoals: true, showMetricsOverlay: true } },
+            view: {
+                goalsViewMode: 'radial',
+                scopedProgramId: 'program-1',
+                viewSettings: { hideCompletedGoals: true, showMetricsOverlay: true },
+            },
             preview: { evidence_goal_ids: ['a1'], program: PROGRAM },
         }), '2026-11-18');
 
+        expect(view.layoutMode).toBe('radial');
         expect(view.viewSettings).toEqual({ hideCompletedGoals: true, showMetricsOverlay: false });
         expect([...view.evidenceGoalIds]).toEqual(['a1']);
         expect(view.allowedGoalIds.has('a')).toBe(true);
