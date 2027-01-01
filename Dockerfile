@@ -35,6 +35,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR $APP_HOME
 
+# pg_dump for the nightly backup job. Keep it at least the server's major version.
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client-17 \
+    && rm -rf /var/lib/apt/lists/*
+
 # Install only the prebuilt wheels; --no-index guarantees nothing is fetched or compiled here.
 COPY requirements.txt .
 COPY --from=builder /wheels /wheels

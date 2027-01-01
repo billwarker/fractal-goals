@@ -13,6 +13,7 @@ const metaKeyMap = {
     label: 'label',
     'mobile body': 'mobileBody',
     note: 'note',
+    pricing: 'pricing',
     hint: 'hint',
     'open graph title': 'ogTitle',
     'submit label': 'submitLabel',

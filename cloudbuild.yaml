@@ -243,6 +243,29 @@ steps:
     entrypoint: gcloud
     args: ['run', 'services', 'update-traffic', 'fractal-frontend', '--region', '$_REGION', '--to-latest']
 
+  # ==========================================
+  # 7. Update Nightly Backup Job
+  # ==========================================
+  # Last, so a job that can't be updated never holds back a release. Its bucket access, Scheduler
+  # trigger and failure alert are set up once (docs/architecture/BACKUP_RESTORE_RUNBOOK.md).
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'Update Backup Job'
+    entrypoint: gcloud
+    args: [
+      'run', 'jobs', 'deploy', 'backup-database',
+      '--image', '$_REGION-docker.pkg.dev/$PROJECT_ID/$_REPOSITORY/fractal-backend:$BUILD_ID',
+      '--region', '$_REGION',
+      '--set-secrets', 'SUPABASE_SESSION_POOLER_URL=SUPABASE_SESSION_POOLER_URL:latest',
+      '--set-env-vars', 'FLASK_ENV=production,BACKUP_BUCKET=$PROJECT_ID-premigration-backups',
+      # The dump is written to /tmp, which is memory on Cloud Run.
+      '--memory', '1Gi',
+      '--task-timeout', '30m',
+      '--max-retries', '2',
+      '--command', 'python',
+      '--args', 'scripts/run_database_backup.py',
+      '--service-account', 'fractal-runtime@fractal-goals.iam.gserviceaccount.com'
+    ]
+
 # Global timeout: up to 40 min waiting for CI (Require Passing CI), then the deploy itself.
 timeout: '4500s'
 

@@ -1,0 +1,25 @@
+displayName: Database backup failed
+documentation:
+  content: >-
+    Last night's backup didn't reach the bucket. Read the backup-database job's logs, fix the cause, then
+    run it by hand: gcloud run jobs execute backup-database --region us-east1 --wait. A trigger that never
+    fires doesn't show here; Admin → Overview → System warns about that after 48 hours.
+  mimeType: text/markdown
+conditions:
+  # The execution's own result, so running out of memory or time counts too.
+  - displayName: The backup job failed after its retries
+    conditionThreshold:
+      filter: >-
+        metric.type="run.googleapis.com/job/completed_execution_count" AND metric.labels.result="failed"
+        AND resource.type="cloud_run_job" AND resource.labels.job_name="backup-database"
+      comparison: COMPARISON_GT
+      thresholdValue: 0
+      duration: 0s
+      aggregations:
+        - alignmentPeriod: 300s
+          perSeriesAligner: ALIGN_DELTA
+          crossSeriesReducer: REDUCE_SUM
+combiner: OR
+enabled: true
+alertStrategy:
+  autoClose: 604800s

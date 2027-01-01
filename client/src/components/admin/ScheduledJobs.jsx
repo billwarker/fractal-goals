@@ -17,12 +17,17 @@ const JOBS = [
         label: 'Data retention (daily)',
         consequence: 'erasures and the published retention limits aren’t being enforced',
     },
+    {
+        key: 'backup',
+        label: 'Database backup (nightly)',
+        consequence: 'if the database is lost now, so is everything since the last backup',
+    },
 ];
 
 const isStale = (job) => !job?.last_success_at || Date.now() - new Date(job.last_success_at).getTime() > STALE_MS;
 
 /**
- * Both jobs run from Cloud Scheduler triggers created by hand, once. A missing or
+ * The jobs run from Cloud Scheduler triggers created by hand, once. A missing or
  * failing trigger is otherwise silent, so each warns after 48 hours without a success.
  */
 export default function ScheduledJobs({ jobs = {} }) {

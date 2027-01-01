@@ -29,6 +29,7 @@ export const fallbackContent = {
         label: 'Try the live demo',
         hint: 'Pick an example to explore the real app. No sign-up needed.',
         waitlistLabel: 'or join the waitlist',
+        pricing: 'Free to start. Paid is US$5 a month or US$48 a year, plus tax.',
     },
     betaForm: {
         emailLabel: 'Email',

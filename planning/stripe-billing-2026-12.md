@@ -99,25 +99,39 @@ Stripe creates an invoice for every subscription payment, and the portal lists t
 
 ## Phase 3: launch
 
-- Publish the price on the landing page.
-- Update terms §8 and privacy §11, name Stripe as a processor, and bump the document versions.
-- Email beta users at least 30 days before the first charge, as terms §8.2 promises. State what happens to their
-  accounts (§8.3). No free account converts automatically.
-- Add a nightly `pg_dump` job to Cloud Storage, reusing the pre-migration backup step in `cloudbuild.yaml`, with an
-  alert when it fails. Test one restore before the first charge. Correct `BACKUP_RESTORE_RUNBOOK.md`, which expects
-  Supabase daily backups; the Free plan has none.
-- Tax (confirmed): Managed Payments. Stripe is the seller of record and handles sales tax, VAT, fraud and disputes, for
-  about 3.5% more. The product uses tax code `txcd_10103000` and both prices exclude tax. Subscriptions must start in
-  Checkout, and an existing one can't be moved over later. Stripe reviews eligibility, so apply on the live account
-  before launch. Checkout converts prices to the buyer's currency: a Canadian sees about CA$7.49 a month by default.
-- Save the customer portal settings in each Stripe account (sandbox and live): without them the portal can't open.
-- Turn on Smart Retries and failed-payment emails, and set the subscription to cancel when retries run out.
-- Create the Stripe secrets in Secret Manager before `cloudbuild.yaml` names them, or the deploy fails. The
-  `data-retention` job needs `STRIPE_SECRET_KEY` too: it erases accounts, which deletes their Stripe customer.
-- Alert on the `billing.first_subscriber`, `billing.review_needed` and `billing.unavailable` ops events.
-- Make one real purchase, refund it and cancel it, then turn on `billing_enabled`.
+Two PRs. The app has no users yet, so the new terms take effect when they deploy, without the 30-day notice.
 
-Ship as three PRs, one per phase, each under about 800 hand-written lines.
+**Operations:** nightly backup job, alerts, and a backup runbook that matches the Free plan.
+
+1. Give the runtime account write access to the backup bucket, then merge.
+2. Set up the job's trigger and the alerts (`docs/architecture/BACKUP_RESTORE_RUNBOOK.md` §2, `infra/alerts/README.md`).
+3. Do one restore drill from a nightly dump (§4c) and log it.
+
+**Launch:** terms 1.2, privacy 1.5 and the price on the landing page. What is left before anyone can buy:
+
+1. Have the terms and privacy changes read by someone qualified.
+2. Live Stripe account:
+   - Finish activation, set the support email and statement descriptor, and turn on Managed Payments. Canada is
+     supported, but Stripe reviews each account. Link's support asks the seller about some refunds by email and may
+     refund without an answer after 48 hours, so use an inbox someone reads.
+   - Create the product with tax code `txcd_10103000` and two USD prices, tax exclusive: 500 a month, 4800 a year.
+   - Save the portal settings: update cards, see invoices, cancel at period end. Pausing and switching plans off.
+   - Turn on Smart Retries, failed-payment emails and renewal reminders, and cancel when retries run out.
+   - Add the webhook `https://my.fractalgoals.com/api/billing/webhook` with the events listed above.
+   - Create a restricted key: write access to Customers, Checkout Sessions, Subscriptions and Customer portal.
+3. Create four secrets, typing each value at the prompt so it stays out of the shell history: `STRIPE_SECRET_KEY`,
+   `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_ANNUAL`.
+   `read -rs V; printf %s "$V" | gcloud secrets create STRIPE_SECRET_KEY --data-file=-; unset V`
+4. Only then name them in `cloudbuild.yaml` and merge: **a deploy fails if a secret it names is missing.** The backend
+   needs all four. The `data-retention` job needs `STRIPE_SECRET_KEY`, since erasing an account deletes its customer.
+5. Prove the billing alert (`infra/alerts/README.md`).
+6. Turn on `billing_enabled` in Admin, buy the plan with a real card, check the account turns Paid, then refund and
+   cancel in Stripe and check it returns to Free. If anything is wrong, turn the flag off: nobody else can buy, and
+   existing subscribers can still manage and cancel.
+7. At the first subscriber, keep the backend warm (the alert says how).
+
+Ship as four PRs: one for each of the first two phases, and one for each part of the third.
+Keep each under about 800 hand-written lines.
 
 ## Verification
 

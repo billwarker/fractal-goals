@@ -164,6 +164,7 @@ function Landing() {
                         >
                             {hasDemo ? landingContent.demo.waitlistLabel : landingContent.betaForm.submitLabel}
                         </button>
+                        <p className={styles.pricing}>{landingContent.demo.pricing}</p>
                     </div>
                 </div>
                 {showsPreviewColumn && (

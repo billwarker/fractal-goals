@@ -34,6 +34,7 @@ Custom hero body.
 **Label:** Explore it
 **Hint:** No account needed.
 **Waitlist Label:** or wait
+**Pricing:** Free.
 
 ## Beta Form
 
@@ -55,7 +56,7 @@ Custom hero body.
             title: 'Custom hero title',
             body: 'Custom hero body.',
         });
-        expect(content.demo).toEqual({ label: 'Explore it', hint: 'No account needed.', waitlistLabel: 'or wait' });
+        expect(content.demo).toEqual({ label: 'Explore it', hint: 'No account needed.', waitlistLabel: 'or wait', pricing: 'Free.' });
         expect(content.betaForm.emailLabel).toBe('Email address');
         expect(content.betaForm.submitLabel).toBe('Join');
         expect(content.betaForm.errorMessage).toBe(fallbackContent.betaForm.errorMessage);
