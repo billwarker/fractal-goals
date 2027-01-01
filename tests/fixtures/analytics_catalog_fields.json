@@ -344,6 +344,7 @@
     "deadline",
     "deleted_at",
     "description",
+    "icon",
     "id",
     "inherit_parent_activities",
     "is_smart",
