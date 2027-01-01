@@ -11,35 +11,31 @@
     },
     {
       "component": "FlowTree",
-      "webHash": "1fc02bebe5d83c56",
+      "webHash": "b6670efe65038286",
       "kind": "pending",
-      "reason": "Edge share labels and tap-for-details on TreeCanvas/HierarchyCanvas (FlowTreeEdgeStatsCard.swift). Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping. The goal-creation branch adds only the desktop draft and delete previews, drawn behind the open pane; on a phone the pane covers the tree.",
-      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
-      "addedOn": "2026-12-18"
+      "reason": "Adds radial view mode, level guides, semantic zoom, hover lineage spotlight, live replay playback, and time-split heatmap on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
     },
     {
       "component": "flowTree/flowTreeEdges",
-      "webHash": "e8950e6d2a043214",
+      "webHash": "c323aa915800248e",
       "kind": "pending",
-      "reason": "EdgeShareLabels (FlowTreeEdgeStatsCard.swift) and GoalTree.edgeHits. Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping.",
-      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
-      "addedOn": "2026-12-18"
+      "reason": "Adds curved radial Bezier edges, circular sequence arcs, and share-label opacity sync on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
     },
     {
       "component": "flowTree/FlowTreeOptionsPane",
-      "webHash": "9eb103cf6441f4d9",
+      "webHash": "69bfb041d7f5d1e9",
       "kind": "pending",
-      "reason": "\"Show time split\" and \"Time split over all time\" in GoalsOptionsBar. Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping.",
-      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
-      "addedOn": "2026-12-18"
+      "reason": "Adds Radial view toggle, Semantic zoom, Hover lineage spotlight, Show level guides, Time split heatmap, and Replay growth controls on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
     },
     {
       "component": "pages/FractalGoals",
-      "webHash": "7639b4a60cf1af4f",
+      "webHash": "b09bf6d392372b79",
       "kind": "pending",
-      "reason": "GoalsModel loads goals/time-stats with the same window. Built on the iPhone in this branch; the side-by-side capture (apple/scripts/parity-capture.sh, npm run parity:surfaces) is still to run before stamping. The goal-creation branch also changes how create, delete and undo are sent; the iPhone's GoalsModel follows it in the same branch.",
-      "issue": "planning/inheritance-and-flowtree-time-2026-12.md",
-      "addedOn": "2026-12-18"
+      "reason": "Wires radial view, dynamic hover-branch metrics, live replay timeline fetch, and time-split heatmap preferences on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
     },
     {
       "component": "analytics/annotate/GoalParentPicker",
@@ -72,10 +68,10 @@
     },
     {
       "component": "flowTree/FlowTreeNode",
-      "webHash": "9e0e70ec2040681b",
-      "kind": "no-visible-change",
-      "reason": "Marks the draft goal and the goals about to be deleted, seen beside the desktop pane. On a phone the pane covers the tree.",
-      "addedOn": "2026-12-21"
+      "webHash": "36ab112866fda264",
+      "kind": "pending",
+      "reason": "Adds radial outward label alignment and node-depth attributes for semantic zoom on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
     },
     {
       "component": "goalDetail/InlineActivityBuilderModal",
@@ -142,10 +138,10 @@
     },
     {
       "component": "logic:client/src/components/flowTree/flowTreeGraphUtils.js",
-      "webHash": "15e46c2ce57ae97c",
-      "kind": "no-visible-change",
-      "reason": "Moves the sequence arrows to flowTreeSequenceEdges.js unchanged, and draws the desktop tree's draft goal and delete highlight. On a phone the goal pane covers the tree. The rules GoalEdges.swift, GoalTimeStats.swift and GoalTree.swift mirror are the same. The new tree layout it calls is ported in TreeLayout.swift.",
-      "addedOn": "2026-12-22"
+      "webHash": "47f6db93d4cf379d",
+      "kind": "pending",
+      "reason": "Adds radial layout geometry, thermal time-split heatmap styling, goal icons on time-share payloads, and metrics context for hover/replay on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
     },
     {
       "component": "circuits/CircuitRunCard",
@@ -646,6 +642,48 @@
       "kind": "no-visible-change",
       "reason": "The Plan row moved into settings/PlanSection, which was checked side by side. The rest of the page is unchanged.",
       "addedOn": "2026-12-29"
+    },
+    {
+      "component": "flowTree/FlowTreeEdgeStats",
+      "webHash": "13bf9b900a21bb5a",
+      "kind": "pending",
+      "reason": "Shows child and parent GoalIcon beside goal names in the time-split hover/tap card on web; iPhone FlowTreeEdgeStatsCard follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "flowTree/FlowTreeReplayBar",
+      "webHash": "5b50f5659bc6301b",
+      "kind": "pending",
+      "reason": "New FlowTree growth replay scrubber bar on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "flowTree/LevelGuidesOverlay",
+      "webHash": "e6bb82545b75930c",
+      "kind": "pending",
+      "reason": "New goal-level guide lines and hoverable labels across radial, tree, and hierarchy views on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "logic:client/src/components/flowTree/flowTreeTimeStats.js",
+      "webHash": "488268dc658e3550",
+      "kind": "pending",
+      "reason": "Adds getEffortHeatColor thermal ramp for sibling time splits on web; iPhone GoalTimeStats.swift follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "logic:client/src/components/flowTree/flowTreeLayout.js",
+      "webHash": "b02f2d7a69327bd7",
+      "kind": "pending",
+      "reason": "Adds goal-level radial layout, vertical/horizontal goal-level alignment, and levelGuides geometry on web; iPhone TreeLayout.swift follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
+    },
+    {
+      "component": "logic:client/src/hooks/useFlowTreeMetrics.js",
+      "webHash": "52346db75e5fad6d",
+      "kind": "pending",
+      "reason": "Improves FlowTree metrics accuracy (subtree scoping, program descendants, multi-group activities, referenceTimeMs for replay) on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2026-12-31"
     }
   ]
 }
