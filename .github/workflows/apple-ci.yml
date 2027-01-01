@@ -146,6 +146,9 @@ jobs:
           # The phone the app is built and its parity captured on; the Xcode 27 image ships newer ones.
           DEVICE="iPhone 17 Pro"
           xcrun simctl list devices available | grep -q "^ *$DEVICE (" || xcrun simctl create "$DEVICE" "$DEVICE"
+          # Wait for the freshly created simulator to finish booting before xcodebuild connects to lockdown/testmanagerd.
+          xcrun simctl boot "$DEVICE" 2>/dev/null || true
+          xcrun simctl bootstatus "$DEVICE" -b >/dev/null
           echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
           # The gallery capture below reuses this build.
           # The whole log is kept; what failed, and why, is printed whole (the tail alone drops the reasons).
