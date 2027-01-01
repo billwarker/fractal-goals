@@ -14,7 +14,7 @@ ASSOCIATION_EVENTS = (
 )
 
 
-def timeline_evidence_query(root_id, goal_ids, *, inherited_parent_id=None):
+def timeline_evidence_query(root_id, goal_ids, *, inherited_parent_id=None, target_goal_id=None):
     """Deduplicate executions with EXISTS; retain the canonical source eligibility rules."""
     sources = set(goal_ids) | ({inherited_parent_id} if inherited_parent_id else set())
     direct = select(activity_goal_associations.c.goal_id).where(
@@ -41,10 +41,24 @@ def timeline_evidence_query(root_id, goal_ids, *, inherited_parent_id=None):
         activity_instance_goal_associations.c.activity_instance_id == ActivityInstance.id,
         activity_instance_goal_associations.c.deleted_at.is_(None),
     ).correlate(Goal, ActivityInstance).exists()
-    eligible = select(Goal.id).where(
-        Goal.root_id == root_id, Goal.id.in_(sources),
+    eligible_scope = select(Goal.id).where(
+        Goal.root_id == root_id, Goal.id.in_(goal_ids),
         or_(direct, grouped, explicit), instance_contribution_clause(ActivityInstance, Goal),
     ).correlate(ActivityInstance).exists()
+    if inherited_parent_id:
+        eligible_inherited = select(Goal.id).where(
+            Goal.root_id == root_id, Goal.id == inherited_parent_id,
+            or_(direct, grouped), instance_contribution_clause(ActivityInstance, Goal),
+        ).correlate(ActivityInstance).exists()
+        if target_goal_id is not None:
+            target_accepts = select(Goal.id).where(
+                Goal.root_id == root_id, Goal.id == target_goal_id,
+                instance_contribution_clause(ActivityInstance, Goal),
+            ).correlate(ActivityInstance).exists()
+            eligible_inherited = eligible_inherited & target_accepts
+        eligible = or_(eligible_scope, eligible_inherited)
+    else:
+        eligible = eligible_scope
 
     def row(prefix, entity_id, timestamp, event_type, entity_type, duration: Any = 0):
         return select(

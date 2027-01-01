@@ -5,9 +5,11 @@ from services.goal_timeline_page import timeline_page_options, timeline_paginati
 
 
 class GoalEvidenceReadModel:
-    def __init__(self, db, root_id, goal_ids, *, inherited_parent_id=None):
+    def __init__(self, db, root_id, goal_ids, *, inherited_parent_id=None, target_goal_id=None):
         self.db = db
-        self.evidence = timeline_evidence_query(root_id, goal_ids, inherited_parent_id=inherited_parent_id)
+        self.evidence = timeline_evidence_query(
+            root_id, goal_ids, inherited_parent_id=inherited_parent_id, target_goal_id=target_goal_id,
+        )
 
     def query(self, start, end, *, exclusive_end=None):
         e = self.evidence
