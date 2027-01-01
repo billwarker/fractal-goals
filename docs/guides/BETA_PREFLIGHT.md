@@ -82,6 +82,7 @@ not go out on memory — it goes out on a dated, completed checklist.
 - [ ] Spot-check quotas: a free-tier test account hits its goal/session quota
       and receives a clean 403 quota error (and `ops_event=quota.denied`).
 - [ ] Backup verification row added to the runbook Verification Log this month.
+- [ ] The alerts in `infra/alerts/` are enabled and have a notification channel.
 - [ ] Restore drill performed at least once (runbook §4c) before the first wave.
 
 ## 9. Test Suites

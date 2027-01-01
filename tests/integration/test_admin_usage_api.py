@@ -247,6 +247,7 @@ class TestAdminUsageEndpoint:
         assert payload['jobs'] == {
             'export': {'last_run_at': None, 'last_success_at': None},
             'retention': {'last_run_at': None, 'last_success_at': None},
+            'backup': {'last_run_at': None, 'last_success_at': None},
         }
 
     def test_storage_requires_admin(self, authed_client):

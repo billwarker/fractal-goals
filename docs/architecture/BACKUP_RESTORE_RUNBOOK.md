@@ -17,34 +17,61 @@ has at least one completed row.
 Everything that matters is in the one Postgres database. Recovering the
 database recovers the product.
 
-## 2. Backup Posture (verify in Supabase dashboard)
+## 2. Backup Posture
 
-Supabase-managed backups are the primary mechanism. The operator must confirm
-the actual plan-tier settings in **Dashboard → Project → Database → Backups**
-and record them here:
+The production project is on Supabase's Free plan, which makes **no backups**. Ours are the only ones, all in the
+private bucket `gs://fractal-goals-premigration-backups`, which deletes objects after 30 days:
 
-| Setting | Expected | Verified value | Verified on / by |
-| --- | --- | --- | --- |
-| Automated daily backups | Enabled | _fill in_ | _fill in_ |
-| Backup retention | ≥ 7 days | _fill in_ | _fill in_ |
-| Point-in-time recovery (PITR) | Optional for beta (paid add-on) | _fill in_ | _fill in_ |
+| Backup | When | Where |
+| --- | --- | --- |
+| Nightly | 06:45 UTC, by the `backup-database` Cloud Run job (`scripts/run_database_backup.py`) | `nightly/<UTC time>.dump` |
+| Pre-migration | Every deploy, before migrations (§5) | `premigration/<build id>.dump` |
 
-### RPO / RTO targets (private beta)
+Both are `pg_dump --format=custom` archives, checked with `pg_restore --list` before they count. A failed nightly run
+raises the **Database backup failed** alert (`infra/alerts/`). Admin → Overview → System warns after 48 hours without
+a success, which also catches a trigger that never fires.
 
-- **RPO (max acceptable data loss): 24 hours** without PITR — the gap between
-  daily automated backups. Enabling PITR reduces this to ~2 minutes.
-- **RTO (max acceptable downtime): 2 hours** — dashboard restore or
-  pg_restore into a fresh project, plus redeploying with an updated
-  `SUPABASE_DATABASE_URL` secret.
-- Revisit both before public launch; 24h RPO is acceptable only while the
-  beta cohort is small and invite-only.
+### RPO / RTO targets
+
+- **RPO (max acceptable data loss): 24 hours**, the gap between nightly backups.
+- **RTO (max acceptable downtime): 2 hours**: `pg_restore` into a fresh project, plus redeploying with updated secrets.
+- Move to Supabase Pro, which adds its own daily backups, at 6 paying subscribers or a 300 MB database, whichever
+  comes first ([billing plan](../../planning/stripe-billing-2026-12.md)).
+
+### One-time setup of the nightly job
+
+The deploy creates and updates the job; the rest is set up once, by hand. The runtime account may only add objects, so a
+compromised backend can't read or delete a backup.
+
+```bash
+PROJECT_ID=fractal-goals
+
+gcloud storage buckets add-iam-policy-binding gs://$PROJECT_ID-premigration-backups \
+  --member="serviceAccount:fractal-runtime@$PROJECT_ID.iam.gserviceaccount.com" --role="roles/storage.objectCreator"
+
+# After the first deploy that includes the job:
+gcloud run jobs execute backup-database --region=us-east1 --wait
+gcloud storage ls -l "gs://$PROJECT_ID-premigration-backups/nightly/"
+
+gcloud run jobs add-iam-policy-binding backup-database --region=us-east1 \
+  --member="serviceAccount:cloud-jobs-scheduler@$PROJECT_ID.iam.gserviceaccount.com" --role="roles/run.invoker"
+
+gcloud scheduler jobs create http backup-database-nightly \
+  --location=us-east1 --schedule="45 6 * * *" --time-zone="Etc/UTC" \
+  --uri="https://run.googleapis.com/v2/projects/$PROJECT_ID/locations/us-east1/jobs/backup-database:run" \
+  --http-method=POST --oauth-service-account-email="cloud-jobs-scheduler@$PROJECT_ID.iam.gserviceaccount.com" \
+  --oauth-token-scope="https://www.googleapis.com/auth/cloud-platform" \
+  --attempt-deadline=180s --max-retry-attempts=3 --min-backoff=300s --max-backoff=1800s
+```
+
+Then create the alerts ([infra/alerts](../../infra/alerts/README.md)).
 
 ## 3. Verify-Backups Procedure (monthly + before each invite wave)
 
-1. Open Supabase Dashboard → Database → Backups.
-2. Confirm the most recent automated backup completed within the last 24h.
-3. Confirm retention and (if enabled) PITR window match the table above.
-4. Add a row to the Verification Log below.
+1. `gcloud storage ls -l "gs://fractal-goals-premigration-backups/nightly/"`: the newest dump is under 24 hours old, and
+   about as large as the ones before it.
+2. Admin → Overview → System shows a recent success for **Database backup (nightly)**.
+3. Add a row to the Verification Log below.
 
 ## 4. Restore Procedures
 
@@ -52,41 +79,49 @@ and record them here:
 `python scripts/reset_sync_epoch.py` against the restored database.** Device sync positions are
 transaction ids, which a restore rewinds; the reset makes every device start from a snapshot.
 
-### 4a. Dashboard restore (same project — data corruption / bad migration)
+### 4a. Bad data or a bad migration
 
-1. Announce downtime; scale the backend to zero if needed
-   (`gcloud run services update fractal-backend --min-instances=0 --max-instances=0`).
-2. Supabase Dashboard → Database → Backups → choose backup (or PITR point) → Restore.
-3. Wait for restore completion; verify with a read-only psql session that the
-   expected data is present (`SELECT count(*) FROM users;` and spot-check
-   recent rows).
-4. Check `alembic_version` matches the deployed code's expected head; if the
-   restore predates a migration, run the `migrate-db` Cloud Run job. Run
-   `ANALYZE;` if the provider's restore does not preserve statistics.
-5. Restore Cloud Run scale (`--max-instances=1`) and verify `/api/readyz`
-   returns 200.
+There is no point-in-time restore. Prefer repairing the damaged rows from a dump restored on the side (4c): restoring
+over the whole database loses everything since that dump. If it must be replaced, use 4b, so the damaged database
+survives until the new one is proven.
 
 ### 4b. Restore into a fresh project (project loss / provider failure)
 
-1. Create a new Supabase project (Postgres 17).
-2. Download the latest backup, or use the newest pre-migration dump.
-3. `pg_restore --no-owner --no-privileges -d "$NEW_DIRECT_DATABASE_URL" backup.dump`
+1. Announce downtime and stop writes: `gcloud run services update fractal-backend --region us-east1 --max-instances=0`.
+   If Cloud Run refuses 0, pause the old Supabase project instead.
+2. Create a new Supabase project (Postgres 17).
+3. Download the newest dump from the bucket (§2): `gcloud storage cp gs://fractal-goals-premigration-backups/nightly/<name>.dump backup.dump`.
+4. `psql "$NEW_DIRECT_DATABASE_URL" -c 'CREATE EXTENSION IF NOT EXISTS btree_gist SCHEMA extensions'`: Supabase keeps
+   extensions outside `public`, and constraints fail without this one. Then
+   `pg_restore --no-owner --no-privileges --schema=public -d "$NEW_DIRECT_DATABASE_URL" backup.dump`
    then `psql "$NEW_DIRECT_DATABASE_URL" -c 'ANALYZE;'`. A logical restore carries no
    planner statistics; until they exist, goal analytics on a long history can run
    quadratically (about 50 s for 10,000 sessions, measured October 29, 2026).
-4. Update Secret Manager: `SUPABASE_DATABASE_URL` and
-   `SUPABASE_DIRECT_DATABASE_URL` with the new project's connection strings.
-5. Redeploy (or restart) the backend so it picks up the new secrets; verify
+5. Check `alembic_version` against the deployed code (`python db_migrate.py heads`). If the dump is older, run the
+   `migrate-db` job after the next step.
+6. Update Secret Manager: `SUPABASE_DATABASE_URL`, `SUPABASE_DIRECT_DATABASE_URL` and
+   `SUPABASE_SESSION_POOLER_URL` with the new project's connection strings.
+7. Redeploy the backend with `--max-instances=1` so it picks up the new secrets; verify
    `/api/readyz` and log in with a test account.
 
-### 4c. Local restore drill (no production risk)
+### 4c. Restore drill (no production risk)
 
-`scripts/sync_postgres_to_local.sh` already implements dump-and-restore from a
-remote Postgres into local dev (it writes a `backups/postgres-sync/` safety
-dump first). Running it against the beta database **is** the restore drill: it
-proves credentials, dump, restore, and app-boot-against-restored-data all work.
+Prove that a nightly dump restores, in a throwaway Postgres 17 on your machine. The dump holds everyone's data: keep it
+out of synced folders and delete it at the end.
 
-Drill cadence: quarterly, and once before the first invite wave.
+```bash
+gcloud storage cp gs://fractal-goals-premigration-backups/nightly/<name>.dump /tmp/drill.dump
+docker run -d --rm --name restore-drill -e POSTGRES_PASSWORD=drill postgres:17
+docker cp /tmp/drill.dump restore-drill:/tmp/drill.dump
+docker exec restore-drill psql -U postgres -c "CREATE SCHEMA extensions" -c "CREATE EXTENSION btree_gist SCHEMA extensions"
+docker exec restore-drill pg_restore -U postgres --no-owner --no-privileges --schema=public -d postgres /tmp/drill.dump
+docker exec restore-drill psql -U postgres -c "ANALYZE" -c "SELECT version_num FROM alembic_version" \
+  -c "SELECT count(*) FROM users" -c "SELECT count(*) FROM goals"
+docker rm -f restore-drill; rm /tmp/drill.dump
+```
+
+Compare the counts with production, then log the drill. Run it quarterly, and once before the first charge.
+`./run-tests.sh restore-drill` proves the same cycle on local test data only.
 
 ## 5. Pre-Migration Snapshot and Release Gates (automated in `cloudbuild.yaml`)
 
@@ -152,7 +187,7 @@ then `pg_restore --list` it before migrating.
 
 ## 6. Verification Log
 
-| Date | Operator | Backups verified | PITR | Drill performed | Result / notes |
-| --- | --- | --- | --- | --- | --- |
-| 2026-09-09 | Automated local quality run | N/A — isolated test source | N/A | Logical dump/restore | Passed in 1.91s through `./run-tests.sh restore-drill`; table count and Alembic revision matched; disposable restored database removed. |
-| _fill in during preflight_ | | | | | |
+| Date | Operator | Backups verified | Drill performed | Result / notes |
+| --- | --- | --- | --- | --- |
+| 2026-09-09 | Automated local quality run | N/A — isolated test source | Logical dump/restore | Passed in 1.91s through `./run-tests.sh restore-drill`; table count and Alembic revision matched; disposable restored database removed. |
+| _fill in during preflight_ | | | | |

@@ -1,0 +1,22 @@
+displayName: Billing needs attention
+documentation:
+  content: >-
+    Look for ops_event=billing in the fractal-backend logs. first_subscriber: keep the backend warm
+    (gcloud run services update fractal-backend --region us-east1 --min-instances 1). review_needed: open
+    the refund, dispute, fraud warning or double subscription in Stripe. unavailable: Stripe isn't
+    answering or a key is wrong. webhook_rejected: the webhook secret is probably wrong, and until it is
+    fixed no payment reaches an account.
+  mimeType: text/markdown
+conditions:
+  - displayName: A billing event that needs a person
+    conditionMatchedLog:
+      filter: >-
+        resource.type="cloud_run_revision" AND resource.labels.service_name="fractal-backend" AND
+        textPayload=~"ops_event=billing\.(first_subscriber|review_needed|unavailable|webhook_rejected)"
+combiner: OR
+enabled: true
+alertStrategy:
+  autoClose: 604800s
+  # Long enough that junk sent to the public webhook can't flood the inbox.
+  notificationRateLimit:
+    period: 3600s

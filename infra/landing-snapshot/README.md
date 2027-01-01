@@ -30,8 +30,8 @@ After deployment and every first publication in a new environment, run:
 The backend emits `landing.publish_delivered` and `landing.publish_failed`
 structured events. The `landing_publish_failures` log metric and enabled
 `Landing snapshot publication failed` alert policy are provisioned in production.
-No Monitoring notification channel is attached yet; adding an email, Slack, or
-PagerDuty destination requires an explicitly approved operator destination.
+It has no notification channel until one is attached
+([infra/alerts](../alerts/README.md)).
 
 The billing account already has a CAD 10 monthly budget with 50%, 90%, 100%, and
 150% thresholds. It currently covers the full billing account rather than only

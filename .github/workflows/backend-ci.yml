@@ -191,6 +191,7 @@ jobs:
         run: |
           docker run --rm --entrypoint python fractal-backend:ci -m pip check
           docker run --rm --entrypoint gunicorn fractal-backend:ci --version
+          docker run --rm --entrypoint pg_dump fractal-backend:ci --version | grep -q ' 17\.'
           docker run --rm --entrypoint sh fractal-backend:ci -c '! command -v gcc && ! command -v cc'
       - name: Build and verify isolated MCP adapter image
         run: |
