@@ -254,7 +254,7 @@
     },
     {
       "component": "goals/GoalHeader",
-      "webHash": "169a7858c3ba649b",
+      "webHash": "6b2d0f52a090bc8d",
       "kind": "pending",
       "reason": "Clickable header GoalIcon button in edit/create mode opening GoalIconPickerView; implemented on iPhone in GoalDetailView.header + GoalIconPickerScreen, awaiting side-by-side capture.",
       "issue": "planning/per-goal-icon-picker.md",
@@ -315,7 +315,7 @@
     },
     {
       "component": "goals/GoalHeaderTitle",
-      "webHash": "bb98bb135586f489",
+      "webHash": "916dcab893c79342",
       "kind": "no-visible-change",
       "reason": "Shares GoalHeader.module.css where only the header icon button styles changed; its own title markup is unchanged.",
       "addedOn": "2026-12-31"
