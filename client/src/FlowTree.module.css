@@ -128,8 +128,8 @@
     box-sizing: border-box;
     width: max-content;
     max-width: 210px;
-    padding: 4px 8px;
-    border-radius: 6px;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--border-radius-md);
     background: color-mix(in srgb, var(--color-bg-primary) 82%, transparent);
 }
 

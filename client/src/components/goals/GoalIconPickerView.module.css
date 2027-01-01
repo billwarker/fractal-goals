@@ -21,7 +21,7 @@
 }
 
 .subheading {
-    margin: 2px 0 0;
+    margin: var(--spacing-2xs) 0 0;
     color: var(--color-text-muted);
     font-size: var(--font-size-xs);
 }
@@ -55,7 +55,7 @@
 .previewCopy {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--spacing-xs);
     min-width: 0;
     flex: 1 1 auto;
 }
@@ -76,8 +76,8 @@
 .defaultBadge {
     display: inline-flex;
     align-items: center;
-    padding: 2px 8px;
-    border-radius: var(--border-radius-pill, 999px);
+    padding: var(--spacing-2xs) var(--spacing-xs);
+    border-radius: var(--border-radius-full, 999px);
     border: 1px solid var(--color-border);
     background: var(--color-bg-surface);
     color: var(--color-text-secondary);
@@ -105,7 +105,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: var(--spacing-xs);
     min-height: 90px;
     padding: var(--spacing-sm) var(--spacing-xs);
     border: 1px solid var(--color-border);
@@ -159,7 +159,7 @@
 
     .tile {
         min-height: 86px;
-        padding: var(--spacing-sm) 4px;
+        padding: var(--spacing-sm) var(--spacing-xs);
     }
 
     .previewCard {

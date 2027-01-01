@@ -62,7 +62,7 @@ export default function LevelGuidesOverlay({ guides = null, viewport }) {
                                     x={labelX}
                                     y={labelY}
                                     className={`level-guide-label ${hoveredDepth === depth ? 'level-guide-label-highlighted' : ''}`}
-                                    style={{ fontSize: `${labelFontSize}px` }}
+                                    fontSize={labelFontSize}
                                     onMouseEnter={() => setHoveredDepth(depth)}
                                     onMouseLeave={() => setHoveredDepth(null)}
                                 >
@@ -110,7 +110,7 @@ export default function LevelGuidesOverlay({ guides = null, viewport }) {
                                     x={x1}
                                     y={position - labelOffset}
                                     className={`level-guide-label ${hoveredDepth === depth ? 'level-guide-label-highlighted' : ''}`}
-                                    style={{ fontSize: `${labelFontSize}px` }}
+                                    fontSize={labelFontSize}
                                     onMouseEnter={() => setHoveredDepth(depth)}
                                     onMouseLeave={() => setHoveredDepth(null)}
                                 >
@@ -161,7 +161,7 @@ export default function LevelGuidesOverlay({ guides = null, viewport }) {
                                     y={labelY}
                                     transform={`rotate(-36 ${position} ${labelY})`}
                                     className={`level-guide-label ${hoveredDepth === depth ? 'level-guide-label-highlighted' : ''}`}
-                                    style={{ fontSize: `${labelFontSize}px` }}
+                                    fontSize={labelFontSize}
                                     onMouseEnter={() => setHoveredDepth(depth)}
                                     onMouseLeave={() => setHoveredDepth(null)}
                                 >

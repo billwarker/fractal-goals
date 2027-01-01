@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 
 import Button from '../atoms/Button';
 import CloseButton from '../atoms/CloseButton';
+import Input from '../atoms/Input';
 import Tooltip from '../atoms/Tooltip';
 import { replayTimeToProgress } from './flowTreeReplay';
 import styles from './FlowTreeReplayBar.module.css';
@@ -139,11 +140,12 @@ export default function FlowTreeReplayBar({
                         <span
                             key={tick.key}
                             className={`${styles.tick} ${tick.kind === 'completed' ? styles.tickCompleted : styles.tickCreated}`}
-                            style={{ left: `${tick.pct}%` }}
+                            style={{ left: `${tick.pct}%` }} /* one-off: dynamic tick percent */
                         />
                     ))}
                 </div>
-                <input
+                <Input
+                    unstyled
                     type="range"
                     min={0}
                     max={1000}

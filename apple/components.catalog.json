@@ -56,7 +56,7 @@
         "flowTree/LevelGuidesOverlay",
         "flowTree/flowTreeEdges"
       ],
-      "webHash": "b6670efe65038286",
+      "webHash": "e992fab6cab54389",
       "native": "FractalUI/Goals/GoalsTreeView.swift#TreeCanvas",
       "status": "partial",
       "verified": {
@@ -3504,7 +3504,7 @@
     "atoms/Input": {
       "web": "client/src/components/atoms/Input.jsx",
       "layer": "primitive",
-      "usedBy": 86,
+      "usedBy": 87,
       "imports": [],
       "webHash": "957699d334fbfca4",
       "native": "FractalUI/Primitives/FGControls.swift#FGTextField",
@@ -5828,7 +5828,7 @@
         "contexts/TimezoneContext",
         "goals/GoalDueText"
       ],
-      "webHash": "36ab112866fda264",
+      "webHash": "018f44d14f3ddb2f",
       "native": "FractalUI/Goals/GoalsTreeView.swift#FlowTreeNode",
       "status": "partial",
       "verified": {
@@ -5960,9 +5960,10 @@
       "imports": [
         "atoms/Button",
         "atoms/CloseButton",
+        "atoms/Input",
         "atoms/Tooltip"
       ],
-      "webHash": "5b50f5659bc6301b",
+      "webHash": "b70b4a0ecbe2c21a",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -5981,7 +5982,7 @@
       "imports": [
         "contexts/GoalLevelsContext"
       ],
-      "webHash": "e6bb82545b75930c",
+      "webHash": "646b38b397decf36",
       "native": null,
       "status": "missing",
       "verified": null,
@@ -7147,7 +7148,7 @@
         "contexts/TimezoneContext",
         "goals/GoalHeaderTitle"
       ],
-      "webHash": "313befc613a667dd",
+      "webHash": "169a7858c3ba649b",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -7172,7 +7173,7 @@
       "imports": [
         "atoms/PanningText"
       ],
-      "webHash": "df63965bb8e590c2",
+      "webHash": "bb98bb135586f489",
       "native": null,
       "coveredBy": "GoalDetailModal",
       "status": "partial",
@@ -7246,7 +7247,7 @@
         "atoms/GoalIcon",
         "contexts/ThemeContext"
       ],
-      "webHash": "74cc9f21ef371212",
+      "webHash": "5d6b3d4404657562",
       "native": "FractalUI/Goals/GoalIconPickerScreen.swift#GoalIconPickerScreen",
       "status": "partial",
       "verified": null,

@@ -11,7 +11,7 @@
     },
     {
       "component": "FlowTree",
-      "webHash": "b6670efe65038286",
+      "webHash": "e992fab6cab54389",
       "kind": "pending",
       "reason": "Adds radial view mode, level guides, semantic zoom, hover lineage spotlight, live replay playback, and time-split heatmap on web; iPhone follow-up tracked for parity.",
       "addedOn": "2026-12-31"
@@ -68,7 +68,7 @@
     },
     {
       "component": "flowTree/FlowTreeNode",
-      "webHash": "36ab112866fda264",
+      "webHash": "018f44d14f3ddb2f",
       "kind": "pending",
       "reason": "Adds radial outward label alignment and node-depth attributes for semantic zoom on web; iPhone follow-up tracked for parity.",
       "addedOn": "2026-12-31"
@@ -254,7 +254,7 @@
     },
     {
       "component": "goals/GoalHeader",
-      "webHash": "313befc613a667dd",
+      "webHash": "169a7858c3ba649b",
       "kind": "pending",
       "reason": "Clickable header GoalIcon button in edit/create mode opening GoalIconPickerView; implemented on iPhone in GoalDetailView.header + GoalIconPickerScreen, awaiting side-by-side capture.",
       "issue": "planning/per-goal-icon-picker.md",
@@ -278,7 +278,7 @@
     },
     {
       "component": "goals/GoalIconPickerView",
-      "webHash": "74cc9f21ef371212",
+      "webHash": "5d6b3d4404657562",
       "kind": "pending",
       "reason": "In-place goal shape picker with reflective quotes, animated SMART preview, and root-goal handling; implemented on iPhone in GoalIconPickerScreen.swift, awaiting side-by-side capture.",
       "issue": "planning/per-goal-icon-picker.md",
@@ -315,7 +315,7 @@
     },
     {
       "component": "goals/GoalHeaderTitle",
-      "webHash": "df63965bb8e590c2",
+      "webHash": "bb98bb135586f489",
       "kind": "no-visible-change",
       "reason": "Shares GoalHeader.module.css where only the header icon button styles changed; its own title markup is unchanged.",
       "addedOn": "2026-12-31"
@@ -756,14 +756,14 @@
     },
     {
       "component": "flowTree/FlowTreeReplayBar",
-      "webHash": "5b50f5659bc6301b",
+      "webHash": "b70b4a0ecbe2c21a",
       "kind": "pending",
       "reason": "New FlowTree growth replay scrubber bar on web; iPhone follow-up tracked for parity.",
       "addedOn": "2026-12-31"
     },
     {
       "component": "flowTree/LevelGuidesOverlay",
-      "webHash": "e6bb82545b75930c",
+      "webHash": "646b38b397decf36",
       "kind": "pending",
       "reason": "New goal-level guide lines and hoverable labels across radial, tree, and hierarchy views on web; iPhone follow-up tracked for parity.",
       "addedOn": "2026-12-31"

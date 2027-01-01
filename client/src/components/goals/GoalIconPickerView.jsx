@@ -40,7 +40,10 @@ export default function GoalIconPickerView({
     const isUsingDefault = !selectedIcon || normalizeShape(selectedIcon) === normalizedDefault;
 
     return (
-        <div className={styles.container} style={{ '--picker-accent': goalColor }}>
+        <div
+            className={styles.container}
+            style={{ '--picker-accent': goalColor }} /* one-off: dynamic goal accent custom property */
+        >
             <div className={styles.headerRow}>
                 <div>
                     <h3 className={styles.heading}>Choose goal shape</h3>
@@ -96,7 +99,8 @@ export default function GoalIconPickerView({
                     const isSelected = activeShape === item.value;
                     const isDefault = item.value === normalizedDefault;
                     return (
-                        <button
+                        <Button
+                            unstyled
                             key={item.value}
                             type="button"
                             role="radio"
@@ -123,7 +127,7 @@ export default function GoalIconPickerView({
                                 size={36}
                             />
                             <span className={styles.tileLabel}>{item.label}</span>
-                        </button>
+                        </Button>
                     );
                 })}
             </div>

@@ -32,8 +32,8 @@
 
 .titleIconButton {
     position: relative;
-    padding: 4px;
-    margin: -4px;
+    padding: var(--spacing-xs);
+    margin: calc(var(--spacing-xs) * -1);
     border-radius: var(--border-radius-md);
     border: 1px dashed color-mix(in srgb, var(--goal-header-color) 45%, transparent);
     background: transparent;
@@ -62,8 +62,8 @@
     .titleIconButton {
         min-width: 44px;
         min-height: 44px;
-        padding: 6px;
-        margin: -6px;
+        padding: var(--spacing-xs);
+        margin: calc(var(--spacing-xs) * -1);
     }
 }
 

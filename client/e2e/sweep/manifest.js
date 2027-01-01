@@ -97,7 +97,7 @@ export const SURFACES = [
                 const expand = page.getByRole('button', { name: 'Expand tree view options' });
                 if (await expand.isVisible()) await expand.click();
             }
-            await page.getByLabel('Replay growth').click();
+            await page.getByText('Replay growth').click();
         },
         components: ['flowTree/FlowTreeReplayBar'],
     },
