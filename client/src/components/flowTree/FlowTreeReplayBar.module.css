@@ -61,7 +61,7 @@
     padding-right: 0;
 }
 
-.pillBtn {
+.modeBtn {
     font-variant-numeric: tabular-nums;
 }
 
@@ -97,7 +97,7 @@
 
 .tickCompleted {
     height: 10px;
-    background: var(--color-goal-completed, #ffd700);
+    background: var(--color-brand-warning);
     opacity: 0.85;
 }
 
@@ -106,7 +106,7 @@
     z-index: 2;
     width: 100%;
     margin: 0;
-    accent-color: var(--color-brand-primary, #38bdf8);
+    accent-color: var(--color-brand-primary);
     cursor: pointer;
 }
 

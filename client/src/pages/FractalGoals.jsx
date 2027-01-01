@@ -1004,15 +1004,9 @@ function FractalGoals() {
 
             {shouldShowMobileGoalModal && (
                 <Suspense fallback={<LoadingState label="Loading goal details…" />}>
-                    {showGoalModal ? (
-                        <GoalDetailModal
-                            {...createGoalDetailProps}
-                            key={`create-modal-${createHost.formKey}`}
-                            displayMode="modal"
-                        />
-                    ) : (
-                        <GoalDetailModal {...viewGoalDetailProps} displayMode="modal" />
-                    )}
+                    {showGoalModal
+                        ? <GoalDetailModal {...createGoalDetailProps} key={`create-modal-${createHost.formKey}`} displayMode="modal" />
+                        : <GoalDetailModal {...viewGoalDetailProps} displayMode="modal" />}
                 </Suspense>
             )}
 

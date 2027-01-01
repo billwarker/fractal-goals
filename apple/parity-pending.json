@@ -11,7 +11,7 @@
     },
     {
       "component": "FlowTree",
-      "webHash": "e992fab6cab54389",
+      "webHash": "667240abc08719a1",
       "kind": "pending",
       "reason": "Adds radial view mode, level guides, semantic zoom, hover lineage spotlight, live replay playback, and time-split heatmap on web; iPhone follow-up tracked for parity.",
       "addedOn": "2026-12-31"
@@ -25,14 +25,14 @@
     },
     {
       "component": "flowTree/FlowTreeOptionsPane",
-      "webHash": "69bfb041d7f5d1e9",
+      "webHash": "b8ba41d2e699fccd",
       "kind": "pending",
       "reason": "Adds Radial view toggle, Semantic zoom, Hover lineage spotlight, Show level guides, Time split heatmap, and Replay growth controls on web; iPhone follow-up tracked for parity.",
       "addedOn": "2026-12-31"
     },
     {
       "component": "pages/FractalGoals",
-      "webHash": "b09bf6d392372b79",
+      "webHash": "5f40b13845d5999a",
       "kind": "pending",
       "reason": "Wires radial view, dynamic hover-branch metrics, live replay timeline fetch, and time-split heatmap preferences on web; iPhone follow-up tracked for parity.",
       "addedOn": "2026-12-31"
@@ -68,7 +68,7 @@
     },
     {
       "component": "flowTree/FlowTreeNode",
-      "webHash": "018f44d14f3ddb2f",
+      "webHash": "df94c594023411f9",
       "kind": "pending",
       "reason": "Adds radial outward label alignment and node-depth attributes for semantic zoom on web; iPhone follow-up tracked for parity.",
       "addedOn": "2026-12-31"
@@ -138,7 +138,7 @@
     },
     {
       "component": "logic:client/src/components/flowTree/flowTreeGraphUtils.js",
-      "webHash": "47f6db93d4cf379d",
+      "webHash": "a2f95ed8e6650368",
       "kind": "pending",
       "reason": "Adds radial layout geometry, thermal time-split heatmap styling, goal icons on time-share payloads, and metrics context for hover/replay on web; iPhone follow-up tracked for parity.",
       "addedOn": "2026-12-31"
@@ -254,7 +254,7 @@
     },
     {
       "component": "goals/GoalHeader",
-      "webHash": "6b2d0f52a090bc8d",
+      "webHash": "371b123083ffa1af",
       "kind": "pending",
       "reason": "Clickable header GoalIcon button in edit/create mode opening GoalIconPickerView; implemented on iPhone in GoalDetailView.header + GoalIconPickerScreen, awaiting side-by-side capture.",
       "issue": "planning/per-goal-icon-picker.md",
@@ -270,7 +270,7 @@
     },
     {
       "component": "goalDetail/GoalDetailModalRenderSurface",
-      "webHash": "147b4cffbfca3af5",
+      "webHash": "13731c40a8f50c55",
       "kind": "pending",
       "reason": "Hosts in-place GoalIconPickerView during edit/create mode; implemented on iPhone in GoalDetailView + GoalIconPickerScreen, awaiting side-by-side capture.",
       "issue": "planning/per-goal-icon-picker.md",
@@ -278,7 +278,7 @@
     },
     {
       "component": "goals/GoalIconPickerView",
-      "webHash": "5d6b3d4404657562",
+      "webHash": "66c6221754ba5702",
       "kind": "pending",
       "reason": "In-place goal shape picker with reflective quotes, animated SMART preview, and root-goal handling; implemented on iPhone in GoalIconPickerScreen.swift, awaiting side-by-side capture.",
       "issue": "planning/per-goal-icon-picker.md",
@@ -315,7 +315,7 @@
     },
     {
       "component": "goals/GoalHeaderTitle",
-      "webHash": "916dcab893c79342",
+      "webHash": "84ddf40cfefba62b",
       "kind": "no-visible-change",
       "reason": "Shares GoalHeader.module.css where only the header icon button styles changed; its own title markup is unchanged.",
       "addedOn": "2026-12-31"
@@ -756,7 +756,7 @@
     },
     {
       "component": "flowTree/FlowTreeReplayBar",
-      "webHash": "b70b4a0ecbe2c21a",
+      "webHash": "f37b1024e1a7c7cb",
       "kind": "pending",
       "reason": "New FlowTree growth replay scrubber bar on web; iPhone follow-up tracked for parity.",
       "addedOn": "2026-12-31"
@@ -770,7 +770,7 @@
     },
     {
       "component": "logic:client/src/components/flowTree/flowTreeTimeStats.js",
-      "webHash": "488268dc658e3550",
+      "webHash": "cac5c8591c73f535",
       "kind": "pending",
       "reason": "Adds getEffortHeatColor thermal ramp for sibling time splits on web; iPhone GoalTimeStats.swift follow-up tracked for parity.",
       "addedOn": "2026-12-31"
@@ -784,10 +784,24 @@
     },
     {
       "component": "logic:client/src/hooks/useFlowTreeMetrics.js",
-      "webHash": "52346db75e5fad6d",
+      "webHash": "de648908c4bd21b0",
       "kind": "pending",
       "reason": "Improves FlowTree metrics accuracy (subtree scoping, program descendants, multi-group activities, referenceTimeMs for replay) on web; iPhone follow-up tracked for parity.",
       "addedOn": "2026-12-31"
+    },
+    {
+      "component": "flowTree/FlowTreeMetricsOverlay",
+      "webHash": "a945fffd9b50181e",
+      "kind": "no-visible-change",
+      "reason": "Extracted metrics overlay subcomponent from FlowTree.jsx to satisfy maintainability file-size limit; no visual or behavioral change.",
+      "addedOn": "2027-01-01"
+    },
+    {
+      "component": "flowTree/FlowTreeViewModeToggle",
+      "webHash": "560fb34ccd56329f",
+      "kind": "no-visible-change",
+      "reason": "Extracted view mode toggle icons and program scope badge from FlowTreeOptionsPane.jsx to satisfy maintainability file-size limit; no visual or behavioral change.",
+      "addedOn": "2027-01-01"
     }
   ]
 }

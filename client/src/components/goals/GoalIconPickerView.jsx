@@ -3,6 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { useTheme } from '../../contexts/ThemeContext';
 import goalIconCatalog from '../../utils/goalIconCatalog.json';
 import AnimatedGoalIcon from '../atoms/AnimatedGoalIcon';
+import Badge from '../atoms/Badge';
 import Button from '../atoms/Button';
 import GoalIcon from '../atoms/GoalIcon';
 import styles from './GoalIconPickerView.module.css';
@@ -81,7 +82,7 @@ export default function GoalIconPickerView({
                     <div className={styles.previewTitleRow}>
                         <span className={styles.previewName}>{previewInfo.label}</span>
                         {!isRootGoal && previewInfo.value === normalizedDefault && (
-                            <span className={styles.defaultBadge}>Level default</span>
+                            <Badge variant="neutral" size="sm">Level default</Badge>
                         )}
                     </div>
                     <blockquote className={styles.quote}>

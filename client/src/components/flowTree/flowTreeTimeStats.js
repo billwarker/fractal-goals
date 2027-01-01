@@ -85,7 +85,7 @@ const HEATMAP_STOPS = [
     { t: 1.0, rgb: [239, 68, 68] },    // blazing coral-red
 ];
 
-const HEATMAP_COLD_DORMANT = '#3b5578';
+const HEATMAP_COLD_DORMANT = 'color-mix(in srgb, var(--color-brand-primary) 35%, var(--color-border))';
 
 /**
  * Map a sibling time share (0..1, or null for dormant) to a thermal hot-cold stroke colour.
