@@ -1,0 +1,57 @@
+[
+  {
+    "value": "circle",
+    "label": "Circle",
+    "quote": "Small daily circles close the distance to any horizon."
+  },
+  {
+    "value": "square",
+    "label": "Square",
+    "quote": "Build four honest walls before you reach for the roof."
+  },
+  {
+    "value": "triangle",
+    "label": "Triangle",
+    "quote": "Focus narrows effort to a single point that moves the world."
+  },
+  {
+    "value": "diamond",
+    "label": "Diamond",
+    "quote": "Clarity is cut one facet at a time under steady pressure."
+  },
+  {
+    "value": "hexagon",
+    "label": "Hexagon",
+    "quote": "Strength comes from how cleanly each piece fits the whole."
+  },
+  {
+    "value": "star",
+    "label": "Star",
+    "quote": "Aim by a fixed point when the path beneath you shifts."
+  },
+  {
+    "value": "twelve-point-star",
+    "label": "Twelve Point Star",
+    "quote": "A great life is a compass, not a single destination."
+  },
+  {
+    "value": "impossible-ring",
+    "label": "Impossible Ring",
+    "quote": "Mastery is a loop: every finish line is another beginning."
+  },
+  {
+    "value": "cube-star",
+    "label": "Cube Star",
+    "quote": "Hold structure and wonder in the same frame."
+  },
+  {
+    "value": "penrose-tribar",
+    "label": "Penrose Tribar",
+    "quote": "What looks impossible from afar yields one corner at a time."
+  },
+  {
+    "value": "impossible-cube",
+    "label": "Impossible Cube",
+    "quote": "Change your vantage point and the paradox becomes a path."
+  }
+]

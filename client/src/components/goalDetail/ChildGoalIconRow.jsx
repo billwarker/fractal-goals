@@ -33,7 +33,7 @@ function ChildGoalIconRow({ childGoals, childType, onGoalSelect }) {
                     const label = `${step != null ? `Step ${step}: ` : ''}${name}${completed ? ' (complete)' : ''}`;
                     const icon = (
                         <GoalIcon
-                            shape={getGoalIcon(childType)}
+                            shape={child?.icon || child?.attributes?.icon || getGoalIcon(childType)}
                             color={getGoalColor(level)}
                             secondaryColor={getGoalSecondaryColor(level)}
                             isSmart={isSMART(child)}

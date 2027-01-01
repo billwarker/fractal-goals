@@ -1151,6 +1151,18 @@
           "default": null,
           "title": "Description"
         },
+        "icon": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Icon"
+        },
         "inherit_parent_activities": {
           "anyOf": [
             {

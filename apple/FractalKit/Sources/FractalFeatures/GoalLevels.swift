@@ -88,6 +88,7 @@ public struct GoalLevels: Sendable, Equatable {
     }
 
     public func icon(for goal: JSONValue) -> String {
+        if let custom = goal["icon"]?.string ?? goal["attributes"]?["icon"]?.string, !custom.isEmpty { return custom }
         if let icon = goal["level"]?["icon"]?.string { return icon }
         if let id = goal["level_id"]?.string, let icon = byId(id)?["icon"]?.string { return icon }
         if let name = goal["level_name"]?.string, let icon = byName(name)?["icon"]?.string { return icon }

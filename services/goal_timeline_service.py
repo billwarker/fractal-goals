@@ -293,6 +293,7 @@ class GoalTimelineService:
                 'type': get_canonical_goal_type(goal_item),
                 'level_id': goal_item.level_id,
                 'level_name': level_name,
+                'icon': getattr(goal_item, 'icon', None),
                 'is_smart': all(calculate_smart_status(goal_item).values()),
                 'level': level_payload,
                 'level_characteristics': level_payload,

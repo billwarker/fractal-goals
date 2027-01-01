@@ -19,7 +19,7 @@ _BARE_DATE = re.compile(r'\d{4}-\d{2}-\d{2}')
 
 # Only free-standing values. Everything structural keeps its own version checks and 409s.
 MERGE_FIELDS = {
-    'goal': (Goal, ('name', 'description', 'deadline')),
+    'goal': (Goal, ('name', 'description', 'deadline', 'icon')),
     'note': (Note, ('content',)),
     'program': (Program, ('name', 'description', 'color')),
     'template': (SessionTemplate, ('name', 'description')),

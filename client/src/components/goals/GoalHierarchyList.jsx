@@ -289,7 +289,7 @@ function GoalHierarchyList({
         const showAddChild = Boolean(onStartSubGoalCreation) && iconSelected && canAddChild(node);
         const goalIcon = (
             <GoalIcon
-                shape={getGoalIcon ? getGoalIcon(node.type) : getScopedCharacteristics(node.type)?.icon || 'circle'}
+                shape={originalNode?.icon || originalNode?.attributes?.icon || (getGoalIcon ? getGoalIcon(node.type) : getScopedCharacteristics(node.type)?.icon) || 'circle'}
                 color={isCompleted ? completedColor : getGoalColor(node.type)}
                 secondaryColor={isCompleted ? completedSecondaryColor : getGoalSecondaryColor(node.type)}
                 isSmart={node.is_smart}

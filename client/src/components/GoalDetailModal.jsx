@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useGoalLevels } from '../contexts/GoalLevelsContext';
 import { useGoalAssociationMutations } from '../hooks/useGoalAssociationMutations';
 import useCreateGoalDraft from '../hooks/useCreateGoalDraft';
@@ -72,6 +73,7 @@ function GoalDetailModal({
     initialView = 'goal', initialViewKey = 0,
     initialReviewNote = null, // With initialView 'goal-review': the review to edit; the modal closes when it's done
 }) {
+    const queryClient = useQueryClient();
     const {
         getGoalColor = () => '#4caf50',
         getGoalTextColor = () => '#ffffff',
@@ -101,6 +103,7 @@ function GoalDetailModal({
 
     const {
         name, setName,
+        icon, setIcon,
         description, setDescription,
         deadline, setDeadline,
         startedAt, setStartedAt,
@@ -326,7 +329,13 @@ function GoalDetailModal({
             savedAttachments: descriptionMedia.saved,
         });
 
-        if (payload) await onUpdate?.(goalId, payload);
+        if (payload) {
+            await onUpdate?.(goalId, payload);
+            if ('icon' in payload && !(goal?.parent_id || goal?.attributes?.parent_id)) {
+                queryClient.invalidateQueries({ queryKey: ['goalLevels'] });
+                queryClient.invalidateQueries({ queryKey: ['fractals'] });
+            }
+        }
         resetForm();
         void descriptionMedia.refresh();
         // On failure persistAssociations says what was wrong; the goal's own fields are saved.
@@ -540,6 +549,7 @@ function GoalDetailModal({
         selectedChildType,
         isPickingLevel: false,
         name,
+        icon,
         description,
         deadline,
         startedAt,
@@ -552,7 +562,7 @@ function GoalDetailModal({
         mode, rootId, parentGoal, treeData, goalType, levelConfig,
         parentLevel: mode === 'create' ? getLevelCharacteristics(parentGoal) : null,
         form: {
-            name, description, deadline, startedAt, completionCondition, conditionDraft,
+            name, icon, description, deadline, startedAt, completionCondition, conditionDraft,
             inheritParentActivities, trackActivities, startingValues,
         },
         conditionActivity, setConditionErrors, setCompletionCondition, setSelectedChildType,
@@ -641,6 +651,8 @@ function GoalDetailModal({
             localCompletedAt={localCompletedAt}
             mode={mode}
             name={name}
+            icon={icon}
+            setIcon={setIcon}
             onDelete={onDelete}
             onGoalSelect={onGoalSelect}
             onSequencingChange={onSequencingChange}

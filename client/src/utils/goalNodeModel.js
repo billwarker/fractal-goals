@@ -104,6 +104,7 @@ export const normalizeGoalNode = (goal, options = {}) => {
         level_id: goal.level_id ?? goal.attributes?.level_id ?? null,
         level_name: goal.level_name ?? goal.attributes?.level_name ?? null,
         level: goal.level ?? goal.attributes?.level ?? null,
+        icon: goal.icon ?? goal.attributes?.icon ?? null,
         is_smart: goal.is_smart ?? goal.attributes?.is_smart ?? false,
         depth,
         isLinked,

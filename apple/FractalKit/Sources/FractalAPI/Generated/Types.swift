@@ -2079,6 +2079,15 @@ public enum Components {
                     yield &self.storage.value.description
                 }
             }
+            /// - Remark: Generated from `#/components/schemas/Goal/icon`.
+            public var icon: Swift.String? {
+                get  {
+                    self.storage.value.icon
+                }
+                _modify {
+                    yield &self.storage.value.icon
+                }
+            }
             /// - Remark: Generated from `#/components/schemas/Goal/id`.
             public var id: Swift.String {
                 get  {
@@ -2291,6 +2300,7 @@ public enum Components {
             ///   - condition:
             ///   - deadline:
             ///   - description:
+            ///   - icon:
             ///   - id:
             ///   - isSmart:
             ///   - lastReviewedAt:
@@ -2323,6 +2333,7 @@ public enum Components {
                 condition: Components.Schemas.GoalCondition? = nil,
                 deadline: Swift.String? = nil,
                 description: Swift.String? = nil,
+                icon: Swift.String? = nil,
                 id: Swift.String,
                 isSmart: Swift.Bool,
                 lastReviewedAt: Swift.String? = nil,
@@ -2356,6 +2367,7 @@ public enum Components {
                     condition: condition,
                     deadline: deadline,
                     description: description,
+                    icon: icon,
                     id: id,
                     isSmart: isSmart,
                     lastReviewedAt: lastReviewedAt,
@@ -2390,6 +2402,7 @@ public enum Components {
                 case condition
                 case deadline
                 case description
+                case icon
                 case id
                 case isSmart = "is_smart"
                 case lastReviewedAt = "last_reviewed_at"
@@ -2442,6 +2455,8 @@ public enum Components {
                 var deadline: Swift.String?
                 /// - Remark: Generated from `#/components/schemas/Goal/description`.
                 var description: Swift.String?
+                /// - Remark: Generated from `#/components/schemas/Goal/icon`.
+                var icon: Swift.String?
                 /// - Remark: Generated from `#/components/schemas/Goal/id`.
                 var id: Swift.String
                 /// - Remark: Generated from `#/components/schemas/Goal/is_smart`.
@@ -2512,6 +2527,7 @@ public enum Components {
                     condition: Components.Schemas.GoalCondition? = nil,
                     deadline: Swift.String? = nil,
                     description: Swift.String? = nil,
+                    icon: Swift.String? = nil,
                     id: Swift.String,
                     isSmart: Swift.Bool,
                     lastReviewedAt: Swift.String? = nil,
@@ -2544,6 +2560,7 @@ public enum Components {
                     self.condition = condition
                     self.deadline = deadline
                     self.description = description
+                    self.icon = icon
                     self.id = id
                     self.isSmart = isSmart
                     self.lastReviewedAt = lastReviewedAt

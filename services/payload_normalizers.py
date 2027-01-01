@@ -117,6 +117,9 @@ def normalize_goal_payload(data, *, partial=False):
     if 'started_at' in normalized:
         normalized['started_at'] = _normalize_optional_string(normalized.get('started_at'))
 
+    if 'icon' in normalized:
+        normalized['icon'] = _normalize_optional_string(normalized.get('icon'))
+
     if 'completion_condition' in normalized or not partial:
         normalized['completion_condition'] = normalized.get('completion_condition') or 'manual'
 

@@ -16,6 +16,9 @@ function GoalDetailModalFooter({
     handleQuickGoalNote,
     rootId,
     showCreateFooter,
+    showIconPickerFooter = false,
+    onCancelIconPicker,
+    onApplyIconPicker,
     createStep = 0,
     onCreateStepChange,
     createNextAction = 'done',
@@ -232,6 +235,27 @@ function GoalDetailModalFooter({
                     </Button>
                 </FooterActions>
             )}
+        </div>
+    ) : showIconPickerFooter ? (
+        <div className={styles.completionFooter} style={footerShellStyle}>
+            <FooterActions>
+                <Button
+                    unstyled
+                    type="button"
+                    onClick={onCancelIconPicker}
+                    className={styles.completionFooterButton}
+                >
+                    Cancel
+                </Button>
+                <Button
+                    unstyled
+                    type="button"
+                    onClick={onApplyIconPicker}
+                    className={`${styles.completionFooterButton} ${styles.activitiesFooterConfirmButton}`}
+                >
+                    Use Shape
+                </Button>
+            </FooterActions>
         </div>
     ) : showOptionsFooter ? (
         <div className={styles.completionFooter} style={footerShellStyle}>

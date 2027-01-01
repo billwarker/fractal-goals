@@ -385,6 +385,11 @@ class _GoalHelpersMixin:
 
         if 'name' in data and data['name'] is not None:
             goal.name = data['name']
+        if 'icon' in data:
+            goal.icon = data['icon']
+            if goal.parent_id is None and goal.owner_id and data['icon']:
+                from services.goal_level_service import GoalLevelService
+                GoalLevelService(self.db_session).sync_root_level_icon(goal, data['icon'])
         if 'description' in data and data['description'] is not None:
             goal.description = data['description']
 

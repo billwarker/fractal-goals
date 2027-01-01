@@ -221,7 +221,7 @@ function NoteTimeline({
             return (
                 <TreeNode kind="goal" color={getGoalColor(colorKey)}>
                     <GoalIcon
-                        shape={getGoalIcon(note.goal_type)}
+                        shape={note.goal_icon || getGoalIcon(note.goal_type)}
                         color={getGoalColor(colorKey)}
                         secondaryColor={getGoalSecondaryColor(colorKey)}
                         size={12}

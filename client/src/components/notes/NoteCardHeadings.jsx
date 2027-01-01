@@ -44,7 +44,7 @@ export function GoalNoteHeading({ note, label, kind, showIcon, onOpenGoal }) {
     const level = kind === 'completion' ? 'Completed' : note.goal_type;
     const icon = showIcon && note.goal_type ? (
         <GoalIcon
-            shape={getGoalIcon(note.goal_type)}
+            shape={note.goal_icon || getGoalIcon(note.goal_type)}
             color={getGoalColor(level)}
             secondaryColor={getGoalSecondaryColor(level)}
             isSmart={Boolean(note.goal_is_smart)}

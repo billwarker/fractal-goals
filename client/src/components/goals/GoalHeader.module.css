@@ -26,7 +26,45 @@
 .titleIcon {
     display: flex;
     align-items: center;
+    justify-content: center;
     flex: 0 0 auto;
+}
+
+.titleIconButton {
+    position: relative;
+    padding: 4px;
+    margin: -4px;
+    border-radius: var(--border-radius-md);
+    border: 1px dashed color-mix(in srgb, var(--goal-header-color) 45%, transparent);
+    background: transparent;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.titleIconButton:hover {
+    border-style: solid;
+    border-color: var(--goal-header-color);
+    background: color-mix(in srgb, var(--goal-header-color) 12%, transparent);
+}
+
+.titleIconButton:focus-visible {
+    outline: 2px solid var(--goal-header-color);
+    outline-offset: 2px;
+}
+
+.titleIconButtonActive {
+    border-style: solid;
+    border-color: var(--goal-header-color);
+    background: color-mix(in srgb, var(--goal-header-color) 18%, transparent);
+}
+
+@media (max-width: 768px) {
+    .titleIconButton {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 6px;
+        margin: -6px;
+    }
 }
 
 .title {

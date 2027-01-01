@@ -4210,6 +4210,18 @@
       ],
       "title": "Description"
      },
+     "icon": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Icon"
+     },
      "id": {
       "title": "Id",
       "type": "string"
@@ -5035,6 +5047,18 @@
       "default": null,
       "title": "Description"
      },
+     "icon": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Icon"
+     },
      "inherit_parent_activities": {
       "anyOf": [
        {
@@ -5245,6 +5269,18 @@
       ],
       "default": null,
       "title": "Group Ids"
+     },
+     "icon": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Icon"
      },
      "inherit_parent_activities": {
       "anyOf": [
@@ -6022,6 +6058,18 @@
       ],
       "default": null,
       "title": "Description"
+     },
+     "icon": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Icon"
      },
      "inherit_parent_activities": {
       "anyOf": [
@@ -7244,6 +7292,18 @@
       ],
       "default": null,
       "title": "Goal Completed"
+     },
+     "goal_icon": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Goal Icon"
      },
      "goal_id": {
       "anyOf": [
@@ -10609,6 +10669,18 @@
        }
       ],
       "title": "Description"
+     },
+     "icon": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Icon"
      },
      "id": {
       "title": "Id",

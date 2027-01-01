@@ -163,6 +163,7 @@ export function GoalLevelsProvider({ children, seedLevels = null, seedAppearance
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: queryKeys.goalLevels(currentRootId, userId) });
             queryClient.invalidateQueries({ queryKey: queryKeys.fractals(userId) });
+            if (currentRootId) queryClient.invalidateQueries({ queryKey: queryKeys.fractalTree(currentRootId) });
         }
     });
 
@@ -174,6 +175,7 @@ export function GoalLevelsProvider({ children, seedLevels = null, seedAppearance
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: queryKeys.goalLevels(currentRootId, userId) });
             queryClient.invalidateQueries({ queryKey: queryKeys.fractals(userId) });
+            if (currentRootId) queryClient.invalidateQueries({ queryKey: queryKeys.fractalTree(currentRootId) });
         }
     });
 
@@ -244,6 +246,10 @@ export function GoalLevelsProvider({ children, seedLevels = null, seedAppearance
 
     const getGoalIcon = (goal) => {
         if (!goal) return 'circle';
+        if (typeof goal === 'object') {
+            const customIcon = goal?.icon || goal?.attributes?.icon;
+            if (customIcon) return customIcon;
+        }
         if (goal?.level?.icon) return goal.level.icon;
         if (goal?.level_id) {
             const lvl = getLevelById(goal.level_id);

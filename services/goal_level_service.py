@@ -33,6 +33,23 @@ class GoalLevelService:
         for level in root_levels:
             level_map[level.name] = level
 
+        if root_id:
+            from models.goal import Goal
+            root_goal = self.db_session.query(Goal).filter_by(
+                id=root_id,
+                owner_id=current_user_id,
+                parent_id=None,
+                deleted_at=None,
+            ).first()
+            if root_goal:
+                root_level = getattr(root_goal, 'level', None)
+                if not root_level and root_goal.level_id:
+                    root_level = self.db_session.query(GoalLevel).filter_by(id=root_goal.level_id, deleted_at=None).first()
+                if root_level and root_level.name in level_map:
+                    setattr(level_map[root_level.name], '_root_goal_name', root_goal.name)
+                    if root_goal.icon:
+                        setattr(level_map[root_level.name], '_effective_icon', root_goal.icon)
+
         merged_levels = list(level_map.values())
         merged_levels.sort(key=lambda level: level.rank)
         return merged_levels, None, 200
@@ -134,9 +151,78 @@ class GoalLevelService:
             if field in data:
                 setattr(level, field, int(data[field]) if data[field] is not None else None)
 
+        if 'icon' in data and level.root_id is not None:
+            self._sync_root_goal_icon_from_level(level, current_user_id, data['icon'])
+
         self.db_session.commit()
         self.db_session.refresh(level)
         return level, None, 200
+
+    def sync_root_level_icon(self, root_goal, icon):
+        """Keep the fractal-scoped root GoalLevel's icon in sync with the root goal's icon."""
+        if not root_goal or root_goal.parent_id is not None or not root_goal.owner_id or not icon:
+            return
+        source = getattr(root_goal, 'level', None)
+        if not source and root_goal.level_id:
+            source = self.db_session.query(GoalLevel).filter_by(id=root_goal.level_id, deleted_at=None).first()
+        if not source:
+            return
+        scoped = self.db_session.query(GoalLevel).filter_by(
+            owner_id=root_goal.owner_id,
+            root_id=root_goal.id,
+            name=source.name,
+            deleted_at=None,
+        ).first()
+        if not scoped:
+            base = self.db_session.query(GoalLevel).filter(
+                GoalLevel.owner_id == root_goal.owner_id,
+                GoalLevel.root_id.is_(None),
+                GoalLevel.name == source.name,
+                GoalLevel.deleted_at.is_(None),
+            ).first() or source
+            scoped = GoalLevel(
+                name=base.name,
+                rank=base.rank,
+                color=base.color,
+                secondary_color=getattr(base, 'secondary_color', None),
+                icon=icon,
+                owner_id=root_goal.owner_id,
+                root_id=root_goal.id,
+                track_activities=base.track_activities,
+                requires_smart=getattr(base, 'requires_smart', False),
+                deadline_min_value=base.deadline_min_value,
+                deadline_min_unit=base.deadline_min_unit,
+                deadline_max_value=base.deadline_max_value,
+                deadline_max_unit=base.deadline_max_unit,
+                max_children=base.max_children,
+                description_required=base.description_required,
+                default_deadline_offset_value=base.default_deadline_offset_value,
+                default_deadline_offset_unit=base.default_deadline_offset_unit,
+                sort_children_by=base.sort_children_by,
+                uses_reviews=getattr(base, 'uses_reviews', False),
+                review_cadence_value=getattr(base, 'review_cadence_value', None),
+                review_cadence_unit=getattr(base, 'review_cadence_unit', None),
+            )
+            self.db_session.add(scoped)
+        else:
+            scoped.icon = icon
+
+    def _sync_root_goal_icon_from_level(self, level, current_user_id, icon):
+        from models.goal import Goal
+        root_goal = self.db_session.query(Goal).filter_by(
+            id=level.root_id,
+            owner_id=current_user_id,
+            parent_id=None,
+            deleted_at=None,
+        ).first()
+        if not root_goal:
+            return
+        root_level = getattr(root_goal, 'level', None)
+        if not root_level and root_goal.level_id:
+            root_level = self.db_session.query(GoalLevel).filter_by(id=root_goal.level_id, deleted_at=None).first()
+        if root_level and root_level.name == level.name:
+            root_goal.icon = icon
+            root_goal.row_version += 1
 
     def reset_goal_level(self, level_id, current_user_id) -> ServiceResult[JsonDict]:
         level = self.db_session.query(GoalLevel).filter_by(id=level_id, owner_id=current_user_id).first()
@@ -160,6 +246,9 @@ class GoalLevelService:
                 self.db_session.query(GoalSequenceTrack).filter(
                     GoalSequenceTrack.id.in_(track_ids),
                 ).update({GoalSequenceTrack.level_id: system_default.id}, synchronize_session=False)
+
+        if level.root_id is not None:
+            self._sync_root_goal_icon_from_level(level, current_user_id, None)
 
         level.deleted_at = datetime.now(timezone.utc)
         self.db_session.commit()

@@ -14,6 +14,7 @@ export const injectDraftGoal = (treeData, draftGoal) => {
         id: draftId,
         name: draftGoal.name || 'New Goal',
         type: draftGoal.type,
+        icon: draftGoal.icon ?? null,
         level_id: draftGoal.level_id ?? null,
         level_name: draftGoal.level_name ?? null,
         parent_id: parentId,

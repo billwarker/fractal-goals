@@ -15,6 +15,7 @@ function buildInitialGoalFormState(goal, mode, initialCompletion) {
     return {
         // A create seed may carry a name and due date (a goal set from a chart point).
         name: mode === 'create' ? (initialCompletion?.name ?? '') : (goal?.name || ''),
+        icon: mode === 'create' ? null : (goal?.icon ?? goal?.attributes?.icon ?? null),
         description: mode === 'create' ? '' : (goal?.attributes?.description || goal?.description || ''),
         deadline: mode === 'create' ? (initialCompletion?.deadline ?? '') : deadline,
         startedAt: mode === 'create' ? '' : getGoalStartedAt(goal),
@@ -155,6 +156,8 @@ export function useGoalForm(goal, mode, initialCompletion = null) {
             setFieldValue('name', value);
             setFieldTouched('name');
         },
+        icon: currentFormState.values.icon,
+        setIcon: (value) => setFieldValue('icon', value),
         description: currentFormState.values.description,
         setDescription: (value) => {
             setFieldValue('description', value);

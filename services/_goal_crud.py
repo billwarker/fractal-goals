@@ -124,6 +124,7 @@ class _GoalCrudMixin:
             new_goal = Goal(
                 id=new_id(Goal),
                 level_id=level_id,
+                icon=data.get('icon'),
                 name=data['name'],
                 description=data.get('description', ''),
                 deadline=deadline,
@@ -312,6 +313,7 @@ class _GoalCrudMixin:
                 new_goal = Goal(
                     id=new_id(Goal),
                     name=data['name'],
+                    icon=data.get('icon'),
                     description=data.get('description', ''),
                     level_id=level_id,
                     parent_id=parent_id,

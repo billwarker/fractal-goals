@@ -161,9 +161,12 @@ function resolveGoalIconConfig({
     const helperSource = matchingCurrentGoal || levelName || goalLevel.type || styleGoal;
     const helperShape = goalLevelHelpers.getGoalIcon(helperSource);
     const shouldTrustPayloadLevel = goalLevel.level_style_source === 'effective';
-    const rawShape = matchingCurrentGoal || shouldTrustPayloadLevel
-        ? (styleLevel?.icon || helperShape || 'circle')
-        : (helperShape || styleLevel?.icon || 'circle');
+    const customIcon = matchingCurrentGoal?.icon || matchingCurrentGoal?.attributes?.icon || goalLevel.icon || null;
+    const rawShape = customIcon || (
+        matchingCurrentGoal || shouldTrustPayloadLevel
+            ? (styleLevel?.icon || helperShape || 'circle')
+            : (helperShape || styleLevel?.icon || 'circle')
+    );
     const rawColor = matchingCurrentGoal || shouldTrustPayloadLevel
         ? (styleLevel?.color || goalLevelHelpers.getGoalColor(helperSource))
         : goalLevelHelpers.getGoalColor(helperSource);

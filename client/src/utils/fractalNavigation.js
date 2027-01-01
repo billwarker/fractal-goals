@@ -27,7 +27,7 @@ export function getFractalDisplay(fractal, rootGoal, goalLevels) {
 
     return {
         name: fractal?.name || rootGoal?.name || 'Fractal Goals',
-        shape: level?.icon || (type ? goalLevels.getGoalIcon(type) : null) || 'circle',
+        shape: fractal?.icon || rootGoal?.icon || rootGoal?.attributes?.icon || level?.icon || (type ? goalLevels.getGoalIcon(type) : null) || 'circle',
         color: level?.color || (type ? goalLevels.getGoalColor(type) : null),
         secondaryColor: level?.secondary_color || (type ? goalLevels.getGoalSecondaryColor(type) : null),
         isSmart,
