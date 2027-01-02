@@ -90,14 +90,13 @@ function renderChooser({ candidates, value, onChange, loading = false, emptyMess
         </option>
     );
     return (
-        <label className={styles.chooser}>
-            <span className={styles.label}>Plan</span>
-            <Select unstyled value={value} onChange={(event) => onChange(event.target.value)}>
+        <div className={styles.chooser}>
+            <Select unstyled aria-label="Plan" value={value} onChange={(event) => onChange(event.target.value)}>
                 {candidates.filter((candidate) => candidate.is_today).map(optionFor)}
                 {previous.length ? <optgroup label="Previous plans">{previous.map(optionFor)}</optgroup> : null}
                 <option value={TEMPLATE_ONLY}>Template only (no planned values from a program)</option>
             </Select>
             <span className={styles.hint}>Planned values appear beside each activity as a reference.</span>
-        </label>
+        </div>
     );
 }

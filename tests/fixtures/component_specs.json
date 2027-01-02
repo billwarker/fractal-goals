@@ -72,10 +72,10 @@
     "common/SidePaneHeader": "e0e1036ccd7ef41d",
     "common/SidePaneHeaderButton": "26c2e421fdd3f3cd",
     "common/StatusState": "649c5016468c26cf",
-    "common/StepContainer": "0e539c291fc4635e",
+    "common/StepContainer": "3905d63bb6eb879a",
     "common/TagChipPicker": "ae32a336382daf65",
     "common/ViewToggleTabs": "712a0cb6e898bc1b",
-    "createSession/StepHeader": "0fc1de4f90539bc9",
+    "createSession/StepHeader": "4e549d37877e417f",
     "goals/GoalPicker": "f4cef565b6db8ba8",
     "layout/HeaderButton": "2e58c7dfab067a8b",
     "layout/MobilePageFooter": "3e31b8019e42308c",
@@ -10773,17 +10773,17 @@
       "component": "common/StepContainer",
       "root": {
         "width": 358,
-        "height": 54.8,
+        "height": 50.8,
         "fontFamily": "DM Sans",
         "fontSize": 16,
         "fontWeight": 400,
         "lineHeight": 24.8,
         "letterSpacing": null,
         "padding": [
-          14,
-          14,
-          14,
-          14
+          12,
+          12,
+          12,
+          12
         ],
         "borderWidth": 1,
         "borderStyle": "solid",
@@ -10808,13 +10808,13 @@
         },
         "shadow": null
       },
-      "specHash": "4ba3e8d9a9af"
+      "specHash": "07b8b7f22aa0"
     },
     "stepHeader": {
       "component": "createSession/StepHeader",
       "root": {
         "width": 358,
-        "height": 56.14,
+        "height": 44.59,
         "fontFamily": "DM Sans",
         "fontSize": 16,
         "fontWeight": 400,
@@ -10830,7 +10830,7 @@
         "borderStyle": "none",
         "radius": 0,
         "minHeight": 0,
-        "gap": 8,
+        "gap": 2,
         "opacity": 1,
         "background": {
           "token": "clear",
@@ -10849,13 +10849,13 @@
         "number": {
           "x": 0,
           "y": 0,
-          "width": 28,
-          "height": 28,
+          "width": 24,
+          "height": 24,
           "fontFamily": "DM Sans",
-          "fontSize": 14,
+          "fontSize": 13,
           "fontWeight": 600,
           "fontWeightDeclared": 700,
-          "lineHeight": 16.1,
+          "lineHeight": 14.95,
           "letterSpacing": -0.3,
           "padding": [
             0,
@@ -10883,14 +10883,14 @@
           "shadow": null
         },
         "subtitle": {
-          "x": 36,
-          "y": 36,
-          "width": 322,
-          "height": 20.14,
+          "x": 32,
+          "y": 26,
+          "width": 326,
+          "height": 18.59,
           "fontFamily": "DM Sans",
-          "fontSize": 13,
+          "fontSize": 12,
           "fontWeight": 400,
-          "lineHeight": 20.15,
+          "lineHeight": 18.6,
           "letterSpacing": null,
           "padding": [
             0,
@@ -10921,7 +10921,7 @@
           "x": 0,
           "y": 0,
           "width": 358,
-          "height": 28,
+          "height": 24,
           "fontFamily": "DM Sans",
           "fontSize": 20,
           "fontWeight": 600,
@@ -10953,7 +10953,7 @@
           "shadow": null
         }
       },
-      "specHash": "82a3a6214a2c"
+      "specHash": "36f6f4075539"
     },
     "switch.disabled": {
       "component": "atoms/Switch",

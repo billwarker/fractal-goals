@@ -15,7 +15,7 @@ function SourceSelector({ sessionSource, onSelectSource, programName, programCol
             <div className={styles.grid}>
                 {showProgram && (
                     <SourceCard
-                        icon={<CalendarIcon size={24} />}
+                        icon={<CalendarIcon size={18} />}
                         title={programName ? <>From <ProgramName name={programName} color={programColor} /></> : 'From Active Program'}
                         description="Select a day from your current training program"
                         isSelected={sessionSource === 'program'}
@@ -23,14 +23,14 @@ function SourceSelector({ sessionSource, onSelectSource, programName, programCol
                     />
                 )}
                 <SourceCard
-                    icon={<ClipboardIcon size={24} />}
+                    icon={<ClipboardIcon size={18} />}
                     title="From Template"
                     description="Choose any template manually"
                     isSelected={sessionSource === 'template'}
                     onClick={() => onSelectSource('template')}
                 />
                 <SourceCard
-                    icon={<LightningIcon size={24} />}
+                    icon={<LightningIcon size={18} />}
                     title="Quick Session"
                     description="Log activities you've done, no template needed"
                     isSelected={sessionSource === 'quick'}

@@ -1,7 +1,7 @@
 .blockGroupList {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-xl);
+    gap: var(--spacing-sm);
 }
 
 .blockGroupContainer {
@@ -11,23 +11,23 @@
 }
 
 .blockHeader {
-    padding: var(--spacing-md) var(--spacing-lg);
+    padding: var(--spacing-xs) var(--spacing-md);
     background: var(--color-bg-card-alt);
     border-bottom: 1px solid var(--color-border);
     display: flex;
     align-items: center;
-    gap: var(--spacing-md);
+    gap: var(--spacing-sm);
 }
 
 .blockColorIndicator {
     width: 4px;
-    height: 24px;
+    height: 16px;
     border-radius: 2px;
 }
 
 .blockTitle {
     font-weight: bold;
-    font-size: var(--font-size-base);
+    font-size: var(--font-size-sm);
 }
 
 .blockName {
@@ -40,15 +40,13 @@
 }
 
 .programDayRow {
-    padding: var(--spacing-lg);
+    padding: var(--spacing-sm) var(--spacing-md);
     cursor: pointer;
     transition: background 0.2s;
-    border-left: 4px solid transparent;
 }
 
 .programDayRowSelected {
     background: var(--color-bg-card-hover);
-    border-left-color: var(--color-brand-success);
 }
 
 .programDayRowBorderBottom {
@@ -63,24 +61,28 @@
 
 .programDayInfo {
     flex: 1;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--spacing-2xs) var(--spacing-sm);
 }
 
 .programDayName {
-    font-weight: 500;
-    font-size: var(--font-size-base);
+    font-weight: 600;
+    font-size: var(--font-size-sm);
 }
 
 .programDayMeta {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
-    margin-top: var(--spacing-2xs);
 }
 
 .programDayActivities {
+    flex-basis: 100%;
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-2xs) var(--spacing-md);
-    margin: var(--spacing-xs) 0 0;
+    margin: var(--spacing-2xs) 0 0;
     padding: 0;
     list-style: none;
     font-size: var(--font-size-xs);
@@ -104,27 +106,27 @@
 }
 
 .sessionListContainer {
-    padding: var(--spacing-md) var(--spacing-lg) 20px 20px;
+    padding: var(--spacing-sm) var(--spacing-md);
     background: var(--color-bg-card-hover);
     border-bottom: 1px solid var(--color-border);
 }
 
 .sessionListTitle {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
     font-weight: 600;
-    margin-bottom: 10px;
+    margin-bottom: var(--spacing-xs);
     color: var(--color-text-muted);
-    margin-left: var(--spacing-xs);
+    margin-left: var(--spacing-2xs);
 }
 
 .sessionsWrapper {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: var(--spacing-sm);
 }
 
 .sessionRow {
-    padding: var(--spacing-md);
+    padding: var(--spacing-sm) var(--spacing-md);
     background: var(--color-bg-card);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
@@ -133,6 +135,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--spacing-sm);
 }
 
 .sessionRowSelected {

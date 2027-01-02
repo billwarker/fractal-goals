@@ -110,6 +110,7 @@ function FractalGoals() {
     const loading = goalsLoading || activitiesLoading || activityGroupsLoading || evidenceLoading;
     const [sidebarMode, setSidebarMode] = useState(null);
     const [viewingGoal, setViewingGoal] = useState(null);
+    const [externalHoveredGoalId, setExternalHoveredGoalId] = useState(null);
     // Options → Sequence's draft ({ goalId, trackId, stepIds }): the tree shows that goal's siblings
     // instead of its subtree and previews the drafted order until it's saved.
     const [sequenceDraft, setSequenceDraft] = useState(null);
@@ -121,9 +122,9 @@ function FractalGoals() {
         setAlertData({ isOpen: true, title, message });
     }, []);
     const handleGoalNameClick = useCallback((nodeDatum) => {
-        setViewingGoal(nodeDatum);
-        setSidebarMode('goal-details');
+        setExternalHoveredGoalId(null); setViewingGoal(nodeDatum); setSidebarMode('goal-details');
     }, []);
+    const handleChildGoalHover = useCallback((goal) => setExternalHoveredGoalId(goal ? String(getGoalNodeId(goal)) : null), []);
     const createHost = useGoalCreateHost({
         viewingGoal,
         showGoalDetails: handleGoalNameClick,
@@ -792,9 +793,7 @@ function FractalGoals() {
     };
 
     const handleCloseGoalDetails = useCallback(() => {
-        dismissCreate();
-        setSidebarMode(null);
-        setViewingGoal(null);
+        dismissCreate(); setExternalHoveredGoalId(null); setSidebarMode(null); setViewingGoal(null);
     }, [dismissCreate]);
 
     useEffect(() => {
@@ -820,7 +819,7 @@ function FractalGoals() {
         isOpen: true, onClose: handleCloseGoalDetails, goal: viewingGoal, onUpdate: handleUpdateNode,
         onDelete: handleDelete, onAddChild: handleAddChildClick, onToggleCompletion: handleToggleCompletion,
         evidenceGoalIds, activityDefinitions: activities, rootId, treeData: fractalData, programs, activityGroups,
-        onGoalSelect: handleGoalNameClick, onSequencingChange: setSequenceDraft, onDeletePreviewChange: setDeletePreviewGoalId,
+        onGoalSelect: handleGoalNameClick, onGoalHover: handleChildGoalHover, onSequencingChange: setSequenceDraft, onDeletePreviewChange: setDeletePreviewGoalId,
         chartExpansion: expandedChart.chartExpansion, programScope: goalDetailProgramScope,
     };
     const createGoalDetailProps = {
@@ -975,6 +974,7 @@ function FractalGoals() {
                                 layoutMode={goalsViewMode}
                                 isReplayActive={isReplayActive}
                                 onExitReplay={() => setIsReplayActive(false)}
+                                externalHoveredNodeId={externalHoveredGoalId}
                                 key={`${rootId}-${goalsViewMode}`}
                             />
                             </GoalTreeChartLayer>

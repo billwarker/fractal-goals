@@ -1,12 +1,27 @@
 import React from 'react';
 import ModalFooter from '../atoms/ModalFooter';
 import Button from '../atoms/Button';
+import Tooltip from '../atoms/Tooltip';
+import TrashIcon from '../atoms/TrashIcon';
 import styles from './ProgramDayModal.module.css';
 
 export default function ProgramDayEditorFooter({ isEdit, onDelete, onClose, onSave, blockedReason, serverError }) {
     return (
         <ModalFooter className={styles.footer}>
-            {isEdit ? <Button variant="danger" onClick={onDelete}>Delete Day</Button> : null}
+            {isEdit ? (
+                <Tooltip label="Delete day" portal>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className={styles.deleteIconBtn}
+                        onClick={onDelete}
+                        aria-label="Delete day"
+                    >
+                        <TrashIcon size={16} />
+                    </Button>
+                </Tooltip>
+            ) : null}
             <div className={styles.rightActions}>
                 {blockedReason ? (
                     <span id="program-day-save-blocked" className={styles.saveBlockedReason}>{blockedReason}</span>

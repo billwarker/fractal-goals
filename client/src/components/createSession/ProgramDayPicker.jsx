@@ -98,11 +98,11 @@ function ProgramDayPicker({
             <StepHeader
                 stepNumber={2}
                 title={groupedDays.length === 1 && groupedDays[0].block_name
-                    ? <>Select a Program Day from <span
+                    ? <>Select a Day from <span
                         className={styles.blockName}
                         style={{ color: groupedDays[0].block_color || 'var(--color-brand-primary)' }}
                     >{groupedDays[0].block_name}</span></>
-                    : "Select a Program Day from Your Program"
+                    : "Select a Day from Your Program"
                 }
             />
 
@@ -188,12 +188,12 @@ function DayRows({ days, selectedProgramDay, selectedProgramSession, onSelectPro
                     isLast={isLast}
                 />
 
-                {/* Show session selection for multi-session days */}
-                {isSelected && hasMultipleSessions && (
+                {/* Today's multi-session days start expanded; previous days expand on selection. */}
+                {hasMultipleSessions && (!programDay.is_previous || isSelected) && (
                     <SessionList
                         sessions={programDay.sessions}
-                        selectedSession={selectedProgramSession}
-                        onSelectSession={onSelectProgramSession}
+                        selectedSession={isSelected ? selectedProgramSession : null}
+                        onSelectSession={(session) => onSelectProgramSession(session, programDay)}
                     />
                 )}
             </React.Fragment>

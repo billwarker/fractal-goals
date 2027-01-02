@@ -7,6 +7,7 @@ import { useSessionTemplates } from '../../hooks/useSessionTemplateQueries';
 import { useCircuits, useCreateCircuitDefinition } from '../../hooks/useCircuitQueries';
 import { formatLiteralDate, getDatePart } from '../../utils/dateUtils';
 import TemplateBuilderModal from './TemplateBuilderModal';
+import SessionTemplateNameBadge from '../common/SessionTemplateNameBadge';
 import Modal from '../atoms/Modal';
 import ModalBody from '../atoms/ModalBody';
 import ProgramDayEditorFooter from './ProgramDayEditorFooter';
@@ -298,7 +299,14 @@ const ProgramDayModalInner = ({ onClose, onSave, onDuplicate, onDelete, rootId, 
                                     const t = sessionTemplates.find(st => st.id === entry.templateId);
                                     return (
                                         <div key={entry.templateId} className={styles.sessionItem}>
-                                            <span className={styles.sessionName}>{t ? t.name : 'Unknown Template'}</span>
+                                            <div className={styles.sessionTemplateSlot}>
+                                                <SessionTemplateNameBadge
+                                                    entity={t}
+                                                    name={t ? t.name : 'Unknown Template'}
+                                                    size="md"
+                                                    wrap
+                                                />
+                                            </div>
                                             <label className={styles.requiredCheckboxLabel}>
                                                 <Input
                                                     unstyled
@@ -404,6 +412,7 @@ const ProgramDayModalInner = ({ onClose, onSave, onDuplicate, onDelete, rootId, 
                 onConfirm={handleConfirmDelete}
                 title="Delete Program Day"
                 message={`Are you sure you want to delete "${name}"? This will remove all scheduled sessions for this day.`}
+                stackLevel={1}
             />
         </>
     );

@@ -113,7 +113,6 @@ vi.mock('../../components/createSession', () => ({
     },
     SessionPlanChooser: () => null,
     useSessionPlanChoice: () => ({ candidates: [], value: 'template', onChange: () => {}, payload: {} }),
-    ProgramDayTodayBanner: ({ onJumpToProgramDay }) => <button type="button" onClick={onJumpToProgramDay}>Start this day</button>,
 }));
 
 vi.mock('../../utils/api', () => ({
@@ -350,7 +349,7 @@ describe('CreateSession quick-session flow', () => {
         renderPage();
 
         expect(screen.getByText((_, element) => (
-            element.tagName === 'P' && element.textContent === 'In Month 1 · Q4 2026'
+            element.className.includes('subtitleRow') && element.textContent === 'In Month 1 · Q4 2026'
         ))).toBeInTheDocument();
         expect(screen.getByText('Month 1')).toHaveStyle({ color: '#d946ef' });
         expect(screen.getByText('Q4 2026')).toHaveStyle({ color: '#ef4444' });

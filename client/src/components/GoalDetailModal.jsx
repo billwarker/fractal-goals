@@ -58,6 +58,7 @@ function GoalDetailModal({
     initialChildType = null, // Optional initial level when chaining sibling creation
     parentGoal,  // Parent goal for context when creating
     onGoalSelect, // Optional host action for selecting goals
+    onGoalHover, // Optional host action for hovering child goals (e.g. FlowTree lineage spotlight)
     onSequencingChange, // Optional: told the goal id while Options → Sequence is open (null when it closes)
     onDeletePreviewChange, // Optional: told the goal id while Options → Delete is open (null when it closes)
     onDirtyChange, // Optional: told whether the create form holds anything the user would lose
@@ -655,6 +656,7 @@ function GoalDetailModal({
             setIcon={setIcon}
             onDelete={onDelete}
             onGoalSelect={onGoalSelect}
+            onGoalHover={onGoalHover}
             onSequencingChange={onSequencingChange}
             onDeletePreviewChange={onDeletePreviewChange}
             chartExpansion={chartExpansion}
