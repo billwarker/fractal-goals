@@ -58,6 +58,7 @@ const FlowTree = React.forwardRef(({
     isReplayActive = false,
     onExitReplay = null,
     timeStats = null,
+    externalHoveredNodeId = null,
 }, ref) => {
     const { getGoalColor } = useGoalLevels();
     const completedGoalColor = getGoalColor('Completed') || 'var(--color-brand-warning)';
@@ -165,6 +166,7 @@ const FlowTree = React.forwardRef(({
         activeGoalWindowDays,
         completedGoalColor,
         hoverSpotlightEnabled,
+        externalHoveredNodeId,
         showMetricsOverlay,
         showTimeSplitEnabled,
         showEffortHeatmapEnabled,

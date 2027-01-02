@@ -3895,36 +3895,36 @@ public enum ComponentSpecs {
     public static let stepContainer = ComponentSpec(
         id: "stepContainer", component: "common/StepContainer",
         root: SpecBox(
-            width: 358, height: 54.8,
+            width: 358, height: 50.8,
             fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
             lineHeight: 24.8, letterSpacing: nil,
-            padding: EdgeInsets(top: 14, leading: 14, bottom: 14, trailing: 14),
+            padding: EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12),
             borderWidth: 1, radius: 8, minHeight: 0, gap: nil, opacity: 1,
             background: SpecColor(token: "color-bg-card", light: 0xFAFAF9FF, dark: 0x1C242EFF),
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: SpecColor(token: "color-border", light: 0xC4C2BDFF, dark: 0x304052FF)
         ),
-        specHash: "4ba3e8d9a9af"
+        specHash: "07b8b7f22aa0"
     )
 
     /// createSession/StepHeader
     public static let stepHeader = ComponentSpec(
         id: "stepHeader", component: "createSession/StepHeader",
         root: SpecBox(
-            width: 358, height: 56.14,
+            width: 358, height: 44.59,
             fontFamily: "DM Sans", fontSize: 16, fontWeight: 400,
             lineHeight: 24.8, letterSpacing: nil,
             padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-            borderWidth: 0, radius: 0, minHeight: 0, gap: 8, opacity: 1,
+            borderWidth: 0, radius: 0, minHeight: 0, gap: 2, opacity: 1,
             background: .clear,
             foreground: SpecColor(token: "color-text-primary", light: 0x0A0A0AFF, dark: 0xE6EDF5FF),
             border: nil
         ),
         parts: [
             "number": SpecBox(
-                width: 28, height: 28, x: 0, y: 0,
-                fontFamily: "DM Sans", fontSize: 14, fontWeight: 600,
-                lineHeight: 16.1, letterSpacing: -0.3,
+                width: 24, height: 24, x: 0, y: 0,
+                fontFamily: "DM Sans", fontSize: 13, fontWeight: 600,
+                lineHeight: 14.95, letterSpacing: -0.3,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
                 borderWidth: 0, radius: 999, minHeight: nil, gap: nil, opacity: 1,
                 background: SpecColor(token: "color-brand-primary", light: 0x0058D6FF, dark: 0x4F9CF9FF),
@@ -3932,9 +3932,9 @@ public enum ComponentSpecs {
                 border: nil
             ),
             "subtitle": SpecBox(
-                width: 322, height: 20.14, x: 36, y: 36,
-                fontFamily: "DM Sans", fontSize: 13, fontWeight: 400,
-                lineHeight: 20.15, letterSpacing: nil,
+                width: 326, height: 18.59, x: 32, y: 26,
+                fontFamily: "DM Sans", fontSize: 12, fontWeight: 400,
+                lineHeight: 18.6, letterSpacing: nil,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
                 borderWidth: 0, radius: 0, minHeight: nil, gap: nil, opacity: 1,
                 background: .clear,
@@ -3942,7 +3942,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
             "title": SpecBox(
-                width: 358, height: 28, x: 0, y: 0,
+                width: 358, height: 24, x: 0, y: 0,
                 fontFamily: "DM Sans", fontSize: 20, fontWeight: 600,
                 lineHeight: 23, letterSpacing: -0.3,
                 padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
@@ -3952,7 +3952,7 @@ public enum ComponentSpecs {
                 border: nil
             ),
         ],
-        specHash: "82a3a6214a2c"
+        specHash: "36f6f4075539"
     )
 
     /// atoms/Switch

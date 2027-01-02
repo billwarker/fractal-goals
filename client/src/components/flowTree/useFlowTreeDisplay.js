@@ -16,6 +16,7 @@ export default function useFlowTreeDisplay({
     activeGoalWindowDays,
     completedGoalColor,
     hoverSpotlightEnabled,
+    externalHoveredNodeId = null,
     showMetricsOverlay,
     showTimeSplitEnabled,
     showEffortHeatmapEnabled,
@@ -31,8 +32,13 @@ export default function useFlowTreeDisplay({
         if (hoverLeaveTimerRef.current) clearTimeout(hoverLeaveTimerRef.current);
     }, []);
 
+    const effectiveHoveredNodeId = hoveredNodeId || (externalHoveredNodeId != null ? String(externalHoveredNodeId) : null);
+
     const { lineageSpotlightIds, hoveredSubtreeIds } = useMemo(() => {
-        if (!hoverSpotlightEnabled || !hoveredNodeId) {
+        if (!hoverSpotlightEnabled || !effectiveHoveredNodeId) {
+            return { lineageSpotlightIds: null, hoveredSubtreeIds: null };
+        }
+        if (!nodes.some((node) => node.id === effectiveHoveredNodeId)) {
             return { lineageSpotlightIds: null, hoveredSubtreeIds: null };
         }
         const parentById = new Map();
@@ -44,8 +50,8 @@ export default function useFlowTreeDisplay({
             childrenById.get(edge.source).push(edge.target);
         });
 
-        const subtree = new Set([hoveredNodeId]);
-        const queue = [hoveredNodeId];
+        const subtree = new Set([effectiveHoveredNodeId]);
+        const queue = [effectiveHoveredNodeId];
         while (queue.length > 0) {
             const current = queue.shift();
             (childrenById.get(current) || []).forEach((childId) => {
@@ -57,13 +63,13 @@ export default function useFlowTreeDisplay({
         }
 
         const spotlight = new Set(subtree);
-        let cursor = parentById.get(hoveredNodeId);
+        let cursor = parentById.get(effectiveHoveredNodeId);
         while (cursor && !spotlight.has(cursor)) {
             spotlight.add(cursor);
             cursor = parentById.get(cursor);
         }
         return { lineageSpotlightIds: spotlight, hoveredSubtreeIds: subtree };
-    }, [edges, hoverSpotlightEnabled, hoveredNodeId]);
+    }, [edges, effectiveHoveredNodeId, hoverSpotlightEnabled, nodes]);
 
     useEffect(() => {
         if (!onMetricsScopeChange) return undefined;
@@ -156,7 +162,7 @@ export default function useFlowTreeDisplay({
             }
         } else if (lineageSpotlightIds) {
             const isSpotlight = lineageSpotlightIds.has(node.id);
-            const isHovered = node.id === hoveredNodeId;
+            const isHovered = node.id === effectiveHoveredNodeId;
             classes.push(isSpotlight
                 ? (isHovered ? 'flowtree-spotlight-hovered' : 'flowtree-spotlight-active')
                 : 'flowtree-spotlight-dimmed');
@@ -165,7 +171,7 @@ export default function useFlowTreeDisplay({
         const className = classes.filter(Boolean).join(' ');
         if (nextData === node.data && className === (node.className || '')) return node;
         return { ...node, data: nextData, className };
-    }), [hoveredNodeId, lineageSpotlightIds, nodes, replaySnapshot]);
+    }), [effectiveHoveredNodeId, lineageSpotlightIds, nodes, replaySnapshot]);
 
     const displayEdges = useMemo(() => edges.map((edge) => {
         const classes = [edge.className];

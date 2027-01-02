@@ -54,4 +54,31 @@ describe('ChildGoalIconRow', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Run a 10k' }));
         expect(onGoalSelect).toHaveBeenCalledWith(children[1]);
     });
+
+    it('reports hovered and focused children for lineage spotlight and clears on leave or click', () => {
+        const onGoalSelect = vi.fn();
+        const onGoalHover = vi.fn();
+        render(
+            <ChildGoalIconRow
+                childGoals={children}
+                childType="ShortTermGoal"
+                onGoalSelect={onGoalSelect}
+                onGoalHover={onGoalHover}
+            />
+        );
+
+        const target = screen.getByRole('button', { name: 'Run a 10k' });
+        fireEvent.mouseEnter(target);
+        expect(onGoalHover).toHaveBeenLastCalledWith(children[1]);
+
+        fireEvent.mouseLeave(target);
+        expect(onGoalHover).toHaveBeenLastCalledWith(null);
+
+        fireEvent.focus(target);
+        expect(onGoalHover).toHaveBeenLastCalledWith(children[1]);
+
+        fireEvent.click(target);
+        expect(onGoalHover).toHaveBeenLastCalledWith(null);
+        expect(onGoalSelect).toHaveBeenCalledWith(children[1]);
+    });
 });

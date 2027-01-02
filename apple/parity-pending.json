@@ -11,10 +11,10 @@
     },
     {
       "component": "FlowTree",
-      "webHash": "667240abc08719a1",
+      "webHash": "c50d9caec7b9c001",
       "kind": "pending",
-      "reason": "Adds radial view mode, level guides, semantic zoom, hover lineage spotlight, live replay playback, and time-split heatmap on web; iPhone follow-up tracked for parity.",
-      "addedOn": "2026-12-31"
+      "reason": "Adds radial view mode, level guides, semantic zoom, hover lineage spotlight (including external hovered node), live replay playback, and time-split heatmap on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2027-01-01"
     },
     {
       "component": "flowTree/flowTreeEdges",
@@ -32,10 +32,10 @@
     },
     {
       "component": "pages/FractalGoals",
-      "webHash": "5f40b13845d5999a",
+      "webHash": "a19d4d69df31b13c",
       "kind": "pending",
-      "reason": "Wires radial view, dynamic hover-branch metrics, live replay timeline fetch, and time-split heatmap preferences on web; iPhone follow-up tracked for parity.",
-      "addedOn": "2026-12-31"
+      "reason": "Wires radial view, dynamic hover-branch metrics, child-goal hover spotlight, live replay timeline fetch, and time-split heatmap preferences on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2027-01-01"
     },
     {
       "component": "analytics/annotate/GoalParentPicker",
@@ -89,10 +89,10 @@
     },
     {
       "component": "goals/GoalViewMode",
-      "webHash": "cf6f848f7120271a",
+      "webHash": "5e579140fd8ad5f5",
       "kind": "no-visible-change",
-      "reason": "Its own markup is unchanged; it shares GoalDetailModal.module.css, where only the goal sequence's arrow buttons changed size.",
-      "addedOn": "2026-12-29"
+      "reason": "Forwards onGoalHover to CompletionConditionSummary for desktop FlowTree hover spotlight; no hover on iPhone.",
+      "addedOn": "2027-01-01"
     },
     {
       "component": "goalDetail/InlineGroupCreator",
@@ -262,19 +262,19 @@
     },
     {
       "component": "GoalDetailModal",
-      "webHash": "479f82042298a026",
+      "webHash": "3323628b3a5c9975",
       "kind": "pending",
-      "reason": "Wires per-goal icon draft state and root-level cache invalidation; implemented on iPhone in GoalDetailView + GoalFormValues, awaiting side-by-side capture.",
+      "reason": "Wires per-goal icon draft state, root-level cache invalidation, and desktop child-goal hover callback; implemented on iPhone in GoalDetailView + GoalFormValues, awaiting side-by-side capture.",
       "issue": "planning/per-goal-icon-picker.md",
-      "addedOn": "2026-12-31"
+      "addedOn": "2027-01-01"
     },
     {
       "component": "goalDetail/GoalDetailModalRenderSurface",
-      "webHash": "13731c40a8f50c55",
+      "webHash": "b81f580baa8bfa36",
       "kind": "pending",
-      "reason": "Hosts in-place GoalIconPickerView during edit/create mode; implemented on iPhone in GoalDetailView + GoalIconPickerScreen, awaiting side-by-side capture.",
+      "reason": "Hosts in-place GoalIconPickerView during edit/create mode and forwards desktop child-goal hover callback; implemented on iPhone in GoalDetailView + GoalIconPickerScreen, awaiting side-by-side capture.",
       "issue": "planning/per-goal-icon-picker.md",
-      "addedOn": "2026-12-31"
+      "addedOn": "2027-01-01"
     },
     {
       "component": "goals/GoalIconPickerView",
@@ -322,10 +322,10 @@
     },
     {
       "component": "goalDetail/ChildGoalIconRow",
-      "webHash": "025318568a6c658d",
+      "webHash": "4337c63151f1eb7c",
       "kind": "no-visible-change",
-      "reason": "Resolves per-goal icon override before level default; iPhone already resolves via GoalLevels.icon(for:).",
-      "addedOn": "2026-12-31"
+      "reason": "Notifies desktop FlowTree hover lineage spotlight when hovering or focusing child goal icons; no hover on iPhone.",
+      "addedOn": "2027-01-01"
     },
     {
       "component": "goals/GoalHierarchyList",
@@ -801,6 +801,97 @@
       "webHash": "560fb34ccd56329f",
       "kind": "no-visible-change",
       "reason": "Extracted view mode toggle icons and program scope badge from FlowTreeOptionsPane.jsx to satisfy maintainability file-size limit; no visual or behavioral change.",
+      "addedOn": "2027-01-01"
+    },
+    {
+      "component": "goalDetail/CompletionConditionSummary",
+      "webHash": "38a80ecb59b7225b",
+      "kind": "no-visible-change",
+      "reason": "Forwards onGoalHover to ChildGoalIconRow for desktop FlowTree hover lineage spotlight; no hover on iPhone.",
+      "addedOn": "2027-01-01"
+    },
+    {
+      "component": "modals/ProgramDayActivitiesField",
+      "webHash": "796cdaf0470b84e3",
+      "kind": "no-visible-change",
+      "reason": "Own markup is unchanged; shares ProgramDayModal.module.css where session template badge slot and footer delete icon styles were added.",
+      "addedOn": "2027-01-01"
+    },
+    {
+      "component": "modals/ProgramDayCompletionRule",
+      "webHash": "812753e75dbe3ef3",
+      "kind": "no-visible-change",
+      "reason": "Own markup is unchanged; shares ProgramDayModal.module.css where session template badge slot and footer delete icon styles were added.",
+      "addedOn": "2027-01-01"
+    },
+    {
+      "component": "modals/ProgramDayScheduleField",
+      "webHash": "0f0fa04ca8e1ecfc",
+      "kind": "no-visible-change",
+      "reason": "Own markup is unchanged; shares ProgramDayModal.module.css where session template badge slot and footer delete icon styles were added.",
+      "addedOn": "2027-01-01"
+    },
+    {
+      "component": "modals/ProgramDayModal",
+      "webHash": "7d2aae7fcaa9b548",
+      "kind": "pending",
+      "reason": "Renders SessionTemplateNameBadge in the added sessions list and raises delete confirmation modal stackLevel on web; iPhone DayFormSheet follow-up tracked for parity.",
+      "addedOn": "2027-01-01"
+    },
+    {
+      "component": "modals/ProgramDayEditorFooter",
+      "webHash": "3bc3985268d95704",
+      "kind": "pending",
+      "reason": "Replaces the bottom-left Delete Day button with a trashcan icon button that opens the confirmation modal on web; iPhone DayFormSheet follow-up tracked for parity.",
+      "addedOn": "2027-01-01"
+    },
+    {
+      "component": "common/StepContainer",
+      "webHash": "e61f082eec44e569",
+      "kind": "pending",
+      "reason": "Tightens Create Session step card padding and margin to fit Steps 1–3 on one desktop screen; iPhone FGStepContainer follow-up tracked for parity.",
+      "addedOn": "2027-01-01"
+    },
+    {
+      "component": "createSession/CreateSessionSubtitle",
+      "webHash": "39c9f91f7076a84f",
+      "kind": "pending",
+      "reason": "Displays program day context beside Create Session header using ProgramDayStatusMark and Start today action, omitting 'of' when no block is present; iPhone CreateSessionView follow-up tracked for parity.",
+      "addedOn": "2027-01-01"
+    },
+    {
+      "component": "createSession/ProgramDayPicker",
+      "webHash": "d2817271b721d2e8",
+      "kind": "pending",
+      "reason": "Compacts program day rows, inline meta, and multi-session grid, simplifies heading to 'Select a Day from Your Program', and expands today's multi-session days by default on web; iPhone CreateSessionView follow-up tracked for parity.",
+      "addedOn": "2027-01-01"
+    },
+    {
+      "component": "createSession/SessionPlanChooser",
+      "webHash": "75bc9e0f23806e35",
+      "kind": "pending",
+      "reason": "Drops redundant uppercase PLAN label inside Step 3 and compacts select height on web; iPhone follow-up tracked for parity.",
+      "addedOn": "2027-01-01"
+    },
+    {
+      "component": "createSession/SourceSelector",
+      "webHash": "17cc90743ed3a13c",
+      "kind": "pending",
+      "reason": "Compacts Step 1 source cards (height, padding, and icon size) to fit Steps 1–3 on one desktop screen; iPhone CreateSessionView follow-up tracked for parity.",
+      "addedOn": "2027-01-01"
+    },
+    {
+      "component": "createSession/StepHeader",
+      "webHash": "fa153b3377e1e8c7",
+      "kind": "pending",
+      "reason": "Compacts step header badge and bottom margin on web while keeping the 20px title size consistent with Session Goals; iPhone FGStepHeader follow-up tracked for parity.",
+      "addedOn": "2027-01-01"
+    },
+    {
+      "component": "pages/CreateSession",
+      "webHash": "1891ffb2f14cf515",
+      "kind": "pending",
+      "reason": "Replaces full-width ProgramDayTodayBanner with titleAccessory status using ProgramDayStatusMark beside Create Session header and compacts desktop page padding; iPhone CreateSessionView follow-up tracked for parity.",
       "addedOn": "2027-01-01"
     }
   ]

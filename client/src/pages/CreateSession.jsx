@@ -16,7 +16,6 @@ import {
     QuickSessionSection,
     RecentQuickSessions,
     SessionGoalScopePanel,
-    ProgramDayTodayBanner,
     ProgramName,
     SessionPlanChooser, useSessionPlanChoice,
 } from '../components/createSession';
@@ -185,8 +184,9 @@ function CreateSession() {
         }
     };
 
-    const handleSelectProgramSession = (session) => {
+    const handleSelectProgramSession = (session, programDay = null) => {
         resetSelectionState({ keepProgramDay: true });
+        if (programDay) setSelectedProgramDay(programDay);
         setSelectedProgramSession(session);
         setSelectedTemplate(programSessionToTemplate(session));
     };
@@ -459,7 +459,15 @@ function CreateSession() {
         <div className={headerStyles.pageShell}>
             <PageHeader
                 title="Create Session"
-                subtitle={<CreateSessionSubtitle selectedProgramDay={selectedProgramDay} programContext={programContext} />}
+                titleAccessory={(
+                    <CreateSessionSubtitle
+                        selectedProgramDay={selectedProgramDay}
+                        programContext={programContext}
+                        todayProgramView={todayProgramView}
+                        primaryTodayProgramDay={primaryTodayProgramDay}
+                        onJumpToProgramDay={handleJumpToProgramDay}
+                    />
+                )}
                 actions={headerActions}
                 className={styles.createSessionHeader}
             />
@@ -474,23 +482,6 @@ function CreateSession() {
                 ) : null}
                 <div className={styles.sessionWorkspaceLayout}>
                     <div className={styles.requiredSessionFlow}>
-                        {todayProgramView.hasProgramDayToday && primaryTodayProgramDay ? (
-                            <ProgramDayTodayBanner
-                                programName={primaryTodayProgramDay.program_name}
-                                programColor={primaryTodayProgramDay.program_color}
-                                blockName={primaryTodayProgramDay.block_name}
-                                dayName={primaryTodayProgramDay.day_name}
-                                dayNumber={primaryTodayProgramDay.day_number}
-                                blockColor={primaryTodayProgramDay.block_color}
-                                completedCount={todayProgramView.completedCount}
-                                minTemplates={todayProgramView.minTemplates}
-                                totalRequired={todayProgramView.totalRequired}
-                                isDayComplete={todayProgramView.isDayComplete}
-                                isDayRest={todayProgramView.isDayRest}
-                                onJumpToProgramDay={handleJumpToProgramDay}
-                            />
-                        ) : null}
-
                         {showProgramChoice && (
                             <ProgramSelector
                                 programsById={programsById}

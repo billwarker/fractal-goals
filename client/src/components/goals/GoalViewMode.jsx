@@ -28,6 +28,7 @@ function GoalViewMode({
     onClose,
     onCompleteNow,
     onGoalSelect,
+    onGoalHover,
     chartExpansion = null,
     portalTarget = null,
     readOnly = false,
@@ -111,6 +112,7 @@ function GoalViewMode({
                         childGoals={childGoals}
                         childType={childType}
                         onGoalSelect={onGoalSelect}
+                        onGoalHover={onGoalHover}
                         readOnly={readOnly}
                         snapshot={conditionSnapshot}
                         onCompleteNow={onCompleteNow}

@@ -46,6 +46,34 @@ describe('ProgramDayPicker', () => {
         expect(screen.getByText('Pickup Music')).toHaveStyle({ color: '#22c55e' });
     });
 
+    it('uses the concise heading and shows today’s multi-session options expanded by default', () => {
+        const onSelectProgramSession = vi.fn();
+        const programDay = {
+            program_name: '2027 Q1',
+            day_id: 'day-1',
+            day_name: 'Daily Practice',
+            day_number: 1,
+            sessions: [
+                { template_id: 't1', template_name: 'LoG Practice Session' },
+                { template_id: 't2', template_name: 'Simple Honest Template' },
+            ],
+        };
+
+        render(<ProgramDayPicker
+            programDays={[programDay]}
+            selectedProgramDay={null}
+            selectedProgramSession={null}
+            hasTemplates
+            onSelectProgramDay={vi.fn()}
+            onSelectProgramSession={onSelectProgramSession}
+            onSwitchToTemplate={vi.fn()}
+        />);
+
+        expect(screen.getByRole('heading', { name: /Select a Day from Your Program/ })).toBeInTheDocument();
+        fireEvent.click(screen.getByText('LoG Practice Session'));
+        expect(onSelectProgramSession).toHaveBeenCalledWith(programDay.sessions[0], programDay);
+    });
+
     it('lists a day\'s activities, and logs an activities-only day with a quick session', () => {
         const onLogActivities = vi.fn();
         const onSelectProgramDay = vi.fn();

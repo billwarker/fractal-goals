@@ -110,6 +110,7 @@ function GoalDetailModalRenderSurface({
     setIcon = () => {},
     onDelete,
     onGoalSelect,
+    onGoalHover,
     onSequencingChange,
     onDeletePreviewChange,
     chartExpansion,
@@ -369,6 +370,7 @@ function GoalDetailModalRenderSurface({
                         setViewState={setViewState}
                         onClose={handleClose}
                         onGoalSelect={onGoalSelect}
+                        onGoalHover={onGoalHover}
                         readOnly={readOnly}
                     />
                     </>

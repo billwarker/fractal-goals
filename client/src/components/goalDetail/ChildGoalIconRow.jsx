@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 
 import { useGoalLevels } from '../../contexts/GoalLevelsContext';
 import { getGoalNodeId, getGoalNodeName } from '../../utils/goalNodeModel';
@@ -15,10 +15,14 @@ import styles from './ChildGoalIconRow.module.css';
  * Steps of a sequence sit together in order, numbered above their icons. Hovering an icon names
  * the child; icons open the child when `onGoalSelect` is given.
  */
-function ChildGoalIconRow({ childGoals, childType, onGoalSelect }) {
+function ChildGoalIconRow({ childGoals, childType, onGoalSelect, onGoalHover }) {
     const { getGoalColor, getGoalSecondaryColor, getGoalIcon } = useGoalLevels();
     const done = childGoals.filter((child) => Boolean(child.attributes?.completed ?? child.completed)).length;
     const total = childGoals.length;
+
+    useEffect(() => () => {
+        onGoalHover?.(null);
+    }, [onGoalHover]);
 
     return (
         <div className={styles.row}>
@@ -50,12 +54,30 @@ function ChildGoalIconRow({ childGoals, childType, onGoalSelect }) {
                                         type="button"
                                         className={styles.button}
                                         aria-label={label}
-                                        onClick={() => onGoalSelect(child)}
+                                        onMouseEnter={() => onGoalHover?.(child)}
+                                        onMouseLeave={() => onGoalHover?.(null)}
+                                        onFocus={() => onGoalHover?.(child)}
+                                        onBlur={() => onGoalHover?.(null)}
+                                        onClick={() => {
+                                            onGoalHover?.(null);
+                                            onGoalSelect(child);
+                                        }}
                                     >
                                         {icon}
                                     </Button>
                                 ) : (
-                                    <span className={styles.button} aria-label={label} role="img" tabIndex={0}>{icon}</span>
+                                    <span
+                                        className={styles.button}
+                                        aria-label={label}
+                                        role="img"
+                                        tabIndex={0}
+                                        onMouseEnter={() => onGoalHover?.(child)}
+                                        onMouseLeave={() => onGoalHover?.(null)}
+                                        onFocus={() => onGoalHover?.(child)}
+                                        onBlur={() => onGoalHover?.(null)}
+                                    >
+                                        {icon}
+                                    </span>
                                 )}
                             </Tooltip>
                         </li>

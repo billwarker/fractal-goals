@@ -39,6 +39,7 @@ function CompletionConditionSummary({
     childGoals = [],
     childType = null,
     onGoalSelect,
+    onGoalHover,
     readOnly = false,
     snapshot = null,
     onCompleteNow,
@@ -71,7 +72,7 @@ function CompletionConditionSummary({
                 {completed && source ? <span className={styles.source}>{describeCompletionSource(source)}</span> : null}
             </div>
             {showsChildIcons ? (
-                <ChildGoalIconRow childGoals={childGoals} childType={childType} onGoalSelect={onGoalSelect} />
+                <ChildGoalIconRow childGoals={childGoals} childType={childType} onGoalSelect={onGoalSelect} onGoalHover={onGoalHover} />
             ) : (
                 <p className={styles.headline}>
                     {completionCondition === 'activity_threshold' && condition?.name

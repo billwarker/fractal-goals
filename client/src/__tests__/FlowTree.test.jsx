@@ -26,6 +26,9 @@ vi.mock('reactflow', async () => {
         return (
             <div data-testid="react-flow">
                 <span data-testid="node-count">{nodes.length}</span>
+                {nodes.map((node) => (
+                    <span key={node.id} data-testid={`node-${node.id}`} className={node.className || ''} />
+                ))}
                 {children}
             </div>
         );
@@ -348,5 +351,44 @@ describe('FlowTree', () => {
 
         expect(screen.getByTestId('node-count')).toHaveTextContent('0');
         expect(screen.getByRole('status')).toHaveTextContent('No active goals in this view');
+    });
+
+    it('reacts to externalHoveredNodeId when hover lineage spotlight is enabled', () => {
+        const treeData = {
+            id: 'root-1',
+            name: 'Root Goal',
+            type: 'UltimateGoal',
+            children: [
+                { id: 'child-1', name: 'Child 1', type: 'LongTermGoal', children: [] },
+                { id: 'child-2', name: 'Child 2', type: 'LongTermGoal', children: [] },
+            ],
+        };
+
+        const { rerender } = render(
+            <FlowTree
+                treeData={treeData}
+                viewSettings={{ hoverSpotlight: true }}
+                externalHoveredNodeId="child-1"
+                onNodeClick={vi.fn()}
+                onAddChild={vi.fn()}
+            />
+        );
+
+        expect(screen.getByTestId('node-child-1')).toHaveClass('flowtree-spotlight-hovered');
+        expect(screen.getByTestId('node-root-1')).toHaveClass('flowtree-spotlight-active');
+        expect(screen.getByTestId('node-child-2')).toHaveClass('flowtree-spotlight-dimmed');
+
+        rerender(
+            <FlowTree
+                treeData={treeData}
+                viewSettings={{ hoverSpotlight: false }}
+                externalHoveredNodeId="child-1"
+                onNodeClick={vi.fn()}
+                onAddChild={vi.fn()}
+            />
+        );
+
+        expect(screen.getByTestId('node-child-1')).not.toHaveClass('flowtree-spotlight-hovered');
+        expect(screen.getByTestId('node-child-2')).not.toHaveClass('flowtree-spotlight-dimmed');
     });
 });

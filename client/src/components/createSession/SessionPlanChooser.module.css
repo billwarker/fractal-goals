@@ -18,7 +18,7 @@
 }
 
 .chooser select {
-    min-height: 40px;
+    min-height: 36px;
     padding: 6px 10px;
     font: inherit;
     color: var(--color-text-primary);

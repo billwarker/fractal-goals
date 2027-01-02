@@ -1,45 +1,45 @@
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: var(--spacing-md);
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--spacing-sm);
 }
 
 .card {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--spacing-md);
-    min-height: 84px;
-    padding: var(--spacing-md) 14px;
+    gap: 10px;
+    min-height: 54px;
+    padding: var(--spacing-sm) var(--spacing-md);
 }
 
 .icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
-    border-radius: var(--border-radius-md);
+    width: 30px;
+    height: 30px;
+    border-radius: var(--border-radius-sm);
     background: color-mix(in srgb, var(--color-brand-primary) 10%, transparent);
     color: var(--color-brand-primary);
 }
 
 .copy {
     display: grid;
-    gap: var(--spacing-2xs);
+    gap: 2px;
     min-width: 0;
 }
 
 .title {
     color: var(--color-text-primary);
-    font-size: var(--font-size-lg);
+    font-size: var(--font-size-sm);
     font-weight: 700;
 }
 
 .description {
     color: var(--color-text-muted);
-    font-size: var(--font-size-sm);
-    line-height: 1.35;
+    font-size: var(--font-size-xs);
+    line-height: 1.25;
 }
 
 .selectedState {
@@ -53,12 +53,12 @@
 @media (max-width: 768px) {
     .grid {
         grid-template-columns: 1fr;
-        gap: 10px;
+        gap: var(--spacing-sm);
     }
 
     .card {
-        min-height: 76px;
-        padding: 10px var(--spacing-md);
+        min-height: 60px;
+        padding: var(--spacing-sm) var(--spacing-md);
     }
 
     .selectedState {

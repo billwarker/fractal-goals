@@ -27,7 +27,12 @@ vi.mock('../TemplateBuilderModal', () => ({
 }));
 
 vi.mock('../DeleteConfirmModal', () => ({
-    default: () => null,
+    default: ({ isOpen, onConfirm, onClose, title }) => (isOpen ? (
+        <div role="dialog" aria-label={title}>
+            <button type="button" onClick={onClose}>Cancel delete</button>
+            <button type="button" onClick={onConfirm}>Confirm delete</button>
+        </div>
+    ) : null),
 }));
 
 function createQueryClient() {
@@ -197,6 +202,30 @@ describe('ProgramDayModal', () => {
             ],
             completion_min_templates: 2,
         }));
+    });
+
+    it('shows template badges when added and confirms deletion from the trashcan button', async () => {
+        const queryClient = createQueryClient();
+        const onDelete = vi.fn();
+        getSessionTemplates.mockResolvedValueOnce({ data: [{ id: 'template-1', name: 'LoG Practice Session', template_color: '#3b82f6' }] });
+        getActivities.mockResolvedValueOnce({ data: [] });
+        getActivityGroups.mockResolvedValueOnce({ data: [] });
+        render(
+            <QueryClientProvider client={queryClient}>
+                <ProgramDayModal isOpen onClose={vi.fn()} onSave={vi.fn()} onDelete={onDelete} rootId="root-1"
+                    initialData={{ id: 'day-1', name: 'Daily Practice', templates: [] }} />
+            </QueryClientProvider>
+        );
+        const select = await screen.findByLabelText('Add session template');
+        await waitFor(() => expect(screen.getByRole('option', { name: 'LoG Practice Session' })).toBeInTheDocument());
+        fireEvent.change(select, { target: { value: 'template-1' } });
+        expect(screen.getByTitle('LoG Practice Session')).toHaveTextContent('LoG Practice Session');
+        expect(screen.queryByRole('button', { name: 'Delete Day' })).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Delete day' }));
+        expect(onDelete).not.toHaveBeenCalled();
+        expect(screen.getByRole('dialog', { name: 'Delete Program Day' })).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }));
+        expect(onDelete).toHaveBeenCalledWith('day-1');
     });
 
     describe('scheduling', () => {
